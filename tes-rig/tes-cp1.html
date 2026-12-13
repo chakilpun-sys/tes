@@ -425,7 +425,7 @@ window.addEventListener('DOMContentLoaded', () => {
   function loop(now) {
     requestAnimationFrame(loop);
     const deltaMs = now - lastTs;
-    if (deltaMs < FRAME_MS - 1.5) return;
+    if (deltaMs < FRAME_MS - 4.0) return;
     lastTs = now;
 
     if (state.mode === 'play15' || state.mode === 'record15') {
