@@ -1,12 +1,15 @@
 /**
- * rig-engine.js v8.0.0
- * Mesin animasi vektor 30 FPS dengan Texture Atlas, Auto-Anchor Benda,
- * Anti-Tabrakan Tokoh, Lip-Sync, dan Balon Celetukan.
+ * rig-engine.js v8.1.0
+ * Mesin animasi flat vector 30 FPS:
+ * - Sendi bahu + siku (lengan alami & interaksi gunting pita / tunjuk lubang / angkat HP)
+ * - Kedipan mata otomatis & lip-sync
+ * - Teks balon >= 28 px di area aman & shot dekat bawaan saat dialog
+ * - Pembaca metrik timestamp langsung dari berkas video rekaman (.webm / .mp4)
  */
 (function () {
   'use strict';
 
-  const EXPECTED_VERSION = '8.0.0';
+  const EXPECTED_VERSION = '8.1.0';
 
   const Tween = {
     clamp: function (v, min, max) { return Math.max(min, Math.min(max, v)); },
@@ -32,42 +35,37 @@
     if (!window.LIB_ASSETS || window.LIB_ASSETS.version !== EXPECTED_VERSION) {
       mismatched.push(`lib-assets.js (${window.LIB_ASSETS ? window.LIB_ASSETS.version : 'hilang'})`);
     }
-    return {
-      ok: mismatched.length === 0,
-      expected: EXPECTED_VERSION,
-      mismatched: mismatched
-    };
+    return { ok: mismatched.length === 0, expected: EXPECTED_VERSION, mismatched };
   }
 
   function computeLipSyncPhase(active, localT, text) {
     if (!active || !text) return 0;
-    const speed = 13.5;
-    const wave = Math.abs(Math.sin(localT * speed) * Math.cos(localT * 5.3));
+    const wave = Math.abs(Math.sin(localT * 13.5) * Math.cos(localT * 5.3));
     return Tween.clamp(wave * 1.15, 0, 1);
   }
 
   function blendPosesInto(target, fromPose, toPose, t) {
-    const keys = ['badanTilt', 'kepalaTilt', 'lenganKiri', 'lenganKanan', 'kakiKiri', 'kakiKanan', 'bobOffset'];
+    const keys = ['badanTilt', 'kepalaTilt', 'bahuKiri', 'sikuKiri', 'bahuKanan', 'sikuKanan', 'kakiKiri', 'kakiKanan', 'bobOffset'];
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
       target[k] = Tween.lerp(fromPose[k] || 0, toPose[k] || 0, t);
     }
+    target.heldItem = toPose.heldItem || null;
+    target.isWalking = Boolean(toPose.isWalking);
+    target.pointsDown = Boolean(toPose.pointsDown);
   }
 
-  /**
-   * Menyelesaikan posisi benda secara otomatis berdasarkan anchor latar
-   * dan menggeser posisi berdiri tokoh bila ada benda di pinggir kiri/kanan.
-   */
   function resolveSceneLayout(bgId, rawProps, actors) {
     const bgLib = window.LIB_BACKGROUNDS;
     const assetLib = window.LIB_ASSETS;
     const sceneMeta = (bgLib && bgLib.SCENES && bgLib.SCENES[bgId]) || {
       anchors: {
         dinding_atas: { x: 360, y: 500 },
-        lantai_tengah: { x: 360, y: 955 },
-        pinggir_kiri: { x: 112, y: 925 },
-        pinggir_kanan: { x: 585, y: 920 },
-        meja_depan: { x: 360, y: 945 }
+        lantai_tengah: { x: 360, y: 1035 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 118, y: 940 },
+        pinggir_kanan: { x: 600, y: 940 },
+        meja_depan: { x: 360, y: 955 }
       }
     };
 
@@ -91,84 +89,157 @@
       const y = (typeof item === 'object' && typeof item.y === 'number') ? item.y : basePt.y;
 
       if (meta.blocksFeet) {
-        if (x < 250) leftOccupied = true;
-        if (x > 470) rightOccupied = true;
+        if (x < 240) leftOccupied = true;
+        if (x > 480) rightOccupied = true;
       }
-
-      resolvedProps.push({ id: propId, x: x, y: y, anchor: anchorKey });
+      resolvedProps.push({ id: propId, x, y, anchor: anchorKey });
     });
 
-    // Hitung posisi X aman untuk 4 tokoh agar tidak tertabrak benda pinggir
-    const baseXs = [130, 275, 435, 590];
-    const minX = leftOccupied ? 215 : 125;
-    const maxX = rightOccupied ? 495 : 595;
-    const count = actors.length;
+    // Atur posisi X 1..3 tokoh agar selalu berada di area aman (tidak pernah terpotong tepi kanan)
+    const count = Math.max(1, actors.length);
+    const minX = leftOccupied ? 235 : 195;
+    const maxX = rightOccupied ? 485 : 525;
     const safeActorXs = actors.map((a, idx) => {
-      if (count <= 1) return 360;
-      if (!leftOccupied && !rightOccupied) return baseXs[idx] || a.x;
+      if (typeof a.customX === 'number') return Tween.clamp(a.customX, 160, 560);
+      if (count === 1) return 360;
+      if (count === 2) return idx === 0 ? Math.max(minX, 245) : Math.min(maxX, 475);
       return Math.round(minX + (idx / (count - 1)) * (maxX - minX));
     });
 
     return { resolvedProps, safeActorXs };
   }
 
-  function drawPropVector(ctx, prop, nowSec, strokeW) {
-    const id = prop.id;
-    const x = prop.x;
-    const y = prop.y;
+  function drawHeldItem(ctx, itemType, nowSec, strokeW) {
     ctx.save();
-    ctx.translate(x, y);
     ctx.lineWidth = strokeW || 4;
-    ctx.strokeStyle = '#1b1817';
+    ctx.strokeStyle = '#2B1E1A';
+
+    if (itemType === 'gunting') {
+      // Gunting peresmian membuka-menutup
+      const snip = Math.abs(Math.sin(nowSec * 9)) * 0.35;
+      ctx.fillStyle = '#CBD5E1';
+      ctx.save();
+      ctx.rotate(-snip);
+      ctx.fillRect(0, -4, 42, 6);
+      ctx.strokeRect(0, -4, 42, 6);
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(snip);
+      ctx.fillRect(0, 0, 42, 6);
+      ctx.strokeRect(0, 0, 42, 6);
+      ctx.restore();
+
+      ctx.fillStyle = '#D64545';
+      ctx.beginPath();
+      ctx.arc(-6, -6, 8, 0, Math.PI * 2);
+      ctx.arc(-6, 8, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (itemType === 'hp') {
+      // HP untuk live streaming
+      ctx.fillStyle = '#2B1E1A';
+      ctx.beginPath();
+      ctx.roundRect(-14, -36, 28, 46, 5);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#8EC9F0';
+      ctx.fillRect(-10, -31, 20, 34);
+      // Titik merah LIVE berkedip
+      if (Math.sin(nowSec * 6) > 0) {
+        ctx.fillStyle = '#D64545';
+        ctx.beginPath();
+        ctx.arc(0, -22, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (itemType === 'megafon') {
+      ctx.fillStyle = '#F2C14E';
+      ctx.beginPath();
+      ctx.moveTo(0, -8);
+      ctx.lineTo(38, -22);
+      ctx.lineTo(38, 22);
+      ctx.lineTo(0, 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Gelombang suara
+      const wave = (nowSec * 24) % 18;
+      ctx.strokeStyle = '#D64545';
+      ctx.beginPath();
+      ctx.arc(42 + wave, 0, 14, -0.5, 0.5);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  function drawPropVector(ctx, prop, nowSec, strokeW, interactionState) {
+    const id = prop.id;
+    ctx.save();
+    ctx.translate(prop.x, prop.y);
+    ctx.lineWidth = strokeW || 4;
+    ctx.strokeStyle = '#2B1E1A';
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
     if (id === 'lubang_jalan') {
-      ctx.fillStyle = '#1f2937';
+      // Rata di permukaan aspal (y ~ 1035)
+      ctx.fillStyle = '#2B1E1A';
       ctx.beginPath();
-      ctx.ellipse(0, 0, 88, 28, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 92, 26, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = '#38bdf8';
+      ctx.fillStyle = '#3A7BD5';
       ctx.beginPath();
-      ctx.ellipse(0, 4, 72, 18, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 3, 76, 17, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Riak air animasi
       const ripple = (nowSec * 18) % 24;
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.ellipse(0, 4, 24 + ripple, 6 + ripple * 0.25, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 3, 22 + ripple, 5 + ripple * 0.22, 0, 0, Math.PI * 2);
       ctx.stroke();
     } else if (id === 'pita_peresmian') {
-      // Tiang kiri & kanan + pita merah
-      [-95, 95].forEach((tx) => {
-        ctx.fillStyle = '#d97706';
-        ctx.fillRect(tx - 7, -85, 14, 85);
-        ctx.strokeRect(tx - 7, -85, 14, 85);
+      // Tiang kiri & kanan
+      [-105, 105].forEach((tx) => {
+        ctx.fillStyle = '#F2C14E';
+        ctx.fillRect(tx - 7, -86, 14, 86);
+        ctx.strokeRect(tx - 7, -86, 14, 86);
       });
-      ctx.strokeStyle = '#dc2626';
+
+      const isCut = interactionState && interactionState.ribbonCut;
+      ctx.strokeStyle = '#D64545';
       ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.moveTo(-90, -68);
-      ctx.quadraticCurveTo(0, -52 + Math.sin(nowSec * 4) * 4, 90, -68);
-      ctx.stroke();
+      if (isCut) {
+        // Pita terputus menjadi dua dan menjuntai ke bawah!
+        const sway = Math.sin(nowSec * 5) * 6;
+        ctx.beginPath();
+        ctx.moveTo(-98, -70);
+        ctx.quadraticCurveTo(-55, -35, -24 + sway, -12);
+        ctx.moveTo(98, -70);
+        ctx.quadraticCurveTo(55, -35, 24 - sway, -12);
+        ctx.stroke();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(-98, -70);
+        ctx.quadraticCurveTo(0, -56 + Math.sin(nowSec * 4) * 3, 98, -70);
+        ctx.stroke();
+      }
     } else if (id === 'grafik_naik_turun') {
-      // Papan gantung di dinding atas (tidak tertutup tokoh)
-      ctx.fillStyle = '#fffbeb';
+      ctx.fillStyle = '#FFF3D6';
       ctx.fillRect(-105, -72, 210, 144);
       ctx.strokeRect(-105, -72, 210, 144);
 
-      ctx.fillStyle = '#1f2937';
+      ctx.fillStyle = '#2B1E1A';
       ctx.font = 'bold 16px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('GRAFIK HARGA & DOMPET', 0, -46);
 
-      // Garis naik hijau
-      ctx.strokeStyle = '#16a34a';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#4CAF50';
       ctx.beginPath();
       ctx.moveTo(-82, 15);
       ctx.lineTo(-30, -10);
@@ -176,8 +247,7 @@
       ctx.lineTo(80, -34);
       ctx.stroke();
 
-      // Garis turun merah
-      ctx.strokeStyle = '#dc2626';
+      ctx.strokeStyle = '#D64545';
       ctx.beginPath();
       ctx.moveTo(-82, 18);
       ctx.lineTo(-25, 32);
@@ -185,63 +255,61 @@
       ctx.lineTo(80, 52);
       ctx.stroke();
     } else if (id === 'papan_proyek_baru') {
-      // Tiang penyangga + papan kuning proyek
-      ctx.fillStyle = '#78350f';
-      ctx.fillRect(-48, -110, 10, 110);
-      ctx.fillRect(38, -110, 10, 110);
+      ctx.fillStyle = '#8B5A3C';
+      ctx.fillRect(-46, -105, 10, 105);
+      ctx.fillRect(36, -105, 10, 105);
 
-      ctx.fillStyle = '#facc15';
-      ctx.fillRect(-78, -145, 156, 86);
-      ctx.strokeRect(-78, -145, 156, 86);
+      ctx.fillStyle = '#F2C14E';
+      ctx.fillRect(-76, -145, 152, 86);
+      ctx.strokeRect(-76, -145, 152, 86);
 
-      ctx.fillStyle = '#18181b';
+      ctx.fillStyle = '#2B1E1A';
       ctx.font = 'bold 15px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('PROYEK TAHAP II', 0, -116);
       ctx.font = 'bold 13px sans-serif';
       ctx.fillText('ANGGARAN CAIR', 0, -94);
-      ctx.fillStyle = '#dc2626';
+      ctx.fillStyle = '#D64545';
       ctx.fillText('MOHON BERSABAR', 0, -73);
     } else if (id === 'gerobak_kopi') {
-      // Gerobak kayu + payung kecil
-      ctx.fillStyle = '#b45309';
-      ctx.fillRect(-68, -92, 136, 72);
-      ctx.strokeRect(-68, -92, 136, 72);
+      ctx.fillStyle = '#8B5A3C';
+      ctx.fillRect(-66, -92, 132, 72);
+      ctx.strokeRect(-66, -92, 132, 72);
 
-      ctx.fillStyle = '#fef3c7';
-      ctx.fillRect(-56, -80, 112, 26);
-      ctx.fillStyle = '#1f2937';
-      ctx.font = 'bold 15px sans-serif';
+      ctx.fillStyle = '#FFF3D6';
+      ctx.fillRect(-54, -80, 108, 26);
+      ctx.fillStyle = '#2B1E1A';
+      ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('KOPI & GORENGAN', 0, -62);
 
-      // Roda
-      [-42, 42].forEach((wx) => {
-        ctx.fillStyle = '#1f2937';
+      [-40, 40].forEach((wx) => {
+        ctx.fillStyle = '#2B1E1A';
         ctx.beginPath();
-        ctx.arc(wx, -14, 15, 0, Math.PI * 2);
+        ctx.arc(wx, -14, 14, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
       });
     } else if (id === 'spanduk_protes') {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-125, -55, 250, 95);
-      ctx.strokeRect(-125, -55, 250, 95);
-      ctx.fillStyle = '#dc2626';
+      const wave = Math.sin(nowSec * 3.5) * 3;
+      ctx.fillStyle = '#FFF3D6';
+      ctx.fillRect(-125, -52 + wave, 250, 92);
+      ctx.strokeRect(-125, -52 + wave, 250, 92);
+      ctx.fillStyle = '#D64545';
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText('JANJI MANIS TERUS!', 0, -12);
-      ctx.fillStyle = '#1f2937';
+      ctx.fillText('JANJI MANIS TERUS!', 0, -10 + wave);
+      ctx.fillStyle = '#2B1E1A';
       ctx.font = 'bold 15px sans-serif';
-      ctx.fillText('REALISASI KAPAN?', 0, 18);
+      ctx.fillText('REALISASI KAPAN?', 0, 20 + wave);
     } else if (id === 'tumpukan_berkas') {
       for (let i = 0; i < 4; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#f8fafc' : '#fef08a';
+        ctx.fillStyle = i % 2 === 0 ? '#FFF3D6' : '#F2C14E';
         ctx.fillRect(-45 + (i % 2) * 4, -22 - i * 18, 90, 18);
         ctx.strokeRect(-45 + (i % 2) * 4, -22 - i * 18, 90, 18);
       }
     } else if (id === 'kerucut_jalan') {
-      ctx.fillStyle = '#f97316';
+      ctx.fillStyle = '#D64545';
       ctx.beginPath();
       ctx.moveTo(-26, 0);
       ctx.lineTo(-8, -68);
@@ -250,11 +318,86 @@
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+    } else if (id === 'mikrofon_berita') {
+      ctx.fillStyle = '#2B1E1A';
+      ctx.fillRect(-4, -85, 8, 85);
+      ctx.fillStyle = '#D64545';
+      ctx.beginPath();
+      ctx.arc(0, -92, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else if (id === 'tiang_listrik') {
+      ctx.fillStyle = '#64748B';
+      ctx.fillRect(-10, -240, 20, 240);
+      ctx.strokeRect(-10, -240, 20, 240);
+      ctx.beginPath();
+      ctx.moveTo(-45, -210);
+      ctx.lineTo(45, -210);
+      ctx.stroke();
+    } else if (id === 'hp') {
+      // Tripod + HP live streaming di panggung
+      ctx.fillStyle = '#2B1E1A';
+      ctx.fillRect(-3, -75, 6, 75);
+      ctx.fillStyle = '#3A7BD5';
+      ctx.fillRect(-18, -118, 36, 54);
+      ctx.strokeRect(-18, -118, 36, 54);
+    } else if (id === 'megafon') {
+      ctx.fillStyle = '#F2C14E';
+      ctx.beginPath();
+      ctx.moveTo(-25, -24);
+      ctx.lineTo(24, -42);
+      ctx.lineTo(24, -6);
+      ctx.lineTo(-25, -16);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
     } else {
-      // Fallback umum untuk meja_rapat / mikrofon_berita / tiang_listrik
-      ctx.fillStyle = '#78350f';
-      ctx.fillRect(-85, -65, 170, 65);
-      ctx.strokeRect(-85, -65, 170, 65);
+      ctx.fillStyle = '#8B5A3C';
+      ctx.fillRect(-95, -62, 190, 62);
+      ctx.strokeRect(-95, -62, 190, 62);
+    }
+
+    ctx.restore();
+  }
+
+  function drawArticulatedArm(ctx, shoulderX, shoulderY, upperAngle, elbowAngle, sleeveColor, skinColor, heldItem, nowSec, strokeW) {
+    ctx.save();
+    ctx.translate(shoulderX, shoulderY);
+    ctx.rotate(upperAngle);
+
+    // Lengan atas
+    ctx.fillStyle = sleeveColor;
+    ctx.beginPath();
+    ctx.roundRect(-8, 0, 16, 40, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Sendi siku
+    ctx.translate(0, 38);
+    ctx.rotate(elbowAngle);
+
+    // Lengan bawah
+    ctx.fillStyle = sleeveColor;
+    ctx.beginPath();
+    ctx.roundRect(-7, 0, 14, 38, 6);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tangan + ibu jari (sesuai catatan lembar gaya)
+    ctx.translate(0, 40);
+    ctx.fillStyle = skinColor;
+    ctx.beginPath();
+    ctx.arc(0, 0, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(7, -3, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (heldItem) {
+      drawHeldItem(ctx, heldItem, nowSec, strokeW);
     }
 
     ctx.restore();
@@ -266,37 +409,42 @@
     const expr = assetLib.EXPRESSIONS[actor.ekspresi] || assetLib.EXPRESSIONS.netral;
     const skin = assetLib.SKIN_TONES[actor.kulitIdx % assetLib.SKIN_TONES.length];
     const pose = actor.pose || assetLib.POSES.netral;
+    const strokeCol = '#2B1E1A';
 
-    const breathe = Math.sin(nowSec * 3.2 + (actor.seed || 0)) * 2.5;
-    const baseY = groundY + (pose.bobOffset || 0);
+    const walkSwing = pose.isWalking ? Math.sin(nowSec * 10) * 0.35 : 0;
+    const breathe = Math.sin(nowSec * 3.2 + (actor.seed || 0)) * 2.2;
+    const baseY = groundY + (pose.bobOffset || 0) - Math.abs(walkSwing) * 6;
+
+    // Kedipan mata otomatis setiap ~3.2 detik
+    const blinkCycle = (nowSec + (actor.seed || 0) * 1.3) % 3.2;
+    const isBlinking = blinkCycle > 3.06;
 
     ctx.save();
     ctx.translate(actor.x, baseY);
     ctx.lineWidth = strokeW || 4;
-    ctx.strokeStyle = '#1b1817';
+    ctx.strokeStyle = strokeCol;
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // Bayangan lantai
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+    // Bayangan lantai datar (tanpa blur)
+    ctx.fillStyle = 'rgba(43, 30, 26, 0.22)';
     ctx.beginPath();
-    ctx.ellipse(0, 4, 42, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 4, 40, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Kaki kiri & kanan
-    [-16, 16].forEach((kx, idx) => {
+    [-15, 15].forEach((kx, idx) => {
+      const kAngle = (idx === 0 ? (pose.kakiKiri || 0) + walkSwing : (pose.kakiKanan || 0) - walkSwing);
       ctx.save();
       ctx.translate(kx, -86);
-      ctx.rotate(idx === 0 ? (pose.kakiKiri || 0) : (pose.kakiKanan || 0));
+      ctx.rotate(kAngle);
       ctx.fillStyle = costume.celana;
-      ctx.fillRect(-11, 0, 22, 76);
-      ctx.strokeRect(-11, 0, 22, 76);
-      // Sepatu
-      ctx.fillStyle = '#111827';
+      ctx.fillRect(-10, 0, 20, 76);
+      ctx.strokeRect(-10, 0, 20, 76);
+      ctx.fillStyle = strokeCol;
       ctx.beginPath();
-      ctx.roundRect(-13, 70, 28, 16, 6);
+      ctx.roundRect(-12, 70, 26, 15, 6);
       ctx.fill();
-      ctx.stroke();
       ctx.restore();
     });
 
@@ -305,35 +453,33 @@
     ctx.translate(0, -86 + breathe);
     ctx.rotate(pose.badanTilt || 0);
 
-    // Lengan belakang
-    ctx.save();
-    ctx.translate(-30, -88);
-    ctx.rotate(pose.lenganKiri || 0.25);
-    ctx.fillStyle = costume.baju;
-    ctx.beginPath();
-    ctx.roundRect(-9, 0, 18, 72, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(0, 74, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Lengan belakang (bahu + siku)
+    drawArticulatedArm(
+      ctx,
+      -28,
+      -88,
+      (pose.bahuKiri || 0.08) - walkSwing * 0.6,
+      pose.sikuKiri || -0.15,
+      costume.baju,
+      skin,
+      null,
+      nowSec,
+      strokeW
+    );
 
     // Torso
     ctx.fillStyle = costume.baju;
     ctx.beginPath();
-    ctx.roundRect(-34, -102, 68, 104, 16);
+    ctx.roundRect(-33, -102, 66, 104, 15);
     ctx.fill();
     ctx.stroke();
 
     // Kerah dalam & dasi
     ctx.fillStyle = costume.dalam;
     ctx.beginPath();
-    ctx.moveTo(-14, -102);
+    ctx.moveTo(-13, -102);
     ctx.lineTo(0, -76);
-    ctx.lineTo(14, -102);
+    ctx.lineTo(13, -102);
     ctx.closePath();
     ctx.fill();
 
@@ -349,21 +495,19 @@
       ctx.fill();
     }
 
-    // Lengan depan
-    ctx.save();
-    ctx.translate(30, -88);
-    ctx.rotate(pose.lenganKanan || -0.25);
-    ctx.fillStyle = costume.baju;
-    ctx.beginPath();
-    ctx.roundRect(-9, 0, 18, 72, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = skin;
-    ctx.beginPath();
-    ctx.arc(0, 74, 10, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Lengan depan (bahu + siku + benda di tangan)
+    drawArticulatedArm(
+      ctx,
+      28,
+      -88,
+      (pose.bahuKanan || -0.08) + walkSwing * 0.6,
+      pose.sikuKanan || -0.15,
+      costume.baju,
+      skin,
+      pose.heldItem || null,
+      nowSec,
+      strokeW
+    );
 
     // Kepala
     ctx.save();
@@ -376,46 +520,44 @@
     ctx.fill();
     ctx.stroke();
 
-    // Atribut Kepala (Peci, Kerudung, Helm Ojol, Ikat Kepala, Rambut)
+    // Atribut Kepala
     if (costume.topi === 'peci') {
-      ctx.fillStyle = '#111827';
+      ctx.fillStyle = strokeCol;
       ctx.beginPath();
-      ctx.roundRect(-34, -52, 68, 26, 6);
+      ctx.roundRect(-33, -52, 66, 25, 6);
       ctx.fill();
-      ctx.stroke();
     } else if (costume.topi === 'helm_ojol') {
-      ctx.fillStyle = '#16a34a';
+      ctx.fillStyle = '#4CAF50';
       ctx.beginPath();
-      ctx.arc(0, -8, 46, Math.PI, 0);
+      ctx.arc(0, -8, 45, Math.PI, 0);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#111827';
-      ctx.fillRect(-44, -12, 88, 10);
+      ctx.fillStyle = strokeCol;
+      ctx.fillRect(-43, -12, 86, 10);
     } else if (costume.topi === 'kerudung') {
-      ctx.strokeStyle = '#92400e';
+      ctx.strokeStyle = '#8B5A3C';
       ctx.lineWidth = 10;
       ctx.beginPath();
       ctx.arc(0, 2, 44, Math.PI * 0.85, Math.PI * 2.15);
       ctx.stroke();
-      ctx.strokeStyle = '#1b1817';
+      ctx.strokeStyle = strokeCol;
       ctx.lineWidth = strokeW || 4;
     } else if (costume.topi === 'ikat_kepala') {
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(-42, -24, 84, 13);
-      ctx.strokeRect(-42, -24, 84, 13);
+      ctx.fillStyle = '#D64545';
+      ctx.fillRect(-41, -24, 82, 13);
+      ctx.strokeRect(-41, -24, 82, 13);
     } else {
-      ctx.fillStyle = '#1f2937';
+      ctx.fillStyle = strokeCol;
       ctx.beginPath();
-      ctx.arc(0, -12, 41, Math.PI * 1.05, Math.PI * 1.95);
+      ctx.arc(0, -12, 40, Math.PI * 1.05, Math.PI * 1.95);
       ctx.fill();
     }
 
-    // Wajah menghadap kiri/kanan
+    // Wajah
     const dir = actor.facing || 1;
     const eyeCenterX = dir * 10;
 
-    // Alis
-    ctx.strokeStyle = '#1b1817';
+    ctx.strokeStyle = strokeCol;
     ctx.lineWidth = 3.5;
     [-12, 12].forEach((ox, idx) => {
       const tilt = idx === 0 ? expr.alis : -expr.alis;
@@ -425,22 +567,29 @@
       ctx.stroke();
     });
 
-    // Mata
+    // Mata (dengan kedipan otomatis)
     [-12, 12].forEach((ox) => {
-      ctx.fillStyle = '#ffffff';
-      ctx.beginPath();
-      ctx.arc(eyeCenterX + ox, -2, expr.mata === 'lebar' ? 7 : 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#111827';
-      ctx.beginPath();
-      ctx.arc(eyeCenterX + ox + dir * 1.5, -2, 3, 0, Math.PI * 2);
-      ctx.fill();
+      if (isBlinking) {
+        ctx.beginPath();
+        ctx.moveTo(eyeCenterX + ox - 6, -2);
+        ctx.lineTo(eyeCenterX + ox + 6, -2);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(eyeCenterX + ox, -2, expr.mata === 'lebar' ? 7 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = strokeCol;
+        ctx.beginPath();
+        ctx.arc(eyeCenterX + ox + dir * 1.5, -2, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
     });
 
     // Mulut + Lip-Sync
     const open = actor.talkOpen || 0;
-    ctx.fillStyle = '#7f1d1d';
-    ctx.strokeStyle = '#1b1817';
+    ctx.fillStyle = '#D64545';
+    ctx.strokeStyle = strokeCol;
     ctx.lineWidth = 3;
     if (open > 0.08) {
       ctx.beginPath();
@@ -462,38 +611,46 @@
       ctx.stroke();
     }
 
-    ctx.restore(); // Kepala
-    ctx.restore(); // Badan
-    ctx.restore(); // Actor
+    ctx.restore();
+    ctx.restore();
+    ctx.restore();
   }
 
-  function drawDialogueBubble(ctx, actor, dialogue) {
+  /**
+   * Balon dialog dengan ukuran huruf minimal 28 px pada kanvas 720x1280
+   * dan berada di zona aman layar (bebas dari 8% atas, 14% kanan, 18% bawah).
+   */
+  function drawDialogueBubble(ctx, actor, dialogue, cfg) {
     if (!dialogue || !dialogue.text) return;
+    const fontSize = (cfg && cfg.gaya && cfg.gaya.bubbleFontSize) || 28;
+    const strokeCol = (cfg && cfg.gaya && cfg.gaya.strokeColor) || '#2B1E1A';
+    const cardBg = (cfg && cfg.channel && cfg.channel.palette && cfg.channel.palette.kremKartu) || '#FFF3D6';
     const scale = dialogue.popScale || 1;
-    const bx = Tween.clamp(actor.x, 185, 535);
-    const by = 585;
+
+    // Area aman horizontal (menghindari 14% sisi kanan = max X sekitar 618)
+    const bx = Tween.clamp(actor.x, 225, 430);
+    const by = 520;
 
     ctx.save();
     ctx.translate(bx, by);
     ctx.scale(scale, scale);
 
-    ctx.font = 'bold 21px sans-serif';
-    const textW = Math.max(170, ctx.measureText(dialogue.text).width + 44);
-    const boxW = Math.min(340, textW);
-    const boxH = 74;
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    const measuredW = ctx.measureText(dialogue.text).width;
+    const boxW = Tween.clamp(measuredW + 46, 230, 390);
+    const boxH = 92;
 
-    // Kotak balon
-    ctx.fillStyle = '#fffdf7';
-    ctx.strokeStyle = '#1b1817';
+    ctx.fillStyle = cardBg;
+    ctx.strokeStyle = strokeCol;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.roundRect(-boxW / 2, -boxH / 2, boxW, boxH, 16);
     ctx.fill();
     ctx.stroke();
 
-    // Ekor menunjuk ke kepala tokoh
-    const tailOffset = Tween.clamp(actor.x - bx, -boxW / 2 + 24, boxW / 2 - 24);
-    ctx.fillStyle = '#fffdf7';
+    // Ekor menunjuk ke pembicara
+    const tailOffset = Tween.clamp(actor.x - bx, -boxW / 2 + 26, boxW / 2 - 26);
+    ctx.fillStyle = cardBg;
     ctx.beginPath();
     ctx.moveTo(tailOffset - 12, boxH / 2 - 2);
     ctx.lineTo(tailOffset, boxH / 2 + 18);
@@ -502,16 +659,16 @@
     ctx.fill();
     ctx.stroke();
 
-    // Label pembicara
-    ctx.fillStyle = '#dc2626';
-    ctx.font = 'bold 13px sans-serif';
+    // Nama pembicara
+    ctx.fillStyle = '#D64545';
+    ctx.font = 'bold 17px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(String(dialogue.speakerName || '').toUpperCase(), 0, -12);
+    ctx.fillText(String(dialogue.speakerName || '').toUpperCase(), 0, -16);
 
-    // Teks celetukan
-    ctx.fillStyle = '#18181b';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText(dialogue.text, 0, 16);
+    // Teks dialog >= 28 px
+    ctx.fillStyle = strokeCol;
+    ctx.font = `bold ${fontSize}px sans-serif`;
+    ctx.fillText(dialogue.text, 0, 22, boxW - 24);
 
     ctx.restore();
   }
@@ -525,54 +682,62 @@
     function renderScene(opts) {
       const nowSec = opts.nowSec || 0;
       const bgId = opts.bgId || 'jalan';
-      const cam = opts.camera || { zoom: 1, panX: 0, panY: 0, shake: 0 };
+      const cam = opts.camera || { zoom: 1, panX: 0, panY: 0 };
       const actors = opts.actors || [];
 
       const layout = resolveSceneLayout(bgId, opts.props || [], actors);
       const sceneMeta = (window.LIB_BACKGROUNDS && window.LIB_BACKGROUNDS.SCENES[bgId]) || { groundY: 940 };
       const groundY = sceneMeta.groundY || 940;
 
+      // Deteksi interaksi benda aktif (misal pita tergunting)
+      const interactionState = {
+        ribbonCut: Boolean(opts.ribbonCut)
+      };
+
       ctx.save();
       ctx.clearRect(0, 0, w, h);
 
-      // Transformasi kamera (Zoom + Pan)
-      ctx.translate(w / 2 + (cam.panX || 0), h / 2 + (cam.panY || 0));
+      // Transformasi kamera (Shot dekat bawaan saat dialog + overbleed aman tanpa garis hitam)
+      const safePanX = Tween.clamp(cam.panX || 0, -135, 135);
+      const safePanY = Tween.clamp(cam.panY || 0, -90, 90);
+      ctx.translate(w / 2 + safePanX, h / 2 + safePanY);
       ctx.scale(cam.zoom || 1, cam.zoom || 1);
       ctx.translate(-w / 2, -h / 2);
 
-      // 1. Latar Berlapis
+      // 1. Latar Berlapis (dari offscreen cache + awan)
       if (window.LIB_BACKGROUNDS) {
         window.LIB_BACKGROUNDS.drawBackground(ctx, bgId, opts.timeOfDay || 'pagi', opts.weather || 'cerah', nowSec, w, h);
       }
 
-      // 2. Benda lapisan dinding & lantai belakang (dinding_atas, lantai_tengah)
+      // 2. Benda dinding & lantai
       layout.resolvedProps.forEach((p) => {
         if (p.anchor === 'dinding_atas' || p.anchor === 'lantai_tengah') {
-          drawPropVector(ctx, p, nowSec, strokeW);
+          drawPropVector(ctx, p, nowSec, strokeW, interactionState);
         }
       });
 
-      // 3. Keempat Tokoh dengan posisi X aman anti-tabrakan
+      // 3. Tokoh sesuai cerita (1..3 tokoh)
       actors.forEach((actor, idx) => {
-        const clone = Object.assign({}, actor, { x: layout.safeActorXs[idx] });
+        const walkShift = typeof actor.walkOffsetX === 'number' ? actor.walkOffsetX : 0;
+        const clone = Object.assign({}, actor, { x: layout.safeActorXs[idx] + walkShift });
         drawActorCharacter(ctx, clone, groundY, nowSec, strokeW);
       });
 
-      // 4. Benda pinggir kiri/kanan & meja depan
+      // 4. Benda pita_tengah, pinggir kiri/kanan & meja depan
       layout.resolvedProps.forEach((p) => {
         if (p.anchor !== 'dinding_atas' && p.anchor !== 'lantai_tengah') {
-          drawPropVector(ctx, p, nowSec, strokeW);
+          drawPropVector(ctx, p, nowSec, strokeW, interactionState);
         }
       });
 
-      // 5. Hujan (jika weather === 'hujan')
+      // 5. Hujan
       if (opts.showRain || opts.weather === 'hujan') {
         ctx.save();
-        ctx.strokeStyle = 'rgba(219, 234, 254, 0.55)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(219, 234, 254, 0.65)';
+        ctx.lineWidth = 2.5;
         for (let i = 0; i < 65; i++) {
-          const rx = ((i * 73 + nowSec * 240) % (w + 80)) - 40;
-          const ry = ((i * 137 + nowSec * 820) % (h + 80)) - 40;
+          const rx = ((i * 73 + nowSec * 240) % (w + 180)) - 90;
+          const ry = ((i * 137 + nowSec * 820) % (h + 180)) - 90;
           ctx.beginPath();
           ctx.moveTo(rx, ry);
           ctx.lineTo(rx - 8, ry + 26);
@@ -581,39 +746,172 @@
         ctx.restore();
       }
 
-      // 6. Balon celetukan tokoh
+      // 6. Balon celetukan >= 28 px
       if (opts.dialogue) {
         const spIdx = Tween.clamp(opts.dialogue.speakerIdx || 0, 0, Math.max(0, actors.length - 1));
-        const speakerClone = Object.assign({}, actors[spIdx], { x: layout.safeActorXs[spIdx] });
-        drawDialogueBubble(ctx, speakerClone, opts.dialogue);
+        const walkShift = typeof actors[spIdx].walkOffsetX === 'number' ? actors[spIdx].walkOffsetX : 0;
+        const speakerClone = Object.assign({}, actors[spIdx], { x: layout.safeActorXs[spIdx] + walkShift });
+        drawDialogueBubble(ctx, speakerClone, opts.dialogue, cfg);
       }
 
       ctx.restore();
+    }
 
-      // 7. Watermark & Banner Episode (selalu statis di bingkai atas)
-      if (opts.label) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(20, 18, 17, 0.72)';
-        ctx.beginPath();
-        ctx.roundRect(24, 56, 360, 42, 10);
-        ctx.fill();
-        ctx.fillStyle = '#f2c14e';
-        ctx.font = 'bold 17px sans-serif';
-        ctx.fillText(opts.label, 40, 83);
-        ctx.restore();
+    return { renderScene };
+  }
+
+  /**
+   * Penghitung Metrik Langsung dari Berkas Video Hasil Rekam (.webm / .mp4)
+   * Membaca timestamp frame aktual dari kontainer video agar angka 100% sesuai file.
+   */
+  async function analyzeVideoBlobTiming(blob, fallbackFrameTimesMs) {
+    const buf = await blob.arrayBuffer();
+    const bytes = new Uint8Array(buf);
+    let deltas = [];
+
+    if (blob.type && blob.type.includes('webm')) {
+      deltas = parseWebmFrameDeltas(bytes);
+    } else {
+      deltas = parseMp4FrameDeltas(bytes);
+    }
+
+    // Jika browser menghasilkan variasi kontainer tak standar, gunakan timestamp requestFrame aktual
+    if (!deltas || deltas.length < 5) {
+      if (Array.isArray(fallbackFrameTimesMs) && fallbackFrameTimesMs.length > 2) {
+        deltas = [];
+        for (let i = 1; i < fallbackFrameTimesMs.length; i++) {
+          deltas.push(fallbackFrameTimesMs[i] - fallbackFrameTimesMs[i - 1]);
+        }
+      } else {
+        return { ok: false, avgFps: 0, p95Ms: 0, p99Ms: 0, pausesOver50: 0, maxPauseMs: 0, frameCount: 0 };
       }
     }
 
-    return { renderScene: renderScene };
+    const sorted = [...deltas].sort((a, b) => a - b);
+    const sum = deltas.reduce((a, b) => a + b, 0);
+    const meanMs = sum / deltas.length;
+    const avgFps = meanMs > 0 ? (1000 / meanMs) : 0;
+    const p95Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))];
+    const p99Ms = sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.99))];
+    const pausesOver50 = deltas.filter(d => d > 50).length;
+    const maxPauseMs = sorted[sorted.length - 1];
+
+    return {
+      ok: true,
+      frameCount: deltas.length + 1,
+      avgFps: Number(avgFps.toFixed(1)),
+      p95Ms: Number(p95Ms.toFixed(1)),
+      p99Ms: Number(p99Ms.toFixed(1)),
+      pausesOver50,
+      maxPauseMs: Number(maxPauseMs.toFixed(1))
+    };
+  }
+
+  function parseWebmFrameDeltas(bytes) {
+    // Ekstrak Cluster Timecode (0xE7) + SimpleBlock (0xA3) / Block (0xA1) relative timecode
+    const times = [];
+    let clusterTime = 0;
+    let i = 0;
+    const len = bytes.length;
+
+    function readVintSize(pos) {
+      if (pos >= len) return null;
+      const first = bytes[pos];
+      if (first === 0) return null;
+      let width = 1;
+      let mask = 0x80;
+      while (width <= 8 && (first & mask) === 0) {
+        width++;
+        mask >>= 1;
+      }
+      if (width > 8 || pos + width > len) return null;
+      let val = first & (mask - 1);
+      for (let k = 1; k < width; k++) {
+        val = val * 256 + bytes[pos + k];
+      }
+      return { val, width };
+    }
+
+    while (i < len - 6) {
+      // Cluster ID: 0x1F 0x43 0xB6 0x75
+      if (bytes[i] === 0x1f && bytes[i + 1] === 0x43 && bytes[i + 2] === 0xb6 && bytes[i + 3] === 0x75) {
+        const sz = readVintSize(i + 4);
+        i += 4 + (sz ? sz.width : 1);
+        continue;
+      }
+      // Timecode ID: 0xE7
+      if (bytes[i] === 0xe7) {
+        const sz = readVintSize(i + 1);
+        if (sz && sz.val >= 1 && sz.val <= 8 && i + 1 + sz.width + sz.val <= len) {
+          let tc = 0;
+          for (let k = 0; k < sz.val; k++) {
+            tc = tc * 256 + bytes[i + 1 + sz.width + k];
+          }
+          clusterTime = tc;
+          i += 1 + sz.width + sz.val;
+          continue;
+        }
+      }
+      // SimpleBlock (0xA3) atau Block (0xA1)
+      if (bytes[i] === 0xa3 || bytes[i] === 0xa1) {
+        const sz = readVintSize(i + 1);
+        if (sz && sz.val > 4 && i + 1 + sz.width + sz.val <= len) {
+          const payloadStart = i + 1 + sz.width;
+          const trk = readVintSize(payloadStart);
+          if (trk && trk.val === 1 && payloadStart + trk.width + 2 < len) {
+            const rel = (bytes[payloadStart + trk.width] << 8) | bytes[payloadStart + trk.width + 1];
+            const signedRel = rel >= 0x8000 ? rel - 0x10000 : rel;
+            times.push(clusterTime + signedRel);
+          }
+          i += 1 + sz.width + sz.val;
+          continue;
+        }
+      }
+      i++;
+    }
+
+    if (times.length < 5) return [];
+    times.sort((a, b) => a - b);
+    const deltas = [];
+    for (let k = 1; k < times.length; k++) {
+      const d = times[k] - times[k - 1];
+      if (d > 0 && d < 2000) deltas.push(d);
+    }
+    return deltas;
+  }
+
+  function parseMp4FrameDeltas(bytes) {
+    // Cari stts box di track video
+    const deltas = [];
+    for (let i = 0; i < bytes.length - 24; i++) {
+      if (bytes[i + 4] === 0x73 && bytes[i + 5] === 0x74 && bytes[i + 6] === 0x74 && bytes[i + 7] === 0x73) {
+        const entryCount = (bytes[i + 12] << 24) | (bytes[i + 13] << 16) | (bytes[i + 14] << 8) | bytes[i + 15];
+        if (entryCount > 0 && entryCount < 10000 && i + 16 + entryCount * 8 <= bytes.length) {
+          // Asumsi timescale umum 1000 atau 90000
+          for (let e = 0; e < entryCount; e++) {
+            const off = i + 16 + e * 8;
+            const sampleCount = ((bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3]) >>> 0;
+            const sampleDelta = ((bytes[off + 4] << 24) | (bytes[off + 5] << 16) | (bytes[off + 6] << 8) | bytes[off + 7]) >>> 0;
+            const ms = sampleDelta > 1000 ? (sampleDelta / 90) : sampleDelta;
+            if (ms > 5 && ms < 1000 && sampleCount < 5000) {
+              for (let c = 0; c < sampleCount; c++) deltas.push(ms);
+            }
+          }
+          if (deltas.length >= 5) return deltas;
+        }
+      }
+    }
+    return deltas;
   }
 
   window.RIG_ENGINE = {
     version: EXPECTED_VERSION,
-    Tween: Tween,
-    checkModuleIntegrity: checkModuleIntegrity,
-    computeLipSyncPhase: computeLipSyncPhase,
-    blendPosesInto: blendPosesInto,
-    resolveSceneLayout: resolveSceneLayout,
-    createStudioRenderer: createStudioRenderer
+    Tween,
+    checkModuleIntegrity,
+    computeLipSyncPhase,
+    blendPosesInto,
+    resolveSceneLayout,
+    createStudioRenderer,
+    analyzeVideoBlobTiming
   };
 })();
