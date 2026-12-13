@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fase 2 CP 2.1 — Naskah POV Narator & Log butuh_aset</title>
+  <style>
+    :root {
+      --bg: #141211;
+      --card: #1f1b19;
+      --border: #3a312d;
+      --text: #f5efe6;
+      --muted: #b8aba0;
+      --accent: #f2c14e;
+      --ok: #6dbe45;
+      --danger: #d64545;
+      --blue: #3a7bd5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    header, .panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    header h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    header p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .boot-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(109, 190, 69, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(109, 190, 69, 0.4);
+    }
+    .boot-badge.err {
+      background: rgba(214, 69, 69, 0.2);
+      color: #ff8e8e;
+      border-color: var(--danger);
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      position: relative;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud-live {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(20, 18, 17, 0.84);
+      padding: 5px 9px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .narration-box {
+      background: #26211e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    button {
+      border: 1px solid var(--border);
+      background: #2b2522;
+      color: var(--text);
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { background: var(--ok); color: #141211; }
+    button.accent { background: var(--accent); color: #141211; }
+    button.blue { background: var(--blue); color: #fff; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #26211e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .toggle-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+    .report-box {
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+  <script src="./niche-config.js?v=15" defer></script>
+  <script src="./lib-backgrounds.js?v=15" defer></script>
+  <script src="./lib-assets.js?v=15" defer></script>
+  <script src="./rig-engine.js?v=15" defer></script>
+</head>
+<body>
+
+  <header>
+    <h1>Fase 2 CP 2.1 — Naskah POV Narator & Log butuh_aset</h1>
+    <p>Menguji naskah satir per kalimat dengan narasi POV narator, pemanis lip-sync & bubble celetukan singkat, serta pencatatan otomatis benda yang belum ada di perpustakaan.</p>
+    <div id="bootStatus" class="boot-badge">Memeriksa versi modul...</div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+    <div class="hud-live">
+      <span id="hudBeat">Kalimat 1/4</span>
+      <span id="hudTime">0.0s / 12.0s</span>
+      <span id="hudFps">30 fps</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="narrationLive" class="narration-box">POV Narator: siap diputar.</div>
+    <div class="btn-row">
+      <button id="btnPlayScript" class="primary">▶️ Putar Naskah (12d)</button>
+      <button id="btnStopScript">⏹️ Mode Kalimat</button>
+    </div>
+    <div class="btn-grid-3">
+      <button id="btnB1">Kalimat 1</button>
+      <button id="btnB2">Kalimat 2</button>
+      <button id="btnB3">Kalimat 3</button>
+    </div>
+    <button id="btnB4" class="blue">Kalimat 4 (Punchline + Aset Baru)</button>
+
+    <div class="toggle-row">
+      <span>Pemanis Lip-Sync & Bubble Celetukan</span>
+      <input type="checkbox" id="chkCameo" checked />
+    </div>
+
+    <div class="panel-title">Log Struktur Naskah & butuh_aset</div>
+    <div id="logBox" class="report-box">Memuat log...</div>
+    <button id="btnCopyLog" class="accent">📋 Salin Log CP 2.1</button>
+  </div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  const bootEl = document.getElementById('bootStatus');
+  const integrity = window.RIG_ENGINE.checkModuleIntegrity();
+  if (!integrity.ok) {
+    bootEl.className = 'boot-badge err';
+    bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
+    return;
+  }
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Fase 2 • CP 2.1)`;
+
+  const cfg = window.NICHE_CONFIG;
+  const assets = window.LIB_ASSETS;
+  const engine = window.RIG_ENGINE;
+  const canvas = document.getElementById('stage');
+  const renderer = engine.createStudioRenderer(canvas, cfg);
+  const FRAME_MS = 1000 / cfg.gaya.fps;
+
+  const actors = [
+    { x: 130, facing: 1, kostum: 'pejabat_berjas', kulitIdx: 0, rambut: 'klimis', ekspresi: 'senang', talkOpen: 0, seed: 0.2, showTag: false, pose: { ...assets.POSES.netral } },
+    { x: 275, facing: -1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', talkOpen: 0, seed: 1.1, showTag: false, pose: { ...assets.POSES.netral } },
+    { x: 435, facing: -1, kostum: 'ibu_ibu', kulitIdx: 1, rambut: 'hitam', ekspresi: 'kaget', talkOpen: 0, seed: 2.0, showTag: false, pose: { ...assets.POSES.netral } },
+    { x: 590, facing: -1, kostum: 'ojol', kulitIdx: 3, rambut: 'hitam', ekspresi: 'sedih', talkOpen: 0, seed: 2.8, showTag: false, pose: { ...assets.POSES.netral } }
+  ];
+
+  // Naskah POV narator per kalimat + pemanis celetukan singkat + uji benda baru
+  const SCRIPT_BEATS = [
+    {
+      start: 0.0,
+      end: 3.0,
+      narration: 'Pagi hari aspal baru diresmikan, sorenya langsung jadi kolam dadakan.',
+      bgId: 'jalan',
+      timeOfDay: 'pagi',
+      weather: 'cerah',
+      label: 'POV Narator • Kalimat 1',
+      props: [{ id: 'lubang_jalan', x: 355, y: 955 }],
+      cameoActorIdx: 1,
+      cameoSpeaker: 'Demonstran',
+      cameoText: 'Kolam gratis nih!',
+      camFrom: { zoom: 1.16, panX: 30, panY: 20 },
+      camTo: { zoom: 1.10, panX: 0, panY: 15 },
+      poses: ['diam', 'menunjuk', 'bereaksi', 'diam'],
+      exprs: ['senang', 'marah', 'kaget', 'netral']
+    },
+    {
+      start: 3.0,
+      end: 6.0,
+      narration: 'Di ruang rapat, semua sepakat masalah teknis diurus tahun depan.',
+      bgId: 'ruang_rapat',
+      timeOfDay: 'sore',
+      weather: 'cerah',
+      label: 'POV Narator • Kalimat 2',
+      props: [{ id: 'pita_peresmian', x: 355, y: 925 }],
+      cameoActorIdx: 0,
+      cameoSpeaker: 'Pejabat Berjas',
+      cameoText: 'Yang penting gunting pita!',
+      camFrom: { zoom: 1.18, panX: 140, panY: 20 },
+      camTo: { zoom: 1.12, panX: 70, panY: 15 },
+      poses: ['bicara', 'diam', 'diam', 'diam'],
+      exprs: ['senang', 'netral', 'netral', 'sedih']
+    },
+    {
+      start: 6.0,
+      end: 9.0,
+      narration: 'Sementara di warung kopi, grafik naik turun tapi dompet tetap datar.',
+      bgId: 'warung_kopi',
+      timeOfDay: 'malam',
+      weather: 'cerah',
+      label: 'POV Narator • Kalimat 3',
+      props: [{ id: 'grafik_naik_turun', x: 155, y: 830 }],
+      cameoActorIdx: 3,
+      cameoSpeaker: 'Ojol',
+      cameoText: 'Orderan sepi...',
+      camFrom: { zoom: 1.20, panX: -140, panY: 20 },
+      camTo: { zoom: 1.14, panX: -70, panY: 15 },
+      poses: ['diam', 'diam', 'bereaksi', 'berdiri_sedih'],
+      exprs: ['netral', 'netral', 'kaget', 'sedih']
+    },
+    {
+      start: 9.0,
+      end: 12.0,
+      narration: 'Besoknya papan proyek baru dipasang di sebelah lubang lama.',
+      bgId: 'jalan',
+      timeOfDay: 'pagi',
+      weather: 'hujan',
+      label: 'POV Narator • Punchline',
+      props: [
+        { id: 'lubang_jalan', x: 320, y: 955 },
+        { id: 'papan_proyek_baru', x: 525, y: 860 },
+        { id: 'gerobak_kopi', x: 145, y: 920 }
+      ],
+      cameoActorIdx: 2,
+      cameoSpeaker: 'Ibu-ibu',
+      cameoText: 'Lagi, Bu?!',
+      camFrom: { zoom: 1.15, panX: 0, panY: 20 },
+      camTo: { zoom: 1.05, panX: 0, panY: 10 },
+      poses: ['netral', 'menunjuk', 'bereaksi', 'diam'],
+      exprs: ['senang', 'marah', 'kaget', 'sedih']
+    }
+  ];
+
+  // Kumpulkan ID benda dari naskah yang belum terdaftar di LIB_ASSETS.PROPS
+  const butuhAsetList = [];
+  const butuhAsetSet = new Set();
+  for (let i = 0; i < SCRIPT_BEATS.length; i++) {
+    const prList = SCRIPT_BEATS[i].props || [];
+    for (let j = 0; j < prList.length; j++) {
+      const pid = prList[j].id;
+      if (!assets.PROPS[pid] && !butuhAsetSet.has(pid)) {
+        butuhAsetSet.add(pid);
+        butuhAsetList.push({ id: pid, munculDiKalimat: i + 1 });
+      }
+    }
+  }
+
+  const state = {
+    mode: 'inspect',
+    beatIdx: 0,
+    startClock: 0,
+    elapsed: 0,
+    cameoEnabled: true
+  };
+
+  const narrationEl = document.getElementById('narrationLive');
+  const logBoxEl = document.getElementById('logBox');
+  const hudBeatEl = document.getElementById('hudBeat');
+  const hudTimeEl = document.getElementById('hudTime');
+  const hudFpsEl = document.getElementById('hudFps');
+
+  function updateLogText() {
+    const assetSummary = butuhAsetList.length
+      ? butuhAsetList.map(x => `  - ${x.id} (Kalimat ${x.munculDiKalimat})`).join('\n')
+      : '  - (tidak ada aset kurang)';
+
+    const beatSummary = SCRIPT_BEATS.map((b, i) =>
+      `  K${i + 1} [${b.start.toFixed(1)}s-${b.end.toFixed(1)}s | ${b.bgId}]: "${b.narration}" | Celetukan: "${b.cameoText}"`
+    ).join('\n');
+
+    logBoxEl.textContent =
+      `CP 2.1 — STRUKTUR NASKAH POV NARATOR\n` +
+      `• Jumlah Kalimat : ${SCRIPT_BEATS.length} kalimat (total 12.0s)\n` +
+      `• Pemanis Lip-Sync & Bubble : ${state.cameoEnabled ? 'AKTIF' : 'NONAKTIF'}\n` +
+      `• Otomatis butuh_aset (${butuhAsetList.length} item):\n${assetSummary}\n\n` +
+      `Rincian Kalimat:\n${beatSummary}`;
+  }
+  updateLogText();
+
+  function renderBeatFrame(beat, localT, nowSec) {
+    const dur = Math.max(0.1, beat.end - beat.start);
+    const camEase = engine.Tween.easeInOutCubic(engine.Tween.clamp(localT / 0.8, 0, 1));
+    const zoom = engine.Tween.lerp(beat.camFrom.zoom, beat.camTo.zoom, camEase);
+    const panX = engine.Tween.lerp(beat.camFrom.panX, beat.camTo.panX, camEase);
+    const panY = engine.Tween.lerp(beat.camFrom.panY, beat.camTo.panY, camEase);
+
+    const showCameo = state.cameoEnabled && localT >= 0.35 && localT <= (dur - 0.35);
+
+    for (let i = 0; i < 4; i++) {
+      const a = actors[i];
+      a.ekspresi = beat.exprs[i];
+      a.talkOpen = (showCameo && i === beat.cameoActorIdx)
+        ? engine.computeLipSyncPhase(true, localT, beat.cameoText)
+        : 0;
+      const targetPose = assets.POSES[beat.poses[i]] || assets.POSES.netral;
+      const poseEase = engine.Tween.easeOutBack(engine.Tween.clamp(localT / 0.45, 0, 1));
+      engine.blendPosesInto(a.pose, assets.POSES.netral, targetPose, poseEase);
+    }
+
+    const popScale = engine.Tween.easeOutBack(engine.Tween.clamp((localT - 0.25) / 0.2, 0, 1));
+
+    renderer.renderScene({
+      nowSec,
+      heavyLoad: beat.weather === 'hujan',
+      bgId: beat.bgId,
+      timeOfDay: beat.timeOfDay,
+      weather: beat.weather,
+      showCrowd: false,
+      showRain: beat.weather === 'hujan',
+      showRoleTags: false,
+      props: beat.props,
+      label: beat.label,
+      camera: { zoom, panX, panY, shake: 0 },
+      dialogue: showCameo ? {
+        speakerIdx: beat.cameoActorIdx,
+        speakerName: beat.cameoSpeaker,
+        text: beat.cameoText,
+        popScale
+      } : null,
+      fadeAlpha: 0,
+      actors
+    });
+  }
+
+  let lastTs = performance.now();
+  let frameTick = 0;
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const deltaMs = now - lastTs;
+    if (deltaMs < FRAME_MS - 5.0) return;
+    lastTs = now;
+
+    let activeBeat = SCRIPT_BEATS[state.beatIdx] || SCRIPT_BEATS[0];
+    let localT = (now / 1000) % 3.0;
+
+    if (state.mode === 'play') {
+      state.elapsed = (now - state.startClock) / 1000;
+      const clampedT = Math.min(12.0, state.elapsed);
+      activeBeat = SCRIPT_BEATS[SCRIPT_BEATS.length - 1];
+      for (let i = 0; i < SCRIPT_BEATS.length; i++) {
+        if (clampedT >= SCRIPT_BEATS[i].start && clampedT < SCRIPT_BEATS[i].end) {
+          activeBeat = SCRIPT_BEATS[i];
+          state.beatIdx = i;
+          break;
+        }
+      }
+      localT = Math.max(0, clampedT - activeBeat.start);
+      if (state.elapsed >= 12.0) {
+        state.mode = 'inspect';
+      }
+    }
+
+    narrationEl.textContent = `POV Narator: "${activeBeat.narration}"`;
+    renderBeatFrame(activeBeat, localT, now / 1000);
+
+    if ((++frameTick % 5) === 0) {
+      hudBeatEl.textContent = `Kalimat ${state.beatIdx + 1}/${SCRIPT_BEATS.length}`;
+      hudTimeEl.textContent = `${Math.min(12.0, state.elapsed).toFixed(1)}s / 12.0s`;
+      hudFpsEl.textContent = `${Math.min(30, Math.round(1000 / Math.max(1, deltaMs)))} fps`;
+    }
+  }
+
+  function selectBeat(idx) {
+    state.mode = 'inspect';
+    state.beatIdx = idx;
+    state.elapsed = SCRIPT_BEATS[idx].start;
+  }
+
+  document.getElementById('btnPlayScript').onclick = () => {
+    state.mode = 'play';
+    state.startClock = performance.now();
+    state.elapsed = 0;
+  };
+  document.getElementById('btnStopScript').onclick = () => { state.mode = 'inspect'; };
+  document.getElementById('btnB1').onclick = () => selectBeat(0);
+  document.getElementById('btnB2').onclick = () => selectBeat(1);
+  document.getElementById('btnB3').onclick = () => selectBeat(2);
+  document.getElementById('btnB4').onclick = () => selectBeat(3);
+  document.getElementById('chkCameo').onchange = (e) => {
+    state.cameoEnabled = e.target.checked;
+    updateLogText();
+  };
+  document.getElementById('btnCopyLog').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(logBoxEl.textContent);
+      alert('Log CP 2.1 disalin!');
+    } catch (_) {
+      alert('Salin teks log secara manual.');
+    }
+  };
+
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
