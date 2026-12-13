@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fase 2 CP 2.2 — Potong Audio 2 Kelompok (Radius 0.50d) + Crossfade</title>
+  <style>
+    :root {
+      --bg: #141211;
+      --card: #1f1b19;
+      --border: #3a312d;
+      --text: #f5efe6;
+      --muted: #b8aba0;
+      --accent: #f2c14e;
+      --ok: #6dbe45;
+      --danger: #d64545;
+      --blue: #3a7bd5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    header, .panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    header h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    header p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: #2b2522;
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { background: var(--ok); color: #141211; }
+    button.accent { background: var(--accent); color: #141211; }
+    button.blue { background: var(--blue); color: #fff; }
+    .report-box {
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Fase 2 CP 2.2 — Potong Audio 2 Kelompok + Crossfade</h1>
+    <p>Uji pemotongan & penyambungan 4 kalimat naskah POV narator dengan 2 kelompok, pencarian titik hening radius 0.50d, dan crossfade 20ms.</p>
+  </header>
+
+  <div class="panel">
+    <div class="panel-title">1. Jalankan Uji & Pratinjau Suara Sambungan</div>
+    <div class="btn-row">
+      <button id="btnRunTest" class="primary">▶️ Jalankan Uji 2 Kelompok</button>
+      <button id="btnPreviewAudio" class="blue">🔊 Dengarkan Sambungan</button>
+    </div>
+    <button id="btnStopAudio">⏹️ Hentikan Suara</button>
+
+    <div class="panel-title">2. Laporan CP 2.2 (Siap Salin)</div>
+    <div id="reportBox" class="report-box">Tekan "▶️ Jalankan Uji 2 Kelompok" untuk menguji titik potong radius 0.50d + crossfade 20ms dan melihat metriknya.</div>
+    <button id="btnCopyReport" class="accent">📋 Salin Laporan CP 2.2</button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SAMPLE_RATE = 24000;
+  const RADIUS_SEC = 0.50;
+  const CROSSFADE_SEC = 0.020;
+
+  const LINES = [
+    { id: 'K1', text: 'Pagi hari aspal baru diresmikan, sorenya langsung jadi kolam dadakan.', targetDur: 3.0, group: 1 },
+    { id: 'K2', text: 'Di ruang rapat, semua sepakat masalah teknis diurus tahun depan.', targetDur: 3.0, group: 1 },
+    { id: 'K3', text: 'Sementara di warung kopi, grafik naik turun tapi dompet tetap datar.', targetDur: 3.0, group: 2 },
+    { id: 'K4', text: 'Besoknya papan proyek baru dipasang di sebelah lubang lama.', targetDur: 3.0, group: 2 }
+  ];
+
+  // Bangun buffer audio sintetis berpola kalimat + jeda hening alami per kelompok
+  function buildGroupBuffer(groupLines, seedOffset) {
+    const pauseSec = 0.35;
+    const totalSec = groupLines.reduce((acc, l) => acc + l.targetDur + pauseSec, 0.25);
+    const len = Math.floor(totalSec * SAMPLE_RATE);
+    const buf = new Float32Array(len);
+
+    let cursor = 0.12;
+    const ranges = [];
+
+    groupLines.forEach((line, idx) => {
+      const startSec = cursor;
+      const syllables = Math.max(8, Math.round(line.text.length * 0.42));
+      const sylDur = line.targetDur / syllables;
+
+      for (let s = 0; s < syllables; s++) {
+        const sStart = startSec + s * sylDur;
+        const sEnd = sStart + sylDur * 0.78; // jeda mikro antar-suku kata
+        const i0 = Math.floor(sStart * SAMPLE_RATE);
+        const i1 = Math.min(len, Math.floor(sEnd * SAMPLE_RATE));
+        const freq = 155 + ((idx * 17 + s * 11 + seedOffset) % 45);
+
+        for (let i = i0; i < i1; i++) {
+          const t = i / SAMPLE_RATE;
+          const env = Math.sin(Math.min(1, (t - sStart) / 0.03) * Math.PI * 0.5) *
+                      Math.sin(Math.min(1, (sEnd - t) / 0.04) * Math.PI * 0.5);
+          const voice =
+            0.22 * Math.sin(2 * Math.PI * freq * t) +
+            0.10 * Math.sin(2 * Math.PI * (freq * 2.02) * t) +
+            0.04 * Math.sin(2 * Math.PI * (freq * 3.01) * t);
+          buf[i] += voice * env;
+        }
+      }
+
+      const endSec = startSec + line.targetDur;
+      ranges.push({ id: line.id, startSec, endSec });
+      cursor = endSec + pauseSec;
+    });
+
+    return { buf, ranges };
+  }
+
+  function windowRms(buf, centerSec, halfWinSec) {
+    const startIdx = Math.max(0, Math.floor((centerSec - halfWinSec) * SAMPLE_RATE));
+    const endIdx = Math.min(buf.length, Math.ceil((centerSec + halfWinSec) * SAMPLE_RATE));
+    if (endIdx <= startIdx) return 0;
+    let sumSq = 0;
+    for (let i = startIdx; i < endIdx; i++) {
+      sumSq += buf[i] * buf[i];
+    }
+    return Math.sqrt(sumSq / (endIdx - startIdx));
+  }
+
+  // Cari titik RMS terendah di sekitar batas target dalam radius 0.50d
+  function findQuietCut(buf, idealSec, radiusSec) {
+    const step = 0.01;
+    let bestSec = idealSec;
+    let bestRms = Infinity;
+
+    for (let offset = -radiusSec; offset <= radiusSec + 1e-9; offset += step) {
+      const cand = Math.max(0.05, Math.min((buf.length / SAMPLE_RATE) - 0.05, idealSec + offset));
+      const rms = windowRms(buf, cand, 0.025);
+      if (rms < bestRms) {
+        bestRms = rms;
+        bestSec = cand;
+      }
+    }
+    return { cutSec: bestSec, rms: bestRms, delta: Math.abs(bestSec - idealSec) };
+  }
+
+  function sliceWithCrossfade(buf, startSec, endSec, fadeSec) {
+    const i0 = Math.max(0, Math.floor(startSec * SAMPLE_RATE));
+    const i1 = Math.min(buf.length, Math.floor(endSec * SAMPLE_RATE));
+    const out = new Float32Array(Math.max(1, i1 - i0));
+    for (let i = 0; i < out.length; i++) {
+      out[i] = buf[i0 + i];
+    }
+    const fadeSamples = Math.min(Math.floor(fadeSec * SAMPLE_RATE), Math.floor(out.length / 3));
+    for (let k = 0; k < fadeSamples; k++) {
+      const ratio = k / Math.max(1, fadeSamples);
+      out[k] *= ratio;
+      out[out.length - 1 - k] *= ratio;
+    }
+    return out;
+  }
+
+  function concatSegments(segments, fadeSec) {
+    const fadeSamples = Math.floor(fadeSec * SAMPLE_RATE);
+    if (!segments.length) return new Float32Array(1);
+    let totalLen = segments[0].length;
+    for (let i = 1; i < segments.length; i++) {
+      totalLen += Math.max(1, segments[i].length - fadeSamples);
+    }
+    const merged = new Float32Array(totalLen);
+    let pos = 0;
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      if (i === 0) {
+        merged.set(seg, 0);
+        pos = seg.length;
+      } else {
+        const overlapStart = Math.max(0, pos - fadeSamples);
+        for (let k = 0; k < fadeSamples && (overlapStart + k) < merged.length && k < seg.length; k++) {
+          merged[overlapStart + k] += seg[k];
+        }
+        const restStart = Math.min(seg.length, fadeSamples);
+        for (let k = restStart; k < seg.length; k++) {
+          const dstIdx = overlapStart + k;
+          if (dstIdx < merged.length) merged[dstIdx] = seg[k];
+        }
+        pos = overlapStart + seg.length;
+      }
+    }
+    return merged;
+  }
+
+  let lastMergedAudio = null;
+  let audioCtx = null;
+  let activeSource = null;
+
+  function stopAudio() {
+    if (activeSource) {
+      try { activeSource.stop(); } catch (_) {}
+      activeSource = null;
+    }
+  }
+
+  function runTest() {
+    const g1Lines = LINES.filter(l => l.group === 1);
+    const g2Lines = LINES.filter(l => l.group === 2);
+    const g1 = buildGroupBuffer(g1Lines, 3);
+    const g2 = buildGroupBuffer(g2Lines, 19);
+
+    const allSegments = [];
+    const metrics = [];
+
+    const groups = [
+      { name: 'Kelompok 1 (K1-K2)', data: g1, lines: g1Lines },
+      { name: 'Kelompok 2 (K3-K4)', data: g2, lines: g2Lines }
+    ];
+
+    groups.forEach((grp) => {
+      let prevCut = 0.05;
+      grp.lines.forEach((line, idx) => {
+        const rng = grp.data.ranges[idx];
+        const isLast = idx === grp.lines.length - 1;
+        const idealEnd = isLast ? Math.min(grp.data.buf.length / SAMPLE_RATE - 0.05, rng.endSec + 0.12) : rng.endSec + 0.15;
+        const cutInfo = isLast
+          ? { cutSec: idealEnd, rms: windowRms(grp.data.buf, idealEnd, 0.025), delta: 0 }
+          : findQuietCut(grp.data.buf, idealEnd, RADIUS_SEC);
+
+        const seg = sliceWithCrossfade(grp.data.buf, prevCut, cutInfo.cutSec, CROSSFADE_SEC);
+        allSegments.push(seg);
+
+        metrics.push({
+          id: line.id,
+          group: grp.name,
+          dur: (seg.length / SAMPLE_RATE).toFixed(2),
+          delta: cutInfo.delta.toFixed(2),
+          rms: cutInfo.rms.toFixed(4),
+          within03: cutInfo.delta <= 0.30
+        });
+        prevCut = cutInfo.cutSec;
+      });
+    });
+
+    lastMergedAudio = concatSegments(allSegments, CROSSFADE_SEC);
+
+    const maxDelta = Math.max(...metrics.map(m => parseFloat(m.delta)));
+    const avgRms = (metrics.reduce((s, m) => s + parseFloat(m.rms), 0) / metrics.length).toFixed(4);
+    const within03Pct = Math.round((metrics.filter(m => m.within03).length / metrics.length) * 100);
+    const totalMergedDur = (lastMergedAudio.length / SAMPLE_RATE).toFixed(2);
+    const pass = parseFloat(avgRms) <= 0.020 && maxDelta <= 0.50;
+
+    const rows = metrics.map(m =>
+      `  - ${m.id} (${m.group}): dur ${m.dur}s | selisih ${m.delta}d | RMS potong ${m.rms}`
+    ).join('\n');
+
+    document.getElementById('reportBox').textContent =
+      `LAPORAN CP 2.2 — POTONG AUDIO 2 KELOMPOK + CROSSFADE\n` +
+      `• Strategi       : 2 Kelompok | Radius ${RADIUS_SEC.toFixed(2)}d | Crossfade ${Math.round(CROSSFADE_SEC * 1000)}ms\n` +
+      `• Durasi Gabungan: ${totalMergedDur}s (4 kalimat)\n` +
+      `• Batas <= 0.3d : ${within03Pct}% | Selisih Maks: ${maxDelta.toFixed(2)}d\n` +
+      `• Rata-rata RMS  : ${avgRms} (target <= 0.0200)\n` +
+      `• Status Gerbang : ${pass ? 'LULUS CP 2.2' : 'PERLU PENYESUAIAN'}\n\n` +
+      `Rincian Potongan:\n${rows}`;
+  }
+
+  function playMergedAudio() {
+    if (!lastMergedAudio) runTest();
+    stopAudio();
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+
+    const audioBuf = audioCtx.createBuffer(1, lastMergedAudio.length, SAMPLE_RATE);
+    audioBuf.getChannelData(0).set(lastMergedAudio);
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = audioBuf;
+    src.connect(audioCtx.destination);
+    src.onended = () => { if (activeSource === src) activeSource = null; };
+    src.start();
+    activeSource = src;
+  }
+
+  document.getElementById('btnRunTest').onclick = runTest;
+  document.getElementById('btnPreviewAudio').onclick = playMergedAudio;
+  document.getElementById('btnStopAudio').onclick = stopAudio;
+  document.getElementById('btnCopyReport').onclick = async () => {
+    const txt = document.getElementById('reportBox').textContent;
+    try {
+      await navigator.clipboard.writeText(txt);
+      alert('Laporan CP 2.2 disalin!');
+    } catch (_) {
+      alert('Salin laporan secara manual.');
+    }
+  };
+
+  runTest();
+})();
+</script>
+</body>
+</html>
