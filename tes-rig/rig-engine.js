@@ -333,7 +333,6 @@
 
       const isIndoor = bgSpec.kind === 'indoor';
 
-      // Lapisan 1: Langit / Dinding ruangan
       c.fillStyle = bgSpec.skyCol;
       c.fillRect(0, 0, W, groundY);
 
@@ -389,7 +388,6 @@
         c.fillRect(425, 295, 42, 110);
         c.strokeRect(425, 295, 42, 110);
 
-        // Meja panjang di latar belakang ruang rapat
         c.fillStyle = bgSpec.midCol;
         drawRoundRect(c, 55, groundY - 64, W - 110, 64, 12);
         c.fill();
@@ -469,7 +467,6 @@
         }
       }
 
-      // Lapisan bawah: Indoor memakai lantai polos/keramik/karpet tanpa rumput & tanah
       if (isIndoor) {
         c.fillStyle = bgSpec.groundCol;
         c.fillRect(0, groundY, W, 185);
@@ -478,7 +475,6 @@
         c.lineTo(W, groundY);
         c.stroke();
 
-        // Garis ubin lantai datar
         c.lineWidth = 2.5;
         for (let lx = 0; lx <= W; lx += 180) {
           c.beginPath();
@@ -560,7 +556,7 @@
       }
     });
 
-    // 11 benda beranimasi + placeholder kotak berlabel untuk butuh_aset
+    // 13 benda beranimasi + placeholder kotak berlabel untuk butuh_aset
     function getPropSprite(propId, phaseTick) {
       const key = `prop:${propId}:${phaseTick}`;
       return getSprite(key, -110, -110, 220, 160, (sc) => {
@@ -736,6 +732,113 @@
           sc.lineTo(36, -30);
           sc.stroke();
           sc.restore();
+        } else if (propId === 'papan_proyek_baru') {
+          sc.fillStyle = pal.cokelatTua;
+          sc.fillRect(-62, -74, 8, 94);
+          sc.strokeRect(-62, -74, 8, 94);
+          sc.fillRect(54, -74, 8, 94);
+          sc.strokeRect(54, -74, 8, 94);
+
+          sc.fillStyle = pal.kuning;
+          drawRoundRect(sc, -68, -78, 136, 56, 8);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.merah;
+          drawRoundRect(sc, -62, -72, 124, 16, 4);
+          sc.fill();
+
+          sc.fillStyle = osc > 0 ? pal.merah : pal.kuning;
+          sc.beginPath();
+          sc.arc(52, -84, 7, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+
+          sc.textAlign = 'center';
+          sc.textBaseline = 'middle';
+          sc.fillStyle = pal.kremKartu;
+          sc.font = `800 12px ${config.gaya.fontUtama}`;
+          sc.fillText('PROYEK BARU', 0, -64);
+
+          sc.fillStyle = strokeCol;
+          sc.font = `800 14px ${config.gaya.fontUtama}`;
+          sc.fillText('ANGGARAN CAIR', 0, -39);
+        } else if (propId === 'gerobak_kopi') {
+          const bounce = osc * 1.5;
+          sc.save();
+          sc.translate(0, bounce);
+
+          sc.fillStyle = pal.cokelatTua;
+          sc.fillRect(-60, -84, 6, 48);
+          sc.strokeRect(-60, -84, 6, 48);
+          sc.fillRect(54, -84, 6, 48);
+          sc.strokeRect(54, -84, 6, 48);
+
+          sc.fillStyle = pal.hijauOjol;
+          drawRoundRect(sc, -72, -96, 144, 18, 7);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.kuning;
+          sc.fillRect(-66, -84, 132, 5);
+
+          sc.fillStyle = pal.merah;
+          drawRoundRect(sc, -36, -56, 16, 18, 3);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.putihKain;
+          drawRoundRect(sc, 18, -50, 12, 12, 2);
+          sc.fill();
+          sc.stroke();
+
+          sc.strokeStyle = pal.putihKain;
+          sc.lineWidth = 2.5;
+          sc.beginPath();
+          sc.moveTo(24, -54);
+          sc.quadraticCurveTo(24 + osc * 5, -62, 24, -70);
+          sc.stroke();
+          sc.strokeStyle = strokeCol;
+          sc.lineWidth = baseLineW;
+
+          sc.beginPath();
+          sc.moveTo(-66, -28);
+          sc.lineTo(-80, -32);
+          sc.lineTo(-80, -14);
+          sc.stroke();
+
+          sc.fillStyle = pal.cokelatMuda;
+          drawRoundRect(sc, -66, -38, 132, 46, 8);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.kremKartu;
+          drawRoundRect(sc, -46, -28, 92, 24, 5);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = strokeCol;
+          sc.font = `800 14px ${config.gaya.fontUtama}`;
+          sc.textAlign = 'center';
+          sc.textBaseline = 'middle';
+          sc.fillText('KOPI', 0, -16);
+          sc.restore();
+
+          sc.fillStyle = pal.hitamArang;
+          sc.beginPath();
+          sc.arc(-38, 12, 12, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+          sc.beginPath();
+          sc.arc(38, 12, 12, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.kuning;
+          sc.beginPath();
+          sc.arc(-38, 12, 4, 0, Math.PI * 2);
+          sc.arc(38, 12, 4, 0, Math.PI * 2);
+          sc.fill();
         } else {
           sc.fillStyle = pal.kremKartu;
           drawRoundRect(sc, -68, -42, 136, 54, 10);
