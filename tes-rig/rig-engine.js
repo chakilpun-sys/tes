@@ -196,6 +196,19 @@
     }
   }
 
+  // Penghitung fase buka mulut berdasarkan ritme suku kata dialog
+  function computeLipSyncPhase(isSpeaking, localSec, text) {
+    if (!isSpeaking || !text) return 0;
+    const syllables = Math.max(3, Math.round(text.length * 0.38));
+    const speed = Tween.clamp(syllables / 2.2, 4.5, 7.5);
+    const wave = Math.sin(localSec * speed * Math.PI * 2);
+    const pauseGate = Math.sin(localSec * 2.3);
+    if (pauseGate < -0.78) return 0;
+    if (wave > 0.25) return 1;
+    if (wave > -0.35) return 2;
+    return 0;
+  }
+
   function createStudioRenderer(canvas, config) {
     const W = config.gaya.lebar;
     const H = config.gaya.tinggi;
@@ -207,7 +220,6 @@
 
     const ctx = canvas.getContext('2d', { alpha: false });
 
-    // 1 Texture Atlas tunggal (1024x2048) untuk menghilangkan pergantian tekstur GPU per frame
     const ATLAS_W = 1024;
     const ATLAS_H = 2048;
     const atlasCanvas = document.createElement('canvas');
@@ -718,6 +730,79 @@
       });
     }
 
+    function getBubbleSprite(speakerLabel, text, accentTag) {
+      const key = `bubble:${speakerLabel}:${text}`;
+      const maxBoxW = 470;
+      const padX = 22;
+      const padY = 16;
+
+      // Hitung pemecahan baris terlebih dahulu agar ukuran sprite pas
+      atlasCtx.save();
+      atlasCtx.font = `700 23px ${config.gaya.fontUtama}`;
+      const words = String(text).split(/\s+/);
+      const lines = [];
+      let cur = '';
+      for (let i = 0; i < words.length; i++) {
+        const test = cur ? (cur + ' ' + words[i]) : words[i];
+        if (atlasCtx.measureText(test).width > maxBoxW - padX * 2 && cur) {
+          lines.push(cur);
+          cur = words[i];
+        } else {
+          cur = test;
+        }
+      }
+      if (cur) lines.push(cur);
+
+      let maxLineW = 140;
+      for (let i = 0; i < lines.length; i++) {
+        maxLineW = Math.max(maxLineW, atlasCtx.measureText(lines[i]).width);
+      }
+      atlasCtx.restore();
+
+      const boxW = Math.min(maxBoxW, Math.ceil(maxLineW + padX * 2));
+      const lineH = 30;
+      const headerH = 26;
+      const boxH = Math.ceil(padY * 2 + headerH + lines.length * lineH);
+
+      return getSprite(key, -6, -6, boxW + 14, boxH + 14, (sc) => {
+        // Bayangan kartu dialog
+        sc.fillStyle = 'rgba(43, 33, 24, 0.24)';
+        drawRoundRect(sc, 5, 6, boxW, boxH, 20);
+        sc.fill();
+
+        // Badan balon dialog
+        sc.fillStyle = pal.kremKartu;
+        sc.strokeStyle = strokeCol;
+        sc.lineWidth = baseLineW;
+        drawRoundRect(sc, 0, 0, boxW, boxH, 20);
+        sc.fill();
+        sc.stroke();
+
+        // Lencana nama pembicara
+        sc.font = `800 15px ${config.gaya.fontUtama}`;
+        const tagCol = accentTag || pal.kuning;
+        const badgeW = Math.min(boxW - 32, sc.measureText(speakerLabel).width + 20);
+        sc.fillStyle = tagCol;
+        drawRoundRect(sc, padX - 4, 11, badgeW, 22, 8);
+        sc.fill();
+        sc.strokeStyle = strokeCol;
+        sc.lineWidth = 2.5;
+        sc.stroke();
+
+        sc.fillStyle = strokeCol;
+        sc.textAlign = 'left';
+        sc.textBaseline = 'middle';
+        sc.fillText(speakerLabel, padX + 6, 22);
+
+        // Isi teks dialog
+        sc.font = `700 23px ${config.gaya.fontUtama}`;
+        sc.fillStyle = strokeCol;
+        for (let i = 0; i < lines.length; i++) {
+          sc.fillText(lines[i], padX, padY + headerH + 13 + i * lineH);
+        }
+      });
+    }
+
     (function prewarmActiveSet() {
       const costumes = window.LIB_ASSETS.COSTUMES;
       const exprs = window.LIB_ASSETS.EXPRESSIONS;
@@ -833,6 +918,29 @@
       ctx.translate(2, -RIG.torsoH + 4);
       ctx.rotate(pose.head);
       blitSprite(getHeadSprite(costumeId, costume, skinCol, hairCol, actor.ekspresi || 'netral', isBlinking));
+
+      // Gerak mulut lip-sync di atas sprite kepala atlas tanpa menambah tekstur
+      const talkOpen = actor.talkOpen || 0;
+      if (talkOpen > 0) {
+        ctx.fillStyle = skinCol;
+        drawRoundRect(ctx, 7, -23.5, 16, 15, 4);
+        ctx.fill();
+
+        ctx.strokeStyle = strokeCol;
+        ctx.lineWidth = baseLineW;
+        if (talkOpen === 1) {
+          ctx.fillStyle = pal.merah;
+          ctx.beginPath();
+          ctx.ellipse(15, -15.5, 6.2, 6.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = pal.hitamArang;
+          drawRoundRect(ctx, 9, -18.5, 12, 6, 3);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
       ctx.restore();
 
       drawArm(13, -RIG.torsoH + 17, pose.rUpper, pose.rFore, topCol, skinCol, costume.handItem || null);
@@ -844,6 +952,68 @@
         const tagSpr = getTagSprite(costume.label);
         ctx.drawImage(tagSpr.tex, tagSpr.ax, tagSpr.ay, tagSpr.aw, tagSpr.ah, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy, tagSpr.w, tagSpr.h);
       }
+
+      // Simpan koordinat puncak kepala di ruang dunia untuk balon dialog
+      actor._worldHeadX = actor.x + Math.sin(pose.torso) * (RIG.torsoH + RIG.headH * 0.45);
+      actor._worldHeadY = hipY - Math.cos(pose.torso) * (RIG.torsoH + RIG.headH * 0.85);
+    }
+
+    function drawSpeechBubble(dialogue, actors, driftZoom, clampedPanX, clampedPanY) {
+      if (!dialogue || !dialogue.text) return;
+      const speaker = actors[dialogue.speakerIdx] || actors[0];
+      if (!speaker) return;
+
+      const costume = window.LIB_ASSETS.COSTUMES[speaker.kostum] || window.LIB_ASSETS.COSTUMES.kakek_nenek;
+      const speakerLabel = dialogue.speakerName || costume.label;
+      const accentTag = pal[costume.topColor] || pal.kuning;
+      const bSpr = getBubbleSprite(speakerLabel, dialogue.text, accentTag);
+      const boxW = bSpr.w - 14;
+      const boxH = bSpr.h - 14;
+
+      const headSX = W / 2 + clampedPanX + ((speaker._worldHeadX || speaker.x) - W / 2) * driftZoom;
+      const headSY = H / 2 + clampedPanY + ((speaker._worldHeadY || (groundY - 165)) - H / 2) * driftZoom;
+
+      const pop = dialogue.popScale !== undefined ? dialogue.popScale : 1;
+      const bx = Tween.clamp(headSX - boxW * 0.46, 22, W - boxW - 22);
+      const by = Tween.clamp(headSY - boxH - 42, 192, 540);
+
+      const tipX = Tween.clamp(headSX, bx + 28, bx + boxW - 28);
+      const tipY = Tween.clamp(headSY - 12, by + boxH + 16, by + boxH + 42);
+
+      ctx.save();
+      if (pop < 0.999) {
+        const cx = bx + boxW / 2;
+        const cy = by + boxH;
+        ctx.translate(cx, cy);
+        ctx.scale(pop, pop);
+        ctx.translate(-cx, -cy);
+      }
+
+      // Ekor balon dialog menunjuk ke kepala pembicara aktif
+      ctx.fillStyle = pal.kremKartu;
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = baseLineW;
+      ctx.beginPath();
+      ctx.moveTo(tipX - 13, by + boxH - 4);
+      ctx.lineTo(tipX, tipY);
+      ctx.lineTo(tipX + 13, by + boxH - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Badan balon dialog dari atlas tunggal
+      ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, bx + bSpr.ox, by + bSpr.oy, bSpr.w, bSpr.h);
+
+      // Tutup garis batas di pangkal ekor agar menyatu mulus
+      ctx.fillStyle = pal.kremKartu;
+      ctx.beginPath();
+      ctx.moveTo(tipX - 10, by + boxH - 6);
+      ctx.lineTo(tipX, tipY - 6);
+      ctx.lineTo(tipX + 10, by + boxH - 6);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.restore();
     }
 
     let lastMotionHash = 0;
@@ -851,16 +1021,27 @@
     function renderScene(opts) {
       const nowSec = opts.nowSec;
       const heavy = Boolean(opts.heavyLoad);
-      const cam = opts.camera || { zoom: 1.0, panX: 0, panY: 0 };
+      const cam = opts.camera || { zoom: 1.0, panX: 0, panY: 0, shake: 0 };
 
-      const driftZoom = cam.zoom + Math.sin(nowSec * 1.6) * 0.004;
-      const driftX = cam.panX + Math.cos(nowSec * 1.2) * 1.5;
+      const shakeAmt = cam.shake || 0;
+      const shakeX = shakeAmt > 0 ? Math.sin(nowSec * 68) * shakeAmt : 0;
+      const shakeY = shakeAmt > 0 ? Math.cos(nowSec * 82) * shakeAmt * 0.7 : 0;
+
+      const driftZoom = Math.max(1.0, cam.zoom + Math.sin(nowSec * 1.6) * 0.004);
+      const rawPanX = cam.panX + Math.cos(nowSec * 1.2) * 1.5 + shakeX;
+      const rawPanY = cam.panY + shakeY;
+
+      // Kunci batas pan agar latar tidak pernah bocor garis hitam di tepi layar
+      const maxPanX = Math.max(0, (W * (driftZoom - 1)) / 2 - 2);
+      const maxPanY = Math.max(0, (H * (driftZoom - 1)) / 2 - 2);
+      const clampedPanX = Tween.clamp(rawPanX, -maxPanX, maxPanX);
+      const clampedPanY = Tween.clamp(rawPanY, -maxPanY, maxPanY);
 
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
 
-      ctx.translate(W / 2 + driftX, H / 2 + cam.panY);
+      ctx.translate(W / 2 + clampedPanX, H / 2 + clampedPanY);
       ctx.scale(driftZoom, driftZoom);
       ctx.translate(-W / 2, -H / 2);
 
@@ -894,7 +1075,7 @@
       }
       ctx.stroke();
 
-      // 5. Render 4 tokoh dari atlas tunggal
+      // 5. Render tokoh (maksimal 4 tokoh)
       const actors = opts.actors || [];
       let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
@@ -902,7 +1083,7 @@
         drawActor(a, nowSec);
         const breath = Math.round(Math.sin(nowSec * 3.4 + (a.seed || 0)) * 20);
         const blink = ((nowSec + (a.seed || 0)) % 3.1) > 2.95 ? 1 : 0;
-        actorSig = (actorSig * 31 + Math.round(a.x * 10) + breath + blink * 97 + Math.round(a.pose.torso * 100)) | 0;
+        actorSig = (actorSig * 31 + Math.round(a.x * 10) + breath + blink * 97 + (a.talkOpen || 0) * 19 + Math.round(a.pose.torso * 100)) | 0;
       }
 
       ctx.restore();
@@ -925,7 +1106,12 @@
         ctx.stroke();
       }
 
-      // 7. Kapsul label dari atlas tunggal
+      // 7. Balon dialog aktif (jika ada)
+      if (opts.dialogue) {
+        drawSpeechBubble(opts.dialogue, actors, driftZoom, clampedPanX, clampedPanY);
+      }
+
+      // 8. Kapsul label atas
       if (opts.label) {
         const bSpr = getBannerSprite(opts.label);
         ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, 40 + bSpr.ox, 122 + bSpr.oy, bSpr.w, bSpr.h);
@@ -957,6 +1143,7 @@
     fillWalkPose,
     fillRunPose,
     blendPosesInto,
+    computeLipSyncPhase,
     createStudioRenderer
   };
 })();
