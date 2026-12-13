@@ -172,10 +172,10 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=23" defer></script>
-  <script src="./lib-backgrounds.js?v=23" defer></script>
-  <script src="./lib-assets.js?v=23" defer></script>
-  <script src="./rig-engine.js?v=23" defer></script>
+  <script src="./niche-config.js?v=24" defer></script>
+  <script src="./lib-backgrounds.js?v=24" defer></script>
+  <script src="./lib-assets.js?v=24" defer></script>
+  <script src="./rig-engine.js?v=24" defer></script>
 </head>
 <body>
 
@@ -225,7 +225,7 @@
         <label>Kode Suara / Parameter Opsional</label>
         <input type="text" id="ttsVoiceCode" value="id-ID-ArdiNeural" />
       </div>
-      <div class="hint">Endpoint menerima POST JSON { text, voice, group } dan mengembalikan file audio atau JSON { audioBase64, mimeType }.</div>
+      <div class="hint">Pastikan Web App GAS di-deploy dengan akses "Siapa saja (Anyone)".</div>
     </div>
 
     <div id="paneSim" class="tab-pane">
@@ -365,6 +365,14 @@ window.addEventListener('DOMContentLoaded', () => {
   const scriptEditorEl = document.getElementById('scriptEditor');
   scriptEditorEl.value = JSON.stringify(DEFAULT_SCRIPT, null, 2);
 
+  // Simpan URL endpoint terakhir di localStorage supaya tidak perlu tempel berulang kali
+  const urlInputEl = document.getElementById('ttsEndpointUrl');
+  const savedUrl = localStorage.getItem('studio_tts_url');
+  if (savedUrl) urlInputEl.value = savedUrl;
+  urlInputEl.addEventListener('change', () => {
+    localStorage.setItem('studio_tts_url', urlInputEl.value.trim());
+  });
+
   const actors = [
     { x: 130, facing: 1, kostum: 'pejabat_berjas', kulitIdx: 0, rambut: 'klimis', ekspresi: 'senang', talkOpen: 0, seed: 0.2, showTag: false, pose: { ...assets.POSES.netral } },
     { x: 275, facing: -1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', talkOpen: 0, seed: 1.1, showTag: false, pose: { ...assets.POSES.netral } },
@@ -401,7 +409,6 @@ window.addEventListener('DOMContentLoaded', () => {
   }
   rebuildTimeline();
 
-  // --- Audio Engine (Real AudioBuffer + 2-Group Quiet Cut + Crossfade) ---
   let audioCtx = null;
   let masterAudioBuffer = null;
   let activeAudioSrc = null;
@@ -589,9 +596,10 @@ window.addEventListener('DOMContentLoaded', () => {
 
   async function fetchApiGroupAudio(ctx, endpointUrl, voiceCode, groupBeats, groupIdx) {
     const combinedText = groupBeats.map(b => b.narration).join(' ... ');
+    // Kirim sebagai simple POST (tanpa custom Content-Type JSON) agar melewati CORS preflight GAS
     const res = await fetch(endpointUrl, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      redirect: 'follow',
       body: JSON.stringify({
         text: combinedText,
         lines: groupBeats.map(b => b.narration),
@@ -600,19 +608,20 @@ window.addEventListener('DOMContentLoaded', () => {
       })
     });
     if (!res.ok) throw new Error(`HTTP ${res.status} dari endpoint TTS`);
-    const contentType = res.headers.get('content-type') || '';
-    let arrayBuf;
-    if (contentType.includes('application/json')) {
-      const json = await res.json();
-      if (!json.audioBase64) throw new Error('Respon JSON tidak berisi audioBase64');
-      const bin = atob(json.audioBase64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      arrayBuf = bytes.buffer;
-    } else {
-      arrayBuf = await res.arrayBuffer();
+    const rawText = await res.text();
+    let json;
+    try {
+      json = JSON.parse(rawText);
+    } catch (_) {
+      throw new Error('Respon GAS bukan JSON (cek izin deployment "Anyone"): ' + rawText.slice(0, 80));
     }
-    return await ctx.decodeAudioData(arrayBuf);
+    if (!json.ok || !json.audioBase64) {
+      throw new Error(json.error || 'Respon JSON tidak berisi audioBase64');
+    }
+    const bin = atob(json.audioBase64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return await ctx.decodeAudioData(bytes.buffer);
   }
 
   async function processAndSyncAudio() {
@@ -632,7 +641,7 @@ window.addEventListener('DOMContentLoaded', () => {
         const f1 = document.getElementById('fileGroup1').files[0];
         const f2 = document.getElementById('fileGroup2').files[0];
         if (!f1) {
-          throw new Error('Pilih minimal File Audio Kelompok 1 dulu (atau pindah ke tab Simulasi).');
+          throw new Error('Pilih minimal File Audio Kelompok 1 dulu (atau pindah ke tab Endpoint API / Simulasi).');
         }
         const buf1 = await ctx.decodeAudioData(await f1.arrayBuffer());
         if (f2) {
@@ -650,9 +659,10 @@ window.addEventListener('DOMContentLoaded', () => {
           audioModeLabel = `File TTS HP (1 File Utuh • ${buf1.sampleRate} Hz)`;
         }
       } else if (activeSourceMode === 'paneApi') {
-        const url = document.getElementById('ttsEndpointUrl').value.trim();
+        const url = urlInputEl.value.trim();
         const voice = document.getElementById('ttsVoiceCode').value.trim() || 'id-ID-ArdiNeural';
         if (!url) throw new Error('Isi URL Endpoint TTS terlebih dahulu.');
+        localStorage.setItem('studio_tts_url', url);
         const buf1 = await fetchApiGroupAudio(ctx, url, voice, g1Beats, 1);
         const rawBuf2 = await fetchApiGroupAudio(ctx, url, voice, g2Beats, 2);
         const buf2 = await resampleBufferIfNeeded(rawBuf2, buf1.sampleRate);
@@ -727,7 +737,6 @@ window.addEventListener('DOMContentLoaded', () => {
       masterAudioBuffer = ctx.createBuffer(1, mergedSamples.length, masterSr);
       masterAudioBuffer.getChannelData(0).set(mergedSamples);
 
-      // Kalibrasi ulang durasi total agar 100% sama dengan masterAudioBuffer.duration
       const exactAudioDur = masterAudioBuffer.duration;
       const sumBeatDur = rawBeats.reduce((s, b) => s + b.dur, 0);
       if (sumBeatDur > 0 && exactAudioDur > 0.5) {
@@ -741,7 +750,7 @@ window.addEventListener('DOMContentLoaded', () => {
       audioMetrics = newMetrics;
       scriptEditorEl.value = JSON.stringify(rawBeats, null, 2);
       updateReport();
-      alert(`Audio diproses! Total durasi sinkron: ${totalDur.toFixed(2)}s`);
+      alert(`Audio TTS diproses! Total durasi sinkron: ${totalDur.toFixed(2)}s`);
     } catch (err) {
       alert('Gagal memproses audio: ' + err.message);
     } finally {
@@ -750,7 +759,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // --- Playback & Muxed Video+Audio Recording ---
   const state = { mode: 'idle', startClock: 0, elapsed: 0, beatIdx: 0 };
   let recorder = null, activeStream = null, chunks = [], videoUrl = null, frameIntervals = [];
 
@@ -968,7 +976,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // UI Listeners
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.onclick = () => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
