@@ -1,192 +1,126 @@
-(() => {
+/**
+ * lib-assets.js v8.0.0
+ * Katalog 8 kostum tokoh, 6 ekspresi, 14 pose sendi, dan 11 benda ber-jangkar otomatis.
+ */
+(function () {
   'use strict';
 
-  const EXPECTED_VERSION = '7.2.0';
-  window.STUDIO_MODULES = window.STUDIO_MODULES || {};
-  window.STUDIO_MODULES['lib-assets'] = EXPECTED_VERSION;
+  const SKIN_TONES = ['#f5cba7', '#e5b28a', '#c68b59', '#9c6644'];
 
   const COSTUMES = {
-    kakek_nenek: {
-      label: 'Warga',
-      topColor: 'putihKain',
-      bottomColor: 'cokelatTua',
-      shoeColor: 'hitamArang',
-      stripeColor: 'kuning',
-      torsoProp: 'sarung',
-      headgear: 'peci',
-      hairStyle: 'uban_samping',
-      mustache: true,
-      handItem: null
-    },
     pejabat_berjas: {
-      label: 'Pejabat',
-      topColor: 'hitamArang',
-      bottomColor: 'hitamArang',
-      shoeColor: 'hitamArang',
-      stripeColor: 'merah',
-      torsoProp: 'jas_dasi',
-      headgear: null,
-      hairStyle: 'klimis',
-      mustache: true,
-      handItem: null
+      nama: 'Pejabat Berjas',
+      baju: '#1e293b',
+      dalam: '#ffffff',
+      dasi: '#dc2626',
+      celana: '#0f172a',
+      topi: 'peci'
     },
     demonstran: {
-      label: 'Demonstran',
-      topColor: 'putihKain',
-      bottomColor: 'biru',
-      shoeColor: 'hitamArang',
-      stripeColor: 'merah',
-      torsoProp: 'kaos_garis',
-      headgear: 'ikat_kepala',
-      hairStyle: 'acak',
-      mustache: false,
-      handItem: null
+      nama: 'Demonstran',
+      baju: '#dc2626',
+      dalam: '#fee2e2',
+      dasi: null,
+      celana: '#1f2937',
+      topi: 'ikat_kepala'
     },
     ibu_ibu: {
-      label: 'Ibu-ibu',
-      topColor: 'merah',
-      bottomColor: 'biru',
-      shoeColor: 'cokelatTua',
-      stripeColor: 'kuning',
-      torsoProp: 'daster_motif',
-      headgear: 'kerudung',
-      hairStyle: 'rapi',
-      mustache: false,
-      handItem: null
+      nama: 'Ibu-ibu Warga',
+      baju: '#d97706',
+      dalam: '#fef3c7',
+      dasi: null,
+      celana: '#78350f',
+      topi: 'kerudung'
     },
     ojol: {
-      label: 'Ojol',
-      topColor: 'hijauOjol',
-      bottomColor: 'hitamArang',
-      shoeColor: 'hitamArang',
-      stripeColor: 'kuning',
-      torsoProp: 'jaket_ojol',
-      headgear: 'helm_ojol',
-      hairStyle: 'rapi',
-      mustache: false,
-      handItem: 'hp'
+      nama: 'Driver Ojol',
+      baju: '#16a34a',
+      dalam: '#111827',
+      dasi: null,
+      celana: '#1f2937',
+      topi: 'helm_ojol'
     },
-    polisi: {
-      label: 'Petugas',
-      topColor: 'cokelatMuda',
-      bottomColor: 'cokelatTua',
-      shoeColor: 'hitamArang',
-      stripeColor: 'kuning',
-      torsoProp: 'seragam_lencana',
-      headgear: 'topi_polisi',
-      hairStyle: 'rapi',
-      mustache: true,
-      handItem: null
+    presenter_berita: {
+      nama: 'Presenter Berita',
+      baju: '#1d4ed8',
+      dalam: '#ffffff',
+      dasi: '#f59e0b',
+      celana: '#1e3a8a',
+      topi: null
     },
-    pedagang: {
-      label: 'Pedagang',
-      topColor: 'kuning',
-      bottomColor: 'biru',
-      shoeColor: 'cokelatTua',
-      stripeColor: 'merah',
-      torsoProp: 'celemek',
-      headgear: null,
-      hairStyle: 'jambul',
-      mustache: false,
-      handItem: null
+    warga_santai: {
+      nama: 'Warga Santai',
+      baju: '#0284c7',
+      dalam: '#e0f2fe',
+      dasi: null,
+      celana: '#334155',
+      topi: null
+    },
+    satpol_pp: {
+      nama: 'Petugas Lapangan',
+      baju: '#65a30d',
+      dalam: '#ecfccb',
+      dasi: null,
+      celana: '#365314',
+      topi: 'topi_petugas'
+    },
+    mahasiswa: {
+      nama: 'Mahasiswa',
+      baju: '#eab308',
+      dalam: '#ffffff',
+      dasi: null,
+      celana: '#1e293b',
+      topi: null
     }
+  };
+
+  const EXPRESSIONS = {
+    netral: { alis: 0, mata: 'normal', mulut: 'datar' },
+    senang: { alis: -2, mata: 'lengkungan', mulut: 'senyum' },
+    marah: { alis: 6, mata: 'tajam', mulut: 'geram' },
+    kaget: { alis: -5, mata: 'lebar', mulut: 'bulat' },
+    sedih: { alis: -4, mata: 'sayu', mulut: 'murung' },
+    sinis: { alis: 3, mata: 'sipit', mulut: 'miring' }
   };
 
   const POSES = {
-    netral: {
-      torso: 0.02,
-      head: 0.0,
-      lThigh: -0.04,
-      lShin: 0.08,
-      rThigh: 0.04,
-      rShin: 0.06,
-      lUpper: 0.12,
-      lFore: -0.22,
-      rUpper: -0.10,
-      rFore: -0.24
-    },
-    diam: {
-      torso: 0.03,
-      head: -0.04,
-      lThigh: -0.03,
-      lShin: 0.06,
-      rThigh: 0.03,
-      rShin: 0.06,
-      lUpper: 0.16,
-      lFore: -0.30,
-      rUpper: -0.12,
-      rFore: -0.32
-    },
-    bicara: {
-      torso: -0.04,
-      head: 0.06,
-      lThigh: -0.05,
-      lShin: 0.10,
-      rThigh: 0.05,
-      rShin: 0.08,
-      lUpper: -0.35,
-      lFore: -0.85,
-      rUpper: -0.58,
-      rFore: -0.95
-    },
-    menunjuk: {
-      torso: -0.06,
-      head: 0.04,
-      lThigh: -0.08,
-      lShin: 0.12,
-      rThigh: 0.08,
-      rShin: 0.08,
-      lUpper: 0.18,
-      lFore: -0.35,
-      rUpper: -1.35,
-      rFore: -0.15
-    },
-    bereaksi: {
-      torso: 0.08,
-      head: -0.12,
-      lThigh: -0.10,
-      lShin: 0.18,
-      rThigh: 0.10,
-      rShin: 0.18,
-      lUpper: -0.85,
-      lFore: -0.65,
-      rUpper: -0.95,
-      rFore: -0.55
-    },
-    berdiri_sedih: {
-      torso: 0.12,
-      head: 0.18,
-      lThigh: -0.02,
-      lShin: 0.08,
-      rThigh: 0.02,
-      rShin: 0.08,
-      lUpper: 0.08,
-      lFore: -0.15,
-      rUpper: 0.06,
-      rFore: -0.15
-    }
+    netral: { badanTilt: 0, kepalaTilt: 0, lenganKiri: 0.25, lenganKanan: -0.25, kakiKiri: 0, kakiKanan: 0, bobOffset: 0 },
+    diam: { badanTilt: 0, kepalaTilt: 0.02, lenganKiri: 0.22, lenganKanan: -0.22, kakiKiri: 0, kakiKanan: 0, bobOffset: 0 },
+    bicara: { badanTilt: 0.03, kepalaTilt: -0.04, lenganKiri: 0.55, lenganKanan: -0.75, kakiKiri: 0, kakiKanan: 0, bobOffset: -3 },
+    menunjuk: { badanTilt: 0.06, kepalaTilt: -0.02, lenganKiri: 0.2, lenganKanan: -1.35, kakiKiri: -0.05, kakiKanan: 0.05, bobOffset: -2 },
+    bereaksi: { badanTilt: -0.06, kepalaTilt: 0.06, lenganKiri: 1.05, lenganKanan: -1.05, kakiKiri: -0.08, kakiKanan: 0.08, bobOffset: -6 },
+    berdiri_sedih: { badanTilt: 0.07, kepalaTilt: 0.12, lenganKiri: 0.15, lenganKanan: -0.15, kakiKiri: 0, kakiKanan: 0, bobOffset: 4 },
+    angkat_tangan: { badanTilt: 0, kepalaTilt: -0.05, lenganKiri: 2.35, lenganKanan: -2.35, kakiKiri: 0, kakiKanan: 0, bobOffset: -5 },
+    silang_tangan: { badanTilt: -0.02, kepalaTilt: 0.03, lenganKiri: -0.6, lenganKanan: 0.6, kakiKiri: 0, kakiKanan: 0, bobOffset: 0 },
+    membungkuk: { badanTilt: 0.18, kepalaTilt: 0.15, lenganKiri: 0.35, lenganKanan: -0.35, kakiKiri: 0, kakiKanan: 0, bobOffset: 8 },
+    kaget_mundur: { badanTilt: -0.12, kepalaTilt: -0.08, lenganKiri: 1.2, lenganKanan: -1.2, kakiKiri: -0.12, kakiKanan: 0.04, bobOffset: -4 },
+    tepuk_tangan: { badanTilt: 0.02, kepalaTilt: -0.02, lenganKiri: -0.85, lenganKanan: 0.85, kakiKiri: 0, kakiKanan: 0, bobOffset: -3 },
+    pegang_kepala: { badanTilt: 0.04, kepalaTilt: 0.09, lenganKiri: 2.1, lenganKanan: -0.25, kakiKiri: 0, kakiKanan: 0, bobOffset: 2 },
+    jalan_kaki: { badanTilt: 0.04, kepalaTilt: 0, lenganKiri: -0.55, lenganKanan: 0.55, kakiKiri: 0.25, kakiKanan: -0.25, bobOffset: -4 },
+    hormat: { badanTilt: 0, kepalaTilt: 0, lenganKiri: 0.2, lenganKanan: -2.2, kakiKiri: 0, kakiKanan: 0, bobOffset: 0 }
   };
 
+  // Setiap benda punya anchor default agar otomatis terpasang rapi tanpa menutupi kaki tokoh
   const PROPS = {
-    lubang_jalan: true,
-    spanduk: true,
-    pita_peresmian: true,
-    hp_live: true,
-    mikrofon: true,
-    megafon: true,
-    tanaman_tumbuh: true,
-    pintu_ayun: true,
-    grafik_naik_turun: true,
-    koin_jatuh: true,
-    amplop: true,
-    papan_proyek_baru: true,
-    gerobak_kopi: true
+    lubang_jalan: { nama: 'Lubang Aspal Tergenang', anchor: 'lantai_tengah', blocksFeet: false, halfW: 95 },
+    pita_peresmian: { nama: 'Pita Peresmian', anchor: 'lantai_tengah', blocksFeet: false, halfW: 110 },
+    grafik_naik_turun: { nama: 'Papan Grafik Ekonomi', anchor: 'dinding_atas', blocksFeet: false, halfW: 105 },
+    papan_proyek_baru: { nama: 'Papan Proyek Baru', anchor: 'pinggir_kanan', blocksFeet: true, halfW: 85 },
+    gerobak_kopi: { nama: 'Gerobak Kopi Keliling', anchor: 'pinggir_kiri', blocksFeet: true, halfW: 85 },
+    mikrofon_berita: { nama: 'Mikrofon Liputan', anchor: 'meja_depan', blocksFeet: false, halfW: 45 },
+    tumpukan_berkas: { nama: 'Tumpukan Berkas Rapat', anchor: 'pinggir_kanan', blocksFeet: true, halfW: 65 },
+    spanduk_protes: { nama: 'Spanduk Tuntutan Warga', anchor: 'dinding_atas', blocksFeet: false, halfW: 120 },
+    meja_rapat: { nama: 'Meja Sidang Panjang', anchor: 'meja_depan', blocksFeet: false, halfW: 160 },
+    tiang_listrik: { nama: 'Tiang Kabel Semrawut', anchor: 'pinggir_kiri', blocksFeet: true, halfW: 45 },
+    kerucut_jalan: { nama: 'Kerucut Pembatas Jalan', anchor: 'pinggir_kanan', blocksFeet: true, halfW: 45 }
   };
 
   window.LIB_ASSETS = {
-    version: EXPECTED_VERSION,
-    COSTUMES,
-    POSES,
-    PROPS
+    version: '8.0.0',
+    SKIN_TONES: SKIN_TONES,
+    COSTUMES: COSTUMES,
+    EXPRESSIONS: EXPRESSIONS,
+    POSES: POSES,
+    PROPS: PROPS
   };
 })();
