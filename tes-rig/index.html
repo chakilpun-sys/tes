@@ -938,7 +938,7 @@
       document.getElementById('btnDownload').style.display = 'none';
       recordedFrameTimesMs = [];
 
-      // Prioritaskan VP8 / MP4 (akselerasi hardware di Android, bukan VP9 CPU)
+      // Prioritaskan MP4/H.264 (encoder hardware di mayoritas HP Android); VP8 hanya cadangan, VP9 dibuang (CPU)
       const videoStream = canvas.captureStream(cfg.gaya.fps);
       const tracks = [...videoStream.getVideoTracks()];
       if (streamDest && streamDest.stream.getAudioTracks().length > 0) {
@@ -947,7 +947,7 @@
       const muxed = new MediaStream(tracks);
       activeStream = muxed;
 
-      const mime = ['video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm', 'video/webm;codecs=vp9,opus']
+      const mime = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm']
         .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 
       chunks = [];
