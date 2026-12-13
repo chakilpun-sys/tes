@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Studio Animasi Satir v8.1.0 — Uji Final & Audit File</title>
+  <title>Studio Animasi Satir v8.1.1 — Uji Final & Audit File</title>
   <style>
     :root {
       --bg: #141211;
@@ -147,16 +147,16 @@
 <body>
 
   <header>
-    <h1>Studio @kabarsetengahsadar v8.1.0</h1>
-    <p>Tanpa watermark, teks balon ≥28 px, shot dekat dialog, interaksi benda (gunting pita, tunjuk lubang, angkat HP), BGM & SFX aktif, serta audit metrik langsung dari file video.</p>
-    <div id="bootStatus" class="boot-badge">Memuat modul studio v8.1.0...</div>
+    <h1>Studio @kabarsetengahsadar v8.1.1</h1>
+    <p>Tanpa watermark, teks balon ≥28 px, shot dekat dialog, interaksi benda (gunting pita, tunjuk lubang, angkat HP), BGM & SFX aktif, encoder VP8 ringan HP, serta audit EBML file video presisi.</p>
+    <div id="bootStatus" class="boot-badge">Memuat modul studio v8.1.1...</div>
   </header>
 
   <div class="stage-wrap">
     <canvas id="stage" width="720" height="1280"></canvas>
     <div class="hud-live">
       <span id="hudBeat">K1/4</span>
-      <span id="hudTime">0.0s / 13.0s</span>
+      <span id="hudTime">0.0s / 13.5s</span>
       <span id="hudFps">30 fps</span>
     </div>
   </div>
@@ -216,7 +216,7 @@
   'use strict';
 
   const MODULE_FILES = ['niche-config.js', 'lib-backgrounds.js', 'lib-assets.js', 'rig-engine.js'];
-  const VERSION_TAG = 'v=810';
+  const VERSION_TAG = 'v=811';
   const SEARCH_DIRS = ['./', './tes-rig/', './rig/'];
 
   function tryLoadScript(src) {
@@ -264,7 +264,7 @@
     const RADIUS_SEC = cfg.audioRules.radiusCutSec;
     const CROSSFADE_SEC = cfg.audioRules.crossfadeSec;
 
-    bootEl.textContent = `Studio Siap • Modul v${integrity.expected} • Offscreen Cache & Audit File Aktif`;
+    bootEl.textContent = `Studio Siap • Modul v${integrity.expected} • Hardware VP8 & Parser EBML Aktif`;
 
     const PRESETS = {
       cerita_interaksi: [
@@ -283,8 +283,8 @@
           cameoActorIdx: 0,
           cameoSpeaker: 'Demonstran',
           cameoText: 'Kolam gratis nih!',
-          camFrom: { zoom: 1.08, panX: 0, panY: 15 },
-          camTo: { zoom: 1.24, panX: 55, panY: 35 }
+          camFrom: { zoom: 1.06, panX: 0, panY: 14 },
+          camTo: { zoom: 1.20, panX: 45, panY: 28 }
         },
         {
           id: 'K2',
@@ -302,8 +302,8 @@
           cameoActorIdx: 0,
           cameoSpeaker: 'Pejabat',
           cameoText: 'Yang penting gunting pita!',
-          camFrom: { zoom: 1.10, panX: 20, panY: 15 },
-          camTo: { zoom: 1.26, panX: 60, panY: 32 }
+          camFrom: { zoom: 1.08, panX: 15, panY: 14 },
+          camTo: { zoom: 1.22, panX: 50, panY: 28 }
         },
         {
           id: 'K3',
@@ -320,8 +320,8 @@
           cameoActorIdx: 0,
           cameoSpeaker: 'Driver Ojol',
           cameoText: 'Live dulu, orderan sepi!',
-          camFrom: { zoom: 1.08, panX: 0, panY: 10 },
-          camTo: { zoom: 1.25, panX: 55, panY: 30 }
+          camFrom: { zoom: 1.06, panX: 0, panY: 10 },
+          camTo: { zoom: 1.20, panX: 45, panY: 26 }
         },
         {
           id: 'K4',
@@ -338,8 +338,8 @@
           cameoActorIdx: 0,
           cameoSpeaker: 'Ibu-ibu',
           cameoText: 'Anggaran cair lagi?!',
-          camFrom: { zoom: 1.06, panX: 0, panY: 12 },
-          camTo: { zoom: 1.22, panX: 45, panY: 28 }
+          camFrom: { zoom: 1.04, panX: 0, panY: 10 },
+          camTo: { zoom: 1.15, panX: 25, panY: 22 }
         }
       ],
       katalog_aset: [
@@ -359,7 +359,7 @@
           cameoSpeaker: 'Ojol',
           cameoText: 'Rekam pakai HP!',
           camFrom: { zoom: 1.04, panX: 0, panY: 10 },
-          camTo: { zoom: 1.16, panX: 0, panY: 18 }
+          camTo: { zoom: 1.15, panX: 0, panY: 18 }
         },
         {
           id: 'K2',
@@ -378,7 +378,7 @@
           cameoSpeaker: 'Pejabat',
           cameoText: 'Pita resmi digunting!',
           camFrom: { zoom: 1.04, panX: 0, panY: 10 },
-          camTo: { zoom: 1.18, panX: 25, panY: 20 }
+          camTo: { zoom: 1.16, panX: 20, panY: 18 }
         },
         {
           id: 'K3',
@@ -396,7 +396,7 @@
           cameoSpeaker: 'Demonstran',
           cameoText: 'Suara pakai megafon!',
           camFrom: { zoom: 1.04, panX: 0, panY: 10 },
-          camTo: { zoom: 1.18, panX: 25, panY: 20 }
+          camTo: { zoom: 1.16, panX: 20, panY: 18 }
         },
         {
           id: 'K4',
@@ -414,7 +414,7 @@
           cameoSpeaker: 'Presenter',
           cameoText: 'Breaking news malam!',
           camFrom: { zoom: 1.04, panX: 0, panY: 10 },
-          camTo: { zoom: 1.18, panX: 25, panY: 20 }
+          camTo: { zoom: 1.16, panX: 20, panY: 18 }
         }
       ],
       cp1_kostum: [
@@ -435,7 +435,7 @@
           cameoSpeaker: 'Pejabat',
           cameoText: 'Uji kostum 1 sampai 3!',
           camFrom: { zoom: 1.05, panX: 0, panY: 10 },
-          camTo: { zoom: 1.16, panX: 20, panY: 20 }
+          camTo: { zoom: 1.15, panX: 15, panY: 18 }
         },
         {
           id: 'K2',
@@ -454,7 +454,7 @@
           cameoSpeaker: 'Presenter',
           cameoText: 'Uji kostum 4 sampai 8!',
           camFrom: { zoom: 1.05, panX: 0, panY: 10 },
-          camTo: { zoom: 1.16, panX: 0, panY: 20 }
+          camTo: { zoom: 1.15, panX: 0, panY: 18 }
         }
       ]
     };
@@ -501,7 +501,7 @@
     }
     rebuildTimeline();
 
-    // --- Audio Engine: TTS + BGM Terdengar Jelas + SFX Transisi/Pop/Hujan ---
+    // --- Audio Engine ---
     let audioCtx = null;
     let masterAudioBuffer = null;
     let activeAudioNodes = [];
@@ -534,7 +534,6 @@
       const loopSec = 4.0;
       const buf = ctx.createBuffer(1, Math.floor(loopSec * sr), sr);
       const data = buf.getChannelData(0);
-      // Melodi marimba satir + bass line yang jelas di speaker HP
       const melody = [329.63, 392.00, 440.00, 392.00, 349.23, 329.63, 293.66, 392.00];
       const bass = [130.81, 130.81, 174.61, 174.61, 146.83, 146.83, 196.00, 196.00];
       const stepSec = loopSec / melody.length;
@@ -777,11 +776,10 @@
       }
     }
 
-    // --- Render, Perekaman Sinkron captureStream(0), & Audit File ---
-    const state = { mode: 'idle', startClock: 0, elapsed: 0, beatIdx: 0 };
-    let recorder = null, activeStream = null, streamDest = null, videoTrack = null, chunks = [], videoUrl = null;
+    // --- Render loop requestAnimationFrame + Hardware VP8 Encoder ---
+    const state = { mode: 'idle', startClock: 0, lastFrameWall: 0, elapsed: 0, beatIdx: 0 };
+    let recorder = null, activeStream = null, streamDest = null, chunks = [], videoUrl = null;
     let recordedFrameTimesMs = [];
-    let benchQueue = [];
 
     const narrationEl = document.getElementById('narrationLive');
     const hudBeatEl = document.getElementById('hudBeat');
@@ -800,7 +798,6 @@
       const localT = engine.Tween.clamp(t - beat.start, 0, beat.dur);
       const showCameo = Boolean(beat.cameoText) && localT >= 0.30 && localT <= (beat.dur - 0.30);
 
-      // SFX transisi adegan & pop dialog
       if (state.mode === 'play' || state.mode === 'record') {
         if (lastBeatIdx !== bIdx) {
           lastBeatIdx = bIdx;
@@ -812,7 +809,6 @@
         }
       }
 
-      // Auto-ducking BGM & SFX Hujan
       if (audioCtx && bgmGainNode) {
         const speechActive = Boolean(masterAudioBuffer) || showCameo;
         const targetBgm = speechActive ? cfg.audioRules.bgmDuckGain : cfg.audioRules.bgmIdleGain;
@@ -823,10 +819,9 @@
         rainGainNode.gain.setTargetAtTime(targetRain, audioCtx.currentTime, 0.10);
       }
 
-      // Kamera otomatis zoom ke shot dekat saat dialog aktif
       const camEase = engine.Tween.easeInOutCubic(engine.Tween.clamp(localT / 0.65, 0, 1));
-      const camFrom = beat.camFrom || { zoom: 1.08, panX: 0, panY: 12 };
-      const camTo = beat.camTo || (showCameo ? { zoom: 1.24, panX: 45, panY: 30 } : { zoom: 1.14, panX: 0, panY: 16 });
+      const camFrom = beat.camFrom || { zoom: 1.06, panX: 0, panY: 12 };
+      const camTo = beat.camTo || (showCameo ? { zoom: 1.20, panX: 35, panY: 24 } : { zoom: 1.12, panX: 0, panY: 14 });
       const zoom = engine.Tween.lerp(camFrom.zoom, camTo.zoom, camEase);
       const panX = engine.Tween.lerp(camFrom.panX, camTo.panX, camEase);
       const panY = engine.Tween.lerp(camFrom.panY, camTo.panY, camEase);
@@ -840,7 +835,6 @@
           ? engine.computeLipSyncPhase(true, localT, beat.cameoText)
           : 0;
 
-        // Gerak jalan berpindah posisi jika walkFromX / walkToX diatur
         if (typeof a.walkFromX === 'number' && typeof a.walkToX === 'number') {
           a.walkOffsetX = engine.Tween.lerp(a.walkFromX, a.walkToX, walkProgress);
           const activePoseKey = walkProgress < 0.85 ? 'jalan' : a.poseName;
@@ -874,9 +868,7 @@
         actors: cast
       });
 
-      // Dorong frame eksplisit ke MediaRecorder (captureStream(0))
-      if (state.mode === 'record' && videoTrack && typeof videoTrack.requestFrame === 'function') {
-        videoTrack.requestFrame();
+      if (state.mode === 'record') {
         recordedFrameTimesMs.push(performance.now());
       }
     }
@@ -887,7 +879,6 @@
         activeStream.getTracks().forEach((tr) => { try { tr.stop(); } catch (_) {} });
         activeStream = null;
       }
-      videoTrack = null;
       streamDest = null;
       lastBeatIdx = -1;
       lastCameoBeatIdx = -1;
@@ -933,7 +924,9 @@
       rainSrc.start(0);
       activeAudioNodes.push(rainSrc, rainGainNode);
 
-      state.startClock = performance.now();
+      const now = performance.now();
+      state.startClock = now;
+      state.lastFrameWall = now - FRAME_MS;
       state.elapsed = 0;
 
       if (!withRec) {
@@ -945,23 +938,22 @@
       document.getElementById('btnDownload').style.display = 'none';
       recordedFrameTimesMs = [];
 
-      // Gunakan captureStream(0) agar setiap frame dikendalikan langsung setelah render selesai
-      const videoStream = canvas.captureStream(0);
-      videoTrack = videoStream.getVideoTracks()[0];
-      const tracks = [videoTrack];
+      // Prioritaskan VP8 / MP4 (akselerasi hardware di Android, bukan VP9 CPU)
+      const videoStream = canvas.captureStream(cfg.gaya.fps);
+      const tracks = [...videoStream.getVideoTracks()];
       if (streamDest && streamDest.stream.getAudioTracks().length > 0) {
         tracks.push(...streamDest.stream.getAudioTracks());
       }
       const muxed = new MediaStream(tracks);
       activeStream = muxed;
 
-      const mime = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
+      const mime = ['video/webm;codecs=vp8,opus', 'video/mp4', 'video/webm', 'video/webm;codecs=vp9,opus']
         .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 
       chunks = [];
       const rec = mime
-        ? new MediaRecorder(muxed, { mimeType: mime, videoBitsPerSecond: 2500000 })
-        : new MediaRecorder(muxed, { videoBitsPerSecond: 2500000 });
+        ? new MediaRecorder(muxed, { mimeType: mime, videoBitsPerSecond: 2400000 })
+        : new MediaRecorder(muxed, { videoBitsPerSecond: 2400000 });
       recorder = rec;
 
       rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
@@ -1005,10 +997,12 @@
       rec.start();
     }
 
-    // Scheduler presisi 30 FPS (setInterval 33.3ms + rAF) mencegah selisih detak encoder
     let tick = 0;
-    function stepFrame() {
-      const now = performance.now();
+    function frameLoop(now) {
+      requestAnimationFrame(frameLoop);
+      if ((now - state.lastFrameWall) < (FRAME_MS - 3.5)) return;
+      state.lastFrameWall = now;
+
       if (state.mode === 'play' || state.mode === 'record') {
         state.elapsed = (now - state.startClock) / 1000;
         renderAt(Math.min(totalDur, state.elapsed), now / 1000);
@@ -1030,7 +1024,7 @@
         hudFpsEl.textContent = `30 fps`;
       }
     }
-    setInterval(stepFrame, FRAME_MS);
+    requestAnimationFrame(frameLoop);
 
     document.getElementById('btnProcessAudio').onclick = processTtsAudio;
     document.getElementById('btnPlaySync').onclick = () => startSession(false);
@@ -1048,7 +1042,8 @@
         startSession(true, (metrics) => {
           results.push({ run: runNumber, ...metrics });
           if (runNumber < 3) {
-            setTimeout(() => runNext(runNumber + 1), 600);
+            // Jeda 1.5 detik agar encoder GPU menyelesaikan penulisan blob sebelum jalan berikutnya
+            setTimeout(() => runNext(runNumber + 1), 1500);
           } else {
             btn.disabled = false;
             btn.textContent = '📊 Jalankan Uji Benchmark 3× Jalan (Auto-Tabel)';
