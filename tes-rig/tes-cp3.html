@@ -123,15 +123,15 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=9" defer></script>
-  <script src="./lib-assets.js?v=9" defer></script>
-  <script src="./rig-engine.js?v=9" defer></script>
+  <script src="./niche-config.js?v=10" defer></script>
+  <script src="./lib-assets.js?v=10" defer></script>
+  <script src="./rig-engine.js?v=10" defer></script>
 </head>
 <body>
 
   <header>
     <h1>Fase 1 Checkpoint 3 — Sequencer Multi-Adegan & Audio</h1>
-    <p>Uji rangkaian 3 adegan beruntun (Siang Cerah $\rightarrow$ Hujan Demo $\rightarrow$ Malam Satir), transisi antar-adegan, sintesis SFX bicara/transisi, serta ekspor video utuh siap unggah.</p>
+    <p>Uji rangkaian 3 adegan beruntun (Siang Cerah → Hujan Demo → Malam Satir), transisi antar-adegan, sintesis SFX bicara/transisi, serta ekspor video utuh siap unggah.</p>
     <div id="bootStatus" class="boot-badge">Memeriksa versi modul...</div>
   </header>
 
@@ -183,7 +183,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
     return;
   }
-  bootEl.textContent = `Modul Sinkron v${integrity.expected} (CP3 • Sequencer+Audio) • Niche: ${window.NICHE_CONFIG.nama}`;
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (CP3 • CleanStream) • Niche: ${window.NICHE_CONFIG.nama}`;
 
   const cfg = window.NICHE_CONFIG;
   const assets = window.LIB_ASSETS;
@@ -195,10 +195,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const hudFpsEl = document.getElementById('hudFps');
   const hudModeEl = document.getElementById('hudMode');
 
-  // Engine audio prosedural ringan (Web Audio API) yang ikut terekam ke MediaRecorder
+  // Engine audio prosedural dengan pembersihan node & destination per-run
   const soundFX = (() => {
     let actx = null;
-    let dest = null;
+    let runDest = null;
     let lastBlipAt = 0;
 
     function ensure() {
@@ -209,7 +209,24 @@ window.addEventListener('DOMContentLoaded', () => {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       actx = new AC();
-      dest = actx.createMediaStreamDestination();
+    }
+
+    function createRunAudioTrack() {
+      ensure();
+      if (!actx) return null;
+      runDest = actx.createMediaStreamDestination();
+      const tracks = runDest.stream.getAudioTracks();
+      return tracks.length ? tracks[0] : null;
+    }
+
+    function releaseRunAudio() {
+      if (runDest) {
+        try {
+          runDest.stream.getTracks().forEach((t) => t.stop());
+          runDest.disconnect();
+        } catch (_) {}
+        runDest = null;
+      }
     }
 
     function blipVoice(pitchHz, nowSec) {
@@ -227,7 +244,10 @@ window.addEventListener('DOMContentLoaded', () => {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
       osc.connect(gain);
       gain.connect(actx.destination);
-      if (dest) gain.connect(dest);
+      if (runDest) gain.connect(runDest);
+      osc.onended = () => {
+        try { osc.disconnect(); gain.disconnect(); } catch (_) {}
+      };
       osc.start(t);
       osc.stop(t + 0.08);
     }
@@ -245,16 +265,15 @@ window.addEventListener('DOMContentLoaded', () => {
       gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
       osc.connect(gain);
       gain.connect(actx.destination);
-      if (dest) gain.connect(dest);
+      if (runDest) gain.connect(runDest);
+      osc.onended = () => {
+        try { osc.disconnect(); gain.disconnect(); } catch (_) {}
+      };
       osc.start(t);
       osc.stop(t + 0.24);
     }
 
-    function getAudioTracks() {
-      return dest ? dest.stream.getAudioTracks() : [];
-    }
-
-    return { ensure, blipVoice, transitionChime, getAudioTracks };
+    return { ensure, createRunAudioTrack, releaseRunAudio, blipVoice, transitionChime };
   })();
 
   const actors = [
@@ -264,7 +283,6 @@ window.addEventListener('DOMContentLoaded', () => {
     { x: 590, facing: -1, kostum: 'kakek_nenek', kulitIdx: 2, rambut: 'uban', ekspresi: 'netral', talkOpen: 0, seed: 2.8, showTag: true, pose: { ...assets.POSES.netral } }
   ];
 
-  // 3 Adegan berurutan dalam satu timeline 15 detik
   const SCENES = [
     {
       id: 1,
@@ -375,7 +393,6 @@ window.addEventListener('DOMContentLoaded', () => {
     const dur = Math.max(0.1, sc.end - sc.start);
     const localT = engine.Tween.clamp(t - sc.start, 0, dur);
 
-    // Hitung fade-in & fade-out halus 0.28 detik pada pergantian antar-adegan
     let fadeAlpha = 0;
     if (sc.id > 1 && localT < 0.28) {
       fadeAlpha = 1 - (localT / 0.28);
@@ -438,7 +455,7 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Pemanasan awal ketiga adegan agar tidak ada jeda transisi
+  // Pemanasan awal ketiga adegan
   renderSequencerAt(1.0, 1.0, false);
   renderSequencerAt(6.0, 6.0, false);
   renderSequencerAt(11.2, 11.2, false);
@@ -446,11 +463,22 @@ window.addEventListener('DOMContentLoaded', () => {
   let lastTs = performance.now();
   let frameTick = 0;
   let recorder = null;
+  let activeStream = null;
   let chunks = [];
   let videoUrl = null;
   let batchLeft = 0;
   let runs = [];
   let prof = null;
+
+  function cleanupCaptureStream() {
+    if (activeStream) {
+      activeStream.getTracks().forEach((tr) => {
+        try { tr.stop(); } catch (_) {}
+      });
+      activeStream = null;
+    }
+    soundFX.releaseRunAudio();
+  }
 
   function median(arr) {
     const s = [...arr].sort((a, b) => a - b);
@@ -501,6 +529,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function startRun(withRec) {
     if (state.mode === 'record15') return;
+    cleanupCaptureStream();
     soundFX.ensure();
     lastSceneId = -1;
     const now = performance.now();
@@ -526,15 +555,15 @@ window.addEventListener('DOMContentLoaded', () => {
       .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
 
     const stream = canvas.captureStream(cfg.gaya.fps);
-    const audioTracks = soundFX.getAudioTracks();
-    for (let i = 0; i < audioTracks.length; i++) {
-      stream.addTrack(audioTracks[i]);
-    }
+    const audioTrack = soundFX.createRunAudioTrack();
+    if (audioTrack) stream.addTrack(audioTrack);
+    activeStream = stream;
 
     chunks = [];
-    recorder = mime
+    const rec = mime
       ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2600000 })
       : new MediaRecorder(stream, { videoBitsPerSecond: 2600000 });
+    recorder = rec;
 
     prof = {
       start: now,
@@ -546,9 +575,13 @@ window.addEventListener('DOMContentLoaded', () => {
       interrupted: false
     };
 
-    recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-    recorder.onstop = () => {
+    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      cleanupCaptureStream();
+
       if (prof.interrupted) {
+        recorder = null;
+        chunks = [];
         state.mode = 'idle';
         if (document.hidden) {
           pendingRetry = true;
@@ -556,14 +589,16 @@ window.addEventListener('DOMContentLoaded', () => {
         } else {
           acquireWakeLock();
           hudModeEl.textContent = 'ULANGI RUN...';
-          setTimeout(() => startRun(true), 600);
+          setTimeout(() => startRun(true), 800);
         }
         return;
       }
 
-      const actualMime = recorder.mimeType || mime || 'video/webm';
+      const actualMime = rec.mimeType || mime || 'video/webm';
       const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type: actualMime });
+      recorder = null;
+      chunks = [];
       videoUrl = URL.createObjectURL(blob);
 
       const dl = document.getElementById('btnDownload');
@@ -598,7 +633,7 @@ window.addEventListener('DOMContentLoaded', () => {
       if (batchLeft > 1) {
         batchLeft--;
         hudModeEl.textContent = `JEDA (${3 - batchLeft}/3)`;
-        setTimeout(() => startRun(true), 800);
+        setTimeout(() => startRun(true), 1200);
       } else {
         batchLeft = 0;
         releaseWakeLock();
@@ -608,7 +643,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     state.mode = 'record15';
     hudModeEl.textContent = batchLeft ? `● REC (${4 - batchLeft}/3)` : '● REC';
-    recorder.start();
+    rec.start();
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -619,7 +654,7 @@ window.addEventListener('DOMContentLoaded', () => {
     } else if (pendingRetry) {
       pendingRetry = false;
       acquireWakeLock();
-      setTimeout(() => startRun(true), 500);
+      setTimeout(() => startRun(true), 600);
     }
   });
 
