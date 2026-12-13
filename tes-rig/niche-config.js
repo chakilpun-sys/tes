@@ -1,99 +1,75 @@
 (() => {
   'use strict';
 
+  const EXPECTED_VERSION = '7.2.0';
   window.STUDIO_MODULES = window.STUDIO_MODULES || {};
-  window.STUDIO_MODULES['niche-config'] = '7.1.0';
+  window.STUDIO_MODULES['niche-config'] = EXPECTED_VERSION;
 
   window.NICHE_CONFIG = {
-    id: 'kabar_setengah_sadar',
-    nama: 'Kabar Setengah Sadar',
-    akunTujuan: ['youtube', 'facebook', 'tiktok'],
-
-    tts: {
-      suara: 'Puck',
-      modelUtama: 'gemini-3.8-flash-tts',
-      modelCadangan: 'gemini-3.8-flash-lite-tts',
-      jumlahKelompok: 2
-    },
-
+    version: EXPECTED_VERSION,
+    id: 'satir_tren_id',
+    nama: 'Satir Komedi Tren Indonesia',
+    suaraNarator: 'Puck',
+    modelTtsUtama: 'gemini-3.8-flash-tts',
+    modelTtsCadangan: 'gemini-3.8-flash-lite-tts',
+    daftarLatar: [
+      'jalan',
+      'ruang_rapat',
+      'warung_kopi',
+      'rumah_dalam',
+      'rumah_luar',
+      'pasar',
+      'studio_tv',
+      'gedung_pemerintah'
+    ],
+    daftarBenda: [
+      'lubang_jalan',
+      'spanduk',
+      'pita_peresmian',
+      'hp_live',
+      'mikrofon',
+      'megafon',
+      'tanaman_tumbuh',
+      'pintu_ayun',
+      'grafik_naik_turun',
+      'koin_jatuh',
+      'amplop'
+    ],
     gaya: {
       lebar: 720,
       tinggi: 1280,
       fps: 30,
-      garisWarna: '#2B1E1A',
       garisTebal: 4,
+      garisWarna: '#2B1E1A',
       fontUtama: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif',
+      bayangan: 'rgba(43, 30, 26, 0.12)',
       kulit: ['#F2C9A0', '#D9A066', '#B5754A', '#7A4A2B'],
       rambut: {
-        hitam: '#2B1E1A',
-        cokelat: '#5C3A21',
-        uban: '#ECE7E1',
-        pirang: '#D4A84F'
+        hitam: '#241D1A',
+        uban: '#C7C2BA',
+        cokelat: '#5A3A28',
+        klimis: '#241D1A'
       },
       palet: {
         langitSiang: '#8EC9F0',
-        langitHujan: '#6F869E',
         tanah: '#8B5A3C',
-        tanahDalam: '#5C3722',
+        tanahDalam: '#694129',
         rumput: '#6DBE45',
-        bukit: '#79BD57',
-        bukitHujan: '#5D9943',
+        bukit: '#79B465',
+        awan: '#F7F3E8',
+        siluetMassa: '#5A6570',
+        hujanGaris: 'rgba(220, 236, 250, 0.68)',
         merah: '#D64545',
         biru: '#3A7BD5',
-        biruGelap: '#244E8A',
         kuning: '#F2C14E',
         hijauDaun: '#4CAF50',
-        hijauOjol: '#2E9E4B',
-        hitamArang: '#2E2B29',
+        hijauOjol: '#2E8B57',
         putihKain: '#F4F1EA',
-        abuMuda: '#C7CED6',
-        cokelatPolisi: '#8A6D4B',
-        cokelatTua: '#5C3A21',
         kremKartu: '#FFF3D6',
-        awan: '#FFFFFF',
-        awanMendung: '#B5C2CF',
-        hujanTint: 'rgba(127, 147, 168, 0.20)',
-        hujanGaris: 'rgba(228, 242, 255, 0.72)',
-        bayangan: 'rgba(0, 0, 0, 0.12)',
-        siluetMassa: 'rgba(43, 30, 26, 0.34)'
-      },
-      presetTema: {
-        hangat: { aksen: '#F2C14E', kartu: '#FFF3D6' },
-        tegang: { aksen: '#D64545', kartu: '#FDE8E8' },
-        dingin: { aksen: '#3A7BD5', kartu: '#E8F1FD' }
+        cokelatTua: '#4E342E',
+        cokelatMuda: '#9C6B43',
+        hitamArang: '#2B2624'
       }
-    },
-
-    asetDiizinkan: {
-      latar: 'ALL',
-      kostum: [
-        'kakek_nenek',
-        'demonstran',
-        'polisi',
-        'pejabat_berjas',
-        'ibu_ibu',
-        'pedagang',
-        'ojol',
-        'anak_muda_hp'
-      ],
-      benda: 'ALL'
-    },
-
-    prompt: {
-      aturanKonten: [
-        'Satir menyasar perilaku dan pola pikir orang ramai lewat tokoh umum, bukan individu nyata yang disebut namanya.',
-        'Topik kripto dan saham tidak boleh terdengar seperti saran beli atau jual.',
-        'Narasi tidak boleh mengarang fakta, angka, atau kutipan tentang peristiwa nyata.'
-      ],
-      tahap1Cerita:
-        'Tulis fabel satir komedi 12 sampai 20 kalimat pendek. Setiap adegan satu kalimat maksimal 14 kata.',
-      tahap2Sutradara:
-        'Ubah setiap kalimat menjadi JSON adegan (latar, pemeran, aksi, benda, kamera, efek) hanya dengan ID dari perpustakaan.'
-    },
-
-    formatPublikasi: {
-      templateCaption: '{judul}\n\n{deskripsi}\n\n{hashtag}',
-      hashtagWajib: ['#komedisatir', '#animasi2d', '#ceritasingkat']
     }
   };
 })();
