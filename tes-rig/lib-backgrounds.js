@@ -1,6 +1,7 @@
 /**
- * lib-backgrounds.js v8.0.0
- * Perpustakaan 8 latar berlapis (indoor & outdoor) dengan zona aman benda otomatis.
+ * lib-backgrounds.js v8.1.0
+ * 8 latar flat vector berlapis dengan overbleed anti-garis-hitam
+ * dan cache offscreen canvas agar stabil 30 FPS di HP.
  */
 (function () {
   'use strict';
@@ -12,50 +13,54 @@
       tipe: 'outdoor',
       groundY: 940,
       anchors: {
-        dinding_atas: { x: 360, y: 520 },
-        lantai_tengah: { x: 355, y: 970 },
-        pinggir_kiri: { x: 112, y: 925 },
-        pinggir_kanan: { x: 585, y: 920 },
-        meja_depan: { x: 360, y: 960 }
+        dinding_atas: { x: 360, y: 500 },
+        lantai_tengah: { x: 360, y: 1035 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 118, y: 940 },
+        pinggir_kanan: { x: 600, y: 940 },
+        meja_depan: { x: 360, y: 955 }
       }
     },
     ruang_rapat: {
       id: 'ruang_rapat',
-      nama: 'Ruang Rapat Pejabat',
+      nama: 'Ruang Rapat & Peresmian',
       tipe: 'indoor',
-      groundY: 935,
+      groundY: 940,
       anchors: {
         dinding_atas: { x: 360, y: 470 },
-        lantai_tengah: { x: 360, y: 925 },
-        pinggir_kiri: { x: 120, y: 920 },
-        pinggir_kanan: { x: 585, y: 920 },
-        meja_depan: { x: 360, y: 935 }
+        lantai_tengah: { x: 360, y: 940 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 120, y: 940 },
+        pinggir_kanan: { x: 595, y: 940 },
+        meja_depan: { x: 360, y: 945 }
       }
     },
     warung_kopi: {
       id: 'warung_kopi',
       nama: 'Warung Kopi Pinggir Jalan',
       tipe: 'semi_indoor',
-      groundY: 938,
+      groundY: 940,
       anchors: {
-        dinding_atas: { x: 360, y: 485 },
-        lantai_tengah: { x: 360, y: 945 },
-        pinggir_kiri: { x: 112, y: 925 },
-        pinggir_kanan: { x: 585, y: 925 },
-        meja_depan: { x: 360, y: 935 }
+        dinding_atas: { x: 255, y: 465 },
+        lantai_tengah: { x: 360, y: 950 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 118, y: 940 },
+        pinggir_kanan: { x: 600, y: 940 },
+        meja_depan: { x: 360, y: 945 }
       }
     },
     kantor_kelurahan: {
       id: 'kantor_kelurahan',
       nama: 'Loket Kantor Pelayanan',
       tipe: 'indoor',
-      groundY: 935,
+      groundY: 940,
       anchors: {
         dinding_atas: { x: 360, y: 470 },
-        lantai_tengah: { x: 360, y: 935 },
-        pinggir_kiri: { x: 120, y: 925 },
-        pinggir_kanan: { x: 585, y: 925 },
-        meja_depan: { x: 360, y: 935 }
+        lantai_tengah: { x: 360, y: 940 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 120, y: 940 },
+        pinggir_kanan: { x: 595, y: 940 },
+        meja_depan: { x: 360, y: 945 }
       }
     },
     pasar_tradisional: {
@@ -65,23 +70,25 @@
       groundY: 940,
       anchors: {
         dinding_atas: { x: 360, y: 495 },
-        lantai_tengah: { x: 360, y: 960 },
-        pinggir_kiri: { x: 112, y: 925 },
-        pinggir_kanan: { x: 585, y: 925 },
-        meja_depan: { x: 360, y: 945 }
+        lantai_tengah: { x: 360, y: 1020 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 118, y: 940 },
+        pinggir_kanan: { x: 600, y: 940 },
+        meja_depan: { x: 360, y: 950 }
       }
     },
     studio_berita: {
       id: 'studio_berita',
       nama: 'Studio Siaran Berita',
       tipe: 'indoor',
-      groundY: 935,
+      groundY: 940,
       anchors: {
         dinding_atas: { x: 360, y: 465 },
-        lantai_tengah: { x: 360, y: 935 },
-        pinggir_kiri: { x: 120, y: 925 },
-        pinggir_kanan: { x: 585, y: 925 },
-        meja_depan: { x: 360, y: 935 }
+        lantai_tengah: { x: 360, y: 940 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 120, y: 940 },
+        pinggir_kanan: { x: 595, y: 940 },
+        meja_depan: { x: 360, y: 945 }
       }
     },
     perumahan: {
@@ -90,10 +97,11 @@
       tipe: 'outdoor',
       groundY: 940,
       anchors: {
-        dinding_atas: { x: 360, y: 510 },
-        lantai_tengah: { x: 360, y: 965 },
-        pinggir_kiri: { x: 112, y: 925 },
-        pinggir_kanan: { x: 585, y: 920 },
+        dinding_atas: { x: 360, y: 500 },
+        lantai_tengah: { x: 360, y: 1030 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 118, y: 940 },
+        pinggir_kanan: { x: 600, y: 940 },
         meja_depan: { x: 360, y: 950 }
       }
     },
@@ -104,210 +112,241 @@
       groundY: 940,
       anchors: {
         dinding_atas: { x: 360, y: 500 },
-        lantai_tengah: { x: 360, y: 955 },
-        pinggir_kiri: { x: 112, y: 925 },
-        pinggir_kanan: { x: 585, y: 920 },
-        meja_depan: { x: 360, y: 945 }
+        lantai_tengah: { x: 360, y: 1030 },
+        pita_tengah: { x: 360, y: 940 },
+        pinggir_kiri: { x: 118, y: 940 },
+        pinggir_kanan: { x: 600, y: 940 },
+        meja_depan: { x: 360, y: 950 }
       }
     }
   };
 
-  function drawSkyAndAtmosphere(ctx, w, h, timeOfDay, weather, palette, nowSec) {
-    let cols = palette.langitPagi;
-    if (timeOfDay === 'sore') cols = palette.langitSore;
-    else if (timeOfDay === 'malam') cols = palette.langitMalam;
+  // Cache offscreen canvas agar latar statis hanya digambar sekali per kombinasi (bgId + waktu + cuaca)
+  const staticCache = new Map();
 
-    const grad = ctx.createLinearGradient(0, 0, 0, h * 0.72);
-    grad.addColorStop(0, weather === 'hujan' ? '#4a5568' : cols[0]);
-    grad.addColorStop(1, weather === 'hujan' ? '#718096' : cols[1]);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
+  function drawStaticBackdrop(ctx, bgId, timeOfDay, weather, w, h) {
+    const cfg = window.NICHE_CONFIG || {
+      channel: {
+        palette: {
+          langitSiang: '#8EC9F0',
+          garisTepi: '#2B1E1A',
+          overlaySore: 'rgba(246, 178, 107, 0.25)',
+          overlayMalam: 'rgba(31, 42, 77, 0.45)',
+          overlayHujan: 'rgba(127, 147, 168, 0.22)'
+        }
+      }
+    };
+    const pal = cfg.channel.palette;
+    const strokeCol = pal.garisTepi || '#2B1E1A';
+    const id = SCENES[bgId] ? bgId : 'jalan';
 
-    // Matahari / Bulan
-    if (weather !== 'hujan') {
-      ctx.save();
-      ctx.fillStyle = timeOfDay === 'malam' ? '#fefcbf' : 'rgba(255, 244, 180, 0.85)';
-      ctx.beginPath();
-      ctx.arc(timeOfDay === 'sore' ? 560 : 150, timeOfDay === 'sore' ? 260 : 180, 44, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
+    // Area overbleed (-260 .. w+260) mencegah garis hitam di tepi saat kamera pan/zoom
+    const ox = -260;
+    const ow = w + 520;
+    const oy = -160;
+    const oh = h + 320;
 
-    // Awan bergerak pelan
     ctx.save();
-    ctx.fillStyle = weather === 'hujan' ? 'rgba(45, 55, 72, 0.65)' : 'rgba(255, 255, 255, 0.55)';
-    for (let i = 0; i < 4; i++) {
-      const cx = ((i * 220 + nowSec * (8 + i * 2)) % (w + 220)) - 110;
-      const cy = 130 + (i % 2) * 65;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = strokeCol;
+
+    if (id === 'ruang_rapat' || id === 'kantor_kelurahan' || id === 'studio_berita') {
+      const wallCol = id === 'ruang_rapat' ? '#EFE6D5' : (id === 'kantor_kelurahan' ? '#DBEAFE' : '#263244');
+      const wainscotCol = id === 'ruang_rapat' ? '#D2BFA3' : (id === 'kantor_kelurahan' ? '#93C5FD' : '#18202C');
+      const floorCol = id === 'ruang_rapat' ? '#8B5A3C' : (id === 'kantor_kelurahan' ? '#64748B' : '#334155');
+
+      ctx.fillStyle = wallCol;
+      ctx.fillRect(ox, oy, ow, 915 - oy);
+
+      ctx.fillStyle = wainscotCol;
+      ctx.fillRect(ox, 650, ow, 265);
+      ctx.fillStyle = strokeCol;
+      ctx.fillRect(ox, 646, ow, 6);
+
+      // Jendela / Bingkai latar
+      ctx.fillStyle = id === 'studio_berita' ? '#3A7BD5' : '#CBE4F9';
+      ctx.fillRect(65, 220, 210, 260);
+      ctx.strokeRect(65, 220, 210, 260);
       ctx.beginPath();
-      ctx.ellipse(cx, cy, 85, 28, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + 42, cy - 10, 62, 24, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(170, 220);
+      ctx.lineTo(170, 480);
+      ctx.moveTo(65, 350);
+      ctx.lineTo(275, 350);
+      ctx.stroke();
+
+      if (id === 'studio_berita') {
+        ctx.fillStyle = '#D64545';
+        ctx.fillRect(320, 235, 320, 72);
+        ctx.strokeRect(320, 235, 320, 72);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 26px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('SIARAN LANGSUNG', 480, 280);
+        ctx.textAlign = 'left';
+      } else {
+        // Bendera / Papan dekorasi dinding
+        ctx.fillStyle = '#D64545';
+        ctx.fillRect(475, 215, 165, 105);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(475, 320, 165, 105);
+        ctx.strokeRect(475, 215, 165, 210);
+      }
+
+      // Lantai ruangan
+      ctx.fillStyle = floorCol;
+      ctx.fillRect(ox, 915, ow, oh - 915);
+      ctx.fillStyle = strokeCol;
+      ctx.fillRect(ox, 912, ow, 5);
+    } else {
+      // Langit flat sesuai lembar gaya
+      ctx.fillStyle = pal.langitSiang || '#8EC9F0';
+      ctx.fillRect(ox, oy, ow, oh);
+
+      // Matahari disembunyikan saat hujan atau malam
+      if (weather !== 'hujan' && timeOfDay !== 'malam') {
+        ctx.fillStyle = '#F2C14E';
+        ctx.beginPath();
+        ctx.arc(timeOfDay === 'sore' ? 560 : 140, timeOfDay === 'sore' ? 270 : 190, 44, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      if (id === 'warung_kopi') {
+        // Dinding kayu warung
+        ctx.fillStyle = '#8B5A3C';
+        ctx.fillRect(ox, 310, ow, 605);
+        ctx.fillStyle = '#6E452C';
+        for (let y = 340; y < 910; y += 48) {
+          ctx.fillRect(ox, y, ow, 4);
+        }
+        // Atap terpal belang
+        for (let x = ox; x < ox + ow; x += 90) {
+          ctx.fillStyle = (Math.abs(Math.floor(x / 90)) % 2 === 0) ? '#D64545' : '#FFF3D6';
+          ctx.fillRect(x, 235, 90, 82);
+          ctx.strokeRect(x, 235, 90, 82);
+        }
+        // Papan menu warung di sudut kanan atas
+        ctx.fillStyle = '#2B1E1A';
+        ctx.fillRect(470, 360, 195, 130);
+        ctx.strokeStyle = '#F2C14E';
+        ctx.strokeRect(470, 360, 195, 130);
+        ctx.strokeStyle = strokeCol;
+        ctx.fillStyle = '#FFF3D6';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.fillText('KOPI HITAM   4K', 486, 398);
+        ctx.fillText('GORENGAN     2K', 486, 430);
+        ctx.fillText('CURHAT      0K', 486, 462);
+      } else if (id === 'gedung_dpr') {
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillRect(100, 440, 520, 475);
+        ctx.strokeRect(100, 440, 520, 475);
+        ctx.fillStyle = '#4CAF50';
+        ctx.beginPath();
+        ctx.arc(360, 440, 145, Math.PI, 0);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#94A3B8';
+        for (let px = 145; px <= 545; px += 80) {
+          ctx.fillRect(px, 470, 26, 445);
+          ctx.strokeRect(px, 470, 26, 445);
+        }
+      } else if (id === 'pasar_tradisional') {
+        ctx.fillStyle = '#D64545';
+        ctx.fillRect(ox, 420, 480, 495);
+        ctx.strokeRect(ox, 420, 480, 495);
+        ctx.fillStyle = '#4CAF50';
+        ctx.fillRect(500, 420, 480, 495);
+        ctx.strokeRect(500, 420, 480, 495);
+      } else {
+        // Siluet bangunan latar dengan overbleed kiri-kanan
+        const buildings = [
+          [-220, 460, 130, 455, '#94A3B8'],
+          [-75, 410, 140, 505, '#CBD5E1'],
+          [80, 475, 135, 440, '#94A3B8'],
+          [230, 395, 150, 520, '#CBD5E1'],
+          [395, 445, 135, 470, '#94A3B8'],
+          [545, 380, 135, 535, '#CBD5E1'],
+          [695, 450, 140, 465, '#94A3B8'],
+          [845, 420, 135, 495, '#CBD5E1']
+        ];
+        buildings.forEach((b) => {
+          ctx.fillStyle = b[4];
+          ctx.fillRect(b[0], b[1], b[2], b[3]);
+          ctx.strokeRect(b[0], b[1], b[2], b[3]);
+        });
+      }
+
+      // Trotoar & Aspal Jalan (overbleed penuh)
+      ctx.fillStyle = '#9CA3AF';
+      ctx.fillRect(ox, 890, ow, 42);
+      ctx.strokeRect(ox, 890, ow, 42);
+
+      ctx.fillStyle = '#374151';
+      ctx.fillRect(ox, 932, ow, oh - 932);
+
+      // Marka jalan putus-putus
+      ctx.fillStyle = '#F3F4F6';
+      for (let mx = -180; mx < w + 220; mx += 135) {
+        ctx.fillRect(mx, 1085, 75, 14);
+      }
     }
+
+    // Lapisan warna transparan waktu & cuaca (sesuai lembar gaya)
+    if (timeOfDay === 'sore') {
+      ctx.fillStyle = pal.overlaySore || 'rgba(246, 178, 107, 0.25)';
+      ctx.fillRect(ox, oy, ow, oh);
+    } else if (timeOfDay === 'malam') {
+      ctx.fillStyle = pal.overlayMalam || 'rgba(31, 42, 77, 0.45)';
+      ctx.fillRect(ox, oy, ow, oh);
+    }
+    if (weather === 'hujan') {
+      ctx.fillStyle = pal.overlayHujan || 'rgba(127, 147, 168, 0.22)';
+      ctx.fillRect(ox, oy, ow, oh);
+    }
+
     ctx.restore();
   }
 
-  function drawIndoorRoom(ctx, w, h, wallColor, trimColor, floorColor, hasFlagBanner, hasChartBoard) {
-    ctx.fillStyle = wallColor;
-    ctx.fillRect(0, 0, w, 910);
-
-    // Panel dinding
-    ctx.fillStyle = trimColor;
-    ctx.fillRect(0, 650, w, 260);
-    ctx.fillStyle = '#2d2622';
-    ctx.fillRect(0, 644, w, 10);
-
-    // Jendela besar / Bingkai tengah
-    ctx.fillStyle = '#cbe4f9';
-    ctx.fillRect(70, 220, 210, 270);
-    ctx.strokeStyle = '#3b2f2f';
-    ctx.lineWidth = 6;
-    ctx.strokeRect(70, 220, 210, 270);
-    ctx.beginPath();
-    ctx.moveTo(175, 220);
-    ctx.lineTo(175, 490);
-    ctx.moveTo(70, 355);
-    ctx.lineTo(280, 355);
-    ctx.stroke();
-
-    if (hasFlagBanner) {
-      // Spanduk / dekorasi resmi di dinding kanan
-      ctx.fillStyle = '#c53030';
-      ctx.fillRect(465, 210, 175, 115);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(465, 325, 175, 115);
-      ctx.strokeStyle = '#2d3748';
-      ctx.lineWidth = 5;
-      ctx.strokeRect(465, 210, 175, 230);
-    }
-
-    if (hasChartBoard) {
-      // Papan menu / papan informasi latar
-      ctx.fillStyle = '#27272a';
-      ctx.fillRect(450, 225, 200, 170);
-      ctx.strokeStyle = '#92400e';
-      ctx.lineWidth = 6;
-      ctx.strokeRect(450, 225, 200, 170);
-      ctx.fillStyle = '#fef3c7';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('KOPI HITAM   5K', 472, 268);
-      ctx.fillText('GORENGAN     2K', 472, 305);
-      ctx.fillText('CURHAT      0K', 472, 342);
-    }
-
-    // Lantai
-    ctx.fillStyle = floorColor;
-    ctx.fillRect(0, 910, w, h - 910);
-    ctx.fillStyle = 'rgba(0,0,0,0.14)';
-    ctx.fillRect(0, 910, w, 12);
+  function getCachedBackdrop(bgId, timeOfDay, weather, w, h) {
+    const key = `${bgId}|${timeOfDay}|${weather}|${w}x${h}`;
+    if (staticCache.has(key)) return staticCache.get(key);
+    const off = document.createElement('canvas');
+    off.width = w;
+    off.height = h;
+    const octx = off.getContext('2d');
+    drawStaticBackdrop(octx, bgId, timeOfDay, weather, w, h);
+    staticCache.set(key, off);
+    return off;
   }
 
   function drawBackground(ctx, bgId, timeOfDay, weather, nowSec, w, h) {
-    const cfg = window.NICHE_CONFIG || { channel: { palette: {
-      langitPagi: ['#78b7e8', '#d7ecfa'],
-      langitSore: ['#e57e51', '#f7c873'],
-      langitMalam: ['#141b2d', '#283655']
-    }}};
-    const palette = cfg.channel.palette;
     const id = SCENES[bgId] ? bgId : 'jalan';
+    const cached = getCachedBackdrop(id, timeOfDay, weather, w, h);
+    ctx.drawImage(cached, 0, 0);
 
-    if (id === 'ruang_rapat') {
-      drawIndoorRoom(ctx, w, h, '#e8dfd1', '#cbbba0', '#7c583a', true, false);
-      return;
-    }
-    if (id === 'kantor_kelurahan') {
-      drawIndoorRoom(ctx, w, h, '#dbeafe', '#93c5fd', '#64748b', true, false);
-      return;
-    }
-    if (id === 'studio_berita') {
-      drawIndoorRoom(ctx, w, h, '#1e293b', '#0f172a', '#334155', false, false);
-      ctx.fillStyle = '#dc2626';
-      ctx.fillRect(190, 240, 340, 68);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 28px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('KABAR BREAKING', 360, 284);
-      ctx.textAlign = 'left';
-      return;
-    }
-
-    // Outdoor / Semi-indoor dengan langit dinamis
-    drawSkyAndAtmosphere(ctx, w, h, timeOfDay, weather, palette, nowSec);
-
-    if (id === 'warung_kopi') {
-      // Dinding papan kayu warung + terpal atas
-      ctx.fillStyle = '#78350f';
-      ctx.fillRect(0, 320, w, 590);
-      ctx.fillStyle = '#92400e';
-      for (let y = 340; y < 900; y += 44) {
-        ctx.fillRect(0, y, w, 4);
+    // Elemen bergerak ringan (awan untuk outdoor)
+    const meta = SCENES[id];
+    if (meta && meta.tipe !== 'indoor') {
+      ctx.save();
+      ctx.fillStyle = weather === 'hujan' ? '#64748B' : '#FFFFFF';
+      ctx.strokeStyle = '#2B1E1A';
+      ctx.lineWidth = 3;
+      for (let i = 0; i < 3; i++) {
+        const cx = ((i * 270 + nowSec * (10 + i * 2)) % (w + 260)) - 130;
+        const cy = 125 + (i % 2) * 55;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 74, 24, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       }
-      // Atap terpal belang
-      for (let x = 0; x < w; x += 90) {
-        ctx.fillStyle = (x / 90) % 2 === 0 ? '#d97706' : '#fef3c7';
-        ctx.fillRect(x, 250, 90, 85);
-      }
-      // Papan menu warung di sudut kanan atas
-      ctx.fillStyle = '#1f2937';
-      ctx.fillRect(475, 365, 195, 130);
-      ctx.strokeStyle = '#f59e0b';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(475, 365, 195, 130);
-      ctx.fillStyle = '#fef3c7';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.fillText('KOPI SACHET  4K', 492, 402);
-      ctx.fillText('GORENGAN     2K', 492, 434);
-      ctx.fillText('WIFI GRATIS  -- ', 492, 466);
-    } else if (id === 'gedung_dpr') {
-      // Siluet gedung kubah + pilar
-      ctx.fillStyle = '#cbd5e1';
-      ctx.fillRect(110, 440, 500, 470);
-      ctx.fillStyle = '#0f766e';
-      ctx.beginPath();
-      ctx.arc(360, 440, 145, Math.PI, 0);
-      ctx.fill();
-      ctx.fillStyle = '#94a3b8';
-      for (let px = 150; px <= 540; px += 78) {
-        ctx.fillRect(px, 470, 26, 440);
-      }
-    } else if (id === 'pasar_tradisional') {
-      // Tenda kios pasar kiri kanan
-      ctx.fillStyle = '#b45309';
-      ctx.fillRect(0, 420, 230, 490);
-      ctx.fillStyle = '#047857';
-      ctx.fillRect(490, 420, 230, 490);
-    } else {
-      // Siluet bangunan kota / perumahan di kejauhan
-      const bColors = timeOfDay === 'malam' ? ['#1e293b', '#334155'] : ['#94a3b8', '#cbd5e1'];
-      const buildings = [
-        [20, 470, 130, 440],
-        [165, 390, 145, 520],
-        [330, 440, 135, 470],
-        [485, 370, 120, 540],
-        [615, 455, 105, 455]
-      ];
-      buildings.forEach((b, idx) => {
-        ctx.fillStyle = bColors[idx % 2];
-        ctx.fillRect(b[0], b[1], b[2], b[3]);
-      });
-    }
-
-    // Trotoar & Aspal Jalan
-    ctx.fillStyle = '#9ca3af';
-    ctx.fillRect(0, 885, w, 45);
-    ctx.fillStyle = '#374151';
-    ctx.fillRect(0, 930, w, h - 930);
-
-    // Marka jalan putus-putus
-    ctx.fillStyle = '#f3f4f6';
-    for (let mx = 30; mx < w; mx += 130) {
-      ctx.fillRect(mx, 1065, 75, 14);
+      ctx.restore();
     }
   }
 
   window.LIB_BACKGROUNDS = {
-    version: '8.0.0',
+    version: '8.1.0',
     SCENES: SCENES,
-    drawBackground: drawBackground
+    drawBackground: drawBackground,
+    clearCache: function () { staticCache.clear(); }
   };
 })();
