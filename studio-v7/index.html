@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="manifest" href="./manifest.json?v=66" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>AI Agent Studio v7.0 beta</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --card-2: #1a2336;
+      --border: #26324b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --accent: #38bdf8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 36px;
+    }
+
+    /* ==================== REAL LOADING SCREEN ==================== */
+    #bootLoader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 35%, #1c2541 0%, #0b0f19 72%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #bootLoader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-inner {
+      width: 100%;
+      max-width: 340px;
+      text-align: center;
+    }
+
+    .loader-logo {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.35);
+    }
+
+    .loader-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      margin-bottom: 16px;
+      color: #f8fafc;
+    }
+
+    .loader-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.18);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #6366f1, #ec4899);
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    .loader-status {
+      margin-top: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      min-height: 20px;
+    }
+
+    .loader-ver {
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 4px 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #6366f1, #ec4899);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.5px;
+    }
+
+    h1 {
+      font-size: 17px;
+      margin: 0;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .preview-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto 10px;
+      aspect-ratio: 9 / 16;
+      background: #060911;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .outside-progress {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .progress-dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .p-dot {
+      width: 16px;
+      height: 5px;
+      border-radius: 99px;
+      background: #334155;
+      transition: all 0.2s;
+    }
+
+    .p-dot.active {
+      background: #facc15;
+      width: 24px;
+    }
+
+    .p-dot.done {
+      background: var(--success);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .btn-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 0.85fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary { background: var(--primary); }
+    .btn-success { background: #059669; }
+    .btn-danger { background: #dc2626; }
+    .btn-purple { background: #7c3aed; }
+    .btn-orange { background: #ea580c; }
+    .btn-teal { background: #0d9488; }
+    .btn-ghost {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .share-ready-box {
+      display: none;
+      margin-bottom: 8px;
+    }
+
+    .share-ready-box.open {
+      display: block;
+    }
+
+    .status-box {
+      background: #0d1322;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      color: #cbd5e1;
+      text-align: center;
+      word-break: break-word;
+    }
+
+    .status-box.ok {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.12);
+      color: #6ee7b7;
+    }
+
+    .status-box.err {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--accent);
+    }
+
+    label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    textarea, input[type="text"], input[type="password"], select {
+      width: 100%;
+      background: #0b101d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--primary);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .field-group {
+      margin-top: 9px;
+    }
+
+    .idea-drawer {
+      display: none;
+      margin-top: 10px;
+      background: #0d1322;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .idea-drawer.open {
+      display: block;
+    }
+
+    .niche-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+
+    .niche-pill {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .niche-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .idea-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .idea-item:hover {
+      border-color: var(--accent);
+    }
+
+    details summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .caption-preview {
+      background: #0b101d;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      margin-top: 4px;
+    }
+
+    .app-footer {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 8px 4px 4px;
+      opacity: 0.88;
+    }
+
+    .app-footer strong {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <!-- REAL BOOT LOADING SCREEN -->
+  <div id="bootLoader" aria-live="polite">
+    <div class="loader-inner">
+      <div class="loader-logo">🎬</div>
+      <div class="loader-title">AI Agent Video Studio</div>
+      <div class="loader-track">
+        <div class="loader-bar" id="loaderBar"></div>
+      </div>
+      <div class="loader-status" id="loaderStatus">Menyiapkan komponen awal...</div>
+      <div class="loader-ver" id="loaderVersion">Versi v7.0 beta</div>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <span class="brand-badge">STUDIO v7.0 beta</span>
+        <h1>AI Agent Video Studio</h1>
+      </div>
+      <button type="button" class="btn-ghost" id="btnResetDraft" style="padding: 6px 10px; font-size: 11px;">🗑️ Reset Draft</button>
+    </header>
+
+    <!-- VIDEO PREVIEW CARD -->
+    <div class="card">
+      <div class="preview-wrap">
+        <canvas id="studioCanvas" width="720" height="1280"></canvas>
+      </div>
+
+      <!-- Outside Progress Indicator (Clean Canvas Guarantee) -->
+      <div class="outside-progress">
+        <span id="stageLabel" style="font-weight: 700; color: #e2e8f0;">Siap Meracik Video</span>
+        <div class="progress-dots" id="progressDots">
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+          <span class="p-dot"></span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-success" id="btnPlay">▶ Putar</button>
+        <button type="button" class="btn-danger" id="btnStop">⏹ Stop</button>
+      </div>
+
+      <div class="btn-row-3">
+        <button type="button" class="btn-purple" id="btnDownload">⬇ Download MP4</button>
+        <button type="button" class="btn-orange" id="btnWebhook">🚀 Kirim Webhook</button>
+        <button type="button" class="btn-teal" id="btnShare">📤 Share</button>
+      </div>
+
+      <!-- Instant Tap Share Button -->
+      <div class="share-ready-box" id="shareReadyWrap">
+        <button type="button" class="btn-teal" id="btnShareNow" style="width: 100%; padding: 12px; border: 1px solid #5eead4;">
+          ✅ Video Siap! Ketuk untuk Bagikan Sekarang
+        </button>
+      </div>
+
+      <div class="status-box" id="statusBox">
+        Pilih tema, suara narator, lalu masukkan topik atau klik Saran Ide Tren Live.
+      </div>
+    </div>
+
+    <!-- STREAMLINED PROMPT CARD -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">🤖 Perintah AI Agent</span>
+        <button type="button" class="btn-ghost" id="btnToggleIdeas" style="padding: 5px 10px; font-size: 11.5px;">📰 Berita Terkini ▾</button>
+      </div>
+
+      <textarea id="topicInput" rows="2" placeholder="Topik / judul berita (pilih dari Berita Terkini, atau ketik sendiri)..."></textarea>
+      <textarea id="faktaInput" rows="3" placeholder="Fakta yang boleh dipakai (hanya ini yang boleh jadi angka/peristiwa di naskah). Boleh dikosongkan; naskah lalu tanpa angka."></textarea>
+
+      <!-- Live Trends Idea Drawer -->
+      <div class="idea-drawer" id="ideaDrawer">
+        <div class="section-head" style="margin-bottom: 6px;">
+          <span style="font-size: 11.5px; font-weight: 800; color: #facc15;" id="ideaHeaderYear">📰 Berita Terkini</span>
+          <button type="button" class="btn-primary" id="btnRefreshIdeas" style="padding: 4px 9px; font-size: 11px;">🔄 Muat Ulang</button>
+        </div>
+        <div class="niche-pills" id="nichePills" style="display:none;">
+          <button type="button" class="niche-pill active" data-niche="all">Semua Tren</button>
+          <button type="button" class="niche-pill" data-niche="tech">Tekno & AI</button>
+          <button type="button" class="niche-pill" data-niche="finance">Keuangan</button>
+          <button type="button" class="niche-pill" data-niche="psych">Psikologi & Satir</button>
+          <button type="button" class="niche-pill" data-niche="mystery">Misteri & Unik</button>
+        </div>
+        <div id="ideaList"></div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="themeSelect">🎭 Tema Konten</label>
+          <select id="themeSelect">
+            <option value="auto">Otomatis (Deteksi AI)</option>
+            <option value="satire">Komedi Satir & Sarkas</option>
+            <option value="mystery">Misteri & Konspirasi</option>
+            <option value="tech">Fakta Tekno & AI</option>
+            <option value="psych">Psikologi & Refleksi</option>
+            <option value="edu">Edukasi & Anak</option>
+          </select>
+        </div>
+        <div>
+          <label for="voiceSelect">🎙️ Suara Narator</label>
+          <select id="voiceSelect">
+            <option value="auto">Otomatis (Sesuai Tema)</option>
+            <option value="Puck">Puck (Satir / Energik)</option>
+            <option value="Charon">Charon (Misteri / Berat)</option>
+            <option value="Aoede">Aoede (Ceria / Ramah)</option>
+            <option value="Kore">Kore (Tenang / Reflektif)</option>
+            <option value="Fenrir">Fenrir (Tegas / Dramatis)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group" style="display:none;">
+        <label for="sceneCountSelect">🎬 Jumlah Babak & Durasi</label>
+        <select id="sceneCountSelect">
+          <option value="auto" selected>Otomatis (Sesuai Topik)</option>
+          <option value="4">4 Babak (±15-20 detik)</option>
+          <option value="5">5 Babak (±20-25 detik)</option>
+          <option value="6">6 Babak (±25-32 detik)</option>
+          <option value="7">7 Babak (±32-38 detik)</option>
+          <option value="8">8 Babak (±38-45 detik)</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnGenerate" style="width: 100%; margin-top: 12px; padding: 13px; font-size: 14px;">
+        ✨ Racik Video &amp; Suara AI v7.0
+      </button>
+    </div>
+
+    <!-- CAPTION & HASHTAG CARD (Clean & Compact) -->
+    <div class="card" id="captionCard" style="display: none;">
+      <div class="section-head" style="margin-bottom: 4px;">
+        <span class="section-title">📝 Caption &amp; Hashtag Auto-Post</span>
+        <button type="button" class="btn-ghost" id="btnCopyCaption" style="padding: 4px 9px; font-size: 11px;">📋 Salin</button>
+      </div>
+      <div class="caption-preview" id="captionPreview"></div>
+      <div style="margin-top:8px;font-size:11.5px;color:#94a3b8;">Seberapa lucu naskah ini? (dipakai sebagai contoh untuk naskah berikutnya)</div>
+      <div class="grid-2" style="margin-top:6px;grid-template-columns:1fr 1fr 1fr;">
+        <button type="button" class="btn-ghost" data-rate="lucu">😂 Lucu</button>
+        <button type="button" class="btn-ghost" data-rate="biasa">😐 Biasa</button>
+        <button type="button" class="btn-ghost" data-rate="tidak_lucu">🙁 Tidak</button>
+      </div>
+      <div id="rateInfo" style="margin-top:6px;font-size:11px;color:#94a3b8;"></div>
+    </div>
+
+    <!-- API & CLOUDINARY / WEBHOOK SETTINGS -->
+    <div class="card">
+      <details id="settingsDetails">
+        <summary>
+          <span>⚙️ Pengaturan API, Cloudinary & Webhook Make.com</span>
+          <span>▾</span>
+        </summary>
+        <div class="field-group">
+          <label for="apiKeyInput">Gemini API Key (Wajib untuk Naskah, Tren Live & Suara TTS)</label>
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label for="cloudNameInput">Cloudinary Cloud Name</label>
+            <input type="text" id="cloudNameInput" placeholder="contoh: carenchv" />
+          </div>
+          <div>
+            <label for="uploadPresetInput">Unsigned Upload Preset</label>
+            <input type="text" id="uploadPresetInput" placeholder="contoh: aistudio" />
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="webhookUrlInput">URL Webhook Make.com / n8n</label>
+          <input type="text" id="webhookUrlInput" placeholder="https://hook.eu1.make.com/..." />
+        </div>
+        <button type="button" class="btn-success" id="btnSaveSettings" style="width: 100%; margin-top: 10px;">
+          💾 Simpan Pengaturan
+        </button>
+      </details>
+    </div>
+
+    <!-- FOOTER VERSION & SYNC INFO -->
+    <footer class="app-footer" id="footerVersion">
+      <strong>AI Agent Studio v7.0 beta</strong> • Kanvas 9:16 &amp; Audio Otomatis • <span id="swStatusText">Memeriksa sinkronisasi...</span>
+    </footer>
+  </div>
+
+  <script src="niche-config.js"></script>
+  <script src="lib-backgrounds.js"></script>
+  <script src="lib-assets.js"></script>
+  <script src="rig-engine.js"></script>
+  <script src="script-pipeline.js"></script>
+  <script src="adegan.js"></script>
+  <script>
+    const APP_VERSION = 'v7.0';
+
+    const NOW = new Date();
+    const CURRENT_YEAR = NOW.getFullYear();
+    const CURRENT_MONTH_NAME = NOW.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+    const TODAY_FULL_ID = NOW.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Automatic Phone-Optimized Audio Levels (No Manual Sliders)
+    const AUTO_AUDIO = {
+      voice: 1.0,
+      bgmBase: 0.48,     // 48% during pauses, ducks smoothly to ~22% during narration
+      bgmDuckMult: 0.46,
+      sfx: 1.25          // 125% punchy SFX on transitions & callouts
+    };
+
+    // DOM Elements
+    const bootLoader = document.getElementById('bootLoader');
+    const loaderBar = document.getElementById('loaderBar');
+    const loaderStatus = document.getElementById('loaderStatus');
+    const loaderVersion = document.getElementById('loaderVersion');
+    const swStatusText = document.getElementById('swStatusText');
+
+    const canvas = document.getElementById('studioCanvas');
+    const ctx = canvas.getContext('2d');
+    try { window.ADEGAN.init(canvas); } catch (e) { rigError = e.message; console.error(e); }
+    const statusBox = document.getElementById('statusBox');
+    const stageLabel = document.getElementById('stageLabel');
+    const progressDots = document.getElementById('progressDots');
+    const shareReadyWrap = document.getElementById('shareReadyWrap');
+
+    const topicInput = document.getElementById('topicInput');
+    const faktaInput = document.getElementById('faktaInput');
+    const themeSelect = document.getElementById('themeSelect');
+    const voiceSelect = document.getElementById('voiceSelect');
+    const sceneCountSelect = document.getElementById('sceneCountSelect');
+
+    const ideaDrawer = document.getElementById('ideaDrawer');
+    const ideaHeaderYear = document.getElementById('ideaHeaderYear');
+    const ideaList = document.getElementById('ideaList');
+    const nichePills = document.getElementById('nichePills');
+
+    const captionCard = document.getElementById('captionCard');
+    const captionPreview = document.getElementById('captionPreview');
+
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const cloudNameInput = document.getElementById('cloudNameInput');
+    const uploadPresetInput = document.getElementById('uploadPresetInput');
+    const webhookUrlInput = document.getElementById('webhookUrlInput');
+
+    // Storage Keys
+    const LS_SETTINGS = 'ai_studio_v6_settings';
+    const LS_PREFS = 'ai_studio_v6_prefs';
+    const LS_DRAFT = 'ai_studio_v6_draft';
+    const LS_IDEAS_CACHE = 'ai_studio_v6_ideas_' + NOW.toISOString().slice(0, 10);
+
+    // State
+    let activeNiche = 'all';
+    let currentProject = null;
+    let sceneImages = [];
+    let sceneRt = [];
+    let rigError = '';
+    let sceneAudioBuffers = [];
+    let lastRecordedBlob = null;
+    let lastRecordedDur = 0;
+    let audioCtx = null;
+    let isPlaying = false;
+    let playAnimId = null;
+    let activeSources = [];
+    let currentSceneIdx = 0;
+    let bootDismissed = false;
+
+    const THEME_CONFIG = {
+      satire: {
+        label: 'Komedi Satir',
+        bgTop: '#241b54',
+        bgBot: '#090d16',
+        accent: '#facc15',
+        sceneryFill: '#171c3a',
+        sceneryRim: 'rgba(250, 204, 21, 0.25)',
+        defaultVoice: 'Puck',
+        defaultScenery: 'city',
+        bgmType: 'satire',
+        subMode: 'punchy'
+      },
+      mystery: {
+        label: 'Misteri & Konspirasi',
+        bgTop: '#36126b',
+        bgBot: '#05070e',
+        accent: '#f43f5e',
+        sceneryFill: '#180d30',
+        sceneryRim: 'rgba(244, 63, 94, 0.28)',
+        defaultVoice: 'Charon',
+        defaultScenery: 'forest',
+        bgmType: 'mystery',
+        subMode: 'word-pop'
+      },
+      tech: {
+        label: 'Fakta Tekno & AI',
+        bgTop: '#0d4f73',
+        bgBot: '#060a14',
+        accent: '#38bdf8',
+        sceneryFill: '#0e253d',
+        sceneryRim: 'rgba(56, 189, 248, 0.30)',
+        defaultVoice: 'Puck',
+        defaultScenery: 'grid',
+        bgmType: 'tech',
+        subMode: 'highlight'
+      },
+      psych: {
+        label: 'Psikologi & Refleksi',
+        bgTop: '#085943',
+        bgBot: '#060c0f',
+        accent: '#34d399',
+        sceneryFill: '#0c2b26',
+        sceneryRim: 'rgba(52, 211, 153, 0.28)',
+        defaultVoice: 'Kore',
+        defaultScenery: 'park',
+        bgmType: 'psych',
+        subMode: 'highlight'
+      },
+      edu: {
+        label: 'Edukasi & Anak',
+        bgTop: '#1e54d8',
+        bgBot: '#0f172a',
+        accent: '#fbbf24',
+        sceneryFill: '#142c63',
+        sceneryRim: 'rgba(251, 191, 36, 0.30)',
+        defaultVoice: 'Aoede',
+        defaultScenery: 'park',
+        bgmType: 'edu',
+        subMode: 'word-pop'
+      }
+    };
+
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    function setBootProgress(pct, text) {
+      if (bootDismissed) return;
+      const clamped = Math.max(0, Math.min(100, pct));
+      if (loaderBar) loaderBar.style.width = `${clamped}%`;
+      if (loaderStatus && text) loaderStatus.textContent = text;
+    }
+
+    function finishBootLoader() {
+      if (bootDismissed) return;
+      bootDismissed = true;
+      setBootProgress(100, 'Siap digunakan');
+      setTimeout(() => {
+        if (bootLoader) bootLoader.classList.add('hidden');
+      }, 160);
+    }
+
+    async function runRealBootSequence() {
+      if (loaderVersion) {
+        loaderVersion.textContent = `Versi ${APP_VERSION}`;
+      }
+      const failSafeTimer = setTimeout(() => {
+        finishBootLoader();
+      }, 2400);
+
+      try {
+        setBootProgress(22, 'Membaca pengaturan & draft tersimpan...');
+        await loadSavedState();
+
+        setBootProgress(58, 'Menyiapkan pratinjau kanvas 9:16...');
+        await new Promise((r) => requestAnimationFrame(r));
+
+        setBootProgress(85, 'Menyelaraskan service worker & cache...');
+        if ('serviceWorker' in navigator) {
+          await Promise.race([
+            navigator.serviceWorker.register('./sw.js').then((reg) => {
+              if (swStatusText) {
+                swStatusText.textContent = reg.active ? `Sinkron (${APP_VERSION})` : `Memasang ${APP_VERSION}...`;
+              }
+              if (reg.installing) {
+                return new Promise((resolve) => {
+                  const done = () => {
+                    if (swStatusText) swStatusText.textContent = `Sinkron (${APP_VERSION})`;
+                    resolve();
+                  };
+                  reg.installing.addEventListener('statechange', function onChange() {
+                    if (this.state === 'installed' || this.state === 'activated') {
+                      done();
+                    }
+                  });
+                  setTimeout(done, 900);
+                });
+              }
+            }).catch(() => {
+              if (swStatusText) swStatusText.textContent = `Mode Web (${APP_VERSION})`;
+            }),
+            sleep(1100)
+          ]);
+        } else if (swStatusText) {
+          swStatusText.textContent = `Mode Web (${APP_VERSION})`;
+        }
+
+        setBootProgress(100, 'Selesai dimuat');
+      } finally {
+        clearTimeout(failSafeTimer);
+        finishBootLoader();
+      }
+    }
+
+    function getFallbackIdeas(niche) {
+      const pool = {
+        all: [
+          `Kenapa algoritma media sosial di ${CURRENT_YEAR} justru membenci konten yang terlalu estetik?`,
+          `3 kebiasaan kecil sebelum tidur yang diam-diam menguras energi mentalmu setiap hari`,
+          `Fakta gelap di balik fitur gratis aplikasi AI yang jarang dibaca pengguna`,
+          `Kenapa orang yang terlihat paling sibuk sering kali justru paling lambat kaya?`
+        ],
+        tech: [
+          `Cara kerja AI di ${CURRENT_YEAR} yang diam-diam menggantikan pekerjaan admin tanpa disadari`,
+          `Kenapa baterai HP cepat bocor meski jarang dipakai main game berat?`,
+          `Rahasia algoritma rekomendasi: kenapa iklan muncul tepat setelah kamu membicarakannya?`,
+          `3 trik pengaturan HP Android agar performa terasa 2x lebih ringan tanpa aplikasi tambahan`
+        ],
+        finance: [
+          `Jebakan cicilan kecil di ${CURRENT_YEAR} yang membuat gaji selalu habis di tanggal 10`,
+          `Kenapa menabung saja tidak cukup melawan inflasi harga kebutuhan harian?`,
+          `Perbedaan cara berpikir pembeli impulsif vs pembangun aset saat melihat diskon`,
+          `3 pos pengeluaran sepele yang kalau dijumlah setahun bisa jadi modal usaha`
+        ],
+        psych: [
+          `Efek psikologis "terlalu banyak pilihan" yang bikin otakmu malah gagal mengambil keputusan`,
+          `Kenapa kita sering merasa bersalah saat beristirahat padahal tubuh sudah kelelahan?`,
+          `Tanda-tanda seseorang sebenarnya sedang berpura-pura kuat di depan orang lain`,
+          `Alasan ilmiah kenapa otak lebih mengingat 1 kritik pedas dibanding 10 pujian`
+        ],
+        mystery: [
+          `Misteri fenomena Deja Vu: kesalahan memori otak atau sinyal dari alam bawah sadar?`,
+          `Kenapa manusia baru memetakan kurang dari 20% dasar lautan bumi hingga ${CURRENT_YEAR}?`,
+          `Eksperimen psikologi paling kontroversial yang membuktikan betapa mudahnya manusia patuh`,
+          `Fakta aneh tentang mimpi yang terjadi di 5 menit pertama setelah kita terbangun`
+        ]
+      };
+      return pool[niche] || pool.all;
+    }
+
+    function setStatus(msg, type = '') {
+      statusBox.textContent = msg;
+      statusBox.className = 'status-box' + (type ? ' ' + type : '');
+    }
+
+    function invalidateRecordedVideo() {
+      lastRecordedBlob = null;
+      lastRecordedDur = 0;
+      shareReadyWrap.classList.remove('open');
+    }
+
+    async function loadSavedState() {
+      ideaHeaderYear.textContent = `🔥 Ide Tren Live (${CURRENT_MONTH_NAME})`;
+      try {
+        const s = JSON.parse(localStorage.getItem(LS_SETTINGS) || '{}');
+        if (s.apiKey) apiKeyInput.value = s.apiKey;
+        if (s.cloudName) cloudNameInput.value = s.cloudName;
+        if (s.uploadPreset) uploadPresetInput.value = s.uploadPreset;
+        if (s.webhookUrl) webhookUrlInput.value = s.webhookUrl;
+
+        const p = JSON.parse(localStorage.getItem(LS_PREFS) || '{}');
+        if (p.theme) themeSelect.value = p.theme;
+        if (p.voice) voiceSelect.value = p.voice;
+        if (p.sceneCount) sceneCountSelect.value = p.sceneCount;
+        if (p.topic) topicInput.value = p.topic;
+
+        const draft = JSON.parse(localStorage.getItem(LS_DRAFT) || 'null');
+        if (draft && draft.scenes && draft.scenes.length > 0) {
+          currentProject = draft;
+          await restoreDraftProject(draft);
+        } else {
+          drawIdleScreen();
+        }
+      } catch (e) {
+        drawIdleScreen();
+      }
+    }
+
+    function savePrefs() {
+      const prefs = {
+        theme: themeSelect.value,
+        voice: voiceSelect.value,
+        sceneCount: sceneCountSelect.value,
+        topic: topicInput.value
+      };
+      localStorage.setItem(LS_PREFS, JSON.stringify(prefs));
+    }
+
+    [themeSelect, voiceSelect, sceneCountSelect, topicInput].forEach((el) => {
+      el.addEventListener('change', savePrefs);
+      el.addEventListener('input', savePrefs);
+    });
+
+    document.getElementById('btnSaveSettings').addEventListener('click', () => {
+      const settings = {
+        apiKey: apiKeyInput.value.trim(),
+        cloudName: cloudNameInput.value.trim(),
+        uploadPreset: uploadPresetInput.value.trim(),
+        webhookUrl: webhookUrlInput.value.trim()
+      };
+      localStorage.setItem(LS_SETTINGS, JSON.stringify(settings));
+      setStatus('✅ Pengaturan API, Cloudinary, dan Webhook berhasil disimpan.', 'ok');
+    });
+
+    document.getElementById('btnResetDraft').addEventListener('click', () => {
+      stopPlayback();
+      invalidateRecordedVideo();
+      localStorage.removeItem(LS_DRAFT);
+      currentProject = null;
+      sceneImages = [];
+      sceneRt = [];
+      sceneAudioBuffers = [];
+      captionCard.style.display = 'none';
+      stageLabel.textContent = 'Siap Meracik Video';
+      drawIdleScreen();
+      setStatus('🗑️ Draft lama dibersihkan. Siap membuat proyek baru.');
+    });
+
+    // Live Trends Idea Drawer (Anti-Hang with 8s Timeout per Attempt)
+    document.getElementById('btnToggleIdeas').addEventListener('click', () => {
+      ideaDrawer.classList.toggle('open');
+      if (ideaDrawer.classList.contains('open') && ideaList.children.length === 0) {
+        loadIdeas(false);
+      }
+    });
+
+    nichePills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.niche-pill');
+      if (!btn) return;
+      document.querySelectorAll('.niche-pill').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeNiche = btn.dataset.niche;
+      loadIdeas(false);
+    });
+
+    document.getElementById('btnRefreshIdeas').addEventListener('click', () => {
+      loadIdeas(true);
+    });
+
+    function renderIdeaItems(ideas, isLive = false) {
+      ideaList.innerHTML = '';
+      ideas.forEach((text) => {
+        const div = document.createElement('div');
+        div.className = 'idea-item';
+        div.innerHTML = `<span>${escapeHtml(text)}</span><span style="color:#38bdf8;font-weight:800;font-size:11px;white-space:nowrap;">${isLive ? 'LIVE ↗' : 'PAKAI ↗'}</span>`;
+        div.addEventListener('click', () => {
+          topicInput.value = text;
+          savePrefs();
+          ideaDrawer.classList.remove('open');
+          setStatus(`✅ Topik dipilih! Klik "Racik Video & Suara AI ${APP_VERSION}" untuk mulai.`, 'ok');
+        });
+        ideaList.appendChild(div);
+      });
+    }
+
+    async function loadIdeas(forceLive) {
+      const btnRefresh = document.getElementById('btnRefreshIdeas');
+      const base = webhookUrlInput.value.trim();
+      ideaList.innerHTML = '';
+      const note = (txt, color) => {
+        const d = document.createElement('div');
+        d.style.cssText = `font-size:12px;color:${color || '#94a3b8'};padding:8px;text-align:center;`;
+        d.textContent = txt;
+        ideaList.appendChild(d);
+      };
+      if (!base) {
+        note('Isi URL Webhook (Apps Script) di Pengaturan agar berita terkini bisa dimuat. Untuk sementara, ketik topik sendiri.');
+        return;
+      }
+      if (btnRefresh) { btnRefresh.disabled = true; btnRefresh.textContent = '⏳ Memuat...'; }
+      note('🔍 Mengambil berita terkini...');
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 15000);
+      try {
+        const res = await fetch(base + (base.includes('?') ? '&' : '?') + 'aksi=berita', { signal: ctl.signal });
+        const data = await res.json();
+        const items = Array.isArray(data.items) ? data.items.filter((x) => x && x.judul).slice(0, 10) : [];
+        if (!data.ok || !items.length) throw new Error(data.pesan || 'daftar berita kosong');
+        ideaList.innerHTML = '';
+        items.forEach((it) => {
+          const div = document.createElement('div');
+          div.className = 'idea-item';
+          const t = document.createElement('span');
+          t.textContent = it.judul + (it.sumber ? ` — ${it.sumber}` : '');
+          const tag = document.createElement('span');
+          tag.style.cssText = 'color:#38bdf8;font-weight:800;font-size:11px;white-space:nowrap;';
+          tag.textContent = 'PAKAI ↗';
+          div.appendChild(t); div.appendChild(tag);
+          div.addEventListener('click', () => {
+            topicInput.value = String(it.judul).slice(0, 300);
+            faktaInput.value = [it.judul, it.ringkas].filter(Boolean).join('. ').slice(0, 900);
+            savePrefs();
+            ideaDrawer.classList.remove('open');
+            setStatus('✅ Berita dipilih. Periksa kolom Fakta (hapus bagian yang tak perlu), lalu tekan Racik.', 'ok');
+          });
+          ideaList.appendChild(div);
+        });
+      } catch (err) {
+        ideaList.innerHTML = '';
+        note(`⚠️ Berita belum bisa dimuat (${err.name === 'AbortError' ? 'waktu habis' : err.message}). Ketik topik dan fakta sendiri.`, '#fca5a5');
+      } finally {
+        clearTimeout(timer);
+        if (btnRefresh) { btnRefresh.disabled = false; btnRefresh.textContent = '🔄 Muat Ulang'; }
+      }
+    }
+
+    // 4-Tier Multi-Model Text & JSON Failover with AbortController Timeout
+    async function callGeminiText(apiKey, promptText, useGoogleSearch = false, forceJson = false, onSwitchModel = null, timeoutMs = 24000) {
+      const models = [
+        'gemini-3.8-flash',
+        'gemini-3.6-flash',
+        'gemini-3.5-flash-lite',
+        'gemini-4-hydrogen'
+      ];
+      let lastErr = null;
+
+      for (let i = 0; i < models.length; i++) {
+        const model = models[i];
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const body = {
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: {
+              temperature: 0.85
+            }
+          };
+
+          if (useGoogleSearch) {
+            body.tools = [{ google_search: {} }];
+          } else if (forceJson) {
+            body.generationConfig.responseMimeType = 'application/json';
+          }
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+            signal: controller.signal
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            const msg = data.error?.message || `HTTP ${res.status}`;
+            throw new Error(msg);
+          }
+
+          const text = data.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
+          if (!text.trim()) throw new Error('Respons AI kosong');
+          return text;
+        } catch (err) {
+          lastErr = err.name === 'AbortError' ? new Error('Waktu tunggu habis') : err;
+          if (i < models.length - 1) {
+            const nextModel = models[i + 1];
+            if (onSwitchModel) {
+              onSwitchModel(model, nextModel);
+            }
+            await sleep(900);
+          }
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      throw lastErr || new Error('Semua jalur model AI sedang sibuk');
+    }
+
+    function resolveAutoSceneCount(topic) {
+      const clean = (topic || '').trim();
+      const words = clean.split(/\s+/).filter(Boolean).length;
+      if (words <= 7) return 4;
+      if (words <= 14) return 5;
+      if (/\b(langkah|cara|tips|alasan|fakta|tahap|urutan|perbandingan|vs)\b/i.test(clean)) {
+        return 6;
+      }
+      return 5;
+    }
+
+    function buildPromptV66(topic, sceneCountSetting, selectedTheme) {
+      const isAutoCount = sceneCountSetting === 'auto';
+      const fallbackCount = resolveAutoSceneCount(topic);
+      const countRule = isAutoCount
+        ? `Pilih jumlah babak paling pas antara 4 sampai 7 babak (rekomendasi awal: ${fallbackCount} babak) sesuai kedalaman dan alur topik.`
+        : `Jumlah babak: ${parseInt(sceneCountSetting, 10) || 5} babak.`;
+
+      const themeInstruction = selectedTheme === 'auto'
+        ? 'Deteksi tema paling cocok dari topik (pilih salah satu: "satire", "mystery", "tech", "psych", atau "edu").'
+        : `WAJIB gunakan tema "${selectedTheme}" (${THEME_CONFIG[selectedTheme].label}) secara konsisten dari awal hingga akhir.`;
+
+      return `Kamu adalah sutradara animasi vektor dan penulis naskah video vertikal pendek (TikTok / Reels / YouTube Shorts) viral kelas atas.
+Tanggal hari ini: ${TODAY_FULL_ID} (Tahun aktif: ${CURRENT_YEAR}).
+Topik pengguna: "${topic}"
+${countRule}
+
+ATURAN NASKAH & VISUAL (WAJIB DIPATUHI):
+1. ${themeInstruction}
+2. STRUKTUR ALUR KETAT:
+   - Babak 1 (act: "HOOK"): Buka dengan kalimat kontroversial, fakta mengejutkan, atau pertanyaan menohok di 3 detik pertama agar penonton berhenti scroll.
+   - Babak tengah (act: "BUILD-UP"): Bangun eskalasi argumen/cerita secara padat, tajam, dan anti-basi.
+   - Babak menjelang akhir (act: "CLIMAX"): Puncak fakta, plot twist, atau inti kebenaran yang paling menohok.
+   - Babak terakhir (act: "PAYOFF & CTA"): Kesimpulan tajam + pancingan komentar spesifik yang relevan dengan topik.
+3. RITME TTS TANPA TEKS INSTRUKSI (ANTI-GESER):
+   - DILARANG KERAS menulis instruksi dalam tanda kurung atau simbol seperti (berbisik), [tertawa], (nada tinggi), *jeda*, atau nama pembicara di dalam teks "narration". Semua teks di "narration" dibacakan langsung oleh mesin suara!
+   - Kendalikan intonasi suara HANYA lewat tanda baca ritmis (—, ..., !, ?) dan huruf KAPITAL pada 1–2 kata kunci penting di tiap babak.
+   - Panjang "narration" per babak WAJIB singkat & padat: 10 sampai 16 kata per babak.
+4. ANGKA DIGIT & LENCANA CALLOUT:
+   - Semua angka, persentase, tahun, atau durasi WAJIB ditulis dalam angka digit (contoh: "80%", "3 detik", "${CURRENT_YEAR}").
+   - Isi field "callout" dengan stempel visual singkat maksimal 2 kata/angka (contoh: "80%", "MITOS!", "WASPADA", "FAKTA #1", atau "" jika tidak perlu).
+5. ATURAN ILUSTRASI SVG BERLAPIS & HIDUP (ANTI-MONOTON):
+   - DILARANG KERAS menggambar 1 lingkaran polos atau bentuk minimalis seadanya!
+   - Setiap babak WAJIB memiliki ilustrasi SVG vektor kaya detail (minimal 12 sampai 20 elemen SVG berlapis) yang berbeda komposisinya di setiap babak:
+     * Lapisan belakang: bingkai bercahaya, lingkaran orbit, atau pancaran cahaya (<defs><linearGradient> / <radialGradient>).
+     * Lapisan tengah: objek utama atau karakter ikonik ekspresif lengkap dengan detail mata, ekspresi, gestur tangan, perangkat gadget/otak/grafik/ikon topik yang nyata dan mudah dikenali.
+     * Lapisan depan: ikon melayang kecil (tanda seru, percikan cahaya, simbol data, gembok, koin, jam, dsb.) yang memperkaya cerita babak tersebut.
+   - Gunakan warna cerah neon/kontras tinggi agar menyala di atas latar gelap. Latar belakang SVG wajib transparan (jangan buat persegi penuh menutupi seluruh kanvas) dan JANGAN gunakan tag <text> di dalam SVG.
+6. LATAR & GERAK KAMERA OTOMATIS PER BABAK:
+   - Pilih "scenery" paling cocok untuk pemanis tiap babak dari: "city", "park", "forest", "room", atau "grid".
+   - Variasikan "camera" antar babak dari: "zoom-in", "zoom-out", "pan-left", "pan-right", atau "pulse".
+
+Balas HANYA dengan objek JSON valid sesuai skema berikut:
+{
+  "theme": "satire|mystery|tech|psych|edu",
+  "title": "Judul video pendek menarik maksimal 60 karakter",
+  "description": "Deskripsi singkat 1-2 kalimat memancing interaksi",
+  "hashtags": "#tag1 #tag2 #tag3 #tag4 #tag5",
+  "scenes": [
+    {
+      "act": "HOOK",
+      "headline": "JUDUL SINGKAT 2-3 KATA",
+      "callout": "80%",
+      "scenery": "city",
+      "camera": "zoom-in",
+      "narration": "Teks narasi siap baca tanpa tanda kurung dengan kata KAPITAL penekanan!",
+      "svg": "<svg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'>...</svg>"
+    }
+  ]
+}`;
+    }
+
+    document.getElementById('btnGenerate').addEventListener('click', async () => {
+      const topic = topicInput.value.trim();
+      const apiKey = apiKeyInput.value.trim();
+      if (!topic) {
+        setStatus('⚠️ Masukkan topik video terlebih dahulu atau pilih dari Saran Ide.', 'err');
+        topicInput.focus();
+        return;
+      }
+      if (!apiKey) {
+        setStatus('⚠️ Isi Gemini API Key terlebih dahulu di menu Pengaturan bawah.', 'err');
+        document.getElementById('settingsDetails').open = true;
+        return;
+      }
+
+      stopPlayback();
+      invalidateRecordedVideo();
+      const btnGen = document.getElementById('btnGenerate');
+      btnGen.disabled = true;
+
+      try {
+        if (rigError) throw new Error('Mesin karakter gagal dimuat: ' + rigError);
+        const selectedTheme = themeSelect.value;
+        const selectedVoice = voiceSelect.value;
+        const fakta = faktaInput.value.trim();
+
+        const res = await window.SCRIPT_PIPELINE.buatNaskah({
+          topik: topic, fakta, apiKey, store: localStorage,
+          onProgress: (t) => setStatus(`🧠 ${t}`)
+        });
+        if (res.status === 'PERLU_TINJAU') {
+          const msgs = (res.cek && res.cek.errors) ? res.cek.errors.join(' • ') : 'tidak lolos pemeriksaan';
+          setStatus(`⚠️ Naskah belum lolos pemeriksaan keamanan: ${msgs}. Perbaiki kolom Fakta/Topik lalu tekan Racik lagi.`, 'err');
+          return;
+        }
+        if (res.status !== 'OK') throw new Error(`${res.kode || 'ERR'}: ${res.pesan || 'gagal'}`);
+
+        const activeThemeKey = selectedTheme !== 'auto' ? selectedTheme : 'satire';
+        const activeVoice = selectedVoice !== 'auto' ? selectedVoice : THEME_CONFIG[activeThemeKey].defaultVoice;
+        const parsed = {
+          engine: 'rig',
+          theme: activeThemeKey,
+          voice: activeVoice,
+          title: res.caption.title,
+          description: res.caption.description,
+          hashtags: res.caption.hashtags,
+          fullCaption: res.caption.fullCaption,
+          topik: topic,
+          lines: res.lines,
+          versiPrompt: (res.meta && res.meta.versiPrompt) || '',
+          scenes: res.beats.map((b) => Object.assign({ act: '', headline: '', callout: '' }, b))
+        };
+
+        sceneImages = [];
+        sceneRt = window.ADEGAN.prepare(parsed.scenes);
+        sceneAudioBuffers = [];
+
+        setStatus(`🎙️ Merekam suara narator (${activeVoice}) & menyinkronkan ${parsed.scenes.length} adegan...`);
+        sceneAudioBuffers = await generateAndSliceTTS(apiKey, parsed.scenes, activeVoice);
+
+        currentProject = parsed;
+        saveDraftProject(parsed);
+        showCaptionCard(parsed);
+        updateProgressDots(parsed.scenes.length, 0);
+        renderSceneFrame(0, 0.25);
+
+        const cat = res.dipakaiCadangan ? ' (sutradara cadangan dipakai)' : '';
+        setStatus(`✅ Selesai! ${parsed.scenes.length} adegan siap${cat}. Periksa dulu sebelum dikirim.`, 'ok');
+      } catch (err) {
+        console.error(err);
+        setStatus(`❌ Gagal meracik: ${err.message}`, 'err');
+      } finally {
+        btnGen.disabled = false;
+      }
+    });
+
+    function safeParseProjectJson(rawText, selectedTheme) {
+      let cleaned = rawText.trim();
+      const jsonBlock = cleaned.match(/\{[\s\S]*\}/);
+      if (jsonBlock) cleaned = jsonBlock[0];
+      const data = JSON.parse(cleaned);
+
+      if (!data.scenes || !Array.isArray(data.scenes) || data.scenes.length === 0) {
+        throw new Error('Struktur babak tidak valid dari AI');
+      }
+
+      data.title = (data.title || 'Fakta Menarik Hari Ini').trim();
+      data.description = (data.description || 'Bagaimana pendapatmu? Tulis di kolom komentar!').trim();
+      data.hashtags = (data.hashtags || `#shorts #reels #fyp #edukasi #konten${CURRENT_YEAR}`).trim();
+
+      const cameras = ['zoom-in', 'pan-left', 'zoom-out', 'pan-right', 'pulse'];
+      const sceneries = ['city', 'grid', 'room', 'park', 'forest'];
+
+      data.scenes = data.scenes.map((sc, i) => {
+        const cleanNarration = (sc.narration || sc.subtitle || 'Simak fakta menarik berikut ini!')
+          .replace(/\([^)]*\)/g, '')
+          .replace(/\[[^\]]*\]/g, '')
+          .replace(/^[A-Z0-9\s]{2,18}:\s*/, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        return {
+          act: (sc.act || `Babak ${i + 1}`).toUpperCase(),
+          headline: (sc.headline || `BABAK ${i + 1}`).toUpperCase(),
+          callout: (sc.callout || '').trim().slice(0, 14),
+          scenery: sc.scenery || sceneries[i % sceneries.length],
+          camera: sc.camera || cameras[i % cameras.length],
+          narration: cleanNarration,
+          svg: sc.svg || defaultRichSvg(i)
+        };
+      });
+
+      return data;
+    }
+
+    function defaultRichSvg(seed = 0) {
+      const colors = ['#38bdf8', '#facc15', '#f43f5e', '#34d399', '#a855f7'];
+      const c1 = colors[seed % colors.length];
+      const c2 = colors[(seed + 1) % colors.length];
+      return `<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="gMain" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${c1}"/>
+            <stop offset="100%" stop-color="#4f46e5"/>
+          </linearGradient>
+        </defs>
+        <circle cx="200" cy="200" r="145" fill="none" stroke="${c1}" stroke-width="4" stroke-dasharray="18 12" opacity="0.6"/>
+        <rect x="95" y="105" width="210" height="190" rx="44" fill="url(#gMain)" stroke="#ffffff" stroke-width="5"/>
+        <rect x="122" y="135" width="156" height="75" rx="20" fill="#0f172a"/>
+        <circle cx="162" cy="172" r="16" fill="${c2}"/>
+        <circle cx="238" cy="172" r="16" fill="${c2}"/>
+        <circle cx="167" cy="167" r="5" fill="#ffffff"/>
+        <circle cx="243" cy="167" r="5" fill="#ffffff"/>
+        <path d="M 155 245 Q 200 278 245 245" stroke="#ffffff" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <rect x="175" y="65" width="50" height="28" rx="10" fill="${c2}"/>
+        <circle cx="200" cy="52" r="14" fill="#ffffff"/>
+        <polygon points="325,95 333,115 355,115 337,128 344,148 325,136 306,148 313,128 295,115 317,115" fill="${c2}"/>
+      </svg>`;
+    }
+
+    function svgToImage(svgString) {
+      return new Promise((resolve) => {
+        let safeSvg = (svgString || '').trim();
+        safeSvg = safeSvg.replace(/<text[\s\S]*?<\/text>/gi, '');
+
+        if (!safeSvg.startsWith('<svg')) {
+          safeSvg = defaultRichSvg(0);
+        }
+        if (!safeSvg.includes('xmlns=')) {
+          safeSvg = safeSvg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+        }
+        safeSvg = safeSvg.replace(/&(?!amp;|lt;|gt;|quot;|apos;|#)/g, '&amp;');
+
+        const blob = new Blob([safeSvg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          resolve(img);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          const fbBlob = new Blob([defaultRichSvg(1)], { type: 'image/svg+xml;charset=utf-8' });
+          const fbUrl = URL.createObjectURL(fbBlob);
+          const fbImg = new Image();
+          fbImg.onload = () => {
+            URL.revokeObjectURL(fbUrl);
+            resolve(fbImg);
+          };
+          fbImg.src = fbUrl;
+        };
+        img.src = url;
+      });
+    }
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // 2-Tier Official TTS Failover (gemini-3.8-flash-tts -> gemini-3.8-flash-lite-tts)
+    async function generateAndSliceTTS(apiKey, scenes, voiceName) {
+      const ctxAudio = getAudioContext();
+      const combinedScript = scenes.map((s) => s.narration).join('\n\n... \n\n');
+      const ttsModels = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'];
+      let lastErr = null;
+
+      for (let i = 0; i < ttsModels.length; i++) {
+        const model = ttsModels[i];
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const body = {
+            contents: [{ parts: [{ text: combinedScript }] }],
+            generationConfig: {
+              responseModalities: ['AUDIO'],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: {
+                    voiceName: voiceName || 'Puck'
+                  }
+                }
+              }
+            }
+          };
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data.error?.message || `TTS HTTP ${res.status}`);
+          }
+
+          const inlineData = data.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+          if (!inlineData || !inlineData.data) {
+            throw new Error('Data audio TTS tidak ditemukan dalam respons');
+          }
+
+          const fullBuffer = await decodeGeminiAudio(inlineData.data, inlineData.mimeType || '', ctxAudio);
+          return sliceAudioByScenes(fullBuffer, scenes, ctxAudio);
+        } catch (err) {
+          lastErr = err;
+          if (i < ttsModels.length - 1) {
+            const nextModel = ttsModels[i + 1];
+            setStatus(`⏳ Suara utama padat, beralih ke cadangan (${nextModel})...`);
+            await sleep(1200);
+          }
+        }
+      }
+      throw lastErr || new Error('Gagal menghasilkan audio TTS');
+    }
+
+    async function decodeGeminiAudio(base64Str, mimeType, ctxAudio) {
+      const binary = atob(base64Str);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+
+      if (mimeType.includes('wav') || mimeType.includes('ogg') || mimeType.includes('mp3')) {
+        return await ctxAudio.decodeAudioData(bytes.buffer.slice(0));
+      }
+
+      let sampleRate = 24000;
+      const rateMatch = mimeType.match(/rate=(\d+)/);
+      if (rateMatch) sampleRate = parseInt(rateMatch[1], 10);
+
+      const sampleCount = Math.floor(bytes.byteLength / 2);
+      const audioBuffer = ctxAudio.createBuffer(1, sampleCount, sampleRate);
+      const channel = audioBuffer.getChannelData(0);
+      const view = new DataView(bytes.buffer);
+
+      for (let i = 0; i < sampleCount; i++) {
+        const int16 = view.getInt16(i * 2, true);
+        channel[i] = int16 / 32768;
+      }
+      return audioBuffer;
+    }
+
+    function sliceAudioByScenes(fullBuffer, scenes, ctxAudio) {
+      const n = scenes.length;
+      const sr = fullBuffer.sampleRate;
+      const data = fullBuffer.getChannelData(0);
+      const totalSamples = data.length;
+
+      if (n === 1) {
+        return [trimSilenceBuffer(fullBuffer, ctxAudio)];
+      }
+
+      const charCounts = scenes.map((s) => Math.max(5, s.narration.length));
+      const totalChars = charCounts.reduce((a, b) => a + b, 0);
+
+      const winSize = Math.floor(sr * 0.02);
+      const numWins = Math.floor(totalSamples / winSize);
+      const energies = new Float32Array(numWins);
+      for (let w = 0; w < numWins; w++) {
+        let sum = 0;
+        const start = w * winSize;
+        for (let i = 0; i < winSize; i++) {
+          const v = data[start + i];
+          sum += v * v;
+        }
+        energies[w] = Math.sqrt(sum / winSize);
+      }
+
+      const cutPoints = [0];
+      let cumChars = 0;
+
+      for (let i = 0; i < n - 1; i++) {
+        cumChars += charCounts[i];
+        const expectedSample = Math.floor((cumChars / totalChars) * totalSamples);
+        const expectedWin = Math.floor(expectedSample / winSize);
+
+        const searchRadius = Math.floor(1.4 / 0.02);
+        const minW = Math.max(Math.floor(cutPoints[i] / winSize) + 15, expectedWin - searchRadius);
+        const maxW = Math.min(numWins - 15, expectedWin + searchRadius);
+
+        let bestWin = expectedWin;
+        let lowestScore = Infinity;
+
+        for (let w = minW; w <= maxW; w++) {
+          let localE = 0;
+          for (let k = -2; k <= 2; k++) {
+            localE += energies[Math.min(numWins - 1, Math.max(0, w + k))];
+          }
+          const distPenalty = Math.abs(w - expectedWin) * 0.00015;
+          const score = localE + distPenalty;
+          if (score < lowestScore) {
+            lowestScore = score;
+            bestWin = w;
+          }
+        }
+        cutPoints.push(bestWin * winSize);
+      }
+      cutPoints.push(totalSamples);
+
+      const resultBuffers = [];
+      for (let i = 0; i < n; i++) {
+        const start = cutPoints[i];
+        const end = Math.max(start + Math.floor(sr * 0.5), cutPoints[i + 1]);
+        const sliceLen = end - start;
+        const seg = ctxAudio.createBuffer(1, sliceLen, sr);
+        seg.getChannelData(0).set(data.subarray(start, end));
+        resultBuffers.push(trimSilenceBuffer(seg, ctxAudio));
+      }
+      return resultBuffers;
+    }
+
+    function trimSilenceBuffer(buf, ctxAudio) {
+      const sr = buf.sampleRate;
+      const d = buf.getChannelData(0);
+      const threshold = 0.012;
+      let start = 0;
+      let end = d.length - 1;
+
+      while (start < end && Math.abs(d[start]) < threshold) start++;
+      while (end > start && Math.abs(d[end]) < threshold) end--;
+
+      start = Math.max(0, start - Math.floor(sr * 0.12));
+      end = Math.min(d.length, end + Math.floor(sr * 0.22));
+      const newLen = Math.max(Math.floor(sr * 0.8), end - start);
+
+      const out = ctxAudio.createBuffer(1, newLen, sr);
+      out.getChannelData(0).set(d.subarray(start, Math.min(d.length, start + newLen)));
+      return out;
+    }
+
+    // ==================== PHONE-OPTIMIZED BGM + AUTO-DUCKING + SFX ====================
+    function startProceduralBGM(ctxAudio, bgmInputNode, bgmType) {
+      // Mid-range melodic sequences tailored for mobile phone speaker clarity
+      const notesMap = {
+        satire: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 392.00],
+        mystery: [220.00, 233.08, 261.63, 233.08, 196.00, 220.00, 246.94, 196.00],
+        tech: [220.00, 261.63, 329.63, 440.00, 329.63, 293.66, 392.00, 329.63],
+        psych: [220.00, 261.63, 329.63, 392.00, 349.23, 293.66, 261.63, 329.63],
+        edu: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 392.00, 329.63]
+      };
+      const seq = notesMap[bgmType] || notesMap.tech;
+      let step = 0;
+
+      const intervalMs = bgmType === 'mystery' ? 560 : 350;
+
+      const triggerNote = () => {
+        if (!isPlaying) return;
+        const now = ctxAudio.currentTime;
+        const freq = seq[step % seq.length];
+
+        // Primary melody voice
+        const osc = ctxAudio.createOscillator();
+        const noteGain = ctxAudio.createGain();
+        osc.type = bgmType === 'mystery' ? 'sawtooth' : bgmType === 'tech' ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        noteGain.gain.setValueAtTime(0.001, now);
+        noteGain.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
+        noteGain.gain.exponentialRampToValueAtTime(0.001, now + (intervalMs / 1000) * 0.92);
+
+        osc.connect(noteGain);
+        noteGain.connect(bgmInputNode);
+        osc.start(now);
+        osc.stop(now + (intervalMs / 1000));
+
+        // Mid-range harmonic companion on every beat so phone speakers reproduce full body
+        const harm = ctxAudio.createOscillator();
+        const harmGain = ctxAudio.createGain();
+        harm.type = 'triangle';
+        harm.frequency.setValueAtTime(step % 2 === 0 ? freq * 1.5 : freq * 0.75, now);
+
+        harmGain.gain.setValueAtTime(0.001, now);
+        harmGain.gain.exponentialRampToValueAtTime(0.28, now + 0.035);
+        harmGain.gain.exponentialRampToValueAtTime(0.001, now + (intervalMs / 1000) * 0.85);
+
+        harm.connect(harmGain);
+        harmGain.connect(bgmInputNode);
+        harm.start(now);
+        harm.stop(now + (intervalMs / 1000) * 0.9);
+
+        step++;
+      };
+
+      triggerNote();
+      const timer = setInterval(triggerNote, intervalMs);
+
+      return () => {
+        clearInterval(timer);
+      };
+    }
+
+    function scheduleAutoDucking(ctxAudio, duckGainNode, sceneRanges, totalEndTime) {
+      const now = ctxAudio.currentTime;
+      duckGainNode.gain.setValueAtTime(1.0, now);
+
+      sceneRanges.forEach((range) => {
+        const buf = range.buffer;
+        if (!buf) return;
+        const sr = buf.sampleRate;
+        const data = buf.getChannelData(0);
+        const stepSec = 0.06;
+        const stepSamples = Math.max(1, Math.floor(sr * stepSec));
+
+        for (let offset = 0; offset < data.length; offset += stepSamples) {
+          let sumSq = 0;
+          const end = Math.min(data.length, offset + stepSamples);
+          const count = end - offset;
+          for (let i = offset; i < end; i++) {
+            const s = data[i];
+            sumSq += s * s;
+          }
+          const rms = Math.sqrt(sumSq / count);
+          const t = range.start + (offset / sr);
+          const isSpeaking = rms > 0.014;
+          const targetMult = isSpeaking ? AUTO_AUDIO.bgmDuckMult : 1.0;
+          const tau = isSpeaking ? 0.04 : 0.12;
+          duckGainNode.gain.setTargetAtTime(targetMult, t, tau);
+        }
+      });
+
+      duckGainNode.gain.setTargetAtTime(0.0001, totalEndTime, 0.08);
+    }
+
+    function playProceduralSFX(ctxAudio, sfxDestNode, kind, startTime) {
+      const t = Math.max(ctxAudio.currentTime + 0.01, startTime);
+
+      if (kind === 'whoosh' || kind === 'hook') {
+        const dur = kind === 'hook' ? 0.34 : 0.25;
+        const sampleCount = Math.floor(ctxAudio.sampleRate * dur);
+        const noiseBuf = ctxAudio.createBuffer(1, sampleCount, ctxAudio.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < sampleCount; i++) {
+          ch[i] = Math.random() * 2 - 1;
+        }
+        const noise = ctxAudio.createBufferSource();
+        noise.buffer = noiseBuf;
+
+        const filter = ctxAudio.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 2.0;
+        filter.frequency.setValueAtTime(420, t);
+        filter.frequency.exponentialRampToValueAtTime(2400, t + dur * 0.5);
+        filter.frequency.exponentialRampToValueAtTime(550, t + dur);
+
+        const gain = ctxAudio.createGain();
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.68, t + dur * 0.32);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(sfxDestNode);
+        noise.start(t);
+        noise.stop(t + dur);
+      }
+
+      if (kind === 'hook' || kind === 'climax') {
+        // Mid-punch impact tuned so phone speakers carry the thud clearly
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(kind === 'climax' ? 230 : 195, t);
+        osc.frequency.exponentialRampToValueAtTime(62, t + 0.28);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(0.85, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.31);
+
+        osc.connect(gain);
+        gain.connect(sfxDestNode);
+        osc.start(t);
+        osc.stop(t + 0.33);
+      }
+
+      if (kind === 'pop-ding') {
+        const popTime = t + 0.06;
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(587.33, popTime);
+        osc.frequency.exponentialRampToValueAtTime(1174.66, popTime + 0.075);
+
+        gain.gain.setValueAtTime(0.001, popTime);
+        gain.gain.exponentialRampToValueAtTime(0.62, popTime + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, popTime + 0.26);
+
+        osc.connect(gain);
+        gain.connect(sfxDestNode);
+        osc.start(popTime);
+        osc.stop(popTime + 0.28);
+      }
+
+      if (kind === 'payoff') {
+        [587.33, 880.0].forEach((freq, idx) => {
+          const nt = t + idx * 0.11;
+          const osc = ctxAudio.createOscillator();
+          const gain = ctxAudio.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, nt);
+
+          gain.gain.setValueAtTime(0.001, nt);
+          gain.gain.exponentialRampToValueAtTime(0.55, nt + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, nt + 0.24);
+
+          osc.connect(gain);
+          gain.connect(sfxDestNode);
+          osc.start(nt);
+          osc.stop(nt + 0.26);
+        });
+      }
+    }
+
+    function showCaptionCard(project) {
+      captionCard.style.display = 'block';
+      captionPreview.textContent = project.fullCaption || `${project.title}\n\n${project.description}\n\n${project.hashtags}`;
+    }
+
+    document.querySelectorAll('[data-rate]').forEach((b) => {
+      b.addEventListener('click', () => {
+        if (!currentProject || !currentProject.lines) return;
+        const n = window.SCRIPT_PIPELINE.rateScript({
+          rating: b.getAttribute('data-rate'), topik: currentProject.topik || '',
+          lines: currentProject.lines, versiPrompt: currentProject.versiPrompt
+        }, localStorage);
+        document.getElementById('rateInfo').textContent = `Tersimpan (${n} penilaian).`;
+      });
+    });
+
+    document.getElementById('btnCopyCaption').addEventListener('click', async () => {
+      if (!currentProject) return;
+      try {
+        await navigator.clipboard.writeText(captionPreview.textContent);
+        setStatus('📋 Caption & hashtag berhasil disalin ke clipboard!', 'ok');
+      } catch (_) {
+        setStatus('⚠️ Gagal menyalin otomatis, silakan blok teks caption secara manual.');
+      }
+    });
+
+    function saveDraftProject(project) {
+      try {
+        localStorage.setItem(LS_DRAFT, JSON.stringify(project));
+      } catch (_) {}
+    }
+
+    async function restoreDraftProject(draft) {
+      showCaptionCard(draft);
+      updateProgressDots(draft.scenes.length, 0);
+      if (draft.scenes[0] && draft.scenes[0].bgId) {
+        sceneImages = [];
+        sceneRt = rigError ? [] : window.ADEGAN.prepare(draft.scenes);
+      } else {
+        sceneImages = await Promise.all(draft.scenes.map((sc) => svgToImage(sc.svg)));
+      }
+      renderSceneFrame(0, 0.25);
+      setStatus(`📂 Draft terakhir dipulihkan (${draft.scenes.length} babak). Tekan Putar untuk langsung memproses suara & memutar.`);
+    }
+
+    function updateProgressDots(total, activeIdx) {
+      progressDots.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'p-dot' + (i < activeIdx ? ' done' : i === activeIdx ? ' active' : '');
+        progressDots.appendChild(dot);
+      }
+      if (currentProject && currentProject.scenes[activeIdx]) {
+        stageLabel.textContent = `Babak ${activeIdx + 1} dari ${total}`;
+      }
+    }
+
+    // ==================== CANVAS 4-LAYER RENDERER ====================
+    function drawIdleScreen() {
+      ctx.save();
+      ctx.scale(2 / 3, 2 / 3);
+      drawIdleScreenLegacy();
+      ctx.restore();
+    }
+
+    function renderSceneFrame(sceneIdx, progress01) {
+      if (!currentProject || !currentProject.scenes[sceneIdx]) return;
+      const sc = currentProject.scenes[sceneIdx];
+      if (!sc.bgId) {
+        ctx.save();
+        ctx.scale(2 / 3, 2 / 3);
+        renderSceneFrameLegacy(sceneIdx, progress01);
+        ctx.restore();
+        return;
+      }
+      if (rigError) return;
+      const buf = sceneAudioBuffers[sceneIdx];
+      const dur = (buf && buf.duration) || sc.dur || 3;
+      if (sceneRt.length !== currentProject.scenes.length) sceneRt = window.ADEGAN.prepare(currentProject.scenes);
+      window.ADEGAN.draw(sc, sceneRt[sceneIdx], progress01 * dur, dur, performance.now() / 1000);
+      const scrim = ctx.createLinearGradient(0, 850, 0, 1010);
+      scrim.addColorStop(0, 'rgba(8, 12, 24, 0)');
+      scrim.addColorStop(1, 'rgba(8, 12, 24, 0.78)');
+      ctx.fillStyle = scrim;
+      ctx.fillRect(0, 850, 720, 160);
+      ctx.fillStyle = 'rgba(8, 12, 24, 0.78)';
+      ctx.fillRect(0, 1010, 720, 270);
+      ctx.save();
+      ctx.scale(2 / 3, 2 / 3);
+      drawRefinedSubtitles(sc.narration, progress01, sceneIdx, THEME_CONFIG[currentProject.theme] || THEME_CONFIG.satire);
+      ctx.restore();
+    }
+
+    function drawIdleScreenLegacy() {
+      const cfg = THEME_CONFIG.tech;
+      const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+      grad.addColorStop(0, cfg.bgTop);
+      grad.addColorStop(1, cfg.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      drawSceneryLayer('city', cfg, 0.25);
+
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '800 34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`AI AGENT STUDIO ${APP_VERSION}`, 540, 780);
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = '800 58px sans-serif';
+      ctx.fillText('KANVAS BERSIH 9:16', 540, 865);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '500 32px sans-serif';
+      ctx.fillText('Auto-Failover 4 Model • Auto-Ducking Audio • Share Instan', 540, 935);
+    }
+
+    function renderSceneFrameLegacy(sceneIdx, progress01) {
+      const sc = currentProject.scenes[sceneIdx];
+      const themeCfg = THEME_CONFIG[currentProject.theme] || THEME_CONFIG.tech;
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+      grad.addColorStop(0, themeCfg.bgTop);
+      grad.addColorStop(0.55, '#0c1324');
+      grad.addColorStop(1, themeCfg.bgBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1080, 1920);
+
+      for (let p = 0; p < 22; p++) {
+        const px = ((p * 197 + sceneIdx * 83) % 1000) + 40;
+        const py = ((p * 271 - progress01 * 180 + 1920) % 1750) + 80;
+        const pr = (p % 3) * 2.5 + 2.5;
+        ctx.fillStyle = p % 4 === 0 ? themeCfg.sceneryRim : 'rgba(255, 255, 255, 0.12)';
+        ctx.beginPath();
+        ctx.arc(px, py, pr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      drawSceneryLayer(sc.scenery || themeCfg.defaultScenery, themeCfg, progress01);
+
+      // Clean Video Canvas: Scene Headline only (act label hidden)
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 56px sans-serif';
+      ctx.shadowColor = 'rgba(0,0,0,0.72)';
+      ctx.shadowBlur = 16;
+      ctx.fillText(sc.headline, 540, 255);
+      ctx.restore();
+
+      drawKineticStage(sceneIdx, progress01, themeCfg);
+
+      const img = sceneImages[sceneIdx];
+      if (img) {
+        ctx.save();
+        const entrance = Math.min(1, progress01 * 5.5);
+        const ease = 1 - Math.pow(1 - entrance, 3);
+        const bob = Math.sin(progress01 * Math.PI * 4) * 14;
+
+        let camScale = 1.0;
+        let panX = 0;
+        if (sc.camera === 'zoom-in') {
+          camScale = 0.94 + progress01 * 0.18;
+        } else if (sc.camera === 'zoom-out') {
+          camScale = 1.14 - progress01 * 0.16;
+        } else if (sc.camera === 'pan-left') {
+          panX = 36 - progress01 * 72;
+        } else if (sc.camera === 'pan-right') {
+          panX = -36 + progress01 * 72;
+        } else if (sc.camera === 'pulse') {
+          camScale = 1.0 + Math.sin(progress01 * Math.PI * 3) * 0.06;
+        }
+
+        const scale = (0.82 + 0.18 * ease) * camScale;
+        const baseSize = 700;
+        const drawSize = baseSize * scale;
+        const offsetY = (1 - ease) * 55 + bob;
+
+        ctx.globalAlpha = ease;
+        ctx.drawImage(
+          img,
+          540 - drawSize / 2 + panX,
+          805 - drawSize / 2 + offsetY,
+          drawSize,
+          drawSize
+        );
+        ctx.restore();
+      }
+
+      if (sc.callout) {
+        drawCalloutBadge(sc.callout, progress01, themeCfg.accent);
+      }
+
+      drawRefinedSubtitles(sc.narration, progress01, sceneIdx, themeCfg);
+    }
+
+    function drawKineticStage(sceneIdx, progress01, themeCfg) {
+      ctx.save();
+      ctx.translate(540, 805);
+
+      const glow = ctx.createRadialGradient(0, 0, 50, 0, 0, 410);
+      glow.addColorStop(0, themeCfg.sceneryRim);
+      glow.addColorStop(0.6, 'rgba(99, 102, 241, 0.12)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 410, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.rotate(progress01 * Math.PI * 0.6 + sceneIdx);
+      ctx.strokeStyle = themeCfg.sceneryRim;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([28, 22]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 345, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.save();
+      ctx.rotate(-progress01 * Math.PI * 0.4);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([12, 18]);
+      ctx.beginPath();
+      ctx.arc(0, 0, 290, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    function drawSceneryLayer(type, themeCfg, progress) {
+      ctx.save();
+      const shift = (progress - 0.5) * 90;
+      ctx.fillStyle = themeCfg.sceneryFill;
+      ctx.strokeStyle = themeCfg.sceneryRim;
+      ctx.lineWidth = 3;
+
+      if (type === 'park') {
+        ctx.beginPath();
+        ctx.moveTo(-100, 1440);
+        ctx.quadraticCurveTo(320 + shift, 1290, 680 + shift, 1410);
+        ctx.quadraticCurveTo(920 + shift, 1480, 1200, 1370);
+        ctx.lineTo(1200, 1920);
+        ctx.lineTo(-100, 1920);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        const trees = [155 + shift * 1.2, 910 + shift * 1.2];
+        trees.forEach((tx) => {
+          ctx.fillRect(tx - 12, 1190, 24, 220);
+          ctx.beginPath();
+          ctx.arc(tx, 1145, 88, 0, Math.PI * 2);
+          ctx.arc(tx - 58, 1190, 64, 0, Math.PI * 2);
+          ctx.arc(tx + 58, 1190, 64, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        });
+      } else if (type === 'city') {
+        const buildings = [
+          { x: -30, w: 165, h: 560 },
+          { x: 150, w: 135, h: 720 },
+          { x: 300, w: 185, h: 500 },
+          { x: 500, w: 150, h: 780 },
+          { x: 665, w: 180, h: 600 },
+          { x: 860, w: 240, h: 680 }
+        ];
+        buildings.forEach((b, idx) => {
+          const bx = b.x + shift * (idx % 2 === 0 ? 0.8 : 1.2);
+          const by = 1920 - b.h;
+          ctx.fillStyle = themeCfg.sceneryFill;
+          ctx.fillRect(bx, by, b.w, b.h);
+          ctx.strokeRect(bx, by, b.w, b.h);
+
+          ctx.fillStyle = themeCfg.sceneryRim;
+          for (let wy = by + 35; wy < 1580; wy += 58) {
+            for (let wx = bx + 22; wx < bx + b.w - 30; wx += 42) {
+              if ((wx + wy) % 3 === 0) {
+                ctx.fillRect(wx, wy, 18, 26);
+              }
+            }
+          }
+        });
+      } else if (type === 'forest') {
+        ctx.beginPath();
+        ctx.moveTo(-100, 1490);
+        ctx.lineTo(260 + shift * 0.5, 1130);
+        ctx.lineTo(580 + shift * 0.5, 1420);
+        ctx.lineTo(860 + shift * 0.5, 1090);
+        ctx.lineTo(1200, 1460);
+        ctx.lineTo(1200, 1920);
+        ctx.lineTo(-100, 1920);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        for (let i = 0; i < 7; i++) {
+          const px = i * 190 + shift * 1.3;
+          ctx.beginPath();
+          ctx.moveTo(px, 1240);
+          ctx.lineTo(px - 75, 1490);
+          ctx.lineTo(px + 75, 1490);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (type === 'room') {
+        ctx.strokeRect(110 + shift * 0.4, 980, 260, 320);
+        ctx.beginPath();
+        ctx.moveTo(240 + shift * 0.4, 980);
+        ctx.lineTo(240 + shift * 0.4, 1300);
+        ctx.moveTo(110 + shift * 0.4, 1140);
+        ctx.lineTo(370 + shift * 0.4, 1140);
+        ctx.stroke();
+
+        ctx.fillRect(0, 1440, 1080, 480);
+        ctx.fillRect(620 + shift * 0.7, 1210, 340, 195);
+        ctx.strokeRect(620 + shift * 0.7, 1210, 340, 195);
+        ctx.fillRect(765 + shift * 0.7, 1405, 50, 35);
+      } else {
+        for (let y = 1240; y <= 1920; y += 72) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(1080, y);
+          ctx.stroke();
+        }
+        for (let x = -300; x <= 1380; x += 120) {
+          ctx.beginPath();
+          ctx.moveTo(540 + (x - 540) * 0.35 + shift, 1240);
+          ctx.lineTo(x + shift * 1.5, 1920);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawCalloutBadge(text, progress, accentColor) {
+      ctx.save();
+      const pop = Math.min(1, progress * 6);
+      const scale = 0.6 + 0.4 * (1 - Math.pow(1 - pop, 3));
+      ctx.translate(835, 435);
+      ctx.rotate(0.11);
+      ctx.scale(scale, scale);
+
+      ctx.font = '900 42px sans-serif';
+      const tw = ctx.measureText(text).width;
+      const bw = Math.max(170, tw + 56);
+      const bh = 78;
+
+      ctx.fillStyle = accentColor || '#facc15';
+      ctx.shadowColor = 'rgba(0,0,0,0.55)';
+      ctx.shadowBlur = 18;
+      roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 20);
+      ctx.fill();
+
+      ctx.fillStyle = '#090d16';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 0, 2);
+      ctx.restore();
+    }
+
+    // Restored Full-Sentence Subtitles with Punctuation-Weighted TTS Sync
+    function drawRefinedSubtitles(text, progress, sceneIdx, themeCfg) {
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length === 0) return;
+
+      const modes = ['highlight', 'word-pop', 'punchy'];
+      const mode = modes[(sceneIdx + (themeCfg.subMode ? modes.indexOf(themeCfg.subMode) : 0)) % modes.length];
+
+      // Punctuation-aware timing weight so word highlight matches natural TTS pauses
+      const weights = words.map((w) => {
+        let weight = Math.max(3, w.replace(/[^a-zA-Z0-9]/g, '').length);
+        if (/[,;:]$/.test(w)) weight += 4.5;
+        if (/[.!?—…]+$/.test(w)) weight += 7.5;
+        return weight;
+      });
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      const targetWeight = progress * totalWeight;
+
+      let activeWordGlobalIdx = words.length - 1;
+      let accW = 0;
+      for (let i = 0; i < words.length; i++) {
+        accW += weights[i];
+        if (targetWeight <= accW) {
+          activeWordGlobalIdx = i;
+          break;
+        }
+      }
+
+      const lines = [];
+      let currentLine = [];
+      let currentLen = 0;
+
+      words.forEach((w) => {
+        if (currentLen + w.length > 28 && currentLine.length > 0) {
+          lines.push(currentLine);
+          currentLine = [w];
+          currentLen = w.length;
+        } else {
+          currentLine.push(w);
+          currentLen += w.length + 1;
+        }
+      });
+      if (currentLine.length > 0) lines.push(currentLine);
+
+      let globalCounter = 0;
+      const startY = 1445 - (lines.length - 1) * 34;
+
+      ctx.save();
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+
+      lines.forEach((lineWords, lineIdx) => {
+        ctx.font = '700 34px sans-serif';
+        const spacing = 14;
+        const wordWidths = lineWords.map((w) => ctx.measureText(w).width);
+        const totalLineW = wordWidths.reduce((a, b) => a + b, 0) + Math.max(0, lineWords.length - 1) * spacing;
+        let cursorX = 540 - totalLineW / 2;
+        const y = startY + lineIdx * 64;
+
+        lineWords.forEach((word, wIdx) => {
+          const wWidth = wordWidths[wIdx];
+          const isCurrent = globalCounter === activeWordGlobalIdx;
+          const isPast = globalCounter < activeWordGlobalIdx;
+
+          if (mode === 'word-pop' && !isCurrent && !isPast) {
+            cursorX += wWidth + spacing;
+            globalCounter++;
+            return;
+          }
+
+          ctx.save();
+          ctx.shadowColor = 'rgba(0, 0, 0, 0.88)';
+          ctx.shadowBlur = 10;
+          ctx.shadowOffsetY = 2;
+
+          if (isCurrent) {
+            const lift = mode === 'punchy' ? -5 : -2;
+            const scale = mode === 'punchy' ? 1.09 : 1.04;
+            ctx.translate(cursorX + wWidth / 2, y + lift);
+            ctx.scale(scale, scale);
+
+            if (mode === 'highlight') {
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+              roundRect(ctx, -wWidth / 2 - 7, -21, wWidth + 14, 42, 10);
+              ctx.fill();
+              ctx.fillStyle = '#7dd3fc';
+            } else if (mode === 'punchy') {
+              ctx.fillStyle = themeCfg.accent || '#facc15';
+            } else {
+              ctx.fillStyle = '#ffffff';
+            }
+
+            ctx.font = '800 34px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(word, 0, 1);
+          } else {
+            ctx.font = '700 34px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = isPast ? 'rgba(241, 245, 249, 0.88)' : 'rgba(203, 213, 225, 0.62)';
+            ctx.fillText(word, cursorX, y);
+          }
+
+          ctx.restore();
+          cursorX += wWidth + spacing;
+          globalCounter++;
+        });
+      });
+
+      ctx.restore();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== PLAYBACK & REAL-TIME RECORDING ====================
+    function stopPlayback() {
+      isPlaying = false;
+      if (playAnimId) {
+        cancelAnimationFrame(playAnimId);
+        playAnimId = null;
+      }
+      activeSources.forEach((src) => {
+        try { src.stop(); } catch (_) {}
+      });
+      activeSources = [];
+    }
+
+    async function ensureAudioReady() {
+      if (!currentProject) return false;
+      if (sceneAudioBuffers.length === currentProject.scenes.length) {
+        return true;
+      }
+
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        setStatus('⚠️ Isi Gemini API Key dulu untuk menghasilkan audio suara.', 'err');
+        return false;
+      }
+      setStatus('🎙️ Menyiapkan audio suara narator...');
+      const activeVoice = voiceSelect.value !== 'auto'
+        ? voiceSelect.value
+        : (THEME_CONFIG[currentProject.theme]?.defaultVoice || 'Puck');
+      sceneAudioBuffers = await generateAndSliceTTS(apiKey, currentProject.scenes, activeVoice);
+      return true;
+    }
+
+    document.getElementById('btnPlay').addEventListener('click', async () => {
+      if (!currentProject) {
+        setStatus('⚠️ Buat video terlebih dahulu sebelum memutar.', 'err');
+        return;
+      }
+      stopPlayback();
+      const ready = await ensureAudioReady();
+      if (!ready) return;
+
+      playTimeline(false);
+    });
+
+    document.getElementById('btnStop').addEventListener('click', () => {
+      stopPlayback();
+      if (currentProject) {
+        updateProgressDots(currentProject.scenes.length, 0);
+        renderSceneFrame(0, 0.25);
+      }
+      setStatus('⏹ Pemutaran dihentikan.');
+    });
+
+    function playTimeline(recordMode = false, onRecordComplete = null) {
+      const ctxAudio = getAudioContext();
+      const destNode = recordMode ? ctxAudio.createMediaStreamDestination() : null;
+      const outputTarget = recordMode ? destNode : ctxAudio.destination;
+
+      // Master Dynamics Compressor for clear voice + audible BGM & SFX on phone speakers
+      const masterComp = ctxAudio.createDynamicsCompressor();
+      masterComp.threshold.value = -16;
+      masterComp.knee.value = 18;
+      masterComp.ratio.value = 4;
+      masterComp.attack.value = 0.006;
+      masterComp.release.value = 0.16;
+      masterComp.connect(outputTarget);
+      if (recordMode) masterComp.connect(ctxAudio.destination);
+
+      // Voice Bus
+      const voiceBus = ctxAudio.createGain();
+      voiceBus.gain.value = AUTO_AUDIO.voice;
+      voiceBus.connect(masterComp);
+
+      // BGM Bus + Auto-Ducking
+      const bgmDuckNode = ctxAudio.createGain();
+      bgmDuckNode.gain.value = 1.0;
+
+      const bgmMasterBus = ctxAudio.createGain();
+      bgmMasterBus.gain.value = AUTO_AUDIO.bgmBase;
+      bgmDuckNode.connect(bgmMasterBus);
+      bgmMasterBus.connect(masterComp);
+
+      // SFX Bus
+      const sfxMasterBus = ctxAudio.createGain();
+      sfxMasterBus.gain.value = AUTO_AUDIO.sfx;
+      sfxMasterBus.connect(masterComp);
+
+      isPlaying = true;
+      activeSources = [];
+
+      const themeCfg = THEME_CONFIG[currentProject.theme] || THEME_CONFIG.tech;
+      const stopBGM = startProceduralBGM(ctxAudio, bgmDuckNode, themeCfg.bgmType);
+
+      const startTime = ctxAudio.currentTime + 0.08;
+      let cursor = startTime;
+      const sceneRanges = [];
+
+      sceneAudioBuffers.forEach((buf, idx) => {
+        const sc = currentProject.scenes[idx] || {};
+        const src = ctxAudio.createBufferSource();
+        src.buffer = buf;
+        src.connect(voiceBus);
+        src.start(cursor);
+        activeSources.push(src);
+
+        // Automatic SFX cues per scene
+        if (idx === 0) {
+          playProceduralSFX(ctxAudio, sfxMasterBus, 'hook', cursor);
+        } else if (sc.act && sc.act.includes('CLIMAX')) {
+          playProceduralSFX(ctxAudio, sfxMasterBus, 'climax', cursor);
+        } else {
+          playProceduralSFX(ctxAudio, sfxMasterBus, 'whoosh', cursor);
+        }
+
+        if (sc.callout) {
+          playProceduralSFX(ctxAudio, sfxMasterBus, 'pop-ding', cursor);
+        } else if (sc.cameoText) {
+          playProceduralSFX(ctxAudio, sfxMasterBus, 'pop-ding', cursor + 0.3);
+        }
+
+        if (idx === sceneAudioBuffers.length - 1 && idx > 0) {
+          playProceduralSFX(ctxAudio, sfxMasterBus, 'payoff', cursor + Math.max(0.2, buf.duration - 0.35));
+        }
+
+        sceneRanges.push({
+          idx,
+          start: cursor,
+          end: cursor + buf.duration,
+          duration: buf.duration,
+          buffer: buf
+        });
+        cursor += buf.duration;
+      });
+
+      const totalEndTime = cursor;
+      scheduleAutoDucking(ctxAudio, bgmDuckNode, sceneRanges, totalEndTime);
+
+      let recorder = null;
+      let recordedChunks = [];
+      if (recordMode) {
+        const canvasStream = canvas.captureStream(30);
+        const combinedStream = new MediaStream([
+          ...canvasStream.getVideoTracks(),
+          ...destNode.stream.getAudioTracks()
+        ]);
+
+        const mimeCandidates = [
+          'video/mp4;codecs=avc1,mp4a.40.2',
+          'video/mp4',
+          'video/webm;codecs=vp9,opus',
+          'video/webm'
+        ];
+        const chosenMime = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+        recorder = chosenMime
+          ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 2600000 })
+          : new MediaRecorder(combinedStream);
+
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        recorder.onstop = () => {
+          const blobType = recorder.mimeType || 'video/mp4';
+          const videoBlob = new Blob(recordedChunks, { type: blobType });
+          const totalDurSec = Math.round(totalEndTime - startTime);
+          lastRecordedBlob = videoBlob;
+          lastRecordedDur = totalDurSec;
+          if (onRecordComplete) onRecordComplete(videoBlob, totalDurSec);
+        };
+
+        recorder.start(250);
+      }
+
+      if (!recordMode) {
+        setStatus('▶ Memutar pratinjau video & suara...');
+      }
+
+      function tick() {
+        if (!isPlaying) {
+          stopBGM();
+          if (recorder && recorder.state !== 'inactive') recorder.stop();
+          return;
+        }
+
+        const now = ctxAudio.currentTime;
+        if (now >= totalEndTime) {
+          isPlaying = false;
+          stopBGM();
+          updateProgressDots(sceneRanges.length, sceneRanges.length - 1);
+          renderSceneFrame(sceneRanges.length - 1, 1);
+          if (recorder && recorder.state !== 'inactive') {
+            recorder.stop();
+          } else {
+            setStatus('✅ Pemutaran selesai.', 'ok');
+          }
+          return;
+        }
+
+        const activeRange = sceneRanges.find((r) => now >= r.start && now < r.end) || sceneRanges[0];
+        const prog = Math.min(1, Math.max(0, (now - activeRange.start) / activeRange.duration));
+
+        if (currentSceneIdx !== activeRange.idx) {
+          currentSceneIdx = activeRange.idx;
+          updateProgressDots(sceneRanges.length, currentSceneIdx);
+        }
+        renderSceneFrame(activeRange.idx, prog);
+        playAnimId = requestAnimationFrame(tick);
+      }
+
+      updateProgressDots(sceneRanges.length, 0);
+      playAnimId = requestAnimationFrame(tick);
+    }
+
+    document.getElementById('btnDownload').addEventListener('click', async () => {
+      if (!currentProject) {
+        setStatus('⚠️ Buat video terlebih dahulu sebelum mengunduh.', 'err');
+        return;
+      }
+      stopPlayback();
+      const ready = await ensureAudioReady();
+      if (!ready) return;
+
+      const triggerSave = (videoBlob) => {
+        const fileName = `ai-studio-${currentProject.theme}-${Date.now()}.mp4`;
+        const url = URL.createObjectURL(videoBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        const sizeMb = (videoBlob.size / (1024 * 1024)).toFixed(2);
+        setStatus(`✅ Video berhasil diunduh (${sizeMb} MB): ${fileName}`, 'ok');
+      };
+
+      if (lastRecordedBlob) {
+        triggerSave(lastRecordedBlob);
+        return;
+      }
+
+      setStatus('🔴 Merekam video 720x1280 secara real-time... Jangan kunci layar HP.');
+      playTimeline(true, triggerSave);
+    });
+
+    async function executeNativeShare(videoBlob) {
+      const fileName = `ai-studio-${currentProject.theme}-${Date.now()}.mp4`;
+      const file = new File([videoBlob], fileName, { type: 'video/mp4' });
+      try {
+        await navigator.clipboard.writeText(currentProject.fullCaption);
+      } catch (_) {}
+
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+        setStatus('⚠️ Browser ini tidak mendukung Share file langsung. Gunakan Download MP4.', 'err');
+        return;
+      }
+
+      try {
+        await navigator.share({
+          files: [file],
+          title: currentProject.title,
+          text: currentProject.fullCaption
+        });
+        shareReadyWrap.classList.remove('open');
+        setStatus('✅ Video & caption berhasil dibagikan!', 'ok');
+      } catch (err) {
+        if (err.name === 'NotAllowedError') {
+          shareReadyWrap.classList.add('open');
+          setStatus('📲 Ketuk tombol hijau "Video Siap! Ketuk untuk Bagikan Sekarang" di atas.', 'ok');
+        } else {
+          setStatus('ℹ️ Menu berbagi ditutup.');
+        }
+      }
+    }
+
+    document.getElementById('btnShare').addEventListener('click', async () => {
+      if (!currentProject) {
+        setStatus('⚠️ Buat video terlebih dahulu sebelum membagikan.', 'err');
+        return;
+      }
+      stopPlayback();
+
+      if (lastRecordedBlob) {
+        await executeNativeShare(lastRecordedBlob);
+        return;
+      }
+
+      const ready = await ensureAudioReady();
+      if (!ready) return;
+
+      setStatus('🔴 Merekam video terlebih dahulu sebelum membuka menu Share...');
+      playTimeline(true, () => {
+        shareReadyWrap.classList.add('open');
+        setStatus('✅ Rekaman selesai! Ketuk tombol "Video Siap! Ketuk untuk Bagikan Sekarang" di atas.', 'ok');
+      });
+    });
+
+    document.getElementById('btnShareNow').addEventListener('click', async () => {
+      if (!lastRecordedBlob || !currentProject) return;
+      await executeNativeShare(lastRecordedBlob);
+    });
+
+    document.getElementById('btnWebhook').addEventListener('click', async () => {
+      if (!currentProject) {
+        setStatus('⚠️ Buat video terlebih dahulu sebelum mengirim Webhook.', 'err');
+        return;
+      }
+      const cloudName = cloudNameInput.value.trim();
+      const uploadPreset = uploadPresetInput.value.trim();
+      const webhookUrl = webhookUrlInput.value.trim();
+
+      if (!cloudName || !uploadPreset || !webhookUrl) {
+        setStatus('⚠️ Lengkapi Cloud Name, Upload Preset, dan URL Webhook di menu Pengaturan bawah.', 'err');
+        document.getElementById('settingsDetails').open = true;
+        return;
+      }
+
+      stopPlayback();
+      const ready = await ensureAudioReady();
+      if (!ready) return;
+
+      const sendToCloudAndWebhook = async (videoBlob, durationSec) => {
+        try {
+          const sizeMb = Number((videoBlob.size / (1024 * 1024)).toFixed(2));
+          const fileName = `ai-agent-${currentProject.theme}-${Date.now()}.mp4`;
+
+          setStatus(`☁️ Mengunggah video (${sizeMb} MB) ke Cloudinary...`);
+          const formData = new FormData();
+          formData.append('file', videoBlob, fileName);
+          formData.append('upload_preset', uploadPreset);
+          formData.append('folder', 'ai-agent-studio');
+
+          const cloudRes = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/video/upload`, {
+            method: 'POST',
+            body: formData
+          });
+          const cloudData = await cloudRes.json();
+          if (!cloudRes.ok || !cloudData.secure_url) {
+            throw new Error(cloudData.error?.message || 'Upload Cloudinary gagal');
+          }
+
+          setStatus('🚀 Mengirim JSON ke Webhook Make.com...');
+          const payload = {
+            videoUrl: cloudData.secure_url,
+            filename: fileName,
+            sizeMb: sizeMb,
+            durationSec: durationSec,
+            sceneCount: currentProject.scenes.length,
+            theme: currentProject.theme,
+            voice: currentProject.voice,
+            title: currentProject.title,
+            description: currentProject.description,
+            hashtags: currentProject.hashtags,
+            fullCaption: currentProject.fullCaption
+          };
+
+          const hookRes = await fetch(webhookUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!hookRes.ok) {
+            throw new Error(`Webhook HTTP ${hookRes.status}`);
+          }
+
+          setStatus(`✅ Sukses! Video (${sizeMb} MB) terunggah ke Cloudinary & JSON terkirim ke Make.com!`, 'ok');
+        } catch (err) {
+          setStatus(`❌ Gagal Auto-Post: ${err.message}`, 'err');
+        }
+      };
+
+      if (lastRecordedBlob) {
+        await sendToCloudAndWebhook(lastRecordedBlob, lastRecordedDur);
+        return;
+      }
+
+      setStatus('🔴 Merekam video... Mohon tunggu hingga proses selesai.');
+      playTimeline(true, sendToCloudAndWebhook);
+    });
+
+    runRealBootSequence();
+  </script>
+</body>
+</html>
