@@ -124,9 +124,9 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js" defer></script>
-  <script src="./lib-assets.js" defer></script>
-  <script src="./rig-engine.js" defer></script>
+  <script src="./niche-config.js?v=4" defer></script>
+  <script src="./lib-assets.js?v=4" defer></script>
+  <script src="./rig-engine.js?v=4" defer></script>
 </head>
 <body>
 
@@ -183,7 +183,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
     return;
   }
-  bootEl.textContent = `Modul Sinkron v${integrity.expected} • Niche: ${window.NICHE_CONFIG.nama}`;
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 4) • Niche: ${window.NICHE_CONFIG.nama}`;
 
   const cfg = window.NICHE_CONFIG;
   const assets = window.LIB_ASSETS;
@@ -281,13 +281,21 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  let lastTs = performance.now();
+  let cadenceOrigin = performance.now();
+  let cadenceIndex = 0;
+  let lastRenderedTs = performance.now();
   let recorder = null;
   let chunks = [];
   let videoUrl = null;
   let batchLeft = 0;
   let runs = [];
   let prof = null;
+
+  function resetCadence(now) {
+    cadenceOrigin = now;
+    cadenceIndex = 0;
+    lastRenderedTs = now;
+  }
 
   function median(arr) {
     const s = [...arr].sort((a, b) => a - b);
@@ -338,7 +346,9 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function startRun(withRec) {
     if (state.mode === 'record15') return;
-    state.startClock = performance.now();
+    const now = performance.now();
+    resetCadence(now);
+    state.startClock = now;
     state.elapsed = 0;
 
     if (!withRec) {
@@ -363,7 +373,7 @@ window.addEventListener('DOMContentLoaded', () => {
       : new MediaRecorder(stream, { videoBitsPerSecond: 2600000 });
 
     prof = {
-      start: performance.now(),
+      start: now,
       intervals: [],
       lastSig: null,
       curIdentical: 0,
@@ -389,7 +399,7 @@ window.addEventListener('DOMContentLoaded', () => {
       };
 
       const totalSec = Math.max(0.1, (performance.now() - prof.start) / 1000);
-      const valid = prof.intervals.slice(2);
+      const valid = prof.intervals.slice(3);
       const sorted = [...valid].sort((a, b) => a - b);
       const maxMs = sorted.length ? sorted[sorted.length - 1] : 33.3;
 
@@ -424,9 +434,16 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function loop(now) {
     requestAnimationFrame(loop);
-    const deltaMs = now - lastTs;
-    if (deltaMs < FRAME_MS - 4.0) return;
-    lastTs = now;
+    const targetTime = cadenceOrigin + cadenceIndex * FRAME_MS;
+    if (now < targetTime - 2.0) return;
+
+    const deltaMs = cadenceIndex === 0 ? FRAME_MS : (now - lastRenderedTs);
+    lastRenderedTs = now;
+    if (now - targetTime > FRAME_MS) {
+      cadenceIndex = Math.floor((now - cadenceOrigin) / FRAME_MS) + 1;
+    } else {
+      cadenceIndex++;
+    }
 
     if (state.mode === 'play15' || state.mode === 'record15') {
       state.elapsed = (now - state.startClock) / 1000;
@@ -457,7 +474,7 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     document.getElementById('hudTime').textContent = `${Math.min(15.0, state.elapsed).toFixed(1)}s / 15.0s`;
-    document.getElementById('hudFps').textContent = `${Math.min(30, Math.round(1000 / deltaMs))} fps`;
+    document.getElementById('hudFps').textContent = `${Math.min(30, Math.round(1000 / Math.max(1, deltaMs)))} fps`;
   }
 
   document.getElementById('btnPlay15').onclick = () => { batchLeft = 0; startRun(false); };
