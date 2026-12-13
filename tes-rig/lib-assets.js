@@ -1,193 +1,234 @@
 (() => {
   'use strict';
 
+  const EXPECTED_VERSION = '7.1.0';
   window.STUDIO_MODULES = window.STUDIO_MODULES || {};
-  window.STUDIO_MODULES['lib-assets'] = '7.1.0';
+  window.STUDIO_MODULES['lib-assets'] = EXPECTED_VERSION;
 
-  // Definisi 8 kostum peran sesuai brief (mengambil warna dari NICHE_CONFIG)
   const COSTUMES = {
     kakek_nenek: {
+      id: 'kakek_nenek',
       label: 'Kakek / Nenek',
       topColor: 'putihKain',
       bottomColor: 'biru',
-      stripeColor: 'biruGelap',
+      stripeColor: 'kuning',
       shoeColor: 'cokelatTua',
-      hairStyle: 'uban_samping',
-      mustache: true,
       headgear: 'none',
-      torsoProp: 'sarung'
+      hairStyle: 'uban_samping',
+      torsoProp: 'sarung',
+      handItem: null,
+      mustache: true
     },
     demonstran: {
+      id: 'demonstran',
       label: 'Demonstran',
-      topColor: 'merah',
-      bottomColor: 'hitamArang',
-      stripeColor: 'putihKain',
+      topColor: 'putihKain',
+      bottomColor: 'biru',
+      stripeColor: 'merah',
       shoeColor: 'hitamArang',
-      hairStyle: 'acak',
-      mustache: false,
       headgear: 'ikat_kepala',
-      torsoProp: 'kaos_garis'
+      hairStyle: 'jambul',
+      torsoProp: 'kaos_garis',
+      handItem: null,
+      mustache: false
     },
     polisi: {
+      id: 'polisi',
       label: 'Polisi',
-      topColor: 'cokelatPolisi',
+      topColor: 'cokelatMuda',
       bottomColor: 'cokelatTua',
       stripeColor: 'kuning',
       shoeColor: 'hitamArang',
-      hairStyle: 'rapi',
-      mustache: true,
       headgear: 'topi_polisi',
-      torsoProp: 'seragam_lencana'
+      hairStyle: 'rapi',
+      torsoProp: 'seragam_lencana',
+      handItem: null,
+      mustache: true
     },
     pejabat_berjas: {
+      id: 'pejabat_berjas',
       label: 'Pejabat Berjas',
       topColor: 'hitamArang',
       bottomColor: 'hitamArang',
       stripeColor: 'merah',
       shoeColor: 'hitamArang',
-      hairStyle: 'klimis',
-      mustache: false,
       headgear: 'none',
-      torsoProp: 'jas_dasi'
+      hairStyle: 'klimis',
+      torsoProp: 'jas_dasi',
+      handItem: null,
+      mustache: false
     },
     ibu_ibu: {
+      id: 'ibu_ibu',
       label: 'Ibu-ibu',
-      topColor: 'kuning',
-      bottomColor: 'merah',
-      stripeColor: 'putihKain',
-      shoeColor: 'cokelatTua',
-      hairStyle: 'sanggul',
-      mustache: false,
+      topColor: 'merah',
+      bottomColor: 'biru',
+      stripeColor: 'kuning',
+      shoeColor: 'merah',
       headgear: 'kerudung',
-      torsoProp: 'daster_motif'
+      hairStyle: 'tertutup',
+      torsoProp: 'daster_motif',
+      handItem: null,
+      mustache: false
     },
     pedagang: {
+      id: 'pedagang',
       label: 'Pedagang',
       topColor: 'biru',
       bottomColor: 'cokelatTua',
-      stripeColor: 'putihKain',
+      stripeColor: 'kremKartu',
       shoeColor: 'cokelatTua',
-      hairStyle: 'rapi',
-      mustache: false,
       headgear: 'peci',
-      torsoProp: 'celemek'
+      hairStyle: 'rapi',
+      torsoProp: 'celemek',
+      handItem: null,
+      mustache: true
     },
     ojol: {
+      id: 'ojol',
       label: 'Driver Ojol',
       topColor: 'hijauOjol',
       bottomColor: 'hitamArang',
       stripeColor: 'kuning',
       shoeColor: 'hitamArang',
-      hairStyle: 'none',
-      mustache: false,
       headgear: 'helm_ojol',
-      torsoProp: 'jaket_ojol'
+      hairStyle: 'tertutup',
+      torsoProp: 'jaket_ojol',
+      handItem: null,
+      mustache: false
     },
     anak_muda_hp: {
+      id: 'anak_muda_hp',
       label: 'Anak Muda + HP',
-      topColor: 'biru',
-      bottomColor: 'abuMuda',
-      stripeColor: 'kuning',
-      shoeColor: 'merah',
-      hairStyle: 'jambul',
-      mustache: false,
+      topColor: 'kuning',
+      bottomColor: 'biru',
+      stripeColor: 'merah',
+      shoeColor: 'putihKain',
       headgear: 'none',
-      torsoProp: 'hoodie',
-      handItem: 'hp'
+      hairStyle: 'acak',
+      torsoProp: 'kaos_garis',
+      handItem: 'hp',
+      mustache: false
     }
   };
 
   const EXPRESSIONS = ['netral', 'senang', 'kaget', 'takut', 'marah', 'sedih'];
 
-  // 7 Aksi Awal + 8 Aksi Lanjutan = 15 Pose Lengkap
+  const PROPS = {
+    lubang_jalan: { id: 'lubang_jalan', label: 'Lubang Jalan' },
+    spanduk: { id: 'spanduk', label: 'Spanduk Demo' },
+    pita_peresmian: { id: 'pita_peresmian', label: 'Pita Peresmian' },
+    hp_live: { id: 'hp_live', label: 'HP Live' },
+    mikrofon: { id: 'mikrofon', label: 'Mikrofon' },
+    megafon: { id: 'megafon', label: 'Megafon' }
+  };
+
   const POSES = {
     netral: {
-      torso: 0.02, head: 0.0,
-      lThigh: -0.05, lShin: 0.06, rThigh: 0.06, rShin: 0.04,
-      lUpper: 0.14, lFore: -0.18, rUpper: -0.12, rFore: -0.15
+      torso: 0.04, head: 0.0,
+      lThigh: 0.06, lShin: 0.04,
+      rThigh: -0.06, rShin: 0.04,
+      lUpper: 0.14, lFore: -0.35,
+      rUpper: 0.16, rFore: -0.38
     },
-    membungkuk_menanam: {
-      torso: 0.66, head: -0.22,
-      lThigh: -0.50, lShin: 0.76, rThigh: -0.20, rShin: 0.42,
-      lUpper: -0.45, lFore: -0.25, rUpper: -0.56, rFore: -0.32
+    diam: {
+      torso: 0.02, head: -0.02,
+      lThigh: 0.04, lShin: 0.03,
+      rThigh: -0.04, rShin: 0.03,
+      lUpper: 0.10, lFore: -0.25,
+      rUpper: 0.12, rFore: -0.28
     },
-    menyiram: {
-      torso: 0.18, head: 0.14,
-      lThigh: -0.12, lShin: 0.15, rThigh: 0.14, rShin: 0.08,
-      lUpper: 0.24, lFore: -0.35, rUpper: -0.55, rFore: -0.25
-    },
-    berdiri_sedih: {
-      torso: 0.24, head: 0.34,
-      lThigh: -0.04, lShin: 0.06, rThigh: 0.04, rShin: 0.06,
-      lUpper: 0.08, lFore: -0.05, rUpper: 0.05, rFore: -0.05
+    bicara: {
+      torso: 0.06, head: -0.05,
+      lThigh: 0.05, lShin: 0.04,
+      rThigh: -0.05, rShin: 0.04,
+      lUpper: 0.18, lFore: -0.52,
+      rUpper: -0.32, rFore: -0.65
     },
     menunjuk: {
-      torso: -0.04, head: -0.04,
-      lThigh: -0.08, lShin: 0.08, rThigh: 0.12, rShin: 0.05,
-      lUpper: 0.22, lFore: -0.30, rUpper: -1.38, rFore: -0.08
+      torso: 0.08, head: -0.04,
+      lThigh: 0.05, lShin: 0.04,
+      rThigh: -0.07, rShin: 0.06,
+      lUpper: 0.16, lFore: -0.42,
+      rUpper: -0.78, rFore: -0.18
+    },
+    bereaksi: {
+      torso: -0.06, head: -0.12,
+      lThigh: 0.09, lShin: 0.08,
+      rThigh: -0.09, rShin: 0.08,
+      lUpper: -0.58, lFore: -0.72,
+      rUpper: -0.62, rFore: -0.75
+    },
+    membungkuk: {
+      torso: 0.65, head: -0.35,
+      lThigh: 0.32, lShin: -0.18,
+      rThigh: -0.24, rShin: 0.12,
+      lUpper: 0.45, lFore: -0.35,
+      rUpper: 0.55, rFore: -0.25
+    },
+    menyiram: {
+      torso: 0.36, head: -0.18,
+      lThigh: 0.18, lShin: -0.08,
+      rThigh: -0.16, rShin: 0.08,
+      lUpper: 0.25, lFore: -0.45,
+      rUpper: -0.62, rFore: -0.25
+    },
+    berdiri_sedih: {
+      torso: 0.14, head: 0.18,
+      lThigh: 0.04, lShin: 0.05,
+      rThigh: -0.04, rShin: 0.05,
+      lUpper: 0.18, lFore: -0.22,
+      rUpper: 0.20, rFore: -0.24
     },
     berteriak: {
-      torso: -0.14, head: -0.20,
-      lThigh: -0.16, lShin: 0.18, rThigh: 0.18, rShin: 0.12,
-      lUpper: -2.35, lFore: -0.35, rUpper: -2.45, rFore: -0.30
-    },
-    buka_pintu: {
-      torso: 0.10, head: 0.02,
-      lThigh: -0.08, lShin: 0.10, rThigh: 0.10, rShin: 0.05,
-      lUpper: 0.18, lFore: -0.25, rUpper: -1.10, rFore: -0.45
-    },
-    // 8 Aksi Lanjutan
-    jatuh: {
-      torso: 1.32, head: -0.35,
-      lThigh: 0.25, lShin: 0.35, rThigh: -0.30, rShin: 0.55,
-      lUpper: -1.80, lFore: -0.40, rUpper: -1.50, rFore: -0.25
-    },
-    duduk: {
-      torso: 0.05, head: 0.04,
-      lThigh: -1.48, lShin: 1.48, rThigh: -1.42, rShin: 1.42,
-      lUpper: -0.35, lFore: -0.65, rUpper: -0.40, rFore: -0.60
+      torso: -0.08, head: -0.16,
+      lThigh: 0.12, lShin: 0.10,
+      rThigh: -0.14, rShin: 0.12,
+      lUpper: -0.85, lFore: -0.55,
+      rUpper: -0.95, rFore: -0.45
     },
     menangis: {
-      torso: 0.28, head: 0.30,
-      lThigh: -0.06, lShin: 0.08, rThigh: 0.06, rShin: 0.08,
-      lUpper: -1.45, lFore: -1.25, rUpper: -1.55, rFore: -1.20
+      torso: 0.18, head: 0.22,
+      lThigh: 0.04, lShin: 0.05,
+      rThigh: -0.04, rShin: 0.05,
+      lUpper: -0.48, lFore: -1.15,
+      rUpper: -0.42, rFore: -1.10
     },
     tertawa: {
-      torso: -0.22, head: -0.28,
-      lThigh: -0.12, lShin: 0.14, rThigh: 0.14, rShin: 0.10,
-      lUpper: -0.55, lFore: -1.15, rUpper: -0.45, rFore: -1.10
+      torso: -0.06, head: -0.14,
+      lThigh: 0.06, lShin: 0.08,
+      rThigh: -0.06, rShin: 0.08,
+      lUpper: -0.35, lFore: -0.75,
+      rUpper: -0.40, rFore: -0.80
     },
     memberi: {
-      torso: 0.14, head: 0.05,
-      lThigh: -0.10, lShin: 0.10, rThigh: 0.14, rShin: 0.08,
-      lUpper: 0.15, lFore: -0.20, rUpper: -1.05, rFore: -0.18
-    },
-    menerima: {
-      torso: 0.10, head: 0.06,
-      lThigh: -0.08, lShin: 0.08, rThigh: 0.10, rShin: 0.06,
-      lUpper: -0.85, lFore: -0.45, rUpper: -0.92, rFore: -0.40
+      torso: 0.10, head: -0.04,
+      lThigh: 0.05, lShin: 0.04,
+      rThigh: -0.06, rShin: 0.05,
+      lUpper: 0.15, lFore: -0.35,
+      rUpper: -0.52, rFore: -0.22
     },
     mengangkat_spanduk: {
-      torso: -0.06, head: -0.08,
-      lThigh: -0.16, lShin: 0.18, rThigh: 0.18, rShin: 0.12,
-      lUpper: -2.65, lFore: -0.15, rUpper: -2.72, rFore: -0.12
+      torso: -0.04, head: -0.10,
+      lThigh: 0.08, lShin: 0.06,
+      rThigh: -0.08, rShin: 0.06,
+      lUpper: -1.15, lFore: -0.35,
+      rUpper: -1.10, rFore: -0.32
     },
     pegang_hp: {
-      torso: 0.12, head: 0.24,
-      lThigh: -0.05, lShin: 0.06, rThigh: 0.08, rShin: 0.05,
-      lUpper: 0.12, lFore: -0.25, rUpper: -0.75, rFore: -1.18
+      torso: 0.06, head: 0.04,
+      lThigh: 0.05, lShin: 0.04,
+      rThigh: -0.05, rShin: 0.04,
+      lUpper: 0.16, lFore: -0.45,
+      rUpper: -0.38, rFore: -0.88
     }
   };
 
   window.LIB_ASSETS = {
+    version: EXPECTED_VERSION,
     COSTUMES,
     EXPRESSIONS,
-    POSES,
-    getAllowedCostumeIds(config) {
-      const all = Object.keys(COSTUMES);
-      const allowed = config && config.asetDiizinkan && config.asetDiizinkan.kostum;
-      if (!allowed || allowed === 'ALL') return all;
-      return allowed.filter(id => Boolean(COSTUMES[id]));
-    }
+    PROPS,
+    POSES
   };
 })();
