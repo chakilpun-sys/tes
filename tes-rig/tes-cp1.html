@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fase 1 Checkpoint 1 — 8 Kostum, 6 Ekspresi & Worst-Run Profiler</title>
+  <style>
+    :root {
+      --bg: #141211;
+      --card: #1f1b19;
+      --border: #3a312d;
+      --text: #f5efe6;
+      --muted: #b8aba0;
+      --accent: #f2c14e;
+      --ok: #6dbe45;
+      --danger: #d64545;
+      --blue: #3a7bd5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    header, .panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    header h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    header p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .boot-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(109, 190, 69, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(109, 190, 69, 0.4);
+    }
+    .boot-badge.err {
+      background: rgba(214, 69, 69, 0.2);
+      color: #ff8e8e;
+      border-color: var(--danger);
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      position: relative;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud-live {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(20, 18, 17, 0.84);
+      padding: 5px 9px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    button {
+      border: 1px solid var(--border);
+      background: #2b2522;
+      color: var(--text);
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; }
+    button.primary { background: var(--ok); color: #141211; }
+    button.record { background: var(--danger); color: #fff; }
+    button.accent { background: var(--accent); color: #141211; }
+    button.blue { background: var(--blue); color: #fff; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #26211e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .toggle-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+    .report-box {
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+  <script src="./niche-config.js" defer></script>
+  <script src="./lib-assets.js" defer></script>
+  <script src="./rig-engine.js" defer></script>
+</head>
+<body>
+
+  <header>
+    <h1>Fase 1 Checkpoint 1 — 8 Kostum & 6 Ekspresi</h1>
+    <p>Uji 4 tokoh bersamaan (maksimal sesuai batas brief), seluruh 8 kostum peran, 6 ekspresi, gerak sekitar, serta laporan Jalan Terburuk (Worst Run) 3× pengujian.</p>
+    <div id="bootStatus" class="boot-badge">Memeriksa versi modul...</div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+    <div class="hud-live">
+      <span id="hudTime">0.0s / 15.0s</span>
+      <span id="hudFps">30 FPS</span>
+      <span id="hudMode">SHOWCASE</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">1. Pengujian 3× Jalan & Laporan Worst-Run (Putaran 6)</div>
+    <div class="btn-row">
+      <button id="btnPlay15" class="primary">▶️ Putar 15 Detik</button>
+      <button id="btnRec15" class="record">⏺️ Rekam 1× (15d)</button>
+    </div>
+    <button id="btnRec3x" class="accent">🔁 Uji Beban Berat 3× Beruntun (Worst + Median)</button>
+    <button id="btnDownload" class="blue" style="display:none;">⬇️ Unduh Video Checkpoint 1</button>
+
+    <div class="toggle-row">
+      <span>Beban Berat (4 Tokoh + Siluet + Hujan)</span>
+      <input type="checkbox" id="chkHeavy" checked />
+    </div>
+
+    <div class="panel-title">2. Laporan Jalan Terburuk & Median (Siap Salin)</div>
+    <div id="reportBox" class="report-box">Tekan "🔁 Uji Beban Berat 3× Beruntun" untuk mengambil angka Worst Run, Median, P99, jeda >50ms, jeda >100ms, dan deteksi frame identik.</div>
+    <button id="btnCopyReport">📋 Salin Laporan Checkpoint 1</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">3. Inspeksi Manual 8 Kostum Peran</div>
+    <div class="btn-grid-2" id="costumeButtons"></div>
+
+    <div class="panel-title">4. Inspeksi Manual 6 Ekspresi</div>
+    <div class="btn-grid-3" id="exprButtons"></div>
+  </div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  const bootEl = document.getElementById('bootStatus');
+  const integrity = window.RIG_ENGINE.checkModuleIntegrity();
+  if (!integrity.ok) {
+    bootEl.className = 'boot-badge err';
+    bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
+    return;
+  }
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} • Niche: ${window.NICHE_CONFIG.nama}`;
+
+  const cfg = window.NICHE_CONFIG;
+  const assets = window.LIB_ASSETS;
+  const engine = window.RIG_ENGINE;
+  const canvas = document.getElementById('stage');
+  const renderer = engine.createStudioRenderer(canvas, cfg);
+  const FRAME_MS = 1000 / cfg.gaya.fps;
+
+  // 4 aktor tetap di memori (Zero-GC)
+  const actors = [
+    { x: 135, facing: 1, kostum: 'kakek_nenek', kulitIdx: 2, rambut: 'uban', ekspresi: 'netral', seed: 0.2, showTag: true, pose: { ...assets.POSES.netral } },
+    { x: 285, facing: 1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', seed: 1.1, showTag: true, pose: { ...assets.POSES.mengangkat_spanduk } },
+    { x: 435, facing: -1, kostum: 'polisi', kulitIdx: 2, rambut: 'hitam', ekspresi: 'kaget', seed: 2.0, showTag: true, pose: { ...assets.POSES.menunjuk } },
+    { x: 585, facing: -1, kostum: 'pejabat_berjas', kulitIdx: 0, rambut: 'klimis', ekspresi: 'takut', seed: 2.8, showTag: true, pose: { ...assets.POSES.berdiri_sedih } }
+  ];
+
+  const state = {
+    mode: 'idle', // 'idle' | 'play15' | 'record15'
+    elapsed: 0,
+    heavyLoad: true,
+    manualCostume: 'kakek_nenek',
+    manualExpr: 'senang'
+  };
+
+  function updateShowcase15(t, nowSec) {
+    // 0 - 7.5s: Gelombang 1 (4 kostum pertama + 6 ekspresi)
+    // 7.5 - 15.0s: Gelombang 2 (4 kostum berikutnya + 6 ekspresi)
+    const wave2 = t >= 7.5;
+    const localT = wave2 ? (t - 7.5) : t;
+    const label = wave2
+      ? 'Checkpoint 1 • Peran 5–8'
+      : 'Checkpoint 1 • Peran 1–4';
+
+    const waveCostumes = wave2
+      ? ['ibu_ibu', 'pedagang', 'ojol', 'anak_muda_hp']
+      : ['kakek_nenek', 'demonstran', 'polisi', 'pejabat_berjas'];
+
+    const exprCycle = ['netral', 'senang', 'kaget', 'takut', 'marah', 'sedih'];
+    const baseExprIdx = Math.floor((t / 15.0) * 6);
+
+    for (let i = 0; i < 4; i++) {
+      const a = actors[i];
+      a.kostum = waveCostumes[i];
+      a.kulitIdx = (i + (wave2 ? 1 : 0)) % 4;
+      a.rambut = a.kostum === 'kakek_nenek' ? 'uban' : 'hitam';
+      a.ekspresi = exprCycle[(baseExprIdx + i) % 6];
+
+      const baseX = 125 + i * 155;
+      if (localT < 2.2) {
+        const p = engine.Tween.progress(localT, 0, 2.2);
+        a.x = baseX + Math.sin(p * Math.PI) * 18 * (i % 2 === 0 ? 1 : -1);
+        engine.fillWalkPose(a.pose, p * 2.2 + i * 0.25);
+      } else if (localT < 5.0) {
+        a.x = baseX;
+        const targetPoses = wave2
+          ? [assets.POSES.tertawa, assets.POSES.memberi, assets.POSES.berteriak, assets.POSES.pegang_hp]
+          : [assets.POSES.menyiram, assets.POSES.mengangkat_spanduk, assets.POSES.menunjuk, assets.POSES.menangis];
+        const p = engine.Tween.easeOutBack(engine.Tween.progress(localT, 2.2, 2.8));
+        engine.blendPosesInto(a.pose, assets.POSES.netral, targetPoses[i], p);
+      } else {
+        a.x = baseX;
+        const p = engine.Tween.easeInOutCubic(engine.Tween.progress(localT, 5.0, 5.6));
+        const prevPose = wave2 ? assets.POSES.tertawa : assets.POSES.menunjuk;
+        engine.blendPosesInto(a.pose, prevPose, assets.POSES.netral, p);
+      }
+    }
+
+    const camZoom = t < 7.5
+      ? engine.Tween.lerp(1.0, 1.08, engine.Tween.easeInOutCubic(t / 7.5))
+      : engine.Tween.lerp(1.08, 1.0, engine.Tween.easeInOutCubic((t - 7.5) / 7.5));
+
+    renderer.renderScene({
+      nowSec,
+      heavyLoad: state.heavyLoad,
+      label,
+      camera: { zoom: camZoom, panX: 0, panY: -20 },
+      actors
+    });
+  }
+
+  function updateManualView(nowSec) {
+    const a = actors[0];
+    a.x = 360;
+    a.facing = 1;
+    a.kostum = state.manualCostume;
+    a.ekspresi = state.manualExpr;
+    a.rambut = a.kostum === 'kakek_nenek' ? 'uban' : 'hitam';
+    const p = a.kostum === 'anak_muda_hp' ? assets.POSES.pegang_hp : assets.POSES.netral;
+    engine.blendPosesInto(a.pose, p, p, 1);
+
+    renderer.renderScene({
+      nowSec,
+      heavyLoad: state.heavyLoad,
+      label: 'Inspeksi: ' + assets.COSTUMES[a.kostum].label,
+      camera: { zoom: 1.25, panX: 0, panY: -70 },
+      actors: [a]
+    });
+  }
+
+  // Profiler 3x Jalan + Worst Run
+  let lastTs = performance.now();
+  let recorder = null;
+  let chunks = [];
+  let videoUrl = null;
+  let batchLeft = 0;
+  let runs = [];
+  let prof = null;
+
+  function median(arr) {
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function percentile(sorted, p) {
+    if (!sorted.length) return 0;
+    return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+  }
+
+  function renderReport() {
+    if (!runs.length) return;
+    // Jalan terburuk = FPS rata-rata terendah atau P99 tertinggi
+    const worst = runs.reduce((w, r) => (r.avgFps < w.avgFps || r.p99 > w.p99 ? r : w), runs[0]);
+    const medAvg = median(runs.map(r => r.avgFps));
+    const medP99 = median(runs.map(r => r.p99));
+    const medOver50 = median(runs.map(r => r.over50));
+    const medOver100 = median(runs.map(r => r.over100));
+    const maxIdentical = Math.max(...runs.map(r => r.maxIdenticalStreak));
+
+    const pass =
+      worst.avgFps >= 29.0 &&
+      worst.p99 <= 50.0 &&
+      worst.over100 === 0 &&
+      worst.over50 <= 2 &&
+      maxIdentical <= 3;
+
+    const detail = runs.map((r, i) =>
+      `  Run ${i + 1}: avg ${r.avgFps.toFixed(1)} fps | min ${r.minFps.toFixed(1)} | >50ms: ${r.over50} | >100ms: ${r.over100} | P95: ${r.p95.toFixed(1)}ms | P99: ${r.p99.toFixed(1)}ms | identik maks: ${r.maxIdenticalStreak}`
+    ).join('\n');
+
+    document.getElementById('reportBox').textContent =
+      `LAPORAN CHECKPOINT 1 (${runs.length}× JALAN • ${worst.heavy ? 'BEBAN BERAT' : 'BEBAN RINGAN'})\n` +
+      `• JALAN TERBURUK (Worst Run):\n` +
+      `  - FPS Rata-rata : ${worst.avgFps.toFixed(1)} fps (target >= 29.0)\n` +
+      `  - FPS Minimum   : ${worst.minFps.toFixed(1)} fps\n` +
+      `  - Persentil 99  : ${worst.p99.toFixed(1)} ms (target <= 50.0)\n` +
+      `  - Jeda > 50 ms  : ${worst.over50} frame (target <= 2)\n` +
+      `  - Jeda > 100 ms : ${worst.over100} frame (target 0)\n` +
+      `• MEDIAN 3× JALAN:\n` +
+      `  - Median Avg FPS: ${medAvg.toFixed(1)} fps | Median P99: ${medP99.toFixed(1)} ms\n` +
+      `  - Median >50ms  : ${medOver50} | Median >100ms: ${medOver100}\n` +
+      `• Gerak Sekitar   : maks ${maxIdentical} frame identik berturut-turut (target <= 3)\n` +
+      `• Status Gerbang  : ${pass ? 'LULUS CHECKPOINT 1' : 'PERLU OPTIMASI'}\n\n` +
+      `Rincian:\n${detail}`;
+  }
+
+  function startRun(withRec) {
+    if (state.mode === 'record15') return;
+    state.elapsed = 0;
+
+    if (!withRec) {
+      state.mode = 'play15';
+      document.getElementById('hudMode').textContent = 'PLAY 15S';
+      return;
+    }
+
+    if (videoUrl) {
+      URL.revokeObjectURL(videoUrl);
+      videoUrl = null;
+    }
+    document.getElementById('btnDownload').style.display = 'none';
+
+    const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']
+      .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+
+    const stream = canvas.captureStream(cfg.gaya.fps);
+    chunks = [];
+    recorder = mime
+      ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2600000 })
+      : new MediaRecorder(stream, { videoBitsPerSecond: 2600000 });
+
+    prof = {
+      start: performance.now(),
+      last: performance.now(),
+      intervals: [],
+      lastSig: null,
+      curIdentical: 0,
+      maxIdentical: 0,
+      heavy: state.heavyLoad
+    };
+
+    recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = () => {
+      const actualMime = recorder.mimeType || mime || 'video/webm';
+      const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: actualMime });
+      videoUrl = URL.createObjectURL(blob);
+
+      const dl = document.getElementById('btnDownload');
+      dl.style.display = 'block';
+      dl.textContent = `⬇️ Unduh Video Checkpoint 1 (${(blob.size / (1024 * 1024)).toFixed(2)} MB • .${ext})`;
+      dl.onclick = () => {
+        const a = document.createElement('a');
+        a.href = videoUrl;
+        a.download = `checkpoint1-8kostum.${ext}`;
+        a.click();
+      };
+
+      const totalSec = Math.max(0.1, (performance.now() - prof.start) / 1000);
+      const valid = prof.intervals.slice(2);
+      const sorted = [...valid].sort((a, b) => a - b);
+      const maxMs = sorted.length ? sorted[sorted.length - 1] : 33.3;
+
+      if (runs.length >= 3) runs.shift();
+      runs.push({
+        avgFps: prof.intervals.length / totalSec,
+        minFps: maxMs > 0 ? 1000 / maxMs : 30,
+        over50: valid.filter(ms => ms > 50).length,
+        over100: valid.filter(ms => ms > 100).length,
+        p95: percentile(sorted, 0.95),
+        p99: percentile(sorted, 0.99),
+        maxIdenticalStreak: prof.maxIdentical,
+        heavy: prof.heavy
+      });
+      renderReport();
+
+      state.mode = 'idle';
+      if (batchLeft > 1) {
+        batchLeft--;
+        document.getElementById('hudMode').textContent = `JEDA (${3 - batchLeft}/3)`;
+        setTimeout(() => startRun(true), 800);
+      } else {
+        batchLeft = 0;
+        document.getElementById('hudMode').textContent = 'SELESAI';
+      }
+    };
+
+    state.mode = 'record15';
+    document.getElementById('hudMode').textContent = batchLeft ? `● REC (${4 - batchLeft}/3)` : '● REC';
+    recorder.start();
+  }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const deltaMs = now - lastTs;
+    if (deltaMs < FRAME_MS - 1.5) return;
+    lastTs = now;
+    const dt = Math.min(0.1, deltaMs / 1000);
+
+    if (state.mode === 'play15' || state.mode === 'record15') {
+      state.elapsed += dt;
+      updateShowcase15(Math.min(15.0, state.elapsed), now / 1000);
+
+      if (state.mode === 'record15' && prof) {
+        prof.intervals.push(deltaMs);
+        const sig = renderer.sampleFrameSignature();
+        if (sig === prof.lastSig) {
+          prof.curIdentical++;
+          if (prof.curIdentical > prof.maxIdentical) prof.maxIdentical = prof.curIdentical;
+        } else {
+          prof.curIdentical = 0;
+          prof.lastSig = sig;
+        }
+      }
+
+      if (state.elapsed >= 15.0) {
+        if (state.mode === 'record15' && recorder && recorder.state === 'recording') {
+          recorder.stop();
+        } else {
+          state.mode = 'idle';
+          document.getElementById('hudMode').textContent = 'SHOWCASE';
+        }
+      }
+    } else {
+      updateManualView(now / 1000);
+    }
+
+    document.getElementById('hudTime').textContent = `${state.elapsed.toFixed(1)}s / 15.0s`;
+    document.getElementById('hudFps').textContent = `${Math.min(30, Math.round(1000 / deltaMs))} fps`;
+  }
+
+  document.getElementById('btnPlay15').onclick = () => { batchLeft = 0; startRun(false); };
+  document.getElementById('btnRec15').onclick = () => { batchLeft = 0; startRun(true); };
+  document.getElementById('btnRec3x').onclick = () => { runs = []; batchLeft = 3; startRun(true); };
+  document.getElementById('chkHeavy').onchange = (e) => { state.heavyLoad = e.target.checked; };
+  document.getElementById('btnCopyReport').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('reportBox').textContent);
+      alert('Laporan Checkpoint 1 disalin!');
+    } catch (_) {
+      alert('Silakan salin teks laporan secara manual.');
+    }
+  };
+
+  // Tombol 8 Kostum
+  const costBox = document.getElementById('costumeButtons');
+  assets.getAllowedCostumeIds(cfg).forEach((id) => {
+    const b = document.createElement('button');
+    b.textContent = assets.COSTUMES[id].label;
+    b.onclick = () => { state.mode = 'idle'; state.manualCostume = id; };
+    costBox.appendChild(b);
+  });
+
+  // Tombol 6 Ekspresi
+  const exprBox = document.getElementById('exprButtons');
+  assets.EXPRESSIONS.forEach((ex) => {
+    const b = document.createElement('button');
+    b.textContent = ex.toUpperCase();
+    b.onclick = () => { state.mode = 'idle'; state.manualExpr = ex; };
+    exprBox.appendChild(b);
+  });
+
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
