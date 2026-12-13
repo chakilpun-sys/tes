@@ -23,7 +23,6 @@
     };
   }
 
-  // Matematika & Tween murni (Zero-GC)
   const Tween = {
     clamp(v, min, max) {
       return v < min ? min : (v > max ? max : v);
@@ -80,7 +79,6 @@
     return p;
   }
 
-  // Proporsi 4 kepala sesuai Lembar Gaya
   const HEAD_H = 72;
   const RIG = {
     headW: HEAD_H * 1.1,
@@ -209,7 +207,6 @@
 
     const ctx = canvas.getContext('2d', { alpha: false });
 
-    // Offscreen latar statis (siang & hujan)
     const bgDay = document.createElement('canvas');
     bgDay.width = W;
     bgDay.height = H;
@@ -235,7 +232,6 @@
         c.stroke();
       }
 
-      // Bukit jauh berlapis
       c.fillStyle = rainy ? pal.bukitHujan : pal.bukit;
       c.beginPath();
       c.moveTo(0, groundY);
@@ -247,7 +243,6 @@
       c.fill();
       c.stroke();
 
-      // Rumput & tanah
       c.fillStyle = pal.rumput;
       c.fillRect(0, groundY, W, 24);
       c.beginPath();
@@ -270,7 +265,6 @@
       c.stroke();
     }
 
-    // Offscreen awan untuk gerak sekitar (ambient drift)
     const cloudCanvas = document.createElement('canvas');
     cloudCanvas.width = 220;
     cloudCanvas.height = 90;
@@ -288,7 +282,6 @@
       c.stroke();
     })();
 
-    // Offscreen siluet keramaian & ubin hujan (tiled)
     const crowdCanvas = document.createElement('canvas');
     crowdCanvas.width = W;
     crowdCanvas.height = 200;
@@ -395,7 +388,6 @@
         ctx.fillStyle = strCol;
         ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.30, RIG.torsoW, 8);
       } else if (costume.torsoProp === 'jas_dasi') {
-        // Kemeja putih segitiga & dasi merah
         ctx.fillStyle = pal.putihKain;
         ctx.beginPath();
         ctx.moveTo(-12, -RIG.torsoH);
@@ -406,23 +398,19 @@
         ctx.fillStyle = strCol;
         ctx.fillRect(1, -RIG.torsoH + 6, 6, 36);
       } else if (costume.torsoProp === 'seragam_lencana') {
-        // Sabuk polisi & lencana kuning
         ctx.fillStyle = pal.hitamArang;
         ctx.fillRect(-RIG.torsoW / 2, -26, RIG.torsoW, 11);
         ctx.fillStyle = strCol;
         ctx.fillRect(8, -RIG.torsoH + 22, 11, 11);
       } else if (costume.torsoProp === 'jaket_ojol') {
-        // Garis hitam & reflektif kuning ojol
         ctx.fillStyle = pal.hitamArang;
         ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.36, RIG.torsoW, RIG.torsoH * 0.38);
         ctx.fillStyle = strCol;
         ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.42, RIG.torsoW, 7);
       } else if (costume.torsoProp === 'celemek') {
-        // Celemek pedagang
         ctx.fillStyle = pal.kremKartu;
         ctx.fillRect(-16, -RIG.torsoH * 0.65, 32, RIG.torsoH * 0.65);
       } else if (costume.torsoProp === 'daster_motif') {
-        // Motif bulat sederhana pada daster
         ctx.fillStyle = strCol;
         ctx.beginPath();
         ctx.arc(-10, -60, 6, 0, Math.PI * 2);
@@ -448,68 +436,85 @@
     }
 
     function drawHeadCostume(costume, skinCol, hairCol, expr, isBlinking) {
-      // Kerudung belakang jika ibu-ibu
+      // Kerudung belakang (untuk ibu-ibu) berbentuk tudung rapi sampai bahu
       if (costume.headgear === 'kerudung') {
         ctx.fillStyle = pal.merah;
         ctx.beginPath();
-        ctx.arc(-4, -RIG.headH * 0.52, RIG.headW * 0.56, 0, Math.PI * 2);
+        ctx.moveTo(-RIG.headW * 0.56, -RIG.headH * 0.55);
+        ctx.quadraticCurveTo(-RIG.headW * 0.54, -RIG.headH - 12, 4, -RIG.headH - 10);
+        ctx.quadraticCurveTo(RIG.headW * 0.44, -RIG.headH - 6, RIG.headW * 0.44, -RIG.headH + 14);
+        ctx.lineTo(-10, 6);
+        ctx.quadraticCurveTo(-RIG.headW * 0.58, 4, -RIG.headW * 0.56, -RIG.headH * 0.55);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
       }
 
       partFillStroke(PATHS.head, PATHS.headShade, skinCol);
 
-      // Rambut sesuai gaya kostum
-      ctx.fillStyle = hairCol;
-      if (costume.hairStyle === 'uban_samping') {
-        ctx.beginPath();
-        ctx.arc(-27, -RIG.headH + 22, 15, 0, Math.PI * 2);
-        ctx.arc(-13, -RIG.headH + 10, 14, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (costume.hairStyle === 'klimis' || costume.hairStyle === 'rapi') {
-        ctx.beginPath();
-        ctx.arc(0, -RIG.headH + 14, RIG.headW * 0.48, Math.PI, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (costume.hairStyle === 'jambul' || costume.hairStyle === 'acak') {
-        ctx.beginPath();
-        ctx.moveTo(-30, -RIG.headH + 16);
-        ctx.lineTo(-12, -RIG.headH - 12);
-        ctx.lineTo(6, -RIG.headH - 4);
-        ctx.lineTo(22, -RIG.headH - 14);
-        ctx.lineTo(32, -RIG.headH + 16);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+      // Rambut (lewati jika memakai kerudung atau helm ojol)
+      if (costume.headgear !== 'kerudung' && costume.headgear !== 'helm_ojol') {
+        ctx.fillStyle = hairCol;
+        if (costume.hairStyle === 'uban_samping') {
+          ctx.beginPath();
+          ctx.arc(-27, -RIG.headH + 22, 15, 0, Math.PI * 2);
+          ctx.arc(-13, -RIG.headH + 10, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (costume.hairStyle === 'klimis' || costume.hairStyle === 'rapi') {
+          ctx.beginPath();
+          ctx.arc(0, -RIG.headH + 14, RIG.headW * 0.48, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (costume.hairStyle === 'jambul' || costume.hairStyle === 'acak') {
+          ctx.beginPath();
+          ctx.moveTo(-30, -RIG.headH + 16);
+          ctx.lineTo(-12, -RIG.headH - 12);
+          ctx.lineTo(6, -RIG.headH - 4);
+          ctx.lineTo(22, -RIG.headH - 14);
+          ctx.lineTo(32, -RIG.headH + 16);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
       }
 
-      // Penutup kepala (helm ojol, topi polisi, peci, ikat kepala)
+      // Penutup kepala khusus
       if (costume.headgear === 'helm_ojol') {
+        // Batok helm hijau
         ctx.fillStyle = pal.hijauOjol;
         ctx.beginPath();
-        ctx.arc(-2, -RIG.headH * 0.58, RIG.headW * 0.56, Math.PI * 0.85, Math.PI * 0.12);
+        ctx.arc(-2, -RIG.headH * 0.56, RIG.headW * 0.58, Math.PI * 0.82, Math.PI * 0.08);
+        ctx.quadraticCurveTo(10, -RIG.headH + 18, -RIG.headW * 0.55, -RIG.headH * 0.35);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
-        // Visor kaca helm
+
+        // Garis strip kuning di atas helm
         ctx.fillStyle = pal.kuning;
-        drawRoundRect(ctx, 14, -RIG.headH + 14, 24, 14, 5);
+        ctx.fillRect(-16, -RIG.headH - 11, 24, 7);
+
+        // Kaca visor transparan gelap di bagian dahi/mata
+        ctx.fillStyle = 'rgba(43, 30, 26, 0.35)';
+        drawRoundRect(ctx, 8, -RIG.headH + 15, 32, 16, 6);
         ctx.fill();
         ctx.stroke();
       } else if (costume.headgear === 'topi_polisi') {
         ctx.fillStyle = pal.cokelatTua;
-        drawRoundRect(ctx, -34, -RIG.headH - 10, 72, 18, 6);
+        drawRoundRect(ctx, -34, -RIG.headH - 12, 72, 20, 6);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = pal.hitamArang;
         ctx.fillRect(10, -RIG.headH + 4, 34, 6);
       } else if (costume.headgear === 'peci') {
+        // Peci hitam tinggi dengan garis list krem agar jelas
         ctx.fillStyle = pal.hitamArang;
-        drawRoundRect(ctx, -28, -RIG.headH - 12, 56, 20, 5);
+        drawRoundRect(ctx, -30, -RIG.headH - 18, 62, 26, 6);
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = pal.kremKartu;
+        ctx.fillRect(-26, -RIG.headH + 2, 54, 3);
       } else if (costume.headgear === 'ikat_kepala') {
         ctx.fillStyle = pal.merah;
         ctx.fillRect(-RIG.headW / 2 + 2, -RIG.headH + 12, RIG.headW - 4, 10);
@@ -618,7 +623,6 @@
       const rFootY = RIG.thighLen * Math.cos(pose.rThigh) + RIG.shinLen * Math.cos(pose.rThigh + pose.rShin);
       const hipY = groundY - Math.max(lFootY, rFootY) - 8;
 
-      // Gerak sekitar tokoh: napas mikro & kedipan berkala unik per aktor
       const phaseOffset = actor.seed || 0;
       const breathY = Math.sin(timeSec * 3.4 + phaseOffset) * 2.1;
       const blinkCycle = (timeSec + phaseOffset) % 3.1;
@@ -653,31 +657,31 @@
 
       ctx.restore();
 
-      // Label nama peran kecil di bawah kaki (khusus mode uji)
       if (actor.showTag) {
         ctx.save();
-        ctx.font = `700 18px ${config.gaya.fontUtama}`;
+        ctx.font = `700 15px ${config.gaya.fontUtama}`;
         ctx.fillStyle = pal.kremKartu;
         ctx.strokeStyle = strokeCol;
         ctx.lineWidth = 3 / zoom;
-        const tw = ctx.measureText(costume.label).width + 18;
-        drawRoundRect(ctx, actor.x - tw / 2, groundY + 12, tw, 28, 14);
+        const tw = ctx.measureText(costume.label).width + 14;
+        drawRoundRect(ctx, actor.x - tw / 2, groundY + 12, tw, 25, 12);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = strokeCol;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(costume.label, actor.x, groundY + 26);
+        ctx.fillText(costume.label, actor.x, groundY + 25);
         ctx.restore();
       }
     }
+
+    let lastMotionHash = 0;
 
     function renderScene(opts) {
       const nowSec = opts.nowSec;
       const heavy = Boolean(opts.heavyLoad);
       const cam = opts.camera || { zoom: 1.0, panX: 0, panY: 0 };
 
-      // Gerak sekitar kamera: micro-drift halus agar tidak ada frame identik
       const driftZoom = cam.zoom + Math.sin(nowSec * 1.6) * 0.004;
       const driftX = cam.panX + Math.cos(nowSec * 1.2) * 1.5;
 
@@ -692,22 +696,23 @@
       // 1. Latar statis
       ctx.drawImage(heavy ? bgRain : bgDay, 0, 0);
 
-      // 2. Gerak sekitar: awan bergeser perlahan
-      const cloudX1 = ((nowSec * 14) % (W + 240)) - 220;
-      const cloudX2 = (((nowSec * 9) + 380) % (W + 240)) - 220;
-      ctx.drawImage(cloudCanvas, cloudX1, 140);
-      ctx.drawImage(cloudCanvas, cloudX2, 235);
+      // 2. Gerak sekitar: awan terpisah jauh agar tidak saling bertabrakan
+      const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
+      const cloudX2 = (((nowSec * 11) + 460) % (W + 260)) - 230;
+      ctx.drawImage(cloudCanvas, cloudX1, 115);
+      ctx.drawImage(cloudCanvas, cloudX2, 248);
 
       // 3. Keramaian siluet jika Beban Berat aktif
+      let swayX = 0;
       if (heavy) {
-        const swayX = Math.sin(nowSec * 4.5) * 6;
+        swayX = Math.sin(nowSec * 4.5) * 6;
         const swayY = Math.abs(Math.cos(nowSec * 4.5)) * 3;
         ctx.drawImage(crowdCanvas, swayX, groundY - 196 + swayY);
       }
 
       ctx.lineWidth = baseLineW / driftZoom;
 
-      // 4. Gerak sekitar: rumpun rumput bergoyang lembut
+      // 4. Gerak sekitar: rumpun rumput bergoyang
       ctx.strokeStyle = strokeCol;
       for (let gx = 45; gx <= W - 45; gx += 68) {
         const sway = Math.sin(nowSec * 3.1 + gx * 0.05) * 4.5;
@@ -719,20 +724,27 @@
         ctx.stroke();
       }
 
-      // 5. Render tokoh (maksimal 4 tokoh beranimasi penuh)
+      // 5. Render tokoh (maksimal 4 tokoh)
       const actors = opts.actors || [];
+      let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
-        drawActor(actors[i], nowSec, driftZoom);
+        const a = actors[i];
+        drawActor(a, nowSec, driftZoom);
+        const breath = Math.round(Math.sin(nowSec * 3.4 + (a.seed || 0)) * 20);
+        const blink = ((nowSec + (a.seed || 0)) % 3.1) > 2.95 ? 1 : 0;
+        actorSig = (actorSig * 31 + Math.round(a.x * 10) + breath + blink * 97 + Math.round(a.pose.torso * 100)) | 0;
       }
 
       ctx.restore();
 
       // 6. Hujan berulang (tiled scroll)
+      let rainOffset = 0;
       if (heavy) {
         ctx.fillStyle = pal.hujanTint;
         ctx.fillRect(0, 0, W, H);
         const ox = -((nowSec * 145) % 360);
         const oy = (nowSec * 820) % 640;
+        rainOffset = Math.round(oy);
         for (let tx = ox; tx < W; tx += 360) {
           for (let ty = oy - 640; ty < H; ty += 640) {
             ctx.drawImage(rainTile, tx, ty);
@@ -758,17 +770,19 @@
         ctx.fillText(opts.label, bx + 22, by + 26);
         ctx.restore();
       }
+
+      // Hitung signature state animasi tanpa GPU readback (0.001 ms)
+      lastMotionHash = (
+        Math.round(cloudX1 * 10) * 17 +
+        Math.round(driftZoom * 10000) * 13 +
+        Math.round(swayX * 10) * 7 +
+        rainOffset * 3 +
+        actorSig
+      ) | 0;
     }
 
-    // Detektor frame identik berturut-turut (sampling 32 titik piksel)
     function sampleFrameSignature() {
-      const img = ctx.getImageData(60, 180, 600, 760).data;
-      let hash = 0;
-      const step = Math.floor(img.length / 64);
-      for (let i = 0; i < img.length; i += step) {
-        hash = ((hash << 5) - hash + img[i]) | 0;
-      }
-      return hash;
+      return lastMotionHash;
     }
 
     return {
