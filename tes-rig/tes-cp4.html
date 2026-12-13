@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Fase 1 Checkpoint 4 — 3 Latar, 6 Benda & Metrik File Video</title>
+  <title>Fase 1 Checkpoint 4/5 — 8 Latar, 11 Benda & Metrik File Video</title>
   <style>
     :root {
       --bg: #141211;
@@ -123,16 +123,16 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=12" defer></script>
-  <script src="./lib-backgrounds.js?v=12" defer></script>
-  <script src="./lib-assets.js?v=12" defer></script>
-  <script src="./rig-engine.js?v=12" defer></script>
+  <script src="./niche-config.js?v=13" defer></script>
+  <script src="./lib-backgrounds.js?v=13" defer></script>
+  <script src="./lib-assets.js?v=13" defer></script>
+  <script src="./rig-engine.js?v=13" defer></script>
 </head>
 <body>
 
   <header>
-    <h1>Fase 1 Checkpoint 4 — 3 Latar, 6 Benda & Metrik File</h1>
-    <p>Uji 3 latar (Jalan, Ruang Rapat, Warung Kopi), 6 benda beranimasi, shot dekat bawaan saat dialog, font 28px, dan pengukuran langsung dari file video.</p>
+    <h1>Fase 1 Checkpoint 4/5 — 8 Latar, 11 Benda & Metrik File</h1>
+    <p>Uji 3 latar utama, 11 benda beranimasi, lantai ruang rapat indoor, shot dekat bawaan saat dialog, font 28px, dan pengukuran langsung dari file video.</p>
     <div id="bootStatus" class="boot-badge">Memeriksa versi modul...</div>
   </header>
 
@@ -141,7 +141,7 @@
     <div class="hud-live">
       <span id="hudTime">0.0s / 15.0s</span>
       <span id="hudFps">30 FPS</span>
-      <span id="hudMode">CP4 15S</span>
+      <span id="hudMode">CP4/5 15S</span>
     </div>
   </div>
 
@@ -169,11 +169,14 @@
   </div>
 
   <div class="panel">
-    <div class="panel-title">3. Inspeksi 3 Latar & 6 Benda</div>
+    <div class="panel-title">3. Inspeksi Latar & Benda Baru</div>
     <div class="btn-grid-3">
       <button id="btnBgJalan">🛣️ Latar Jalan</button>
       <button id="btnBgRapat">🏢 Ruang Rapat</button>
       <button id="btnBgWarung">☕ Warung Kopi</button>
+      <button id="btnBgPasar">🛒 Pasar</button>
+      <button id="btnBgStudio">📺 Studio TV</button>
+      <button id="btnBgRumah">🏠 Rumah Dalam</button>
     </div>
   </div>
 
@@ -188,7 +191,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
     return;
   }
-  bootEl.textContent = `Modul Sinkron v${integrity.expected} (CP4 • FileMetric) • Niche: ${window.NICHE_CONFIG.nama}`;
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (CP5 • FileMetric) • Niche: ${window.NICHE_CONFIG.nama}`;
 
   const cfg = window.NICHE_CONFIG;
   const assets = window.LIB_ASSETS;
@@ -207,7 +210,6 @@ window.addEventListener('DOMContentLoaded', () => {
     { x: 590, facing: -1, kostum: 'ojol', kulitIdx: 3, rambut: 'hitam', ekspresi: 'sedih', talkOpen: 0, seed: 2.8, showTag: true, pose: { ...assets.POSES.netral } }
   ];
 
-  // Benda ditempatkan di area yang tidak tertutup badan tokoh
   const BEATS = [
     {
       start: 0.0,
@@ -215,7 +217,7 @@ window.addEventListener('DOMContentLoaded', () => {
       bgId: 'jalan',
       timeOfDay: 'pagi',
       weather: 'hujan',
-      label: 'CP4 • Jalan + Lubang & Spanduk',
+      label: 'CP5 • Jalan + Lubang & Spanduk',
       props: [
         { id: 'lubang_jalan', x: 355, y: 945 },
         { id: 'spanduk', x: 520, y: 935 }
@@ -235,10 +237,10 @@ window.addEventListener('DOMContentLoaded', () => {
       bgId: 'ruang_rapat',
       timeOfDay: 'sore',
       weather: 'cerah',
-      label: 'CP4 • Ruang Rapat + Pita & Mik',
+      label: 'CP5 • Ruang Rapat + Pita & Mik',
       props: [
-        { id: 'pita_peresmian', x: 355, y: 925 },
-        { id: 'mikrofon', x: 205, y: 925 }
+        { id: 'pita_peresmian', x: 355, y: 935 },
+        { id: 'mikrofon', x: 185, y: 935 }
       ],
       speakerIdx: 0,
       speakerName: 'Pejabat Berjas',
@@ -255,14 +257,14 @@ window.addEventListener('DOMContentLoaded', () => {
       bgId: 'warung_kopi',
       timeOfDay: 'malam',
       weather: 'cerah',
-      label: 'CP4 • Warung + HP Live & Megafon',
+      label: 'CP5 • Warung + Grafik & Koin',
       props: [
-        { id: 'hp_live', x: 515, y: 925 },
-        { id: 'megafon', x: 205, y: 925 }
+        { id: 'grafik_naik_turun', x: 205, y: 935 },
+        { id: 'koin_jatuh', x: 515, y: 935 }
       ],
       speakerIdx: 3,
       speakerName: 'Driver Ojol',
-      text: 'Kopi dingin, live jalan terus sampai pagi!',
+      text: 'Grafik naik turun, kopi tetap jalan terus!',
       camFrom: { zoom: 1.26, panX: -180, panY: 35 },
       camTo: { zoom: 1.18, panX: -90, panY: 25 },
       shakePeak: 5.0,
@@ -271,13 +273,22 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   ];
 
+  const PREVIEWS = [
+    { bgId: 'jalan', timeOfDay: 'pagi', label: 'Latar Jalan + Lubang & Spanduk', props: [{ id: 'lubang_jalan', x: 355, y: 945 }, { id: 'spanduk', x: 520, y: 935 }], text: 'Jalan berlubang dan spanduk demo.' },
+    { bgId: 'ruang_rapat', timeOfDay: 'sore', label: 'Ruang Rapat + Pita & Mik', props: [{ id: 'pita_peresmian', x: 355, y: 935 }, { id: 'mikrofon', x: 185, y: 935 }], text: 'Lantai dalam ruangan tanpa rumput/tanah.' },
+    { bgId: 'warung_kopi', timeOfDay: 'malam', label: 'Warung Kopi + Grafik & Koin', props: [{ id: 'grafik_naik_turun', x: 205, y: 935 }, { id: 'koin_jatuh', x: 515, y: 935 }], text: 'Grafik naik turun dan koin jatuh.' },
+    { bgId: 'pasar', timeOfDay: 'pagi', label: 'Pasar + Amplop & Tanaman', props: [{ id: 'amplop', x: 205, y: 935 }, { id: 'tanaman_tumbuh', x: 515, y: 935 }], text: 'Suasana pasar dengan amplop dan tanaman.' },
+    { bgId: 'studio_tv', timeOfDay: 'malam', label: 'Studio TV + HP Live & Megafon', props: [{ id: 'megafon', x: 205, y: 935 }, { id: 'hp_live', x: 515, y: 935 }], text: 'Studio debat dengan megafon dan HP live.' },
+    { bgId: 'rumah_dalam', timeOfDay: 'sore', label: 'Rumah Dalam + Pintu Ayun', props: [{ id: 'pintu_ayun', x: 355, y: 935 }], text: 'Ruang dalam rumah dengan pintu berayun.' }
+  ];
+
   const state = {
     mode: 'idle',
     startClock: 0,
     elapsed: 0,
     heavyLoad: true,
     showRoleTags: false,
-    previewBeatIdx: 0
+    previewIdx: 0
   };
 
   let wakeLockSentinel = null;
@@ -362,11 +373,35 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  renderAt(1.2, 1.2);
-  renderAt(6.2, 6.2);
-  renderAt(11.2, 11.2);
+  function renderPreviewAt(idx, nowSec) {
+    const pv = PREVIEWS[idx] || PREVIEWS[0];
+    for (let i = 0; i < 4; i++) {
+      actors[i].talkOpen = i === 0 ? engine.computeLipSyncPhase(true, nowSec, pv.text) : 0;
+      engine.blendPosesInto(actors[i].pose, assets.POSES.netral, assets.POSES.bicara, 0.5);
+    }
+    renderer.renderScene({
+      nowSec,
+      heavyLoad: state.heavyLoad,
+      bgId: pv.bgId,
+      timeOfDay: pv.timeOfDay,
+      weather: state.heavyLoad ? 'hujan' : 'cerah',
+      showCrowd: state.heavyLoad,
+      showRain: state.heavyLoad,
+      showRoleTags: state.showRoleTags,
+      props: pv.props,
+      label: pv.label,
+      camera: { zoom: 1.0, panX: 0, panY: 0, shake: 0 },
+      dialogue: {
+        speakerIdx: 0,
+        speakerName: 'Narator',
+        text: pv.text,
+        popScale: 1
+      },
+      fadeAlpha: 0,
+      actors
+    });
+  }
 
-  // Ekstraktor timestamp frame dari container MP4 (moov di posisi mana pun) atau WebM
   async function extractFileFrameIntervals(blob) {
     const buf = new Uint8Array(await blob.arrayBuffer());
     const timesMs = [];
@@ -374,14 +409,12 @@ window.addEventListener('DOMContentLoaded', () => {
     function readU32(p) {
       return ((buf[p] << 24) | (buf[p + 1] << 16) | (buf[p + 2] << 8) | buf[p + 3]) >>> 0;
     }
-
     function readAscii(p, len) {
       let s = '';
       for (let i = 0; i < len && p + i < buf.length; i++) s += String.fromCharCode(buf[p + i]);
       return s;
     }
 
-    // Cari atom 'moov' di seluruh file
     let moovStart = -1;
     let moovEnd = -1;
     let p = 0;
@@ -438,61 +471,6 @@ window.addEventListener('DOMContentLoaded', () => {
             timesMs.push((curTicks / timescale) * 1000);
             curTicks += ent.delta;
           }
-        }
-      }
-    }
-
-    // Cadangan WebM (Cluster + SimpleBlock)
-    if (timesMs.length < 2) {
-      let timecodeScaleNs = 1000000;
-      for (let i = 0; i + 8 < Math.min(buf.length, 4096); i++) {
-        if (buf[i] === 0x2A && buf[i + 1] === 0xD7 && buf[i + 2] === 0xB1) {
-          const szLen = buf[i + 3] & 0x7F;
-          let val = 0;
-          for (let b = 0; b < szLen && i + 4 + b < buf.length; b++) val = (val * 256) + buf[i + 4 + b];
-          if (val > 0) timecodeScaleNs = val;
-        }
-      }
-
-      let clusterTc = 0;
-      for (let i = 0; i + 8 < buf.length; i++) {
-        if (buf[i] === 0x1F && buf[i + 1] === 0x43 && buf[i + 2] === 0xB6 && buf[i + 3] === 0x75) {
-          let idx = i + 4;
-          const first = buf[idx++];
-          let elSize = 0;
-          if (first & 0x80) elSize = first & 0x7F;
-          else if (first & 0x40) { elSize = ((first & 0x3F) << 8) | buf[idx++]; }
-          else if (first & 0x20) { elSize = ((first & 0x1F) << 16) | (buf[idx++] << 8) | buf[idx++]; }
-          else if (first & 0x10) { elSize = ((first & 0x0F) << 24) | (buf[idx++] << 16) | (buf[idx++] << 8) | buf[idx++]; }
-          const endCluster = Math.min(buf.length, idx + elSize);
-          while (idx + 3 < endCluster) {
-            if (buf[idx] === 0xE7) {
-              const len = buf[idx + 1] & 0x7F;
-              let tc = 0;
-              for (let b = 0; b < len; b++) tc = (tc * 256) + buf[idx + 2 + b];
-              clusterTc = tc;
-              idx += 2 + len;
-            } else if (buf[idx] === 0xA3) {
-              const bFirst = buf[idx + 1];
-              let bLen = 0;
-              let bStart = idx + 2;
-              if (bFirst & 0x80) bLen = bFirst & 0x7F;
-              else if (bFirst & 0x40) { bLen = ((bFirst & 0x3F) << 8) | buf[bStart++]; }
-              else if (bFirst & 0x20) { bLen = ((bFirst & 0x1F) << 16) | (buf[bStart++] << 8) | buf[bStart++]; }
-              if (bStart + 3 <= endCluster) {
-                const trackNum = buf[bStart] & 0x7F;
-                const relTc = (buf[bStart + 1] << 8) | buf[bStart + 2];
-                if (trackNum === 1) {
-                  const ms = ((clusterTc + relTc) * timecodeScaleNs) / 1e6;
-                  if (!timesMs.length || ms > timesMs[timesMs.length - 1]) timesMs.push(ms);
-                }
-              }
-              idx = bStart + bLen;
-            } else {
-              idx++;
-            }
-          }
-          i = endCluster - 1;
         }
       }
     }
@@ -742,12 +720,11 @@ window.addEventListener('DOMContentLoaded', () => {
           recorder.stop();
         } else {
           state.mode = 'idle';
-          hudModeEl.textContent = 'CP4 15S';
+          hudModeEl.textContent = 'CP4/5 15S';
         }
       }
     } else {
-      const previewTimes = [1.5, 6.5, 11.5];
-      renderAt(previewTimes[state.previewBeatIdx] || 1.5, now / 1000);
+      renderPreviewAt(state.previewIdx, now / 1000);
     }
 
     if ((++frameTick % 6) === 0) {
@@ -770,9 +747,12 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  document.getElementById('btnBgJalan').onclick = () => { state.mode = 'idle'; state.previewBeatIdx = 0; };
-  document.getElementById('btnBgRapat').onclick = () => { state.mode = 'idle'; state.previewBeatIdx = 1; };
-  document.getElementById('btnBgWarung').onclick = () => { state.mode = 'idle'; state.previewBeatIdx = 2; };
+  document.getElementById('btnBgJalan').onclick = () => { state.mode = 'idle'; state.previewIdx = 0; };
+  document.getElementById('btnBgRapat').onclick = () => { state.mode = 'idle'; state.previewIdx = 1; };
+  document.getElementById('btnBgWarung').onclick = () => { state.mode = 'idle'; state.previewIdx = 2; };
+  document.getElementById('btnBgPasar').onclick = () => { state.mode = 'idle'; state.previewIdx = 3; };
+  document.getElementById('btnBgStudio').onclick = () => { state.mode = 'idle'; state.previewIdx = 4; };
+  document.getElementById('btnBgRumah').onclick = () => { state.mode = 'idle'; state.previewIdx = 5; };
 
   requestAnimationFrame(loop);
 });
