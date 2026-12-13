@@ -204,9 +204,9 @@
     const strokeCol = config.gaya.garisWarna;
     const baseLineW = config.gaya.garisTebal;
     const groundY = Math.round(H * 0.70); // 896 px
-    const SPRITE_SCALE = 1.35;
+    const SPRITE_SCALE = 1.25;
 
-    const ctx = canvas.getContext('2d', { alpha: false });
+    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     const partCache = new Map();
 
     function getSprite(key, minX, minY, w, h, drawFn) {
@@ -304,7 +304,6 @@
       c.stroke();
     }
 
-    // Sprite awan satu siluet luar bersih tanpa garis tumpang-tindih di dalam
     const cloudCanvas = document.createElement('canvas');
     cloudCanvas.width = 220;
     cloudCanvas.height = 95;
@@ -712,43 +711,48 @@
       });
     }
 
-    // Pre-warm cache & unggah tekstur awal ke GPU sebelum Run 1 dimulai
-    (function prewarmCacheAndGpu() {
+    // Pre-warm hanya 8 pasangan kostum+kulit aktif (ringan di memori GPU)
+    (function prewarmActiveSet() {
       const costumes = window.LIB_ASSETS.COSTUMES;
       const exprs = window.LIB_ASSETS.EXPRESSIONS;
       const skins = config.gaya.kulit;
+      const activePairs = [
+        ['kakek_nenek', 2],
+        ['demonstran', 1],
+        ['polisi', 2],
+        ['pejabat_berjas', 0],
+        ['ibu_ibu', 1],
+        ['pedagang', 2],
+        ['ojol', 3],
+        ['anak_muda_hp', 0]
+      ];
 
-      ctx.drawImage(bgRain, 0, 0);
-      ctx.drawImage(crowdCanvas, 0, 0);
-      ctx.drawImage(cloudCanvas, 0, 0);
-      ctx.drawImage(rainSheet, 0, -640);
-
-      Object.keys(costumes).forEach((cid) => {
+      for (let i = 0; i < activePairs.length; i++) {
+        const cid = activePairs[i][0];
+        const sIdx = activePairs[i][1];
         const c = costumes[cid];
         const topCol = cid === 'pejabat_berjas' ? '#3A3D45' : (pal[c.topColor] || pal.putihKain);
         const botCol = cid === 'pejabat_berjas' ? '#3A3D45' : (pal[c.bottomColor] || pal.biru);
         const shoeCol = pal[c.shoeColor] || pal.cokelatTua;
+        const skinCol = skins[sIdx % skins.length];
+        const hCol = cid === 'kakek_nenek' ? config.gaya.rambut.uban : config.gaya.rambut.hitam;
 
-        blitSprite(getTorsoSprite(cid, c));
-        blitSprite(getTagSprite(c.label));
-        blitSprite(getThighSprite(botCol));
-        blitSprite(getShinSprite(botCol));
-        blitSprite(getShoeSprite(shoeCol));
-        blitSprite(getUpperArmSprite(topCol));
+        getTorsoSprite(cid, c);
+        getTagSprite(c.label);
+        getThighSprite(botCol);
+        getShinSprite(botCol);
+        getShoeSprite(shoeCol);
+        getUpperArmSprite(topCol);
+        getForeArmSprite(skinCol);
+        getHandSprite(skinCol, c.handItem || null);
 
-        for (let s = 0; s < skins.length; s++) {
-          blitSprite(getForeArmSprite(skins[s]));
-          blitSprite(getHandSprite(skins[s], c.handItem || null));
-          const hCol = cid === 'kakek_nenek' ? config.gaya.rambut.uban : config.gaya.rambut.hitam;
-          for (let e = 0; e < exprs.length; e++) {
-            blitSprite(getHeadSprite(cid, c, skins[s], hCol, exprs[e], false));
-            blitSprite(getHeadSprite(cid, c, skins[s], hCol, exprs[e], true));
-          }
+        for (let e = 0; e < exprs.length; e++) {
+          getHeadSprite(cid, c, skinCol, hCol, exprs[e], false);
+          getHeadSprite(cid, c, skinCol, hCol, exprs[e], true);
         }
-      });
-      blitSprite(getBannerSprite('Checkpoint 1 • Peran 1–4'));
-      blitSprite(getBannerSprite('Checkpoint 1 • Peran 5–8'));
-      ctx.drawImage(bgDay, 0, 0);
+      }
+      getBannerSprite('Checkpoint 1 • Peran 1–4');
+      getBannerSprite('Checkpoint 1 • Peran 5–8');
     })();
 
     function drawLeg(ox, oy, thighAng, shinAng, pantCol, shoeCol) {
