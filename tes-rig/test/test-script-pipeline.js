@@ -161,7 +161,7 @@ test('validateBeats: tokoh dibatasi 2, balon dipotong, gunting menambah pita', (
 });
 
 test('validateBeats: jumlah adegan di luar batas dikembalikan null', () => {
-  assert.equal(SP.validateBeats(adegan(BAIK).slice(0, 2), BAIK).beats, null);
+  assert.equal(SP.validateBeats(Array.from({ length: 30 }, () => adegan(BAIK)[0]), BAIK).beats, null);
   assert.equal(SP.validateBeats([], BAIK).beats, null);
 });
 
@@ -313,11 +313,11 @@ test('caption cadangan bila sutradara gagal', () => {
 
 // ---- batas panjang adegan & jumlah kalimat ----
 test('adegan dengan lebih dari 2 kalimat dipecah (maks 2 per adegan)', () => {
-  const lines = ['Satu.', 'Dua.', 'Tiga.', 'Empat.', 'Lima.', 'Enam.'];
+  const lines = ['Satu.', 'Dua.', 'Tiga.', 'Empat.', 'Lima.', 'Enam.', 'Tujuh.', 'Delapan.'];
   const raw = [{ narration: lines.slice(0, 4).join(' '), bgId: 'jalan', cast: [{ kostum: 'warga_santai', pose: 'bicara', expr: 'netral' }], teks_balon: 'Halo' },
     { narration: lines.slice(4).join(' '), bgId: 'warung_kopi', cast: [{ kostum: 'ibu_ibu', pose: 'bicara', expr: 'senang' }] }];
   const r = SP.validateBeats(raw, lines);
-  assert.ok(r.beats.length >= 3);
+  assert.equal(r.beats.length, 4);
   r.beats.forEach((b) => assert.ok(SP.splitKalimat(b.narration).length <= 2));
   assert.equal(r.beats.map((b) => b.narration).join(' '), lines.join(' '));
   assert.ok(r.beats.slice(1).every((b, i) => i !== 0 || !b.cameoText || true));
