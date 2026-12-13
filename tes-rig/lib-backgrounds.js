@@ -1,7 +1,7 @@
 /**
- * lib-backgrounds.js v8.1.0
+ * lib-backgrounds.js v8.1.1
  * 8 latar flat vector berlapis dengan overbleed anti-garis-hitam
- * dan cache offscreen canvas agar stabil 30 FPS di HP.
+ * dan jangkar pinggir aman dari pemotongan zoom kamera.
  */
 (function () {
   'use strict';
@@ -16,8 +16,8 @@
         dinding_atas: { x: 360, y: 500 },
         lantai_tengah: { x: 360, y: 1035 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 118, y: 940 },
-        pinggir_kanan: { x: 600, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 955 }
       }
     },
@@ -30,8 +30,8 @@
         dinding_atas: { x: 360, y: 470 },
         lantai_tengah: { x: 360, y: 940 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 120, y: 940 },
-        pinggir_kanan: { x: 595, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 945 }
       }
     },
@@ -44,8 +44,8 @@
         dinding_atas: { x: 255, y: 465 },
         lantai_tengah: { x: 360, y: 950 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 118, y: 940 },
-        pinggir_kanan: { x: 600, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 945 }
       }
     },
@@ -58,8 +58,8 @@
         dinding_atas: { x: 360, y: 470 },
         lantai_tengah: { x: 360, y: 940 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 120, y: 940 },
-        pinggir_kanan: { x: 595, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 945 }
       }
     },
@@ -72,8 +72,8 @@
         dinding_atas: { x: 360, y: 495 },
         lantai_tengah: { x: 360, y: 1020 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 118, y: 940 },
-        pinggir_kanan: { x: 600, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 950 }
       }
     },
@@ -86,8 +86,8 @@
         dinding_atas: { x: 360, y: 465 },
         lantai_tengah: { x: 360, y: 940 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 120, y: 940 },
-        pinggir_kanan: { x: 595, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 945 }
       }
     },
@@ -100,8 +100,8 @@
         dinding_atas: { x: 360, y: 500 },
         lantai_tengah: { x: 360, y: 1030 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 118, y: 940 },
-        pinggir_kanan: { x: 600, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 950 }
       }
     },
@@ -114,14 +114,13 @@
         dinding_atas: { x: 360, y: 500 },
         lantai_tengah: { x: 360, y: 1030 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 118, y: 940 },
-        pinggir_kanan: { x: 600, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 950 }
       }
     }
   };
 
-  // Cache offscreen canvas agar latar statis hanya digambar sekali per kombinasi (bgId + waktu + cuaca)
   const staticCache = new Map();
 
   function drawStaticBackdrop(ctx, bgId, timeOfDay, weather, w, h) {
@@ -140,7 +139,6 @@
     const strokeCol = pal.garisTepi || '#2B1E1A';
     const id = SCENES[bgId] ? bgId : 'jalan';
 
-    // Area overbleed (-260 .. w+260) mencegah garis hitam di tepi saat kamera pan/zoom
     const ox = -260;
     const ow = w + 520;
     const oy = -160;
@@ -163,7 +161,6 @@
       ctx.fillStyle = strokeCol;
       ctx.fillRect(ox, 646, ow, 6);
 
-      // Jendela / Bingkai latar
       ctx.fillStyle = id === 'studio_berita' ? '#3A7BD5' : '#CBE4F9';
       ctx.fillRect(65, 220, 210, 260);
       ctx.strokeRect(65, 220, 210, 260);
@@ -184,7 +181,6 @@
         ctx.fillText('SIARAN LANGSUNG', 480, 280);
         ctx.textAlign = 'left';
       } else {
-        // Bendera / Papan dekorasi dinding
         ctx.fillStyle = '#D64545';
         ctx.fillRect(475, 215, 165, 105);
         ctx.fillStyle = '#FFFFFF';
@@ -192,17 +188,14 @@
         ctx.strokeRect(475, 215, 165, 210);
       }
 
-      // Lantai ruangan
       ctx.fillStyle = floorCol;
       ctx.fillRect(ox, 915, ow, oh - 915);
       ctx.fillStyle = strokeCol;
       ctx.fillRect(ox, 912, ow, 5);
     } else {
-      // Langit flat sesuai lembar gaya
       ctx.fillStyle = pal.langitSiang || '#8EC9F0';
       ctx.fillRect(ox, oy, ow, oh);
 
-      // Matahari disembunyikan saat hujan atau malam
       if (weather !== 'hujan' && timeOfDay !== 'malam') {
         ctx.fillStyle = '#F2C14E';
         ctx.beginPath();
@@ -212,20 +205,17 @@
       }
 
       if (id === 'warung_kopi') {
-        // Dinding kayu warung
         ctx.fillStyle = '#8B5A3C';
         ctx.fillRect(ox, 310, ow, 605);
         ctx.fillStyle = '#6E452C';
         for (let y = 340; y < 910; y += 48) {
           ctx.fillRect(ox, y, ow, 4);
         }
-        // Atap terpal belang
         for (let x = ox; x < ox + ow; x += 90) {
           ctx.fillStyle = (Math.abs(Math.floor(x / 90)) % 2 === 0) ? '#D64545' : '#FFF3D6';
           ctx.fillRect(x, 235, 90, 82);
           ctx.strokeRect(x, 235, 90, 82);
         }
-        // Papan menu warung di sudut kanan atas
         ctx.fillStyle = '#2B1E1A';
         ctx.fillRect(470, 360, 195, 130);
         ctx.strokeStyle = '#F2C14E';
@@ -258,7 +248,6 @@
         ctx.fillRect(500, 420, 480, 495);
         ctx.strokeRect(500, 420, 480, 495);
       } else {
-        // Siluet bangunan latar dengan overbleed kiri-kanan
         const buildings = [
           [-220, 460, 130, 455, '#94A3B8'],
           [-75, 410, 140, 505, '#CBD5E1'],
@@ -276,7 +265,6 @@
         });
       }
 
-      // Trotoar & Aspal Jalan (overbleed penuh)
       ctx.fillStyle = '#9CA3AF';
       ctx.fillRect(ox, 890, ow, 42);
       ctx.strokeRect(ox, 890, ow, 42);
@@ -284,14 +272,12 @@
       ctx.fillStyle = '#374151';
       ctx.fillRect(ox, 932, ow, oh - 932);
 
-      // Marka jalan putus-putus
       ctx.fillStyle = '#F3F4F6';
       for (let mx = -180; mx < w + 220; mx += 135) {
         ctx.fillRect(mx, 1085, 75, 14);
       }
     }
 
-    // Lapisan warna transparan waktu & cuaca (sesuai lembar gaya)
     if (timeOfDay === 'sore') {
       ctx.fillStyle = pal.overlaySore || 'rgba(246, 178, 107, 0.25)';
       ctx.fillRect(ox, oy, ow, oh);
@@ -324,7 +310,6 @@
     const cached = getCachedBackdrop(id, timeOfDay, weather, w, h);
     ctx.drawImage(cached, 0, 0);
 
-    // Elemen bergerak ringan (awan untuk outdoor)
     const meta = SCENES[id];
     if (meta && meta.tipe !== 'indoor') {
       ctx.save();
@@ -344,7 +329,7 @@
   }
 
   window.LIB_BACKGROUNDS = {
-    version: '8.1.0',
+    version: '8.1.1',
     SCENES: SCENES,
     drawBackground: drawBackground,
     clearCache: function () { staticCache.clear(); }
