@@ -124,9 +124,9 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=4" defer></script>
-  <script src="./lib-assets.js?v=4" defer></script>
-  <script src="./rig-engine.js?v=4" defer></script>
+  <script src="./niche-config.js?v=5" defer></script>
+  <script src="./lib-assets.js?v=5" defer></script>
+  <script src="./rig-engine.js?v=5" defer></script>
 </head>
 <body>
 
@@ -183,7 +183,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
     return;
   }
-  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 4) • Niche: ${window.NICHE_CONFIG.nama}`;
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 5) • Niche: ${window.NICHE_CONFIG.nama}`;
 
   const cfg = window.NICHE_CONFIG;
   const assets = window.LIB_ASSETS;
@@ -281,21 +281,14 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  let cadenceOrigin = performance.now();
-  let cadenceIndex = 0;
-  let lastRenderedTs = performance.now();
+  let lastTs = performance.now();
+  let cadenceDebtMs = 0;
   let recorder = null;
   let chunks = [];
   let videoUrl = null;
   let batchLeft = 0;
   let runs = [];
   let prof = null;
-
-  function resetCadence(now) {
-    cadenceOrigin = now;
-    cadenceIndex = 0;
-    lastRenderedTs = now;
-  }
 
   function median(arr) {
     const s = [...arr].sort((a, b) => a - b);
@@ -347,7 +340,8 @@ window.addEventListener('DOMContentLoaded', () => {
   function startRun(withRec) {
     if (state.mode === 'record15') return;
     const now = performance.now();
-    resetCadence(now);
+    lastTs = now;
+    cadenceDebtMs = 0;
     state.startClock = now;
     state.elapsed = 0;
 
@@ -434,16 +428,12 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function loop(now) {
     requestAnimationFrame(loop);
-    const targetTime = cadenceOrigin + cadenceIndex * FRAME_MS;
-    if (now < targetTime - 2.0) return;
+    const deltaMs = now - lastTs;
+    const minGap = FRAME_MS - 4.0 - Math.min(10.0, cadenceDebtMs);
+    if (deltaMs < minGap) return;
 
-    const deltaMs = cadenceIndex === 0 ? FRAME_MS : (now - lastRenderedTs);
-    lastRenderedTs = now;
-    if (now - targetTime > FRAME_MS) {
-      cadenceIndex = Math.floor((now - cadenceOrigin) / FRAME_MS) + 1;
-    } else {
-      cadenceIndex++;
-    }
+    lastTs = now;
+    cadenceDebtMs = Math.max(0, Math.min(20.0, cadenceDebtMs + (deltaMs - FRAME_MS)));
 
     if (state.mode === 'play15' || state.mode === 'record15') {
       state.elapsed = (now - state.startClock) / 1000;
