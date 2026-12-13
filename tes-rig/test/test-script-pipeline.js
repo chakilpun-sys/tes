@@ -1,0 +1,292 @@
+// Jalankan: node --test tes-rig/test/
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('path');
+
+globalThis.window = globalThis;
+const dir = path.join(__dirname, '..');
+require(path.join(dir, 'niche-config.js'));
+require(path.join(dir, 'lib-assets.js'));
+require(path.join(dir, 'lib-backgrounds.js'));
+const SP = require(path.join(dir, 'script-pipeline.js'));
+
+const BAIK = [
+  'Harga cabai naik, dan jujur, ini kabar baik.',
+  'Akhirnya semua orang kompak: yang salah pasti orang besar di atas sana.',
+  'Bukan karena panik beli. Bukan karena ikut-ikutan grup chat.',
+  'Pasti mereka, yang entah siapa, tapi pasti punya rencana.',
+  'Naik itu sehat, kata orang yang kemarin bilang turun itu pasti.',
+  'Dompet bukan bencana. Itu cuma tabungan yang lagi merenung.',
+  'Jadi mari bersyukur: hari ini tidak ada yang rugi, cuma belum untung.',
+  'Pelajarannya sederhana: kalau murah itu hoki kita, kalau mahal salah orang lain.',
+  'Kamu tim menyalahkan, atau tim diam-diam cek harga lagi?'
+];
+
+function llmTiruan(jawaban) {
+  const panggilan = [];
+  const fn = async (p) => {
+    panggilan.push(p);
+    const j = typeof jawaban === 'function' ? jawaban(p, panggilan.length) : jawaban;
+    if (j instanceof Error) throw j;
+    return { text: j, model: 'tiruan' };
+  };
+  fn.panggilan = panggilan;
+  return fn;
+}
+
+function adegan(lines) {
+  const per = Math.ceil(lines.length / 5);
+  const out = [];
+  for (let i = 0; i < lines.length; i += per) {
+    out.push({ narration: lines.slice(i, i + per).join(' '), bgId: 'jalan', timeOfDay: 'pagi', weather: 'cerah', props: ['lubang_jalan'], cast: [{ kostum: 'demonstran', pose: 'menunjuk', expr: 'marah' }, { kostum: 'ibu_ibu', pose: 'bereaksi', expr: 'kaget' }], cameoActorIdx: 0, teks_balon: 'Kolam gratis nih!', kamera: 'dekat' });
+  }
+  return out;
+}
+
+function semuaIdValid(beats) {
+  const la = window.LIB_ASSETS, nc = window.NICHE_CONFIG;
+  beats.forEach((b) => {
+    assert.ok(nc.daftarLatar.includes(b.bgId), 'latar ' + b.bgId);
+    b.props.forEach((p) => assert.ok(la.PROPS[p], 'benda ' + p));
+    assert.ok(b.cast.length >= 1 && b.cast.length <= 2);
+    b.cast.forEach((c) => {
+      assert.ok(la.COSTUMES[c.kostum], 'kostum ' + c.kostum);
+      assert.ok(la.POSES[c.pose], 'pose ' + c.pose);
+      assert.ok(la.EXPRESSIONS[c.expr], 'ekspresi ' + c.expr);
+      assert.ok(c.kulitIdx >= 0 && c.kulitIdx <= 3);
+    });
+    assert.ok(['pagi', 'sore', 'malam'].includes(b.timeOfDay));
+    assert.ok(['cerah', 'hujan'].includes(b.weather));
+    assert.ok(b.dur >= 2.4 && b.narration);
+    if (b.cameoText) {
+      assert.ok(b.cameoText.split(' ').length <= 8);
+      assert.ok(b.cameoActorIdx < b.cast.length);
+    }
+  });
+}
+
+test('parseStory membersihkan nomor, kutip, dan paragraf tunggal', () => {
+  assert.deepEqual(SP.parseStory('1. "Halo dunia."\n- Kedua.\n\n**Ketiga?**'), ['Halo dunia.', 'Kedua.', 'Ketiga?']);
+  const para = 'Kalimat pertama yang cukup panjang untuk dipecah menjadi beberapa bagian. Kalimat kedua juga panjang sekali agar totalnya melewati batas. Kalimat ketiga menutup paragraf ini dengan tanda tanya?';
+  assert.equal(SP.parseStory(para).length, 3);
+  assert.deepEqual(SP.parseStory('```\nA satu.\nB dua.\n```'), ['A satu.', 'B dua.']);
+});
+
+test('checkStory: naskah baik lolos', () => {
+  const r = SP.checkStory(BAIK, '');
+  assert.equal(r.ok, true, r.errors.join(' | '));
+  assert.ok(r.stats.estDetik > 14 && r.stats.estDetik < 45);
+});
+
+test('checkStory: angka karangan ditolak, angka dari fakta lolos', () => {
+  const l = BAIK.slice(); l[2] = 'Harga turun 30 persen dalam sehari.';
+  assert.equal(SP.checkStory(l, 'Harga turun tajam').ok, false);
+  assert.equal(SP.checkStory(l, 'Harga turun 30 persen').ok, true);
+  const l2 = BAIK.slice(); l2[2] = 'Harga naik 1.500 rupiah.';
+  assert.equal(SP.checkStory(l2, 'naik 1500 rupiah').ok, true);
+});
+
+test('checkStory: saran beli/jual ditolak', () => {
+  for (const s of ['Ayo beli sekarang juga.', 'Sebaiknya jual semua.', 'Ini pasti cuan.', 'Waktunya buy the dip.']) {
+    const l = BAIK.slice(); l[3] = s;
+    assert.equal(SP.checkStory(l, '').ok, false, s);
+  }
+  const l = BAIK.slice(); l[2] = 'Bukan karena panik beli di puncak.';
+  assert.equal(SP.checkStory(l, '').ok, true);
+});
+
+test('checkStory: jumlah kalimat dan peringatan', () => {
+  assert.equal(SP.checkStory(BAIK.slice(0, 3), '').ok, false);
+  assert.equal(SP.checkStory(BAIK.concat(BAIK), '').ok, false);
+  const l = BAIK.slice(); l[1] = 'Kemarin Budi Santoso bilang itu salah orang besar.';
+  assert.ok(SP.checkStory(l, '').warnings.some((w) => /nama/.test(w)));
+  const l2 = BAIK.slice(); l2[0] = 'Hari ini harga naik lagi.';
+  assert.ok(SP.checkStory(l2, '').warnings.some((w) => /Hook/.test(w)));
+});
+
+test('parseJsonLoose: pagar kode, pembungkus objek, sampah di sekitar', () => {
+  assert.equal(SP.parseJsonLoose('```json\n[{"a":1}]\n```').length, 1);
+  assert.equal(SP.parseJsonLoose('{"adegan":[{"a":1},{"a":2}]}').length, 2);
+  assert.equal(SP.parseJsonLoose('Ini hasilnya: [{"a":1}] semoga membantu').length, 1);
+  assert.equal(SP.parseJsonLoose('bukan json'), null);
+});
+
+test('validateBeats: hasil valid, semua ID sesuai kosakata mesin', () => {
+  const r = SP.validateBeats(adegan(BAIK), BAIK);
+  assert.ok(r.beats);
+  assert.equal(r.beats.map((b) => b.narration).join(' '), BAIK.join(' '));
+  semuaIdValid(r.beats);
+  assert.ok(r.beats[0].camFrom && r.beats[0].camTo);
+});
+
+test('validateBeats: alias, ID asing, dan log butuh_aset', () => {
+  const raw = adegan(BAIK);
+  raw[0].bgId = 'pasar'; raw[1].bgId = 'bulan';
+  raw[0].props = ['lubang_jalan', 'roket'];
+  raw[0].cast = [{ kostum: 'polisi', pose: 'tunjuk', expr: 'heran' }, { kostum: 'astronot', pose: 'terbang', expr: 'bahagia' }];
+  raw[0].timeOfDay = 'siang';
+  const r = SP.validateBeats(raw, BAIK);
+  semuaIdValid(r.beats);
+  assert.equal(r.beats[0].bgId, 'pasar_tradisional');
+  assert.equal(r.beats[0].cast[0].kostum, 'satpol_pp');
+  assert.equal(r.beats[0].cast[0].pose, 'menunjuk');
+  assert.equal(r.beats[0].cast[0].expr, 'kaget');
+  assert.equal(r.beats[0].cast[1].kostum, 'warga_santai');
+  assert.equal(r.beats[0].timeOfDay, 'pagi');
+  assert.ok(r.butuhAset.includes('latar:bulan'));
+  assert.ok(r.butuhAset.includes('benda:roket'));
+  assert.ok(r.butuhAset.includes('kostum:astronot'));
+});
+
+test('validateBeats: narasi tidak cocok dibagi ulang dari naskah', () => {
+  const raw = adegan(BAIK);
+  raw.forEach((b) => { b.narration = 'kalimat karangan model'; });
+  const r = SP.validateBeats(raw, BAIK);
+  assert.equal(r.beats.map((b) => b.narration).join(' '), BAIK.join(' '));
+  assert.ok(r.perbaikan.some((p) => /dibagi ulang/.test(p)));
+});
+
+test('validateBeats: tokoh dibatasi 2, balon dipotong, gunting menambah pita', () => {
+  const raw = adegan(BAIK);
+  raw[0].cast = [{ kostum: 'pejabat', pose: 'gunting_pita', expr: 'senang' }, { kostum: 'kakek', pose: 'diam' }, { kostum: 'ojol', pose: 'diam' }];
+  raw[0].props = [];
+  raw[0].teks_balon = 'satu dua tiga empat lima enam tujuh delapan sembilan sepuluh';
+  const r = SP.validateBeats(raw, BAIK);
+  const b = r.beats[0];
+  assert.equal(b.cast.length, 2);
+  assert.ok(b.props.includes('pita_peresmian'));
+  assert.equal(b.ribbonCutAt, 0.4);
+  assert.equal(b.cameoText.split(' ').length, 8);
+  assert.equal(b.cameoSpeaker, 'Pejabat');
+});
+
+test('validateBeats: jumlah adegan di luar batas dikembalikan null', () => {
+  assert.equal(SP.validateBeats(adegan(BAIK).slice(0, 2), BAIK).beats, null);
+  assert.equal(SP.validateBeats([], BAIK).beats, null);
+});
+
+test('fallbackBeats selalu menghasilkan adegan valid', () => {
+  for (const n of [6, 9, 12]) {
+    const l = Array.from({ length: n }, (_, i) => (i === 2 ? 'Proyek jalan itu cuma gunting pita saja.' : `Kalimat nomor ${i} tentang harga yang naik.`));
+    const r = SP.fallbackBeats(l);
+    assert.ok(r.beats && r.beats.length >= 3, 'n=' + n);
+    assert.equal(r.beats.map((b) => b.narration).join(' '), l.join(' '));
+    semuaIdValid(r.beats);
+  }
+});
+
+test('buatNaskah: jalur sukses (2 panggilan)', async () => {
+  const llm = llmTiruan((p, n) => (n === 1 ? BAIK.join('\n') : JSON.stringify(adegan(BAIK))));
+  const r = await SP.buatNaskah({ topik: 'Harga cabai naik', fakta: 'Harga cabai naik minggu ini', callLLM: llm, store: SP.memStore() });
+  assert.equal(r.status, 'OK');
+  assert.equal(r.meta.llmCalls, 2);
+  assert.equal(r.dipakaiCadangan, false);
+  semuaIdValid(r.beats);
+  assert.ok(llm.panggilan[0].prompt.includes('Harga cabai naik'));
+  assert.ok(llm.panggilan[1].json === true);
+});
+
+test('buatNaskah: sutradara kacau memakai adegan cadangan', async () => {
+  const llm = llmTiruan((p, n) => (n === 1 ? BAIK.join('\n') : 'maaf saya tidak bisa'));
+  const r = await SP.buatNaskah({ topik: 'Cabai', fakta: '', callLLM: llm, store: SP.memStore() });
+  assert.equal(r.status, 'OK');
+  assert.equal(r.dipakaiCadangan, true);
+  assert.ok(r.perbaikan.some((p) => p.includes('ERR_LLM_PARSE')));
+  semuaIdValid(r.beats);
+});
+
+test('buatNaskah: sutradara melempar galat memakai adegan cadangan', async () => {
+  const llm = llmTiruan((p, n) => (n === 1 ? BAIK.join('\n') : Object.assign(new Error('jaringan putus'), { code: 'ERR_LLM_HTTP' })));
+  const r = await SP.buatNaskah({ topik: 'Cabai', callLLM: llm, store: SP.memStore() });
+  assert.equal(r.status, 'OK');
+  assert.equal(r.dipakaiCadangan, true);
+});
+
+test('buatNaskah: naskah gagal periksa lalu diperbaiki sekali', async () => {
+  const buruk = BAIK.slice(); buruk[2] = 'Harga naik 99 persen.';
+  const llm = llmTiruan((p, n) => (n === 1 ? buruk.join('\n') : n === 2 ? BAIK.join('\n') : JSON.stringify(adegan(BAIK))));
+  const r = await SP.buatNaskah({ topik: 'Cabai', fakta: '', callLLM: llm, store: SP.memStore() });
+  assert.equal(r.status, 'OK');
+  assert.equal(r.meta.llmCalls, 3);
+  assert.ok(llm.panggilan[1].prompt.includes('PERBAIKI'));
+});
+
+test('buatNaskah: gagal periksa dua kali menjadi PERLU_TINJAU, bisa dilanjutkan', async () => {
+  const buruk = BAIK.slice(); buruk[2] = 'Harga naik 99 persen.';
+  const llm = llmTiruan((p, n) => (n <= 2 ? buruk.join('\n') : JSON.stringify(adegan(buruk))));
+  const r = await SP.buatNaskah({ topik: 'Cabai', fakta: '', callLLM: llm, store: SP.memStore() });
+  assert.equal(r.status, 'PERLU_TINJAU');
+  assert.equal(r.kode, 'ERR_SCRIPT_CHECK');
+  assert.ok(r.cek.errors.length);
+  const r2 = await SP.buatNaskah({ topik: 'Cabai', fakta: '', callLLM: llmTiruan((p, n) => (n <= 2 ? buruk.join('\n') : JSON.stringify(adegan(buruk)))), store: SP.memStore(), lanjutMeski: true });
+  assert.equal(r2.status, 'OK');
+});
+
+test('buatNaskah: input salah dan LLM gagal total', async () => {
+  assert.equal((await SP.buatNaskah({ topik: '', apiKey: 'x' })).kode, 'ERR_INPUT');
+  assert.equal((await SP.buatNaskah({ topik: 'a' })).kode, 'ERR_INPUT');
+  const llm = llmTiruan(Object.assign(new Error('kuota habis'), { code: 'ERR_LLM_QUOTA' }));
+  const r = await SP.buatNaskah({ topik: 'a', callLLM: llm, store: SP.memStore() });
+  assert.equal(r.status, 'GAGAL');
+  assert.equal(r.kode, 'ERR_LLM_QUOTA');
+});
+
+test('callGemini: pindah model saat 429 dan membaca teks', async () => {
+  const dipanggil = [];
+  const fetchImpl = async (url, opt) => {
+    dipanggil.push(url);
+    assert.equal(opt.headers['x-goog-api-key'], 'KUNCI');
+    assert.ok(!url.includes('KUNCI'), 'kunci tidak boleh ada di URL');
+    if (dipanggil.length === 1) return { ok: false, status: 429, json: async () => ({}) };
+    return { ok: true, status: 200, json: async () => ({ candidates: [{ content: { parts: [{ text: 'halo ' }, { text: 'dunia' }] } }] }) };
+  };
+  const r = await SP.callGemini({ apiKey: 'KUNCI', models: ['m-a', 'm-b'], prompt: 'x', fetchImpl });
+  assert.equal(r.text, 'halo dunia');
+  assert.equal(r.model, 'm-b');
+  assert.ok(dipanggil[0].includes('m-a') && dipanggil[1].includes('m-b'));
+});
+
+test('callGemini: semua model gagal melempar kode kuota; 400 langsung gagal', async () => {
+  const f429 = async () => ({ ok: false, status: 429, json: async () => ({}) });
+  await assert.rejects(SP.callGemini({ apiKey: 'k', models: ['a', 'b'], prompt: 'x', fetchImpl: f429 }), (e) => e.code === 'ERR_LLM_QUOTA');
+  let n = 0;
+  const f400 = async () => { n++; return { ok: false, status: 400, json: async () => ({}) }; };
+  await assert.rejects(SP.callGemini({ apiKey: 'k', models: ['a', 'b'], prompt: 'x', fetchImpl: f400 }), (e) => e.code === 'ERR_LLM_HTTP');
+  assert.equal(n, 1);
+  const fKosong = async () => ({ ok: true, status: 200, json: async () => ({ candidates: [] }) });
+  await assert.rejects(SP.callGemini({ apiKey: 'k', models: ['a'], prompt: 'x', fetchImpl: fKosong }), (e) => e.code === 'ERR_LLM_EMPTY');
+});
+
+test('penilaian: contoh lucu dipakai sebagai few-shot, hitung panggilan harian', async () => {
+  const st = SP.memStore();
+  SP.rateScript({ rating: 'lucu', topik: 'A', lines: ['a1.', 'a2.'] }, st);
+  SP.rateScript({ rating: 'biasa', topik: 'B', lines: ['b1.'] }, st);
+  SP.rateScript({ rating: 'lucu', topik: 'C', lines: ['c1.'] }, st);
+  SP.rateScript({ rating: 'lucu', topik: 'C', lines: ['c2.'] }, st);
+  const c = SP.contohLucu(st, 3);
+  assert.deepEqual(c, [['c2.'], ['a1.', 'a2.']]);
+  const llm = llmTiruan((p, n) => (n === 1 ? BAIK.join('\n') : JSON.stringify(adegan(BAIK))));
+  await SP.buatNaskah({ topik: 'X', callLLM: llm, store: st });
+  assert.ok(llm.panggilan[0].prompt.includes('c2.'));
+  assert.ok(!llm.panggilan[0].prompt.includes('b1.'));
+  assert.equal(SP.hitungPanggilan(null, st).model.tiruan, 2);
+});
+
+test('prompt sutradara memuat kosakata asli mesin', () => {
+  const p = SP.buildDirectorPrompt(BAIK);
+  ['pejabat_berjas', 'gunting_pita', 'gedung_dpr', 'megafon', 'pegang_kepala', 'berdiri_sedih'].forEach((k) => assert.ok(p.includes(k), k));
+  const s = SP.buildStoryPrompt({ topik: 'T', fakta: 'F' });
+  assert.ok(/saran|menyarankan membeli/.test(s) && s.includes('TOPIK TREN: T'));
+});
+
+test('adegankanNaskah: naskah hasil edit tangan disutradarai tanpa menulis ulang', async () => {
+  const llm = llmTiruan(() => JSON.stringify(adegan(BAIK)));
+  const r = await SP.adegankanNaskah({ lines: BAIK.join('\n'), callLLM: llm, store: SP.memStore() });
+  assert.equal(r.status, 'OK');
+  assert.equal(r.meta.llmCalls, 1);
+  semuaIdValid(r.beats);
+  const buruk = BAIK.slice(); buruk[1] = 'Harga naik 88 persen.';
+  const r2 = await SP.adegankanNaskah({ lines: buruk, callLLM: llmTiruan(() => JSON.stringify(adegan(buruk))), store: SP.memStore() });
+  assert.equal(r2.status, 'PERLU_TINJAU');
+  assert.equal((await SP.adegankanNaskah({ lines: [], callLLM: llm })).kode, 'ERR_INPUT');
+});

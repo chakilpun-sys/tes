@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembuat Naskah Satir — @kabarsetengahsadar</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --line:#334155; --text:#f8fafc; --muted:#94a3b8; --acc:#38bdf8; --ok:#4ade80; --warn:#fbbf24; --err:#f87171; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 16px; }
+    .wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    h1 { font-size: 18px; margin: 0; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    label { font-size: 12px; color: var(--muted); }
+    input, textarea, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--line); background: #0b1220; color: var(--text); font-size: 15px; font-family: inherit; }
+    textarea { min-height: 90px; resize: vertical; }
+    button { padding: 12px 14px; border-radius: 8px; border: 0; background: var(--acc); color: #0f172a; font-weight: 700; font-size: 15px; cursor: pointer; }
+    button.sec { background: #334155; color: var(--text); }
+    button:disabled { opacity: .5; }
+    .row { display: flex; gap: 8px; } .row > * { flex: 1; }
+    .status { font-size: 13px; color: var(--muted); white-space: pre-line; }
+    .err { color: var(--err); } .warn { color: var(--warn); } .ok { color: var(--ok); }
+    ul { margin: 0; padding-left: 18px; font-size: 13px; }
+    .beat { border-top: 1px solid var(--line); padding-top: 6px; font-size: 13px; }
+    .beat b { color: var(--acc); }
+    details summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pembuat Naskah Satir</h1>
+
+  <div class="card">
+    <label for="topik">Topik tren (judul berita)</label>
+    <input id="topik" placeholder="Contoh: Harga kripto anjlok, semua menyalahkan satu pihak" />
+    <label for="fakta">Fakta yang boleh dipakai (opsional; angka hanya boleh dari sini)</label>
+    <textarea id="fakta" placeholder="Contoh: Harga turun tajam dalam sehari. Banyak orang menyalahkan pihak besar."></textarea>
+    <button id="btnBuat">✍️ Buat Naskah & Adegan</button>
+    <div id="status" class="status"></div>
+  </div>
+
+  <div id="hasil" class="card hidden">
+    <label for="naskah">Naskah (boleh diedit, satu kalimat per baris)</label>
+    <textarea id="naskah" style="min-height:200px"></textarea>
+    <div id="cek"></div>
+    <div class="row">
+      <button id="btnUlangAdegan" class="sec">🎬 Susun Ulang Adegan</button>
+      <button id="btnLanjut" class="sec hidden">⚠️ Lanjut Tetap</button>
+    </div>
+    <details id="detAdegan" open><summary>Adegan</summary><div id="adegan"></div></details>
+    <div id="catatan" class="status"></div>
+    <button id="btnKirim">➡️ Kirim ke Studio</button>
+    <div id="kirimInfo" class="status"></div>
+    <label>Seberapa lucu naskah ini?</label>
+    <div class="row">
+      <button class="sec" data-rate="lucu">😂 Lucu</button>
+      <button class="sec" data-rate="biasa">😐 Biasa</button>
+      <button class="sec" data-rate="tidak_lucu">🙁 Tidak lucu</button>
+    </div>
+    <select id="tag">
+      <option value="">Alasan (opsional)</option>
+      <option value="hook_lemah">Hook lemah</option>
+      <option value="punchline_lemah">Punchline lemah</option>
+      <option value="tidak_relevan">Tidak relevan</option>
+      <option value="terlalu_keras">Terlalu keras</option>
+    </select>
+    <div id="rateInfo" class="status"></div>
+  </div>
+
+  <details class="card" id="detPengaturan">
+    <summary>Pengaturan (tersimpan di HP ini)</summary>
+    <label for="apiKey">Kunci API Gemini (hanya disimpan di browser HP ini)</label>
+    <input id="apiKey" type="password" autocomplete="off" placeholder="AIza..." />
+    <label for="modelCerita">Model naskah (pisahkan koma; dicoba berurutan)</label>
+    <input id="modelCerita" />
+    <label for="modelSutradara">Model sutradara</label>
+    <input id="modelSutradara" />
+    <div id="kuota" class="status"></div>
+  </details>
+</div>
+
+<script src="./niche-config.js?v=811"></script>
+<script src="./lib-assets.js?v=811"></script>
+<script src="./script-pipeline.js?v=100"></script>
+<script>
+(function () {
+  'use strict';
+  const SP = window.SCRIPT_PIPELINE;
+  const $ = (id) => document.getElementById(id);
+  const LS = {
+    get: (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : v; } catch (_) { return d; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} }
+  };
+  let state = { lines: [], beats: [], topik: '', fakta: '', versiPrompt: SP.PROMPT_VERSION, rated: false };
+
+  $('apiKey').value = LS.get('studio_gemini_key', '');
+  if (!$('apiKey').value) $('detPengaturan').open = true;
+  $('modelCerita').value = LS.get('studio_model_cerita', SP.CONFIG.modelCerita.join(', '));
+  $('modelSutradara').value = LS.get('studio_model_sutradara', SP.CONFIG.modelSutradara.join(', '));
+  $('apiKey').addEventListener('change', () => LS.set('studio_gemini_key', $('apiKey').value.trim()));
+  $('modelCerita').addEventListener('change', () => LS.set('studio_model_cerita', $('modelCerita').value.trim()));
+  $('modelSutradara').addEventListener('change', () => LS.set('studio_model_sutradara', $('modelSutradara').value.trim()));
+
+  const modelList = (id, def) => { const a = $(id).value.split(',').map((s) => s.trim()).filter(Boolean); return a.length ? a : def; };
+  const setStatus = (t, cls) => { const e = $('status'); e.textContent = t; e.className = 'status ' + (cls || ''); };
+
+  function tampilKuota() {
+    const d = SP.hitungPanggilan(null);
+    const rows = Object.keys(d.model || {}).map((m) => `${m}: ${d.model[m]}`);
+    $('kuota').textContent = 'Panggilan hari ini (di HP ini):\n' + (rows.length ? rows.join('\n') : 'belum ada');
+  }
+  tampilKuota();
+
+  function li(parent, text, cls) { const e = document.createElement('li'); e.textContent = text; if (cls) e.className = cls; parent.appendChild(e); }
+
+  function tampilCek(cek) {
+    const box = $('cek'); box.textContent = '';
+    const info = document.createElement('div');
+    info.className = 'status';
+    info.textContent = `${cek.stats.kalimat} kalimat • ${cek.stats.kata} kata • perkiraan ${cek.stats.estDetik} detik`;
+    box.appendChild(info);
+    if (cek.errors.length || cek.warnings.length) {
+      const ul = document.createElement('ul');
+      cek.errors.forEach((e) => li(ul, e, 'err'));
+      cek.warnings.forEach((w) => li(ul, w, 'warn'));
+      box.appendChild(ul);
+    } else {
+      const ok = document.createElement('div'); ok.className = 'ok'; ok.textContent = '✔ Lolos semua pemeriksaan'; box.appendChild(ok);
+    }
+  }
+
+  function tampilAdegan(beats) {
+    const box = $('adegan'); box.textContent = '';
+    beats.forEach((b) => {
+      const d = document.createElement('div'); d.className = 'beat';
+      const h = document.createElement('div');
+      const bold = document.createElement('b'); bold.textContent = `${b.id} • ${b.bgId} • ${b.timeOfDay}/${b.weather} • ${b.dur}s`;
+      h.appendChild(bold); d.appendChild(h);
+      const t = document.createElement('div'); t.textContent = b.narration; d.appendChild(t);
+      const m = document.createElement('div'); m.className = 'status';
+      m.textContent = 'Tokoh: ' + b.cast.map((c) => `${c.kostum} (${c.pose}, ${c.expr})`).join(' + ') + (b.props.length ? ' • Benda: ' + b.props.join(', ') : '') + (b.cameoText ? ` • Balon: "${b.cameoText}"` : '');
+      d.appendChild(m); box.appendChild(d);
+    });
+  }
+
+  function tampilHasil(r) {
+    $('hasil').classList.remove('hidden');
+    state.lines = r.lines || [];
+    state.beats = r.beats || [];
+    state.rated = false;
+    $('naskah').value = state.lines.join('\n');
+    if (r.cek) tampilCek(r.cek);
+    $('btnLanjut').classList.toggle('hidden', r.status !== 'PERLU_TINJAU');
+    if (r.status === 'OK') {
+      tampilAdegan(r.beats);
+      const c = [];
+      if (r.dipakaiCadangan) c.push('Sutradara AI gagal; adegan dibuat otomatis dari kata kunci.');
+      if (r.butuhAset && r.butuhAset.length) c.push('Butuh aset: ' + r.butuhAset.join(', '));
+      (r.perbaikan || []).forEach((p) => c.push('• ' + p));
+      $('catatan').textContent = c.join('\n');
+      $('btnKirim').disabled = false;
+    } else {
+      $('adegan').textContent = '';
+      $('catatan').textContent = 'Naskah belum lolos pemeriksaan. Edit naskah di atas lalu tekan "Susun Ulang Adegan", atau tekan "Lanjut Tetap".';
+      $('btnKirim').disabled = true;
+    }
+    $('kirimInfo').textContent = ''; $('rateInfo').textContent = '';
+    tampilKuota();
+  }
+
+  function pesanGagal(r) { return `Gagal (${r.kode}): ${r.pesan}`; }
+  function bukaOpsi() { return { apiKey: $('apiKey').value.trim(), modelCerita: modelList('modelCerita', SP.CONFIG.modelCerita), modelSutradara: modelList('modelSutradara', SP.CONFIG.modelSutradara) }; }
+
+  async function jalankan(fn) {
+    const btns = ['btnBuat', 'btnUlangAdegan', 'btnLanjut'].map($);
+    btns.forEach((b) => { b.disabled = true; });
+    try { return await fn(); } finally { btns.forEach((b) => { b.disabled = false; }); }
+  }
+
+  $('btnBuat').onclick = () => jalankan(async () => {
+    const topik = $('topik').value.trim(); const fakta = $('fakta').value.trim();
+    if (!topik) { setStatus('Isi topik dulu.', 'err'); return; }
+    state.topik = topik; state.fakta = fakta;
+    LS.set('studio_gemini_key', $('apiKey').value.trim());
+    setStatus('Memulai...');
+    const r = await SP.buatNaskah(Object.assign({ topik, fakta, onProgress: (t) => setStatus(t) }, bukaOpsi()));
+    if (r.status === 'GAGAL') { setStatus(pesanGagal(r), 'err'); tampilKuota(); return; }
+    setStatus(r.status === 'OK' ? `Selesai (${r.meta.llmCalls} panggilan).` : 'Naskah perlu ditinjau.', r.status === 'OK' ? 'ok' : 'warn');
+    tampilHasil(r);
+  });
+
+  async function adegankan(lanjutMeski) {
+    const lines = $('naskah').value.split('\n').map((s) => s.trim()).filter(Boolean);
+    setStatus('Menyusun adegan...');
+    const r = await SP.adegankanNaskah(Object.assign({ lines, fakta: state.fakta, topik: state.topik, lanjutMeski }, bukaOpsi()));
+    if (r.status === 'GAGAL') { setStatus(pesanGagal(r), 'err'); return; }
+    setStatus(r.status === 'OK' ? 'Adegan selesai.' : 'Masih ada masalah di naskah.', r.status === 'OK' ? 'ok' : 'warn');
+    tampilHasil(r);
+  }
+  $('btnUlangAdegan').onclick = () => jalankan(() => adegankan(false));
+  $('btnLanjut').onclick = () => jalankan(() => adegankan(true));
+
+  $('btnKirim').onclick = () => {
+    if (!state.beats.length) return;
+    try {
+      localStorage.setItem('studio_script_import', JSON.stringify(state.beats));
+      $('kirimInfo').textContent = '';
+      const a = document.createElement('a'); a.href = './index.html'; a.textContent = 'Buka Studio sekarang →'; a.style.color = '#38bdf8';
+      $('kirimInfo').append('Naskah dikirim (' + state.beats.length + ' adegan). ', a);
+    } catch (e) { $('kirimInfo').textContent = 'Gagal menyimpan: ' + e.message; }
+  };
+
+  document.querySelectorAll('[data-rate]').forEach((b) => {
+    b.onclick = () => {
+      if (!state.lines.length) return;
+      const n = SP.rateScript({ rating: b.getAttribute('data-rate'), tag: $('tag').value, topik: state.topik || $('topik').value.trim(), lines: state.lines, versiPrompt: state.versiPrompt });
+      $('rateInfo').textContent = `Tersimpan (${n} penilaian). Naskah "Lucu" dipakai sebagai contoh untuk naskah berikutnya.`;
+    };
+  });
+})();
+</script>
+</body>
+</html>

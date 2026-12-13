@@ -264,7 +264,7 @@
     const RADIUS_SEC = cfg.audioRules.radiusCutSec;
     const CROSSFADE_SEC = cfg.audioRules.crossfadeSec;
 
-    bootEl.textContent = `Studio Siap • Modul v${integrity.expected} • Hardware VP8 & Parser EBML Aktif`;
+    bootEl.textContent = `Studio Siap • Modul v${integrity.expected} • Perekam MP4(H.264) diutamakan & Parser EBML Aktif`;
 
     const PRESETS = {
       cerita_interaksi: [
@@ -1073,6 +1073,21 @@
       masterAudioBuffer = null;
       rebuildTimeline();
     };
+
+    // Naskah dari halaman naskah.html (dikirim lewat penyimpanan browser)
+    try {
+      const imp = localStorage.getItem('studio_script_import');
+      if (imp) {
+        localStorage.removeItem('studio_script_import');
+        const arr = JSON.parse(imp);
+        if (Array.isArray(arr) && arr.length) {
+          rawBeats = arr;
+          masterAudioBuffer = null;
+          rebuildTimeline();
+          bootEl.textContent += ` • Naskah dari Pembuat Naskah dimuat (${arr.length} adegan)`;
+        }
+      }
+    } catch (_) {}
 
     document.getElementById('btnApplyScript').onclick = () => {
       try {
