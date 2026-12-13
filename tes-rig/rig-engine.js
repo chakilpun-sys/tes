@@ -204,11 +204,9 @@
     const strokeCol = config.gaya.garisWarna;
     const baseLineW = config.gaya.garisTebal;
     const groundY = Math.round(H * 0.70); // 896 px
-    const SPRITE_SCALE = 1.5;
+    const SPRITE_SCALE = 1.35;
 
     const ctx = canvas.getContext('2d', { alpha: false });
-
-    // Cache sprite offscreen untuk menghilangkan Path2D.stroke() & clip() saat render 30 fps
     const partCache = new Map();
 
     function getSprite(key, minX, minY, w, h, drawFn) {
@@ -307,33 +305,27 @@
       c.stroke();
     }
 
-    // Sprite awan bersih tanpa garis lingkaran tumpang-tindih di dalam
+    // Sprite awan satu siluet luar tunggal (tanpa garis lingkaran dalam sama sekali)
     const cloudCanvas = document.createElement('canvas');
     cloudCanvas.width = 220;
     cloudCanvas.height = 95;
     (function buildCloudSprite() {
       const c = cloudCanvas.getContext('2d');
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
       c.strokeStyle = strokeCol;
-      c.lineWidth = baseLineW * 2;
+      c.lineWidth = baseLineW;
       c.fillStyle = pal.awan;
 
-      const puffs = [
-        [72, 54, 24],
-        [106, 42, 32],
-        [142, 54, 24]
-      ];
-      // 1. Stroke luar dulu
-      for (let i = 0; i < puffs.length; i++) {
-        c.beginPath();
-        c.arc(puffs[i][0], puffs[i][1], puffs[i][2], 0, Math.PI * 2);
-        c.stroke();
-      }
-      // 2. Tutup garis dalam dengan isi putih awan
-      for (let i = 0; i < puffs.length; i++) {
-        c.beginPath();
-        c.arc(puffs[i][0], puffs[i][1], puffs[i][2], 0, Math.PI * 2);
-        c.fill();
-      }
+      c.beginPath();
+      c.moveTo(56, 74);
+      c.arc(68, 52, 22, Math.PI * 0.65, Math.PI * 1.62);
+      c.arc(106, 40, 29, Math.PI * 1.12, Math.PI * 1.90);
+      c.arc(146, 52, 22, Math.PI * 1.42, Math.PI * 0.38);
+      c.lineTo(56, 74);
+      c.closePath();
+      c.fill();
+      c.stroke();
     })();
 
     const crowdCanvas = document.createElement('canvas');
@@ -353,20 +345,28 @@
       }
     })();
 
-    const rainTile = document.createElement('canvas');
-    rainTile.width = 360;
-    rainTile.height = 640;
-    (function buildRain() {
-      const c = rainTile.getContext('2d');
+    // Lembaran hujan penuh (720 x 1920) -> cukup 1x drawImage per frame
+    const rainSheet = document.createElement('canvas');
+    rainSheet.width = W;
+    rainSheet.height = H + 640;
+    (function buildRainSheet() {
+      const c = rainSheet.getContext('2d');
+      c.fillStyle = pal.hujanTint;
+      c.fillRect(0, 0, W, H + 640);
+
       c.strokeStyle = pal.hujanGaris;
       c.lineWidth = 2.5;
       c.lineCap = 'round';
       c.beginPath();
-      for (let i = 0; i < 26; i++) {
-        const rx = (i * 67 + 19) % 350;
-        const ry = (i * 113 + 23) % 615;
-        c.moveTo(rx, ry);
-        c.lineTo(rx - 5, ry + 22);
+      for (let tx = 0; tx < W; tx += 360) {
+        for (let ty = 0; ty < H + 640; ty += 640) {
+          for (let i = 0; i < 24; i++) {
+            const rx = tx + ((i * 67 + 19) % 350);
+            const ry = ty + ((i * 113 + 23) % 615);
+            c.moveTo(rx, ry);
+            c.lineTo(rx - 5, ry + 22);
+          }
+        }
       }
       c.stroke();
     })();
@@ -374,7 +374,6 @@
     buildBg(bgDay, false);
     buildBg(bgRain, true);
 
-    // Pre-baked Limb Sprites
     function getThighSprite(pantCol) {
       return getSprite('thigh:' + pantCol, -18, -10, 36, RIG.thighLen + 20, (sc) => {
         paintPart(sc, PATHS.thigh, PATHS.thighShade, pantCol);
@@ -421,7 +420,6 @@
       });
     }
 
-    // Pre-baked Torso Sprite per Kostum
     function getTorsoSprite(costumeId, costume) {
       const topCol = costumeId === 'pejabat_berjas' ? '#3A3D45' : (pal[costume.topColor] || pal.putihKain);
       const botCol = costumeId === 'pejabat_berjas' ? '#3A3D45' : (pal[costume.bottomColor] || pal.biru);
@@ -487,46 +485,37 @@
       });
     }
 
-    // Pre-baked Head Sprite per (kostum, kulitIdx, rambut, expr, isBlinking)
     function getHeadSprite(costumeId, costume, skinCol, hairCol, expr, isBlinking) {
       const key = `head:${costumeId}:${skinCol}:${hairCol}:${expr}:${isBlinking ? 1 : 0}`;
-      return getSprite(key, -54, -102, 108, 122, (sc) => {
-        // 1. Kerudung belakang (untuk ibu-ibu) berbentuk tudung lebar membingkai kepala & bahu
+      return getSprite(key, -56, -104, 112, 126, (sc) => {
         if (costume.headgear === 'kerudung') {
+          // Kerudung penuh membingkai kepala dari puncak hingga dagu & bahu
           sc.fillStyle = pal.merah;
           sc.beginPath();
-          sc.moveTo(-RIG.headW * 0.58, -RIG.headH * 0.45);
-          sc.quadraticCurveTo(-RIG.headW * 0.56, -RIG.headH - 15, 2, -RIG.headH - 13);
-          sc.quadraticCurveTo(RIG.headW * 0.48, -RIG.headH - 10, RIG.headW * 0.45, -RIG.headH + 14);
-          sc.lineTo(18, -RIG.headH + 14);
-          sc.lineTo(14, -4);
-          sc.lineTo(24, 10);
-          sc.lineTo(-32, 10);
-          sc.quadraticCurveTo(-RIG.headW * 0.62, -10, -RIG.headW * 0.58, -RIG.headH * 0.45);
+          sc.moveTo(-46, -34);
+          sc.quadraticCurveTo(-48, -86, 2, -84);
+          sc.quadraticCurveTo(38, -82, 34, -56);
+          sc.lineTo(10, -62);
+          sc.quadraticCurveTo(-8, -58, -8, -34);
+          sc.quadraticCurveTo(-8, -10, 12, -8);
+          sc.lineTo(28, 6);
+          sc.lineTo(-34, 10);
+          sc.quadraticCurveTo(-48, -6, -46, -34);
           sc.closePath();
           sc.fill();
           sc.stroke();
-        }
 
-        paintPart(sc, PATHS.head, PATHS.headShade, skinCol);
-
-        // Tutup lipatan kerudung depan di bagian atas dahi & bawah dagu ibu-ibu
-        if (costume.headgear === 'kerudung') {
-          sc.fillStyle = pal.merah;
+          // Bagian wajah terbuka oval
+          sc.fillStyle = skinCol;
           sc.beginPath();
-          sc.moveTo(-RIG.headW * 0.52, -RIG.headH + 16);
-          sc.quadraticCurveTo(0, -RIG.headH - 12, RIG.headW * 0.46, -RIG.headH + 14);
-          sc.quadraticCurveTo(8, -RIG.headH + 8, -14, -RIG.headH + 22);
-          sc.lineTo(-14, -2);
-          sc.lineTo(16, 4);
-          sc.lineTo(-32, 8);
-          sc.quadraticCurveTo(-RIG.headW * 0.56, -24, -RIG.headW * 0.52, -RIG.headH + 16);
-          sc.closePath();
+          sc.ellipse(14, -36, 24, 27, 0, 0, Math.PI * 2);
           sc.fill();
           sc.stroke();
+        } else {
+          paintPart(sc, PATHS.head, PATHS.headShade, skinCol);
         }
 
-        // 2. Rambut (jika tidak memakai kerudung atau helm ojol)
+        // Rambut (lewati jika memakai kerudung atau helm ojol)
         if (costume.headgear !== 'kerudung' && costume.headgear !== 'helm_ojol') {
           sc.fillStyle = hairCol;
           if (costume.hairStyle === 'uban_samping') {
@@ -554,9 +543,7 @@
           }
         }
 
-        // 3. Penutup kepala khusus
         if (costume.headgear === 'helm_ojol') {
-          // Tali dagu helm
           sc.strokeStyle = strokeCol;
           sc.lineWidth = 3.5;
           sc.beginPath();
@@ -565,7 +552,6 @@
           sc.stroke();
           sc.lineWidth = baseLineW;
 
-          // Batok helm hijau duduk di atas garis alis (tidak menutupi mata)
           sc.fillStyle = pal.hijauOjol;
           sc.beginPath();
           sc.moveTo(-RIG.headW * 0.56, -24);
@@ -577,11 +563,9 @@
           sc.fill();
           sc.stroke();
 
-          // Garis kuning di puncak helm
           sc.fillStyle = pal.kuning;
           sc.fillRect(-16, -RIG.headH - 14, 24, 6);
 
-          // Visor kaca bening di atas dahi
           sc.fillStyle = 'rgba(244, 241, 234, 0.55)';
           drawRoundRect(sc, 10, -RIG.headH + 4, 30, 12, 5);
           sc.fill();
@@ -594,7 +578,6 @@
           sc.fillStyle = pal.hitamArang;
           sc.fillRect(10, -RIG.headH + 4, 34, 6);
         } else if (costume.headgear === 'peci') {
-          // Peci hitam kotak tegas (flat-top)
           sc.fillStyle = '#1B1918';
           drawRoundRect(sc, -31, -RIG.headH - 17, 62, 24, 4);
           sc.fill();
@@ -613,7 +596,7 @@
           sc.strokeRect(-RIG.headW / 2 + 2, -RIG.headH + 12, RIG.headW - 4, 10);
         }
 
-        // 4. Hidung & kumis
+        // Hidung & kumis
         sc.fillStyle = skinCol;
         sc.beginPath();
         sc.arc(24, -38, 5, -Math.PI * 0.5, Math.PI * 0.5);
@@ -628,7 +611,7 @@
           sc.stroke();
         }
 
-        // 5. Alis, Mata & Mulut (6 Ekspresi)
+        // Alis, Mata & Mulut (6 Ekspresi)
         const eyeX = 14;
         const eyeY = -48;
         sc.strokeStyle = strokeCol;
@@ -719,6 +702,57 @@
         sc.fillText(labelText, 0, 13);
       });
     }
+
+    function getBannerSprite(text) {
+      return getSprite('banner:' + text, -4, -4, 460, 58, (sc) => {
+        sc.font = `800 26px ${config.gaya.fontUtama}`;
+        const tw = sc.measureText(text).width + 44;
+        sc.fillStyle = pal.kremKartu;
+        sc.strokeStyle = strokeCol;
+        sc.lineWidth = baseLineW;
+        drawRoundRect(sc, 0, 0, tw, 50, 25);
+        sc.fill();
+        sc.stroke();
+        sc.fillStyle = strokeCol;
+        sc.textBaseline = 'middle';
+        sc.fillText(text, 22, 26);
+      });
+    }
+
+    // Pre-warm seluruh sprite kostum & label saat inisialisasi (nol alokasi saat rekam)
+    (function prewarmCache() {
+      const costumes = window.LIB_ASSETS.COSTUMES;
+      const exprs = window.LIB_ASSETS.EXPRESSIONS;
+      const skins = config.gaya.kulit;
+      const hairs = Object.values(config.gaya.rambut);
+
+      Object.keys(costumes).forEach((cid) => {
+        const c = costumes[cid];
+        const topCol = cid === 'pejabat_berjas' ? '#3A3D45' : (pal[c.topColor] || pal.putihKain);
+        const botCol = cid === 'pejabat_berjas' ? '#3A3D45' : (pal[c.bottomColor] || pal.biru);
+        const shoeCol = pal[c.shoeColor] || pal.cokelatTua;
+
+        getTorsoSprite(cid, c);
+        getTagSprite(c.label);
+        getThighSprite(botCol);
+        getShinSprite(botCol);
+        getShoeSprite(shoeCol);
+        getUpperArmSprite(topCol);
+        getHandSprite(skins[0], c.handItem || null);
+
+        for (let s = 0; s < skins.length; s++) {
+          getForeArmSprite(skins[s]);
+          getHandSprite(skins[s], c.handItem || null);
+          const hCol = cid === 'kakek_nenek' ? config.gaya.rambut.uban : config.gaya.rambut.hitam;
+          for (let e = 0; e < exprs.length; e++) {
+            getHeadSprite(cid, c, skins[s], hCol, exprs[e], false);
+            getHeadSprite(cid, c, skins[s], hCol, exprs[e], true);
+          }
+        }
+      });
+      getBannerSprite('Checkpoint 1 • Peran 1–4');
+      getBannerSprite('Checkpoint 1 • Peran 5–8');
+    })();
 
     function drawLeg(ox, oy, thighAng, shinAng, pantCol, shoeCol) {
       ctx.save();
@@ -840,7 +874,7 @@
         ctx.drawImage(crowdCanvas, swayX, groundY - 196 + swayY);
       }
 
-      // 4. Gerak sekitar: rumpun rumput (digabung dalam 1 kali stroke)
+      // 4. Gerak sekitar: rumpun rumput
       ctx.lineWidth = baseLineW / driftZoom;
       ctx.strokeStyle = strokeCol;
       ctx.beginPath();
@@ -866,38 +900,18 @@
 
       ctx.restore();
 
-      // 6. Hujan berulang (tiled scroll)
+      // 6. Hujan penuh 1x blit (menggantikan fillRect + 6x tiled drawImage)
       let rainOffset = 0;
       if (heavy) {
-        ctx.fillStyle = pal.hujanTint;
-        ctx.fillRect(0, 0, W, H);
-        const ox = -((nowSec * 145) % 360);
         const oy = (nowSec * 820) % 640;
         rainOffset = Math.round(oy);
-        for (let tx = ox; tx < W; tx += 360) {
-          for (let ty = oy - 640; ty < H; ty += 640) {
-            ctx.drawImage(rainTile, tx, ty);
-          }
-        }
+        ctx.drawImage(rainSheet, 0, oy - 640);
       }
 
-      // 7. Kapsul label waktu/babak
+      // 7. Kapsul label waktu/babak dari cache
       if (opts.label) {
-        ctx.save();
-        ctx.font = `800 26px ${config.gaya.fontUtama}`;
-        const tw = ctx.measureText(opts.label).width + 44;
-        const bx = 40;
-        const by = 122;
-        ctx.fillStyle = pal.kremKartu;
-        ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = baseLineW;
-        drawRoundRect(ctx, bx, by, tw, 50, 25);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = strokeCol;
-        ctx.textBaseline = 'middle';
-        ctx.fillText(opts.label, bx + 22, by + 26);
-        ctx.restore();
+        const bSpr = getBannerSprite(opts.label);
+        ctx.drawImage(bSpr.canvas, 40 + bSpr.ox, 122 + bSpr.oy, bSpr.w, bSpr.h);
       }
 
       lastMotionHash = (
