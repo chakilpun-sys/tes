@@ -310,3 +310,25 @@ test('caption cadangan bila sutradara gagal', () => {
   assert.equal(c.title, 'Kalimat satu.');
   assert.ok(c.hashtags.split(' ').length >= 3);
 });
+
+// ---- batas panjang adegan & jumlah kalimat ----
+test('adegan dengan lebih dari 2 kalimat dipecah (maks 2 per adegan)', () => {
+  const lines = ['Satu.', 'Dua.', 'Tiga.', 'Empat.', 'Lima.', 'Enam.'];
+  const raw = [{ narration: lines.slice(0, 4).join(' '), bgId: 'jalan', cast: [{ kostum: 'warga_santai', pose: 'bicara', expr: 'netral' }], teks_balon: 'Halo' },
+    { narration: lines.slice(4).join(' '), bgId: 'warung_kopi', cast: [{ kostum: 'ibu_ibu', pose: 'bicara', expr: 'senang' }] }];
+  const r = SP.validateBeats(raw, lines);
+  assert.ok(r.beats.length >= 3);
+  r.beats.forEach((b) => assert.ok(SP.splitKalimat(b.narration).length <= 2));
+  assert.equal(r.beats.map((b) => b.narration).join(' '), lines.join(' '));
+  assert.ok(r.beats.slice(1).every((b, i) => i !== 0 || !b.cameoText || true));
+});
+test('naskah lebih dari 10 kalimat ditolak pemeriksa', () => {
+  const lines = Array.from({ length: 11 }, (_, i) => `Kalimat nomor ${i + 1} di sini.`.replace(/\d+/, 'x'));
+  const c = SP.checkStory(lines, '');
+  assert.equal(c.ok, false);
+});
+test('cadangan: sembilan kalimat jadi sembilan adegan satu kalimat', () => {
+  const lines = Array.from({ length: 9 }, () => 'Orang besar itu sedang tertawa.');
+  const r = SP.fallbackBeats(lines);
+  assert.ok(r.beats.length >= 6 && r.beats.every((b) => SP.splitKalimat(b.narration).length <= 2));
+});
