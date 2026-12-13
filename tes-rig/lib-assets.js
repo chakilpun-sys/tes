@@ -392,4 +392,300 @@
     }
 
     ctx.save();
-    ctx
+    ctx.translate(0, torsoTopY + idleBreath * 0.4);
+    ctx.rotate(pose.headTilt || 0);
+    if (isSilhouette) {
+      ctx.beginPath();
+      ctx.arc(0, -34, 25, 0, Math.PI * 2);
+      ctx.fillStyle = palet.siluetMassa;
+      ctx.fill();
+      ctx.lineWidth = sw;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    } else {
+      drawHeadAndFace(ctx, cfg, actor, t);
+    }
+    ctx.restore();
+
+    const rShX = 16;
+    const rShY = torsoTopY + 7;
+    const rShAngle = pose.rShoulder || -0.14;
+    const rElbAngle = rShAngle + (pose.rElbow || 0.25);
+    const rElbX = rShX + Math.sin(rShAngle) * upperArmLen;
+    const rElbY = rShY + Math.cos(rShAngle) * upperArmLen;
+    const rHandX = rElbX + Math.sin(rElbAngle) * lowerArmLen;
+    const rHandY = rElbY + Math.cos(rElbAngle) * lowerArmLen;
+
+    drawLimbSegment(ctx, rShX, rShY, rElbX, rElbY, 12, shirtColor, stroke, sw);
+    drawLimbSegment(ctx, rElbX, rElbY, rHandX, rHandY, 10, isSilhouette ? palet.siluetMassa : skin, stroke, sw);
+    drawJointDot(ctx, rElbX, rElbY, 4.5, shirtColor, stroke, sw);
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawProp(ctx, cfg, propId, x, y, t) {
+    const palet = cfg.gaya.palet;
+    const stroke = cfg.gaya.garisWarna;
+    const sw = cfg.gaya.garisTebal;
+    const pulse = Math.sin(t * 4);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.lineWidth = sw;
+    ctx.strokeStyle = stroke;
+
+    switch (propId) {
+      case 'lubang_jalan': {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 56, 18, 0, 0, Math.PI * 2);
+        ctx.fillStyle = palet.hitamArang;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(2, 3, 40, 10, 0, 0, Math.PI * 2);
+        ctx.fillStyle = palet.biru;
+        ctx.fill();
+        break;
+      }
+      case 'spanduk': {
+        ctx.fillStyle = palet.cokelatTua;
+        ctx.fillRect(-52, -38, 6, 42);
+        ctx.fillRect(46, -38, 6, 42);
+        ctx.beginPath();
+        ctx.roundRect(-48, -34, 96, 26, 5);
+        ctx.fillStyle = palet.merah;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = palet.putihKain;
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ASPAL BOLONG', 0, -17);
+        break;
+      }
+      case 'pita_peresmian': {
+        ctx.beginPath();
+        ctx.moveTo(-65, -4 + pulse * 2);
+        ctx.quadraticCurveTo(0, 8 - pulse * 2, 65, -4 + pulse * 2);
+        ctx.lineWidth = 7;
+        ctx.strokeStyle = palet.merah;
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+        break;
+      }
+      case 'hp_live': {
+        ctx.beginPath();
+        ctx.roundRect(-16, -36, 32, 52, 6);
+        ctx.fillStyle = palet.hitamArang;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = palet.biru;
+        ctx.fillRect(-12, -30, 24, 38);
+        ctx.beginPath();
+        ctx.arc(10, -34, 5 + Math.max(0, pulse * 1.5), 0, Math.PI * 2);
+        ctx.fillStyle = palet.merah;
+        ctx.fill();
+        break;
+      }
+      case 'mikrofon': {
+        ctx.fillStyle = palet.hitamArang;
+        ctx.fillRect(-3, -24, 6, 28);
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 16, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -30, 10, 0, Math.PI * 2);
+        ctx.fillStyle = palet.kuning;
+        ctx.fill();
+        ctx.stroke();
+        break;
+      }
+      case 'megafon': {
+        ctx.save();
+        ctx.rotate(-0.18 + pulse * 0.04);
+        ctx.beginPath();
+        ctx.moveTo(-18, -8);
+        ctx.lineTo(18, -22);
+        ctx.lineTo(18, 12);
+        ctx.lineTo(-18, 2);
+        ctx.closePath();
+        ctx.fillStyle = palet.kuning;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'tanaman_tumbuh': {
+        const growth = 0.85 + Math.max(0, pulse * 0.15);
+        ctx.beginPath();
+        ctx.moveTo(-16, 0);
+        ctx.lineTo(16, 0);
+        ctx.lineTo(12, 22);
+        ctx.lineTo(-12, 22);
+        ctx.closePath();
+        ctx.fillStyle = palet.cokelatMuda;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.save();
+        ctx.scale(growth, growth);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, -28);
+        ctx.strokeStyle = palet.hijauDaun;
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(-10, -20, 10, 5, -0.4, 0, Math.PI * 2);
+        ctx.ellipse(10, -25, 10, 5, 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = palet.hijauDaun;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'pintu_ayun': {
+        const swing = Math.sin(t * 3.2) * 0.25;
+        ctx.save();
+        ctx.rotate(swing);
+        ctx.beginPath();
+        ctx.roundRect(-22, -46, 44, 66, 4);
+        ctx.fillStyle = palet.cokelatMuda;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(14, -12, 4, 0, Math.PI * 2);
+        ctx.fillStyle = palet.kuning;
+        ctx.fill();
+        ctx.restore();
+        break;
+      }
+      case 'grafik_naik_turun': {
+        ctx.beginPath();
+        ctx.roundRect(-38, -32, 76, 48, 6);
+        ctx.fillStyle = palet.putihKain;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-28, 4 + pulse * 4);
+        ctx.lineTo(-10, -14 - pulse * 5);
+        ctx.lineTo(8, 2 + pulse * 4);
+        ctx.lineTo(28, -18 - pulse * 6);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = pulse >= 0 ? palet.hijauDaun : palet.merah;
+        ctx.stroke();
+        break;
+      }
+      case 'koin_jatuh': {
+        const drop = ((t * 48) % 24);
+        for (let k = -1; k <= 1; k++) {
+          ctx.beginPath();
+          ctx.arc(k * 16, -18 + drop + Math.abs(k) * 4, 7, 0, Math.PI * 2);
+          ctx.fillStyle = palet.kuning;
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = stroke;
+          ctx.stroke();
+        }
+        break;
+      }
+      case 'amplop': {
+        ctx.save();
+        ctx.translate(0, pulse * 3);
+        ctx.beginPath();
+        ctx.roundRect(-24, -16, 48, 32, 4);
+        ctx.fillStyle = palet.kremKartu;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(-24, -16);
+        ctx.lineTo(0, 2);
+        ctx.lineTo(24, -16);
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      case 'papan_proyek_baru': {
+        ctx.fillStyle = palet.cokelatTua;
+        ctx.fillRect(-46, -42, 6, 48);
+        ctx.fillRect(40, -42, 6, 48);
+        ctx.beginPath();
+        ctx.roundRect(-48, -44, 96, 30, 5);
+        ctx.fillStyle = palet.kuning;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = stroke;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('PROYEK BARU', 0, -25);
+        break;
+      }
+      case 'gerobak_kopi': {
+        ctx.save();
+        ctx.translate(0, pulse * 1.5);
+        ctx.beginPath();
+        ctx.roundRect(-36, -34, 72, 32, 6);
+        ctx.fillStyle = palet.cokelatMuda;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(-40, -48, 80, 14, 5);
+        ctx.fillStyle = palet.hijauOjol;
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(-20, 4, 8, 0, Math.PI * 2);
+        ctx.arc(20, 4, 8, 0, Math.PI * 2);
+        ctx.fillStyle = palet.hitamArang;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        break;
+      }
+      default: {
+        ctx.beginPath();
+        ctx.roundRect(-34, -24, 68, 28, 6);
+        ctx.fillStyle = palet.kremKartu;
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = stroke;
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(String(propId || 'ASET').slice(0, 14), 0, -6);
+        break;
+      }
+    }
+
+    ctx.restore();
+  }
+
+  const PROPS = {
+    lubang_jalan: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'lubang_jalan', x, y, t),
+    spanduk: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'spanduk', x, y, t),
+    pita_peresmian: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'pita_peresmian', x, y, t),
+    hp_live: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'hp_live', x, y, t),
+    mikrofon: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'mikrofon', x, y, t),
+    megafon: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'megafon', x, y, t),
+    tanaman_tumbuh: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'tanaman_tumbuh', x, y, t),
+    pintu_ayun: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'pintu_ayun', x, y, t),
+    grafik_naik_turun: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'grafik_naik_turun', x, y, t),
+    koin_jatuh: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'koin_jatuh', x, y, t),
+    amplop: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'amplop', x, y, t),
+    papan_proyek_baru: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'papan_proyek_baru', x, y, t),
+    gerobak_kopi: (ctx, cfg, x, y, t) => drawProp(ctx, cfg, 'gerobak_kopi', x, y, t)
+  };
+
+  window.LIB_ASSETS = {
+    version: EXPECTED_VERSION,
+    POSES,
+    PROPS,
+    drawPuppetCharacter,
+    drawProp
+  };
+})();
