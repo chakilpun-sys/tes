@@ -133,12 +133,33 @@
       '- "teks_balon": maksimal 8 kata, kutipan pendek dari ucapan tokoh, boleh kosong.',
       '- Kamera "dekat" untuk dialog; "lebar" hanya untuk pembuka.',
       '',
-      'FORMAT (JSON array valid, tanpa komentar):',
-      '[{"narration":"...","bgId":"jalan","timeOfDay":"pagi","weather":"cerah","props":["lubang_jalan"],"cast":[{"kostum":"demonstran","pose":"menunjuk","expr":"marah"},{"kostum":"ibu_ibu","pose":"bereaksi","expr":"kaget"}],"cameoActorIdx":0,"teks_balon":"Kolam gratis nih!","kamera":"dekat"}]',
+      '- "judul": judul video untuk platform, maksimal 90 karakter, berbentuk pertanyaan atau klaim aneh yang memancing komentar, tanpa nama orang sungguhan, tanpa angka yang tidak ada di naskah.',
+      '- "deskripsi": 1-2 kalimat pendek yang ditutup ajakan berkomentar.',
+      '- "hashtag": 4 sampai 6 tagar relevan (satir, komedi, topik).',
+      '',
+      'FORMAT (satu objek JSON valid, tanpa komentar):',
+      '{"judul":"...","deskripsi":"...","hashtag":["#satir","#komedi"],"adegan":[{"narration":"...","bgId":"jalan","timeOfDay":"pagi","weather":"cerah","props":["lubang_jalan"],"cast":[{"kostum":"demonstran","pose":"menunjuk","expr":"marah"},{"kostum":"ibu_ibu","pose":"bereaksi","expr":"kaget"}],"cameoActorIdx":0,"teks_balon":"Kolam gratis nih!","kamera":"dekat"}]}',
       '',
       'NASKAH:',
       lines.map((l, i) => `${i + 1}. ${l}`).join('\n')
     ].join('\n');
+  }
+
+  function bersihkanCaption(raw, lines) {
+    raw = raw && typeof raw === 'object' ? raw : {};
+    const potong = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1).trim() + '…' : t; };
+    let title = potong(raw.judul || raw.title, 90);
+    if (!title) title = potong(lines[0] || 'Satir hari ini', 90);
+    let description = potong(raw.deskripsi || raw.description, 220);
+    if (!description) description = potong(lines[lines.length - 1] || '', 220);
+    let tags = Array.isArray(raw.hashtag || raw.hashtags) ? (raw.hashtag || raw.hashtags)
+      : String(raw.hashtag || raw.hashtags || '').split(/[\s,]+/);
+    tags = tags.map((t) => String(t).replace(/[^\p{L}\p{N}_#]/gu, '')).filter(Boolean)
+      .map((t) => (t[0] === '#' ? t : '#' + t)).filter((t) => t.length > 1);
+    ['#satir', '#komedi', '#shorts'].forEach((t) => { if (tags.length < 4 && !tags.includes(t)) tags.push(t); });
+    tags = tags.filter((t, i) => tags.indexOf(t) === i).slice(0, 6);
+    const hashtags = tags.join(' ');
+    return { title, description, hashtags, fullCaption: `${title}\n\n${description}\n\n${hashtags}` };
   }
 
   // ---------- parsing & pemeriksaan naskah ----------
@@ -348,6 +369,14 @@
     return null;
   }
 
+  function parseCaptionRaw(text) {
+    const t = String(text || '').replace(/```[a-z]*\n?|```/gi, '').trim();
+    try { const v = JSON.parse(t); return v && !Array.isArray(v) ? v : null; } catch (_) {}
+    const a = t.indexOf('{'), b = t.lastIndexOf('}');
+    if (a >= 0 && b > a) { try { const v = JSON.parse(t.slice(a, b + 1)); return Array.isArray(v) ? null : v; } catch (_) {} }
+    return null;
+  }
+
   function fallbackBeats(lines, opt) {
     const v = (opt && opt.vocab) || vocab();
     const kost = ['demonstran', 'ibu_ibu', 'warga_santai', 'ojol', 'pejabat_berjas', 'kakek'].filter((k) => v.kostum.includes(k));
@@ -471,10 +500,12 @@
     const count = o.count || ((r) => r);
     let hasil = null;
     let dipakaiCadangan = false;
+    let capRaw = null;
     const catatan = [];
     try {
       const rd = count(await o.llm({ models: o.modelSutradara || CONFIG.modelSutradara, prompt: buildDirectorPrompt(lines), temperature: 0.4, json: true }));
       const arr = parseJsonLoose(rd.text);
+      capRaw = parseCaptionRaw(rd.text);
       if (!arr) { catatan.push(`${ERR.LLM_PARSE}: JSON sutradara tidak terbaca.`); }
       else {
         hasil = validateBeats(arr, lines);
@@ -487,7 +518,7 @@
       dipakaiCadangan = true;
       hasil = fallbackBeats(lines);
     }
-    return { hasil, dipakaiCadangan, catatan };
+    return { hasil, dipakaiCadangan, catatan, caption: bersihkanCaption(capRaw, lines) };
   }
 
   // Dipakai UI: naskah sudah ada (mungkin diedit pemilik), tinggal disutradarai.
@@ -500,7 +531,7 @@
     if (!lines.length) return { status: 'GAGAL', kode: ERR.INPUT, pesan: 'Naskah kosong.' };
     if (!cek.ok && !o.lanjutMeski) return { status: 'PERLU_TINJAU', kode: ERR.SCRIPT_CHECK, lines, cek, meta: Object.assign({ versiPrompt: PROMPT_VERSION }, log) };
     const sd = await susunAdegan({ lines, llm, modelSutradara: o.modelSutradara, count });
-    return { status: 'OK', lines, cek, beats: sd.hasil.beats, butuhAset: sd.hasil.butuhAset, perbaikan: sd.catatan.concat(sd.hasil.perbaikan), dipakaiCadangan: sd.dipakaiCadangan, meta: Object.assign({ versiPrompt: PROMPT_VERSION, topik: o.topik || '' }, log) };
+    return { status: 'OK', lines, cek, beats: sd.hasil.beats, caption: sd.caption, butuhAset: sd.hasil.butuhAset, perbaikan: sd.catatan.concat(sd.hasil.perbaikan), dipakaiCadangan: sd.dipakaiCadangan, meta: Object.assign({ versiPrompt: PROMPT_VERSION, topik: o.topik || '' }, log) };
   }
 
   // ---------- alur utama ----------
@@ -548,7 +579,7 @@
 
       return {
         status: 'OK', lines, cek, beats: hasil.beats,
-        butuhAset: hasil.butuhAset, perbaikan: catatan.concat(hasil.perbaikan),
+        caption: sd.caption, butuhAset: hasil.butuhAset, perbaikan: catatan.concat(hasil.perbaikan),
         dipakaiCadangan,
         meta: Object.assign({ versiPrompt: PROMPT_VERSION, topik }, log)
       };
@@ -561,6 +592,6 @@
     VERSION, PROMPT_VERSION, ERR, CONFIG, vocab,
     buildStoryPrompt, buildDirectorPrompt,
     parseStory, checkStory, parseJsonLoose, validateBeats, fallbackBeats,
-    callGemini, buatNaskah, adegankanNaskah, rateScript, contohLucu, loadRatings, hitungPanggilan, memStore
+    bersihkanCaption, callGemini, buatNaskah, adegankanNaskah, rateScript, contohLucu, loadRatings, hitungPanggilan, memStore
   };
 });

@@ -290,3 +290,23 @@ test('adegankanNaskah: naskah hasil edit tangan disutradarai tanpa menulis ulang
   assert.equal(r2.status, 'PERLU_TINJAU');
   assert.equal((await SP.adegankanNaskah({ lines: [], callLLM: llm })).kode, 'ERR_INPUT');
 });
+
+// ---- caption dari sutradara ----
+test('sutradara objek: judul/deskripsi/hashtag dibersihkan jadi caption', async () => {
+  const P = require('../script-pipeline.js');
+  const lines = ['Syukur harga turun.', 'Akhirnya semua orang jadi analis.', 'Siapa yang salah kali ini?'];
+  const dir = JSON.stringify({ judul: 'Siapa sebenarnya yang salah?', deskripsi: 'Kita semua ahli. Setuju?', hashtag: ['satir', '#komedi', 'kripto!'],
+    adegan: [{ narration: lines.join(' '), bgId: 'jalan', cast: [{ kostum: 'warga_santai', pose: 'bicara', expr: 'netral' }] }, { narration: '' }] });
+  let n = 0;
+  const llm = async () => { n++; return { text: n === 1 ? lines.join('\n') : dir, model: 'm' }; };
+  const r = await P.buatNaskah({ topik: 't', fakta: '', callLLM: llm, store: P.memStore(), lanjutMeski: true });
+  assert.equal(r.caption.title, 'Siapa sebenarnya yang salah?');
+  assert.match(r.caption.hashtags, /^#satir #komedi #kripto/);
+  assert.ok(r.caption.fullCaption.includes(r.caption.title) && r.caption.fullCaption.includes(r.caption.hashtags));
+});
+test('caption cadangan bila sutradara gagal', () => {
+  const P = require('../script-pipeline.js');
+  const c = P.bersihkanCaption(null, ['Kalimat satu.', 'Kalimat dua?']);
+  assert.equal(c.title, 'Kalimat satu.');
+  assert.ok(c.hashtags.split(' ').length >= 3);
+});
