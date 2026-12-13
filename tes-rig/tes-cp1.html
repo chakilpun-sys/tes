@@ -183,7 +183,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
     return;
   }
-  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 7) • Niche: ${window.NICHE_CONFIG.nama}`;
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 7 • WakeLock) • Niche: ${window.NICHE_CONFIG.nama}`;
 
   const cfg = window.NICHE_CONFIG;
   const assets = window.LIB_ASSETS;
@@ -210,6 +210,27 @@ window.addEventListener('DOMContentLoaded', () => {
     manualCostume: 'kakek_nenek',
     manualExpr: 'senang'
   };
+
+  let wakeLockSentinel = null;
+  let pendingRetry = false;
+
+  async function acquireWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (_) {}
+  }
 
   function updateShowcase15(t, nowSec) {
     const wave2 = t >= 7.5;
@@ -357,6 +378,8 @@ window.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    acquireWakeLock();
+
     if (videoUrl) {
       URL.revokeObjectURL(videoUrl);
       videoUrl = null;
@@ -378,11 +401,25 @@ window.addEventListener('DOMContentLoaded', () => {
       lastSig: null,
       curIdentical: 0,
       maxIdentical: 0,
-      heavy: state.heavyLoad
+      heavy: state.heavyLoad,
+      interrupted: false
     };
 
     recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
     recorder.onstop = () => {
+      if (prof.interrupted) {
+        state.mode = 'idle';
+        if (document.hidden) {
+          pendingRetry = true;
+          hudModeEl.textContent = 'TERJEDA (LAYAR/TAB)';
+        } else {
+          acquireWakeLock();
+          hudModeEl.textContent = 'ULANGI RUN...';
+          setTimeout(() => startRun(true), 600);
+        }
+        return;
+      }
+
       const actualMime = recorder.mimeType || mime || 'video/webm';
       const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type: actualMime });
@@ -423,6 +460,7 @@ window.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => startRun(true), 800);
       } else {
         batchLeft = 0;
+        releaseWakeLock();
         hudModeEl.textContent = 'SELESAI';
       }
     };
@@ -431,6 +469,18 @@ window.addEventListener('DOMContentLoaded', () => {
     hudModeEl.textContent = batchLeft ? `● REC (${4 - batchLeft}/3)` : '● REC';
     recorder.start();
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (state.mode === 'record15' && prof) {
+        prof.interrupted = true;
+      }
+    } else if (pendingRetry) {
+      pendingRetry = false;
+      acquireWakeLock();
+      setTimeout(() => startRun(true), 500);
+    }
+  });
 
   function loop(now) {
     requestAnimationFrame(loop);
