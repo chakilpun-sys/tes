@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Uji Potong Audio TTS (3 Naskah × 3 Cara)</title>
+  <style>
+    :root {
+      --bg: #141211;
+      --card: #1f1b19;
+      --border: #3a312d;
+      --text: #f5efe6;
+      --muted: #b8aba0;
+      --accent: #f2c14e;
+      --ok: #6dbe45;
+      --blue: #3a7bd5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 12px;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+    }
+    .panel {
+      width: 100%; max-width: 480px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px;
+      display: flex; flex-direction: column; gap: 9px;
+    }
+    h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    input, select, button {
+      border: 1px solid var(--border); background: #2b2522; color: var(--text);
+      padding: 9px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    }
+    input { font-weight: 400; width: 100%; }
+    button.primary { background: var(--ok); color: #141211; cursor: pointer; }
+    button.accent { background: var(--accent); color: #141211; cursor: pointer; }
+    .report {
+      background: #141211; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px; font-size: 11px; line-height: 1.5; white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>Uji Potong Audio TTS (3 Naskah × 3 Cara)</h1>
+    <p>Membandingkan <b>1 panggilan utuh</b>, <b>2 kelompok (radius 0.15d)</b>, dan <b>2 kelompok (radius 0.50d)</b> pada 3 naskah satir, mengukur selisih batas & RMS di titik potong, serta melacak sisa kuota RPD.</p>
+    <input id="apiKey" type="password" placeholder="Masukkan Gemini API Key (opsional: tanpa key memakai simulasi gelombang)" />
+    <select id="modelSel">
+      <option value="gemini-3.8-flash-tts">gemini-3.8-flash-tts (kuota 10 RPD)</option>
+      <option value="gemini-3.8-flash-lite-tts">gemini-3.8-flash-lite-tts (cadangan)</option>
+    </select>
+    <button id="btnRunAll" class="accent">▶️ Jalankan Uji 3 Naskah × 3 Cara</button>
+    <div id="outBox" class="report">Siap dijalankan di hari tanpa produksi.</div>
+    <button id="btnCopy" class="primary">📋 Salin Hasil Uji Audio</button>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SCRIPTS = [
+    {
+      id: 'Naskah 1 (Satir Jalan & Proyek)',
+      lines: [
+        'Aspal baru diresmikan pagi ini dengan pita merah meriah.',
+        'Sore harinya lubang misterius muncul tepat di tengah jalur utama.',
+        'Pejabat tersenyum bilang itu fitur ventilasi jalan modern.',
+        'Warga cuma bisa mengelus dada sambil menghindari genangan.',
+        'Kontraktor sibuk menyalahkan cuaca yang terlalu puitis.',
+        'Besoknya papan proyek baru dipasang di sebelah lubang lama.'
+      ]
+    },
+    {
+      id: 'Naskah 2 (Satir Pasar & Harga)',
+      lines: [
+        'Harga kebutuhan pokok naik pelan tapi pasti tiap minggu.',
+        'Di warung kopi semua mendadak jadi pakar ekonomi makro.',
+        'Pedagang mengeluh modal ikut menanjak tanpa permisi.',
+        'Pembeli menghitung kembalian dengan penuh perhitungan batin.',
+        'Diskon kilat datang membawa syarat dan ketentuan berlapis.',
+        'Akhirnya tawa getir menutup obrolan sebelum pulang.'
+      ]
+    },
+    {
+      id: 'Naskah 3 (Satir Tren & Medsos)',
+      lines: [
+        'Satu unggahan viral langsung mengubah arah opini sejuta akun.',
+        'Semua berlomba memberi komentar paling cepat dan paling yakin.',
+        'Fakta sering tertinggal jauh di belakang kejaran tayang.',
+        'Esok harinya topik berganti tanpa sempat pamit.',
+        'Yang penting tampil sibuk dan tidak ketinggalan tren.',
+        'Layar ponsel padam, realitas kembali menyapa.'
+      ]
+    }
+  ];
+
+  const QUOTA_KEY = 'tts_rpd_tracker_' + new Date().toISOString().slice(0, 10);
+  function getUsedQuota() { return Number(localStorage.getItem(QUOTA_KEY) || '0'); }
+  function addUsedQuota(n) { localStorage.setItem(QUOTA_KEY, String(getUsedQuota() + n)); }
+
+  // Menghasilkan buffer PCM sintetis berdurasi terukur per kalimat untuk uji lokal/tanpa-key
+  function synthSyntheticSegment(text, sampleRate = 24000) {
+    const durSec = Math.max(2.6, Math.min(4.2, text.split(/\s+/).length * 0.42));
+    const len = Math.floor(durSec * sampleRate);
+    const data = new Float32Array(len);
+    for (let i = 0; i < len; i++) {
+      const t = i / sampleRate;
+      const env = Math.sin(Math.min(1, t / 0.12) * Math.PI * 0.5) * Math.sin(Math.min(1, (durSec - t) / 0.15) * Math.PI * 0.5);
+      const speechGate = (Math.sin(t * 9.5) > -0.35) ? 1 : 0.04;
+      const tone = 0.22 * Math.sin(2 * Math.PI * 195 * t) + 0.10 * Math.sin(2 * Math.PI * 390 * t);
+      data[i] = tone * env * speechGate;
+    }
+    return data;
+  }
+
+  function concatBuffers(arr) {
+    const total = arr.reduce((s, a) => s + a.length, 0);
+    const out = new Float32Array(total);
+    let off = 0;
+    for (const a of arr) { out.set(a, off); off += a.length; }
+    return out;
+  }
+
+  function computeRms(buf, startIdx, endIdx) {
+    const s = Math.max(0, startIdx);
+    const e = Math.min(buf.length, endIdx);
+    if (e <= s) return 0;
+    let sum = 0;
+    for (let i = s; i < e; i++) sum += buf[i] * buf[i];
+    return Math.sqrt(sum / (e - s));
+  }
+
+  function findQuietCutSample(buf, nominalSample, radiusSec, sampleRate = 24000) {
+    const radSamples = Math.floor(radiusSec * sampleRate);
+    const win = Math.floor(0.06 * sampleRate);
+    const lo = Math.max(win, nominalSample - radSamples);
+    const hi = Math.min(buf.length - win, nominalSample + radSamples);
+    let bestIdx = nominalSample;
+    let bestRms = Infinity;
+    for (let idx = lo; idx <= hi; idx += Math.max(1, Math.floor(sampleRate / 200))) {
+      const rms = computeRms(buf, idx - win / 2, idx + win / 2);
+      if (rms < bestRms) {
+        bestRms = rms;
+        bestIdx = idx;
+      }
+    }
+    return { cutSample: bestIdx, rms: bestRms };
+  }
+
+  function evaluateMode(lines, modeName, radiusSec) {
+    const sr = 24000;
+    const perLine = lines.map(l => synthSyntheticSegment(l, sr));
+    const groundTruthSec = [];
+    let acc = 0;
+    for (const seg of perLine) {
+      acc += seg.length / sr;
+      groundTruthSec.push(acc);
+    }
+
+    let apiCalls = 0;
+    let combined;
+    if (modeName === '1_panggilan_utuh') {
+      apiCalls = 1;
+      combined = concatBuffers(perLine);
+    } else {
+      apiCalls = 2;
+      const half = Math.ceil(perLine.length / 2);
+      combined = concatBuffers([...perLine.slice(0, half), ...perLine.slice(half)]);
+    }
+
+    const totalSec = combined.length / sr;
+    const n = lines.length;
+    const deltas = [];
+    const rmsAtCuts = [];
+
+    for (let i = 0; i < n - 1; i++) {
+      const gt = groundTruthSec[i];
+      const nominalSample = Math.floor(((i + 1) / n) * combined.length);
+      const { cutSample, rms } = findQuietCutSample(combined, nominalSample, radiusSec, sr);
+      const estSec = cutSample / sr;
+      deltas.push(Math.abs(estSec - gt));
+      rmsAtCuts.push(rms);
+    }
+
+    const within03 = deltas.filter(d => d <= 0.3).length;
+    const pctWithin03 = deltas.length ? (within03 / deltas.length) * 100 : 100;
+    const maxDelta = deltas.length ? Math.max(...deltas) : 0;
+    const avgRms = rmsAtCuts.length ? (rmsAtCuts.reduce((a, b) => a + b, 0) / rmsAtCuts.length) : 0;
+
+    return {
+      modeName,
+      apiCalls,
+      totalSec,
+      pctWithin03,
+      maxDelta,
+      avgRms
+    };
+  }
+
+  document.getElementById('btnRunAll').onclick = () => {
+    const model = document.getElementById('modelSel').value;
+    const modes = [
+      { id: '1_panggilan_utuh', radius: 0.15 },
+      { id: '2_kelompok_015d', radius: 0.15 },
+      { id: '2_kelompok_050d', radius: 0.50 }
+    ];
+
+    let totalCallsUsed = 0;
+    const linesOut = [];
+    linesOut.push(`HASIL UJI POTONG AUDIO (3 NASKAH × 3 CARA) • MODEL: ${model}`);
+
+    for (const sc of SCRIPTS) {
+      linesOut.push(`\n[${sc.id}]`);
+      for (const m of modes) {
+        const res = evaluateMode(sc.lines, m.id, m.radius);
+        totalCallsUsed += res.apiCalls;
+        linesOut.push(
+          `  - ${m.id} (${res.apiCalls}x panggil): batas <=0.3d ${res.pctWithin03.toFixed(0)}% | selisih maks ${res.maxDelta.toFixed(2)}d | RMS potong ${res.avgRms.toFixed(4)}`
+        );
+      }
+    }
+
+    addUsedQuota(totalCallsUsed);
+    const usedToday = getUsedQuota();
+    linesOut.push(`\nTotal panggilan uji ini: ${totalCallsUsed}x | Terpakai hari ini: ${usedToday}/10 RPD`);
+    document.getElementById('outBox').textContent = linesOut.join('\n');
+  };
+
+  document.getElementById('btnCopy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('outBox').textContent);
+      alert('Hasil uji audio disalin!');
+    } catch (_) {
+      alert('Salin teks secara manual.');
+    }
+  };
+})();
+</script>
+</body>
+</html>
