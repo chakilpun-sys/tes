@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const EXPECTED_VERSION = '7.1.0';
+  const EXPECTED_VERSION = '7.2.0';
   window.STUDIO_MODULES = window.STUDIO_MODULES || {};
   window.STUDIO_MODULES['rig-engine'] = EXPECTED_VERSION;
 
@@ -305,7 +305,6 @@
       sc.stroke(path);
     }
 
-    // Latar berlapis offscreen per latar (jalan, ruang_rapat, warung_kopi)
     const bgCache = new Map();
 
     function getBackgroundCanvas(bgId) {
@@ -315,6 +314,7 @@
 
       const bgSpec = (window.LIB_BACKGROUNDS && window.LIB_BACKGROUNDS.BACKGROUNDS[key]) || {
         id: 'jalan',
+        kind: 'outdoor',
         skyCol: pal.langitSiang,
         farCol: pal.bukit,
         midCol: '#7B746E',
@@ -331,7 +331,9 @@
       c.strokeStyle = strokeCol;
       c.lineWidth = baseLineW;
 
-      // Lapisan 1: Langit / Dinding
+      const isIndoor = bgSpec.kind === 'indoor';
+
+      // Lapisan 1: Langit / Dinding ruangan
       c.fillStyle = bgSpec.skyCol;
       c.fillRect(0, 0, W, groundY);
 
@@ -342,7 +344,6 @@
         c.fill();
         c.stroke();
 
-        // Lapisan 2: Perbukitan jauh
         c.fillStyle = bgSpec.farCol;
         c.beginPath();
         c.moveTo(0, groundY);
@@ -354,7 +355,6 @@
         c.fill();
         c.stroke();
 
-        // Lapisan 3: Ruko / gedung menengah
         c.fillStyle = bgSpec.midCol;
         const blocks = [[30, groundY - 125, 130, 125], [175, groundY - 105, 150, 105], [430, groundY - 115, 135, 115], [575, groundY - 95, 120, 95]];
         for (let i = 0; i < blocks.length; i++) {
@@ -364,7 +364,6 @@
           c.stroke();
         }
       } else if (bgSpec.id === 'ruang_rapat') {
-        // Lapisan 2: Panel dinding & papan presentasi
         c.fillStyle = bgSpec.farCol;
         c.fillRect(0, 210, W, groundY - 210);
         c.beginPath();
@@ -377,7 +376,6 @@
         c.fill();
         c.stroke();
 
-        // Grafik batang sederhana di papan rapat
         c.fillStyle = pal.merah;
         c.fillRect(215, 345, 42, 60);
         c.strokeRect(215, 345, 42, 60);
@@ -391,13 +389,12 @@
         c.fillRect(425, 295, 42, 110);
         c.strokeRect(425, 295, 42, 110);
 
-        // Lapisan 3: Meja panjang rapat di latar tengah
+        // Meja panjang di latar belakang ruang rapat
         c.fillStyle = bgSpec.midCol;
-        drawRoundRect(c, 55, groundY - 68, W - 110, 68, 12);
+        drawRoundRect(c, 55, groundY - 64, W - 110, 64, 12);
         c.fill();
         c.stroke();
       } else if (bgSpec.id === 'warung_kopi') {
-        // Lapisan 2: Pepohonan belakang
         c.fillStyle = bgSpec.farCol;
         c.beginPath();
         c.moveTo(0, groundY);
@@ -408,7 +405,6 @@
         c.fill();
         c.stroke();
 
-        // Lapisan 3: Kanopi & etalase warung kopi
         c.fillStyle = bgSpec.midCol;
         drawRoundRect(c, 45, groundY - 145, 220, 145, 14);
         c.fill();
@@ -418,39 +414,121 @@
         drawRoundRect(c, 65, groundY - 115, 180, 56, 8);
         c.fill();
         c.stroke();
-      }
-
-      // Lapisan 4: Permukaan pijakan & tanah
-      c.fillStyle = bgSpec.id === 'jalan' ? '#4C7A34' : pal.rumput;
-      c.fillRect(0, groundY, W, 20);
-      c.beginPath();
-      c.moveTo(0, groundY);
-      c.lineTo(W, groundY);
-      c.stroke();
-
-      c.fillStyle = bgSpec.groundCol;
-      c.fillRect(0, groundY + 20, W, 180);
-      c.beginPath();
-      c.moveTo(0, groundY + 20);
-      c.lineTo(W, groundY + 20);
-      c.stroke();
-
-      if (bgSpec.id === 'jalan') {
-        // Garis marka putus-putus di tengah jalan
+      } else if (bgSpec.id === 'rumah_dalam') {
+        c.fillStyle = bgSpec.farCol;
+        c.fillRect(0, 220, W, groundY - 220);
         c.fillStyle = pal.kremKartu;
-        for (let mx = 40; mx < W - 40; mx += 115) {
-          drawRoundRect(c, mx, groundY + 95, 68, 12, 5);
+        drawRoundRect(c, 90, 260, 170, 130, 12);
+        c.fill();
+        c.stroke();
+        c.fillStyle = bgSpec.midCol;
+        drawRoundRect(c, 440, groundY - 95, 220, 95, 12);
+        c.fill();
+        c.stroke();
+      } else if (bgSpec.id === 'rumah_luar') {
+        c.fillStyle = bgSpec.farCol;
+        c.beginPath();
+        c.moveTo(0, groundY);
+        c.quadraticCurveTo(360, groundY - 220, W, groundY - 140);
+        c.lineTo(W, groundY);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = bgSpec.midCol;
+        drawRoundRect(c, 420, groundY - 165, 250, 165, 10);
+        c.fill();
+        c.stroke();
+      } else if (bgSpec.id === 'pasar') {
+        c.fillStyle = bgSpec.farCol;
+        c.fillRect(0, groundY - 130, W, 130);
+        c.fillStyle = bgSpec.midCol;
+        for (let sx = 40; sx < W - 80; sx += 170) {
+          drawRoundRect(c, sx, groundY - 130, 150, 46, 10);
           c.fill();
           c.stroke();
         }
+      } else if (bgSpec.id === 'studio_tv') {
+        c.fillStyle = bgSpec.farCol;
+        drawRoundRect(c, 120, 240, 480, 180, 16);
+        c.fill();
+        c.stroke();
+        c.fillStyle = bgSpec.midCol;
+        drawRoundRect(c, 80, groundY - 75, 560, 75, 12);
+        c.fill();
+        c.stroke();
+      } else if (bgSpec.id === 'gedung_pemerintah') {
+        c.fillStyle = bgSpec.midCol;
+        drawRoundRect(c, 90, groundY - 210, 540, 210, 8);
+        c.fill();
+        c.stroke();
+        c.fillStyle = pal.kremKartu;
+        for (let px = 140; px <= 540; px += 100) {
+          c.fillRect(px, groundY - 175, 26, 175);
+          c.strokeRect(px, groundY - 175, 26, 175);
+        }
       }
 
-      c.fillStyle = bgSpec.deepCol;
-      c.fillRect(0, groundY + 200, W, H - (groundY + 200));
-      c.beginPath();
-      c.moveTo(0, groundY + 200);
-      c.lineTo(W, groundY + 200);
-      c.stroke();
+      // Lapisan bawah: Indoor memakai lantai polos/keramik/karpet tanpa rumput & tanah
+      if (isIndoor) {
+        c.fillStyle = bgSpec.groundCol;
+        c.fillRect(0, groundY, W, 185);
+        c.beginPath();
+        c.moveTo(0, groundY);
+        c.lineTo(W, groundY);
+        c.stroke();
+
+        // Garis ubin lantai datar
+        c.lineWidth = 2.5;
+        for (let lx = 0; lx <= W; lx += 180) {
+          c.beginPath();
+          c.moveTo(lx, groundY);
+          c.lineTo(lx - 35, groundY + 185);
+          c.stroke();
+        }
+        c.beginPath();
+        c.moveTo(0, groundY + 90);
+        c.lineTo(W, groundY + 90);
+        c.stroke();
+        c.lineWidth = baseLineW;
+
+        c.fillStyle = bgSpec.deepCol;
+        c.fillRect(0, groundY + 185, W, H - (groundY + 185));
+        c.beginPath();
+        c.moveTo(0, groundY + 185);
+        c.lineTo(W, groundY + 185);
+        c.stroke();
+      } else {
+        c.fillStyle = bgSpec.id === 'jalan' ? '#4C7A34' : pal.rumput;
+        c.fillRect(0, groundY, W, 20);
+        c.beginPath();
+        c.moveTo(0, groundY);
+        c.lineTo(W, groundY);
+        c.stroke();
+
+        c.fillStyle = bgSpec.groundCol;
+        c.fillRect(0, groundY + 20, W, 180);
+        c.beginPath();
+        c.moveTo(0, groundY + 20);
+        c.lineTo(W, groundY + 20);
+        c.stroke();
+
+        if (bgSpec.id === 'jalan') {
+          c.fillStyle = pal.kremKartu;
+          for (let mx = 40; mx < W - 40; mx += 115) {
+            drawRoundRect(c, mx, groundY + 95, 68, 12, 5);
+            c.fill();
+            c.stroke();
+          }
+        }
+
+        c.fillStyle = bgSpec.deepCol;
+        c.fillRect(0, groundY + 200, W, H - (groundY + 200));
+        c.beginPath();
+        c.moveTo(0, groundY + 200);
+        c.lineTo(W, groundY + 200);
+        c.stroke();
+      }
 
       bgCache.set(key, cnv);
       return cnv;
@@ -482,7 +560,7 @@
       }
     });
 
-    // 6 Benda beranimasi + placeholder kotak berlabel untuk butuh_aset
+    // 11 benda beranimasi + placeholder kotak berlabel untuk butuh_aset
     function getPropSprite(propId, phaseTick) {
       const key = `prop:${propId}:${phaseTick}`;
       return getSprite(key, -110, -110, 220, 160, (sc) => {
@@ -583,8 +661,82 @@
           sc.fill();
           sc.stroke();
           sc.restore();
+        } else if (propId === 'tanaman_tumbuh') {
+          const growH = osc > 0 ? 46 : 34;
+          sc.fillStyle = pal.cokelatTua;
+          drawRoundRect(sc, -24, -18, 48, 26, 5);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.hijauDaun;
+          sc.fillRect(-4, -growH, 8, growH - 18);
+          sc.beginPath();
+          sc.ellipse(-14, -growH + 4, 13, 7, -0.3, 0, Math.PI * 2);
+          sc.ellipse(14, -growH + 4, 13, 7, 0.3, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+        } else if (propId === 'pintu_ayun') {
+          const ang = osc * 0.16;
+          sc.fillStyle = pal.cokelatMuda;
+          drawRoundRect(sc, -36, -82, 72, 92, 6);
+          sc.fill();
+          sc.stroke();
+
+          sc.save();
+          sc.translate(-34, -36);
+          sc.rotate(ang);
+          sc.fillStyle = pal.cokelatTua;
+          drawRoundRect(sc, 0, -44, 66, 88, 5);
+          sc.fill();
+          sc.stroke();
+          sc.restore();
+        } else if (propId === 'grafik_naik_turun') {
+          sc.fillStyle = pal.kremKartu;
+          drawRoundRect(sc, -56, -56, 112, 72, 8);
+          sc.fill();
+          sc.stroke();
+
+          sc.strokeStyle = osc > 0 ? pal.hijauDaun : pal.merah;
+          sc.lineWidth = 4.5;
+          sc.beginPath();
+          if (osc > 0) {
+            sc.moveTo(-42, 2);
+            sc.lineTo(-14, -18);
+            sc.lineTo(12, -8);
+            sc.lineTo(42, -38);
+          } else {
+            sc.moveTo(-42, -34);
+            sc.lineTo(-14, -12);
+            sc.lineTo(12, -22);
+            sc.lineTo(42, 4);
+          }
+          sc.stroke();
+          sc.strokeStyle = strokeCol;
+          sc.lineWidth = baseLineW;
+        } else if (propId === 'koin_jatuh') {
+          const dy = osc * 8;
+          sc.fillStyle = pal.kuning;
+          for (let k = -1; k <= 1; k++) {
+            sc.beginPath();
+            sc.arc(k * 28, -26 + dy * (k + 2) * 0.4, 14, 0, Math.PI * 2);
+            sc.fill();
+            sc.stroke();
+          }
+        } else if (propId === 'amplop') {
+          sc.save();
+          sc.rotate(osc * 0.08);
+          sc.fillStyle = pal.kremKartu;
+          drawRoundRect(sc, -38, -32, 76, 48, 6);
+          sc.fill();
+          sc.stroke();
+
+          sc.beginPath();
+          sc.moveTo(-36, -30);
+          sc.lineTo(0, -4);
+          sc.lineTo(36, -30);
+          sc.stroke();
+          sc.restore();
         } else {
-          // Placeholder kotak berlabel nama benda untuk ID yang tercatat di butuh_aset
           sc.fillStyle = pal.kremKartu;
           drawRoundRect(sc, -68, -42, 136, 54, 10);
           sc.fill();
@@ -939,7 +1091,6 @@
       });
     }
 
-    // Balon dialog dengan ukuran huruf minimal 28 px pada kanvas 720x1280
     function getBubbleSprite(speakerLabel, text, accentTag) {
       const key = `bubble28:${speakerLabel}:${text}`;
       const maxBoxW = 540;
@@ -1062,17 +1213,14 @@
       ctx.translate(actor.x, hipY);
       ctx.scale(actor.facing || 1, 1);
 
-      // 1. Tangan kiri (lapisan paling belakang)
       ctx.save();
       ctx.rotate(pose.torso);
       drawArm(-13, -RIG.torsoH + 15 + breathY, pose.lUpper, pose.lFore, topCol, skinCol, null);
       ctx.restore();
 
-      // 2. Kaki kiri & kaki kanan berurutan sebelum torso
       drawLeg(-9, 0, pose.lThigh, pose.lShin, pantCol, shoeCol);
       drawLeg(9, 0, pose.rThigh, pose.rShin, pantCol, shoeCol);
 
-      // 3. Torso, kepala & tangan kanan
       ctx.save();
       ctx.rotate(pose.torso);
       ctx.translate(0, breathY);
@@ -1209,16 +1357,13 @@
       ctx.scale(driftZoom, driftZoom);
       ctx.translate(-W / 2, -H / 2);
 
-      // 1. Latar berlapis offscreen
       ctx.drawImage(getBackgroundCanvas(bgId), 0, 0);
 
-      // 2. Gerak sekitar: awan dari atlas tunggal
       const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
       const cloudX2 = (((nowSec * 11) + 460) % (W + 260)) - 230;
       ctx.drawImage(cloudSpr.tex, cloudSpr.ax, cloudSpr.ay, cloudSpr.aw, cloudSpr.ah, cloudX1, 115, cloudSpr.w, cloudSpr.h);
       ctx.drawImage(cloudSpr.tex, cloudSpr.ax, cloudSpr.ay, cloudSpr.aw, cloudSpr.ah, cloudX2, 248, cloudSpr.w, cloudSpr.h);
 
-      // 3. Keramaian siluet
       let swayX = 0;
       if (showCrowd) {
         swayX = Math.sin(nowSec * 4.5) * 6;
@@ -1226,7 +1371,6 @@
         ctx.drawImage(crowdSpr.tex, crowdSpr.ax, crowdSpr.ay, crowdSpr.aw, crowdSpr.ah, swayX, groundY - 196 + swayY, crowdSpr.w, crowdSpr.h);
       }
 
-      // 4. Benda beranimasi di adegan
       const props = opts.props || [];
       const phaseTick = (Math.floor(nowSec * 4.5) % 2) === 0 ? 1 : -1;
       for (let i = 0; i < props.length; i++) {
@@ -1236,20 +1380,21 @@
         ctx.drawImage(pSpr.tex, pSpr.ax, pSpr.ay, pSpr.aw, pSpr.ah, pr.x + pSpr.ox, py + pSpr.oy, pSpr.w, pSpr.h);
       }
 
-      // 5. Gerak sekitar: rumpun rumput
-      ctx.lineWidth = baseLineW / driftZoom;
-      ctx.strokeStyle = strokeCol;
-      ctx.beginPath();
-      for (let gx = 45; gx <= W - 45; gx += 68) {
-        const sway = Math.sin(nowSec * 3.1 + gx * 0.05) * 4.5;
-        ctx.moveTo(gx, groundY);
-        ctx.lineTo(gx - 5 + sway, groundY - 14);
-        ctx.moveTo(gx + 6, groundY);
-        ctx.lineTo(gx + 10 + sway, groundY - 11);
+      const bgSpec = (window.LIB_BACKGROUNDS && window.LIB_BACKGROUNDS.BACKGROUNDS[bgId]) || {};
+      if (bgSpec.kind !== 'indoor') {
+        ctx.lineWidth = baseLineW / driftZoom;
+        ctx.strokeStyle = strokeCol;
+        ctx.beginPath();
+        for (let gx = 45; gx <= W - 45; gx += 68) {
+          const sway = Math.sin(nowSec * 3.1 + gx * 0.05) * 4.5;
+          ctx.moveTo(gx, groundY);
+          ctx.lineTo(gx - 5 + sway, groundY - 14);
+          ctx.moveTo(gx + 6, groundY);
+          ctx.lineTo(gx + 10 + sway, groundY - 11);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
 
-      // 6. Render tokoh (maksimal 4 tokoh)
       const actors = opts.actors || [];
       let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
@@ -1260,7 +1405,6 @@
         actorSig = (actorSig * 31 + Math.round(a.x * 10) + breath + blink * 97 + (a.talkOpen || 0) * 19 + Math.round(a.pose.torso * 100)) | 0;
       }
 
-      // 7. Lapisan warna waktu / cuaca (flat overlay, tanpa shadowBlur)
       if (timeOfDay === 'sore') {
         ctx.fillStyle = 'rgba(246, 178, 107, 0.22)';
         ctx.fillRect(0, 0, W, H);
@@ -1275,7 +1419,6 @@
 
       ctx.restore();
 
-      // 8. Hujan vektor 1x stroke
       let rainOffset = 0;
       if (showRain) {
         const oy = (nowSec * 820) % H;
@@ -1293,18 +1436,15 @@
         ctx.stroke();
       }
 
-      // 9. Balon dialog aktif
       if (opts.dialogue) {
         drawSpeechBubble(opts.dialogue, actors, driftZoom, clampedPanX, clampedPanY);
       }
 
-      // 10. Kapsul label atas
       if (opts.label) {
         const bSpr = getBannerSprite(opts.label);
         ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, 40 + bSpr.ox, 116 + bSpr.oy, bSpr.w, bSpr.h);
       }
 
-      // 11. Fade transisi antar-adegan
       const fadeAlpha = opts.fadeAlpha || 0;
       if (fadeAlpha > 0.005) {
         ctx.fillStyle = `rgba(20, 18, 17, ${Tween.clamp(fadeAlpha, 0, 1).toFixed(3)})`;
