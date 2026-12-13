@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fase 1 Checkpoint 4 — 3 Latar, 6 Benda & Metrik File Video</title>
+  <style>
+    :root {
+      --bg: #141211;
+      --card: #1f1b19;
+      --border: #3a312d;
+      --text: #f5efe6;
+      --muted: #b8aba0;
+      --accent: #f2c14e;
+      --ok: #6dbe45;
+      --danger: #d64545;
+      --blue: #3a7bd5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    header, .panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    header h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    header p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .boot-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(109, 190, 69, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(109, 190, 69, 0.4);
+    }
+    .boot-badge.err {
+      background: rgba(214, 69, 69, 0.2);
+      color: #ff8e8e;
+      border-color: var(--danger);
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      position: relative;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud-live {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(20, 18, 17, 0.84);
+      padding: 5px 9px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    button {
+      border: 1px solid var(--border);
+      background: #2b2522;
+      color: var(--text);
+      padding: 9px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; }
+    button.primary { background: var(--ok); color: #141211; }
+    button.record { background: var(--danger); color: #fff; }
+    button.accent { background: var(--accent); color: #141211; }
+    button.blue { background: var(--blue); color: #fff; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #26211e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .toggle-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+    .report-box {
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+  <script src="./niche-config.js?v=11" defer></script>
+  <script src="./lib-backgrounds.js?v=11" defer></script>
+  <script src="./lib-assets.js?v=11" defer></script>
+  <script src="./rig-engine.js?v=11" defer></script>
+</head>
+<body>
+
+  <header>
+    <h1>Fase 1 Checkpoint 4 — 3 Latar, 6 Benda & Metrik File</h1>
+    <p>Uji 3 latar (Jalan, Ruang Rapat, Warung Kopi), 6 benda beranimasi, shot dekat bawaan saat dialog, font 28px, dan pengukuran langsung dari file video.</p>
+    <div id="bootStatus" class="boot-badge">Memeriksa versi modul...</div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+    <div class="hud-live">
+      <span id="hudTime">0.0s / 15.0s</span>
+      <span id="hudFps">30 FPS</span>
+      <span id="hudMode">CP4 15S</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">1. Uji Beban Berat 3× Jalan (Diukur dari File Video)</div>
+    <div class="btn-row">
+      <button id="btnPlay15" class="primary">▶️ Putar 15 Detik</button>
+      <button id="btnRec15" class="record">⏺️ Rekam 1× (15d)</button>
+    </div>
+    <button id="btnRec3x" class="accent">🔁 Uji Beban Berat 3× Beruntun (Worst + Median)</button>
+    <button id="btnDownload" class="blue" style="display:none;">⬇️ Unduh Video Checkpoint 4</button>
+
+    <div class="toggle-row">
+      <span>Beban Berat (Siluet + Hujan)</span>
+      <input type="checkbox" id="chkHeavy" checked />
+    </div>
+    <div class="toggle-row">
+      <span>Tampilkan Label Peran di Bawah Tokoh</span>
+      <input type="checkbox" id="chkRoleTags" />
+    </div>
+
+    <div class="panel-title">2. Laporan Checkpoint 4 (Siap Salin)</div>
+    <div id="reportBox" class="report-box">Tekan "🔁 Uji Beban Berat 3× Beruntun" untuk mengukur FPS rata-rata, P99, jeda >50ms, jeda >100ms, dan frame identik langsung dari file rekaman.</div>
+    <button id="btnCopyReport">📋 Salin Laporan Checkpoint 4</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">3. Inspeksi 3 Latar & 6 Benda</div>
+    <div class="btn-grid-3">
+      <button id="btnBgJalan">🛣️ Latar Jalan</button>
+      <button id="btnBgRapat">🏢 Ruang Rapat</button>
+      <button id="btnBgWarung">☕ Warung Kopi</button>
+    </div>
+  </div>
+
+<script>
+window.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  const bootEl = document.getElementById('bootStatus');
+  const integrity = window.RIG_ENGINE.checkModuleIntegrity();
+  if (!integrity.ok) {
+    bootEl.className = 'boot-badge err';
+    bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
+    return;
+  }
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (CP4 • FileMetric) • Niche: ${window.NICHE_CONFIG.nama}`;
+
+  const cfg = window.NICHE_CONFIG;
+  const assets = window.LIB_ASSETS;
+  const engine = window.RIG_ENGINE;
+  const canvas = document.getElementById('stage');
+  const renderer = engine.createStudioRenderer(canvas, cfg);
+  const FRAME_MS = 1000 / cfg.gaya.fps;
+  const hudTimeEl = document.getElementById('hudTime');
+  const hudFpsEl = document.getElementById('hudFps');
+  const hudModeEl = document.getElementById('hudMode');
+
+  const actors = [
+    { x: 140, facing: 1, kostum: 'pejabat_berjas', kulitIdx: 0, rambut: 'klimis', ekspresi: 'senang', talkOpen: 0, seed: 0.2, showTag: true, pose: { ...assets.POSES.netral } },
+    { x: 290, facing: -1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', talkOpen: 0, seed: 1.1, showTag: true, pose: { ...assets.POSES.netral } },
+    { x: 445, facing: -1, kostum: 'ibu_ibu', kulitIdx: 1, rambut: 'hitam', ekspresi: 'kaget', talkOpen: 0, seed: 2.0, showTag: true, pose: { ...assets.POSES.netral } },
+    { x: 585, facing: -1, kostum: 'ojol', kulitIdx: 3, rambut: 'hitam', ekspresi: 'sedih', talkOpen: 0, seed: 2.8, showTag: true, pose: { ...assets.POSES.netral } }
+  ];
+
+  // Rangkaian 3 latar + 6 benda beranimasi + shot dekat bawaan saat dialog
+  const BEATS = [
+    {
+      start: 0.0,
+      end: 5.0,
+      bgId: 'jalan',
+      timeOfDay: 'pagi',
+      weather: 'hujan',
+      label: 'CP4 • Jalan + Lubang & Spanduk',
+      props: [
+        { id: 'lubang_jalan', x: 360, y: 955 },
+        { id: 'spanduk', x: 225, y: 845 }
+      ],
+      speakerIdx: 1,
+      speakerName: 'Demonstran',
+      text: 'Lubang sedalam ini kok disebut jalan mulus?',
+      camFrom: { zoom: 1.30, panX: 110, panY: 55 },
+      camTo: { zoom: 1.24, panX: 40, panY: 40 },
+      shakePeak: 4.0,
+      poses: ['bereaksi', 'bicara', 'menunjuk', 'diam'],
+      exprs: ['kaget', 'marah', 'marah', 'sedih']
+    },
+    {
+      start: 5.0,
+      end: 10.0,
+      bgId: 'ruang_rapat',
+      timeOfDay: 'sore',
+      weather: 'cerah',
+      label: 'CP4 • Ruang Rapat + Pita & Mik',
+      props: [
+        { id: 'pita_peresmian', x: 360, y: 860 },
+        { id: 'mikrofon', x: 140, y: 865 }
+      ],
+      speakerIdx: 0,
+      speakerName: 'Pejabat Berjas',
+      text: 'Kita gunting pita dulu, masalah teknis belakangan!',
+      camFrom: { zoom: 1.32, panX: 270, panY: 55 },
+      camTo: { zoom: 1.26, panX: 160, panY: 45 },
+      shakePeak: 0,
+      poses: ['bicara', 'diam', 'bereaksi', 'menunjuk'],
+      exprs: ['senang', 'netral', 'kaget', 'netral']
+    },
+    {
+      start: 10.0,
+      end: 15.0,
+      bgId: 'warung_kopi',
+      timeOfDay: 'malam',
+      weather: 'cerah',
+      label: 'CP4 • Warung + HP Live & Megafon',
+      props: [
+        { id: 'hp_live', x: 585, y: 845 },
+        { id: 'megafon', x: 445, y: 850 }
+      ],
+      speakerIdx: 3,
+      speakerName: 'Driver Ojol',
+      text: 'Kopi dingin, live jalan terus sampai pagi!',
+      camFrom: { zoom: 1.32, panX: -275, panY: 55 },
+      camTo: { zoom: 1.22, panX: -150, panY: 40 },
+      shakePeak: 5.0,
+      poses: ['diam', 'menunjuk', 'bereaksi', 'bicara'],
+      exprs: ['sedih', 'senang', 'kaget', 'senang']
+    }
+  ];
+
+  const state = {
+    mode: 'idle',
+    startClock: 0,
+    elapsed: 0,
+    heavyLoad: true,
+    showRoleTags: false,
+    previewBeatIdx: 0
+  };
+
+  let wakeLockSentinel = null;
+  let pendingRetry = false;
+
+  async function acquireWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !wakeLockSentinel) {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+      }
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try {
+      if (wakeLockSentinel) {
+        wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (_) {}
+  }
+
+  function renderAt(t, nowSec) {
+    let beat = BEATS[BEATS.length - 1];
+    for (let i = 0; i < BEATS.length; i++) {
+      if (t >= BEATS[i].start && t < BEATS[i].end) {
+        beat = BEATS[i];
+        break;
+      }
+    }
+
+    const dur = Math.max(0.1, beat.end - beat.start);
+    const localT = engine.Tween.clamp(t - beat.start, 0, dur);
+
+    let fadeAlpha = 0;
+    if (localT < 0.25) fadeAlpha = 1 - (localT / 0.25);
+    else if ((dur - localT) < 0.25) fadeAlpha = 1 - ((dur - localT) / 0.25);
+
+    const camEase = engine.Tween.easeInOutCubic(engine.Tween.clamp(localT / 1.0, 0, 1));
+    const zoom = engine.Tween.lerp(beat.camFrom.zoom, beat.camTo.zoom, camEase);
+    const panX = engine.Tween.lerp(beat.camFrom.panX, beat.camTo.panX, camEase);
+    const panY = engine.Tween.lerp(beat.camFrom.panY, beat.camTo.panY, camEase);
+    const shake = beat.shakePeak > 0 && localT < 0.5 ? beat.shakePeak * (1 - localT / 0.5) : 0;
+
+    const isSpeaking = localT >= 0.3 && localT <= (dur - 0.4);
+
+    for (let i = 0; i < 4; i++) {
+      const a = actors[i];
+      a.ekspresi = beat.exprs[i];
+      a.talkOpen = (i === beat.speakerIdx)
+        ? engine.computeLipSyncPhase(isSpeaking, localT, beat.text)
+        : 0;
+      const targetPose = assets.POSES[beat.poses[i]] || assets.POSES.netral;
+      const poseEase = engine.Tween.easeOutBack(engine.Tween.clamp(localT / 0.55, 0, 1));
+      engine.blendPosesInto(a.pose, assets.POSES.netral, targetPose, poseEase);
+    }
+
+    const popScale = engine.Tween.easeOutBack(engine.Tween.clamp((localT - 0.2) / 0.22, 0, 1));
+    const effectiveWeather = state.heavyLoad ? 'hujan' : beat.weather;
+
+    renderer.renderScene({
+      nowSec,
+      heavyLoad: state.heavyLoad,
+      bgId: beat.bgId,
+      timeOfDay: beat.timeOfDay,
+      weather: effectiveWeather,
+      showCrowd: state.heavyLoad,
+      showRain: effectiveWeather === 'hujan',
+      showRoleTags: state.showRoleTags,
+      props: beat.props,
+      label: beat.label,
+      camera: { zoom, panX, panY, shake },
+      dialogue: isSpeaking ? {
+        speakerIdx: beat.speakerIdx,
+        speakerName: beat.speakerName,
+        text: beat.text,
+        popScale
+      } : null,
+      fadeAlpha,
+      actors
+    });
+  }
+
+  // Pemanasan awal 3 latar & 6 benda
+  renderAt(1.2, 1.2);
+  renderAt(6.2, 6.2);
+  renderAt(11.2, 11.2);
+
+  // Ekstraktor timestamp sample dari container MP4/WebM hasil rekaman
+  async function extractFileFrameIntervals(blob) {
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    const timesSec = [];
+
+    function readU32(p) {
+      return ((buf[p] << 24) | (buf[p + 1] << 16) | (buf[p + 2] << 8) | buf[p + 3]) >>> 0;
+    }
+
+    function readAscii(p, len) {
+      let s = '';
+      for (let i = 0; i < len && p + i < buf.length; i++) s += String.fromCharCode(buf[p + i]);
+      return s;
+    }
+
+    // Coba baca kotak MP4 (stts) terlebih dahulu
+    let moovPos = -1;
+    let i = 0;
+    while (i + 8 <= buf.length) {
+      const sz = readU32(i);
+      const type = readAscii(i + 4, 4);
+      if (type === 'moov') { moovPos = i + 8; break; }
+      if (sz < 8) break;
+      i += sz;
+    }
+
+    if (moovPos !== -1) {
+      let timescale = 1000;
+      const sampleSizes = [];
+      const sttsEntries = [];
+
+      function scanMp4(start, end) {
+        let pos = start;
+        while (pos + 8 <= end) {
+          const sz = readU32(pos);
+          const type = readAscii(pos + 4, 4);
+          if (sz < 8 || pos + sz > end) break;
+          if (type === 'mdhd' && pos + 32 <= end) {
+            const ver = buf[pos + 8];
+            timescale = ver === 1 ? readU32(pos + 24) : readU32(pos + 20);
+          } else if (type === 'stts' && pos + 16 <= end) {
+            const cnt = readU32(pos + 12);
+            let cur = pos + 16;
+            for (let k = 0; k < cnt && cur + 8 <= pos + sz; k++) {
+              sttsEntries.push({ count: readU32(cur), delta: readU32(cur + 4) });
+              cur += 8;
+            }
+          } else if (type === 'stsz' && pos + 20 <= end) {
+            const defSz = readU32(pos + 12);
+            const cnt = readU32(pos + 16);
+            if (defSz > 0) {
+              for (let k = 0; k < cnt; k++) sampleSizes.push(defSz);
+            } else {
+              let cur = pos + 20;
+              for (let k = 0; k < cnt && cur + 4 <= pos + sz; k++) {
+                sampleSizes.push(readU32(cur));
+                cur += 4;
+              }
+            }
+          } else if (['trak', 'mdia', 'minf', 'stbl'].includes(type)) {
+            scanMp4(pos + 8, pos + sz);
+          }
+          pos += sz;
+        }
+      }
+
+      scanMp4(moovPos, buf.length);
+
+      if (sttsEntries.length && timescale > 0) {
+        let curTicks = 0;
+        const limit = sampleSizes.length || 900;
+        for (let e = 0; e < sttsEntries.length && timesSec.length < limit; e++) {
+          const ent = sttsEntries[e];
+          for (let n = 0; n < ent.count && timesSec.length < limit; n++) {
+            timesSec.push((curTicks / timescale) * 1000);
+            curTicks += ent.delta;
+          }
+        }
+      }
+    }
+
+    // Cadangan untuk container WebM (EBML Cluster + SimpleBlock/Block timecode)
+    if (timesSec.length < 2) {
+      let timecodeScaleNs = 1000000;
+      for (let p = 0; p + 8 < Math.min(buf.length, 4096); p++) {
+        // ID TimecodeScale = 0x2AD7B1
+        if (buf[p] === 0x2A && buf[p + 1] === 0xD7 && buf[p + 2] === 0xB1) {
+          const szLen = buf[p + 3] & 0x7F;
+          let val = 0;
+          for (let b = 0; b < szLen && p + 4 + b < buf.length; b++) val = (val * 256) + buf[p + 4 + b];
+          if (val > 0) timecodeScaleNs = val;
+        }
+      }
+
+      let clusterTc = 0;
+      for (let p = 0; p + 8 < buf.length; p++) {
+        // Cluster ID = 0x1F43B675
+        if (buf[p] === 0x1F && buf[p + 1] === 0x43 && buf[p + 2] === 0xB6 && buf[p + 3] === 0x75) {
+          let idx = p + 4;
+          const first = buf[idx++];
+          let elSize = 0;
+          if (first & 0x80) elSize = first & 0x7F;
+          else if (first & 0x40) elSize = ((first & 0x3F) << 8) | buf[idx++];
+          else if (first & 0x20) elSize = ((first & 0x1F) << 16) | (buf[idx++] << 8) | buf[idx++];
+          else if (first & 0x10) elSize = ((first & 0x0F) << 24) | (buf[idx++] << 16) | (buf[idx++] << 8) | buf[idx++];
+          const endCluster = Math.min(buf.length, idx + elSize);
+          while (idx + 3 < endCluster) {
+            if (buf[idx] === 0xE7) {
+              const len = buf[idx + 1] & 0x7F;
+              let tc = 0;
+              for (let b = 0; b < len; b++) tc = (tc * 256) + buf[idx + 2 + b];
+              clusterTc = tc;
+              idx += 2 + len;
+            } else if (buf[idx] === 0xA3) {
+              const bFirst = buf[idx + 1];
+              let bLen = 0;
+              let bStart = idx + 2;
+              if (bFirst & 0x80) bLen = bFirst & 0x7F;
+              else if (bFirst & 0x40) { bLen = ((bFirst & 0x3F) << 8) | buf[bStart++]; }
+              else if (bFirst & 0x20) { bLen = ((bFirst & 0x1F) << 16) | (buf[bStart++] << 8) | buf[bStart++]; }
+              if (bStart + 3 <= endCluster) {
+                const trackNum = buf[bStart] & 0x7F;
+                const relTc = (buf[bStart + 1] << 8) | buf[bStart + 2];
+                if (trackNum === 1) {
+                  const ms = ((clusterTc + relTc) * timecodeScaleNs) / 1e6;
+                  if (!timesSec.length || ms > timesSec[timesSec.length - 1]) timesSec.push(ms);
+                }
+              }
+              idx = bStart + bLen;
+            } else {
+              idx++;
+            }
+          }
+          p = endCluster - 1;
+        }
+      }
+    }
+
+    const intervals = [];
+    for (let k = 1; k < timesSec.length; k++) {
+      const dt = timesSec[k] - timesSec[k - 1];
+      if (dt > 0 && dt < 2000) intervals.push(dt);
+    }
+    return {
+      frameCount: timesSec.length,
+      durationSec: timesSec.length > 1 ? (timesSec[timesSec.length - 1] - timesSec[0]) / 1000 : 0,
+      intervals
+    };
+  }
+
+  let lastTs = performance.now();
+  let frameTick = 0;
+  let recorder = null;
+  let activeStream = null;
+  let chunks = [];
+  let videoUrl = null;
+  let batchLeft = 0;
+  let runs = [];
+  let prof = null;
+
+  function cleanupCaptureStream() {
+    if (activeStream) {
+      activeStream.getTracks().forEach((tr) => {
+        try { tr.stop(); } catch (_) {}
+      });
+      activeStream = null;
+    }
+  }
+
+  function median(arr) {
+    const s = [...arr].sort((a, b) => a - b);
+    const m = Math.floor(s.length / 2);
+    return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+  }
+
+  function percentile(sorted, p) {
+    if (!sorted.length) return 0;
+    return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))];
+  }
+
+  function renderReport() {
+    if (!runs.length) return;
+    const worst = runs.reduce((w, r) => (r.avgFps < w.avgFps || r.p99 > w.p99 ? r : w), runs[0]);
+    const medAvg = median(runs.map(r => r.avgFps));
+    const medP99 = median(runs.map(r => r.p99));
+    const medOver50 = median(runs.map(r => r.over50));
+    const medOver100 = median(runs.map(r => r.over100));
+    const maxIdentical = Math.max(...runs.map(r => r.maxIdenticalStreak));
+
+    const pass =
+      worst.avgFps >= 29.0 &&
+      worst.p99 <= 50.0 &&
+      worst.over100 === 0 &&
+      worst.over50 <= 2 &&
+      maxIdentical <= 3;
+
+    const detail = runs.map((r, i) =>
+      `  Run ${i + 1} (${r.source}): avg ${r.avgFps.toFixed(1)} fps | min ${r.minFps.toFixed(1)} | >50ms: ${r.over50} | >100ms: ${r.over100} | P95: ${r.p95.toFixed(1)}ms | P99: ${r.p99.toFixed(1)}ms | identik maks: ${r.maxIdenticalStreak}`
+    ).join('\n');
+
+    document.getElementById('reportBox').textContent =
+      `LAPORAN CHECKPOINT 4 (${runs.length}× JALAN • ${worst.heavy ? 'BEBAN BERAT' : 'BEBAN RINGAN'} • SUMBER: FILE)\n` +
+      `• JALAN TERBURUK (Worst Run):\n` +
+      `  - FPS Rata-rata : ${worst.avgFps.toFixed(1)} fps (target >= 29.0)\n` +
+      `  - FPS Minimum   : ${worst.minFps.toFixed(1)} fps\n` +
+      `  - Persentil 99  : ${worst.p99.toFixed(1)} ms (target <= 50.0)\n` +
+      `  - Jeda > 50 ms  : ${worst.over50} frame (target <= 2)\n` +
+      `  - Jeda > 100 ms : ${worst.over100} frame (target 0)\n` +
+      `• MEDIAN 3× JALAN:\n` +
+      `  - Median Avg FPS: ${medAvg.toFixed(1)} fps | Median P99: ${medP99.toFixed(1)} ms\n` +
+      `  - Median >50ms  : ${medOver50} | Median >100ms: ${medOver100}\n` +
+      `• Gerak Sekitar   : maks ${maxIdentical} frame identik berturut-turut (target <= 3)\n` +
+      `• Status Gerbang  : ${pass ? 'LULUS CHECKPOINT 4' : 'PERLU OPTIMASI'}\n\n` +
+      `Rincian:\n${detail}`;
+  }
+
+  function startRun(withRec) {
+    if (state.mode === 'record15') return;
+    cleanupCaptureStream();
+    const now = performance.now();
+    lastTs = now;
+    state.startClock = now;
+    state.elapsed = 0;
+
+    if (!withRec) {
+      state.mode = 'play15';
+      hudModeEl.textContent = 'PLAY 15S';
+      return;
+    }
+
+    acquireWakeLock();
+
+    if (videoUrl) {
+      URL.revokeObjectURL(videoUrl);
+      videoUrl = null;
+    }
+    document.getElementById('btnDownload').style.display = 'none';
+
+    const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']
+      .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+
+    const stream = canvas.captureStream(cfg.gaya.fps);
+    activeStream = stream;
+
+    chunks = [];
+    const rec = mime
+      ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2600000 })
+      : new MediaRecorder(stream, { videoBitsPerSecond: 2600000 });
+    recorder = rec;
+
+    prof = {
+      start: now,
+      fallbackIntervals: [],
+      lastSig: null,
+      curIdentical: 0,
+      maxIdentical: 0,
+      heavy: state.heavyLoad,
+      interrupted: false
+    };
+
+    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = async () => {
+      cleanupCaptureStream();
+
+      if (prof.interrupted) {
+        recorder = null;
+        chunks = [];
+        state.mode = 'idle';
+        if (document.hidden) {
+          pendingRetry = true;
+          hudModeEl.textContent = 'TERJEDA (LAYAR/TAB)';
+        } else {
+          acquireWakeLock();
+          hudModeEl.textContent = 'ULANGI RUN...';
+          setTimeout(() => startRun(true), 800);
+        }
+        return;
+      }
+
+      const actualMime = rec.mimeType || mime || 'video/webm';
+      const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: actualMime });
+      recorder = null;
+      chunks = [];
+      videoUrl = URL.createObjectURL(blob);
+
+      const dl = document.getElementById('btnDownload');
+      dl.style.display = 'block';
+      dl.textContent = `⬇️ Unduh Video Checkpoint 4 (${(blob.size / (1024 * 1024)).toFixed(2)} MB • .${ext})`;
+      dl.onclick = () => {
+        const a = document.createElement('a');
+        a.href = videoUrl;
+        a.download = `checkpoint4-latar-benda.${ext}`;
+        a.click();
+      };
+
+      const parsed = await extractFileFrameIntervals(blob);
+      let sourceLabel = 'file';
+      let intervals = parsed.intervals;
+      let avgFps = 0;
+
+      if (intervals.length >= 10 && parsed.durationSec > 1.0) {
+        avgFps = parsed.frameCount / parsed.durationSec;
+      } else {
+        sourceLabel = 'loop-fallback';
+        intervals = prof.fallbackIntervals.slice(3);
+        const totalSec = Math.max(0.1, (performance.now() - prof.start) / 1000);
+        avgFps = prof.fallbackIntervals.length / totalSec;
+      }
+
+      const sorted = [...intervals].sort((a, b) => a - b);
+      const maxMs = sorted.length ? sorted[sorted.length - 1] : 33.3;
+
+      if (runs.length >= 3) runs.shift();
+      runs.push({
+        source: sourceLabel,
+        avgFps,
+        minFps: maxMs > 0 ? 1000 / maxMs : 30,
+        over50: intervals.filter(ms => ms > 50).length,
+        over100: intervals.filter(ms => ms > 100).length,
+        p95: percentile(sorted, 0.95),
+        p99: percentile(sorted, 0.99),
+        maxIdenticalStreak: prof.maxIdentical,
+        heavy: prof.heavy
+      });
+      renderReport();
+
+      state.mode = 'idle';
+      if (batchLeft > 1) {
+        batchLeft--;
+        hudModeEl.textContent = `JEDA (${3 - batchLeft}/3)`;
+        setTimeout(() => startRun(true), 1200);
+      } else {
+        batchLeft = 0;
+        releaseWakeLock();
+        hudModeEl.textContent = 'SELESAI';
+      }
+    };
+
+    state.mode = 'record15';
+    hudModeEl.textContent = batchLeft ? `● REC (${4 - batchLeft}/3)` : '● REC';
+    rec.start();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (state.mode === 'record15' && prof) {
+        prof.interrupted = true;
+      }
+    } else if (pendingRetry) {
+      pendingRetry = false;
+      acquireWakeLock();
+      setTimeout(() => startRun(true), 600);
+    }
+  });
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const deltaMs = now - lastTs;
+    if (deltaMs < FRAME_MS - 5.0) return;
+    lastTs = now;
+
+    if (state.mode === 'play15' || state.mode === 'record15') {
+      state.elapsed = (now - state.startClock) / 1000;
+      renderAt(Math.min(15.0, state.elapsed), now / 1000);
+
+      if (state.mode === 'record15' && prof) {
+        prof.fallbackIntervals.push(deltaMs);
+        const sig = renderer.sampleFrameSignature();
+        if (sig === prof.lastSig) {
+          prof.curIdentical++;
+          if (prof.curIdentical > prof.maxIdentical) prof.maxIdentical = prof.curIdentical;
+        } else {
+          prof.curIdentical = 0;
+          prof.lastSig = sig;
+        }
+      }
+
+      if (state.elapsed >= 15.0) {
+        if (state.mode === 'record15' && recorder && recorder.state === 'recording') {
+          recorder.stop();
+        } else {
+          state.mode = 'idle';
+          hudModeEl.textContent = 'CP4 15S';
+        }
+      }
+    } else {
+      const previewTimes = [1.5, 6.5, 11.5];
+      renderAt(previewTimes[state.previewBeatIdx] || 1.5, now / 1000);
+    }
+
+    if ((++frameTick % 6) === 0) {
+      hudTimeEl.textContent = `${Math.min(15.0, state.elapsed).toFixed(1)}s / 15.0s`;
+      hudFpsEl.textContent = `${Math.min(30, Math.round(1000 / Math.max(1, deltaMs)))} fps`;
+    }
+  }
+
+  document.getElementById('btnPlay15').onclick = () => { batchLeft = 0; startRun(false); };
+  document.getElementById('btnRec15').onclick = () => { batchLeft = 0; startRun(true); };
+  document.getElementById('btnRec3x').onclick = () => { runs = []; batchLeft = 3; startRun(true); };
+  document.getElementById('chkHeavy').onchange = (e) => { state.heavyLoad = e.target.checked; };
+  document.getElementById('chkRoleTags').onchange = (e) => { state.showRoleTags = e.target.checked; };
+  document.getElementById('btnCopyReport').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById('reportBox').textContent);
+      alert('Laporan Checkpoint 4 disalin!');
+    } catch (_) {
+      alert('Silakan salin teks laporan secara manual.');
+    }
+  };
+
+  document.getElementById('btnBgJalan').onclick = () => { state.mode = 'idle'; state.previewBeatIdx = 0; };
+  document.getElementById('btnBgRapat').onclick = () => { state.mode = 'idle'; state.previewBeatIdx = 1; };
+  document.getElementById('btnBgWarung').onclick = () => { state.mode = 'idle'; state.previewBeatIdx = 2; };
+
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
