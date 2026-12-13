@@ -124,9 +124,9 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=5" defer></script>
-  <script src="./lib-assets.js?v=5" defer></script>
-  <script src="./rig-engine.js?v=5" defer></script>
+  <script src="./niche-config.js?v=6" defer></script>
+  <script src="./lib-assets.js?v=6" defer></script>
+  <script src="./rig-engine.js?v=6" defer></script>
 </head>
 <body>
 
@@ -183,7 +183,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
     return;
   }
-  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 5) • Niche: ${window.NICHE_CONFIG.nama}`;
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 6) • Niche: ${window.NICHE_CONFIG.nama}`;
 
   const cfg = window.NICHE_CONFIG;
   const assets = window.LIB_ASSETS;
@@ -281,8 +281,11 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Pemanasan awal gelombang 1 & 2 agar Run 1 bebas lonjakan JIT/GPU
+  updateShowcase15(0.1, 0.1);
+  updateShowcase15(7.6, 7.6);
+
   let lastTs = performance.now();
-  let cadenceDebtMs = 0;
   let recorder = null;
   let chunks = [];
   let videoUrl = null;
@@ -341,7 +344,6 @@ window.addEventListener('DOMContentLoaded', () => {
     if (state.mode === 'record15') return;
     const now = performance.now();
     lastTs = now;
-    cadenceDebtMs = 0;
     state.startClock = now;
     state.elapsed = 0;
 
@@ -429,11 +431,8 @@ window.addEventListener('DOMContentLoaded', () => {
   function loop(now) {
     requestAnimationFrame(loop);
     const deltaMs = now - lastTs;
-    const minGap = FRAME_MS - 4.0 - Math.min(10.0, cadenceDebtMs);
-    if (deltaMs < minGap) return;
-
+    if (deltaMs < FRAME_MS - 4.5) return;
     lastTs = now;
-    cadenceDebtMs = Math.max(0, Math.min(20.0, cadenceDebtMs + (deltaMs - FRAME_MS)));
 
     if (state.mode === 'play15' || state.mode === 'record15') {
       state.elapsed = (now - state.startClock) / 1000;
