@@ -124,9 +124,9 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=6" defer></script>
-  <script src="./lib-assets.js?v=6" defer></script>
-  <script src="./rig-engine.js?v=6" defer></script>
+  <script src="./niche-config.js?v=7" defer></script>
+  <script src="./lib-assets.js?v=7" defer></script>
+  <script src="./rig-engine.js?v=7" defer></script>
 </head>
 <body>
 
@@ -183,7 +183,7 @@ window.addEventListener('DOMContentLoaded', () => {
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
     return;
   }
-  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 6) • Niche: ${window.NICHE_CONFIG.nama}`;
+  bootEl.textContent = `Modul Sinkron v${integrity.expected} (Build 7) • Niche: ${window.NICHE_CONFIG.nama}`;
 
   const cfg = window.NICHE_CONFIG;
   const assets = window.LIB_ASSETS;
@@ -191,6 +191,9 @@ window.addEventListener('DOMContentLoaded', () => {
   const canvas = document.getElementById('stage');
   const renderer = engine.createStudioRenderer(canvas, cfg);
   const FRAME_MS = 1000 / cfg.gaya.fps;
+  const hudTimeEl = document.getElementById('hudTime');
+  const hudFpsEl = document.getElementById('hudFps');
+  const hudModeEl = document.getElementById('hudMode');
 
   const actors = [
     { x: 135, facing: 1, kostum: 'kakek_nenek', kulitIdx: 2, rambut: 'uban', ekspresi: 'netral', seed: 0.2, showTag: true, pose: { ...assets.POSES.netral } },
@@ -281,11 +284,12 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Pemanasan awal gelombang 1 & 2 agar Run 1 bebas lonjakan JIT/GPU
+  // Pemanasan awal gelombang 1 & 2
   updateShowcase15(0.1, 0.1);
   updateShowcase15(7.6, 7.6);
 
   let lastTs = performance.now();
+  let frameTick = 0;
   let recorder = null;
   let chunks = [];
   let videoUrl = null;
@@ -349,7 +353,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
     if (!withRec) {
       state.mode = 'play15';
-      document.getElementById('hudMode').textContent = 'PLAY 15S';
+      hudModeEl.textContent = 'PLAY 15S';
       return;
     }
 
@@ -415,23 +419,23 @@ window.addEventListener('DOMContentLoaded', () => {
       state.mode = 'idle';
       if (batchLeft > 1) {
         batchLeft--;
-        document.getElementById('hudMode').textContent = `JEDA (${3 - batchLeft}/3)`;
+        hudModeEl.textContent = `JEDA (${3 - batchLeft}/3)`;
         setTimeout(() => startRun(true), 800);
       } else {
         batchLeft = 0;
-        document.getElementById('hudMode').textContent = 'SELESAI';
+        hudModeEl.textContent = 'SELESAI';
       }
     };
 
     state.mode = 'record15';
-    document.getElementById('hudMode').textContent = batchLeft ? `● REC (${4 - batchLeft}/3)` : '● REC';
+    hudModeEl.textContent = batchLeft ? `● REC (${4 - batchLeft}/3)` : '● REC';
     recorder.start();
   }
 
   function loop(now) {
     requestAnimationFrame(loop);
     const deltaMs = now - lastTs;
-    if (deltaMs < FRAME_MS - 4.5) return;
+    if (deltaMs < FRAME_MS - 5.0) return;
     lastTs = now;
 
     if (state.mode === 'play15' || state.mode === 'record15') {
@@ -455,15 +459,17 @@ window.addEventListener('DOMContentLoaded', () => {
           recorder.stop();
         } else {
           state.mode = 'idle';
-          document.getElementById('hudMode').textContent = 'SHOWCASE';
+          hudModeEl.textContent = 'SHOWCASE';
         }
       }
     } else {
       updateManualView(now / 1000);
     }
 
-    document.getElementById('hudTime').textContent = `${Math.min(15.0, state.elapsed).toFixed(1)}s / 15.0s`;
-    document.getElementById('hudFps').textContent = `${Math.min(30, Math.round(1000 / Math.max(1, deltaMs)))} fps`;
+    if ((++frameTick % 6) === 0) {
+      hudTimeEl.textContent = `${Math.min(15.0, state.elapsed).toFixed(1)}s / 15.0s`;
+      hudFpsEl.textContent = `${Math.min(30, Math.round(1000 / Math.max(1, deltaMs)))} fps`;
+    }
   }
 
   document.getElementById('btnPlay15').onclick = () => { batchLeft = 0; startRun(false); };
