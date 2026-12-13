@@ -123,10 +123,10 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=11" defer></script>
-  <script src="./lib-backgrounds.js?v=11" defer></script>
-  <script src="./lib-assets.js?v=11" defer></script>
-  <script src="./rig-engine.js?v=11" defer></script>
+  <script src="./niche-config.js?v=12" defer></script>
+  <script src="./lib-backgrounds.js?v=12" defer></script>
+  <script src="./lib-assets.js?v=12" defer></script>
+  <script src="./rig-engine.js?v=12" defer></script>
 </head>
 <body>
 
@@ -201,13 +201,13 @@ window.addEventListener('DOMContentLoaded', () => {
   const hudModeEl = document.getElementById('hudMode');
 
   const actors = [
-    { x: 140, facing: 1, kostum: 'pejabat_berjas', kulitIdx: 0, rambut: 'klimis', ekspresi: 'senang', talkOpen: 0, seed: 0.2, showTag: true, pose: { ...assets.POSES.netral } },
-    { x: 290, facing: -1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', talkOpen: 0, seed: 1.1, showTag: true, pose: { ...assets.POSES.netral } },
-    { x: 445, facing: -1, kostum: 'ibu_ibu', kulitIdx: 1, rambut: 'hitam', ekspresi: 'kaget', talkOpen: 0, seed: 2.0, showTag: true, pose: { ...assets.POSES.netral } },
-    { x: 585, facing: -1, kostum: 'ojol', kulitIdx: 3, rambut: 'hitam', ekspresi: 'sedih', talkOpen: 0, seed: 2.8, showTag: true, pose: { ...assets.POSES.netral } }
+    { x: 130, facing: 1, kostum: 'pejabat_berjas', kulitIdx: 0, rambut: 'klimis', ekspresi: 'senang', talkOpen: 0, seed: 0.2, showTag: true, pose: { ...assets.POSES.netral } },
+    { x: 275, facing: -1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', talkOpen: 0, seed: 1.1, showTag: true, pose: { ...assets.POSES.netral } },
+    { x: 435, facing: -1, kostum: 'ibu_ibu', kulitIdx: 1, rambut: 'hitam', ekspresi: 'kaget', talkOpen: 0, seed: 2.0, showTag: true, pose: { ...assets.POSES.netral } },
+    { x: 590, facing: -1, kostum: 'ojol', kulitIdx: 3, rambut: 'hitam', ekspresi: 'sedih', talkOpen: 0, seed: 2.8, showTag: true, pose: { ...assets.POSES.netral } }
   ];
 
-  // Rangkaian 3 latar + 6 benda beranimasi + shot dekat bawaan saat dialog
+  // Benda ditempatkan di area yang tidak tertutup badan tokoh
   const BEATS = [
     {
       start: 0.0,
@@ -217,14 +217,14 @@ window.addEventListener('DOMContentLoaded', () => {
       weather: 'hujan',
       label: 'CP4 • Jalan + Lubang & Spanduk',
       props: [
-        { id: 'lubang_jalan', x: 360, y: 955 },
-        { id: 'spanduk', x: 225, y: 845 }
+        { id: 'lubang_jalan', x: 355, y: 945 },
+        { id: 'spanduk', x: 520, y: 935 }
       ],
       speakerIdx: 1,
       speakerName: 'Demonstran',
       text: 'Lubang sedalam ini kok disebut jalan mulus?',
-      camFrom: { zoom: 1.30, panX: 110, panY: 55 },
-      camTo: { zoom: 1.24, panX: 40, panY: 40 },
+      camFrom: { zoom: 1.24, panX: 50, panY: 35 },
+      camTo: { zoom: 1.18, panX: 0, panY: 25 },
       shakePeak: 4.0,
       poses: ['bereaksi', 'bicara', 'menunjuk', 'diam'],
       exprs: ['kaget', 'marah', 'marah', 'sedih']
@@ -237,14 +237,14 @@ window.addEventListener('DOMContentLoaded', () => {
       weather: 'cerah',
       label: 'CP4 • Ruang Rapat + Pita & Mik',
       props: [
-        { id: 'pita_peresmian', x: 360, y: 860 },
-        { id: 'mikrofon', x: 140, y: 865 }
+        { id: 'pita_peresmian', x: 355, y: 925 },
+        { id: 'mikrofon', x: 205, y: 925 }
       ],
       speakerIdx: 0,
       speakerName: 'Pejabat Berjas',
       text: 'Kita gunting pita dulu, masalah teknis belakangan!',
-      camFrom: { zoom: 1.32, panX: 270, panY: 55 },
-      camTo: { zoom: 1.26, panX: 160, panY: 45 },
+      camFrom: { zoom: 1.26, panX: 180, panY: 35 },
+      camTo: { zoom: 1.20, panX: 90, panY: 25 },
       shakePeak: 0,
       poses: ['bicara', 'diam', 'bereaksi', 'menunjuk'],
       exprs: ['senang', 'netral', 'kaget', 'netral']
@@ -257,14 +257,14 @@ window.addEventListener('DOMContentLoaded', () => {
       weather: 'cerah',
       label: 'CP4 • Warung + HP Live & Megafon',
       props: [
-        { id: 'hp_live', x: 585, y: 845 },
-        { id: 'megafon', x: 445, y: 850 }
+        { id: 'hp_live', x: 515, y: 925 },
+        { id: 'megafon', x: 205, y: 925 }
       ],
       speakerIdx: 3,
       speakerName: 'Driver Ojol',
       text: 'Kopi dingin, live jalan terus sampai pagi!',
-      camFrom: { zoom: 1.32, panX: -275, panY: 55 },
-      camTo: { zoom: 1.22, panX: -150, panY: 40 },
+      camFrom: { zoom: 1.26, panX: -180, panY: 35 },
+      camTo: { zoom: 1.18, panX: -90, panY: 25 },
       shakePeak: 5.0,
       poses: ['diam', 'menunjuk', 'bereaksi', 'bicara'],
       exprs: ['sedih', 'senang', 'kaget', 'senang']
@@ -362,15 +362,14 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Pemanasan awal 3 latar & 6 benda
   renderAt(1.2, 1.2);
   renderAt(6.2, 6.2);
   renderAt(11.2, 11.2);
 
-  // Ekstraktor timestamp sample dari container MP4/WebM hasil rekaman
+  // Ekstraktor timestamp frame dari container MP4 (moov di posisi mana pun) atau WebM
   async function extractFileFrameIntervals(blob) {
     const buf = new Uint8Array(await blob.arrayBuffer());
-    const timesSec = [];
+    const timesMs = [];
 
     function readU32(p) {
       return ((buf[p] << 24) | (buf[p + 1] << 16) | (buf[p + 2] << 8) | buf[p + 3]) >>> 0;
@@ -382,96 +381,89 @@ window.addEventListener('DOMContentLoaded', () => {
       return s;
     }
 
-    // Coba baca kotak MP4 (stts) terlebih dahulu
-    let moovPos = -1;
-    let i = 0;
-    while (i + 8 <= buf.length) {
-      const sz = readU32(i);
-      const type = readAscii(i + 4, 4);
-      if (type === 'moov') { moovPos = i + 8; break; }
-      if (sz < 8) break;
-      i += sz;
+    // Cari atom 'moov' di seluruh file
+    let moovStart = -1;
+    let moovEnd = -1;
+    let p = 0;
+    while (p + 8 <= buf.length) {
+      const sz = readU32(p);
+      const type = readAscii(p + 4, 4);
+      if (type === 'moov') {
+        moovStart = p + 8;
+        moovEnd = sz >= 8 ? Math.min(buf.length, p + sz) : buf.length;
+        break;
+      }
+      if (sz < 8 || p + sz > buf.length) break;
+      p += sz;
     }
 
-    if (moovPos !== -1) {
+    if (moovStart !== -1) {
       let timescale = 1000;
-      const sampleSizes = [];
       const sttsEntries = [];
+      let sampleCountHint = 0;
 
       function scanMp4(start, end) {
-        let pos = start;
-        while (pos + 8 <= end) {
-          const sz = readU32(pos);
-          const type = readAscii(pos + 4, 4);
-          if (sz < 8 || pos + sz > end) break;
-          if (type === 'mdhd' && pos + 32 <= end) {
-            const ver = buf[pos + 8];
-            timescale = ver === 1 ? readU32(pos + 24) : readU32(pos + 20);
-          } else if (type === 'stts' && pos + 16 <= end) {
-            const cnt = readU32(pos + 12);
-            let cur = pos + 16;
-            for (let k = 0; k < cnt && cur + 8 <= pos + sz; k++) {
-              sttsEntries.push({ count: readU32(cur), delta: readU32(cur + 4) });
-              cur += 8;
+        let cur = start;
+        while (cur + 8 <= end) {
+          const sz = readU32(cur);
+          const type = readAscii(cur + 4, 4);
+          if (sz < 8 || cur + sz > end) break;
+          if (type === 'mdhd' && cur + 32 <= end) {
+            const ver = buf[cur + 8];
+            timescale = ver === 1 ? readU32(cur + 24) : readU32(cur + 20);
+          } else if (type === 'stts' && cur + 16 <= end) {
+            const cnt = readU32(cur + 12);
+            let off = cur + 16;
+            for (let k = 0; k < cnt && off + 8 <= cur + sz; k++) {
+              sttsEntries.push({ count: readU32(off), delta: readU32(off + 4) });
+              off += 8;
             }
-          } else if (type === 'stsz' && pos + 20 <= end) {
-            const defSz = readU32(pos + 12);
-            const cnt = readU32(pos + 16);
-            if (defSz > 0) {
-              for (let k = 0; k < cnt; k++) sampleSizes.push(defSz);
-            } else {
-              let cur = pos + 20;
-              for (let k = 0; k < cnt && cur + 4 <= pos + sz; k++) {
-                sampleSizes.push(readU32(cur));
-                cur += 4;
-              }
-            }
+          } else if (type === 'stsz' && cur + 20 <= end) {
+            sampleCountHint = readU32(cur + 16);
           } else if (['trak', 'mdia', 'minf', 'stbl'].includes(type)) {
-            scanMp4(pos + 8, pos + sz);
+            scanMp4(cur + 8, cur + sz);
           }
-          pos += sz;
+          cur += sz;
         }
       }
 
-      scanMp4(moovPos, buf.length);
+      scanMp4(moovStart, moovEnd);
 
       if (sttsEntries.length && timescale > 0) {
         let curTicks = 0;
-        const limit = sampleSizes.length || 900;
-        for (let e = 0; e < sttsEntries.length && timesSec.length < limit; e++) {
+        const limit = sampleCountHint > 0 ? sampleCountHint : 900;
+        for (let e = 0; e < sttsEntries.length && timesMs.length < limit; e++) {
           const ent = sttsEntries[e];
-          for (let n = 0; n < ent.count && timesSec.length < limit; n++) {
-            timesSec.push((curTicks / timescale) * 1000);
+          for (let n = 0; n < ent.count && timesMs.length < limit; n++) {
+            timesMs.push((curTicks / timescale) * 1000);
             curTicks += ent.delta;
           }
         }
       }
     }
 
-    // Cadangan untuk container WebM (EBML Cluster + SimpleBlock/Block timecode)
-    if (timesSec.length < 2) {
+    // Cadangan WebM (Cluster + SimpleBlock)
+    if (timesMs.length < 2) {
       let timecodeScaleNs = 1000000;
-      for (let p = 0; p + 8 < Math.min(buf.length, 4096); p++) {
-        // ID TimecodeScale = 0x2AD7B1
-        if (buf[p] === 0x2A && buf[p + 1] === 0xD7 && buf[p + 2] === 0xB1) {
-          const szLen = buf[p + 3] & 0x7F;
+      for (let i = 0; i + 8 < Math.min(buf.length, 4096); i++) {
+        if (buf[i] === 0x2A && buf[i + 1] === 0xD7 && buf[i + 2] === 0xB1) {
+          const szLen = buf[i + 3] & 0x7F;
           let val = 0;
-          for (let b = 0; b < szLen && p + 4 + b < buf.length; b++) val = (val * 256) + buf[p + 4 + b];
+          for (let b = 0; b < szLen && i + 4 + b < buf.length; b++) val = (val * 256) + buf[i + 4 + b];
           if (val > 0) timecodeScaleNs = val;
         }
       }
 
       let clusterTc = 0;
-      for (let p = 0; p + 8 < buf.length; p++) {
-        // Cluster ID = 0x1F43B675
-        if (buf[p] === 0x1F && buf[p + 1] === 0x43 && buf[p + 2] === 0xB6 && buf[p + 3] === 0x75) {
-          let idx = p + 4;
+      for (let i = 0; i + 8 < buf.length; i++) {
+        if (buf[i] === 0x1F && buf[i + 1] === 0x43 && buf[i + 2] === 0xB6 && buf[i + 3] === 0x75) {
+          let idx = i + 4;
           const first = buf[idx++];
           let elSize = 0;
           if (first & 0x80) elSize = first & 0x7F;
-          else if (first & 0x40) elSize = ((first & 0x3F) << 8) | buf[idx++];
-          else if (first & 0x20) elSize = ((first & 0x1F) << 16) | (buf[idx++] << 8) | buf[idx++];
-          else if (first & 0x10) elSize = ((first & 0x0F) << 24) | (buf[idx++] << 16) | (buf[idx++] << 8) | buf[idx++];
+          else if (first & 0x40) { elSize = ((first & 0x3F) << 8) | buf[idx++]; }
+          else if (first & 0x20) { elSize = ((first & 0x1F) << 16) | (buf[idx++] << 8) | buf[idx++]; }
+          else if (first & 0x10) { elSize = ((first & 0x0F) << 24) | (buf[idx++] << 16) | (buf[idx++] << 8) | buf[idx++]; }
           const endCluster = Math.min(buf.length, idx + elSize);
           while (idx + 3 < endCluster) {
             if (buf[idx] === 0xE7) {
@@ -492,7 +484,7 @@ window.addEventListener('DOMContentLoaded', () => {
                 const relTc = (buf[bStart + 1] << 8) | buf[bStart + 2];
                 if (trackNum === 1) {
                   const ms = ((clusterTc + relTc) * timecodeScaleNs) / 1e6;
-                  if (!timesSec.length || ms > timesSec[timesSec.length - 1]) timesSec.push(ms);
+                  if (!timesMs.length || ms > timesMs[timesMs.length - 1]) timesMs.push(ms);
                 }
               }
               idx = bStart + bLen;
@@ -500,19 +492,19 @@ window.addEventListener('DOMContentLoaded', () => {
               idx++;
             }
           }
-          p = endCluster - 1;
+          i = endCluster - 1;
         }
       }
     }
 
     const intervals = [];
-    for (let k = 1; k < timesSec.length; k++) {
-      const dt = timesSec[k] - timesSec[k - 1];
+    for (let k = 1; k < timesMs.length; k++) {
+      const dt = timesMs[k] - timesMs[k - 1];
       if (dt > 0 && dt < 2000) intervals.push(dt);
     }
     return {
-      frameCount: timesSec.length,
-      durationSec: timesSec.length > 1 ? (timesSec[timesSec.length - 1] - timesSec[0]) / 1000 : 0,
+      frameCount: timesMs.length,
+      durationSec: timesMs.length > 1 ? (timesMs[timesMs.length - 1] - timesMs[0]) / 1000 : 0,
       intervals
     };
   }
