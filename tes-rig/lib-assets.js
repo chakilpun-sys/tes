@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const EXPECTED_VERSION = '7.1.0';
+  const EXPECTED_VERSION = '7.2.0';
   window.STUDIO_MODULES = window.STUDIO_MODULES || {};
   window.STUDIO_MODULES['lib-assets'] = EXPECTED_VERSION;
 
@@ -114,13 +114,19 @@
 
   const EXPRESSIONS = ['netral', 'senang', 'kaget', 'takut', 'marah', 'sedih'];
 
+  // 11 benda beranimasi (6 utama CP4 + 5 tambahan penutup Fase 1)
   const PROPS = {
     lubang_jalan: { id: 'lubang_jalan', label: 'Lubang Jalan' },
     spanduk: { id: 'spanduk', label: 'Spanduk Demo' },
     pita_peresmian: { id: 'pita_peresmian', label: 'Pita Peresmian' },
     hp_live: { id: 'hp_live', label: 'HP Live' },
     mikrofon: { id: 'mikrofon', label: 'Mikrofon' },
-    megafon: { id: 'megafon', label: 'Megafon' }
+    megafon: { id: 'megafon', label: 'Megafon' },
+    tanaman_tumbuh: { id: 'tanaman_tumbuh', label: 'Tanaman Tumbuh' },
+    pintu_ayun: { id: 'pintu_ayun', label: 'Pintu Berayun' },
+    grafik_naik_turun: { id: 'grafik_naik_turun', label: 'Grafik Saham/Kripto' },
+    koin_jatuh: { id: 'koin_jatuh', label: 'Koin Jatuh' },
+    amplop: { id: 'amplop', label: 'Amplop' }
   };
 
   const POSES = {
