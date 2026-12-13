@@ -206,31 +206,73 @@
     const groundY = Math.round(H * 0.70); // 896 px
 
     const ctx = canvas.getContext('2d', { alpha: false });
+
+    // 1 Texture Atlas tunggal (1024x2048) untuk menghilangkan pergantian tekstur GPU per frame
+    const ATLAS_W = 1024;
+    const ATLAS_H = 2048;
+    const atlasCanvas = document.createElement('canvas');
+    atlasCanvas.width = ATLAS_W;
+    atlasCanvas.height = ATLAS_H;
+    const atlasCtx = atlasCanvas.getContext('2d');
+
+    let packX = 2;
+    let packY = 2;
+    let packRowH = 0;
     const partCache = new Map();
 
     function getSprite(key, minX, minY, w, h, drawFn) {
       let spr = partCache.get(key);
       if (spr) return spr;
 
-      const c = document.createElement('canvas');
-      c.width = Math.ceil(w);
-      c.height = Math.ceil(h);
-      const sc = c.getContext('2d');
-      sc.translate(-minX, -minY);
-      sc.lineCap = 'round';
-      sc.lineJoin = 'round';
-      sc.lineWidth = baseLineW;
-      sc.strokeStyle = strokeCol;
+      const cw = Math.ceil(w);
+      const ch = Math.ceil(h);
 
-      drawFn(sc);
+      if (packX + cw + 2 > ATLAS_W) {
+        packX = 2;
+        packY += packRowH + 2;
+        packRowH = 0;
+      }
 
-      spr = { canvas: c, ox: minX, oy: minY, w, h };
+      if (packY + ch + 2 <= ATLAS_H) {
+        const ax = packX;
+        const ay = packY;
+        packX += cw + 2;
+        if (ch > packRowH) packRowH = ch;
+
+        atlasCtx.save();
+        atlasCtx.beginPath();
+        atlasCtx.rect(ax, ay, cw, ch);
+        atlasCtx.clip();
+        atlasCtx.translate(ax - minX, ay - minY);
+        atlasCtx.lineCap = 'round';
+        atlasCtx.lineJoin = 'round';
+        atlasCtx.lineWidth = baseLineW;
+        atlasCtx.strokeStyle = strokeCol;
+
+        drawFn(atlasCtx);
+        atlasCtx.restore();
+
+        spr = { tex: atlasCanvas, ax, ay, aw: cw, ah: ch, ox: minX, oy: minY, w: cw, h: ch };
+      } else {
+        const c = document.createElement('canvas');
+        c.width = cw;
+        c.height = ch;
+        const sc = c.getContext('2d');
+        sc.translate(-minX, -minY);
+        sc.lineCap = 'round';
+        sc.lineJoin = 'round';
+        sc.lineWidth = baseLineW;
+        sc.strokeStyle = strokeCol;
+        drawFn(sc);
+        spr = { tex: c, ax: 0, ay: 0, aw: cw, ah: ch, ox: minX, oy: minY, w: cw, h: ch };
+      }
+
       partCache.set(key, spr);
       return spr;
     }
 
     function blitSprite(spr) {
-      ctx.drawImage(spr.canvas, spr.ox, spr.oy);
+      ctx.drawImage(spr.tex, spr.ax, spr.ay, spr.aw, spr.ah, spr.ox, spr.oy, spr.w, spr.h);
     }
 
     function paintPart(sc, path, shadePath, fillCol) {
@@ -307,17 +349,11 @@
       }
     }
 
-    const cloudCanvas = document.createElement('canvas');
-    cloudCanvas.width = 220;
-    cloudCanvas.height = 95;
-    (function buildCloudSprite() {
-      const c = cloudCanvas.getContext('2d');
-      c.lineCap = 'round';
-      c.lineJoin = 'round';
-      c.strokeStyle = strokeCol;
-      c.lineWidth = baseLineW;
-      c.fillStyle = pal.awan;
+    buildBg(bgDay, false);
+    buildBg(bgRain, true);
 
+    const cloudSpr = getSprite('env:cloud', 0, 0, 220, 95, (c) => {
+      c.fillStyle = pal.awan;
       c.beginPath();
       c.moveTo(56, 74);
       c.arc(68, 52, 22, Math.PI * 0.65, Math.PI * 1.62);
@@ -327,13 +363,9 @@
       c.closePath();
       c.fill();
       c.stroke();
-    })();
+    });
 
-    const crowdCanvas = document.createElement('canvas');
-    crowdCanvas.width = W;
-    crowdCanvas.height = 200;
-    (function buildCrowd() {
-      const c = crowdCanvas.getContext('2d');
+    const crowdSpr = getSprite('env:crowd', 0, 0, W, 200, (c) => {
       c.fillStyle = pal.siluetMassa;
       for (let i = 0; i < 11; i++) {
         const cx = 50 + i * 62;
@@ -344,10 +376,7 @@
         c.arc(cx, 200 - ch + 17, 18, 0, Math.PI * 2);
         c.fill();
       }
-    })();
-
-    buildBg(bgDay, false);
-    buildBg(bgRain, true);
+    });
 
     function getThighSprite(pantCol) {
       return getSprite('thigh:' + pantCol, -18, -10, 36, RIG.thighLen + 20, (sc) => {
@@ -813,7 +842,7 @@
 
       if (actor.showTag) {
         const tagSpr = getTagSprite(costume.label);
-        ctx.drawImage(tagSpr.canvas, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy);
+        ctx.drawImage(tagSpr.tex, tagSpr.ax, tagSpr.ay, tagSpr.aw, tagSpr.ah, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy, tagSpr.w, tagSpr.h);
       }
     }
 
@@ -835,21 +864,21 @@
       ctx.scale(driftZoom, driftZoom);
       ctx.translate(-W / 2, -H / 2);
 
-      // 1. Latar statis (1x blit)
+      // 1. Latar statis
       ctx.drawImage(heavy ? bgRain : bgDay, 0, 0);
 
-      // 2. Gerak sekitar: awan terpisah
+      // 2. Gerak sekitar: awan dari atlas tunggal
       const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
       const cloudX2 = (((nowSec * 11) + 460) % (W + 260)) - 230;
-      ctx.drawImage(cloudCanvas, cloudX1, 115);
-      ctx.drawImage(cloudCanvas, cloudX2, 248);
+      ctx.drawImage(cloudSpr.tex, cloudSpr.ax, cloudSpr.ay, cloudSpr.aw, cloudSpr.ah, cloudX1, 115, cloudSpr.w, cloudSpr.h);
+      ctx.drawImage(cloudSpr.tex, cloudSpr.ax, cloudSpr.ay, cloudSpr.aw, cloudSpr.ah, cloudX2, 248, cloudSpr.w, cloudSpr.h);
 
-      // 3. Keramaian siluet
+      // 3. Keramaian siluet dari atlas tunggal
       let swayX = 0;
       if (heavy) {
         swayX = Math.sin(nowSec * 4.5) * 6;
         const swayY = Math.abs(Math.cos(nowSec * 4.5)) * 3;
-        ctx.drawImage(crowdCanvas, swayX, groundY - 196 + swayY);
+        ctx.drawImage(crowdSpr.tex, crowdSpr.ax, crowdSpr.ay, crowdSpr.aw, crowdSpr.ah, swayX, groundY - 196 + swayY, crowdSpr.w, crowdSpr.h);
       }
 
       // 4. Gerak sekitar: rumpun rumput
@@ -865,7 +894,7 @@
       }
       ctx.stroke();
 
-      // 5. Render tokoh (maksimal 4 tokoh)
+      // 5. Render 4 tokoh dari atlas tunggal
       const actors = opts.actors || [];
       let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
@@ -878,7 +907,7 @@
 
       ctx.restore();
 
-      // 6. Hujan vektor ringan (28 garis dalam 1x stroke, menggantikan 720x1920 alpha blit)
+      // 6. Hujan vektor 1x stroke
       let rainOffset = 0;
       if (heavy) {
         const oy = (nowSec * 820) % H;
@@ -896,10 +925,10 @@
         ctx.stroke();
       }
 
-      // 7. Kapsul label dari cache
+      // 7. Kapsul label dari atlas tunggal
       if (opts.label) {
         const bSpr = getBannerSprite(opts.label);
-        ctx.drawImage(bSpr.canvas, 40 + bSpr.ox, 122 + bSpr.oy);
+        ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, 40 + bSpr.ox, 122 + bSpr.oy, bSpr.w, bSpr.h);
       }
 
       lastMotionHash = (
