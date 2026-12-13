@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Studio Animasi Satir — Produksi Final</title>
+  <style>
+    :root {
+      --bg: #141211;
+      --card: #1f1b19;
+      --border: #3a312d;
+      --text: #f5efe6;
+      --muted: #b8aba0;
+      --accent: #f2c14e;
+      --ok: #6dbe45;
+      --danger: #d64545;
+      --blue: #3a7bd5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    header, .panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    header h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    header p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .boot-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(109, 190, 69, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(109, 190, 69, 0.4);
+      word-break: break-word;
+    }
+    .boot-badge.err {
+      background: rgba(214, 69, 69, 0.2);
+      color: #ff8e8e;
+      border-color: var(--danger);
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      position: relative;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud-live {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(20, 18, 17, 0.84);
+      padding: 5px 9px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .narration-box {
+      background: #26211e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    input[type="url"], select, textarea {
+      width: 100%;
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 140px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.4;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: #2b2522;
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: var(--ok); color: #141211; }
+    button.record { background: var(--danger); color: #fff; }
+    button.accent { background: var(--accent); color: #141211; }
+    button.blue { background: var(--blue); color: #fff; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .status-line {
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--muted);
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1 id="studioTitle">Studio Animasi Satir — Produksi Final</h1>
+    <p>Auto-layout benda per latar, narator Gemini TTS 2 kelompok (potong hening 0.50d + crossfade 20ms), serta BGM auto-ducking & SFX otomatis.</p>
+    <div id="bootStatus" class="boot-badge">Memuat modul studio v8.0.0...</div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+    <div class="hud-live">
+      <span id="hudBeat">K1/4</span>
+      <span id="hudTime">0.0s / 13.0s</span>
+      <span id="hudFps">30 fps</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="narrationLive" class="narration-box">POV Narator: siap produksi.</div>
+
+    <div class="panel-title">1. Profil Channel & Suara Narator</div>
+    <div class="grid-2">
+      <div class="field-group">
+        <label>Profil Channel</label>
+        <select id="profileSelect"></select>
+      </div>
+      <div class="field-group">
+        <label>Suara Gemini TTS</label>
+        <select id="voiceSelect">
+          <option value="Puck">Puck (Narator Satir)</option>
+          <option value="Charon">Charon (Berat & Tegas)</option>
+          <option value="Fenrir">Fenrir (Enerjik)</option>
+          <option value="Kore">Kore (Wanita Jernih)</option>
+          <option value="Aoede">Aoede (Wanita Ekspresif)</option>
+          <option value="Zephyr">Zephyr (Santai)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label>URL Endpoint GAS TTS (Otomatis Tersimpan di HP)</label>
+      <input type="url" id="ttsEndpointUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+    </div>
+
+    <button id="btnProcessAudio" class="accent">⚙️ Proses Narasi TTS & Sinkronkan Video</button>
+
+    <div class="panel-title">2. Pratinjau & Rekam Video Final</div>
+    <div class="btn-row">
+      <button id="btnPlaySync" class="primary">▶️ Putar Pratinjau</button>
+      <button id="btnRecSync" class="record">⏺️ Rekam Video Final</button>
+    </div>
+    <button id="btnStopAll">⏹️ Hentikan</button>
+    <button id="btnDownload" class="blue" style="display:none;">⬇️ Unduh Video Final</button>
+
+    <div class="panel-title">3. Naskah Episode (JSON Auto-Anchor)</div>
+    <div class="grid-2">
+      <div class="field-group">
+        <label>Pilih Preset Episode</label>
+        <select id="presetSelect">
+          <option value="eps1">Eps 1: Aspal & Kolam Dadakan</option>
+          <option value="eps2">Eps 2: Rapat Kopi & Grafik</option>
+          <option value="template">Template Kosong (4 Adegan)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label>&nbsp;</label>
+        <button id="btnLoadPreset">📥 Muat Preset</button>
+      </div>
+    </div>
+    <textarea id="scriptEditor"></textarea>
+    <button id="btnApplyScript">🔄 Terapkan Naskah ke Panggung</button>
+    <div class="hint">Benda cukup ditulis ID-nya saja (misal: "props": ["grafik_naik_turun"]). Posisi otomatis menyesuaikan dinding/lantai tanpa menabrak kaki tokoh.</div>
+
+    <div id="statusSummary" class="status-line">Status: Siap memuat naskah.</div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  const MODULE_FILES = ['niche-config.js', 'lib-backgrounds.js', 'lib-assets.js', 'rig-engine.js'];
+  const VERSION_TAG = 'v=800';
+  const SEARCH_DIRS = ['./tes-rig/', './rig/', './'];
+
+  function tryLoadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve(src);
+      s.onerror = () => {
+        s.remove();
+        reject(new Error(src));
+      };
+      document.head.appendChild(s);
+    });
+  }
+
+  async function loadScriptWithFallback(filename) {
+    for (let i = 0; i < SEARCH_DIRS.length; i++) {
+      try {
+        return await tryLoadScript(`${SEARCH_DIRS[i]}${filename}?${VERSION_TAG}`);
+      } catch (_) {}
+    }
+    throw new Error(`Gagal memuat ${filename} di folder tes-rig/, rig/, maupun root.`);
+  }
+
+  async function bootStudio() {
+    const bootEl = document.getElementById('bootStatus');
+    let loadedFrom = '';
+    try {
+      for (let i = 0; i < MODULE_FILES.length; i++) {
+        loadedFrom = await loadScriptWithFallback(MODULE_FILES[i]);
+      }
+    } catch (err) {
+      bootEl.className = 'boot-badge err';
+      bootEl.textContent = `ERROR MODUL: ${err.message}`;
+      return;
+    }
+
+    const integrity = window.RIG_ENGINE.checkModuleIntegrity();
+    if (!integrity.ok) {
+      bootEl.className = 'boot-badge err';
+      bootEl.textContent = 'PERINGATAN VERSI: ' + integrity.mismatched.join(', ');
+      return;
+    }
+
+    const cfg = window.NICHE_CONFIG;
+    const assets = window.LIB_ASSETS;
+    const engine = window.RIG_ENGINE;
+    const canvas = document.getElementById('stage');
+    const renderer = engine.createStudioRenderer(canvas, cfg);
+    const FRAME_MS = 1000 / cfg.gaya.fps;
+    const RADIUS_SEC = cfg.audioRules.radiusCutSec;
+    const CROSSFADE_SEC = cfg.audioRules.crossfadeSec;
+    const folderLabel = loadedFrom.replace(/rig-engine\.js.*$/, '');
+
+    bootEl.textContent = `Studio Siap (${folderLabel}) • Modul v${integrity.expected} • Auto-Anchor & BGM Aktif`;
+
+    const PRESETS = {
+      eps1: [
+        {
+          id: 'K1',
+          dur: 3.2,
+          narration: 'Pagi hari aspal baru diresmikan, sorenya langsung jadi kolam dadakan.',
+          bgId: 'jalan',
+          timeOfDay: 'pagi',
+          weather: 'cerah',
+          props: ['lubang_jalan'],
+          cameoActorIdx: 1,
+          cameoSpeaker: 'Demonstran',
+          cameoText: 'Kolam gratis nih!',
+          camFrom: { zoom: 1.15, panX: 25, panY: 18 },
+          camTo: { zoom: 1.08, panX: 0, panY: 12 },
+          poses: ['diam', 'menunjuk', 'bereaksi', 'diam'],
+          exprs: ['senang', 'marah', 'kaget', 'netral']
+        },
+        {
+          id: 'K2',
+          dur: 3.4,
+          narration: 'Di ruang rapat, semua sepakat masalah teknis diurus tahun depan.',
+          bgId: 'ruang_rapat',
+          timeOfDay: 'sore',
+          weather: 'cerah',
+          props: ['pita_peresmian'],
+          cameoActorIdx: 0,
+          cameoSpeaker: 'Pejabat Berjas',
+          cameoText: 'Yang penting gunting pita!',
+          camFrom: { zoom: 1.16, panX: 110, panY: 18 },
+          camTo: { zoom: 1.10, panX: 55, panY: 12 },
+          poses: ['bicara', 'silang_tangan', 'diam', 'diam'],
+          exprs: ['senang', 'sinis', 'netral', 'sedih']
+        },
+        {
+          id: 'K3',
+          dur: 3.2,
+          narration: 'Sementara di warung kopi, grafik naik turun tapi dompet tetap datar.',
+          bgId: 'warung_kopi',
+          timeOfDay: 'malam',
+          weather: 'cerah',
+          props: ['grafik_naik_turun'],
+          cameoActorIdx: 3,
+          cameoSpeaker: 'Ojol',
+          cameoText: 'Orderan sepi...',
+          camFrom: { zoom: 1.14, panX: -70, panY: 15 },
+          camTo: { zoom: 1.07, panX: -30, panY: 10 },
+          poses: ['diam', 'diam', 'bereaksi', 'berdiri_sedih'],
+          exprs: ['netral', 'netral', 'kaget', 'sedih']
+        },
+        {
+          id: 'K4',
+          dur: 3.4,
+          narration: 'Besoknya papan proyek baru dipasang di sebelah lubang lama.',
+          bgId: 'jalan',
+          timeOfDay: 'pagi',
+          weather: 'hujan',
+          props: ['lubang_jalan', 'papan_proyek_baru', 'gerobak_kopi'],
+          cameoActorIdx: 2,
+          cameoSpeaker: 'Ibu-ibu',
+          cameoText: 'Lagi, Bu?!',
+          camFrom: { zoom: 1.12, panX: 0, panY: 16 },
+          camTo: { zoom: 1.04, panX: 0, panY: 10 },
+          poses: ['netral', 'menunjuk', 'bereaksi', 'diam'],
+          exprs: ['senang', 'marah', 'kaget', 'sedih']
+        }
+      ],
+      eps2: [
+        {
+          id: 'K1',
+          dur: 3.3,
+          narration: 'Katanya harga bahan pokok terkendali, tapi ibu-ibu di pasar langsung senyum tipis.',
+          bgId: 'pasar_tradisional',
+          timeOfDay: 'pagi',
+          weather: 'cerah',
+          props: ['spanduk_protes'],
+          cameoActorIdx: 2,
+          cameoSpeaker: 'Ibu-ibu',
+          cameoText: 'Terkendali dari mana?!',
+          camFrom: { zoom: 1.14, panX: -35, panY: 15 },
+          camTo: { zoom: 1.07, panX: 0, panY: 10 },
+          poses: ['bicara', 'diam', 'menunjuk', 'diam'],
+          exprs: ['senang', 'netral', 'marah', 'netral']
+        },
+        {
+          id: 'K2',
+          dur: 3.3,
+          narration: 'Di kantor pelayanan, berkas menumpuk rapi menunggu tanda tangan yang lagi dinas luar.',
+          bgId: 'kantor_kelurahan',
+          timeOfDay: 'pagi',
+          weather: 'cerah',
+          props: ['tumpukan_berkas'],
+          cameoActorIdx: 3,
+          cameoSpeaker: 'Ojol',
+          cameoText: 'Dari pagi nunggu nih!',
+          camFrom: { zoom: 1.15, panX: 40, panY: 15 },
+          camTo: { zoom: 1.08, panX: 10, panY: 10 },
+          poses: ['diam', 'silang_tangan', 'diam', 'pegang_kepala'],
+          exprs: ['netral', 'sinis', 'sedih', 'kaget']
+        },
+        {
+          id: 'K3',
+          dur: 3.2,
+          narration: 'Saat konferensi pers digelar, semua pertanyaan dijawab dengan kalimat normatif.',
+          bgId: 'studio_berita',
+          timeOfDay: 'malam',
+          weather: 'cerah',
+          props: ['grafik_naik_turun'],
+          cameoActorIdx: 0,
+          cameoSpeaker: 'Pejabat Berjas',
+          cameoText: 'Sedang kita kaji!',
+          camFrom: { zoom: 1.16, panX: 80, panY: 16 },
+          camTo: { zoom: 1.09, panX: 30, panY: 10 },
+          poses: ['bicara', 'bereaksi', 'diam', 'diam'],
+          exprs: ['senang', 'marah', 'sinis', 'netral']
+        },
+        {
+          id: 'K4',
+          dur: 3.4,
+          narration: 'Warga pun pulang menerobos hujan sambil tetap bayar parkir dua ribu.',
+          bgId: 'perumahan',
+          timeOfDay: 'sore',
+          weather: 'hujan',
+          props: ['kerucut_jalan', 'gerobak_kopi'],
+          cameoActorIdx: 1,
+          cameoSpeaker: 'Demonstran',
+          cameoText: 'Pas banget uangnya!',
+          camFrom: { zoom: 1.12, panX: 0, panY: 16 },
+          camTo: { zoom: 1.04, panX: 0, panY: 10 },
+          poses: ['diam', 'berdiri_sedih', 'diam', 'membungkuk'],
+          exprs: ['netral', 'sedih', 'kaget', 'sedih']
+        }
+      ],
+      template: [
+        {
+          id: 'K1',
+          dur: 3.2,
+          narration: 'Kalimat pembuka masalah utama yang menarik perhatian penonton.',
+          bgId: 'jalan',
+          timeOfDay: 'pagi',
+          weather: 'cerah',
+          props: ['lubang_jalan'],
+          cameoActorIdx: 1,
+          cameoSpeaker: 'Warga',
+          cameoText: 'Waduh, mulai lagi!',
+          camFrom: { zoom: 1.14, panX: 20, panY: 15 },
+          camTo: { zoom: 1.07, panX: 0, panY: 10 },
+          poses: ['diam', 'menunjuk', 'bereaksi', 'diam'],
+          exprs: ['netral', 'marah', 'kaget', 'netral']
+        },
+        {
+          id: 'K2',
+          dur: 3.2,
+          narration: 'Kalimat kedua menyoroti alasan atau rapat di balik layar.',
+          bgId: 'ruang_rapat',
+          timeOfDay: 'sore',
+          weather: 'cerah',
+          props: ['pita_peresmian'],
+          cameoActorIdx: 0,
+          cameoSpeaker: 'Pejabat',
+          cameoText: 'Aman terkendali!',
+          camFrom: { zoom: 1.15, panX: 80, panY: 15 },
+          camTo: { zoom: 1.08, panX: 40, panY: 10 },
+          poses: ['bicara', 'diam', 'diam', 'diam'],
+          exprs: ['senang', 'netral', 'netral', 'sedih']
+        },
+        {
+          id: 'K3',
+          dur: 3.2,
+          narration: 'Kalimat ketiga menunjukkan dampak nyata di lapangan.',
+          bgId: 'warung_kopi',
+          timeOfDay: 'malam',
+          weather: 'cerah',
+          props: ['grafik_naik_turun'],
+          cameoActorIdx: 3,
+          cameoSpeaker: 'Ojol',
+          cameoText: 'Dompet menjerit...',
+          camFrom: { zoom: 1.14, panX: -60, panY: 15 },
+          camTo: { zoom: 1.07, panX: -20, panY: 10 },
+          poses: ['diam', 'diam', 'bereaksi', 'berdiri_sedih'],
+          exprs: ['netral', 'netral', 'kaget', 'sedih']
+        },
+        {
+          id: 'K4',
+          dur: 3.4,
+          narration: 'Kalimat penutup satir yang bikin penonton senyum pahit.',
+          bgId: 'jalan',
+          timeOfDay: 'pagi',
+          weather: 'hujan',
+          props: ['papan_proyek_baru', 'gerobak_kopi'],
+          cameoActorIdx: 2,
+          cameoSpeaker: 'Ibu-ibu',
+          cameoText: 'Ya sudahlah!',
+          camFrom: { zoom: 1.12, panX: 0, panY: 15 },
+          camTo: { zoom: 1.04, panX: 0, panY: 10 },
+          poses: ['netral', 'menunjuk', 'bereaksi', 'diam'],
+          exprs: ['senang', 'marah', 'kaget', 'sedih']
+        }
+      ]
+    };
+
+    const profileSelectEl = document.getElementById('profileSelect');
+    const voiceSelectEl = document.getElementById('voiceSelect');
+    const urlInputEl = document.getElementById('ttsEndpointUrl');
+    const scriptEditorEl = document.getElementById('scriptEditor');
+    const statusSummaryEl = document.getElementById('statusSummary');
+
+    Object.values(cfg.CHANNEL_PROFILES).forEach((p) => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      opt.textContent = `${p.namaChannel} (${p.handle})`;
+      profileSelectEl.appendChild(opt);
+    });
+
+    const savedProfile = localStorage.getItem('studio_profile_id') || cfg.activeProfileId;
+    if (cfg.CHANNEL_PROFILES[savedProfile]) {
+      profileSelectEl.value = savedProfile;
+      cfg.applyProfile(savedProfile);
+    }
+    voiceSelectEl.value = localStorage.getItem('studio_tts_voice') || cfg.channel.defaultVoice || 'Puck';
+    urlInputEl.value = localStorage.getItem('studio_tts_url') || '';
+
+    document.getElementById('studioTitle').textContent = `Studio ${cfg.channel.namaChannel} (${cfg.channel.handle})`;
+
+    profileSelectEl.addEventListener('change', () => {
+      const ch = cfg.applyProfile(profileSelectEl.value);
+      localStorage.setItem('studio_profile_id', ch.id);
+      voiceSelectEl.value = ch.defaultVoice;
+      localStorage.setItem('studio_tts_voice', ch.defaultVoice);
+      document.getElementById('studioTitle').textContent = `Studio ${ch.namaChannel} (${ch.handle})`;
+      updateStatusSummary();
+    });
+
+    voiceSelectEl.addEventListener('change', () => {
+      localStorage.setItem('studio_tts_voice', voiceSelectEl.value);
+    });
+
+    urlInputEl.addEventListener('change', () => {
+      localStorage.setItem('studio_tts_url', urlInputEl.value.trim());
+    });
+
+    const actors = [
+      { x: 130, facing: 1, kostum: 'pejabat_berjas', kulitIdx: 0, ekspresi: 'senang', talkOpen: 0, seed: 0.2, pose: { ...assets.POSES.netral } },
+      { x: 275, facing: -1, kostum: 'demonstran', kulitIdx: 1, ekspresi: 'marah', talkOpen: 0, seed: 1.1, pose: { ...assets.POSES.netral } },
+      { x: 435, facing: -1, kostum: 'ibu_ibu', kulitIdx: 1, ekspresi: 'kaget', talkOpen: 0, seed: 2.0, pose: { ...assets.POSES.netral } },
+      { x: 590, facing: -1, kostum: 'ojol', kulitIdx: 3, ekspresi: 'sedih', talkOpen: 0, seed: 2.8, pose: { ...assets.POSES.netral } }
+    ];
+
+    let rawBeats = JSON.parse(localStorage.getItem('studio_last_script') || 'null') || JSON.parse(JSON.stringify(PRESETS.eps1));
+    let beats = [];
+    let totalDur = 0;
+
+    function rebuildTimeline() {
+      let cursor = 0;
+      beats = rawBeats.map((b, idx) => {
+        const dur = Math.max(0.8, Number(b.dur) || 3.2);
+        const start = cursor;
+        const end = cursor + dur;
+        cursor = end;
+        return { ...b, id: b.id || `K${idx + 1}`, dur, start, end };
+      });
+      totalDur = cursor;
+      scriptEditorEl.value = JSON.stringify(rawBeats, null, 2);
+      localStorage.setItem('studio_last_script', scriptEditorEl.value);
+    }
+    rebuildTimeline();
+
+    let audioCtx = null;
+    let masterAudioBuffer = null;
+    let activeAudioNodes = [];
+    let bgmGainNode = null;
+    let rainGainNode = null;
+    let lastCameoBeatIdx = -1;
+    let audioStatusLabel = 'Belum diproses (pakai durasi default)';
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function stopAllAudio() {
+      activeAudioNodes.forEach((n) => {
+        try { if (n.stop) n.stop(); } catch (_) {}
+        try { if (n.disconnect) n.disconnect(); } catch (_) {}
+      });
+      activeAudioNodes = [];
+      bgmGainNode = null;
+      rainGainNode = null;
+    }
+
+    function buildLoopingBgmBuffer(ctx) {
+      const sr = ctx.sampleRate || 44100;
+      const loopSec = 4.0;
+      const buf = ctx.createBuffer(1, Math.floor(loopSec * sr), sr);
+      const data = buf.getChannelData(0);
+      const notes = [261.63, 329.63, 392.00, 440.00, 349.23, 293.66, 392.00, 329.63];
+      const stepSec = loopSec / notes.length;
+
+      for (let idx = 0; idx < notes.length; idx++) {
+        const f = notes[idx];
+        const t0 = idx * stepSec;
+        const i0 = Math.floor(t0 * sr);
+        const i1 = Math.min(data.length, Math.floor((t0 + stepSec * 0.85) * sr));
+        for (let i = i0; i < i1; i++) {
+          const lt = (i - i0) / sr;
+          const env = Math.min(1, lt / 0.02) * Math.exp(-lt * 4.5);
+          data[i] += (0.55 * Math.sin(2 * Math.PI * f * lt) + 0.25 * Math.sin(2 * Math.PI * (f * 0.5) * lt)) * env;
+        }
+      }
+      return buf;
+    }
+
+    function buildRainNoiseBuffer(ctx) {
+      const sr = ctx.sampleRate || 44100;
+      const len = sr * 2;
+      const buf = ctx.createBuffer(1, len, sr);
+      const data = buf.getChannelData(0);
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.08 * white) / 1.08;
+        data[i] = last * 1.8;
+      }
+      return buf;
+    }
+
+    function triggerPopSfx(destNode) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(860, now + 0.07);
+      gain.gain.setValueAtTime(cfg.audioRules.sfxPopGain, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      if (destNode) gain.connect(destNode);
+      osc.start(now);
+      osc.stop(now + 0.09);
+    }
+
+    function toMonoFloat32(audioBuffer) {
+      const len = audioBuffer.length;
+      const chCount = audioBuffer.numberOfChannels;
+      if (chCount === 1) return new Float32Array(audioBuffer.getChannelData(0));
+      const out = new Float32Array(len);
+      for (let c = 0; c < chCount; c++) {
+        const data = audioBuffer.getChannelData(c);
+        for (let i = 0; i < len; i++) out[i] += data[i] / chCount;
+      }
+      return out;
+    }
+
+    async function resampleBufferIfNeeded(audioBuffer, targetSr) {
+      if (audioBuffer.sampleRate === targetSr) return audioBuffer;
+      const targetLen = Math.max(1, Math.round(audioBuffer.duration * targetSr));
+      const offline = new OfflineAudioContext(1, targetLen, targetSr);
+      const src = offline.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(offline.destination);
+      src.start(0);
+      return await offline.startRendering();
+    }
+
+    function computeWindowRms(samples, sr, centerSec, halfWinSec) {
+      const i0 = Math.max(0, Math.floor((centerSec - halfWinSec) * sr));
+      const i1 = Math.min(samples.length, Math.ceil((centerSec + halfWinSec) * sr));
+      if (i1 <= i0) return 0;
+      let sum = 0;
+      for (let i = i0; i < i1; i++) sum += samples[i] * samples[i];
+      return Math.sqrt(sum / (i1 - i0));
+    }
+
+    function detectActiveSpeechBounds(samples, sr) {
+      const totalSec = samples.length / sr;
+      let first = 0, last = totalSec;
+      for (let t = 0; t < totalSec; t += 0.02) {
+        if (computeWindowRms(samples, sr, t, 0.02) > 0.008) { first = Math.max(0, t - 0.08); break; }
+      }
+      for (let t = totalSec; t > first; t -= 0.02) {
+        if (computeWindowRms(samples, sr, t, 0.02) > 0.008) { last = Math.min(totalSec, t + 0.12); break; }
+      }
+      return { startSec: first, endSec: Math.max(first + 0.5, last) };
+    }
+
+    function findQuietCutPoint(samples, sr, idealSec, radiusSec, minB, maxB) {
+      let bestSec = Math.max(minB, Math.min(maxB, idealSec));
+      let bestRms = Infinity;
+      for (let off = -radiusSec; off <= radiusSec + 1e-9; off += 0.01) {
+        const cand = idealSec + off;
+        if (cand < minB || cand > maxB) continue;
+        const rms = computeWindowRms(samples, sr, cand, 0.025);
+        if (rms < bestRms) { bestRms = rms; bestSec = cand; }
+      }
+      return bestSec;
+    }
+
+    function sliceAndFade(samples, sr, startSec, endSec, fadeSec) {
+      const i0 = Math.max(0, Math.floor(startSec * sr));
+      const i1 = Math.min(samples.length, Math.floor(endSec * sr));
+      const out = new Float32Array(Math.max(1, i1 - i0));
+      for (let i = 0; i < out.length; i++) out[i] = samples[i0 + i];
+      const fadeLen = Math.min(Math.floor(fadeSec * sr), Math.floor(out.length / 3));
+      for (let k = 0; k < fadeLen; k++) {
+        const w = k / Math.max(1, fadeLen);
+        out[k] *= w;
+        out[out.length - 1 - k] *= w;
+      }
+      return out;
+    }
+
+    function mergeSegmentsWithCrossfade(segments, sr, fadeSec) {
+      const fadeSamples = Math.floor(fadeSec * sr);
+      let totalLen = segments[0].length;
+      for (let i = 1; i < segments.length; i++) totalLen += Math.max(1, segments[i].length - fadeSamples);
+      const merged = new Float32Array(totalLen);
+      let cursor = 0;
+      for (let i = 0; i < segments.length; i++) {
+        const seg = segments[i];
+        if (i === 0) {
+          merged.set(seg, 0);
+          cursor = seg.length;
+        } else {
+          const overlapStart = Math.max(0, cursor - fadeSamples);
+          for (let k = 0; k < fadeSamples && (overlapStart + k) < merged.length && k < seg.length; k++) {
+            merged[overlapStart + k] += seg[k];
+          }
+          for (let k = Math.min(seg.length, fadeSamples); k < seg.length; k++) {
+            const dst = overlapStart + k;
+            if (dst < merged.length) merged[dst] = seg[k];
+          }
+          cursor = overlapStart + seg.length;
+        }
+      }
+      return merged;
+    }
+
+    async function fetchApiGroupAudio(ctx, endpointUrl, voiceCode, groupBeats, groupIdx) {
+      const combinedText = groupBeats.map(b => b.narration).join(' ... ');
+      const res = await fetch(endpointUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        body: JSON.stringify({
+          text: combinedText,
+          lines: groupBeats.map(b => b.narration),
+          voice: voiceCode,
+          group: groupIdx
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status} dari endpoint TTS`);
+      const json = JSON.parse(await res.text());
+      if (!json.ok || !json.audioBase64) throw new Error(json.error || 'Respon GAS tidak berisi audio');
+      const bin = atob(json.audioBase64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return await ctx.decodeAudioData(bytes.buffer);
+    }
+
+    async function processTtsAudio() {
+      const url = urlInputEl.value.trim();
+      const voice = voiceSelectEl.value || 'Puck';
+      if (!url) {
+        alert('Tempelkan URL Endpoint GAS TTS terlebih dahulu.');
+        return;
+      }
+      localStorage.setItem('studio_tts_url', url);
+
+      const btn = document.getElementById('btnProcessAudio');
+      btn.disabled = true;
+      btn.textContent = '⏳ Memproses Narasi TTS & Menyinkronkan...';
+
+      try {
+        const ctx = ensureAudioCtx();
+        const midIdx = Math.ceil(rawBeats.length / 2);
+        const g1Beats = rawBeats.slice(0, midIdx);
+        const g2Beats = rawBeats.slice(midIdx);
+
+        const buf1 = await fetchApiGroupAudio(ctx, url, voice, g1Beats, 1);
+        const rawBuf2 = await fetchApiGroupAudio(ctx, url, voice, g2Beats, 2);
+        const buf2 = await resampleBufferIfNeeded(rawBuf2, buf1.sampleRate);
+
+        const masterSr = buf1.sampleRate;
+        const packages = [
+          { buffer: buf1, items: g1Beats, startIdx: 0 },
+          { buffer: buf2, items: g2Beats, startIdx: midIdx }
+        ];
+
+        const allSegments = [];
+        packages.forEach((pkg) => {
+          const samples = toMonoFloat32(pkg.buffer);
+          const bounds = detectActiveSpeechBounds(samples, masterSr);
+          const span = bounds.endSec - bounds.startSec;
+          const weights = pkg.items.map(b => Math.max(8, (b.narration || '').length));
+          const totalW = weights.reduce((a, b) => a + b, 0);
+
+          let prevCut = bounds.startSec;
+          let accW = 0;
+
+          pkg.items.forEach((beat, localIdx) => {
+            accW += weights[localIdx];
+            const isLast = localIdx === pkg.items.length - 1;
+            const idealEnd = bounds.startSec + (accW / totalW) * span;
+            const cutSec = isLast
+              ? bounds.endSec
+              : findQuietCutPoint(samples, masterSr, idealEnd, RADIUS_SEC, prevCut + 0.45, Math.max(prevCut + 0.55, bounds.endSec - 0.45));
+
+            const seg = sliceAndFade(samples, masterSr, prevCut, cutSec, CROSSFADE_SEC);
+            allSegments.push(seg);
+
+            const effDur = Math.max(0.8, (seg.length / masterSr) - (allSegments.length > 1 ? CROSSFADE_SEC : 0));
+            rawBeats[pkg.startIdx + localIdx].dur = Number(effDur.toFixed(3));
+            prevCut = cutSec;
+          });
+        });
+
+        const merged = mergeSegmentsWithCrossfade(allSegments, masterSr, CROSSFADE_SEC);
+        masterAudioBuffer = ctx.createBuffer(1, merged.length, masterSr);
+        masterAudioBuffer.getChannelData(0).set(merged);
+
+        const exactDur = masterAudioBuffer.duration;
+        const sumDur = rawBeats.reduce((s, b) => s + b.dur, 0);
+        if (sumDur > 0 && exactDur > 0.5) {
+          const scale = exactDur / sumDur;
+          rawBeats.forEach((b) => { b.dur = Number((b.dur * scale).toFixed(3)); });
+        }
+
+        rebuildTimeline();
+        audioStatusLabel = `TTS Gemini (${voice}) siap • ${totalDur.toFixed(2)}s + BGM Auto-Ducking`;
+        updateStatusSummary();
+        alert(`Narasi ${voice} selesai diproses! Total durasi sinkron: ${totalDur.toFixed(2)}s`);
+      } catch (err) {
+        alert('Gagal memproses TTS: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '⚙️ Proses Narasi TTS & Sinkronkan Video';
+      }
+    }
+
+    const state = { mode: 'idle', startClock: 0, elapsed: 0, beatIdx: 0 };
+    let recorder = null, activeStream = null, streamDest = null, chunks = [], videoUrl = null;
+    const narrationEl = document.getElementById('narrationLive');
+    const hudBeatEl = document.getElementById('hudBeat');
+    const hudTimeEl = document.getElementById('hudTime');
+    const hudFpsEl = document.getElementById('hudFps');
+
+    function updateStatusSummary() {
+      const lines = beats.map(b => `  • ${b.id} (${b.dur.toFixed(2)}s): ${b.bgId} [${(b.props || []).map(p => typeof p === 'string' ? p : p.id).join(', ') || 'tanpa benda'}]`).join('\n');
+      statusSummaryEl.textContent =
+        `Channel: ${cfg.channel.namaChannel} (${cfg.channel.handle})\n` +
+        `Audio: ${audioStatusLabel}\n` +
+        `Linimasa (${beats.length} adegan • ${totalDur.toFixed(2)}s):\n${lines}`;
+    }
+    updateStatusSummary();
+
+    function renderAt(t, nowSec) {
+      let beat = beats[beats.length - 1];
+      let bIdx = beats.length - 1;
+      for (let i = 0; i < beats.length; i++) {
+        if (t >= beats[i].start && t < beats[i].end) { beat = beats[i]; bIdx = i; break; }
+      }
+      state.beatIdx = bIdx;
+      narrationEl.textContent = `POV Narator (${beat.id}): "${beat.narration}"`;
+
+      const localT = engine.Tween.clamp(t - beat.start, 0, beat.dur);
+      const camEase = engine.Tween.easeInOutCubic(engine.Tween.clamp(localT / 0.7, 0, 1));
+      const camFrom = beat.camFrom || { zoom: 1.12, panX: 0, panY: 15 };
+      const camTo = beat.camTo || { zoom: 1.05, panX: 0, panY: 10 };
+      const zoom = engine.Tween.lerp(camFrom.zoom, camTo.zoom, camEase);
+      const panX = engine.Tween.lerp(camFrom.panX, camTo.panX, camEase);
+      const panY = engine.Tween.lerp(camFrom.panY, camTo.panY, camEase);
+
+      const showCameo = Boolean(beat.cameoText) && localT >= 0.30 && localT <= (beat.dur - 0.30);
+
+      if ((state.mode === 'play' || state.mode === 'record') && showCameo && lastCameoBeatIdx !== bIdx) {
+        lastCameoBeatIdx = bIdx;
+        triggerPopSfx(streamDest);
+      }
+
+      if (audioCtx && bgmGainNode) {
+        const speechActive = Boolean(masterAudioBuffer) || showCameo;
+        const targetBgm = speechActive ? cfg.audioRules.bgmDuckGain : cfg.audioRules.bgmIdleGain;
+        bgmGainNode.gain.setTargetAtTime(targetBgm, audioCtx.currentTime, 0.08);
+      }
+      if (audioCtx && rainGainNode) {
+        const targetRain = beat.weather === 'hujan' ? cfg.audioRules.sfxRainGain : 0.0001;
+        rainGainNode.gain.setTargetAtTime(targetRain, audioCtx.currentTime, 0.12);
+      }
+
+      const poses = beat.poses || ['netral', 'netral', 'netral', 'netral'];
+      const exprs = beat.exprs || ['netral', 'netral', 'netral', 'netral'];
+
+      for (let i = 0; i < 4; i++) {
+        const a = actors[i];
+        a.ekspresi = exprs[i] || 'netral';
+        a.talkOpen = (showCameo && i === beat.cameoActorIdx)
+          ? engine.computeLipSyncPhase(true, localT, beat.cameoText)
+          : 0;
+        const targetPose = assets.POSES[poses[i]] || assets.POSES.netral;
+        const poseEase = engine.Tween.easeOutBack(engine.Tween.clamp(localT / 0.4, 0, 1));
+        engine.blendPosesInto(a.pose, assets.POSES.netral, targetPose, poseEase);
+      }
+
+      const popScale = engine.Tween.easeOutBack(engine.Tween.clamp((localT - 0.2) / 0.2, 0, 1));
+
+      renderer.renderScene({
+        nowSec,
+        bgId: beat.bgId || 'jalan',
+        timeOfDay: beat.timeOfDay || 'pagi',
+        weather: beat.weather || 'cerah',
+        showRain: beat.weather === 'hujan',
+        props: beat.props || [],
+        label: cfg.channel.watermarkText,
+        camera: { zoom, panX, panY, shake: 0 },
+        dialogue: showCameo ? {
+          speakerIdx: beat.cameoActorIdx || 0,
+          speakerName: beat.cameoSpeaker || 'Warga',
+          text: beat.cameoText,
+          popScale
+        } : null,
+        actors
+      });
+    }
+
+    function cleanupSession() {
+      stopAllAudio();
+      if (activeStream) {
+        activeStream.getTracks().forEach((tr) => { try { tr.stop(); } catch (_) {} });
+        activeStream = null;
+      }
+      streamDest = null;
+      lastCameoBeatIdx = -1;
+    }
+
+    function startSession(withRec) {
+      if (state.mode === 'record') return;
+      cleanupSession();
+
+      const ctx = ensureAudioCtx();
+      if (withRec && typeof ctx.createMediaStreamDestination === 'function') {
+        streamDest = ctx.createMediaStreamDestination();
+      }
+
+      if (masterAudioBuffer) {
+        const ttsSrc = ctx.createBufferSource();
+        ttsSrc.buffer = masterAudioBuffer;
+        ttsSrc.connect(ctx.destination);
+        if (streamDest) ttsSrc.connect(streamDest);
+        ttsSrc.start(0);
+        activeAudioNodes.push(ttsSrc);
+      }
+
+      const bgmSrc = ctx.createBufferSource();
+      bgmSrc.buffer = buildLoopingBgmBuffer(ctx);
+      bgmSrc.loop = true;
+      bgmGainNode = ctx.createGain();
+      bgmGainNode.gain.value = masterAudioBuffer ? cfg.audioRules.bgmDuckGain : cfg.audioRules.bgmIdleGain;
+      bgmSrc.connect(bgmGainNode);
+      bgmGainNode.connect(ctx.destination);
+      if (streamDest) bgmGainNode.connect(streamDest);
+      bgmSrc.start(0);
+      activeAudioNodes.push(bgmSrc, bgmGainNode);
+
+      const rainSrc = ctx.createBufferSource();
+      rainSrc.buffer = buildRainNoiseBuffer(ctx);
+      rainSrc.loop = true;
+      rainGainNode = ctx.createGain();
+      rainGainNode.gain.value = 0.0001;
+      rainSrc.connect(rainGainNode);
+      rainGainNode.connect(ctx.destination);
+      if (streamDest) rainGainNode.connect(streamDest);
+      rainSrc.start(0);
+      activeAudioNodes.push(rainSrc, rainGainNode);
+
+      state.startClock = performance.now();
+      state.elapsed = 0;
+
+      if (!withRec) {
+        state.mode = 'play';
+        return;
+      }
+
+      if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = null; }
+      document.getElementById('btnDownload').style.display = 'none';
+
+      const videoStream = canvas.captureStream(cfg.gaya.fps);
+      const tracks = [...videoStream.getVideoTracks()];
+      if (streamDest && streamDest.stream.getAudioTracks().length > 0) {
+        tracks.push(...streamDest.stream.getAudioTracks());
+      }
+      const muxed = new MediaStream(tracks);
+      activeStream = muxed;
+
+      const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+        .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+
+      chunks = [];
+      const rec = mime
+        ? new MediaRecorder(muxed, { mimeType: mime, videoBitsPerSecond: 2500000 })
+        : new MediaRecorder(muxed, { videoBitsPerSecond: 2500000 });
+      recorder = rec;
+
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      rec.onstop = () => {
+        cleanupSession();
+        const actualMime = rec.mimeType || mime || 'video/webm';
+        const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: actualMime });
+        recorder = null; chunks = [];
+        videoUrl = URL.createObjectURL(blob);
+
+        const dl = document.getElementById('btnDownload');
+        dl.style.display = 'block';
+        dl.textContent = `⬇️ Unduh Video Final (${(blob.size / (1024 * 1024)).toFixed(2)} MB • .${ext})`;
+        dl.onclick = () => {
+          const a = document.createElement('a');
+          a.href = videoUrl;
+          a.download = `${cfg.channel.id}-${Date.now()}.${ext}`;
+          a.click();
+        };
+        state.mode = 'idle';
+      };
+
+      state.mode = 'record';
+      rec.start();
+    }
+
+    let lastTs = performance.now(), tick = 0;
+    function loop(now) {
+      requestAnimationFrame(loop);
+      const deltaMs = now - lastTs;
+      if (deltaMs < FRAME_MS - 5.0) return;
+      lastTs = now;
+
+      if (state.mode === 'play' || state.mode === 'record') {
+        state.elapsed = (now - state.startClock) / 1000;
+        renderAt(Math.min(totalDur, state.elapsed), now / 1000);
+        if (state.elapsed >= totalDur) {
+          if (state.mode === 'record' && recorder && recorder.state === 'recording') {
+            recorder.stop();
+          } else {
+            cleanupSession();
+            state.mode = 'idle';
+          }
+        }
+      } else {
+        renderAt(beats[state.beatIdx].start + 0.6, now / 1000);
+      }
+
+      if ((++tick % 5) === 0) {
+        hudBeatEl.textContent = `${beats[state.beatIdx].id}/${beats.length}`;
+        hudTimeEl.textContent = `${Math.min(totalDur, state.elapsed).toFixed(1)}s / ${totalDur.toFixed(1)}s`;
+        hudFpsEl.textContent = `${Math.min(30, Math.round(1000 / Math.max(1, deltaMs)))} fps`;
+      }
+    }
+
+    document.getElementById('btnProcessAudio').onclick = processTtsAudio;
+    document.getElementById('btnPlaySync').onclick = () => startSession(false);
+    document.getElementById('btnRecSync').onclick = () => startSession(true);
+    document.getElementById('btnStopAll').onclick = () => {
+      if (state.mode === 'record' && recorder && recorder.state === 'recording') {
+        recorder.stop();
+      } else {
+        cleanupSession();
+        state.mode = 'idle';
+      }
+    };
+
+    document.getElementById('btnLoadPreset').onclick = () => {
+      const key = document.getElementById('presetSelect').value;
+      rawBeats = JSON.parse(JSON.stringify(PRESETS[key] || PRESETS.eps1));
+      masterAudioBuffer = null;
+      audioStatusLabel = 'Preset dimuat (proses TTS untuk sinkronisasi suara)';
+      rebuildTimeline();
+      updateStatusSummary();
+    };
+
+    document.getElementById('btnApplyScript').onclick = () => {
+      try {
+        const parsed = JSON.parse(scriptEditorEl.value);
+        if (!Array.isArray(parsed) || !parsed.length) throw new Error('Naskah harus berupa array minimal 1 adegan.');
+        rawBeats = parsed;
+        masterAudioBuffer = null;
+        audioStatusLabel = 'Naskah diperbarui (proses TTS untuk sinkronisasi suara)';
+        rebuildTimeline();
+        updateStatusSummary();
+        alert(`Naskah diterapkan (${beats.length} adegan • ${totalDur.toFixed(2)}s).`);
+      } catch (e) {
+        alert('Format JSON tidak valid: ' + e.message);
+      }
+    };
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('DOMContentLoaded', bootStudio);
+})();
+</script>
+</body>
+</html>
