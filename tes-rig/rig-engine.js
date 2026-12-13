@@ -204,9 +204,51 @@
     const strokeCol = config.gaya.garisWarna;
     const baseLineW = config.gaya.garisTebal;
     const groundY = Math.round(H * 0.70); // 896 px
+    const SPRITE_SCALE = 1.5;
 
     const ctx = canvas.getContext('2d', { alpha: false });
 
+    // Cache sprite offscreen untuk menghilangkan Path2D.stroke() & clip() saat render 30 fps
+    const partCache = new Map();
+
+    function getSprite(key, minX, minY, w, h, drawFn) {
+      let spr = partCache.get(key);
+      if (spr) return spr;
+
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(w * SPRITE_SCALE);
+      c.height = Math.ceil(h * SPRITE_SCALE);
+      const sc = c.getContext('2d');
+      sc.scale(SPRITE_SCALE, SPRITE_SCALE);
+      sc.translate(-minX, -minY);
+      sc.lineCap = 'round';
+      sc.lineJoin = 'round';
+      sc.lineWidth = baseLineW;
+      sc.strokeStyle = strokeCol;
+
+      drawFn(sc);
+
+      spr = { canvas: c, ox: minX, oy: minY, w, h };
+      partCache.set(key, spr);
+      return spr;
+    }
+
+    function blitSprite(spr) {
+      ctx.drawImage(spr.canvas, spr.ox, spr.oy, spr.w, spr.h);
+    }
+
+    function paintPart(sc, path, shadePath, fillCol) {
+      sc.fillStyle = fillCol;
+      sc.fill(path);
+      if (shadePath) {
+        sc.fillStyle = pal.bayangan;
+        sc.fill(shadePath);
+      }
+      sc.strokeStyle = strokeCol;
+      sc.stroke(path);
+    }
+
+    // Latar statis (siang & hujan)
     const bgDay = document.createElement('canvas');
     bgDay.width = W;
     bgDay.height = H;
@@ -265,21 +307,33 @@
       c.stroke();
     }
 
+    // Sprite awan bersih tanpa garis lingkaran tumpang-tindih di dalam
     const cloudCanvas = document.createElement('canvas');
     cloudCanvas.width = 220;
-    cloudCanvas.height = 90;
+    cloudCanvas.height = 95;
     (function buildCloudSprite() {
       const c = cloudCanvas.getContext('2d');
       c.strokeStyle = strokeCol;
-      c.lineWidth = baseLineW;
+      c.lineWidth = baseLineW * 2;
       c.fillStyle = pal.awan;
-      c.beginPath();
-      c.arc(70, 52, 24, 0, Math.PI * 2);
-      c.arc(105, 42, 32, 0, Math.PI * 2);
-      c.arc(142, 52, 24, 0, Math.PI * 2);
-      c.closePath();
-      c.fill();
-      c.stroke();
+
+      const puffs = [
+        [72, 54, 24],
+        [106, 42, 32],
+        [142, 54, 24]
+      ];
+      // 1. Stroke luar dulu
+      for (let i = 0; i < puffs.length; i++) {
+        c.beginPath();
+        c.arc(puffs[i][0], puffs[i][1], puffs[i][2], 0, Math.PI * 2);
+        c.stroke();
+      }
+      // 2. Tutup garis dalam dengan isi putih awan
+      for (let i = 0; i < puffs.length; i++) {
+        c.beginPath();
+        c.arc(puffs[i][0], puffs[i][1], puffs[i][2], 0, Math.PI * 2);
+        c.fill();
+      }
     })();
 
     const crowdCanvas = document.createElement('canvas');
@@ -320,30 +374,365 @@
     buildBg(bgDay, false);
     buildBg(bgRain, true);
 
-    function partFillStroke(path, shadePath, fillCol) {
-      ctx.fillStyle = fillCol;
-      ctx.fill(path);
-      if (shadePath) {
-        ctx.fillStyle = pal.bayangan;
-        ctx.fill(shadePath);
-      }
-      ctx.strokeStyle = strokeCol;
-      ctx.stroke(path);
+    // Pre-baked Limb Sprites
+    function getThighSprite(pantCol) {
+      return getSprite('thigh:' + pantCol, -18, -10, 36, RIG.thighLen + 20, (sc) => {
+        paintPart(sc, PATHS.thigh, PATHS.thighShade, pantCol);
+      });
+    }
+
+    function getShinSprite(pantCol) {
+      return getSprite('shin:' + pantCol, -18, -10, 36, RIG.shinLen + 20, (sc) => {
+        paintPart(sc, PATHS.shin, PATHS.shinShade, pantCol);
+      });
+    }
+
+    function getShoeSprite(shoeCol) {
+      return getSprite('shoe:' + shoeCol, -16, -14, 46, 28, (sc) => {
+        paintPart(sc, PATHS.shoe, PATHS.shoeShade, shoeCol);
+      });
+    }
+
+    function getUpperArmSprite(sleeveCol) {
+      return getSprite('uarm:' + sleeveCol, -16, -10, 32, RIG.upperArmLen + 20, (sc) => {
+        paintPart(sc, PATHS.upperArm, PATHS.upperArmShade, sleeveCol);
+      });
+    }
+
+    function getForeArmSprite(skinCol) {
+      return getSprite('farm:' + skinCol, -15, -14, 30, RIG.foreArmLen + 24, (sc) => {
+        paintPart(sc, PATHS.foreArm, PATHS.foreArmShade, skinCol);
+      });
+    }
+
+    function getHandSprite(skinCol, handItem) {
+      const itemKey = handItem || 'none';
+      return getSprite('hand:' + skinCol + ':' + itemKey, -16, -26, 40, 56, (sc) => {
+        paintPart(sc, PATHS.hand, PATHS.handShade, skinCol);
+        if (handItem === 'hp') {
+          sc.save();
+          sc.translate(8, 6);
+          sc.rotate(-0.35);
+          paintPart(sc, PATHS.phone, null, pal.hitamArang);
+          sc.fillStyle = pal.langitSiang;
+          sc.fillRect(-4, -14, 8, 16);
+          sc.restore();
+        }
+      });
+    }
+
+    // Pre-baked Torso Sprite per Kostum
+    function getTorsoSprite(costumeId, costume) {
+      const topCol = costumeId === 'pejabat_berjas' ? '#3A3D45' : (pal[costume.topColor] || pal.putihKain);
+      const botCol = costumeId === 'pejabat_berjas' ? '#3A3D45' : (pal[costume.bottomColor] || pal.biru);
+      const strCol = pal[costume.stripeColor] || pal.kuning;
+
+      return getSprite('torso:' + costumeId, -RIG.torsoW / 2 - 8, -RIG.torsoH - 8, RIG.torsoW + 16, RIG.torsoH + 16, (sc) => {
+        paintPart(sc, PATHS.torso, PATHS.torsoShade, topCol);
+
+        sc.save();
+        sc.clip(PATHS.torso);
+
+        if (costume.torsoProp === 'sarung') {
+          sc.fillStyle = botCol;
+          sc.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.44, RIG.torsoW, RIG.torsoH * 0.46);
+          sc.fillStyle = strCol;
+          sc.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.30, RIG.torsoW, 8);
+        } else if (costume.torsoProp === 'jas_dasi') {
+          sc.fillStyle = pal.putihKain;
+          sc.beginPath();
+          sc.moveTo(-12, -RIG.torsoH);
+          sc.lineTo(14, -RIG.torsoH);
+          sc.lineTo(4, -RIG.torsoH * 0.45);
+          sc.closePath();
+          sc.fill();
+          sc.fillStyle = strCol;
+          sc.fillRect(1, -RIG.torsoH + 6, 6, 36);
+        } else if (costume.torsoProp === 'seragam_lencana') {
+          sc.fillStyle = pal.hitamArang;
+          sc.fillRect(-RIG.torsoW / 2, -26, RIG.torsoW, 11);
+          sc.fillStyle = strCol;
+          sc.fillRect(8, -RIG.torsoH + 22, 11, 11);
+        } else if (costume.torsoProp === 'jaket_ojol') {
+          sc.fillStyle = pal.hitamArang;
+          sc.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.36, RIG.torsoW, RIG.torsoH * 0.38);
+          sc.fillStyle = strCol;
+          sc.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.42, RIG.torsoW, 7);
+        } else if (costume.torsoProp === 'celemek') {
+          sc.fillStyle = pal.kremKartu;
+          sc.fillRect(-16, -RIG.torsoH * 0.65, 32, RIG.torsoH * 0.65);
+        } else if (costume.torsoProp === 'daster_motif') {
+          sc.fillStyle = strCol;
+          sc.beginPath();
+          sc.arc(-10, -60, 6, 0, Math.PI * 2);
+          sc.arc(12, -45, 6, 0, Math.PI * 2);
+          sc.arc(-6, -24, 6, 0, Math.PI * 2);
+          sc.fill();
+        } else if (costume.torsoProp === 'kaos_garis') {
+          sc.fillStyle = strCol;
+          sc.fillRect(-RIG.torsoW / 2, -55, RIG.torsoW, 10);
+        }
+
+        if (costume.torsoProp !== 'sarung') {
+          sc.fillStyle = botCol;
+          sc.fillRect(-RIG.torsoW / 2, -20, RIG.torsoW, 22);
+        }
+
+        sc.fillStyle = pal.bayangan;
+        sc.fillRect(-RIG.torsoW / 2, -RIG.torsoH, RIG.torsoW * 0.34, RIG.torsoH);
+        sc.restore();
+
+        sc.strokeStyle = strokeCol;
+        sc.stroke(PATHS.torso);
+      });
+    }
+
+    // Pre-baked Head Sprite per (kostum, kulitIdx, rambut, expr, isBlinking)
+    function getHeadSprite(costumeId, costume, skinCol, hairCol, expr, isBlinking) {
+      const key = `head:${costumeId}:${skinCol}:${hairCol}:${expr}:${isBlinking ? 1 : 0}`;
+      return getSprite(key, -54, -102, 108, 122, (sc) => {
+        // 1. Kerudung belakang (untuk ibu-ibu) berbentuk tudung lebar membingkai kepala & bahu
+        if (costume.headgear === 'kerudung') {
+          sc.fillStyle = pal.merah;
+          sc.beginPath();
+          sc.moveTo(-RIG.headW * 0.58, -RIG.headH * 0.45);
+          sc.quadraticCurveTo(-RIG.headW * 0.56, -RIG.headH - 15, 2, -RIG.headH - 13);
+          sc.quadraticCurveTo(RIG.headW * 0.48, -RIG.headH - 10, RIG.headW * 0.45, -RIG.headH + 14);
+          sc.lineTo(18, -RIG.headH + 14);
+          sc.lineTo(14, -4);
+          sc.lineTo(24, 10);
+          sc.lineTo(-32, 10);
+          sc.quadraticCurveTo(-RIG.headW * 0.62, -10, -RIG.headW * 0.58, -RIG.headH * 0.45);
+          sc.closePath();
+          sc.fill();
+          sc.stroke();
+        }
+
+        paintPart(sc, PATHS.head, PATHS.headShade, skinCol);
+
+        // Tutup lipatan kerudung depan di bagian atas dahi & bawah dagu ibu-ibu
+        if (costume.headgear === 'kerudung') {
+          sc.fillStyle = pal.merah;
+          sc.beginPath();
+          sc.moveTo(-RIG.headW * 0.52, -RIG.headH + 16);
+          sc.quadraticCurveTo(0, -RIG.headH - 12, RIG.headW * 0.46, -RIG.headH + 14);
+          sc.quadraticCurveTo(8, -RIG.headH + 8, -14, -RIG.headH + 22);
+          sc.lineTo(-14, -2);
+          sc.lineTo(16, 4);
+          sc.lineTo(-32, 8);
+          sc.quadraticCurveTo(-RIG.headW * 0.56, -24, -RIG.headW * 0.52, -RIG.headH + 16);
+          sc.closePath();
+          sc.fill();
+          sc.stroke();
+        }
+
+        // 2. Rambut (jika tidak memakai kerudung atau helm ojol)
+        if (costume.headgear !== 'kerudung' && costume.headgear !== 'helm_ojol') {
+          sc.fillStyle = hairCol;
+          if (costume.hairStyle === 'uban_samping') {
+            sc.beginPath();
+            sc.arc(-27, -RIG.headH + 22, 15, 0, Math.PI * 2);
+            sc.arc(-13, -RIG.headH + 10, 14, 0, Math.PI * 2);
+            sc.fill();
+            sc.stroke();
+          } else if (costume.hairStyle === 'klimis' || costume.hairStyle === 'rapi') {
+            sc.beginPath();
+            sc.arc(0, -RIG.headH + 14, RIG.headW * 0.48, Math.PI, 0);
+            sc.closePath();
+            sc.fill();
+            sc.stroke();
+          } else if (costume.hairStyle === 'jambul' || costume.hairStyle === 'acak') {
+            sc.beginPath();
+            sc.moveTo(-30, -RIG.headH + 16);
+            sc.lineTo(-12, -RIG.headH - 12);
+            sc.lineTo(6, -RIG.headH - 4);
+            sc.lineTo(22, -RIG.headH - 14);
+            sc.lineTo(32, -RIG.headH + 16);
+            sc.closePath();
+            sc.fill();
+            sc.stroke();
+          }
+        }
+
+        // 3. Penutup kepala khusus
+        if (costume.headgear === 'helm_ojol') {
+          // Tali dagu helm
+          sc.strokeStyle = strokeCol;
+          sc.lineWidth = 3.5;
+          sc.beginPath();
+          sc.moveTo(-8, -32);
+          sc.lineTo(6, -2);
+          sc.stroke();
+          sc.lineWidth = baseLineW;
+
+          // Batok helm hijau duduk di atas garis alis (tidak menutupi mata)
+          sc.fillStyle = pal.hijauOjol;
+          sc.beginPath();
+          sc.moveTo(-RIG.headW * 0.56, -24);
+          sc.quadraticCurveTo(-RIG.headW * 0.58, -RIG.headH - 18, 2, -RIG.headH - 16);
+          sc.quadraticCurveTo(RIG.headW * 0.52, -RIG.headH - 12, RIG.headW * 0.48, -RIG.headH + 12);
+          sc.lineTo(-6, -RIG.headH + 14);
+          sc.lineTo(-10, -24);
+          sc.closePath();
+          sc.fill();
+          sc.stroke();
+
+          // Garis kuning di puncak helm
+          sc.fillStyle = pal.kuning;
+          sc.fillRect(-16, -RIG.headH - 14, 24, 6);
+
+          // Visor kaca bening di atas dahi
+          sc.fillStyle = 'rgba(244, 241, 234, 0.55)';
+          drawRoundRect(sc, 10, -RIG.headH + 4, 30, 12, 5);
+          sc.fill();
+          sc.stroke();
+        } else if (costume.headgear === 'topi_polisi') {
+          sc.fillStyle = pal.cokelatTua;
+          drawRoundRect(sc, -34, -RIG.headH - 12, 72, 20, 6);
+          sc.fill();
+          sc.stroke();
+          sc.fillStyle = pal.hitamArang;
+          sc.fillRect(10, -RIG.headH + 4, 34, 6);
+        } else if (costume.headgear === 'peci') {
+          // Peci hitam kotak tegas (flat-top)
+          sc.fillStyle = '#1B1918';
+          drawRoundRect(sc, -31, -RIG.headH - 17, 62, 24, 4);
+          sc.fill();
+          sc.stroke();
+          sc.strokeStyle = '#524B47';
+          sc.lineWidth = 2;
+          sc.beginPath();
+          sc.moveTo(-25, -RIG.headH - 13);
+          sc.lineTo(25, -RIG.headH - 13);
+          sc.stroke();
+          sc.strokeStyle = strokeCol;
+          sc.lineWidth = baseLineW;
+        } else if (costume.headgear === 'ikat_kepala') {
+          sc.fillStyle = pal.merah;
+          sc.fillRect(-RIG.headW / 2 + 2, -RIG.headH + 12, RIG.headW - 4, 10);
+          sc.strokeRect(-RIG.headW / 2 + 2, -RIG.headH + 12, RIG.headW - 4, 10);
+        }
+
+        // 4. Hidung & kumis
+        sc.fillStyle = skinCol;
+        sc.beginPath();
+        sc.arc(24, -38, 5, -Math.PI * 0.5, Math.PI * 0.5);
+        sc.fill();
+        sc.stroke();
+
+        if (costume.mustache) {
+          sc.fillStyle = hairCol;
+          sc.beginPath();
+          sc.ellipse(15, -28, 12, 3.5, 0.05, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+        }
+
+        // 5. Alis, Mata & Mulut (6 Ekspresi)
+        const eyeX = 14;
+        const eyeY = -48;
+        sc.strokeStyle = strokeCol;
+        sc.beginPath();
+        if (expr === 'senang') {
+          sc.moveTo(eyeX - 8, eyeY - 12);
+          sc.quadraticCurveTo(eyeX, eyeY - 18, eyeX + 8, eyeY - 12);
+        } else if (expr === 'kaget') {
+          sc.moveTo(eyeX - 8, eyeY - 17);
+          sc.quadraticCurveTo(eyeX, eyeY - 23, eyeX + 8, eyeY - 17);
+        } else if (expr === 'takut') {
+          sc.moveTo(eyeX - 8, eyeY - 16);
+          sc.lineTo(eyeX + 8, eyeY - 9);
+        } else if (expr === 'marah') {
+          sc.moveTo(eyeX - 8, eyeY - 9);
+          sc.lineTo(eyeX + 8, eyeY - 16);
+        } else if (expr === 'sedih') {
+          sc.moveTo(eyeX - 8, eyeY - 10);
+          sc.lineTo(eyeX + 8, eyeY - 16);
+        } else {
+          sc.moveTo(eyeX - 8, eyeY - 12);
+          sc.lineTo(eyeX + 8, eyeY - 12);
+        }
+        sc.stroke();
+
+        if (isBlinking || expr === 'senang') {
+          sc.beginPath();
+          if (expr === 'senang' && !isBlinking) {
+            sc.arc(eyeX, eyeY + 1, 5.5, Math.PI, 0);
+          } else {
+            sc.moveTo(eyeX - 6, eyeY);
+            sc.lineTo(eyeX + 6, eyeY);
+          }
+          sc.stroke();
+        } else {
+          sc.fillStyle = strokeCol;
+          const rEye = expr === 'kaget' ? 5.5 : (expr === 'takut' ? 3.2 : 4.0);
+          sc.beginPath();
+          sc.arc(eyeX, eyeY, rEye, 0, Math.PI * 2);
+          sc.fill();
+        }
+
+        sc.beginPath();
+        if (expr === 'senang') {
+          sc.fillStyle = pal.merah;
+          sc.arc(15, -18, 7.5, 0, Math.PI);
+          sc.closePath();
+          sc.fill();
+          sc.stroke();
+        } else if (expr === 'kaget') {
+          sc.fillStyle = strokeCol;
+          sc.ellipse(16, -15, 5, 7, 0, 0, Math.PI * 2);
+          sc.fill();
+        } else if (expr === 'marah') {
+          sc.fillStyle = pal.merah;
+          drawRoundRect(sc, 8, -18, 14, 6.5, 3);
+          sc.fill();
+          sc.stroke();
+        } else if (expr === 'sedih') {
+          sc.arc(15, -10, 7, Math.PI * 1.15, Math.PI * 1.85);
+          sc.stroke();
+        } else if (expr === 'takut') {
+          sc.moveTo(9, -15);
+          sc.quadraticCurveTo(13, -18, 16, -15);
+          sc.quadraticCurveTo(19, -12, 22, -15);
+          sc.stroke();
+        } else {
+          sc.moveTo(10, -15);
+          sc.lineTo(20, -15);
+          sc.stroke();
+        }
+      });
+    }
+
+    function getTagSprite(labelText) {
+      return getSprite('tag:' + labelText, -95, -4, 190, 34, (sc) => {
+        sc.font = `700 15px ${config.gaya.fontUtama}`;
+        const tw = Math.min(180, sc.measureText(labelText).width + 16);
+        sc.fillStyle = pal.kremKartu;
+        sc.strokeStyle = strokeCol;
+        sc.lineWidth = 3;
+        drawRoundRect(sc, -tw / 2, 0, tw, 25, 12);
+        sc.fill();
+        sc.stroke();
+        sc.fillStyle = strokeCol;
+        sc.textAlign = 'center';
+        sc.textBaseline = 'middle';
+        sc.fillText(labelText, 0, 13);
+      });
     }
 
     function drawLeg(ox, oy, thighAng, shinAng, pantCol, shoeCol) {
       ctx.save();
       ctx.translate(ox, oy);
       ctx.rotate(thighAng);
-      partFillStroke(PATHS.thigh, PATHS.thighShade, pantCol);
+      blitSprite(getThighSprite(pantCol));
 
       ctx.translate(0, RIG.thighLen);
       ctx.rotate(shinAng);
-      partFillStroke(PATHS.shin, PATHS.shinShade, pantCol);
+      blitSprite(getShinSprite(pantCol));
 
       ctx.translate(0, RIG.shinLen);
       ctx.rotate(-(thighAng + shinAng));
-      partFillStroke(PATHS.shoe, PATHS.shoeShade, shoeCol);
+      blitSprite(getShoeSprite(shoeCol));
       ctx.restore();
     }
 
@@ -351,273 +740,26 @@
       ctx.save();
       ctx.translate(ox, oy);
       ctx.rotate(upperAng);
-      partFillStroke(PATHS.upperArm, PATHS.upperArmShade, sleeveCol);
+      blitSprite(getUpperArmSprite(sleeveCol));
 
       ctx.translate(0, RIG.upperArmLen);
       ctx.rotate(foreAng);
-      partFillStroke(PATHS.foreArm, PATHS.foreArmShade, skinCol);
+      blitSprite(getForeArmSprite(skinCol));
 
       ctx.translate(0, RIG.foreArmLen);
-      partFillStroke(PATHS.hand, PATHS.handShade, skinCol);
-
-      if (handItem === 'hp') {
-        ctx.save();
-        ctx.translate(8, 6);
-        ctx.rotate(-0.35);
-        partFillStroke(PATHS.phone, null, pal.hitamArang);
-        ctx.fillStyle = pal.langitSiang;
-        ctx.fillRect(-4, -14, 8, 16);
-        ctx.restore();
-      }
+      blitSprite(getHandSprite(skinCol, handItem));
       ctx.restore();
     }
 
-    function drawTorsoCostume(costume) {
-      const topCol = pal[costume.topColor] || pal.putihKain;
-      const botCol = pal[costume.bottomColor] || pal.biru;
-      const strCol = pal[costume.stripeColor] || pal.kuning;
-
-      partFillStroke(PATHS.torso, PATHS.torsoShade, topCol);
-
-      ctx.save();
-      ctx.clip(PATHS.torso);
-
-      if (costume.torsoProp === 'sarung') {
-        ctx.fillStyle = botCol;
-        ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.44, RIG.torsoW, RIG.torsoH * 0.46);
-        ctx.fillStyle = strCol;
-        ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.30, RIG.torsoW, 8);
-      } else if (costume.torsoProp === 'jas_dasi') {
-        ctx.fillStyle = pal.putihKain;
-        ctx.beginPath();
-        ctx.moveTo(-12, -RIG.torsoH);
-        ctx.lineTo(14, -RIG.torsoH);
-        ctx.lineTo(4, -RIG.torsoH * 0.45);
-        ctx.closePath();
-        ctx.fill();
-        ctx.fillStyle = strCol;
-        ctx.fillRect(1, -RIG.torsoH + 6, 6, 36);
-      } else if (costume.torsoProp === 'seragam_lencana') {
-        ctx.fillStyle = pal.hitamArang;
-        ctx.fillRect(-RIG.torsoW / 2, -26, RIG.torsoW, 11);
-        ctx.fillStyle = strCol;
-        ctx.fillRect(8, -RIG.torsoH + 22, 11, 11);
-      } else if (costume.torsoProp === 'jaket_ojol') {
-        ctx.fillStyle = pal.hitamArang;
-        ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.36, RIG.torsoW, RIG.torsoH * 0.38);
-        ctx.fillStyle = strCol;
-        ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH * 0.42, RIG.torsoW, 7);
-      } else if (costume.torsoProp === 'celemek') {
-        ctx.fillStyle = pal.kremKartu;
-        ctx.fillRect(-16, -RIG.torsoH * 0.65, 32, RIG.torsoH * 0.65);
-      } else if (costume.torsoProp === 'daster_motif') {
-        ctx.fillStyle = strCol;
-        ctx.beginPath();
-        ctx.arc(-10, -60, 6, 0, Math.PI * 2);
-        ctx.arc(12, -45, 6, 0, Math.PI * 2);
-        ctx.arc(-6, -24, 6, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (costume.torsoProp === 'kaos_garis') {
-        ctx.fillStyle = strCol;
-        ctx.fillRect(-RIG.torsoW / 2, -55, RIG.torsoW, 10);
-      }
-
-      if (costume.torsoProp !== 'sarung') {
-        ctx.fillStyle = botCol;
-        ctx.fillRect(-RIG.torsoW / 2, -20, RIG.torsoW, 22);
-      }
-
-      ctx.fillStyle = pal.bayangan;
-      ctx.fillRect(-RIG.torsoW / 2, -RIG.torsoH, RIG.torsoW * 0.34, RIG.torsoH);
-      ctx.restore();
-
-      ctx.strokeStyle = strokeCol;
-      ctx.stroke(PATHS.torso);
-    }
-
-    function drawHeadCostume(costume, skinCol, hairCol, expr, isBlinking) {
-      // Kerudung belakang (untuk ibu-ibu) berbentuk tudung rapi sampai bahu
-      if (costume.headgear === 'kerudung') {
-        ctx.fillStyle = pal.merah;
-        ctx.beginPath();
-        ctx.moveTo(-RIG.headW * 0.56, -RIG.headH * 0.55);
-        ctx.quadraticCurveTo(-RIG.headW * 0.54, -RIG.headH - 12, 4, -RIG.headH - 10);
-        ctx.quadraticCurveTo(RIG.headW * 0.44, -RIG.headH - 6, RIG.headW * 0.44, -RIG.headH + 14);
-        ctx.lineTo(-10, 6);
-        ctx.quadraticCurveTo(-RIG.headW * 0.58, 4, -RIG.headW * 0.56, -RIG.headH * 0.55);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      partFillStroke(PATHS.head, PATHS.headShade, skinCol);
-
-      // Rambut (lewati jika memakai kerudung atau helm ojol)
-      if (costume.headgear !== 'kerudung' && costume.headgear !== 'helm_ojol') {
-        ctx.fillStyle = hairCol;
-        if (costume.hairStyle === 'uban_samping') {
-          ctx.beginPath();
-          ctx.arc(-27, -RIG.headH + 22, 15, 0, Math.PI * 2);
-          ctx.arc(-13, -RIG.headH + 10, 14, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-        } else if (costume.hairStyle === 'klimis' || costume.hairStyle === 'rapi') {
-          ctx.beginPath();
-          ctx.arc(0, -RIG.headH + 14, RIG.headW * 0.48, Math.PI, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        } else if (costume.hairStyle === 'jambul' || costume.hairStyle === 'acak') {
-          ctx.beginPath();
-          ctx.moveTo(-30, -RIG.headH + 16);
-          ctx.lineTo(-12, -RIG.headH - 12);
-          ctx.lineTo(6, -RIG.headH - 4);
-          ctx.lineTo(22, -RIG.headH - 14);
-          ctx.lineTo(32, -RIG.headH + 16);
-          ctx.closePath();
-          ctx.fill();
-          ctx.stroke();
-        }
-      }
-
-      // Penutup kepala khusus
-      if (costume.headgear === 'helm_ojol') {
-        // Batok helm hijau
-        ctx.fillStyle = pal.hijauOjol;
-        ctx.beginPath();
-        ctx.arc(-2, -RIG.headH * 0.56, RIG.headW * 0.58, Math.PI * 0.82, Math.PI * 0.08);
-        ctx.quadraticCurveTo(10, -RIG.headH + 18, -RIG.headW * 0.55, -RIG.headH * 0.35);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Garis strip kuning di atas helm
-        ctx.fillStyle = pal.kuning;
-        ctx.fillRect(-16, -RIG.headH - 11, 24, 7);
-
-        // Kaca visor transparan gelap di bagian dahi/mata
-        ctx.fillStyle = 'rgba(43, 30, 26, 0.35)';
-        drawRoundRect(ctx, 8, -RIG.headH + 15, 32, 16, 6);
-        ctx.fill();
-        ctx.stroke();
-      } else if (costume.headgear === 'topi_polisi') {
-        ctx.fillStyle = pal.cokelatTua;
-        drawRoundRect(ctx, -34, -RIG.headH - 12, 72, 20, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = pal.hitamArang;
-        ctx.fillRect(10, -RIG.headH + 4, 34, 6);
-      } else if (costume.headgear === 'peci') {
-        // Peci hitam tinggi dengan garis list krem agar jelas
-        ctx.fillStyle = pal.hitamArang;
-        drawRoundRect(ctx, -30, -RIG.headH - 18, 62, 26, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = pal.kremKartu;
-        ctx.fillRect(-26, -RIG.headH + 2, 54, 3);
-      } else if (costume.headgear === 'ikat_kepala') {
-        ctx.fillStyle = pal.merah;
-        ctx.fillRect(-RIG.headW / 2 + 2, -RIG.headH + 12, RIG.headW - 4, 10);
-        ctx.strokeRect(-RIG.headW / 2 + 2, -RIG.headH + 12, RIG.headW - 4, 10);
-      }
-
-      // Hidung & kumis opsional
-      ctx.fillStyle = skinCol;
-      ctx.beginPath();
-      ctx.arc(24, -38, 5, -Math.PI * 0.5, Math.PI * 0.5);
-      ctx.fill();
-      ctx.stroke();
-
-      if (costume.mustache) {
-        ctx.fillStyle = hairCol;
-        ctx.beginPath();
-        ctx.ellipse(15, -28, 12, 3.5, 0.05, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-
-      // Alis, Mata & Mulut (6 Ekspresi)
-      const eyeX = 14;
-      const eyeY = -48;
-      ctx.strokeStyle = strokeCol;
-      ctx.beginPath();
-      if (expr === 'senang') {
-        ctx.moveTo(eyeX - 8, eyeY - 12);
-        ctx.quadraticCurveTo(eyeX, eyeY - 18, eyeX + 8, eyeY - 12);
-      } else if (expr === 'kaget') {
-        ctx.moveTo(eyeX - 8, eyeY - 17);
-        ctx.quadraticCurveTo(eyeX, eyeY - 23, eyeX + 8, eyeY - 17);
-      } else if (expr === 'takut') {
-        ctx.moveTo(eyeX - 8, eyeY - 16);
-        ctx.lineTo(eyeX + 8, eyeY - 9);
-      } else if (expr === 'marah') {
-        ctx.moveTo(eyeX - 8, eyeY - 9);
-        ctx.lineTo(eyeX + 8, eyeY - 16);
-      } else if (expr === 'sedih') {
-        ctx.moveTo(eyeX - 8, eyeY - 10);
-        ctx.lineTo(eyeX + 8, eyeY - 16);
-      } else {
-        ctx.moveTo(eyeX - 8, eyeY - 12);
-        ctx.lineTo(eyeX + 8, eyeY - 12);
-      }
-      ctx.stroke();
-
-      if (isBlinking || expr === 'senang') {
-        ctx.beginPath();
-        if (expr === 'senang' && !isBlinking) {
-          ctx.arc(eyeX, eyeY + 1, 5.5, Math.PI, 0);
-        } else {
-          ctx.moveTo(eyeX - 6, eyeY);
-          ctx.lineTo(eyeX + 6, eyeY);
-        }
-        ctx.stroke();
-      } else {
-        ctx.fillStyle = strokeCol;
-        const rEye = expr === 'kaget' ? 5.5 : (expr === 'takut' ? 3.2 : 4.0);
-        ctx.beginPath();
-        ctx.arc(eyeX, eyeY, rEye, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      ctx.beginPath();
-      if (expr === 'senang') {
-        ctx.fillStyle = pal.merah;
-        ctx.arc(15, -18, 7.5, 0, Math.PI);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-      } else if (expr === 'kaget') {
-        ctx.fillStyle = strokeCol;
-        ctx.ellipse(16, -15, 5, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (expr === 'marah') {
-        ctx.fillStyle = pal.merah;
-        drawRoundRect(ctx, 8, -18, 14, 6.5, 3);
-        ctx.fill();
-        ctx.stroke();
-      } else if (expr === 'sedih') {
-        ctx.arc(15, -10, 7, Math.PI * 1.15, Math.PI * 1.85);
-        ctx.stroke();
-      } else if (expr === 'takut') {
-        ctx.moveTo(9, -15);
-        ctx.quadraticCurveTo(13, -18, 16, -15);
-        ctx.quadraticCurveTo(19, -12, 22, -15);
-        ctx.stroke();
-      } else {
-        ctx.moveTo(10, -15);
-        ctx.lineTo(20, -15);
-        ctx.stroke();
-      }
-    }
-
-    function drawActor(actor, timeSec, zoom) {
-      const costume = window.LIB_ASSETS.COSTUMES[actor.kostum] || window.LIB_ASSETS.COSTUMES.kakek_nenek;
+    function drawActor(actor, timeSec) {
+      const costumeId = actor.kostum || 'kakek_nenek';
+      const costume = window.LIB_ASSETS.COSTUMES[costumeId] || window.LIB_ASSETS.COSTUMES.kakek_nenek;
       const pose = actor.pose;
       const skinCol = config.gaya.kulit[actor.kulitIdx % config.gaya.kulit.length];
       const hairCol = config.gaya.rambut[actor.rambut] || config.gaya.rambut.hitam;
-      const pantCol = pal[costume.bottomColor] || pal.biru;
+      const pantCol = costumeId === 'pejabat_berjas' ? '#3A3D45' : (pal[costume.bottomColor] || pal.biru);
       const shoeCol = pal[costume.shoeColor] || pal.cokelatTua;
-      const topCol = pal[costume.topColor] || pal.putihKain;
+      const topCol = costumeId === 'pejabat_berjas' ? '#3A3D45' : (pal[costume.topColor] || pal.putihKain);
 
       const lFootY = RIG.thighLen * Math.cos(pose.lThigh) + RIG.shinLen * Math.cos(pose.lThigh + pose.lShin);
       const rFootY = RIG.thighLen * Math.cos(pose.rThigh) + RIG.shinLen * Math.cos(pose.rThigh + pose.rShin);
@@ -644,12 +786,12 @@
       ctx.save();
       ctx.rotate(pose.torso);
       ctx.translate(0, breathY);
-      drawTorsoCostume(costume);
+      blitSprite(getTorsoSprite(costumeId, costume));
 
       ctx.save();
       ctx.translate(2, -RIG.torsoH + 4);
       ctx.rotate(pose.head);
-      drawHeadCostume(costume, skinCol, hairCol, actor.ekspresi || 'netral', isBlinking);
+      blitSprite(getHeadSprite(costumeId, costume, skinCol, hairCol, actor.ekspresi || 'netral', isBlinking));
       ctx.restore();
 
       drawArm(13, -RIG.torsoH + 17, pose.rUpper, pose.rFore, topCol, skinCol, costume.handItem || null);
@@ -658,20 +800,8 @@
       ctx.restore();
 
       if (actor.showTag) {
-        ctx.save();
-        ctx.font = `700 15px ${config.gaya.fontUtama}`;
-        ctx.fillStyle = pal.kremKartu;
-        ctx.strokeStyle = strokeCol;
-        ctx.lineWidth = 3 / zoom;
-        const tw = ctx.measureText(costume.label).width + 14;
-        drawRoundRect(ctx, actor.x - tw / 2, groundY + 12, tw, 25, 12);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = strokeCol;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(costume.label, actor.x, groundY + 25);
-        ctx.restore();
+        const tagSpr = getTagSprite(costume.label);
+        ctx.drawImage(tagSpr.canvas, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy, tagSpr.w, tagSpr.h);
       }
     }
 
@@ -696,7 +826,7 @@
       // 1. Latar statis
       ctx.drawImage(heavy ? bgRain : bgDay, 0, 0);
 
-      // 2. Gerak sekitar: awan terpisah jauh agar tidak saling bertabrakan
+      // 2. Gerak sekitar: awan terpisah jauh
       const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
       const cloudX2 = (((nowSec * 11) + 460) % (W + 260)) - 230;
       ctx.drawImage(cloudCanvas, cloudX1, 115);
@@ -710,26 +840,25 @@
         ctx.drawImage(crowdCanvas, swayX, groundY - 196 + swayY);
       }
 
+      // 4. Gerak sekitar: rumpun rumput (digabung dalam 1 kali stroke)
       ctx.lineWidth = baseLineW / driftZoom;
-
-      // 4. Gerak sekitar: rumpun rumput bergoyang
       ctx.strokeStyle = strokeCol;
+      ctx.beginPath();
       for (let gx = 45; gx <= W - 45; gx += 68) {
         const sway = Math.sin(nowSec * 3.1 + gx * 0.05) * 4.5;
-        ctx.beginPath();
         ctx.moveTo(gx, groundY);
         ctx.lineTo(gx - 5 + sway, groundY - 14);
         ctx.moveTo(gx + 6, groundY);
         ctx.lineTo(gx + 10 + sway, groundY - 11);
-        ctx.stroke();
       }
+      ctx.stroke();
 
       // 5. Render tokoh (maksimal 4 tokoh)
       const actors = opts.actors || [];
       let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
         const a = actors[i];
-        drawActor(a, nowSec, driftZoom);
+        drawActor(a, nowSec);
         const breath = Math.round(Math.sin(nowSec * 3.4 + (a.seed || 0)) * 20);
         const blink = ((nowSec + (a.seed || 0)) % 3.1) > 2.95 ? 1 : 0;
         actorSig = (actorSig * 31 + Math.round(a.x * 10) + breath + blink * 97 + Math.round(a.pose.torso * 100)) | 0;
@@ -771,7 +900,6 @@
         ctx.restore();
       }
 
-      // Hitung signature state animasi tanpa GPU readback (0.001 ms)
       lastMotionHash = (
         Math.round(cloudX1 * 10) * 17 +
         Math.round(driftZoom * 10000) * 13 +
