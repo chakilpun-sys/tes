@@ -196,7 +196,6 @@
     }
   }
 
-  // Penghitung fase buka mulut berdasarkan ritme suku kata dialog
   function computeLipSyncPhase(isSpeaking, localSec, text) {
     if (!isSpeaking || !text) return 0;
     const syllables = Math.max(3, Math.round(text.length * 0.38));
@@ -207,6 +206,14 @@
     if (wave > 0.25) return 1;
     if (wave > -0.35) return 2;
     return 0;
+  }
+
+  function isDarkHex(hex) {
+    if (!hex || hex[0] !== '#' || hex.length < 7) return false;
+    const r = parseInt(hex.slice(1, 3), 16);
+    const g = parseInt(hex.slice(3, 5), 16);
+    const b = parseInt(hex.slice(5, 7), 16);
+    return (r * 0.299 + g * 0.587 + b * 0.114) < 115;
   }
 
   function createStudioRenderer(canvas, config) {
@@ -304,18 +311,39 @@
     const bgRain = document.createElement('canvas');
     bgRain.width = W;
     bgRain.height = H;
+    const bgNight = document.createElement('canvas');
+    bgNight.width = W;
+    bgNight.height = H;
 
-    function buildBg(target, rainy) {
+    function buildBg(target, mode) {
       const c = target.getContext('2d');
       c.lineCap = 'round';
       c.lineJoin = 'round';
       c.strokeStyle = strokeCol;
       c.lineWidth = baseLineW;
 
-      c.fillStyle = rainy ? pal.langitHujan : pal.langitSiang;
+      const isNight = mode === 'night';
+      const isRain = mode === 'rain';
+
+      c.fillStyle = isNight ? '#243147' : (isRain ? pal.langitHujan : pal.langitSiang);
       c.fillRect(0, 0, W, groundY);
 
-      if (!rainy) {
+      if (isNight) {
+        // Bulan sabit & bintang malam satir
+        c.fillStyle = pal.kremKartu;
+        c.beginPath();
+        c.arc(565, 225, 36, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = pal.kuning;
+        const stars = [[110, 195], [240, 155], [390, 210], [470, 145], [645, 295]];
+        for (let i = 0; i < stars.length; i++) {
+          c.beginPath();
+          c.arc(stars[i][0], stars[i][1], 4, 0, Math.PI * 2);
+          c.fill();
+        }
+      } else if (!isRain) {
         c.fillStyle = pal.kuning;
         c.beginPath();
         c.arc(570, 215, 42, 0, Math.PI * 2);
@@ -323,7 +351,7 @@
         c.stroke();
       }
 
-      c.fillStyle = rainy ? pal.bukitHujan : pal.bukit;
+      c.fillStyle = isNight ? '#35493E' : (isRain ? pal.bukitHujan : pal.bukit);
       c.beginPath();
       c.moveTo(0, groundY);
       c.lineTo(0, groundY - 170);
@@ -334,7 +362,7 @@
       c.fill();
       c.stroke();
 
-      c.fillStyle = pal.rumput;
+      c.fillStyle = isNight ? '#4C7A34' : pal.rumput;
       c.fillRect(0, groundY, W, 24);
       c.beginPath();
       c.moveTo(0, groundY);
@@ -355,14 +383,18 @@
       c.quadraticCurveTo(360, groundY + 186, W, groundY + 202);
       c.stroke();
 
-      if (rainy) {
+      if (isRain) {
         c.fillStyle = 'rgba(34, 48, 66, 0.14)';
+        c.fillRect(0, 0, W, H);
+      } else if (isNight) {
+        c.fillStyle = 'rgba(18, 24, 38, 0.18)';
         c.fillRect(0, 0, W, H);
       }
     }
 
-    buildBg(bgDay, false);
-    buildBg(bgRain, true);
+    buildBg(bgDay, 'day');
+    buildBg(bgRain, 'rain');
+    buildBg(bgNight, 'night');
 
     const cloudSpr = getSprite('env:cloud', 0, 0, 220, 95, (c) => {
       c.fillStyle = pal.awan;
@@ -715,7 +747,7 @@
     }
 
     function getBannerSprite(text) {
-      return getSprite('banner:' + text, -4, -4, 460, 58, (sc) => {
+      return getSprite('banner:' + text, -4, -4, 480, 58, (sc) => {
         sc.font = `800 26px ${config.gaya.fontUtama}`;
         const tw = sc.measureText(text).width + 44;
         sc.fillStyle = pal.kremKartu;
@@ -736,7 +768,6 @@
       const padX = 22;
       const padY = 16;
 
-      // Hitung pemecahan baris terlebih dahulu agar ukuran sprite pas
       atlasCtx.save();
       atlasCtx.font = `700 23px ${config.gaya.fontUtama}`;
       const words = String(text).split(/\s+/);
@@ -765,12 +796,10 @@
       const boxH = Math.ceil(padY * 2 + headerH + lines.length * lineH);
 
       return getSprite(key, -6, -6, boxW + 14, boxH + 14, (sc) => {
-        // Bayangan kartu dialog
         sc.fillStyle = 'rgba(43, 33, 24, 0.24)';
         drawRoundRect(sc, 5, 6, boxW, boxH, 20);
         sc.fill();
 
-        // Badan balon dialog
         sc.fillStyle = pal.kremKartu;
         sc.strokeStyle = strokeCol;
         sc.lineWidth = baseLineW;
@@ -778,7 +807,6 @@
         sc.fill();
         sc.stroke();
 
-        // Lencana nama pembicara
         sc.font = `800 15px ${config.gaya.fontUtama}`;
         const tagCol = accentTag || pal.kuning;
         const badgeW = Math.min(boxW - 32, sc.measureText(speakerLabel).width + 20);
@@ -789,12 +817,11 @@
         sc.lineWidth = 2.5;
         sc.stroke();
 
-        sc.fillStyle = strokeCol;
+        sc.fillStyle = isDarkHex(tagCol) ? pal.kremKartu : strokeCol;
         sc.textAlign = 'left';
         sc.textBaseline = 'middle';
         sc.fillText(speakerLabel, padX + 6, 22);
 
-        // Isi teks dialog
         sc.font = `700 23px ${config.gaya.fontUtama}`;
         sc.fillStyle = strokeCol;
         for (let i = 0; i < lines.length; i++) {
@@ -919,7 +946,6 @@
       ctx.rotate(pose.head);
       blitSprite(getHeadSprite(costumeId, costume, skinCol, hairCol, actor.ekspresi || 'netral', isBlinking));
 
-      // Gerak mulut lip-sync di atas sprite kepala atlas tanpa menambah tekstur
       const talkOpen = actor.talkOpen || 0;
       if (talkOpen > 0) {
         ctx.fillStyle = skinCol;
@@ -953,7 +979,6 @@
         ctx.drawImage(tagSpr.tex, tagSpr.ax, tagSpr.ay, tagSpr.aw, tagSpr.ah, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy, tagSpr.w, tagSpr.h);
       }
 
-      // Simpan koordinat puncak kepala di ruang dunia untuk balon dialog
       actor._worldHeadX = actor.x + Math.sin(pose.torso) * (RIG.torsoH + RIG.headH * 0.45);
       actor._worldHeadY = hipY - Math.cos(pose.torso) * (RIG.torsoH + RIG.headH * 0.85);
     }
@@ -965,7 +990,7 @@
 
       const costume = window.LIB_ASSETS.COSTUMES[speaker.kostum] || window.LIB_ASSETS.COSTUMES.kakek_nenek;
       const speakerLabel = dialogue.speakerName || costume.label;
-      const accentTag = pal[costume.topColor] || pal.kuning;
+      const accentTag = speaker.kostum === 'pejabat_berjas' ? '#3A3D45' : (pal[costume.topColor] || pal.kuning);
       const bSpr = getBubbleSprite(speakerLabel, dialogue.text, accentTag);
       const boxW = bSpr.w - 14;
       const boxH = bSpr.h - 14;
@@ -989,7 +1014,6 @@
         ctx.translate(-cx, -cy);
       }
 
-      // Ekor balon dialog menunjuk ke kepala pembicara aktif
       ctx.fillStyle = pal.kremKartu;
       ctx.strokeStyle = strokeCol;
       ctx.lineWidth = baseLineW;
@@ -1001,10 +1025,8 @@
       ctx.fill();
       ctx.stroke();
 
-      // Badan balon dialog dari atlas tunggal
       ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, bx + bSpr.ox, by + bSpr.oy, bSpr.w, bSpr.h);
 
-      // Tutup garis batas di pangkal ekor agar menyatu mulus
       ctx.fillStyle = pal.kremKartu;
       ctx.beginPath();
       ctx.moveTo(tipX - 10, by + boxH - 6);
@@ -1021,6 +1043,9 @@
     function renderScene(opts) {
       const nowSec = opts.nowSec;
       const heavy = Boolean(opts.heavyLoad);
+      const theme = opts.sceneTheme || (heavy ? 'rain' : 'day');
+      const showCrowd = opts.showCrowd !== undefined ? Boolean(opts.showCrowd) : heavy;
+      const showRain = opts.showRain !== undefined ? Boolean(opts.showRain) : heavy;
       const cam = opts.camera || { zoom: 1.0, panX: 0, panY: 0, shake: 0 };
 
       const shakeAmt = cam.shake || 0;
@@ -1031,7 +1056,6 @@
       const rawPanX = cam.panX + Math.cos(nowSec * 1.2) * 1.5 + shakeX;
       const rawPanY = cam.panY + shakeY;
 
-      // Kunci batas pan agar latar tidak pernah bocor garis hitam di tepi layar
       const maxPanX = Math.max(0, (W * (driftZoom - 1)) / 2 - 2);
       const maxPanY = Math.max(0, (H * (driftZoom - 1)) / 2 - 2);
       const clampedPanX = Tween.clamp(rawPanX, -maxPanX, maxPanX);
@@ -1045,8 +1069,9 @@
       ctx.scale(driftZoom, driftZoom);
       ctx.translate(-W / 2, -H / 2);
 
-      // 1. Latar statis
-      ctx.drawImage(heavy ? bgRain : bgDay, 0, 0);
+      // 1. Latar adegan (day / rain / night)
+      const bgImg = theme === 'night' ? bgNight : (theme === 'rain' ? bgRain : bgDay);
+      ctx.drawImage(bgImg, 0, 0);
 
       // 2. Gerak sekitar: awan dari atlas tunggal
       const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
@@ -1054,9 +1079,9 @@
       ctx.drawImage(cloudSpr.tex, cloudSpr.ax, cloudSpr.ay, cloudSpr.aw, cloudSpr.ah, cloudX1, 115, cloudSpr.w, cloudSpr.h);
       ctx.drawImage(cloudSpr.tex, cloudSpr.ax, cloudSpr.ay, cloudSpr.aw, cloudSpr.ah, cloudX2, 248, cloudSpr.w, cloudSpr.h);
 
-      // 3. Keramaian siluet dari atlas tunggal
+      // 3. Keramaian siluet
       let swayX = 0;
-      if (heavy) {
+      if (showCrowd) {
         swayX = Math.sin(nowSec * 4.5) * 6;
         const swayY = Math.abs(Math.cos(nowSec * 4.5)) * 3;
         ctx.drawImage(crowdSpr.tex, crowdSpr.ax, crowdSpr.ay, crowdSpr.aw, crowdSpr.ah, swayX, groundY - 196 + swayY, crowdSpr.w, crowdSpr.h);
@@ -1090,7 +1115,7 @@
 
       // 6. Hujan vektor 1x stroke
       let rainOffset = 0;
-      if (heavy) {
+      if (showRain) {
         const oy = (nowSec * 820) % H;
         rainOffset = Math.round(oy);
         ctx.strokeStyle = pal.hujanGaris;
@@ -1106,7 +1131,7 @@
         ctx.stroke();
       }
 
-      // 7. Balon dialog aktif (jika ada)
+      // 7. Balon dialog aktif
       if (opts.dialogue) {
         drawSpeechBubble(opts.dialogue, actors, driftZoom, clampedPanX, clampedPanY);
       }
@@ -1115,6 +1140,13 @@
       if (opts.label) {
         const bSpr = getBannerSprite(opts.label);
         ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, 40 + bSpr.ox, 122 + bSpr.oy, bSpr.w, bSpr.h);
+      }
+
+      // 9. Lapisan fade transisi antar-adegan
+      const fadeAlpha = opts.fadeAlpha || 0;
+      if (fadeAlpha > 0.005) {
+        ctx.fillStyle = `rgba(20, 18, 17, ${Tween.clamp(fadeAlpha, 0, 1).toFixed(3)})`;
+        ctx.fillRect(0, 0, W, H);
       }
 
       lastMotionHash = (
