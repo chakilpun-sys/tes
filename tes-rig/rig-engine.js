@@ -204,9 +204,8 @@
     const strokeCol = config.gaya.garisWarna;
     const baseLineW = config.gaya.garisTebal;
     const groundY = Math.round(H * 0.70); // 896 px
-    const SPRITE_SCALE = 1.25;
 
-    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+    const ctx = canvas.getContext('2d', { alpha: false });
     const partCache = new Map();
 
     function getSprite(key, minX, minY, w, h, drawFn) {
@@ -214,10 +213,9 @@
       if (spr) return spr;
 
       const c = document.createElement('canvas');
-      c.width = Math.ceil(w * SPRITE_SCALE);
-      c.height = Math.ceil(h * SPRITE_SCALE);
+      c.width = Math.ceil(w);
+      c.height = Math.ceil(h);
       const sc = c.getContext('2d');
-      sc.scale(SPRITE_SCALE, SPRITE_SCALE);
       sc.translate(-minX, -minY);
       sc.lineCap = 'round';
       sc.lineJoin = 'round';
@@ -232,7 +230,7 @@
     }
 
     function blitSprite(spr) {
-      ctx.drawImage(spr.canvas, spr.ox, spr.oy, spr.w, spr.h);
+      ctx.drawImage(spr.canvas, spr.ox, spr.oy);
     }
 
     function paintPart(sc, path, shadePath, fillCol) {
@@ -302,6 +300,11 @@
       c.moveTo(0, groundY + 199);
       c.quadraticCurveTo(360, groundY + 186, W, groundY + 202);
       c.stroke();
+
+      if (rainy) {
+        c.fillStyle = 'rgba(34, 48, 66, 0.14)';
+        c.fillRect(0, 0, W, H);
+      }
     }
 
     const cloudCanvas = document.createElement('canvas');
@@ -341,31 +344,6 @@
         c.arc(cx, 200 - ch + 17, 18, 0, Math.PI * 2);
         c.fill();
       }
-    })();
-
-    const rainSheet = document.createElement('canvas');
-    rainSheet.width = W;
-    rainSheet.height = H + 640;
-    (function buildRainSheet() {
-      const c = rainSheet.getContext('2d');
-      c.fillStyle = pal.hujanTint;
-      c.fillRect(0, 0, W, H + 640);
-
-      c.strokeStyle = pal.hujanGaris;
-      c.lineWidth = 2.5;
-      c.lineCap = 'round';
-      c.beginPath();
-      for (let tx = 0; tx < W; tx += 360) {
-        for (let ty = 0; ty < H + 640; ty += 640) {
-          for (let i = 0; i < 24; i++) {
-            const rx = tx + ((i * 67 + 19) % 350);
-            const ry = ty + ((i * 113 + 23) % 615);
-            c.moveTo(rx, ry);
-            c.lineTo(rx - 5, ry + 22);
-          }
-        }
-      }
-      c.stroke();
     })();
 
     buildBg(bgDay, false);
@@ -711,7 +689,6 @@
       });
     }
 
-    // Pre-warm hanya 8 pasangan kostum+kulit aktif (ringan di memori GPU)
     (function prewarmActiveSet() {
       const costumes = window.LIB_ASSETS.COSTUMES;
       const exprs = window.LIB_ASSETS.EXPRESSIONS;
@@ -836,7 +813,7 @@
 
       if (actor.showTag) {
         const tagSpr = getTagSprite(costume.label);
-        ctx.drawImage(tagSpr.canvas, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy, tagSpr.w, tagSpr.h);
+        ctx.drawImage(tagSpr.canvas, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy);
       }
     }
 
@@ -858,13 +835,16 @@
       ctx.scale(driftZoom, driftZoom);
       ctx.translate(-W / 2, -H / 2);
 
+      // 1. Latar statis (1x blit)
       ctx.drawImage(heavy ? bgRain : bgDay, 0, 0);
 
+      // 2. Gerak sekitar: awan terpisah
       const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
       const cloudX2 = (((nowSec * 11) + 460) % (W + 260)) - 230;
       ctx.drawImage(cloudCanvas, cloudX1, 115);
       ctx.drawImage(cloudCanvas, cloudX2, 248);
 
+      // 3. Keramaian siluet
       let swayX = 0;
       if (heavy) {
         swayX = Math.sin(nowSec * 4.5) * 6;
@@ -872,6 +852,7 @@
         ctx.drawImage(crowdCanvas, swayX, groundY - 196 + swayY);
       }
 
+      // 4. Gerak sekitar: rumpun rumput
       ctx.lineWidth = baseLineW / driftZoom;
       ctx.strokeStyle = strokeCol;
       ctx.beginPath();
@@ -884,6 +865,7 @@
       }
       ctx.stroke();
 
+      // 5. Render tokoh (maksimal 4 tokoh)
       const actors = opts.actors || [];
       let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
@@ -896,16 +878,28 @@
 
       ctx.restore();
 
+      // 6. Hujan vektor ringan (28 garis dalam 1x stroke, menggantikan 720x1920 alpha blit)
       let rainOffset = 0;
       if (heavy) {
-        const oy = (nowSec * 820) % 640;
+        const oy = (nowSec * 820) % H;
         rainOffset = Math.round(oy);
-        ctx.drawImage(rainSheet, 0, oy - 640);
+        ctx.strokeStyle = pal.hujanGaris;
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i < 28; i++) {
+          const rx = (i * 137 + 29) % W;
+          const ry = ((i * 227 + 41) + oy) % H;
+          ctx.moveTo(rx, ry);
+          ctx.lineTo(rx - 5, ry + 22);
+        }
+        ctx.stroke();
       }
 
+      // 7. Kapsul label dari cache
       if (opts.label) {
         const bSpr = getBannerSprite(opts.label);
-        ctx.drawImage(bSpr.canvas, 40 + bSpr.ox, 122 + bSpr.oy, bSpr.w, bSpr.h);
+        ctx.drawImage(bSpr.canvas, 40 + bSpr.ox, 122 + bSpr.oy);
       }
 
       lastMotionHash = (
