@@ -49,6 +49,7 @@
       background: rgba(109, 190, 69, 0.16);
       color: var(--ok);
       border: 1px solid rgba(109, 190, 69, 0.4);
+      word-break: break-word;
     }
     .boot-badge.err {
       background: rgba(214, 69, 69, 0.2);
@@ -120,10 +121,10 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=15" defer></script>
-  <script src="./lib-backgrounds.js?v=15" defer></script>
-  <script src="./lib-assets.js?v=15" defer></script>
-  <script src="./rig-engine.js?v=15" defer></script>
+  <script src="./niche-config.js?v=20" defer></script>
+  <script src="./lib-backgrounds.js?v=20" defer></script>
+  <script src="./lib-assets.js?v=20" defer></script>
+  <script src="./rig-engine.js?v=20" defer></script>
 </head>
 <body>
 
@@ -156,6 +157,14 @@
   </div>
 
 <script>
+window.addEventListener('error', (ev) => {
+  const el = document.getElementById('bootStatus');
+  if (el) {
+    el.className = 'boot-badge err';
+    el.textContent = `ERROR SKRIP: ${ev.message} (${(ev.filename || '').split('/').pop()}:${ev.lineno})`;
+  }
+});
+
 window.addEventListener('DOMContentLoaded', () => {
   'use strict';
 
@@ -164,6 +173,11 @@ window.addEventListener('DOMContentLoaded', () => {
   if (!integrity.ok) {
     bootEl.className = 'boot-badge err';
     bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
+    return;
+  }
+  if (!window.LIB_ASSETS || !window.LIB_ASSETS.PROPS || !window.LIB_BACKGROUNDS) {
+    bootEl.className = 'boot-badge err';
+    bootEl.textContent = 'PERINGATAN: Objek LIB_ASSETS / LIB_BACKGROUNDS tidak utuh!';
     return;
   }
   bootEl.textContent = `Modul Sinkron v${integrity.expected} (Fase 2 • CP 2.3)`;
@@ -182,7 +196,6 @@ window.addEventListener('DOMContentLoaded', () => {
     { x: 590, facing: -1, kostum: 'ojol', kulitIdx: 3, rambut: 'hitam', ekspresi: 'sedih', talkOpen: 0, seed: 2.8, showTag: false, pose: { ...assets.POSES.netral } }
   ];
 
-  // Durasi segmen dikalibrasi dari hasil CP 2.2 (total 13.02s)
   const RAW_BEATS = [
     {
       id: 'K1',
@@ -265,7 +278,7 @@ window.addEventListener('DOMContentLoaded', () => {
     cursorT = end;
     return { ...b, start, end };
   });
-  const TOTAL_DUR = cursorT; // 13.02s
+  const TOTAL_DUR = cursorT;
 
   const butuhAset = [];
   const seenProps = new Set();
@@ -278,19 +291,8 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  const state = {
-    mode: 'idle',
-    startClock: 0,
-    elapsed: 0,
-    beatIdx: 0,
-    lastRunStats: null
-  };
-
-  let recorder = null;
-  let activeStream = null;
-  let chunks = [];
-  let videoUrl = null;
-  let frameIntervals = [];
+  const state = { mode: 'idle', startClock: 0, elapsed: 0, beatIdx: 0, lastRunStats: null };
+  let recorder = null, activeStream = null, chunks = [], videoUrl = null, frameIntervals = [];
 
   const narrationEl = document.getElementById('narrationLive');
   const reportBoxEl = document.getElementById('reportBox');
@@ -336,7 +338,6 @@ window.addEventListener('DOMContentLoaded', () => {
     const zoom = engine.Tween.lerp(beat.camFrom.zoom, beat.camTo.zoom, camEase);
     const panX = engine.Tween.lerp(beat.camFrom.panX, beat.camTo.panX, camEase);
     const panY = engine.Tween.lerp(beat.camFrom.panY, beat.camTo.panY, camEase);
-
     const showCameo = localT >= 0.30 && localT <= (beat.dur - 0.30);
 
     for (let i = 0; i < 4; i++) {
@@ -390,15 +391,9 @@ window.addEventListener('DOMContentLoaded', () => {
     state.elapsed = 0;
     frameIntervals = [];
 
-    if (!withRec) {
-      state.mode = 'play';
-      return;
-    }
+    if (!withRec) { state.mode = 'play'; return; }
 
-    if (videoUrl) {
-      URL.revokeObjectURL(videoUrl);
-      videoUrl = null;
-    }
+    if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = null; }
     document.getElementById('btnDownload').style.display = 'none';
 
     const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']
@@ -419,8 +414,7 @@ window.addEventListener('DOMContentLoaded', () => {
       const actualMime = rec.mimeType || mime || 'video/webm';
       const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
       const blob = new Blob(chunks, { type: actualMime });
-      recorder = null;
-      chunks = [];
+      recorder = null; chunks = [];
       videoUrl = URL.createObjectURL(blob);
 
       const dl = document.getElementById('btnDownload');
@@ -449,8 +443,7 @@ window.addEventListener('DOMContentLoaded', () => {
     rec.start();
   }
 
-  let lastTs = performance.now();
-  let tick = 0;
+  let lastTs = performance.now(), tick = 0;
 
   function loop(now) {
     requestAnimationFrame(loop);
@@ -464,11 +457,8 @@ window.addEventListener('DOMContentLoaded', () => {
       if (state.mode === 'record') frameIntervals.push(deltaMs);
 
       if (state.elapsed >= TOTAL_DUR) {
-        if (state.mode === 'record' && recorder && recorder.state === 'recording') {
-          recorder.stop();
-        } else {
-          state.mode = 'idle';
-        }
+        if (state.mode === 'record' && recorder && recorder.state === 'recording') recorder.stop();
+        else state.mode = 'idle';
       }
     } else {
       renderAt(BEATS[state.beatIdx].start + 0.6, now / 1000);
