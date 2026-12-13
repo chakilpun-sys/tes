@@ -123,10 +123,10 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
   </style>
-  <script src="./niche-config.js?v=13" defer></script>
-  <script src="./lib-backgrounds.js?v=13" defer></script>
-  <script src="./lib-assets.js?v=13" defer></script>
-  <script src="./rig-engine.js?v=13" defer></script>
+  <script src="./niche-config.js?v=15" defer></script>
+  <script src="./lib-backgrounds.js?v=15" defer></script>
+  <script src="./lib-assets.js?v=15" defer></script>
+  <script src="./rig-engine.js?v=15" defer></script>
 </head>
 <body>
 
@@ -219,8 +219,8 @@ window.addEventListener('DOMContentLoaded', () => {
       weather: 'hujan',
       label: 'CP5 • Jalan + Lubang & Spanduk',
       props: [
-        { id: 'lubang_jalan', x: 355, y: 945 },
-        { id: 'spanduk', x: 520, y: 935 }
+        { id: 'lubang_jalan', x: 355, y: 955 },
+        { id: 'spanduk', x: 575, y: 840 }
       ],
       speakerIdx: 1,
       speakerName: 'Demonstran',
@@ -239,8 +239,8 @@ window.addEventListener('DOMContentLoaded', () => {
       weather: 'cerah',
       label: 'CP5 • Ruang Rapat + Pita & Mik',
       props: [
-        { id: 'pita_peresmian', x: 355, y: 935 },
-        { id: 'mikrofon', x: 185, y: 935 }
+        { id: 'pita_peresmian', x: 355, y: 925 },
+        { id: 'mikrofon', x: 130, y: 885 }
       ],
       speakerIdx: 0,
       speakerName: 'Pejabat Berjas',
@@ -259,8 +259,8 @@ window.addEventListener('DOMContentLoaded', () => {
       weather: 'cerah',
       label: 'CP5 • Warung + Grafik & Koin',
       props: [
-        { id: 'grafik_naik_turun', x: 205, y: 935 },
-        { id: 'koin_jatuh', x: 515, y: 935 }
+        { id: 'grafik_naik_turun', x: 155, y: 830 },
+        { id: 'koin_jatuh', x: 515, y: 930 }
       ],
       speakerIdx: 3,
       speakerName: 'Driver Ojol',
@@ -274,12 +274,12 @@ window.addEventListener('DOMContentLoaded', () => {
   ];
 
   const PREVIEWS = [
-    { bgId: 'jalan', timeOfDay: 'pagi', label: 'Latar Jalan + Lubang & Spanduk', props: [{ id: 'lubang_jalan', x: 355, y: 945 }, { id: 'spanduk', x: 520, y: 935 }], text: 'Jalan berlubang dan spanduk demo.' },
-    { bgId: 'ruang_rapat', timeOfDay: 'sore', label: 'Ruang Rapat + Pita & Mik', props: [{ id: 'pita_peresmian', x: 355, y: 935 }, { id: 'mikrofon', x: 185, y: 935 }], text: 'Lantai dalam ruangan tanpa rumput/tanah.' },
-    { bgId: 'warung_kopi', timeOfDay: 'malam', label: 'Warung Kopi + Grafik & Koin', props: [{ id: 'grafik_naik_turun', x: 205, y: 935 }, { id: 'koin_jatuh', x: 515, y: 935 }], text: 'Grafik naik turun dan koin jatuh.' },
-    { bgId: 'pasar', timeOfDay: 'pagi', label: 'Pasar + Amplop & Tanaman', props: [{ id: 'amplop', x: 205, y: 935 }, { id: 'tanaman_tumbuh', x: 515, y: 935 }], text: 'Suasana pasar dengan amplop dan tanaman.' },
-    { bgId: 'studio_tv', timeOfDay: 'malam', label: 'Studio TV + HP Live & Megafon', props: [{ id: 'megafon', x: 205, y: 935 }, { id: 'hp_live', x: 515, y: 935 }], text: 'Studio debat dengan megafon dan HP live.' },
-    { bgId: 'rumah_dalam', timeOfDay: 'sore', label: 'Rumah Dalam + Pintu Ayun', props: [{ id: 'pintu_ayun', x: 355, y: 935 }], text: 'Ruang dalam rumah dengan pintu berayun.' }
+    { bgId: 'jalan', timeOfDay: 'pagi', label: 'Latar Jalan + Lubang & Spanduk', props: [{ id: 'lubang_jalan', x: 355, y: 955 }, { id: 'spanduk', x: 575, y: 840 }], text: 'Jalan berlubang dan spanduk di pinggir.' },
+    { bgId: 'ruang_rapat', timeOfDay: 'sore', label: 'Ruang Rapat + Pita & Mik', props: [{ id: 'pita_peresmian', x: 355, y: 925 }, { id: 'mikrofon', x: 130, y: 885 }], text: 'Lantai dalam ruangan tanpa rumput/tanah.' },
+    { bgId: 'warung_kopi', timeOfDay: 'malam', label: 'Warung Kopi + Grafik & Koin', props: [{ id: 'grafik_naik_turun', x: 155, y: 830 }, { id: 'koin_jatuh', x: 515, y: 930 }], text: 'Grafik di dinding dan koin di depan.' },
+    { bgId: 'pasar', timeOfDay: 'pagi', label: 'Pasar + Amplop & Tanaman', props: [{ id: 'amplop', x: 205, y: 920 }, { id: 'tanaman_tumbuh', x: 515, y: 920 }], text: 'Suasana pasar dengan amplop dan tanaman.' },
+    { bgId: 'studio_tv', timeOfDay: 'malam', label: 'Studio TV + HP Live & Megafon', props: [{ id: 'megafon', x: 130, y: 885 }, { id: 'hp_live', x: 590, y: 885 }], text: 'Studio debat dengan megafon dan HP live.' },
+    { bgId: 'rumah_dalam', timeOfDay: 'sore', label: 'Rumah Dalam + Pintu Ayun', props: [{ id: 'pintu_ayun', x: 355, y: 835 }], text: 'Pintu berayun di sisi dinding dalam rumah.' }
   ];
 
   const state = {
