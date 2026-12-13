@@ -5,7 +5,7 @@
   window.STUDIO_MODULES = window.STUDIO_MODULES || {};
   window.STUDIO_MODULES['rig-engine'] = EXPECTED_VERSION;
 
-  const REQUIRED_MODULES = ['niche-config', 'rig-engine', 'lib-assets'];
+  const REQUIRED_MODULES = ['niche-config', 'rig-engine', 'lib-assets', 'lib-backgrounds'];
 
   function checkModuleIntegrity() {
     const mismatched = [];
@@ -305,96 +305,156 @@
       sc.stroke(path);
     }
 
-    const bgDay = document.createElement('canvas');
-    bgDay.width = W;
-    bgDay.height = H;
-    const bgRain = document.createElement('canvas');
-    bgRain.width = W;
-    bgRain.height = H;
-    const bgNight = document.createElement('canvas');
-    bgNight.width = W;
-    bgNight.height = H;
+    // Latar berlapis offscreen per latar (jalan, ruang_rapat, warung_kopi)
+    const bgCache = new Map();
 
-    function buildBg(target, mode) {
-      const c = target.getContext('2d');
+    function getBackgroundCanvas(bgId) {
+      const key = bgId || 'jalan';
+      let cached = bgCache.get(key);
+      if (cached) return cached;
+
+      const bgSpec = (window.LIB_BACKGROUNDS && window.LIB_BACKGROUNDS.BACKGROUNDS[key]) || {
+        id: 'jalan',
+        skyCol: pal.langitSiang,
+        farCol: pal.bukit,
+        midCol: '#7B746E',
+        groundCol: pal.tanah,
+        deepCol: pal.tanahDalam
+      };
+
+      const cnv = document.createElement('canvas');
+      cnv.width = W;
+      cnv.height = H;
+      const c = cnv.getContext('2d');
       c.lineCap = 'round';
       c.lineJoin = 'round';
       c.strokeStyle = strokeCol;
       c.lineWidth = baseLineW;
 
-      const isNight = mode === 'night';
-      const isRain = mode === 'rain';
-
-      c.fillStyle = isNight ? '#243147' : (isRain ? pal.langitHujan : pal.langitSiang);
+      // Lapisan 1: Langit / Dinding
+      c.fillStyle = bgSpec.skyCol;
       c.fillRect(0, 0, W, groundY);
 
-      if (isNight) {
-        // Bulan sabit & bintang malam satir
-        c.fillStyle = pal.kremKartu;
+      if (bgSpec.id === 'jalan') {
+        c.fillStyle = pal.kuning;
         c.beginPath();
-        c.arc(565, 225, 36, 0, Math.PI * 2);
+        c.arc(575, 220, 40, 0, Math.PI * 2);
         c.fill();
         c.stroke();
 
-        c.fillStyle = pal.kuning;
-        const stars = [[110, 195], [240, 155], [390, 210], [470, 145], [645, 295]];
-        for (let i = 0; i < stars.length; i++) {
-          c.beginPath();
-          c.arc(stars[i][0], stars[i][1], 4, 0, Math.PI * 2);
+        // Lapisan 2: Perbukitan jauh
+        c.fillStyle = bgSpec.farCol;
+        c.beginPath();
+        c.moveTo(0, groundY);
+        c.lineTo(0, groundY - 190);
+        c.quadraticCurveTo(220, groundY - 265, 450, groundY - 175);
+        c.quadraticCurveTo(610, groundY - 230, W, groundY - 185);
+        c.lineTo(W, groundY);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // Lapisan 3: Ruko / gedung menengah
+        c.fillStyle = bgSpec.midCol;
+        const blocks = [[30, groundY - 125, 130, 125], [175, groundY - 105, 150, 105], [430, groundY - 115, 135, 115], [575, groundY - 95, 120, 95]];
+        for (let i = 0; i < blocks.length; i++) {
+          const b = blocks[i];
+          drawRoundRect(c, b[0], b[1], b[2], b[3], 8);
           c.fill();
+          c.stroke();
         }
-      } else if (!isRain) {
-        c.fillStyle = pal.kuning;
+      } else if (bgSpec.id === 'ruang_rapat') {
+        // Lapisan 2: Panel dinding & papan presentasi
+        c.fillStyle = bgSpec.farCol;
+        c.fillRect(0, 210, W, groundY - 210);
         c.beginPath();
-        c.arc(570, 215, 42, 0, Math.PI * 2);
+        c.moveTo(0, 210);
+        c.lineTo(W, 210);
+        c.stroke();
+
+        c.fillStyle = pal.kremKartu;
+        drawRoundRect(c, 165, 255, 390, 175, 14);
+        c.fill();
+        c.stroke();
+
+        // Grafik batang sederhana di papan rapat
+        c.fillStyle = pal.merah;
+        c.fillRect(215, 345, 42, 60);
+        c.strokeRect(215, 345, 42, 60);
+        c.fillStyle = pal.kuning;
+        c.fillRect(285, 315, 42, 90);
+        c.strokeRect(285, 315, 42, 90);
+        c.fillStyle = pal.biru;
+        c.fillRect(355, 360, 42, 45);
+        c.strokeRect(355, 360, 42, 45);
+        c.fillStyle = pal.hijauDaun;
+        c.fillRect(425, 295, 42, 110);
+        c.strokeRect(425, 295, 42, 110);
+
+        // Lapisan 3: Meja panjang rapat di latar tengah
+        c.fillStyle = bgSpec.midCol;
+        drawRoundRect(c, 55, groundY - 68, W - 110, 68, 12);
+        c.fill();
+        c.stroke();
+      } else if (bgSpec.id === 'warung_kopi') {
+        // Lapisan 2: Pepohonan belakang
+        c.fillStyle = bgSpec.farCol;
+        c.beginPath();
+        c.moveTo(0, groundY);
+        c.quadraticCurveTo(180, groundY - 210, 360, groundY - 140);
+        c.quadraticCurveTo(540, groundY - 220, W, groundY - 150);
+        c.lineTo(W, groundY);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // Lapisan 3: Kanopi & etalase warung kopi
+        c.fillStyle = bgSpec.midCol;
+        drawRoundRect(c, 45, groundY - 145, 220, 145, 14);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = pal.kremKartu;
+        drawRoundRect(c, 65, groundY - 115, 180, 56, 8);
         c.fill();
         c.stroke();
       }
 
-      c.fillStyle = isNight ? '#35493E' : (isRain ? pal.bukitHujan : pal.bukit);
-      c.beginPath();
-      c.moveTo(0, groundY);
-      c.lineTo(0, groundY - 170);
-      c.quadraticCurveTo(210, groundY - 250, 440, groundY - 160);
-      c.quadraticCurveTo(600, groundY - 220, W, groundY - 175);
-      c.lineTo(W, groundY);
-      c.closePath();
-      c.fill();
-      c.stroke();
-
-      c.fillStyle = isNight ? '#4C7A34' : pal.rumput;
-      c.fillRect(0, groundY, W, 24);
+      // Lapisan 4: Permukaan pijakan & tanah
+      c.fillStyle = bgSpec.id === 'jalan' ? '#4C7A34' : pal.rumput;
+      c.fillRect(0, groundY, W, 20);
       c.beginPath();
       c.moveTo(0, groundY);
       c.lineTo(W, groundY);
       c.stroke();
 
-      c.fillStyle = pal.tanah;
-      c.fillRect(0, groundY + 24, W, 175);
+      c.fillStyle = bgSpec.groundCol;
+      c.fillRect(0, groundY + 20, W, 180);
       c.beginPath();
-      c.moveTo(0, groundY + 24);
-      c.lineTo(W, groundY + 24);
+      c.moveTo(0, groundY + 20);
+      c.lineTo(W, groundY + 20);
       c.stroke();
 
-      c.fillStyle = pal.tanahDalam;
-      c.fillRect(0, groundY + 199, W, H - (groundY + 199));
-      c.beginPath();
-      c.moveTo(0, groundY + 199);
-      c.quadraticCurveTo(360, groundY + 186, W, groundY + 202);
-      c.stroke();
-
-      if (isRain) {
-        c.fillStyle = 'rgba(34, 48, 66, 0.14)';
-        c.fillRect(0, 0, W, H);
-      } else if (isNight) {
-        c.fillStyle = 'rgba(18, 24, 38, 0.18)';
-        c.fillRect(0, 0, W, H);
+      if (bgSpec.id === 'jalan') {
+        // Garis marka putus-putus di tengah jalan
+        c.fillStyle = pal.kremKartu;
+        for (let mx = 40; mx < W - 40; mx += 115) {
+          drawRoundRect(c, mx, groundY + 95, 68, 12, 5);
+          c.fill();
+          c.stroke();
+        }
       }
-    }
 
-    buildBg(bgDay, 'day');
-    buildBg(bgRain, 'rain');
-    buildBg(bgNight, 'night');
+      c.fillStyle = bgSpec.deepCol;
+      c.fillRect(0, groundY + 200, W, H - (groundY + 200));
+      c.beginPath();
+      c.moveTo(0, groundY + 200);
+      c.lineTo(W, groundY + 200);
+      c.stroke();
+
+      bgCache.set(key, cnv);
+      return cnv;
+    }
 
     const cloudSpr = getSprite('env:cloud', 0, 0, 220, 95, (c) => {
       c.fillStyle = pal.awan;
@@ -421,6 +481,123 @@
         c.fill();
       }
     });
+
+    // 6 Benda beranimasi + placeholder kotak berlabel untuk butuh_aset
+    function getPropSprite(propId, phaseTick) {
+      const key = `prop:${propId}:${phaseTick}`;
+      return getSprite(key, -110, -110, 220, 160, (sc) => {
+        const osc = phaseTick === 1 ? 1 : -1;
+        if (propId === 'lubang_jalan') {
+          sc.fillStyle = '#2B1E1A';
+          sc.beginPath();
+          sc.ellipse(0, 0, 74, 24, 0, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.biru;
+          sc.beginPath();
+          sc.ellipse(osc * 6, 4, 46, 12, 0, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+        } else if (propId === 'spanduk') {
+          const waveY = osc * 8;
+          sc.fillStyle = pal.cokelatTua;
+          sc.fillRect(-84, -75, 8, 95);
+          sc.strokeRect(-84, -75, 8, 95);
+          sc.fillRect(76, -75, 8, 95);
+          sc.strokeRect(76, -75, 8, 95);
+
+          sc.fillStyle = pal.merah;
+          sc.beginPath();
+          sc.moveTo(-76, -65);
+          sc.quadraticCurveTo(0, -75 + waveY, 76, -65);
+          sc.lineTo(76, -15 + waveY);
+          sc.quadraticCurveTo(0, -5, -76, -15);
+          sc.closePath();
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.kremKartu;
+          sc.font = `800 18px ${config.gaya.fontUtama}`;
+          sc.textAlign = 'center';
+          sc.textBaseline = 'middle';
+          sc.fillText('ASPAL BOLONG', 0, -40 + waveY * 0.5);
+        } else if (propId === 'pita_peresmian') {
+          const sag = osc * 6;
+          sc.fillStyle = pal.kuning;
+          sc.fillRect(-75, -55, 10, 75);
+          sc.strokeRect(-75, -55, 10, 75);
+          sc.fillRect(65, -55, 10, 75);
+          sc.strokeRect(65, -55, 10, 75);
+
+          sc.fillStyle = pal.merah;
+          sc.beginPath();
+          sc.moveTo(-65, -38);
+          sc.quadraticCurveTo(0, -24 + sag, 65, -38);
+          sc.lineTo(65, -24 + sag);
+          sc.quadraticCurveTo(0, -10 + sag, -65, -24);
+          sc.closePath();
+          sc.fill();
+          sc.stroke();
+        } else if (propId === 'hp_live') {
+          sc.save();
+          sc.rotate(osc * 0.06);
+          sc.fillStyle = pal.hitamArang;
+          drawRoundRect(sc, -24, -44, 48, 84, 8);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.langitSiang;
+          sc.fillRect(-18, -34, 36, 58);
+          sc.strokeRect(-18, -34, 36, 58);
+
+          sc.fillStyle = pal.merah;
+          sc.beginPath();
+          sc.arc(-10, -24, 5, 0, Math.PI * 2);
+          sc.fill();
+          sc.restore();
+        } else if (propId === 'mikrofon') {
+          sc.fillStyle = pal.hitamArang;
+          sc.fillRect(-4, -20, 8, 40);
+          sc.strokeRect(-4, -20, 8, 40);
+          sc.fillStyle = pal.kuning;
+          sc.beginPath();
+          sc.arc(0, -30, 14, 0, Math.PI * 2);
+          sc.fill();
+          sc.stroke();
+        } else if (propId === 'megafon') {
+          sc.save();
+          sc.rotate(-0.18 + osc * 0.08);
+          sc.fillStyle = pal.merah;
+          sc.beginPath();
+          sc.moveTo(-36, -12);
+          sc.lineTo(28, -32);
+          sc.lineTo(28, 16);
+          sc.lineTo(-36, 4);
+          sc.closePath();
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = pal.kuning;
+          drawRoundRect(sc, -24, 4, 14, 24, 5);
+          sc.fill();
+          sc.stroke();
+          sc.restore();
+        } else {
+          // Placeholder kotak berlabel nama benda untuk ID yang tercatat di butuh_aset
+          sc.fillStyle = pal.kremKartu;
+          drawRoundRect(sc, -68, -42, 136, 54, 10);
+          sc.fill();
+          sc.stroke();
+
+          sc.fillStyle = strokeCol;
+          sc.font = `700 15px ${config.gaya.fontUtama}`;
+          sc.textAlign = 'center';
+          sc.textBaseline = 'middle';
+          sc.fillText(String(propId).slice(0, 16), 0, -15);
+        }
+      });
+    }
 
     function getThighSprite(pantCol) {
       return getSprite('thigh:' + pantCol, -18, -10, 36, RIG.thighLen + 20, (sc) => {
@@ -730,46 +907,47 @@
     }
 
     function getTagSprite(labelText) {
-      return getSprite('tag:' + labelText, -95, -4, 190, 34, (sc) => {
-        sc.font = `700 15px ${config.gaya.fontUtama}`;
-        const tw = Math.min(180, sc.measureText(labelText).width + 16);
+      return getSprite('tag:' + labelText, -110, -4, 220, 42, (sc) => {
+        sc.font = `800 20px ${config.gaya.fontUtama}`;
+        const tw = Math.min(206, sc.measureText(labelText).width + 20);
         sc.fillStyle = pal.kremKartu;
         sc.strokeStyle = strokeCol;
-        sc.lineWidth = 3;
-        drawRoundRect(sc, -tw / 2, 0, tw, 25, 12);
+        sc.lineWidth = 3.5;
+        drawRoundRect(sc, -tw / 2, 0, tw, 32, 14);
         sc.fill();
         sc.stroke();
         sc.fillStyle = strokeCol;
         sc.textAlign = 'center';
         sc.textBaseline = 'middle';
-        sc.fillText(labelText, 0, 13);
+        sc.fillText(labelText, 0, 16);
       });
     }
 
     function getBannerSprite(text) {
-      return getSprite('banner:' + text, -4, -4, 480, 58, (sc) => {
-        sc.font = `800 26px ${config.gaya.fontUtama}`;
-        const tw = sc.measureText(text).width + 44;
+      return getSprite('banner:' + text, -4, -4, 520, 62, (sc) => {
+        sc.font = `800 28px ${config.gaya.fontUtama}`;
+        const tw = Math.min(508, sc.measureText(text).width + 44);
         sc.fillStyle = pal.kremKartu;
         sc.strokeStyle = strokeCol;
         sc.lineWidth = baseLineW;
-        drawRoundRect(sc, 0, 0, tw, 50, 25);
+        drawRoundRect(sc, 0, 0, tw, 54, 26);
         sc.fill();
         sc.stroke();
         sc.fillStyle = strokeCol;
         sc.textBaseline = 'middle';
-        sc.fillText(text, 22, 26);
+        sc.fillText(text, 22, 28);
       });
     }
 
+    // Balon dialog dengan ukuran huruf minimal 28 px pada kanvas 720x1280
     function getBubbleSprite(speakerLabel, text, accentTag) {
-      const key = `bubble:${speakerLabel}:${text}`;
-      const maxBoxW = 470;
-      const padX = 22;
-      const padY = 16;
+      const key = `bubble28:${speakerLabel}:${text}`;
+      const maxBoxW = 540;
+      const padX = 24;
+      const padY = 18;
 
       atlasCtx.save();
-      atlasCtx.font = `700 23px ${config.gaya.fontUtama}`;
+      atlasCtx.font = `800 28px ${config.gaya.fontUtama}`;
       const words = String(text).split(/\s+/);
       const lines = [];
       let cur = '';
@@ -784,94 +962,51 @@
       }
       if (cur) lines.push(cur);
 
-      let maxLineW = 140;
+      let maxLineW = 180;
       for (let i = 0; i < lines.length; i++) {
         maxLineW = Math.max(maxLineW, atlasCtx.measureText(lines[i]).width);
       }
       atlasCtx.restore();
 
       const boxW = Math.min(maxBoxW, Math.ceil(maxLineW + padX * 2));
-      const lineH = 30;
-      const headerH = 26;
+      const lineH = 36;
+      const headerH = 32;
       const boxH = Math.ceil(padY * 2 + headerH + lines.length * lineH);
 
       return getSprite(key, -6, -6, boxW + 14, boxH + 14, (sc) => {
         sc.fillStyle = 'rgba(43, 33, 24, 0.24)';
-        drawRoundRect(sc, 5, 6, boxW, boxH, 20);
+        drawRoundRect(sc, 5, 6, boxW, boxH, 22);
         sc.fill();
 
         sc.fillStyle = pal.kremKartu;
         sc.strokeStyle = strokeCol;
         sc.lineWidth = baseLineW;
-        drawRoundRect(sc, 0, 0, boxW, boxH, 20);
+        drawRoundRect(sc, 0, 0, boxW, boxH, 22);
         sc.fill();
         sc.stroke();
 
-        sc.font = `800 15px ${config.gaya.fontUtama}`;
+        sc.font = `800 18px ${config.gaya.fontUtama}`;
         const tagCol = accentTag || pal.kuning;
-        const badgeW = Math.min(boxW - 32, sc.measureText(speakerLabel).width + 20);
+        const badgeW = Math.min(boxW - 32, sc.measureText(speakerLabel).width + 22);
         sc.fillStyle = tagCol;
-        drawRoundRect(sc, padX - 4, 11, badgeW, 22, 8);
+        drawRoundRect(sc, padX - 4, 10, badgeW, 25, 9);
         sc.fill();
         sc.strokeStyle = strokeCol;
-        sc.lineWidth = 2.5;
+        sc.lineWidth = 3;
         sc.stroke();
 
         sc.fillStyle = isDarkHex(tagCol) ? pal.kremKartu : strokeCol;
         sc.textAlign = 'left';
         sc.textBaseline = 'middle';
-        sc.fillText(speakerLabel, padX + 6, 22);
+        sc.fillText(speakerLabel, padX + 7, 23);
 
-        sc.font = `700 23px ${config.gaya.fontUtama}`;
+        sc.font = `800 28px ${config.gaya.fontUtama}`;
         sc.fillStyle = strokeCol;
         for (let i = 0; i < lines.length; i++) {
-          sc.fillText(lines[i], padX, padY + headerH + 13 + i * lineH);
+          sc.fillText(lines[i], padX, padY + headerH + 16 + i * lineH);
         }
       });
     }
-
-    (function prewarmActiveSet() {
-      const costumes = window.LIB_ASSETS.COSTUMES;
-      const exprs = window.LIB_ASSETS.EXPRESSIONS;
-      const skins = config.gaya.kulit;
-      const activePairs = [
-        ['kakek_nenek', 2],
-        ['demonstran', 1],
-        ['polisi', 2],
-        ['pejabat_berjas', 0],
-        ['ibu_ibu', 1],
-        ['pedagang', 2],
-        ['ojol', 3],
-        ['anak_muda_hp', 0]
-      ];
-
-      for (let i = 0; i < activePairs.length; i++) {
-        const cid = activePairs[i][0];
-        const sIdx = activePairs[i][1];
-        const c = costumes[cid];
-        const topCol = cid === 'pejabat_berjas' ? '#3A3D45' : (pal[c.topColor] || pal.putihKain);
-        const botCol = cid === 'pejabat_berjas' ? '#3A3D45' : (pal[c.bottomColor] || pal.biru);
-        const shoeCol = pal[c.shoeColor] || pal.cokelatTua;
-        const skinCol = skins[sIdx % skins.length];
-        const hCol = cid === 'kakek_nenek' ? config.gaya.rambut.uban : config.gaya.rambut.hitam;
-
-        getTorsoSprite(cid, c);
-        getTagSprite(c.label);
-        getThighSprite(botCol);
-        getShinSprite(botCol);
-        getShoeSprite(shoeCol);
-        getUpperArmSprite(topCol);
-        getForeArmSprite(skinCol);
-        getHandSprite(skinCol, c.handItem || null);
-
-        for (let e = 0; e < exprs.length; e++) {
-          getHeadSprite(cid, c, skinCol, hCol, exprs[e], false);
-          getHeadSprite(cid, c, skinCol, hCol, exprs[e], true);
-        }
-      }
-      getBannerSprite('Checkpoint 1 • Peran 1–4');
-      getBannerSprite('Checkpoint 1 • Peran 5–8');
-    })();
 
     function drawLeg(ox, oy, thighAng, shinAng, pantCol, shoeCol) {
       ctx.save();
@@ -904,7 +1039,7 @@
       ctx.restore();
     }
 
-    function drawActor(actor, timeSec) {
+    function drawActor(actor, timeSec, showRoleTags) {
       const costumeId = actor.kostum || 'kakek_nenek';
       const costume = window.LIB_ASSETS.COSTUMES[costumeId] || window.LIB_ASSETS.COSTUMES.kakek_nenek;
       const pose = actor.pose;
@@ -927,15 +1062,17 @@
       ctx.translate(actor.x, hipY);
       ctx.scale(actor.facing || 1, 1);
 
-      drawLeg(-9, 0, pose.lThigh, pose.lShin, pantCol, shoeCol);
-
+      // 1. Tangan kiri (lapisan paling belakang)
       ctx.save();
       ctx.rotate(pose.torso);
       drawArm(-13, -RIG.torsoH + 15 + breathY, pose.lUpper, pose.lFore, topCol, skinCol, null);
       ctx.restore();
 
+      // 2. Kaki kiri & kaki kanan berurutan sebelum torso
+      drawLeg(-9, 0, pose.lThigh, pose.lShin, pantCol, shoeCol);
       drawLeg(9, 0, pose.rThigh, pose.rShin, pantCol, shoeCol);
 
+      // 3. Torso, kepala & tangan kanan
       ctx.save();
       ctx.rotate(pose.torso);
       ctx.translate(0, breathY);
@@ -974,7 +1111,7 @@
 
       ctx.restore();
 
-      if (actor.showTag) {
+      if (showRoleTags && actor.showTag) {
         const tagSpr = getTagSprite(costume.label);
         ctx.drawImage(tagSpr.tex, tagSpr.ax, tagSpr.ay, tagSpr.aw, tagSpr.ah, actor.x + tagSpr.ox, groundY + 12 + tagSpr.oy, tagSpr.w, tagSpr.h);
       }
@@ -999,8 +1136,8 @@
       const headSY = H / 2 + clampedPanY + ((speaker._worldHeadY || (groundY - 165)) - H / 2) * driftZoom;
 
       const pop = dialogue.popScale !== undefined ? dialogue.popScale : 1;
-      const bx = Tween.clamp(headSX - boxW * 0.46, 22, W - boxW - 22);
-      const by = Tween.clamp(headSY - boxH - 42, 192, 540);
+      const bx = Tween.clamp(headSX - boxW * 0.46, 20, W - boxW - 20);
+      const by = Tween.clamp(headSY - boxH - 42, 196, 530);
 
       const tipX = Tween.clamp(headSX, bx + 28, bx + boxW - 28);
       const tipY = Tween.clamp(headSY - 12, by + boxH + 16, by + boxH + 42);
@@ -1043,9 +1180,12 @@
     function renderScene(opts) {
       const nowSec = opts.nowSec;
       const heavy = Boolean(opts.heavyLoad);
-      const theme = opts.sceneTheme || (heavy ? 'rain' : 'day');
+      const bgId = opts.bgId || 'jalan';
+      const timeOfDay = opts.timeOfDay || 'pagi';
+      const weather = opts.weather || (heavy ? 'hujan' : 'cerah');
       const showCrowd = opts.showCrowd !== undefined ? Boolean(opts.showCrowd) : heavy;
-      const showRain = opts.showRain !== undefined ? Boolean(opts.showRain) : heavy;
+      const showRain = opts.showRain !== undefined ? Boolean(opts.showRain) : (weather === 'hujan');
+      const showRoleTags = opts.showRoleTags !== undefined ? Boolean(opts.showRoleTags) : false;
       const cam = opts.camera || { zoom: 1.0, panX: 0, panY: 0, shake: 0 };
 
       const shakeAmt = cam.shake || 0;
@@ -1069,9 +1209,8 @@
       ctx.scale(driftZoom, driftZoom);
       ctx.translate(-W / 2, -H / 2);
 
-      // 1. Latar adegan (day / rain / night)
-      const bgImg = theme === 'night' ? bgNight : (theme === 'rain' ? bgRain : bgDay);
-      ctx.drawImage(bgImg, 0, 0);
+      // 1. Latar berlapis offscreen
+      ctx.drawImage(getBackgroundCanvas(bgId), 0, 0);
 
       // 2. Gerak sekitar: awan dari atlas tunggal
       const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
@@ -1087,7 +1226,17 @@
         ctx.drawImage(crowdSpr.tex, crowdSpr.ax, crowdSpr.ay, crowdSpr.aw, crowdSpr.ah, swayX, groundY - 196 + swayY, crowdSpr.w, crowdSpr.h);
       }
 
-      // 4. Gerak sekitar: rumpun rumput
+      // 4. Benda beranimasi di adegan
+      const props = opts.props || [];
+      const phaseTick = (Math.floor(nowSec * 4.5) % 2) === 0 ? 1 : -1;
+      for (let i = 0; i < props.length; i++) {
+        const pr = props[i];
+        const pSpr = getPropSprite(pr.id, phaseTick);
+        const py = pr.y !== undefined ? pr.y : (groundY + 55);
+        ctx.drawImage(pSpr.tex, pSpr.ax, pSpr.ay, pSpr.aw, pSpr.ah, pr.x + pSpr.ox, py + pSpr.oy, pSpr.w, pSpr.h);
+      }
+
+      // 5. Gerak sekitar: rumpun rumput
       ctx.lineWidth = baseLineW / driftZoom;
       ctx.strokeStyle = strokeCol;
       ctx.beginPath();
@@ -1100,20 +1249,33 @@
       }
       ctx.stroke();
 
-      // 5. Render tokoh (maksimal 4 tokoh)
+      // 6. Render tokoh (maksimal 4 tokoh)
       const actors = opts.actors || [];
       let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
         const a = actors[i];
-        drawActor(a, nowSec);
+        drawActor(a, nowSec, showRoleTags);
         const breath = Math.round(Math.sin(nowSec * 3.4 + (a.seed || 0)) * 20);
         const blink = ((nowSec + (a.seed || 0)) % 3.1) > 2.95 ? 1 : 0;
         actorSig = (actorSig * 31 + Math.round(a.x * 10) + breath + blink * 97 + (a.talkOpen || 0) * 19 + Math.round(a.pose.torso * 100)) | 0;
       }
 
+      // 7. Lapisan warna waktu / cuaca (flat overlay, tanpa shadowBlur)
+      if (timeOfDay === 'sore') {
+        ctx.fillStyle = 'rgba(246, 178, 107, 0.22)';
+        ctx.fillRect(0, 0, W, H);
+      } else if (timeOfDay === 'malam') {
+        ctx.fillStyle = 'rgba(31, 42, 77, 0.36)';
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (weather === 'hujan') {
+        ctx.fillStyle = 'rgba(127, 147, 168, 0.20)';
+        ctx.fillRect(0, 0, W, H);
+      }
+
       ctx.restore();
 
-      // 6. Hujan vektor 1x stroke
+      // 8. Hujan vektor 1x stroke
       let rainOffset = 0;
       if (showRain) {
         const oy = (nowSec * 820) % H;
@@ -1131,18 +1293,18 @@
         ctx.stroke();
       }
 
-      // 7. Balon dialog aktif
+      // 9. Balon dialog aktif
       if (opts.dialogue) {
         drawSpeechBubble(opts.dialogue, actors, driftZoom, clampedPanX, clampedPanY);
       }
 
-      // 8. Kapsul label atas
+      // 10. Kapsul label atas
       if (opts.label) {
         const bSpr = getBannerSprite(opts.label);
-        ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, 40 + bSpr.ox, 122 + bSpr.oy, bSpr.w, bSpr.h);
+        ctx.drawImage(bSpr.tex, bSpr.ax, bSpr.ay, bSpr.aw, bSpr.ah, 40 + bSpr.ox, 116 + bSpr.oy, bSpr.w, bSpr.h);
       }
 
-      // 9. Lapisan fade transisi antar-adegan
+      // 11. Fade transisi antar-adegan
       const fadeAlpha = opts.fadeAlpha || 0;
       if (fadeAlpha > 0.005) {
         ctx.fillStyle = `rgba(20, 18, 17, ${Tween.clamp(fadeAlpha, 0, 1).toFixed(3)})`;
