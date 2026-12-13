@@ -1,6 +1,6 @@
 /**
  * niche-config.js v8.0.0
- * Pusat konfigurasi visual, profil multi-channel, dan aturan produksi final.
+ * Pusat konfigurasi visual, profil channel, dan aturan produksi final.
  */
 (function () {
   'use strict';
@@ -9,9 +9,9 @@
     kabar_setengah_sadar: {
       id: 'kabar_setengah_sadar',
       namaChannel: 'Kabar Setengah Sadar',
-      handle: '@kabarswtwngahsadar',
+      handle: '@kabarsetengahsadar',
       defaultVoice: 'Puck',
-      watermarkText: 'Kabar Setengah Sadar • @kabarswtwngahsadar',
+      watermarkText: 'Kabar Setengah Sadar • @kabarsetengahsadar',
       palette: {
         langitPagi: ['#78b7e8', '#d7ecfa'],
         langitSore: ['#e57e51', '#f7c873'],
@@ -22,24 +22,8 @@
         teksTerang: '#fffaf0',
         teksGelap: '#1a1715'
       }
-    },
-    kanal_komedi_kantor: {
-      id: 'kanal_komedi_kantor',
-      namaChannel: 'Drama Meja Kerja',
-      handle: '@dramamejakerja',
-      defaultVoice: 'Charon',
-      watermarkText: 'Drama Meja Kerja • @dramamejakerja',
-      palette: {
-        langitPagi: ['#8ecae6', '#e0fbfc'],
-        langitSore: ['#f4a261', '#ffe8d6'],
-        langitMalam: ['#1d3557', '#457b9d'],
-        aksenUtama: '#ffb703',
-        aksenKedua: '#fb8500',
-        garisTepi: '#18181b',
-        teksTerang: '#ffffff',
-        teksGelap: '#18181b'
-      }
     }
+    // Jika nanti membuat channel baru, cukup salin blok di atas dan tempel di bawah sini
   };
 
   const baseProfile = CHANNEL_PROFILES.kabar_setengah_sadar;
