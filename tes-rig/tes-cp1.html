@@ -192,7 +192,6 @@ window.addEventListener('DOMContentLoaded', () => {
   const renderer = engine.createStudioRenderer(canvas, cfg);
   const FRAME_MS = 1000 / cfg.gaya.fps;
 
-  // 4 aktor tetap di memori (Zero-GC)
   const actors = [
     { x: 135, facing: 1, kostum: 'kakek_nenek', kulitIdx: 2, rambut: 'uban', ekspresi: 'netral', seed: 0.2, showTag: true, pose: { ...assets.POSES.netral } },
     { x: 285, facing: 1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', seed: 1.1, showTag: true, pose: { ...assets.POSES.mengangkat_spanduk } },
@@ -201,7 +200,8 @@ window.addEventListener('DOMContentLoaded', () => {
   ];
 
   const state = {
-    mode: 'idle', // 'idle' | 'play15' | 'record15'
+    mode: 'idle',
+    startClock: 0,
     elapsed: 0,
     heavyLoad: true,
     manualCostume: 'kakek_nenek',
@@ -209,8 +209,6 @@ window.addEventListener('DOMContentLoaded', () => {
   };
 
   function updateShowcase15(t, nowSec) {
-    // 0 - 7.5s: Gelombang 1 (4 kostum pertama + 6 ekspresi)
-    // 7.5 - 15.0s: Gelombang 2 (4 kostum berikutnya + 6 ekspresi)
     const wave2 = t >= 7.5;
     const localT = wave2 ? (t - 7.5) : t;
     const label = wave2
@@ -283,7 +281,6 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Profiler 3x Jalan + Worst Run
   let lastTs = performance.now();
   let recorder = null;
   let chunks = [];
@@ -305,7 +302,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function renderReport() {
     if (!runs.length) return;
-    // Jalan terburuk = FPS rata-rata terendah atau P99 tertinggi
     const worst = runs.reduce((w, r) => (r.avgFps < w.avgFps || r.p99 > w.p99 ? r : w), runs[0]);
     const medAvg = median(runs.map(r => r.avgFps));
     const medP99 = median(runs.map(r => r.p99));
@@ -342,6 +338,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   function startRun(withRec) {
     if (state.mode === 'record15') return;
+    state.startClock = performance.now();
     state.elapsed = 0;
 
     if (!withRec) {
@@ -367,7 +364,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
     prof = {
       start: performance.now(),
-      last: performance.now(),
       intervals: [],
       lastSig: null,
       curIdentical: 0,
@@ -431,10 +427,9 @@ window.addEventListener('DOMContentLoaded', () => {
     const deltaMs = now - lastTs;
     if (deltaMs < FRAME_MS - 1.5) return;
     lastTs = now;
-    const dt = Math.min(0.1, deltaMs / 1000);
 
     if (state.mode === 'play15' || state.mode === 'record15') {
-      state.elapsed += dt;
+      state.elapsed = (now - state.startClock) / 1000;
       updateShowcase15(Math.min(15.0, state.elapsed), now / 1000);
 
       if (state.mode === 'record15' && prof) {
@@ -461,7 +456,7 @@ window.addEventListener('DOMContentLoaded', () => {
       updateManualView(now / 1000);
     }
 
-    document.getElementById('hudTime').textContent = `${state.elapsed.toFixed(1)}s / 15.0s`;
+    document.getElementById('hudTime').textContent = `${Math.min(15.0, state.elapsed).toFixed(1)}s / 15.0s`;
     document.getElementById('hudFps').textContent = `${Math.min(30, Math.round(1000 / deltaMs))} fps`;
   }
 
@@ -478,7 +473,6 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  // Tombol 8 Kostum
   const costBox = document.getElementById('costumeButtons');
   assets.getAllowedCostumeIds(cfg).forEach((id) => {
     const b = document.createElement('button');
@@ -487,7 +481,6 @@ window.addEventListener('DOMContentLoaded', () => {
     costBox.appendChild(b);
   });
 
-  // Tombol 6 Ekspresi
   const exprBox = document.getElementById('exprButtons');
   assets.EXPRESSIONS.forEach((ex) => {
     const b = document.createElement('button');
