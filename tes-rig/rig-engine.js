@@ -246,7 +246,6 @@
       sc.stroke(path);
     }
 
-    // Latar statis (siang & hujan)
     const bgDay = document.createElement('canvas');
     bgDay.width = W;
     bgDay.height = H;
@@ -305,7 +304,7 @@
       c.stroke();
     }
 
-    // Sprite awan satu siluet luar tunggal (tanpa garis lingkaran dalam sama sekali)
+    // Sprite awan satu siluet luar bersih tanpa garis tumpang-tindih di dalam
     const cloudCanvas = document.createElement('canvas');
     cloudCanvas.width = 220;
     cloudCanvas.height = 95;
@@ -345,7 +344,6 @@
       }
     })();
 
-    // Lembaran hujan penuh (720 x 1920) -> cukup 1x drawImage per frame
     const rainSheet = document.createElement('canvas');
     rainSheet.width = W;
     rainSheet.height = H + 640;
@@ -489,7 +487,6 @@
       const key = `head:${costumeId}:${skinCol}:${hairCol}:${expr}:${isBlinking ? 1 : 0}`;
       return getSprite(key, -56, -104, 112, 126, (sc) => {
         if (costume.headgear === 'kerudung') {
-          // Kerudung penuh membingkai kepala dari puncak hingga dagu & bahu
           sc.fillStyle = pal.merah;
           sc.beginPath();
           sc.moveTo(-46, -34);
@@ -505,7 +502,6 @@
           sc.fill();
           sc.stroke();
 
-          // Bagian wajah terbuka oval
           sc.fillStyle = skinCol;
           sc.beginPath();
           sc.ellipse(14, -36, 24, 27, 0, 0, Math.PI * 2);
@@ -515,7 +511,6 @@
           paintPart(sc, PATHS.head, PATHS.headShade, skinCol);
         }
 
-        // Rambut (lewati jika memakai kerudung atau helm ojol)
         if (costume.headgear !== 'kerudung' && costume.headgear !== 'helm_ojol') {
           sc.fillStyle = hairCol;
           if (costume.hairStyle === 'uban_samping') {
@@ -596,7 +591,6 @@
           sc.strokeRect(-RIG.headW / 2 + 2, -RIG.headH + 12, RIG.headW - 4, 10);
         }
 
-        // Hidung & kumis
         sc.fillStyle = skinCol;
         sc.beginPath();
         sc.arc(24, -38, 5, -Math.PI * 0.5, Math.PI * 0.5);
@@ -611,7 +605,6 @@
           sc.stroke();
         }
 
-        // Alis, Mata & Mulut (6 Ekspresi)
         const eyeX = 14;
         const eyeY = -48;
         sc.strokeStyle = strokeCol;
@@ -719,12 +712,16 @@
       });
     }
 
-    // Pre-warm seluruh sprite kostum & label saat inisialisasi (nol alokasi saat rekam)
-    (function prewarmCache() {
+    // Pre-warm cache & unggah tekstur awal ke GPU sebelum Run 1 dimulai
+    (function prewarmCacheAndGpu() {
       const costumes = window.LIB_ASSETS.COSTUMES;
       const exprs = window.LIB_ASSETS.EXPRESSIONS;
       const skins = config.gaya.kulit;
-      const hairs = Object.values(config.gaya.rambut);
+
+      ctx.drawImage(bgRain, 0, 0);
+      ctx.drawImage(crowdCanvas, 0, 0);
+      ctx.drawImage(cloudCanvas, 0, 0);
+      ctx.drawImage(rainSheet, 0, -640);
 
       Object.keys(costumes).forEach((cid) => {
         const c = costumes[cid];
@@ -732,26 +729,26 @@
         const botCol = cid === 'pejabat_berjas' ? '#3A3D45' : (pal[c.bottomColor] || pal.biru);
         const shoeCol = pal[c.shoeColor] || pal.cokelatTua;
 
-        getTorsoSprite(cid, c);
-        getTagSprite(c.label);
-        getThighSprite(botCol);
-        getShinSprite(botCol);
-        getShoeSprite(shoeCol);
-        getUpperArmSprite(topCol);
-        getHandSprite(skins[0], c.handItem || null);
+        blitSprite(getTorsoSprite(cid, c));
+        blitSprite(getTagSprite(c.label));
+        blitSprite(getThighSprite(botCol));
+        blitSprite(getShinSprite(botCol));
+        blitSprite(getShoeSprite(shoeCol));
+        blitSprite(getUpperArmSprite(topCol));
 
         for (let s = 0; s < skins.length; s++) {
-          getForeArmSprite(skins[s]);
-          getHandSprite(skins[s], c.handItem || null);
+          blitSprite(getForeArmSprite(skins[s]));
+          blitSprite(getHandSprite(skins[s], c.handItem || null));
           const hCol = cid === 'kakek_nenek' ? config.gaya.rambut.uban : config.gaya.rambut.hitam;
           for (let e = 0; e < exprs.length; e++) {
-            getHeadSprite(cid, c, skins[s], hCol, exprs[e], false);
-            getHeadSprite(cid, c, skins[s], hCol, exprs[e], true);
+            blitSprite(getHeadSprite(cid, c, skins[s], hCol, exprs[e], false));
+            blitSprite(getHeadSprite(cid, c, skins[s], hCol, exprs[e], true));
           }
         }
       });
-      getBannerSprite('Checkpoint 1 • Peran 1–4');
-      getBannerSprite('Checkpoint 1 • Peran 5–8');
+      blitSprite(getBannerSprite('Checkpoint 1 • Peran 1–4'));
+      blitSprite(getBannerSprite('Checkpoint 1 • Peran 5–8'));
+      ctx.drawImage(bgDay, 0, 0);
     })();
 
     function drawLeg(ox, oy, thighAng, shinAng, pantCol, shoeCol) {
@@ -857,16 +854,13 @@
       ctx.scale(driftZoom, driftZoom);
       ctx.translate(-W / 2, -H / 2);
 
-      // 1. Latar statis
       ctx.drawImage(heavy ? bgRain : bgDay, 0, 0);
 
-      // 2. Gerak sekitar: awan terpisah jauh
       const cloudX1 = ((nowSec * 16) % (W + 260)) - 230;
       const cloudX2 = (((nowSec * 11) + 460) % (W + 260)) - 230;
       ctx.drawImage(cloudCanvas, cloudX1, 115);
       ctx.drawImage(cloudCanvas, cloudX2, 248);
 
-      // 3. Keramaian siluet jika Beban Berat aktif
       let swayX = 0;
       if (heavy) {
         swayX = Math.sin(nowSec * 4.5) * 6;
@@ -874,7 +868,6 @@
         ctx.drawImage(crowdCanvas, swayX, groundY - 196 + swayY);
       }
 
-      // 4. Gerak sekitar: rumpun rumput
       ctx.lineWidth = baseLineW / driftZoom;
       ctx.strokeStyle = strokeCol;
       ctx.beginPath();
@@ -887,7 +880,6 @@
       }
       ctx.stroke();
 
-      // 5. Render tokoh (maksimal 4 tokoh)
       const actors = opts.actors || [];
       let actorSig = 0;
       for (let i = 0; i < actors.length; i++) {
@@ -900,7 +892,6 @@
 
       ctx.restore();
 
-      // 6. Hujan penuh 1x blit (menggantikan fillRect + 6x tiled drawImage)
       let rainOffset = 0;
       if (heavy) {
         const oy = (nowSec * 820) % 640;
@@ -908,7 +899,6 @@
         ctx.drawImage(rainSheet, 0, oy - 640);
       }
 
-      // 7. Kapsul label waktu/babak dari cache
       if (opts.label) {
         const bSpr = getBannerSprite(opts.label);
         ctx.drawImage(bSpr.canvas, 40 + bSpr.ox, 122 + bSpr.oy, bSpr.w, bSpr.h);
