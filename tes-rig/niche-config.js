@@ -1,5 +1,5 @@
 /**
- * niche-config.js v8.1.0
+ * niche-config.js v8.1.1
  * Konfigurasi khusus @kabarsetengahsadar & lembar gaya flat vector.
  */
 (function () {
@@ -34,7 +34,7 @@
   const baseProfile = CHANNEL_PROFILES.kabar_setengah_sadar;
 
   const NICHE_CONFIG = {
-    version: '8.1.0',
+    version: '8.1.1',
     activeProfileId: baseProfile.id,
     CHANNEL_PROFILES: CHANNEL_PROFILES,
     channel: { ...baseProfile, palette: { ...baseProfile.palette } },
