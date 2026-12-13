@@ -1,15 +1,12 @@
 /**
- * rig-engine.js v8.1.0
- * Mesin animasi flat vector 30 FPS:
- * - Sendi bahu + siku (lengan alami & interaksi gunting pita / tunjuk lubang / angkat HP)
- * - Kedipan mata otomatis & lip-sync
- * - Teks balon >= 28 px di area aman & shot dekat bawaan saat dialog
- * - Pembaca metrik timestamp langsung dari berkas video rekaman (.webm / .mp4)
+ * rig-engine.js v8.1.1
+ * Mesin animasi flat vector 30 FPS dengan pembaca struktur EBML WebM yang presisi
+ * (melompati setiap blok payload agar tidak pernah salah baca byte video).
  */
 (function () {
   'use strict';
 
-  const EXPECTED_VERSION = '8.1.0';
+  const EXPECTED_VERSION = '8.1.1';
 
   const Tween = {
     clamp: function (v, min, max) { return Math.max(min, Math.min(max, v)); },
@@ -63,8 +60,8 @@
         dinding_atas: { x: 360, y: 500 },
         lantai_tengah: { x: 360, y: 1035 },
         pita_tengah: { x: 360, y: 940 },
-        pinggir_kiri: { x: 118, y: 940 },
-        pinggir_kanan: { x: 600, y: 940 },
+        pinggir_kiri: { x: 155, y: 940 },
+        pinggir_kanan: { x: 555, y: 940 },
         meja_depan: { x: 360, y: 955 }
       }
     };
@@ -89,20 +86,19 @@
       const y = (typeof item === 'object' && typeof item.y === 'number') ? item.y : basePt.y;
 
       if (meta.blocksFeet) {
-        if (x < 240) leftOccupied = true;
-        if (x > 480) rightOccupied = true;
+        if (x < 250) leftOccupied = true;
+        if (x > 470) rightOccupied = true;
       }
       resolvedProps.push({ id: propId, x, y, anchor: anchorKey });
     });
 
-    // Atur posisi X 1..3 tokoh agar selalu berada di area aman (tidak pernah terpotong tepi kanan)
     const count = Math.max(1, actors.length);
-    const minX = leftOccupied ? 235 : 195;
-    const maxX = rightOccupied ? 485 : 525;
+    const minX = leftOccupied ? 255 : 210;
+    const maxX = rightOccupied ? 465 : 510;
     const safeActorXs = actors.map((a, idx) => {
-      if (typeof a.customX === 'number') return Tween.clamp(a.customX, 160, 560);
+      if (typeof a.customX === 'number') return Tween.clamp(a.customX, 175, 545);
       if (count === 1) return 360;
-      if (count === 2) return idx === 0 ? Math.max(minX, 245) : Math.min(maxX, 475);
+      if (count === 2) return idx === 0 ? Math.max(minX, 255) : Math.min(maxX, 465);
       return Math.round(minX + (idx / (count - 1)) * (maxX - minX));
     });
 
@@ -115,7 +111,6 @@
     ctx.strokeStyle = '#2B1E1A';
 
     if (itemType === 'gunting') {
-      // Gunting peresmian membuka-menutup
       const snip = Math.abs(Math.sin(nowSec * 9)) * 0.35;
       ctx.fillStyle = '#CBD5E1';
       ctx.save();
@@ -137,7 +132,6 @@
       ctx.fill();
       ctx.stroke();
     } else if (itemType === 'hp') {
-      // HP untuk live streaming
       ctx.fillStyle = '#2B1E1A';
       ctx.beginPath();
       ctx.roundRect(-14, -36, 28, 46, 5);
@@ -146,7 +140,6 @@
 
       ctx.fillStyle = '#8EC9F0';
       ctx.fillRect(-10, -31, 20, 34);
-      // Titik merah LIVE berkedip
       if (Math.sin(nowSec * 6) > 0) {
         ctx.fillStyle = '#D64545';
         ctx.beginPath();
@@ -164,7 +157,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // Gelombang suara
       const wave = (nowSec * 24) % 18;
       ctx.strokeStyle = '#D64545';
       ctx.beginPath();
@@ -185,7 +177,6 @@
     ctx.lineCap = 'round';
 
     if (id === 'lubang_jalan') {
-      // Rata di permukaan aspal (y ~ 1035)
       ctx.fillStyle = '#2B1E1A';
       ctx.beginPath();
       ctx.ellipse(0, 0, 92, 26, 0, 0, Math.PI * 2);
@@ -204,7 +195,6 @@
       ctx.ellipse(0, 3, 22 + ripple, 5 + ripple * 0.22, 0, 0, Math.PI * 2);
       ctx.stroke();
     } else if (id === 'pita_peresmian') {
-      // Tiang kiri & kanan
       [-105, 105].forEach((tx) => {
         ctx.fillStyle = '#F2C14E';
         ctx.fillRect(tx - 7, -86, 14, 86);
@@ -215,7 +205,6 @@
       ctx.strokeStyle = '#D64545';
       ctx.lineWidth = 10;
       if (isCut) {
-        // Pita terputus menjadi dua dan menjuntai ke bawah!
         const sway = Math.sin(nowSec * 5) * 6;
         ctx.beginPath();
         ctx.moveTo(-98, -70);
@@ -256,15 +245,15 @@
       ctx.stroke();
     } else if (id === 'papan_proyek_baru') {
       ctx.fillStyle = '#8B5A3C';
-      ctx.fillRect(-46, -105, 10, 105);
-      ctx.fillRect(36, -105, 10, 105);
+      ctx.fillRect(-44, -105, 10, 105);
+      ctx.fillRect(34, -105, 10, 105);
 
       ctx.fillStyle = '#F2C14E';
-      ctx.fillRect(-76, -145, 152, 86);
-      ctx.strokeRect(-76, -145, 152, 86);
+      ctx.fillRect(-72, -145, 144, 86);
+      ctx.strokeRect(-72, -145, 144, 86);
 
       ctx.fillStyle = '#2B1E1A';
-      ctx.font = 'bold 15px sans-serif';
+      ctx.font = 'bold 14px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('PROYEK TAHAP II', 0, -116);
       ctx.font = 'bold 13px sans-serif';
@@ -273,17 +262,17 @@
       ctx.fillText('MOHON BERSABAR', 0, -73);
     } else if (id === 'gerobak_kopi') {
       ctx.fillStyle = '#8B5A3C';
-      ctx.fillRect(-66, -92, 132, 72);
-      ctx.strokeRect(-66, -92, 132, 72);
+      ctx.fillRect(-62, -92, 124, 72);
+      ctx.strokeRect(-62, -92, 124, 72);
 
       ctx.fillStyle = '#FFF3D6';
-      ctx.fillRect(-54, -80, 108, 26);
+      ctx.fillRect(-52, -80, 104, 26);
       ctx.fillStyle = '#2B1E1A';
-      ctx.font = 'bold 14px sans-serif';
+      ctx.font = 'bold 13px sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('KOPI & GORENGAN', 0, -62);
 
-      [-40, 40].forEach((wx) => {
+      [-38, 38].forEach((wx) => {
         ctx.fillStyle = '#2B1E1A';
         ctx.beginPath();
         ctx.arc(wx, -14, 14, 0, Math.PI * 2);
@@ -335,7 +324,6 @@
       ctx.lineTo(45, -210);
       ctx.stroke();
     } else if (id === 'hp') {
-      // Tripod + HP live streaming di panggung
       ctx.fillStyle = '#2B1E1A';
       ctx.fillRect(-3, -75, 6, 75);
       ctx.fillStyle = '#3A7BD5';
@@ -365,25 +353,21 @@
     ctx.translate(shoulderX, shoulderY);
     ctx.rotate(upperAngle);
 
-    // Lengan atas
     ctx.fillStyle = sleeveColor;
     ctx.beginPath();
     ctx.roundRect(-8, 0, 16, 40, 7);
     ctx.fill();
     ctx.stroke();
 
-    // Sendi siku
     ctx.translate(0, 38);
     ctx.rotate(elbowAngle);
 
-    // Lengan bawah
     ctx.fillStyle = sleeveColor;
     ctx.beginPath();
     ctx.roundRect(-7, 0, 14, 38, 6);
     ctx.fill();
     ctx.stroke();
 
-    // Tangan + ibu jari (sesuai catatan lembar gaya)
     ctx.translate(0, 40);
     ctx.fillStyle = skinColor;
     ctx.beginPath();
@@ -415,7 +399,6 @@
     const breathe = Math.sin(nowSec * 3.2 + (actor.seed || 0)) * 2.2;
     const baseY = groundY + (pose.bobOffset || 0) - Math.abs(walkSwing) * 6;
 
-    // Kedipan mata otomatis setiap ~3.2 detik
     const blinkCycle = (nowSec + (actor.seed || 0) * 1.3) % 3.2;
     const isBlinking = blinkCycle > 3.06;
 
@@ -426,13 +409,11 @@
     ctx.lineJoin = 'round';
     ctx.lineCap = 'round';
 
-    // Bayangan lantai datar (tanpa blur)
     ctx.fillStyle = 'rgba(43, 30, 26, 0.22)';
     ctx.beginPath();
     ctx.ellipse(0, 4, 40, 10, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Kaki kiri & kanan
     [-15, 15].forEach((kx, idx) => {
       const kAngle = (idx === 0 ? (pose.kakiKiri || 0) + walkSwing : (pose.kakiKanan || 0) - walkSwing);
       ctx.save();
@@ -448,12 +429,10 @@
       ctx.restore();
     });
 
-    // Badan + Lengan + Kepala
     ctx.save();
     ctx.translate(0, -86 + breathe);
     ctx.rotate(pose.badanTilt || 0);
 
-    // Lengan belakang (bahu + siku)
     drawArticulatedArm(
       ctx,
       -28,
@@ -467,14 +446,12 @@
       strokeW
     );
 
-    // Torso
     ctx.fillStyle = costume.baju;
     ctx.beginPath();
     ctx.roundRect(-33, -102, 66, 104, 15);
     ctx.fill();
     ctx.stroke();
 
-    // Kerah dalam & dasi
     ctx.fillStyle = costume.dalam;
     ctx.beginPath();
     ctx.moveTo(-13, -102);
@@ -495,7 +472,6 @@
       ctx.fill();
     }
 
-    // Lengan depan (bahu + siku + benda di tangan)
     drawArticulatedArm(
       ctx,
       28,
@@ -509,7 +485,6 @@
       strokeW
     );
 
-    // Kepala
     ctx.save();
     ctx.translate(0, -142);
     ctx.rotate(pose.kepalaTilt || 0);
@@ -520,7 +495,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Atribut Kepala
     if (costume.topi === 'peci') {
       ctx.fillStyle = strokeCol;
       ctx.beginPath();
@@ -553,7 +527,6 @@
       ctx.fill();
     }
 
-    // Wajah
     const dir = actor.facing || 1;
     const eyeCenterX = dir * 10;
 
@@ -567,7 +540,6 @@
       ctx.stroke();
     });
 
-    // Mata (dengan kedipan otomatis)
     [-12, 12].forEach((ox) => {
       if (isBlinking) {
         ctx.beginPath();
@@ -586,7 +558,6 @@
       }
     });
 
-    // Mulut + Lip-Sync
     const open = actor.talkOpen || 0;
     ctx.fillStyle = '#D64545';
     ctx.strokeStyle = strokeCol;
@@ -616,10 +587,6 @@
     ctx.restore();
   }
 
-  /**
-   * Balon dialog dengan ukuran huruf minimal 28 px pada kanvas 720x1280
-   * dan berada di zona aman layar (bebas dari 8% atas, 14% kanan, 18% bawah).
-   */
   function drawDialogueBubble(ctx, actor, dialogue, cfg) {
     if (!dialogue || !dialogue.text) return;
     const fontSize = (cfg && cfg.gaya && cfg.gaya.bubbleFontSize) || 28;
@@ -627,7 +594,6 @@
     const cardBg = (cfg && cfg.channel && cfg.channel.palette && cfg.channel.palette.kremKartu) || '#FFF3D6';
     const scale = dialogue.popScale || 1;
 
-    // Area aman horizontal (menghindari 14% sisi kanan = max X sekitar 618)
     const bx = Tween.clamp(actor.x, 225, 430);
     const by = 520;
 
@@ -648,7 +614,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Ekor menunjuk ke pembicara
     const tailOffset = Tween.clamp(actor.x - bx, -boxW / 2 + 26, boxW / 2 - 26);
     ctx.fillStyle = cardBg;
     ctx.beginPath();
@@ -659,13 +624,11 @@
     ctx.fill();
     ctx.stroke();
 
-    // Nama pembicara
     ctx.fillStyle = '#D64545';
     ctx.font = 'bold 17px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(String(dialogue.speakerName || '').toUpperCase(), 0, -16);
 
-    // Teks dialog >= 28 px
     ctx.fillStyle = strokeCol;
     ctx.font = `bold ${fontSize}px sans-serif`;
     ctx.fillText(dialogue.text, 0, 22, boxW - 24);
@@ -689,7 +652,6 @@
       const sceneMeta = (window.LIB_BACKGROUNDS && window.LIB_BACKGROUNDS.SCENES[bgId]) || { groundY: 940 };
       const groundY = sceneMeta.groundY || 940;
 
-      // Deteksi interaksi benda aktif (misal pita tergunting)
       const interactionState = {
         ribbonCut: Boolean(opts.ribbonCut)
       };
@@ -697,40 +659,34 @@
       ctx.save();
       ctx.clearRect(0, 0, w, h);
 
-      // Transformasi kamera (Shot dekat bawaan saat dialog + overbleed aman tanpa garis hitam)
-      const safePanX = Tween.clamp(cam.panX || 0, -135, 135);
-      const safePanY = Tween.clamp(cam.panY || 0, -90, 90);
+      const safePanX = Tween.clamp(cam.panX || 0, -110, 110);
+      const safePanY = Tween.clamp(cam.panY || 0, -80, 80);
       ctx.translate(w / 2 + safePanX, h / 2 + safePanY);
       ctx.scale(cam.zoom || 1, cam.zoom || 1);
       ctx.translate(-w / 2, -h / 2);
 
-      // 1. Latar Berlapis (dari offscreen cache + awan)
       if (window.LIB_BACKGROUNDS) {
         window.LIB_BACKGROUNDS.drawBackground(ctx, bgId, opts.timeOfDay || 'pagi', opts.weather || 'cerah', nowSec, w, h);
       }
 
-      // 2. Benda dinding & lantai
       layout.resolvedProps.forEach((p) => {
         if (p.anchor === 'dinding_atas' || p.anchor === 'lantai_tengah') {
           drawPropVector(ctx, p, nowSec, strokeW, interactionState);
         }
       });
 
-      // 3. Tokoh sesuai cerita (1..3 tokoh)
       actors.forEach((actor, idx) => {
         const walkShift = typeof actor.walkOffsetX === 'number' ? actor.walkOffsetX : 0;
         const clone = Object.assign({}, actor, { x: layout.safeActorXs[idx] + walkShift });
         drawActorCharacter(ctx, clone, groundY, nowSec, strokeW);
       });
 
-      // 4. Benda pita_tengah, pinggir kiri/kanan & meja depan
       layout.resolvedProps.forEach((p) => {
         if (p.anchor !== 'dinding_atas' && p.anchor !== 'lantai_tengah') {
           drawPropVector(ctx, p, nowSec, strokeW, interactionState);
         }
       });
 
-      // 5. Hujan
       if (opts.showRain || opts.weather === 'hujan') {
         ctx.save();
         ctx.strokeStyle = 'rgba(219, 234, 254, 0.65)';
@@ -746,7 +702,6 @@
         ctx.restore();
       }
 
-      // 6. Balon celetukan >= 28 px
       if (opts.dialogue) {
         const spIdx = Tween.clamp(opts.dialogue.speakerIdx || 0, 0, Math.max(0, actors.length - 1));
         const walkShift = typeof actors[spIdx].walkOffsetX === 'number' ? actors[spIdx].walkOffsetX : 0;
@@ -761,8 +716,8 @@
   }
 
   /**
-   * Penghitung Metrik Langsung dari Berkas Video Hasil Rekam (.webm / .mp4)
-   * Membaca timestamp frame aktual dari kontainer video agar angka 100% sesuai file.
+   * Parser Struktur EBML WebM Presisi:
+   * Melompati ukuran tiap blok EBML sehingga tidak pernah salah membaca byte acak di dalam bitstream video.
    */
   async function analyzeVideoBlobTiming(blob, fallbackFrameTimesMs) {
     const buf = await blob.arrayBuffer();
@@ -770,12 +725,11 @@
     let deltas = [];
 
     if (blob.type && blob.type.includes('webm')) {
-      deltas = parseWebmFrameDeltas(bytes);
+      deltas = parseWebmEbmlStructure(bytes);
     } else {
       deltas = parseMp4FrameDeltas(bytes);
     }
 
-    // Jika browser menghasilkan variasi kontainer tak standar, gunakan timestamp requestFrame aktual
     if (!deltas || deltas.length < 5) {
       if (Array.isArray(fallbackFrameTimesMs) && fallbackFrameTimesMs.length > 2) {
         deltas = [];
@@ -807,87 +761,109 @@
     };
   }
 
-  function parseWebmFrameDeltas(bytes) {
-    // Ekstrak Cluster Timecode (0xE7) + SimpleBlock (0xA3) / Block (0xA1) relative timecode
+  function parseWebmEbmlStructure(bytes) {
+    const len = bytes.length;
     const times = [];
     let clusterTime = 0;
-    let i = 0;
-    const len = bytes.length;
+
+    function readEbmlId(pos) {
+      if (pos >= len) return null;
+      const b0 = bytes[pos];
+      if (b0 === 0) return null;
+      let width = 1;
+      let mask = 0x80;
+      while (width <= 4 && (b0 & mask) === 0) {
+        width++;
+        mask >>= 1;
+      }
+      if (width > 4 || pos + width > len) return null;
+      let id = 0;
+      for (let k = 0; k < width; k++) id = (id * 256) + bytes[pos + k];
+      return { id, width };
+    }
 
     function readVintSize(pos) {
       if (pos >= len) return null;
-      const first = bytes[pos];
-      if (first === 0) return null;
+      const b0 = bytes[pos];
+      if (b0 === 0) return null;
       let width = 1;
       let mask = 0x80;
-      while (width <= 8 && (first & mask) === 0) {
+      while (width <= 8 && (b0 & mask) === 0) {
         width++;
         mask >>= 1;
       }
       if (width > 8 || pos + width > len) return null;
-      let val = first & (mask - 1);
+      let val = b0 & (mask - 1);
+      let allOnes = (val === (mask - 1));
       for (let k = 1; k < width; k++) {
         val = val * 256 + bytes[pos + k];
+        if (bytes[pos + k] !== 0xFF) allOnes = false;
       }
+      // Unknown size (live streaming WebM)
+      if (allOnes) return { val: -1, width };
       return { val, width };
     }
 
-    while (i < len - 6) {
-      // Cluster ID: 0x1F 0x43 0xB6 0x75
-      if (bytes[i] === 0x1f && bytes[i + 1] === 0x43 && bytes[i + 2] === 0xb6 && bytes[i + 3] === 0x75) {
-        const sz = readVintSize(i + 4);
-        i += 4 + (sz ? sz.width : 1);
+    let i = 0;
+    while (i < len - 4) {
+      const el = readEbmlId(i);
+      if (!el) { i++; continue; }
+      const sz = readVintSize(i + el.width);
+      if (!sz) { i++; continue; }
+
+      const headerLen = el.width + sz.width;
+
+      // Kontainer yang dimasuki: Segment (0x18538067), Cluster (0x1F43B675), BlockGroup (0xA0)
+      if (el.id === 0x18538067 || el.id === 0x1F43B675 || el.id === 0xA0) {
+        i += headerLen;
         continue;
       }
-      // Timecode ID: 0xE7
-      if (bytes[i] === 0xe7) {
-        const sz = readVintSize(i + 1);
-        if (sz && sz.val >= 1 && sz.val <= 8 && i + 1 + sz.width + sz.val <= len) {
-          let tc = 0;
-          for (let k = 0; k < sz.val; k++) {
-            tc = tc * 256 + bytes[i + 1 + sz.width + k];
-          }
-          clusterTime = tc;
-          i += 1 + sz.width + sz.val;
-          continue;
-        }
+
+      // Timecode Cluster (0xE7)
+      if (el.id === 0xE7 && sz.val >= 1 && sz.val <= 8 && i + headerLen + sz.val <= len) {
+        let tc = 0;
+        for (let k = 0; k < sz.val; k++) tc = tc * 256 + bytes[i + headerLen + k];
+        clusterTime = tc;
+        i += headerLen + sz.val;
+        continue;
       }
+
       // SimpleBlock (0xA3) atau Block (0xA1)
-      if (bytes[i] === 0xa3 || bytes[i] === 0xa1) {
-        const sz = readVintSize(i + 1);
-        if (sz && sz.val > 4 && i + 1 + sz.width + sz.val <= len) {
-          const payloadStart = i + 1 + sz.width;
-          const trk = readVintSize(payloadStart);
-          if (trk && trk.val === 1 && payloadStart + trk.width + 2 < len) {
-            const rel = (bytes[payloadStart + trk.width] << 8) | bytes[payloadStart + trk.width + 1];
-            const signedRel = rel >= 0x8000 ? rel - 0x10000 : rel;
-            times.push(clusterTime + signedRel);
-          }
-          i += 1 + sz.width + sz.val;
-          continue;
+      if ((el.id === 0xA3 || el.id === 0xA1) && sz.val > 4 && i + headerLen + sz.val <= len) {
+        const p = i + headerLen;
+        const trk = readVintSize(p);
+        if (trk && trk.val === 1 && p + trk.width + 2 < len) {
+          const rel = (bytes[p + trk.width] << 8) | bytes[p + trk.width + 1];
+          const signedRel = rel >= 0x8000 ? rel - 0x10000 : rel;
+          times.push(clusterTime + signedRel);
         }
+        i += headerLen + sz.val;
+        continue;
       }
-      i++;
+
+      // Elemen lainnya (EBML Header, Tracks, Info, Cues, Void, dll.): lompati penuh!
+      if (sz.val >= 0 && i + headerLen + sz.val <= len) {
+        i += headerLen + sz.val;
+      } else {
+        i += headerLen;
+      }
     }
 
     if (times.length < 5) return [];
-    times.sort((a, b) => a - b);
     const deltas = [];
     for (let k = 1; k < times.length; k++) {
       const d = times[k] - times[k - 1];
-      if (d > 0 && d < 2000) deltas.push(d);
+      if (d > 0 && d < 5000) deltas.push(d);
     }
     return deltas;
   }
 
   function parseMp4FrameDeltas(bytes) {
-    // Cari stts box di track video
     const deltas = [];
     for (let i = 0; i < bytes.length - 24; i++) {
       if (bytes[i + 4] === 0x73 && bytes[i + 5] === 0x74 && bytes[i + 6] === 0x74 && bytes[i + 7] === 0x73) {
         const entryCount = (bytes[i + 12] << 24) | (bytes[i + 13] << 16) | (bytes[i + 14] << 8) | bytes[i + 15];
         if (entryCount > 0 && entryCount < 10000 && i + 16 + entryCount * 8 <= bytes.length) {
-          // Asumsi timescale umum 1000 atau 90000
           for (let e = 0; e < entryCount; e++) {
             const off = i + 16 + e * 8;
             const sampleCount = ((bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3]) >>> 0;
