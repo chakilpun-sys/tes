@@ -1,5 +1,5 @@
 /**
- * lib-assets.js v8.1.0
+ * lib-assets.js v8.1.1
  * 8 kostum peran, 6 ekspresi wajah, 15 pose sendi bahu-siku,
  * dan 13 benda beranimasi (termasuk hp & megafon + interaksi langsung).
  */
@@ -84,11 +84,6 @@
     sedih: { alis: -4, mata: 'sayu', mulut: 'murung' }
   };
 
-  /**
-   * 15 Pose Sendi (Bahu + Siku + Kaki)
-   * Sudut 0 = lurus ke bawah; positif = ke belakang/kiri; negatif = ke depan/kanan.
-   * Lengan tidak lagi terulur kaku ke samping.
-   */
   const POSES = {
     netral: { badanTilt: 0, kepalaTilt: 0, bahuKiri: 0.08, sikuKiri: -0.15, bahuKanan: -0.08, sikuKanan: -0.15, kakiKiri: 0, kakiKanan: 0, bobOffset: 0 },
     diam: { badanTilt: 0, kepalaTilt: 0.02, bahuKiri: 0.06, sikuKiri: -0.12, bahuKanan: -0.06, sikuKanan: -0.12, kakiKiri: 0, kakiKanan: 0, bobOffset: 0 },
@@ -107,7 +102,6 @@
     pegang_kepala: { badanTilt: 0.04, kepalaTilt: 0.09, bahuKiri: 0.10, sikuKiri: -0.20, bahuKanan: -1.85, sikuKanan: -1.15, kakiKiri: 0, kakiKanan: 0, bobOffset: 2 }
   };
 
-  // 13 Benda Beranimasi dengan Zona Jangkar Otomatis
   const PROPS = {
     lubang_jalan: { nama: 'Lubang Aspal Tergenang', anchor: 'lantai_tengah', blocksFeet: false },
     pita_peresmian: { nama: 'Pita Peresmian', anchor: 'pita_tengah', blocksFeet: false },
@@ -125,7 +119,7 @@
   };
 
   window.LIB_ASSETS = {
-    version: '8.1.0',
+    version: '8.1.1',
     SKIN_TONES: SKIN_TONES,
     COSTUMES: COSTUMES,
     EXPRESSIONS: EXPRESSIONS,
