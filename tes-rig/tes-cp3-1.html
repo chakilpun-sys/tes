@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Fase 3 CP 3.1 — Studio Utama: TTS Sungguhan & Rekam Utuh</title>
+  <style>
+    :root {
+      --bg: #141211;
+      --card: #1f1b19;
+      --border: #3a312d;
+      --text: #f5efe6;
+      --muted: #b8aba0;
+      --accent: #f2c14e;
+      --ok: #6dbe45;
+      --danger: #d64545;
+      --blue: #3a7bd5;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      padding: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    header, .panel {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    header h1 { margin: 0; font-size: 16px; color: var(--accent); }
+    header p { margin: 0; font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .boot-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(109, 190, 69, 0.16);
+      color: var(--ok);
+      border: 1px solid rgba(109, 190, 69, 0.4);
+      word-break: break-word;
+    }
+    .boot-badge.err {
+      background: rgba(214, 69, 69, 0.2);
+      color: #ff8e8e;
+      border-color: var(--danger);
+    }
+    .stage-wrap {
+      width: 100%;
+      max-width: 360px;
+      aspect-ratio: 9 / 16;
+      background: #000;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      position: relative;
+    }
+    canvas { width: 100%; height: 100%; display: block; }
+    .hud-live {
+      position: absolute;
+      top: 8px; left: 8px; right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(20, 18, 17, 0.84);
+      padding: 5px 9px;
+      border-radius: 8px;
+      pointer-events: none;
+    }
+    .narration-box {
+      background: #26211e;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .panel-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .tab-btn {
+      padding: 8px 6px;
+      font-size: 11px;
+      border-radius: 9px;
+      background: #26211e;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #141211;
+      border-color: var(--accent);
+    }
+    .tab-pane { display: none; flex-direction: column; gap: 8px; }
+    .tab-pane.active { display: flex; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+    input[type="text"], input[type="url"], textarea {
+      width: 100%;
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 10px;
+      font-size: 16px;
+      font-family: inherit;
+    }
+    textarea {
+      min-height: 110px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      line-height: 1.4;
+    }
+    input[type="file"] {
+      width: 100%;
+      background: #141211;
+      border: 1px dashed var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 8px;
+      font-size: 13px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button {
+      border: 1px solid var(--border);
+      background: #2b2522;
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: var(--ok); color: #141211; }
+    button.record { background: var(--danger); color: #fff; }
+    button.accent { background: var(--accent); color: #141211; }
+    button.blue { background: var(--blue); color: #fff; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .report-box {
+      background: #141211;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-line;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+  </style>
+  <script src="./niche-config.js?v=23" defer></script>
+  <script src="./lib-backgrounds.js?v=23" defer></script>
+  <script src="./lib-assets.js?v=23" defer></script>
+  <script src="./rig-engine.js?v=23" defer></script>
+</head>
+<body>
+
+  <header>
+    <h1>Fase 3 CP 3.1 — Studio Utama: TTS Sungguhan & Rekam Utuh</h1>
+    <p>Memproses audio TTS 2 kelompok (radius 0.50d + crossfade 20ms), menyinkronkan durasi visual per kalimat secara otomatis, dan merekam video + suara.</p>
+    <div id="bootStatus" class="boot-badge">Memeriksa versi modul...</div>
+  </header>
+
+  <div class="stage-wrap">
+    <canvas id="stage" width="720" height="1280"></canvas>
+    <div class="hud-live">
+      <span id="hudBeat">K1/4</span>
+      <span id="hudTime">0.0s / 13.0s</span>
+      <span id="hudFps">30 fps</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div id="narrationLive" class="narration-box">POV Narator: siap memproses audio & visual.</div>
+
+    <div class="panel-title">1. Sumber Audio Narator (2 Kelompok)</div>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="paneUpload">📁 File TTS HP</button>
+      <button class="tab-btn" data-tab="paneApi">🌐 Endpoint API</button>
+      <button class="tab-btn" data-tab="paneSim">🎛️ Simulasi</button>
+    </div>
+
+    <div id="paneUpload" class="tab-pane active">
+      <div class="field-group">
+        <label>Audio Kelompok 1 (Kalimat 1–2) — MP3/WAV/M4A</label>
+        <input type="file" id="fileGroup1" accept="audio/*" />
+      </div>
+      <div class="field-group">
+        <label>Audio Kelompok 2 (Kalimat 3–4) — Opsional jika 1 file utuh</label>
+        <input type="file" id="fileGroup2" accept="audio/*" />
+      </div>
+      <div class="hint">Tips: Kamu bisa rekam atau unduh TTS 2 bagian dari alat TTS favoritmu, lalu pilih di sini. Sistem otomatis memotong per kalimat di titik hening (radius 0.50d).</div>
+    </div>
+
+    <div id="paneApi" class="tab-pane">
+      <div class="field-group">
+        <label>URL Endpoint TTS (GAS / Cloudflare Worker)</label>
+        <input type="url" id="ttsEndpointUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field-group">
+        <label>Kode Suara / Parameter Opsional</label>
+        <input type="text" id="ttsVoiceCode" value="id-ID-ArdiNeural" />
+      </div>
+      <div class="hint">Endpoint menerima POST JSON { text, voice, group } dan mengembalikan file audio atau JSON { audioBase64, mimeType }.</div>
+    </div>
+
+    <div id="paneSim" class="tab-pane">
+      <div class="hint">Mode simulasi menghasilkan audio vokal sintetis 2 kelompok untuk menguji pipeline pemotongan titik hening (radius 0.50d), crossfade 20ms, dan rekaman video+suara tanpa internet.</div>
+    </div>
+
+    <button id="btnProcessAudio" class="accent">⚙️ Proses Audio & Sinkronkan Linimasa</button>
+
+    <div class="panel-title">2. Putar & Rekam Video + Audio</div>
+    <div class="btn-row">
+      <button id="btnPlaySync" class="primary">▶️ Putar Sinkron</button>
+      <button id="btnRecSync" class="record">⏺️ Rekam Video+Suara</button>
+    </div>
+    <button id="btnStopAll">⏹️ Hentikan</button>
+    <button id="btnDownload" class="blue" style="display:none;">⬇️ Unduh Video Final</button>
+
+    <div class="panel-title">3. Naskah Adegan (JSON Siap Edit)</div>
+    <textarea id="scriptEditor"></textarea>
+    <button id="btnApplyScript">🔄 Terapkan Perubahan Naskah</button>
+
+    <div class="panel-title">4. Laporan CP 3.1</div>
+    <div id="reportBox" class="report-box">Memuat laporan...</div>
+    <button id="btnCopyReport" class="accent">📋 Salin Laporan CP 3.1</button>
+  </div>
+
+<script>
+window.addEventListener('error', (ev) => {
+  const el = document.getElementById('bootStatus');
+  if (el) {
+    el.className = 'boot-badge err';
+    el.textContent = `ERROR SKRIP: ${ev.message} (${(ev.filename || '').split('/').pop()}:${ev.lineno})`;
+  }
+});
+
+window.addEventListener('DOMContentLoaded', () => {
+  'use strict';
+
+  const bootEl = document.getElementById('bootStatus');
+  const integrity = window.RIG_ENGINE.checkModuleIntegrity();
+  if (!integrity.ok) {
+    bootEl.className = 'boot-badge err';
+    bootEl.textContent = 'PERINGATAN: File tercampur! ' + integrity.mismatched.join(', ');
+    return;
+  }
+  if (!window.LIB_ASSETS || !window.LIB_ASSETS.COSTUMES || !window.LIB_ASSETS.PROPS || !window.LIB_BACKGROUNDS) {
+    bootEl.className = 'boot-badge err';
+    bootEl.textContent = 'PERINGATAN: Objek LIB_ASSETS / LIB_BACKGROUNDS tidak utuh!';
+    return;
+  }
+  bootEl.textContent = `Studio Utama Siap • Modul Sinkron v${integrity.expected} (CP 3.1)`;
+
+  const cfg = window.NICHE_CONFIG;
+  const assets = window.LIB_ASSETS;
+  const engine = window.RIG_ENGINE;
+  const canvas = document.getElementById('stage');
+  const renderer = engine.createStudioRenderer(canvas, cfg);
+  const FRAME_MS = 1000 / cfg.gaya.fps;
+
+  const RADIUS_SEC = 0.50;
+  const CROSSFADE_SEC = 0.020;
+
+  const DEFAULT_SCRIPT = [
+    {
+      id: 'K1',
+      dur: 3.07,
+      narration: 'Pagi hari aspal baru diresmikan, sorenya langsung jadi kolam dadakan.',
+      bgId: 'jalan',
+      timeOfDay: 'pagi',
+      weather: 'cerah',
+      label: 'Kabar Setengah Sadar • Eps 1',
+      props: [{ id: 'lubang_jalan', x: 355, y: 955 }],
+      cameoActorIdx: 1,
+      cameoSpeaker: 'Demonstran',
+      cameoText: 'Kolam gratis nih!',
+      camFrom: { zoom: 1.16, panX: 30, panY: 20 },
+      camTo: { zoom: 1.10, panX: 0, panY: 15 },
+      poses: ['diam', 'menunjuk', 'bereaksi', 'diam'],
+      exprs: ['senang', 'marah', 'kaget', 'netral']
+    },
+    {
+      id: 'K2',
+      dur: 3.45,
+      narration: 'Di ruang rapat, semua sepakat masalah teknis diurus tahun depan.',
+      bgId: 'ruang_rapat',
+      timeOfDay: 'sore',
+      weather: 'cerah',
+      label: 'Kabar Setengah Sadar • Eps 1',
+      props: [{ id: 'pita_peresmian', x: 355, y: 925 }],
+      cameoActorIdx: 0,
+      cameoSpeaker: 'Pejabat Berjas',
+      cameoText: 'Yang penting gunting pita!',
+      camFrom: { zoom: 1.18, panX: 140, panY: 20 },
+      camTo: { zoom: 1.12, panX: 70, panY: 15 },
+      poses: ['bicara', 'diam', 'diam', 'diam'],
+      exprs: ['senang', 'netral', 'netral', 'sedih']
+    },
+    {
+      id: 'K3',
+      dur: 3.06,
+      narration: 'Sementara di warung kopi, grafik naik turun tapi dompet tetap datar.',
+      bgId: 'warung_kopi',
+      timeOfDay: 'malam',
+      weather: 'cerah',
+      label: 'Kabar Setengah Sadar • Eps 1',
+      props: [{ id: 'grafik_naik_turun', x: 155, y: 830 }],
+      cameoActorIdx: 3,
+      cameoSpeaker: 'Ojol',
+      cameoText: 'Orderan sepi...',
+      camFrom: { zoom: 1.20, panX: -140, panY: 20 },
+      camTo: { zoom: 1.14, panX: -70, panY: 15 },
+      poses: ['diam', 'diam', 'bereaksi', 'berdiri_sedih'],
+      exprs: ['netral', 'netral', 'kaget', 'sedih']
+    },
+    {
+      id: 'K4',
+      dur: 3.44,
+      narration: 'Besoknya papan proyek baru dipasang di sebelah lubang lama.',
+      bgId: 'jalan',
+      timeOfDay: 'pagi',
+      weather: 'hujan',
+      label: 'Kabar Setengah Sadar • Eps 1',
+      props: [
+        { id: 'lubang_jalan', x: 320, y: 955 },
+        { id: 'papan_proyek_baru', x: 535, y: 912 },
+        { id: 'gerobak_kopi', x: 95, y: 918 }
+      ],
+      cameoActorIdx: 2,
+      cameoSpeaker: 'Ibu-ibu',
+      cameoText: 'Lagi, Bu?!',
+      camFrom: { zoom: 1.15, panX: 0, panY: 20 },
+      camTo: { zoom: 1.05, panX: 0, panY: 10 },
+      poses: ['netral', 'menunjuk', 'bereaksi', 'diam'],
+      exprs: ['senang', 'marah', 'kaget', 'sedih']
+    }
+  ];
+
+  const scriptEditorEl = document.getElementById('scriptEditor');
+  scriptEditorEl.value = JSON.stringify(DEFAULT_SCRIPT, null, 2);
+
+  const actors = [
+    { x: 130, facing: 1, kostum: 'pejabat_berjas', kulitIdx: 0, rambut: 'klimis', ekspresi: 'senang', talkOpen: 0, seed: 0.2, showTag: false, pose: { ...assets.POSES.netral } },
+    { x: 275, facing: -1, kostum: 'demonstran', kulitIdx: 1, rambut: 'hitam', ekspresi: 'marah', talkOpen: 0, seed: 1.1, showTag: false, pose: { ...assets.POSES.netral } },
+    { x: 435, facing: -1, kostum: 'ibu_ibu', kulitIdx: 1, rambut: 'hitam', ekspresi: 'kaget', talkOpen: 0, seed: 2.0, showTag: false, pose: { ...assets.POSES.netral } },
+    { x: 590, facing: -1, kostum: 'ojol', kulitIdx: 3, rambut: 'hitam', ekspresi: 'sedih', talkOpen: 0, seed: 2.8, showTag: false, pose: { ...assets.POSES.netral } }
+  ];
+
+  let rawBeats = JSON.parse(JSON.stringify(DEFAULT_SCRIPT));
+  let beats = [];
+  let totalDur = 0;
+  let butuhAset = [];
+
+  function rebuildTimeline() {
+    let cursor = 0;
+    beats = rawBeats.map((b, idx) => {
+      const dur = Math.max(0.8, Number(b.dur) || 3.0);
+      const start = cursor;
+      const end = cursor + dur;
+      cursor = end;
+      return { ...b, id: b.id || `K${idx + 1}`, dur, start, end };
+    });
+    totalDur = cursor;
+
+    butuhAset = [];
+    const seen = new Set();
+    beats.forEach((b, idx) => {
+      (b.props || []).forEach((p) => {
+        if (!assets.PROPS[p.id] && !seen.has(p.id)) {
+          seen.add(p.id);
+          butuhAset.push(`${p.id} (K${idx + 1})`);
+        }
+      });
+    });
+  }
+  rebuildTimeline();
+
+  // --- Audio Engine (Real AudioBuffer + 2-Group Quiet Cut + Crossfade) ---
+  let audioCtx = null;
+  let masterAudioBuffer = null;
+  let activeAudioSrc = null;
+  let activeSourceMode = 'paneUpload';
+  let audioMetrics = [];
+  let audioModeLabel = 'Belum diproses (pakai durasi default)';
+  let lastRecStats = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function stopAudioPlayback() {
+    if (activeAudioSrc) {
+      try { activeAudioSrc.stop(); } catch (_) {}
+      try { activeAudioSrc.disconnect(); } catch (_) {}
+      activeAudioSrc = null;
+    }
+  }
+
+  function toMonoFloat32(audioBuffer) {
+    const len = audioBuffer.length;
+    const chCount = audioBuffer.numberOfChannels;
+    if (chCount === 1) {
+      return new Float32Array(audioBuffer.getChannelData(0));
+    }
+    const out = new Float32Array(len);
+    for (let c = 0; c < chCount; c++) {
+      const data = audioBuffer.getChannelData(c);
+      for (let i = 0; i < len; i++) {
+        out[i] += data[i] / chCount;
+      }
+    }
+    return out;
+  }
+
+  async function resampleBufferIfNeeded(audioBuffer, targetSampleRate) {
+    if (audioBuffer.sampleRate === targetSampleRate) return audioBuffer;
+    const targetLen = Math.max(1, Math.round(audioBuffer.duration * targetSampleRate));
+    const offline = new OfflineAudioContext(1, targetLen, targetSampleRate);
+    const src = offline.createBufferSource();
+    src.buffer = audioBuffer;
+    src.connect(offline.destination);
+    src.start(0);
+    return await offline.startRendering();
+  }
+
+  function computeWindowRms(samples, sr, centerSec, halfWinSec) {
+    const i0 = Math.max(0, Math.floor((centerSec - halfWinSec) * sr));
+    const i1 = Math.min(samples.length, Math.ceil((centerSec + halfWinSec) * sr));
+    if (i1 <= i0) return 0;
+    let sum = 0;
+    for (let i = i0; i < i1; i++) {
+      sum += samples[i] * samples[i];
+    }
+    return Math.sqrt(sum / (i1 - i0));
+  }
+
+  function detectActiveSpeechBounds(samples, sr) {
+    const totalSec = samples.length / sr;
+    const step = 0.02;
+    let first = 0;
+    let last = totalSec;
+    for (let t = 0; t < totalSec; t += step) {
+      if (computeWindowRms(samples, sr, t, 0.02) > 0.008) {
+        first = Math.max(0, t - 0.08);
+        break;
+      }
+    }
+    for (let t = totalSec; t > first; t -= step) {
+      if (computeWindowRms(samples, sr, t, 0.02) > 0.008) {
+        last = Math.min(totalSec, t + 0.12);
+        break;
+      }
+    }
+    return { startSec: first, endSec: Math.max(first + 0.5, last) };
+  }
+
+  function findQuietCutPoint(samples, sr, idealSec, radiusSec, minBoundSec, maxBoundSec) {
+    const step = 0.01;
+    let bestSec = Math.max(minBoundSec, Math.min(maxBoundSec, idealSec));
+    let bestRms = Infinity;
+    for (let off = -radiusSec; off <= radiusSec + 1e-9; off += step) {
+      const cand = idealSec + off;
+      if (cand < minBoundSec || cand > maxBoundSec) continue;
+      const rms = computeWindowRms(samples, sr, cand, 0.025);
+      if (rms < bestRms) {
+        bestRms = rms;
+        bestSec = cand;
+      }
+    }
+    return {
+      cutSec: bestSec,
+      rms: bestRms === Infinity ? computeWindowRms(samples, sr, bestSec, 0.025) : bestRms,
+      delta: Math.abs(bestSec - idealSec)
+    };
+  }
+
+  function sliceAndFade(samples, sr, startSec, endSec, fadeSec) {
+    const i0 = Math.max(0, Math.floor(startSec * sr));
+    const i1 = Math.min(samples.length, Math.floor(endSec * sr));
+    const out = new Float32Array(Math.max(1, i1 - i0));
+    for (let i = 0; i < out.length; i++) {
+      out[i] = samples[i0 + i];
+    }
+    const fadeLen = Math.min(Math.floor(fadeSec * sr), Math.floor(out.length / 3));
+    for (let k = 0; k < fadeLen; k++) {
+      const w = k / Math.max(1, fadeLen);
+      out[k] *= w;
+      out[out.length - 1 - k] *= w;
+    }
+    return out;
+  }
+
+  function mergeSegmentsWithCrossfade(segments, sr, fadeSec) {
+    const fadeSamples = Math.floor(fadeSec * sr);
+    if (!segments.length) return new Float32Array(1);
+    let totalLen = segments[0].length;
+    for (let i = 1; i < segments.length; i++) {
+      totalLen += Math.max(1, segments[i].length - fadeSamples);
+    }
+    const merged = new Float32Array(totalLen);
+    let cursor = 0;
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      if (i === 0) {
+        merged.set(seg, 0);
+        cursor = seg.length;
+      } else {
+        const overlapStart = Math.max(0, cursor - fadeSamples);
+        for (let k = 0; k < fadeSamples && (overlapStart + k) < merged.length && k < seg.length; k++) {
+          merged[overlapStart + k] += seg[k];
+        }
+        const restStart = Math.min(seg.length, fadeSamples);
+        for (let k = restStart; k < seg.length; k++) {
+          const dst = overlapStart + k;
+          if (dst < merged.length) merged[dst] = seg[k];
+        }
+        cursor = overlapStart + seg.length;
+      }
+    }
+    return merged;
+  }
+
+  function buildSimulatedGroupAudioBuffer(ctx, groupBeats, seedOffset) {
+    const sr = ctx.sampleRate || 44100;
+    const pauseSec = 0.34;
+    const totalSec = groupBeats.reduce((acc, b) => acc + (Number(b.dur) || 3.0) + pauseSec, 0.25);
+    const buf = ctx.createBuffer(1, Math.floor(totalSec * sr), sr);
+    const data = buf.getChannelData(0);
+
+    let cursor = 0.12;
+    groupBeats.forEach((beat, idx) => {
+      const dur = Number(beat.dur) || 3.0;
+      const syllables = Math.max(8, Math.round((beat.narration || '').length * 0.42));
+      const sylDur = dur / syllables;
+      for (let s = 0; s < syllables; s++) {
+        const s0 = cursor + s * sylDur;
+        const s1 = s0 + sylDur * 0.78;
+        const i0 = Math.floor(s0 * sr);
+        const i1 = Math.min(data.length, Math.floor(s1 * sr));
+        const freq = 152 + ((idx * 19 + s * 11 + seedOffset) % 44);
+        for (let i = i0; i < i1; i++) {
+          const t = i / sr;
+          const env = Math.sin(Math.min(1, (t - s0) / 0.03) * Math.PI * 0.5) *
+                      Math.sin(Math.min(1, (s1 - t) / 0.04) * Math.PI * 0.5);
+          data[i] += (
+            0.22 * Math.sin(2 * Math.PI * freq * t) +
+            0.10 * Math.sin(2 * Math.PI * (freq * 2.01) * t) +
+            0.04 * Math.sin(2 * Math.PI * (freq * 3.02) * t)
+          ) * env;
+        }
+      }
+      cursor += dur + pauseSec;
+    });
+    return buf;
+  }
+
+  async function fetchApiGroupAudio(ctx, endpointUrl, voiceCode, groupBeats, groupIdx) {
+    const combinedText = groupBeats.map(b => b.narration).join(' ... ');
+    const res = await fetch(endpointUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: combinedText,
+        lines: groupBeats.map(b => b.narration),
+        voice: voiceCode,
+        group: groupIdx
+      })
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} dari endpoint TTS`);
+    const contentType = res.headers.get('content-type') || '';
+    let arrayBuf;
+    if (contentType.includes('application/json')) {
+      const json = await res.json();
+      if (!json.audioBase64) throw new Error('Respon JSON tidak berisi audioBase64');
+      const bin = atob(json.audioBase64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      arrayBuf = bytes.buffer;
+    } else {
+      arrayBuf = await res.arrayBuffer();
+    }
+    return await ctx.decodeAudioData(arrayBuf);
+  }
+
+  async function processAndSyncAudio() {
+    const btn = document.getElementById('btnProcessAudio');
+    btn.disabled = true;
+    btn.textContent = '⏳ Memproses & Memotong Audio...';
+
+    try {
+      const ctx = ensureAudioCtx();
+      const midIdx = Math.ceil(rawBeats.length / 2);
+      const g1Beats = rawBeats.slice(0, midIdx);
+      const g2Beats = rawBeats.slice(midIdx);
+
+      let groupPackages = [];
+
+      if (activeSourceMode === 'paneUpload') {
+        const f1 = document.getElementById('fileGroup1').files[0];
+        const f2 = document.getElementById('fileGroup2').files[0];
+        if (!f1) {
+          throw new Error('Pilih minimal File Audio Kelompok 1 dulu (atau pindah ke tab Simulasi).');
+        }
+        const buf1 = await ctx.decodeAudioData(await f1.arrayBuffer());
+        if (f2) {
+          const rawBuf2 = await ctx.decodeAudioData(await f2.arrayBuffer());
+          const buf2 = await resampleBufferIfNeeded(rawBuf2, buf1.sampleRate);
+          groupPackages = [
+            { name: 'Kelompok 1', buffer: buf1, items: g1Beats, startBeatIdx: 0 },
+            { name: 'Kelompok 2', buffer: buf2, items: g2Beats, startBeatIdx: midIdx }
+          ];
+          audioModeLabel = `File TTS HP (2 Kelompok • ${buf1.sampleRate} Hz)`;
+        } else {
+          groupPackages = [
+            { name: '1 File Utuh', buffer: buf1, items: rawBeats, startBeatIdx: 0 }
+          ];
+          audioModeLabel = `File TTS HP (1 File Utuh • ${buf1.sampleRate} Hz)`;
+        }
+      } else if (activeSourceMode === 'paneApi') {
+        const url = document.getElementById('ttsEndpointUrl').value.trim();
+        const voice = document.getElementById('ttsVoiceCode').value.trim() || 'id-ID-ArdiNeural';
+        if (!url) throw new Error('Isi URL Endpoint TTS terlebih dahulu.');
+        const buf1 = await fetchApiGroupAudio(ctx, url, voice, g1Beats, 1);
+        const rawBuf2 = await fetchApiGroupAudio(ctx, url, voice, g2Beats, 2);
+        const buf2 = await resampleBufferIfNeeded(rawBuf2, buf1.sampleRate);
+        groupPackages = [
+          { name: 'Kelompok 1', buffer: buf1, items: g1Beats, startBeatIdx: 0 },
+          { name: 'Kelompok 2', buffer: buf2, items: g2Beats, startBeatIdx: midIdx }
+        ];
+        audioModeLabel = `Endpoint API TTS (${voice} • ${buf1.sampleRate} Hz)`;
+      } else {
+        const buf1 = buildSimulatedGroupAudioBuffer(ctx, g1Beats, 3);
+        const buf2 = buildSimulatedGroupAudioBuffer(ctx, g2Beats, 19);
+        groupPackages = [
+          { name: 'Kelompok 1', buffer: buf1, items: g1Beats, startBeatIdx: 0 },
+          { name: 'Kelompok 2', buffer: buf2, items: g2Beats, startBeatIdx: midIdx }
+        ];
+        audioModeLabel = `Simulasi 2 Kelompok (${buf1.sampleRate} Hz)`;
+      }
+
+      const masterSr = groupPackages[0].buffer.sampleRate;
+      const allSegments = [];
+      const newMetrics = [];
+
+      groupPackages.forEach((pkg) => {
+        const samples = toMonoFloat32(pkg.buffer);
+        const bounds = detectActiveSpeechBounds(samples, masterSr);
+        const activeSpan = bounds.endSec - bounds.startSec;
+
+        const weights = pkg.items.map(b => Math.max(8, (b.narration || '').length));
+        const totalWeight = weights.reduce((a, b) => a + b, 0);
+
+        let prevCut = bounds.startSec;
+        let accWeight = 0;
+
+        pkg.items.forEach((beat, localIdx) => {
+          accWeight += weights[localIdx];
+          const isLastInGroup = localIdx === pkg.items.length - 1;
+          const idealEnd = bounds.startSec + (accWeight / totalWeight) * activeSpan;
+
+          let cutInfo;
+          if (isLastInGroup) {
+            cutInfo = {
+              cutSec: bounds.endSec,
+              rms: computeWindowRms(samples, masterSr, bounds.endSec, 0.025),
+              delta: 0
+            };
+          } else {
+            const minB = prevCut + 0.45;
+            const maxB = Math.max(minB + 0.1, bounds.endSec - 0.45);
+            cutInfo = findQuietCutPoint(samples, masterSr, idealEnd, RADIUS_SEC, minB, maxB);
+          }
+
+          const seg = sliceAndFade(samples, masterSr, prevCut, cutInfo.cutSec, CROSSFADE_SEC);
+          allSegments.push(seg);
+
+          const effectiveDur = Math.max(0.8, (seg.length / masterSr) - (allSegments.length > 1 ? CROSSFADE_SEC : 0));
+          const globalBeatIdx = pkg.startBeatIdx + localIdx;
+          rawBeats[globalBeatIdx].dur = Number(effectiveDur.toFixed(3));
+
+          newMetrics.push({
+            id: rawBeats[globalBeatIdx].id || `K${globalBeatIdx + 1}`,
+            group: pkg.name,
+            dur: effectiveDur.toFixed(2),
+            delta: cutInfo.delta.toFixed(2),
+            rms: cutInfo.rms.toFixed(4)
+          });
+
+          prevCut = cutInfo.cutSec;
+        });
+      });
+
+      const mergedSamples = mergeSegmentsWithCrossfade(allSegments, masterSr, CROSSFADE_SEC);
+      masterAudioBuffer = ctx.createBuffer(1, mergedSamples.length, masterSr);
+      masterAudioBuffer.getChannelData(0).set(mergedSamples);
+
+      // Kalibrasi ulang durasi total agar 100% sama dengan masterAudioBuffer.duration
+      const exactAudioDur = masterAudioBuffer.duration;
+      const sumBeatDur = rawBeats.reduce((s, b) => s + b.dur, 0);
+      if (sumBeatDur > 0 && exactAudioDur > 0.5) {
+        const scale = exactAudioDur / sumBeatDur;
+        rawBeats.forEach((b) => {
+          b.dur = Number((b.dur * scale).toFixed(3));
+        });
+      }
+
+      rebuildTimeline();
+      audioMetrics = newMetrics;
+      scriptEditorEl.value = JSON.stringify(rawBeats, null, 2);
+      updateReport();
+      alert(`Audio diproses! Total durasi sinkron: ${totalDur.toFixed(2)}s`);
+    } catch (err) {
+      alert('Gagal memproses audio: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '⚙️ Proses Audio & Sinkronkan Linimasa';
+    }
+  }
+
+  // --- Playback & Muxed Video+Audio Recording ---
+  const state = { mode: 'idle', startClock: 0, elapsed: 0, beatIdx: 0 };
+  let recorder = null, activeStream = null, chunks = [], videoUrl = null, frameIntervals = [];
+
+  const narrationEl = document.getElementById('narrationLive');
+  const reportBoxEl = document.getElementById('reportBox');
+  const hudBeatEl = document.getElementById('hudBeat');
+  const hudTimeEl = document.getElementById('hudTime');
+  const hudFpsEl = document.getElementById('hudFps');
+
+  function updateReport() {
+    const beatLines = beats.map((b, i) => {
+      const m = audioMetrics[i];
+      const audioTag = m ? ` | potong Δ${m.delta}d RMS ${m.rms}` : '';
+      return `  - ${b.id}: ${b.start.toFixed(2)}s-${b.end.toFixed(2)}s (${b.dur.toFixed(2)}s) | ${b.bgId}${audioTag}`;
+    }).join('\n');
+
+    const recSummary = lastRecStats
+      ? `Rekaman Terakhir: ${lastRecStats.actualDur.toFixed(2)}s | avg ${lastRecStats.avgFps.toFixed(1)} fps | jeda >50ms: ${lastRecStats.over50} | audio: ${lastRecStats.hasAudio ? 'ADA' : 'TANPA SUARA'} | ${lastRecStats.sizeMb.toFixed(2)} MB`
+      : 'Rekaman Terakhir: belum direkam';
+
+    reportBoxEl.textContent =
+      `LAPORAN CP 3.1 — STUDIO UTAMA (TTS + VISUAL + REKAM)\n` +
+      `• Sumber Audio       : ${audioModeLabel}\n` +
+      `• Total Durasi       : ${totalDur.toFixed(2)}s (${beats.length} kalimat POV narator)\n` +
+      `• Pemanis Visual     : Lip-sync + bubble celetukan singkat aktif\n` +
+      `• Log butuh_aset     : ${butuhAset.length ? butuhAset.join(', ') : 'kosong'}\n` +
+      `• ${recSummary}\n\n` +
+      `Linimasa Tersinkron:\n${beatLines}`;
+  }
+  updateReport();
+
+  function renderAt(t, nowSec) {
+    let beat = beats[beats.length - 1];
+    let bIdx = beats.length - 1;
+    for (let i = 0; i < beats.length; i++) {
+      if (t >= beats[i].start && t < beats[i].end) {
+        beat = beats[i];
+        bIdx = i;
+        break;
+      }
+    }
+    state.beatIdx = bIdx;
+    narrationEl.textContent = `POV Narator (${beat.id}): "${beat.narration}"`;
+
+    const localT = engine.Tween.clamp(t - beat.start, 0, beat.dur);
+    const camEase = engine.Tween.easeInOutCubic(engine.Tween.clamp(localT / 0.7, 0, 1));
+    const camFrom = beat.camFrom || { zoom: 1.12, panX: 0, panY: 15 };
+    const camTo = beat.camTo || { zoom: 1.06, panX: 0, panY: 10 };
+    const zoom = engine.Tween.lerp(camFrom.zoom, camTo.zoom, camEase);
+    const panX = engine.Tween.lerp(camFrom.panX, camTo.panX, camEase);
+    const panY = engine.Tween.lerp(camFrom.panY, camTo.panY, camEase);
+    const showCameo = Boolean(beat.cameoText) && localT >= 0.30 && localT <= (beat.dur - 0.30);
+
+    const poses = beat.poses || ['netral', 'netral', 'netral', 'netral'];
+    const exprs = beat.exprs || ['netral', 'netral', 'netral', 'netral'];
+
+    for (let i = 0; i < 4; i++) {
+      const a = actors[i];
+      a.ekspresi = exprs[i] || 'netral';
+      a.talkOpen = (showCameo && i === beat.cameoActorIdx)
+        ? engine.computeLipSyncPhase(true, localT, beat.cameoText)
+        : 0;
+      const targetPose = assets.POSES[poses[i]] || assets.POSES.netral;
+      const poseEase = engine.Tween.easeOutBack(engine.Tween.clamp(localT / 0.4, 0, 1));
+      engine.blendPosesInto(a.pose, assets.POSES.netral, targetPose, poseEase);
+    }
+
+    const popScale = engine.Tween.easeOutBack(engine.Tween.clamp((localT - 0.2) / 0.2, 0, 1));
+
+    renderer.renderScene({
+      nowSec,
+      heavyLoad: beat.weather === 'hujan',
+      bgId: beat.bgId || 'jalan',
+      timeOfDay: beat.timeOfDay || 'pagi',
+      weather: beat.weather || 'cerah',
+      showCrowd: false,
+      showRain: beat.weather === 'hujan',
+      showRoleTags: false,
+      props: beat.props || [],
+      label: beat.label || '',
+      camera: { zoom, panX, panY, shake: 0 },
+      dialogue: showCameo ? {
+        speakerIdx: beat.cameoActorIdx || 0,
+        speakerName: beat.cameoSpeaker || 'Warga',
+        text: beat.cameoText,
+        popScale
+      } : null,
+      fadeAlpha: 0,
+      actors
+    });
+  }
+
+  function cleanupStream() {
+    stopAudioPlayback();
+    if (activeStream) {
+      activeStream.getTracks().forEach((tr) => { try { tr.stop(); } catch (_) {} });
+      activeStream = null;
+    }
+  }
+
+  function startSession(withRec) {
+    if (state.mode === 'record') return;
+    cleanupStream();
+
+    let audioStreamDest = null;
+    if (masterAudioBuffer) {
+      const ctx = ensureAudioCtx();
+      const src = ctx.createBufferSource();
+      src.buffer = masterAudioBuffer;
+      src.connect(ctx.destination);
+      if (withRec && typeof ctx.createMediaStreamDestination === 'function') {
+        audioStreamDest = ctx.createMediaStreamDestination();
+        src.connect(audioStreamDest);
+      }
+      activeAudioSrc = src;
+      src.start(0);
+    }
+
+    const now = performance.now();
+    state.startClock = now;
+    state.elapsed = 0;
+    frameIntervals = [];
+
+    if (!withRec) {
+      state.mode = 'play';
+      return;
+    }
+
+    if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = null; }
+    document.getElementById('btnDownload').style.display = 'none';
+
+    const videoStream = canvas.captureStream(cfg.gaya.fps);
+    const combinedTracks = [...videoStream.getVideoTracks()];
+    const hasAudioTrack = Boolean(audioStreamDest && audioStreamDest.stream.getAudioTracks().length > 0);
+    if (hasAudioTrack) {
+      combinedTracks.push(...audioStreamDest.stream.getAudioTracks());
+    }
+    const muxedStream = new MediaStream(combinedTracks);
+    activeStream = muxedStream;
+
+    const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm']
+      .find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+
+    chunks = [];
+    const rec = mime
+      ? new MediaRecorder(muxedStream, { mimeType: mime, videoBitsPerSecond: 2400000 })
+      : new MediaRecorder(muxedStream, { videoBitsPerSecond: 2400000 });
+    recorder = rec;
+
+    rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    rec.onstop = () => {
+      cleanupStream();
+      const actualMime = rec.mimeType || mime || 'video/webm';
+      const ext = actualMime.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: actualMime });
+      recorder = null; chunks = [];
+      videoUrl = URL.createObjectURL(blob);
+
+      const dl = document.getElementById('btnDownload');
+      dl.style.display = 'block';
+      dl.textContent = `⬇️ Unduh Video Final (${(blob.size / (1024 * 1024)).toFixed(2)} MB • .${ext})`;
+      dl.onclick = () => {
+        const a = document.createElement('a');
+        a.href = videoUrl;
+        a.download = `kabarswtwngahsadar-final.${ext}`;
+        a.click();
+      };
+
+      const validDt = frameIntervals.slice(2);
+      const avgDt = validDt.length ? (validDt.reduce((s, x) => s + x, 0) / validDt.length) : 33.3;
+      lastRecStats = {
+        actualDur: (performance.now() - now) / 1000,
+        avgFps: 1000 / Math.max(1, avgDt),
+        over50: validDt.filter(d => d > 50).length,
+        hasAudio: hasAudioTrack,
+        sizeMb: blob.size / (1024 * 1024)
+      };
+      updateReport();
+      state.mode = 'idle';
+    };
+
+    state.mode = 'record';
+    rec.start();
+  }
+
+  let lastTs = performance.now(), tick = 0;
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const deltaMs = now - lastTs;
+    if (deltaMs < FRAME_MS - 5.0) return;
+    lastTs = now;
+
+    if (state.mode === 'play' || state.mode === 'record') {
+      state.elapsed = (now - state.startClock) / 1000;
+      renderAt(Math.min(totalDur, state.elapsed), now / 1000);
+      if (state.mode === 'record') frameIntervals.push(deltaMs);
+
+      if (state.elapsed >= totalDur) {
+        if (state.mode === 'record' && recorder && recorder.state === 'recording') {
+          recorder.stop();
+        } else {
+          cleanupStream();
+          state.mode = 'idle';
+        }
+      }
+    } else {
+      renderAt(beats[state.beatIdx].start + 0.6, now / 1000);
+    }
+
+    if ((++tick % 5) === 0) {
+      hudBeatEl.textContent = `${beats[state.beatIdx].id}/${beats.length}`;
+      hudTimeEl.textContent = `${Math.min(totalDur, state.elapsed).toFixed(1)}s / ${totalDur.toFixed(1)}s`;
+      hudFpsEl.textContent = `${Math.min(30, Math.round(1000 / Math.max(1, deltaMs)))} fps`;
+    }
+  }
+
+  // UI Listeners
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      activeSourceMode = btn.dataset.tab;
+      document.getElementById(activeSourceMode).classList.add('active');
+    };
+  });
+
+  document.getElementById('btnProcessAudio').onclick = processAndSyncAudio;
+  document.getElementById('btnPlaySync').onclick = () => startSession(false);
+  document.getElementById('btnRecSync').onclick = () => startSession(true);
+  document.getElementById('btnStopAll').onclick = () => {
+    if (state.mode === 'record' && recorder && recorder.state === 'recording') {
+      recorder.stop();
+    } else {
+      cleanupStream();
+      state.mode = 'idle';
+    }
+  };
+
+  document.getElementById('btnApplyScript').onclick = () => {
+    try {
+      const parsed = JSON.parse(scriptEditorEl.value);
+      if (!Array.isArray(parsed) || !parsed.length) throw new Error('Naskah harus berupa array minimal 1 kalimat.');
+      rawBeats = parsed;
+      masterAudioBuffer = null;
+      audioMetrics = [];
+      audioModeLabel = 'Naskah diperbarui (proses ulang audio bila perlu)';
+      rebuildTimeline();
+      updateReport();
+      alert(`Naskah diterapkan (${beats.length} kalimat, total ${totalDur.toFixed(2)}s).`);
+    } catch (e) {
+      alert('Format JSON naskah tidak valid: ' + e.message);
+    }
+  };
+
+  document.getElementById('btnCopyReport').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(reportBoxEl.textContent);
+      alert('Laporan CP 3.1 disalin!');
+    } catch (_) {
+      alert('Salin laporan secara manual.');
+    }
+  };
+
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
