@@ -298,6 +298,9 @@
       color: #fca5a5;
     }
 
+    .btn-ghost.aktif { border-color: #facc15; color: #facc15; background: rgba(250, 204, 21, 0.12); }
+    .idea-item.terpakai { opacity: 0.5; }
+
     .section-head {
       display: flex;
       align-items: center;
@@ -572,6 +575,20 @@
       </button>
     </div>
 
+    <!-- TINJAU NASKAH (muncul bila naskah belum lolos pemeriksaan) -->
+    <div class="card" id="reviewCard" style="display: none;">
+      <div class="section-head" style="margin-bottom: 4px;">
+        <span class="section-title">🔎 Tinjau Naskah</span>
+      </div>
+      <div id="reviewErrors" style="font-size:11.5px;color:#fca5a5;margin-bottom:6px;line-height:1.5;"></div>
+      <textarea id="reviewText" rows="10"></textarea>
+      <div style="margin-top:6px;font-size:11px;color:#94a3b8;">Satu kalimat per baris. Ubah kalimat yang bermasalah, lalu lanjutkan. Kamu yang memutuskan naskah ini aman.</div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" class="btn-primary" id="btnReviewGo">▶️ Lanjutkan</button>
+        <button type="button" class="btn-ghost" id="btnReviewCancel">✖ Batal</button>
+      </div>
+    </div>
+
     <!-- CAPTION & HASHTAG CARD (Clean & Compact) -->
     <div class="card" id="captionCard" style="display: none;">
       <div class="section-head" style="margin-bottom: 4px;">
@@ -586,6 +603,7 @@
         <button type="button" class="btn-ghost" data-rate="tidak_lucu">🙁 Tidak</button>
       </div>
       <div id="rateInfo" style="margin-top:6px;font-size:11px;color:#94a3b8;"></div>
+      <button type="button" class="btn-ghost" id="btnSampul" style="width:100%;margin-top:10px;padding:10px;">🖼️ Simpan Gambar Sampul (hook)</button>
     </div>
 
     <!-- API & CLOUDINARY / WEBHOOK SETTINGS -->
@@ -664,6 +682,9 @@
 
     const topicInput = document.getElementById('topicInput');
     const faktaInput = document.getElementById('faktaInput');
+    const reviewCard = document.getElementById('reviewCard');
+    const reviewErrors = document.getElementById('reviewErrors');
+    const reviewText = document.getElementById('reviewText');
     const themeSelect = document.getElementById('themeSelect');
     const voiceSelect = document.getElementById('voiceSelect');
     const sceneCountSelect = document.getElementById('sceneCountSelect');
@@ -897,6 +918,7 @@
         if (p.voice) voiceSelect.value = p.voice;
         if (p.sceneCount) sceneCountSelect.value = p.sceneCount;
         if (p.topic) topicInput.value = p.topic;
+        if (p.fakta) faktaInput.value = p.fakta;
 
         const draft = JSON.parse(localStorage.getItem(LS_DRAFT) || 'null');
         if (draft && draft.scenes && draft.scenes.length > 0) {
@@ -915,12 +937,13 @@
         theme: themeSelect.value,
         voice: voiceSelect.value,
         sceneCount: sceneCountSelect.value,
-        topic: topicInput.value
+        topic: topicInput.value,
+        fakta: faktaInput.value
       };
       localStorage.setItem(LS_PREFS, JSON.stringify(prefs));
     }
 
-    [themeSelect, voiceSelect, sceneCountSelect, topicInput].forEach((el) => {
+    [themeSelect, voiceSelect, sceneCountSelect, topicInput, faktaInput].forEach((el) => {
       el.addEventListener('change', savePrefs);
       el.addEventListener('input', savePrefs);
     });
@@ -940,6 +963,10 @@
       stopPlayback();
       invalidateRecordedVideo();
       localStorage.removeItem(LS_DRAFT);
+      topicInput.value = '';
+      faktaInput.value = '';
+      savePrefs();
+      document.getElementById('reviewCard').style.display = 'none';
       currentProject = null;
       sceneImages = [];
       sceneRt = [];
@@ -970,6 +997,20 @@
     document.getElementById('btnRefreshIdeas').addEventListener('click', () => {
       loadIdeas(true);
     });
+
+    const LS_USED = 'ai_studio_berita_terpakai';
+    function kunciBerita(t) { return String(t || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 90); }
+    function muatTerpakai() {
+      try { const a = JSON.parse(localStorage.getItem(LS_USED) || '[]'); return Array.isArray(a) ? a : []; } catch (_) { return []; }
+    }
+    function tandaiTerpakai(t) {
+      const k = kunciBerita(t);
+      if (!k) return;
+      const a = muatTerpakai().filter((x) => x !== k);
+      a.push(k);
+      while (a.length > 300) a.shift();
+      try { localStorage.setItem(LS_USED, JSON.stringify(a)); } catch (_) {}
+    }
 
     function renderIdeaItems(ideas, isLive = false) {
       ideaList.innerHTML = '';
@@ -1011,14 +1052,19 @@
         const items = Array.isArray(data.items) ? data.items.filter((x) => x && x.judul).slice(0, 10) : [];
         if (!data.ok || !items.length) throw new Error(data.pesan || 'daftar berita kosong');
         ideaList.innerHTML = '';
-        items.forEach((it) => {
+        const terpakai = new Set(muatTerpakai());
+        const pernah = (it) => terpakai.has(kunciBerita(it.judul));
+        const urut = items.filter((it) => !pernah(it)).concat(items.filter(pernah));
+        urut.forEach((it) => {
+          const sudah = pernah(it);
           const div = document.createElement('div');
-          div.className = 'idea-item';
+          div.className = 'idea-item' + (sudah ? ' terpakai' : '');
           const t = document.createElement('span');
-          t.textContent = it.judul + (it.sumber ? ` — ${it.sumber}` : '');
+          t.textContent = (it.panas ? '🔥 ' : '') + (it.sensitif ? '⚠️ ' : '') + it.judul + (it.sumber ? ` — ${it.sumber}` : '')
+            + (it.sumberJumlah > 1 ? ` (${it.sumberJumlah} media)` : '');
           const tag = document.createElement('span');
           tag.style.cssText = 'color:#38bdf8;font-weight:800;font-size:11px;white-space:nowrap;';
-          tag.textContent = 'PAKAI ↗';
+          tag.textContent = sudah ? '✓ SUDAH' : 'PAKAI ↗';
           div.appendChild(t); div.appendChild(tag);
           div.addEventListener('click', () => {
             topicInput.value = String(it.judul).slice(0, 300);
@@ -1188,13 +1234,12 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
 
       stopPlayback();
       invalidateRecordedVideo();
+      reviewCard.style.display = 'none';
       const btnGen = document.getElementById('btnGenerate');
       btnGen.disabled = true;
 
       try {
         if (rigError) throw new Error('Mesin karakter gagal dimuat: ' + rigError);
-        const selectedTheme = themeSelect.value;
-        const selectedVoice = voiceSelect.value;
         const fakta = faktaInput.value.trim();
 
         const res = await window.SCRIPT_PIPELINE.buatNaskah({
@@ -1202,43 +1247,11 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
           onProgress: (t) => setStatus(`🧠 ${t}`)
         });
         if (res.status === 'PERLU_TINJAU') {
-          const msgs = (res.cek && res.cek.errors) ? res.cek.errors.join(' • ') : 'tidak lolos pemeriksaan';
-          setStatus(`⚠️ Naskah belum lolos pemeriksaan keamanan: ${msgs}. Perbaiki kolom Fakta/Topik lalu tekan Racik lagi.`, 'err');
+          tampilkanTinjau(res);
           return;
         }
         if (res.status !== 'OK') throw new Error(`${res.kode || 'ERR'}: ${res.pesan || 'gagal'}`);
-
-        const activeThemeKey = selectedTheme !== 'auto' ? selectedTheme : 'satire';
-        const activeVoice = selectedVoice !== 'auto' ? selectedVoice : THEME_CONFIG[activeThemeKey].defaultVoice;
-        const parsed = {
-          engine: 'rig',
-          theme: activeThemeKey,
-          voice: activeVoice,
-          title: res.caption.title,
-          description: res.caption.description,
-          hashtags: res.caption.hashtags,
-          fullCaption: res.caption.fullCaption,
-          topik: topic,
-          lines: res.lines,
-          versiPrompt: (res.meta && res.meta.versiPrompt) || '',
-          scenes: res.beats.map((b) => Object.assign({ act: '', headline: '', callout: '' }, b))
-        };
-
-        sceneImages = [];
-        sceneRt = window.ADEGAN.prepare(parsed.scenes);
-        sceneAudioBuffers = [];
-
-        setStatus(`🎙️ Merekam suara narator (${activeVoice}) & menyinkronkan ${parsed.scenes.length} adegan...`);
-        sceneAudioBuffers = await generateAndSliceTTS(apiKey, parsed.scenes, activeVoice);
-
-        currentProject = parsed;
-        saveDraftProject(parsed);
-        showCaptionCard(parsed);
-        updateProgressDots(parsed.scenes.length, 0);
-        renderSceneFrame(0, 0.25);
-
-        const cat = res.dipakaiCadangan ? ' (sutradara cadangan dipakai)' : '';
-        setStatus(`✅ Selesai! ${parsed.scenes.length} adegan siap${cat}. Periksa dulu sebelum dikirim.`, 'ok');
+        await prosesHasilNaskah(res, topic, apiKey);
       } catch (err) {
         console.error(err);
         setStatus(`❌ Gagal meracik: ${err.message}`, 'err');
@@ -1246,6 +1259,89 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
         btnGen.disabled = false;
       }
     });
+
+    function tampilkanTinjau(res) {
+      const msgs = (res.cek && res.cek.errors) ? res.cek.errors : ['tidak lolos pemeriksaan'];
+      reviewErrors.textContent = '⚠️ ' + msgs.join(' • ');
+      reviewText.value = (res.lines || []).join('\n');
+      reviewCard.style.display = 'block';
+      setStatus('⚠️ Naskah belum lolos pemeriksaan. Tinjau dan ubah di kartu "Tinjau Naskah", lalu tekan Lanjutkan.', 'err');
+      reviewCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    document.getElementById('btnReviewCancel').addEventListener('click', () => {
+      reviewCard.style.display = 'none';
+      setStatus('Naskah dibatalkan. Ubah topik atau fakta, lalu tekan Racik lagi.');
+    });
+
+    document.getElementById('btnReviewGo').addEventListener('click', async () => {
+      const apiKey = apiKeyInput.value.trim();
+      const topic = topicInput.value.trim();
+      const lines = reviewText.value.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) { setStatus('⚠️ Naskah kosong.', 'err'); return; }
+      const btn = document.getElementById('btnReviewGo');
+      btn.disabled = true;
+      try {
+        stopPlayback();
+        invalidateRecordedVideo();
+        setStatus('🎬 Menyusun adegan dari naskah yang kamu setujui...');
+        const res = await window.SCRIPT_PIPELINE.adegankanNaskah({
+          lines, topik: topic, fakta: faktaInput.value.trim(), apiKey, store: localStorage, lanjutMeski: true
+        });
+        if (res.status !== 'OK') throw new Error(`${res.kode || 'ERR'}: ${res.pesan || 'gagal'}`);
+        reviewCard.style.display = 'none';
+        await prosesHasilNaskah(res, topic, apiKey);
+      } catch (err) {
+        console.error(err);
+        setStatus(`❌ Gagal menyusun adegan: ${err.message}`, 'err');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Naskah sudah lolos (atau disetujui manual): suara, draf, dan tampilan.
+    async function prosesHasilNaskah(res, topic, apiKey) {
+      const selectedTheme = themeSelect.value;
+      const selectedVoice = voiceSelect.value;
+      const activeThemeKey = selectedTheme !== 'auto' ? selectedTheme : 'satire';
+      const activeVoice = selectedVoice !== 'auto' ? selectedVoice : THEME_CONFIG[activeThemeKey].defaultVoice;
+      const parsed = {
+        engine: 'rig',
+        id: 'N' + Date.now(),
+        rating: '',
+        theme: activeThemeKey,
+        voice: activeVoice,
+        title: res.caption.title,
+        description: res.caption.description,
+        hashtags: res.caption.hashtags,
+        fullCaption: res.caption.fullCaption,
+        topik: topic,
+        lines: res.lines,
+        suasana: res.suasana || 'santai_ironis',
+        sensitif: !!res.sensitif,
+        teksHook: res.teksHook || '',
+        versiPrompt: (res.meta && res.meta.versiPrompt) || '',
+        scenes: res.beats.map((b) => Object.assign({ act: '', headline: '', callout: '' }, b))
+      };
+
+      sceneImages = [];
+      sceneRt = window.ADEGAN.prepare(parsed.scenes);
+      sceneAudioBuffers = [];
+
+      setStatus(`🎙️ Merekam suara narator (${activeVoice}) & menyinkronkan ${parsed.scenes.length} adegan...`);
+      sceneAudioBuffers = await generateAndSliceTTS(apiKey, parsed.scenes, activeVoice);
+
+      currentProject = parsed;
+      saveDraftProject(parsed);
+      tandaiTerpakai(topic);
+      showCaptionCard(parsed);
+      updateProgressDots(parsed.scenes.length, 0);
+      renderSceneFrame(0, 0.25);
+
+      const cat = res.dipakaiCadangan ? ' (sutradara cadangan dipakai)' : '';
+      const sens = parsed.sensitif ? ' ⚠️ Topik sensitif: pastikan satirnya hanya menyasar reaksi orang banyak, bukan korban.' : '';
+      setStatus(`✅ Selesai! ${parsed.scenes.length} adegan siap${cat}. Periksa dulu sebelum dikirim.${sens}`, 'ok');
+    }
 
     function safeParseProjectJson(rawText, selectedTheme) {
       let cleaned = rawText.trim();
@@ -1398,7 +1494,7 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
             throw new Error('Data audio TTS tidak ditemukan dalam respons');
           }
 
-          const fullBuffer = await decodeGeminiAudio(inlineData.data, inlineData.mimeType || '', ctxAudio);
+          const fullBuffer = padatkanJeda(await decodeGeminiAudio(inlineData.data, inlineData.mimeType || '', ctxAudio), ctxAudio);
           return sliceAudioByScenes(fullBuffer, scenes, ctxAudio);
         } catch (err) {
           lastErr = err;
@@ -1438,6 +1534,46 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
         channel[i] = int16 / 32768;
       }
       return audioBuffer;
+    }
+
+    // Jeda panjang (di atas 0,35 dtk) dipadatkan jadi 0,22 dtk supaya video tidak terasa lambat.
+    function padatkanJeda(buf, ctxAudio) {
+      const sr = buf.sampleRate;
+      const d = buf.getChannelData(0);
+      const win = Math.max(1, Math.floor(sr * 0.01));
+      const nWin = Math.floor(d.length / win);
+      const sepi = new Uint8Array(nWin);
+      for (let w = 0; w < nWin; w++) {
+        let sum = 0;
+        const st = w * win;
+        for (let i = 0; i < win; i++) { const v = d[st + i]; sum += v * v; }
+        sepi[w] = Math.sqrt(sum / win) < 0.012 ? 1 : 0;
+      }
+      const minRun = 35;
+      const keepEach = 11;
+      const pieces = [];
+      let total = 0;
+      let w = 0;
+      let lastCopied = 0;
+      while (w < nWin) {
+        if (!sepi[w]) { w++; continue; }
+        let e = w;
+        while (e < nWin && sepi[e]) e++;
+        if (e - w > minRun) {
+          pieces.push(d.subarray(lastCopied * win, (w + keepEach) * win));
+          total += (w + keepEach) * win - lastCopied * win;
+          lastCopied = e - keepEach;
+        }
+        w = e;
+      }
+      pieces.push(d.subarray(lastCopied * win));
+      total += d.length - lastCopied * win;
+      if (pieces.length === 1) return buf;
+      const out = ctxAudio.createBuffer(1, total, sr);
+      const od = out.getChannelData(0);
+      let pos = 0;
+      pieces.forEach((pc) => { od.set(pc, pos); pos += pc.length; });
+      return out;
     }
 
     function sliceAudioByScenes(fullBuffer, scenes, ctxAudio) {
@@ -1529,64 +1665,204 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
     }
 
     // ==================== PHONE-OPTIMIZED BGM + AUTO-DUCKING + SFX ====================
-    function startProceduralBGM(ctxAudio, bgmInputNode, bgmType) {
-      // Mid-range melodic sequences tailored for mobile phone speaker clarity
-      const notesMap = {
-        satire: [261.63, 329.63, 392.00, 493.88, 392.00, 329.63, 293.66, 392.00],
-        mystery: [220.00, 233.08, 261.63, 233.08, 196.00, 220.00, 246.94, 196.00],
-        tech: [220.00, 261.63, 329.63, 440.00, 329.63, 293.66, 392.00, 329.63],
-        psych: [220.00, 261.63, 329.63, 392.00, 349.23, 293.66, 261.63, 329.63],
-        edu: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 392.00, 329.63]
+    // ---- BGM modern (sintetis, offline): drum + bass + akor per "suasana" dari sutradara ----
+    const m2f = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    const BGM_MOODS = {
+      santai_ironis: {
+        bpm: 84, swing: 0.16, gain: 1.0, chord: 'epiano',
+        prog: [[57, 60, 64, 67], [53, 57, 60, 64], [60, 64, 67, 71], [55, 59, 62, 65]], roots: [45, 41, 48, 43],
+        kick: [0, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14], chordSteps: [0, 6], bassSteps: [0, 10]
+      },
+      upbeat_usil: {
+        bpm: 108, swing: 0, gain: 0.9, chord: 'pluck',
+        prog: [[60, 64, 67], [55, 59, 62], [57, 60, 64], [53, 57, 60]], roots: [48, 43, 45, 41],
+        kick: [0, 4, 8, 12], snare: [4, 12], hat: [2, 6, 10, 14], chordSteps: [0, 3, 6, 10, 12], bassSteps: [0, 3, 6, 8, 11, 14]
+      },
+      tegang_lucu: {
+        bpm: 96, swing: 0, gain: 0.95, chord: 'stab',
+        prog: [[62, 65, 69], [58, 62, 65], [60, 64, 67], [57, 61, 64]], roots: [50, 46, 48, 45],
+        kick: [0, 8], snare: [12], hat: [0, 2, 4, 6, 8, 10, 12, 14], chordSteps: [0, 6, 10], bassSteps: [0, 2, 4, 6, 8, 10, 12, 14]
+      },
+      datar_dramatis: {
+        bpm: 72, swing: 0, gain: 0.8, chord: 'pad',
+        prog: [[57, 60, 64], [53, 57, 60], [50, 53, 57], [52, 56, 59]], roots: [45, 41, 38, 40],
+        kick: [0], snare: [], hat: [], chordSteps: [0], bassSteps: [0]
+      }
+    };
+
+    function bgmNoiseBuf(c) {
+      const n = c.sampleRate;
+      const b = c.createBuffer(1, n, c.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      return b;
+    }
+
+    function bgmKick(S, t, g) {
+      const c = S.ctx;
+      const o = c.createOscillator();
+      const e = c.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(165, t);
+      o.frequency.exponentialRampToValueAtTime(48, t + 0.12);
+      e.gain.setValueAtTime(0.0001, t);
+      e.gain.exponentialRampToValueAtTime(0.9 * g, t + 0.005);
+      e.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+      o.connect(e); e.connect(S.dest);
+      o.start(t); o.stop(t + 0.24);
+      const o2 = c.createOscillator();
+      const e2 = c.createGain();
+      o2.type = 'triangle';
+      o2.frequency.setValueAtTime(210, t);
+      o2.frequency.exponentialRampToValueAtTime(110, t + 0.06);
+      e2.gain.setValueAtTime(0.0001, t);
+      e2.gain.exponentialRampToValueAtTime(0.35 * g, t + 0.004);
+      e2.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+      o2.connect(e2); e2.connect(S.dest);
+      o2.start(t); o2.stop(t + 0.1);
+    }
+
+    function bgmNoise(S, t, dur, type, freq, q, g, att) {
+      const c = S.ctx;
+      const src = c.createBufferSource();
+      src.buffer = S.noise;
+      const f = c.createBiquadFilter();
+      f.type = type; f.frequency.value = freq; f.Q.value = q;
+      const e = c.createGain();
+      e.gain.setValueAtTime(0.0001, t);
+      e.gain.exponentialRampToValueAtTime(Math.max(0.0002, g), t + (att || 0.002));
+      e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(e); e.connect(S.dest);
+      src.start(t, Math.random() * 0.5, dur + 0.05);
+    }
+
+    function bgmClap(S, t, g) {
+      bgmNoise(S, t, 0.13, 'bandpass', 1700, 0.9, 0.55 * g, 0.002);
+      bgmNoise(S, t + 0.014, 0.1, 'bandpass', 2100, 0.9, 0.4 * g, 0.002);
+    }
+
+    function bgmHat(S, t, g) {
+      bgmNoise(S, t, 0.035, 'highpass', 7500, 0.7, 0.16 * g, 0.001);
+    }
+
+    function bgmChord(S, midis, t, dur, style, g) {
+      const c = S.ctx;
+      midis.forEach((m, i) => {
+        const f = m2f(m);
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        const e = c.createGain();
+        let types; let peak; let rel; let cutoff;
+        if (style === 'epiano') { types = ['sine', 'triangle']; peak = 0.11; rel = Math.min(dur, 1.1); cutoff = 2200; }
+        else if (style === 'pluck') { types = ['triangle']; peak = 0.13; rel = 0.3; cutoff = 2800; }
+        else if (style === 'stab') { types = ['sawtooth']; peak = 0.06; rel = 0.18; cutoff = 1500; }
+        else { types = ['triangle', 'triangle']; peak = 0.085; rel = dur; cutoff = 950; }
+        lp.frequency.value = cutoff;
+        const att = style === 'pad' ? 0.35 : 0.008;
+        e.gain.setValueAtTime(0.0001, t);
+        e.gain.exponentialRampToValueAtTime(peak * g, t + att);
+        e.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(att + 0.05, rel));
+        types.forEach((ty, k) => {
+          const o = c.createOscillator();
+          o.type = ty;
+          o.frequency.value = f * (style === 'epiano' && k === 1 ? 2 : 1);
+          o.detune.value = (k === 1 && style === 'pad') ? 7 : (i % 2 ? 4 : -4);
+          o.connect(lp);
+          o.start(t);
+          o.stop(t + Math.max(att + 0.06, rel) + 0.05);
+        });
+        lp.connect(e); e.connect(S.dest);
+      });
+    }
+
+    function bgmBass(S, midi, t, dur, g, saw) {
+      const c = S.ctx;
+      const e = c.createGain();
+      const lp = c.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = saw ? 700 : 900;
+      e.gain.setValueAtTime(0.0001, t);
+      e.gain.exponentialRampToValueAtTime(0.3 * g, t + 0.01);
+      e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      [[saw ? 'sawtooth' : 'triangle', midi + 12, 1], ['sine', midi, 0.6]].forEach((p) => {
+        const o = c.createOscillator();
+        const og = c.createGain();
+        o.type = p[0]; o.frequency.value = m2f(p[1]); og.gain.value = p[2];
+        o.connect(og); og.connect(lp);
+        o.start(t); o.stop(t + dur + 0.03);
+      });
+      lp.connect(e); e.connect(S.dest);
+    }
+
+    // Menjadwalkan semua not yang jatuh dalam jendela waktu [tFrom, tTo). Dipakai pemutar dan uji offline.
+    function jadwalkanBGM(S, tFrom, tTo) {
+      const M = S.mood;
+      const stepDur = 60 / M.bpm / 4;
+      const gM = M.gain * S.gainMul;
+      while (S.t0 + S.nextStep * stepDur < tTo) {
+        const step = S.nextStep++;
+        const barIdx = Math.floor(step / 16);
+        const st = step % 16;
+        let t = S.t0 + step * stepDur;
+        if (M.swing && st % 4 === 2) t += M.swing * stepDur * 2;
+        if (t < tFrom - 0.02) continue;
+        const rel = t - S.t0;
+        const turun = S.tPunch != null && rel >= S.tPunch - 0.85 && rel < S.tPunch - 0.02;
+        if (S.tPunch != null && !S.impactDone && rel >= S.tPunch - 0.02) {
+          S.impactDone = true;
+          bgmKick(S, t, gM * 1.1);
+          bgmClap(S, t, gM);
+        }
+        const chord = M.prog[barIdx % M.prog.length];
+        const root = M.roots[barIdx % M.roots.length];
+        const barDur = stepDur * 16;
+        if (M.chordSteps.includes(st)) bgmChord(S, chord, t, M.chord === 'pad' ? barDur : stepDur * 4, M.chord, gM * (turun ? 0.55 : 1));
+        if (turun) continue;
+        if (M.kick.includes(st)) bgmKick(S, t, gM);
+        if (M.snare.includes(st)) bgmClap(S, t, gM);
+        if (M.hat.includes(st)) bgmHat(S, t, gM * (st % 4 === 0 ? 1.2 : 0.8));
+        if (M.bassSteps.includes(st)) bgmBass(S, root, t, stepDur * (M.bassSteps.length > 4 ? 1.6 : 3.2), gM, M === BGM_MOODS.tegang_lucu);
+      }
+    }
+
+    function startProceduralBGM(ctxAudio, bgmInputNode, opts) {
+      opts = (opts && typeof opts === 'object') ? opts : {};
+      const bus = ctxAudio.createGain();
+      bus.gain.value = 1;
+      bus.connect(bgmInputNode);
+      const nama = BGM_MOODS[opts.suasana] ? opts.suasana : 'santai_ironis';
+      const S = {
+        ctx: ctxAudio, dest: bus, mood: BGM_MOODS[nama], noise: bgmNoiseBuf(ctxAudio),
+        t0: typeof opts.t0 === 'number' ? opts.t0 : ctxAudio.currentTime + 0.08,
+        tPunch: typeof opts.tPunch === 'number' ? opts.tPunch : null,
+        nextStep: 0, impactDone: false, gainMul: opts.sensitif ? 0.75 : 1
       };
-      const seq = notesMap[bgmType] || notesMap.tech;
-      let step = 0;
-
-      const intervalMs = bgmType === 'mystery' ? 560 : 350;
-
-      const triggerNote = () => {
+      const tick = () => {
         if (!isPlaying) return;
         const now = ctxAudio.currentTime;
-        const freq = seq[step % seq.length];
-
-        // Primary melody voice
-        const osc = ctxAudio.createOscillator();
-        const noteGain = ctxAudio.createGain();
-        osc.type = bgmType === 'mystery' ? 'sawtooth' : bgmType === 'tech' ? 'triangle' : 'sine';
-        osc.frequency.setValueAtTime(freq, now);
-
-        noteGain.gain.setValueAtTime(0.001, now);
-        noteGain.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
-        noteGain.gain.exponentialRampToValueAtTime(0.001, now + (intervalMs / 1000) * 0.92);
-
-        osc.connect(noteGain);
-        noteGain.connect(bgmInputNode);
-        osc.start(now);
-        osc.stop(now + (intervalMs / 1000));
-
-        // Mid-range harmonic companion on every beat so phone speakers reproduce full body
-        const harm = ctxAudio.createOscillator();
-        const harmGain = ctxAudio.createGain();
-        harm.type = 'triangle';
-        harm.frequency.setValueAtTime(step % 2 === 0 ? freq * 1.5 : freq * 0.75, now);
-
-        harmGain.gain.setValueAtTime(0.001, now);
-        harmGain.gain.exponentialRampToValueAtTime(0.28, now + 0.035);
-        harmGain.gain.exponentialRampToValueAtTime(0.001, now + (intervalMs / 1000) * 0.85);
-
-        harm.connect(harmGain);
-        harmGain.connect(bgmInputNode);
-        harm.start(now);
-        harm.stop(now + (intervalMs / 1000) * 0.9);
-
-        step++;
+        jadwalkanBGM(S, now, now + 0.7);
       };
-
-      triggerNote();
-      const timer = setInterval(triggerNote, intervalMs);
-
+      tick();
+      const timer = setInterval(tick, 120);
       return () => {
         clearInterval(timer);
+        try { bus.gain.setTargetAtTime(0, ctxAudio.currentTime, 0.03); } catch (_) {}
+        setTimeout(() => { try { bus.disconnect(); } catch (_) {} }, 500);
       };
+    }
+
+    // Waktu (detik dari awal video) kalimat punchline = kalimat kedua dari belakang.
+    function waktuPunchline() {
+      if (rigError || !currentProject || !currentProject.scenes || !currentProject.scenes[0] || !currentProject.scenes[0].bgId) return null;
+      const starts = [];
+      let cum = 0;
+      currentProject.scenes.forEach((sc, i) => {
+        const buf = sceneAudioBuffers[i];
+        const d = (buf && buf.duration) || sc.dur || 3;
+        window.ADEGAN.waktuKalimat(sc, d).forEach((sg) => starts.push(cum + sg.start));
+        cum += d;
+      });
+      return starts.length >= 3 ? starts[starts.length - 2] : null;
     }
 
     function scheduleAutoDucking(ctxAudio, duckGainNode, sceneRanges, totalEndTime) {
@@ -1676,13 +1952,13 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
         const popTime = t + 0.06;
         const osc = ctxAudio.createOscillator();
         const gain = ctxAudio.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(587.33, popTime);
-        osc.frequency.exponentialRampToValueAtTime(1174.66, popTime + 0.075);
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(420, popTime);
+        osc.frequency.exponentialRampToValueAtTime(1250, popTime + 0.06);
 
         gain.gain.setValueAtTime(0.001, popTime);
-        gain.gain.exponentialRampToValueAtTime(0.62, popTime + 0.018);
-        gain.gain.exponentialRampToValueAtTime(0.001, popTime + 0.26);
+        gain.gain.exponentialRampToValueAtTime(0.6, popTime + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, popTime + 0.16);
 
         osc.connect(gain);
         gain.connect(sfxDestNode);
@@ -1713,17 +1989,57 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
     function showCaptionCard(project) {
       captionCard.style.display = 'block';
       captionPreview.textContent = project.fullCaption || `${project.title}\n\n${project.description}\n\n${project.hashtags}`;
+      tampilRating();
+    }
+
+    const NAMA_RATING = { lucu: 'Lucu', biasa: 'Biasa', tidak_lucu: 'Tidak lucu' };
+    function tampilRating() {
+      const r = currentProject && currentProject.rating ? currentProject.rating : '';
+      document.querySelectorAll('[data-rate]').forEach((b) => b.classList.toggle('aktif', b.getAttribute('data-rate') === r));
+      document.getElementById('rateInfo').textContent = r ? `Dinilai: ${NAMA_RATING[r]} (bisa diganti).` : '';
     }
 
     document.querySelectorAll('[data-rate]').forEach((b) => {
       b.addEventListener('click', () => {
         if (!currentProject || !currentProject.lines) return;
-        const n = window.SCRIPT_PIPELINE.rateScript({
-          rating: b.getAttribute('data-rate'), topik: currentProject.topik || '',
+        if (!currentProject.id) currentProject.id = 'N' + Date.now();
+        const nilai = b.getAttribute('data-rate');
+        window.SCRIPT_PIPELINE.rateScript({
+          id: currentProject.id, rating: nilai, topik: currentProject.topik || '',
           lines: currentProject.lines, versiPrompt: currentProject.versiPrompt
         }, localStorage);
-        document.getElementById('rateInfo').textContent = `Tersimpan (${n} penilaian).`;
+        currentProject.rating = nilai;
+        saveDraftProject(currentProject);
+        tampilRating();
       });
+    });
+
+    document.getElementById('btnSampul').addEventListener('click', () => {
+      if (!currentProject || !currentProject.scenes || rigError) return;
+      const sc0 = currentProject.scenes[0];
+      if (!sc0 || !sc0.bgId) { setStatus('⚠️ Sampul hanya untuk draf versi baru.', 'err'); return; }
+      stopPlayback();
+      const buf = sceneAudioBuffers[0];
+      const dur = (buf && buf.duration) || sc0.dur || 3;
+      modeSampul = true;
+      try {
+        renderSceneFrame(0, Math.min(0.9, 1.5 / dur));
+        canvas.toBlob((blob) => {
+          modeSampul = false;
+          renderSceneFrame(0, 0.25);
+          if (!blob) { setStatus('⚠️ Gagal membuat sampul.', 'err'); return; }
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'sampul-' + (currentProject.id || Date.now()) + '.png';
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+          setStatus('🖼️ Sampul disimpan (1 frame awal dengan teks hook).', 'ok');
+        }, 'image/png');
+      } catch (e) {
+        modeSampul = false;
+        setStatus('⚠️ Gagal membuat sampul: ' + e.message, 'err');
+      }
     });
 
     document.getElementById('btnCopyCaption').addEventListener('click', async () => {
@@ -1776,6 +2092,7 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
     }
 
     const SAFE_SHIFT_Y = 170;
+    let modeSampul = false;
     const SUB_TOP = 880;
 
     function renderSceneFrame(sceneIdx, progress01) {
@@ -1796,9 +2113,10 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
       // Adegan digeser ke atas supaya kaki tokoh dan subtitle berada di atas zona tombol platform.
       ctx.clearRect(0, 0, 720, 1280);
       ctx.save();
-      ctx.translate(0, -SAFE_SHIFT_Y);
+      ctx.translate(0, modeSampul ? 0 : -SAFE_SHIFT_Y);
       window.ADEGAN.draw(sc, sceneRt[sceneIdx], progress01 * dur, dur, performance.now() / 1000);
       ctx.restore();
+      if (modeSampul) return;
 
       // Panel keterangan di bawah: opak di dasar kanvas, memudar ke atas.
       ctx.fillStyle = '#080c18';
@@ -2305,8 +2623,19 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
       masterComp.ratio.value = 4;
       masterComp.attack.value = 0.006;
       masterComp.release.value = 0.16;
-      masterComp.connect(outputTarget);
-      if (recordMode) masterComp.connect(ctxAudio.destination);
+      // Pembatas puncak (limiter) supaya suara tidak pecah di bagian keras.
+      const masterLimiter = ctxAudio.createDynamicsCompressor();
+      masterLimiter.threshold.value = -4;
+      masterLimiter.knee.value = 0;
+      masterLimiter.ratio.value = 20;
+      masterLimiter.attack.value = 0.002;
+      masterLimiter.release.value = 0.1;
+      const masterOut = ctxAudio.createGain();
+      masterOut.gain.value = 0.89;
+      masterComp.connect(masterLimiter);
+      masterLimiter.connect(masterOut);
+      masterOut.connect(outputTarget);
+      if (recordMode) masterOut.connect(ctxAudio.destination);
 
       // Voice Bus
       const voiceBus = ctxAudio.createGain();
@@ -2331,9 +2660,10 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
       activeSources = [];
 
       const themeCfg = THEME_CONFIG[currentProject.theme] || THEME_CONFIG.tech;
-      const stopBGM = startProceduralBGM(ctxAudio, bgmDuckNode, themeCfg.bgmType);
-
       const startTime = ctxAudio.currentTime + 0.08;
+      const stopBGM = startProceduralBGM(ctxAudio, bgmDuckNode, {
+        suasana: currentProject.suasana, sensitif: currentProject.sensitif, tPunch: waktuPunchline(), t0: startTime
+      });
       let cursor = startTime;
       const sceneRanges = [];
 
@@ -2357,7 +2687,8 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
         if (sc.callout) {
           playProceduralSFX(ctxAudio, sfxMasterBus, 'pop-ding', cursor);
         } else if (sc.cameoText) {
-          playProceduralSFX(ctxAudio, sfxMasterBus, 'pop-ding', cursor + 0.3);
+          const tBalon = (window.ADEGAN && window.ADEGAN.awalBalon && !rigError) ? window.ADEGAN.awalBalon(sc, buf.duration) : 0.3;
+          playProceduralSFX(ctxAudio, sfxMasterBus, 'pop-ding', cursor + tBalon);
         }
 
         if (idx === sceneAudioBuffers.length - 1 && idx > 0) {
@@ -2593,7 +2924,9 @@ Balas HANYA dengan objek JSON valid sesuai skema berikut:
             title: currentProject.title,
             description: currentProject.description,
             hashtags: currentProject.hashtags,
-            fullCaption: currentProject.fullCaption
+            fullCaption: currentProject.fullCaption,
+            versiNaskah: currentProject.versiPrompt || '',
+            suasana: currentProject.suasana || ''
           };
 
           const hookRes = await fetch(webhookUrl, {
