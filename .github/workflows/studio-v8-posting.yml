@@ -1,0 +1,51 @@
+name: Studio v8 - Posting video
+# Dipicu oleh Worker (jadwal harian / tombol Post). Mengunggah ke YouTube & Facebook, salinan TikTok ke Telegram.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: 'ID video di gudang'
+        required: true
+      platform:
+        description: 'JSON platform aktif'
+        required: false
+        default: '{"youtube":true,"facebook":true,"tiktok":true}'
+      privasi:
+        description: 'public / unlisted / private'
+        required: false
+        default: 'public'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-v8-posting
+  cancel-in-progress: false
+
+jobs:
+  posting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: studio-v8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: studio-v8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Posting
+        env:
+          VIDEO_ID: ${{ inputs.video_id }}
+          PLATFORM: ${{ inputs.platform }}
+          PRIVASI: ${{ inputs.privasi }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          HOOK_SECRET: ${{ secrets.HOOK_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node pipeline/posting.js

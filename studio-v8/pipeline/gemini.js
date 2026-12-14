@@ -1,0 +1,116 @@
+/**
+ * Studio v8 — pipeline/gemini.js
+ * Pemanggil Gemini API (gratis) dengan cadangan model otomatis, coba ulang, dan pembacaan JSON yang tahan banting.
+ * Kunci: env GEMINI_API_KEY. Model bisa dipaksa lewat env GEMINI_MODEL_TEKS / GEMINI_MODEL_TTS.
+ */
+'use strict';
+
+const DASAR = 'https://generativelanguage.googleapis.com/v1beta';
+const KUNCI = () => { const k = process.env.GEMINI_API_KEY; if (!k) throw new Error('GEMINI_API_KEY belum diisi di GitHub Secrets'); return k; };
+
+// urutan pilihan bila daftar model tidak bisa dibaca
+const CADANGAN_TEKS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash', 'gemini-2.5-flash', 'gemini-flash-latest'];
+const CADANGAN_TTS = ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts', 'gemini-2.5-flash-preview-tts'];
+
+const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+let _daftar = null;
+
+async function daftarModel() {
+  if (_daftar) return _daftar;
+  try {
+    const r = await fetch(`${DASAR}/models?pageSize=200&key=${encodeURIComponent(KUNCI())}`);
+    const j = await r.json();
+    _daftar = (j.models || []).map((m) => ({ nama: m.name.replace(/^models\//, ''), metode: m.supportedGenerationMethods || [] }));
+  } catch (e) { _daftar = []; }
+  return _daftar;
+}
+
+/** Urutkan model: flash dulu (kuota gratis lebih longgar), versi terbaru dulu, hindari pro/preview eksperimen yang mahal. */
+function skorModel(n) {
+  const v = parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || '0');
+  let s = v * 10;
+  if (/flash/.test(n)) s += 50; if (/lite/.test(n)) s -= 8; if (/pro/.test(n)) s -= 60;
+  if (/exp|thinking|image|live|embedding|aqa|vision/.test(n)) s -= 200;
+  if (/preview/.test(n)) s -= 3;
+  return s;
+}
+
+async function modelTeks() {
+  if (process.env.GEMINI_MODEL_TEKS) return [process.env.GEMINI_MODEL_TEKS];
+  const d = await daftarModel();
+  const ada = d.filter((m) => m.metode.includes('generateContent') && /^gemini/.test(m.nama) && !/tts|audio|image|live/.test(m.nama)).map((m) => m.nama);
+  const urut = ada.sort((a, b) => skorModel(b) - skorModel(a)).slice(0, 4);
+  return urut.length ? urut : CADANGAN_TEKS;
+}
+async function modelTts() {
+  if (process.env.GEMINI_MODEL_TTS) return [process.env.GEMINI_MODEL_TTS];
+  const d = await daftarModel();
+  const ada = d.filter((m) => /tts/.test(m.nama)).map((m) => m.nama);
+  const urut = ada.sort((a, b) => skorModel(b) - skorModel(a));
+  return urut.length ? urut : CADANGAN_TTS;
+}
+
+async function panggil(model, body, label) {
+  let galat;
+  for (let coba = 0; coba < 3; coba++) {
+    try {
+      const r = await fetch(`${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KUNCI() }, body: JSON.stringify(body) });
+      const teks = await r.text(); let j; try { j = JSON.parse(teks); } catch (e) { j = {}; }
+      if (r.ok) return j;
+      const pesan = (j.error && j.error.message) || teks.slice(0, 300);
+      galat = new Error(`${label} ${model} HTTP ${r.status}: ${pesan}`); galat.status = r.status;
+      if (r.status === 404 || r.status === 400) break; // model tidak ada / permintaan salah: ganti model
+      if (r.status === 429) await tidur(15000 * (coba + 1)); else await tidur(3000 * (coba + 1));
+    } catch (e) { galat = e; await tidur(3000); }
+  }
+  throw galat;
+}
+
+/** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search) } */
+async function buatTeks(prompt, opsi = {}) {
+  const models = await modelTeks(); let galat;
+  for (const m of models) {
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: opsi.suhu ?? 0.9, maxOutputTokens: opsi.maks || 8192 } };
+    if (opsi.sistem) body.systemInstruction = { parts: [{ text: opsi.sistem }] };
+    if (opsi.json) { body.generationConfig.responseMimeType = 'application/json'; if (opsi.skema) body.generationConfig.responseSchema = opsi.skema; }
+    if (opsi.cari) body.tools = [{ google_search: {} }];
+    try {
+      const j = await panggil(m, body, 'teks');
+      const c = j.candidates && j.candidates[0];
+      const teks = ((c && c.content && c.content.parts) || []).map((p) => p.text || '').join('').trim();
+      if (!teks) throw new Error(`teks ${m}: jawaban kosong (${(c && c.finishReason) || 'tanpa alasan'})`);
+      return { teks, model: m, json: opsi.json ? bacaJson(teks) : undefined };
+    } catch (e) { galat = e; console.warn('[gemini]', e.message); }
+  }
+  throw galat || new Error('Semua model teks gagal');
+}
+
+/** Baca JSON dari jawaban model (buang pagar ```json, potong ke kurung terluar). */
+function bacaJson(s) {
+  s = String(s).replace(/^```(?:json)?/i, '').replace(/```\s*$/, '').trim();
+  try { return JSON.parse(s); } catch (e) { /* lanjut */ }
+  const a = Math.min(...['{', '['].map((c) => { const i = s.indexOf(c); return i < 0 ? Infinity : i; }));
+  const b = Math.max(s.lastIndexOf('}'), s.lastIndexOf(']'));
+  if (a < Infinity && b > a) return JSON.parse(s.slice(a, b + 1));
+  throw new Error('JSON dari model tidak terbaca');
+}
+
+/** TTS: kembalikan { pcm: Buffer s16le mono, rate } */
+async function suara(teks, opsi = {}) {
+  const models = await modelTts(); let galat;
+  const prompt = (opsi.gaya ? opsi.gaya.trim() + '\n\n' : '') + teks;
+  for (const m of models) {
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } } } };
+    try {
+      const j = await panggil(m, body, 'tts');
+      const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+      const p = parts.find((x) => x.inlineData && x.inlineData.data);
+      if (!p) throw new Error(`tts ${m}: tidak ada audio`);
+      const rate = Number(((p.inlineData.mimeType || '').match(/rate=(\d+)/) || [])[1] || 24000);
+      return { pcm: Buffer.from(p.inlineData.data, 'base64'), rate, model: m };
+    } catch (e) { galat = e; console.warn('[gemini]', e.message); }
+  }
+  throw galat || new Error('Semua model TTS gagal');
+}
+
+module.exports = { buatTeks, suara, bacaJson, daftarModel, modelTeks, modelTts };

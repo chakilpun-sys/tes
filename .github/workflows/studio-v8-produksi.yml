@@ -1,0 +1,77 @@
+name: Studio v8 - Produksi video
+# Dipicu oleh Worker Cloudflare (tombol Produksi di studio / bot Telegram).
+# Bisa juga dijalankan manual dari tab Actions: isi "mode" = uji untuk tes render tanpa kunci apa pun.
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: 'ID job (diisi otomatis oleh Worker)'
+        required: false
+        default: 'manual'
+      topik:
+        description: 'Topik (JSON dari Worker, atau tulis judul biasa)'
+        required: false
+        default: ''
+      setelan:
+        description: 'Setelan (JSON)'
+        required: false
+        default: '{}'
+      mode:
+        description: 'penuh = pakai Gemini | uji = naskah contoh + suara robot (tes mesin)'
+        required: false
+        default: 'penuh'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: studio-v8-produksi
+  cancel-in-progress: false
+
+jobs:
+  produksi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: studio-v8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: studio-v8
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio-v8/package-lock.json
+      - name: Pasang ffmpeg
+        run: |
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          if [ "${{ inputs.mode }}" = "uji" ]; then sudo apt-get install -y -qq espeak-ng; fi
+          ffmpeg -version | head -1
+      - run: npm ci --no-audit --no-fund
+      - name: Produksi
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+          TOPIK: ${{ inputs.topik }}
+          SETELAN: ${{ inputs.setelan }}
+          MODE: ${{ inputs.mode }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          WORKER_URL: ${{ secrets.WORKER_URL }}
+          HOOK_SECRET: ${{ secrets.HOOK_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "$MODE" = "uji" ]; then node pipeline/produksi.js --uji --unggah; else node pipeline/produksi.js; fi
+      - name: Simpan hasil (cadangan, 7 hari)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hasil-${{ inputs.job_id }}
+          path: |
+            studio-v8/keluaran/*/*.mp4
+            studio-v8/keluaran/*/*.jpg
+            studio-v8/keluaran/*/*.json
+          retention-days: 7
+          if-no-files-found: ignore

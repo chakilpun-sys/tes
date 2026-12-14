@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/**
+ * Studio v8 — pipeline/posting.js  (dijalankan workflow studio-v8-posting.yml)
+ * Ambil video dari gudang (GitHub Release) → unggah ke YouTube (Shorts) & Facebook (Reels)
+ * → kirim salinan ke Telegram untuk TikTok manual → lapor hasil ke Worker.
+ * env: VIDEO_ID, PLATFORM (JSON), PRIVASI, GITHUB_TOKEN, GITHUB_REPOSITORY, WORKER_URL, HOOK_SECRET,
+ *      FB_PAGE_ID, FB_PAGE_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const kirim = require('./kirim');
+
+const env = (k) => process.env[k] || '';
+const id = env('VIDEO_ID');
+const platform = (() => { try { return JSON.parse(env('PLATFORM') || '{}'); } catch (e) { return {}; } })();
+
+async function unduhAset(repo, nama, ke) {
+  const r = await fetch(`${kirim.GH}/repos/${repo}/releases/tags/gudang-video`, { headers: kirim.ghHeader() });
+  const rilis = await r.json();
+  const a = (rilis.assets || []).find((x) => x.name === nama); if (!a) throw new Error('Aset tidak ada di gudang: ' + nama);
+  const d = await fetch(a.url, { headers: { ...kirim.ghHeader(), accept: 'application/octet-stream' } });
+  if (!d.ok) throw new Error('Gagal unduh ' + nama + ' HTTP ' + d.status);
+  fs.writeFileSync(ke, Buffer.from(await d.arrayBuffer()));
+  return ke;
+}
+
+function deskripsi(meta) {
+  const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
+  return `${meta.caption || meta.judul}\n\n⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.\n\n${tag} #shorts`;
+}
+
+async function keYoutube(file, meta) {
+  const w = env('WORKER_URL').replace(/\/$/, '');
+  const t = await (await fetch(w + '/api/token/youtube', { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
+  if (!t.token) throw new Error(t.galat || 'token YouTube tidak didapat');
+  const judul = (meta.judul || 'Kabar Setengah Sadar').replace(/[<>]/g, '').slice(0, 95);
+  const body = { snippet: { title: judul, description: deskripsi(meta).slice(0, 4900), tags: (meta.tagar || []).slice(0, 15), categoryId: '23', defaultLanguage: 'id', defaultAudioLanguage: 'id' }, status: { privacyStatus: env('PRIVASI') || 'public', selfDeclaredMadeForKids: false } };
+  const data = fs.readFileSync(file);
+  const r1 = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.token, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': 'video/mp4', 'x-upload-content-length': String(data.length) }, body: JSON.stringify(body) });
+  if (!r1.ok) throw new Error('YouTube mulai unggah HTTP ' + r1.status + ' ' + (await r1.text()).slice(0, 300));
+  const lokasi = r1.headers.get('location');
+  const r2 = await fetch(lokasi, { method: 'PUT', headers: { 'content-type': 'video/mp4', 'content-length': String(data.length) }, body: data });
+  const j = await r2.json();
+  if (!j.id) throw new Error('YouTube unggah gagal: ' + JSON.stringify(j).slice(0, 300));
+  return { ok: true, url: 'https://youtube.com/shorts/' + j.id, id: j.id };
+}
+
+async function keFacebook(file, meta) {
+  const page = env('FB_PAGE_ID'), tok = env('FB_PAGE_TOKEN');
+  if (!page || !tok) return { ok: false, lewati: true, pesan: 'FB_PAGE_ID / FB_PAGE_TOKEN belum diisi' };
+  const G = 'https://graph.facebook.com/v21.0';
+  const r1 = await (await fetch(`${G}/${page}/video_reels`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ upload_phase: 'start', access_token: tok }) })).json();
+  if (!r1.video_id) throw new Error('FB start: ' + JSON.stringify(r1).slice(0, 300));
+  const data = fs.readFileSync(file);
+  const r2 = await (await fetch(r1.upload_url, { method: 'POST', headers: { authorization: 'OAuth ' + tok, offset: '0', file_size: String(data.length) }, body: data })).json();
+  if (!r2.success) throw new Error('FB unggah: ' + JSON.stringify(r2).slice(0, 300));
+  const q = new URLSearchParams({ upload_phase: 'finish', video_id: r1.video_id, video_state: 'PUBLISHED', description: deskripsi(meta).slice(0, 2000), access_token: tok });
+  const r3 = await (await fetch(`${G}/${page}/video_reels?${q}`, { method: 'POST' })).json();
+  if (!r3.success) throw new Error('FB selesai: ' + JSON.stringify(r3).slice(0, 300));
+  return { ok: true, url: `https://www.facebook.com/reel/${r1.video_id}`, id: r1.video_id };
+}
+
+async function keTiktokManual(file, meta) {
+  const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
+  const fd = new FormData(); fd.append('chat_id', chat);
+  fd.append('caption', `📱 Untuk TikTok (unggah manual). Salin caption di bawah:\n\n${meta.caption}\n${(meta.tagar || []).map((t) => '#' + t).join(' ')}`.slice(0, 1000));
+  fd.append('document', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
+  const j = await (await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: fd })).json();
+  return j.ok ? { ok: true, pesan: 'dikirim ke Telegram' } : { ok: false, pesan: JSON.stringify(j).slice(0, 200) };
+}
+
+(async () => {
+  const repo = env('GITHUB_REPOSITORY'); const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
+  const hasil = {};
+  try {
+    const file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
+    const meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
+    const tugas = [['youtube', keYoutube], ['facebook', keFacebook], ['tiktok', keTiktokManual]];
+    for (const [nama, fn] of tugas) {
+      if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
+      try { hasil[nama] = await fn(file, meta); } catch (e) { hasil[nama] = { ok: false, pesan: e.message }; }
+      console.log(nama, JSON.stringify(hasil[nama]));
+    }
+    const ok = Object.values(hasil).some((h) => h.ok && h.url);
+    await kirim.lapor({ jenis: 'posting', id, ok, hasil });
+    if (!ok) process.exitCode = 1;
+  } catch (e) {
+    console.error(e);
+    await kirim.lapor({ jenis: 'posting', id, ok: false, hasil: { umum: { ok: false, pesan: e.message } } });
+    process.exit(1);
+  }
+})();

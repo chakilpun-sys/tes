@@ -1,0 +1,324 @@
+/**
+ * Studio v8 — pipeline/audio.js
+ * Semua urusan suara, tanpa layanan berbayar:
+ *  - olahNarasi: rapikan suara TTS (EQ, kompresor, tempo), cari batas kalimat & kata, pangkas jeda
+ *  - buatMusik: BGM sintetis modern (lo-fi / upbeat / tegang / dramatis) dengan e-piano FM, pluck, bass, drum
+ *  - buatSfx: whoosh, pop, ding, stempel, boing, notif, jatuh, glitch, tekan, hook
+ *  - campur: narasi + BGM (otomatis merunduk saat ada suara) + SFX, lalu loudnorm -14 LUFS
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const { execFileSync } = require('child_process');
+
+const SR = 48000;
+
+// ---------------------------------------------------------------- WAV
+function tulisWav(file, kanal, sr = SR) {
+  // kanal: array Float32Array (1 atau 2)
+  const n = kanal[0].length, ch = kanal.length; const buf = Buffer.alloc(44 + n * ch * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * ch * 2, 4); buf.write('WAVE', 8); buf.write('fmt ', 12);
+  buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(ch, 22); buf.writeUInt32LE(sr, 24);
+  buf.writeUInt32LE(sr * ch * 2, 28); buf.writeUInt16LE(ch * 2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * ch * 2, 40);
+  let o = 44;
+  for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++) { const v = Math.max(-1, Math.min(1, kanal[c][i])); buf.writeInt16LE(Math.round(v * 32767), o); o += 2; }
+  fs.writeFileSync(file, buf);
+}
+function bacaWav(file) {
+  const b = fs.readFileSync(file);
+  let p = 12, fmt = null, data = null;
+  while (p < b.length - 8) { const id = b.toString('ascii', p, p + 4), sz = b.readUInt32LE(p + 4); if (id === 'fmt ') fmt = { ch: b.readUInt16LE(p + 10), sr: b.readUInt32LE(p + 12), bit: b.readUInt16LE(p + 22) }; if (id === 'data') { data = b.subarray(p + 8, p + 8 + sz); break; } p += 8 + sz + (sz % 2); }
+  if (!fmt || !data || fmt.bit !== 16) throw new Error('WAV tidak didukung: ' + file);
+  const n = Math.floor(data.length / 2 / fmt.ch); const kanal = Array.from({ length: fmt.ch }, () => new Float32Array(n));
+  for (let i = 0; i < n; i++) for (let c = 0; c < fmt.ch; c++) kanal[c][i] = data.readInt16LE((i * fmt.ch + c) * 2) / 32768;
+  return { kanal, sr: fmt.sr };
+}
+function pcmKeWav(pcm, rate, file) { const n = pcm.length / 2; const f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = pcm.readInt16LE(i * 2) / 32768; tulisWav(file, [f], rate); }
+const ff = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: ['ignore', 'inherit', 'inherit'] });
+
+// ---------------------------------------------------------------- analisis narasi
+function energiDb(x, hop) {
+  const n = Math.floor(x.length / hop); const e = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < hop; j++) { const v = x[i * hop + j]; s += v * v; } e[i] = 10 * Math.log10(s / hop + 1e-10); }
+  return e;
+}
+const persentil = (arr, p) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
+
+/**
+ * Cari batas kalimat & waktu kata dari audio narasi.
+ * x: Float32Array mono 48k, kalimat: [teks]. Kembali: { kalimat:[{mulai,selesai}], kata:[{w,mulai,selesai,kalimat}], diam:[{a,b}] }
+ */
+function selaraskan(x, kalimat) {
+  const hop = SR / 100; const e = energiDb(x, hop); const n = e.length;
+  const puncak = persentil(e, 0.95); const ambang = Math.max(puncak - 34, -60);
+  const bunyi = Array.from(e, (v) => v > ambang);
+  // haluskan: celah bunyi < 40ms dianggap bunyi
+  for (let i = 1; i < n - 4; i++) if (!bunyi[i] && bunyi[i - 1]) { let j = i; while (j < n && !bunyi[j]) j++; if (j - i < 4 && j < n) for (let k = i; k < j; k++) bunyi[k] = true; i = j; }
+  let awal = bunyi.indexOf(true); let akhir = bunyi.lastIndexOf(true); if (awal < 0) { awal = 0; akhir = n - 1; }
+  // celah sunyi (>=100ms) di dalam rentang ucapan
+  const celah = []; let i = awal;
+  while (i <= akhir) { if (!bunyi[i]) { let j = i; while (j <= akhir && !bunyi[j]) j++; if (j - i >= 10) celah.push({ a: i, b: j, len: j - i, c: (i + j) / 2 }); i = j; } else i++; }
+  const N = kalimat.length;
+  // perkiraan posisi batas menurut jumlah huruf
+  const bobot = kalimat.map((k) => k.replace(/\s+/g, '').length + 6); const tot = bobot.reduce((a, b) => a + b, 0);
+  const harap = []; let kum = 0; for (let k = 0; k < N - 1; k++) { kum += bobot[k]; harap.push(awal + (kum / tot) * (akhir - awal)); }
+  // DP: pilih N-1 celah berurutan, biaya = jarak ke perkiraan - bonus panjang celah
+  let batas = [];
+  if (N > 1 && celah.length >= N - 1) {
+    const G = celah.length; const span = Math.max(1, akhir - awal);
+    const biaya = (k, g) => Math.abs(celah[g].c - harap[k]) / span * 10 - Math.log(celah[g].len) * 0.9;
+    const dp = Array.from({ length: N - 1 }, () => new Float64Array(G).fill(Infinity)); const dari = Array.from({ length: N - 1 }, () => new Int32Array(G).fill(-1));
+    for (let g = 0; g < G; g++) dp[0][g] = biaya(0, g);
+    for (let k = 1; k < N - 1; k++) { let best = Infinity, bi = -1; for (let g = 0; g < G; g++) { if (g - 1 >= 0 && dp[k - 1][g - 1] < best) { best = dp[k - 1][g - 1]; bi = g - 1; } if (bi >= 0) { dp[k][g] = best + biaya(k, g); dari[k][g] = bi; } } }
+    let g = -1, bv = Infinity; for (let j = 0; j < G; j++) if (dp[N - 2][j] < bv) { bv = dp[N - 2][j]; g = j; }
+    const pilih = []; for (let k = N - 2; k >= 0 && g >= 0; k--) { pilih.unshift(g); g = dari[k][g]; }
+    if (pilih.length === N - 1) batas = pilih.map((p) => celah[p]);
+  }
+  if (batas.length !== N - 1) batas = harap.map((h) => ({ a: Math.round(h), b: Math.round(h), c: h, len: 0 }));
+  const kal = []; for (let k = 0; k < N; k++) { const m = k === 0 ? awal : batas[k - 1].b; const s = k === N - 1 ? akhir + 1 : batas[k].a; kal.push({ mulai: m, selesai: Math.max(m + 5, s) }); }
+  // kata: dibagi menurut frame berbunyi di dalam kalimat
+  const kata = [];
+  kal.forEach((k, ki) => {
+    const ws = kalimat[ki].split(/\s+/).filter(Boolean); if (!ws.length) return;
+    const fr = []; for (let f = k.mulai; f < k.selesai; f++) if (bunyi[f]) fr.push(f); if (!fr.length) for (let f = k.mulai; f < k.selesai; f++) fr.push(f);
+    const bw = ws.map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length + 1.5); const tb = bw.reduce((a, b) => a + b, 0);
+    let c = 0;
+    ws.forEach((w, wi) => { const i0 = Math.floor((c / tb) * fr.length); c += bw[wi]; const i1 = Math.max(i0, Math.min(fr.length - 1, Math.floor((c / tb) * fr.length) - 1)); kata.push({ w, mulai: fr[i0] / 100, selesai: (fr[i1] + 1) / 100, kalimat: ki }); });
+  });
+  const diam = celah.map((c) => ({ a: c.a / 100, b: c.b / 100 }));
+  return { kalimat: kal.map((k) => ({ mulai: k.mulai / 100, selesai: k.selesai / 100 })), kata, diam, awal: awal / 100, akhir: (akhir + 1) / 100 };
+}
+
+/** Pangkas jeda: awal 0,08 dtk; jeda antar kalimat 0,16 dtk; jeda dalam kalimat maks 0,22 dtk. */
+function pangkasJeda(x, sel, opsi = {}) {
+  const jedaKal = opsi.jedaKalimat ?? 0.16, jedaDalam = opsi.jedaDalam ?? 0.22;
+  const potong = []; // [a,b) dibuang (detik)
+  potong.push([0, Math.max(0, sel.awal - 0.08)]);
+  const batasKal = new Set(); for (let k = 1; k < sel.kalimat.length; k++) batasKal.add(Math.round(sel.kalimat[k].mulai * 100));
+  for (const d of sel.diam) {
+    const len = d.b - d.a; const antar = batasKal.has(Math.round(d.b * 100));
+    const sisa = antar ? jedaKal : jedaDalam;
+    if (len > sisa + 0.02) { const m = d.a + sisa / 2; potong.push([m, m + (len - sisa)]); }
+  }
+  potong.push([sel.akhir + 0.3, x.length / SR + 1]);
+  potong.sort((a, b) => a[0] - b[0]);
+  // bangun audio baru dengan crossfade pendek
+  const keep = []; let t = 0; for (const [a, b] of potong) { if (a > t) keep.push([t, a]); t = Math.max(t, b); }
+  const fade = Math.floor(0.008 * SR); const out = []; let total = 0;
+  for (const [a, b] of keep) total += Math.max(0, Math.floor(b * SR) - Math.floor(a * SR));
+  const y = new Float32Array(total); let o = 0; const peta = [];
+  for (const [a, b] of keep) {
+    const i0 = Math.floor(a * SR), i1 = Math.min(x.length, Math.floor(b * SR)); const L = i1 - i0; if (L <= 0) continue;
+    peta.push({ lama: a, baru: o / SR, len: L / SR });
+    for (let i = 0; i < L; i++) { let g = 1; if (i < fade) g = i / fade; if (L - i < fade) g = Math.min(g, (L - i) / fade); y[o + i] = x[i0 + i] * g; }
+    o += L;
+  }
+  const map = (t0) => { for (let i = peta.length - 1; i >= 0; i--) { const p = peta[i]; if (t0 >= p.lama) return p.baru + Math.min(t0 - p.lama, p.len); } return 0; };
+  return { y, map };
+}
+
+function amplopDari(y, fps = 30) {
+  const hop = Math.floor(SR / fps); const n = Math.ceil(y.length / hop); const a = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) { let s = 0; const j0 = i * hop; const j1 = Math.min(y.length, j0 + hop); for (let j = j0; j < j1; j++) s += y[j] * y[j]; a[i] = Math.sqrt(s / Math.max(1, j1 - j0)); }
+  const p = persentil(a.filter((v) => v > 0.002), 0.92) || 0.1;
+  let prev = 0; return a.map((v) => { const t = Math.min(1, v / p); prev = t > prev ? t : prev * 0.55 + t * 0.45; return Math.round(prev * 100) / 100; });
+}
+
+/**
+ * Olah narasi dari PCM TTS → file narasi 48k + waktu.
+ * opsi: { tempo (1.0-1.25), dir }
+ */
+function olahNarasi(pcm, rate, kalimat, opsi = {}) {
+  const dir = opsi.dir || '.'; const mentah = path.join(dir, 'tts-mentah.wav'); const bersih = path.join(dir, 'tts-48k.wav');
+  pcmKeWav(pcm, rate, mentah);
+  const tempo = Math.min(1.3, Math.max(0.85, opsi.tempo || 1.08));
+  // EQ suara penyiar: buang dengung bawah, sedikit tebal di 180Hz, jernih di 3,5kHz, kompresor lembut
+  ff(['-i', mentah, '-af', `aresample=${SR},atempo=${tempo.toFixed(3)},highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2`, '-ac', '1', '-ar', String(SR), bersih]);
+  const x = bacaWav(bersih).kanal[0];
+  const sel = selaraskan(x, kalimat);
+  const { y, map } = pangkasJeda(x, sel, opsi);
+  const kal = sel.kalimat.map((k) => ({ mulai: map(k.mulai), selesai: map(k.selesai) }));
+  const kata = sel.kata.map((k) => ({ w: k.w, kalimat: k.kalimat, mulai: map(k.mulai), selesai: Math.max(map(k.mulai) + 0.05, map(k.selesai)) }));
+  const fileNarasi = path.join(dir, 'narasi.wav'); tulisWav(fileNarasi, [y]);
+  return { file: fileNarasi, y, waktu: { kalimat: kal, kata, durasi: y.length / SR, amplop: amplopDari(y, 30), amplopFps: 30 } };
+}
+
+// ---------------------------------------------------------------- sintesis dasar
+function biquad(tipe, f, q, sr = SR) {
+  const w = 2 * Math.PI * f / sr, cs = Math.cos(w), sn = Math.sin(w), al = sn / (2 * q);
+  let b0, b1, b2, a0, a1, a2;
+  if (tipe === 'lp') { b0 = (1 - cs) / 2; b1 = 1 - cs; b2 = b0; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+  else if (tipe === 'hp') { b0 = (1 + cs) / 2; b1 = -(1 + cs); b2 = b0; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+  else { b0 = al; b1 = 0; b2 = -al; a0 = 1 + al; a1 = -2 * cs; a2 = 1 - al; }
+  const k = { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
+  return (x) => { const y = k.b0 * x + k.b1 * k.x1 + k.b2 * k.x2 - k.a1 * k.y1 - k.a2 * k.y2; k.x2 = k.x1; k.x1 = x; k.y2 = k.y1; k.y1 = y; return y; };
+}
+function acak(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
+
+// alat musik: tulis ke buffer stereo L/R mulai sampel s0
+function tambah(L, R, s0, sampel, pan = 0, gain = 1) {
+  const gl = gain * Math.cos((pan + 1) * Math.PI / 4), gr = gain * Math.sin((pan + 1) * Math.PI / 4);
+  for (let i = 0; i < sampel.length; i++) { const j = s0 + i; if (j >= 0 && j < L.length) { L[j] += sampel[i] * gl; R[j] += sampel[i] * gr; } }
+}
+function ePiano(f, dur, vel = 0.6) { // FM ala Rhodes
+  const n = Math.floor((dur + 1.2) * SR); const o = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / SR; const idx = 1.6 * Math.exp(-t * 5) + 0.25; const env = Math.min(1, t / 0.004) * Math.exp(-t * 1.3) * (t > dur ? Math.exp(-(t - dur) * 6) : 1);
+    const mod = Math.sin(2 * Math.PI * f * t) * idx; const tine = Math.sin(2 * Math.PI * f * 14 * t) * Math.exp(-t * 28) * 0.15;
+    o[i] = (Math.sin(2 * Math.PI * f * t + mod) + tine) * env * vel * (1 + 0.06 * Math.sin(2 * Math.PI * 4.5 * t));
+  }
+  return o;
+}
+function pluck(f, dur, vel = 0.5, terang = 0.5) { // Karplus-Strong
+  const n = Math.floor((dur + 0.8) * SR); const o = new Float32Array(n); const N = Math.max(2, Math.round(SR / f)); const buf = new Float32Array(N); const r = acak(Math.floor(f * 100));
+  for (let i = 0; i < N; i++) buf[i] = r() * 2 - 1; let p = 0; const lp = biquad('lp', 1500 + terang * 5000, 0.7);
+  for (let i = 0; i < n; i++) { const a = buf[p], b = buf[(p + 1) % N]; buf[p] = (a + b) * 0.5 * 0.996; o[i] = lp(a) * vel * (i / SR > dur ? Math.exp(-(i / SR - dur) * 8) : 1); p = (p + 1) % N; }
+  return o;
+}
+function marimba(f, vel = 0.5) {
+  const n = Math.floor(0.9 * SR); const o = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / SR; o[i] = vel * (Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 7) + 0.35 * Math.sin(2 * Math.PI * f * 3.93 * t) * Math.exp(-t * 22) + 0.12 * Math.sin(2 * Math.PI * f * 9.5 * t) * Math.exp(-t * 50)) * Math.min(1, t / 0.002); }
+  return o;
+}
+function bass(f, dur, vel = 0.7) {
+  const n = Math.floor((dur + 0.1) * SR); const o = new Float32Array(n); const lp = biquad('lp', 420, 0.9);
+  for (let i = 0; i < n; i++) { const t = i / SR; const env = Math.min(1, t / 0.006) * (t > dur ? Math.exp(-(t - dur) * 40) : Math.exp(-t * 0.8)); const v = Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2 * t) + 0.25 * ((t * f) % 1 * 2 - 1); o[i] = Math.tanh(lp(v) * 1.6) * env * vel; }
+  return o;
+}
+function kick(vel = 1) { const n = Math.floor(0.45 * SR); const o = new Float32Array(n); let ph = 0; for (let i = 0; i < n; i++) { const t = i / SR; const f = 45 + 110 * Math.exp(-t * 28); ph += 2 * Math.PI * f / SR; o[i] = (Math.sin(ph) * Math.exp(-t * 7) + (t < 0.004 ? (1 - t / 0.004) * 0.5 : 0)) * vel; } return o; }
+function snare(vel = 0.6, lofi = false) { const n = Math.floor(0.3 * SR); const o = new Float32Array(n); const r = acak(77); const bp = biquad('bp', lofi ? 1800 : 2600, 0.8); for (let i = 0; i < n; i++) { const t = i / SR; o[i] = (bp(r() * 2 - 1) * 2.2 * Math.exp(-t * (lofi ? 26 : 18)) + Math.sin(2 * Math.PI * 190 * t) * Math.exp(-t * 30) * 0.5) * vel; } return o; }
+function hat(vel = 0.25, buka = false) { const n = Math.floor((buka ? 0.25 : 0.06) * SR); const o = new Float32Array(n); const r = acak(5); const hp = biquad('hp', 7500, 0.7); for (let i = 0; i < n; i++) { const t = i / SR; o[i] = hp(r() * 2 - 1) * Math.exp(-t * (buka ? 14 : 70)) * vel; } return o; }
+function clap(vel = 0.5) { const n = Math.floor(0.25 * SR); const o = new Float32Array(n); const r = acak(9); const bp = biquad('bp', 1500, 1.2); for (let i = 0; i < n; i++) { const t = i / SR; let e = 0; for (const d of [0, 0.011, 0.022]) if (t >= d) e = Math.max(e, Math.exp(-(t - d) * 90)); e = Math.max(e, t > 0.022 ? Math.exp(-(t - 0.022) * 18) * 0.6 : 0); o[i] = bp(r() * 2 - 1) * e * vel * 2; } return o; }
+
+// ---------------------------------------------------------------- BGM
+const GAYA = {
+  santai_ironis: { bpm: 86, kunci: 62, mayor: true, prog: [[2, 'm9'], [7, '13'], [0, 'maj9'], [9, 'm9']], swing: 0.16, alat: 'epiano', lofi: true, drum: 'lofi' },
+  upbeat_usil: { bpm: 112, kunci: 65, mayor: true, prog: [[0, 'add9'], [7, 'add9'], [9, 'm7'], [5, 'maj7']], swing: 0.04, alat: 'marimba', lofi: false, drum: 'pop' },
+  tegang_lucu: { bpm: 100, kunci: 57, mayor: false, prog: [[0, 'm7'], [8, 'maj7'], [3, 'maj7'], [7, '7']], swing: 0.0, alat: 'pluck', lofi: false, drum: 'tegang' },
+  datar_dramatis: { bpm: 76, kunci: 60, mayor: false, prog: [[0, 'm9'], [5, 'm9'], [8, 'maj9'], [7, 'sus']], swing: 0.08, alat: 'epiano', lofi: true, drum: 'pelan' }
+};
+const AKOR = { m9: [0, 3, 7, 10, 14], '13': [0, 4, 10, 14, 21], maj9: [0, 4, 7, 11, 14], add9: [0, 4, 7, 14], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], '7': [0, 4, 7, 10], sus: [0, 5, 7, 10, 14] };
+
+/** Buat BGM stereo sepanjang `durasi` detik. Kembali Float32Array [L,R]. */
+function buatMusik(durasi, suasana = 'santai_ironis', benih = 1) {
+  const g = GAYA[suasana] || GAYA.santai_ironis; const r = acak(benih * 7919 + 13);
+  const n = Math.ceil((durasi + 1) * SR); const L = new Float32Array(n), R = new Float32Array(n);
+  const DL = new Float32Array(n), DR = new Float32Array(n); // bus drum (tidak kena sidechain)
+  const ketuk = 60 / g.bpm; const birama = ketuk * 4;
+  const transpos = Math.floor(r() * 5) - 2; const kunci = g.kunci + transpos;
+  const jmlBirama = Math.ceil((durasi + 1) / birama);
+  const kickT = [];
+  for (let b = 0; b < jmlBirama; b++) {
+    const [akar, jenis] = g.prog[b % g.prog.length]; const not = AKOR[jenis].map((x) => kunci + akar + x);
+    const t0 = b * birama; const s = (t) => Math.floor(t * SR);
+    const sw = (k) => (k % 2 ? g.swing * ketuk * 0.5 : 0); // swing per seperdelapan
+    // akor
+    if (g.alat === 'epiano') {
+      not.forEach((m, i) => { const v = ePiano(mtof(m), birama * 0.92, 0.11); tambah(L, R, s(t0 + i * 0.012), v, (i % 2 ? 0.3 : -0.3)); });
+      if (b % 2 === 1) not.slice(1, 3).forEach((m) => tambah(L, R, s(t0 + ketuk * 2.5 + sw(1)), ePiano(mtof(m + 12), ketuk * 0.8, 0.06), 0.2));
+    } else if (g.alat === 'marimba') {
+      const pola = [0, 2, 1, 3, 2, 1, 3, 2];
+      for (let k = 0; k < 8; k++) { const m = not[pola[k] % not.length] + 12; tambah(L, R, s(t0 + k * ketuk / 2 + sw(k)), marimba(mtof(m), 0.2 + (k % 2 ? 0 : 0.06)), k % 2 ? 0.35 : -0.35); }
+      not.forEach((m, i) => tambah(L, R, s(t0), ePiano(mtof(m), birama * 0.9, 0.05), i % 2 ? 0.4 : -0.4));
+    } else {
+      for (let k = 0; k < 8; k++) { const m = not[(k * 3) % not.length] + 12; tambah(L, R, s(t0 + k * ketuk / 2), pluck(mtof(m), ketuk * 0.22, 0.22, 0.4), k % 2 ? 0.4 : -0.4); }
+      not.forEach((m, i) => tambah(L, R, s(t0), ePiano(mtof(m - 12 + 12), birama * 0.9, 0.04), i % 2 ? 0.3 : -0.3));
+    }
+    // melodi pluck tipis (tiap 2 birama)
+    if (b % 2 === 0 && g.alat !== 'pluck') {
+      const skala = g.mayor ? [0, 2, 4, 7, 9, 12, 14] : [0, 3, 5, 7, 10, 12, 15];
+      let idx = Math.floor(r() * 4);
+      for (let k = 0; k < 4; k++) { if (r() < 0.3) continue; idx = Math.max(0, Math.min(skala.length - 1, idx + Math.floor(r() * 3) - 1)); const tt = t0 + (k * 2 + (r() < 0.5 ? 1 : 0)) * ketuk / 2 + ketuk * 0.5; tambah(L, R, s(tt), pluck(mtof(kunci + 24 + skala[idx]), ketuk * 0.4, 0.13, 0.7), 0.15); }
+    }
+    // bass
+    const ritmeBass = g.drum === 'pop' ? [0, 1.5, 2, 3.5] : g.drum === 'tegang' ? [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5] : [0, 2.5];
+    ritmeBass.forEach((k, i) => { const m = kunci + akar - 24 + (g.drum === 'tegang' && i % 2 ? 12 : 0); tambah(L, R, s(t0 + k * ketuk + sw(Math.round(k * 2))), bass(mtof(m), ketuk * (g.drum === 'tegang' ? 0.35 : 0.9), 0.32), 0); });
+    // drum
+    const D = (t, smp, pan = 0, gain = 1) => tambah(DL, DR, s(t), smp, pan, gain);
+    if (g.drum === 'lofi') {
+      [0, 2.5].forEach((k) => { D(t0 + k * ketuk, kick(0.55)); kickT.push(t0 + k * ketuk); });
+      [1, 3].forEach((k) => D(t0 + k * ketuk + 0.01, snare(0.28, true)));
+      for (let k = 0; k < 8; k++) D(t0 + k * ketuk / 2 + sw(k), hat(k % 2 ? 0.07 : 0.11), 0.25);
+    } else if (g.drum === 'pop') {
+      [0, 1, 2, 3].forEach((k) => { D(t0 + k * ketuk, kick(0.6)); kickT.push(t0 + k * ketuk); });
+      [1, 3].forEach((k) => D(t0 + k * ketuk, clap(0.3), -0.1));
+      for (let k = 0; k < 8; k++) D(t0 + k * ketuk / 2 + ketuk / 4, hat(0.09, k === 7), 0.3);
+    } else if (g.drum === 'tegang') {
+      [0, 1.75, 2.5].forEach((k) => { D(t0 + k * ketuk, kick(0.55)); kickT.push(t0 + k * ketuk); });
+      [1, 3].forEach((k) => D(t0 + k * ketuk, snare(0.22)));
+      for (let k = 0; k < 16; k++) D(t0 + k * ketuk / 4, hat(k % 4 === 0 ? 0.08 : 0.04), 0.3);
+    } else {
+      D(t0, kick(0.45)); kickT.push(t0); D(t0 + 2 * ketuk, snare(0.15, true));
+      for (let k = 0; k < 4; k++) D(t0 + k * ketuk, hat(0.05), 0.2);
+    }
+  }
+  // sidechain (pompa halus) pada bus musik
+  const sc = new Float32Array(n).fill(1);
+  for (const kt of kickT) { const s0 = Math.floor(kt * SR); for (let i = 0; i < 0.22 * SR; i++) { const j = s0 + i; if (j < n) sc[j] = Math.min(sc[j], 1 - 0.45 * Math.exp(-i / SR * 14)); } }
+  // lo-fi: saring atas, wow/flutter, desis + kresek vinil
+  const lpL = biquad('lp', g.lofi ? 5200 : 12000, 0.7), lpR = biquad('lp', g.lofi ? 5200 : 12000, 0.7); const rn = acak(benih + 3);
+  for (let i = 0; i < n; i++) {
+    let l = L[i] * sc[i] + DL[i], rr = R[i] * sc[i] + DR[i];
+    if (g.lofi) { const hiss = (rn() * 2 - 1) * 0.004; const krek = rn() < 0.0004 ? (rn() * 2 - 1) * 0.12 : 0; l += hiss + krek; rr += hiss + krek; }
+    L[i] = Math.tanh(lpL(l) * 1.2) * 0.8; R[i] = Math.tanh(lpR(rr) * 1.2) * 0.8;
+  }
+  // masuk & keluar halus
+  const fin = Math.floor(0.05 * SR), fout = Math.floor(1.2 * SR); const akhir = Math.floor(durasi * SR);
+  for (let i = 0; i < n; i++) { let gg = Math.min(1, i / fin); if (i > akhir - fout) gg *= Math.max(0, (akhir - i) / fout); L[i] *= gg; R[i] *= gg; }
+  return [L, R];
+}
+
+// ---------------------------------------------------------------- SFX
+function buatSfx(jenis, benih = 1) {
+  const r = acak(benih + jenis.length * 31);
+  const buat = (dur, fn) => { const n = Math.floor(dur * SR); const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = fn(i / SR, i); return o; };
+  switch (jenis) {
+    case 'whoosh': { _svf = { lo: 0, bp: 0 }; let f = 300; return buat(0.42, (t) => { const p = t / 0.42; f = 300 + 3200 * Math.sin(Math.PI * p); const e = Math.sin(Math.PI * Math.pow(p, 0.7)) ** 2; return bpSweep(r() * 2 - 1, f) * e * 0.3; }); }
+    case 'pop': return buat(0.12, (t) => Math.sin(2 * Math.PI * (500 + 900 * (t / 0.12)) * t) * Math.exp(-t * 40) * 0.5);
+    case 'ding': return buat(1.4, (t) => { const f = 1318; return (Math.sin(2 * Math.PI * f * t + Math.sin(2 * Math.PI * f * 3.5 * t) * 1.2 * Math.exp(-t * 6)) * Math.exp(-t * 3.2) + 0.4 * Math.sin(2 * Math.PI * f * 2 * t) * Math.exp(-t * 5)) * 0.32; });
+    case 'stempel': { const lp = biquad('lp', 900, 0.8); return buat(0.45, (t) => (Math.sin(2 * Math.PI * (70 + 60 * Math.exp(-t * 30)) * t) * Math.exp(-t * 12) * 0.9 + lp(r() * 2 - 1) * Math.exp(-t * 35) * 0.6)); }
+    case 'boing': return buat(0.6, (t) => Math.sin(2 * Math.PI * (220 + 90 * Math.sin(t * 38) * Math.exp(-t * 5)) * t * (1 + t)) * Math.exp(-t * 4) * 0.4);
+    case 'notif': return buat(0.28, (t) => (t < 0.12 ? Math.sin(2 * Math.PI * 988 * t) : Math.sin(2 * Math.PI * 1480 * t)) * Math.exp(-((t % 0.12) * 18)) * 0.28);
+    case 'jatuh': { let ph = 0; return buat(0.9, (t) => { const f = t < 0.7 ? 1400 * Math.pow(0.14, t / 0.7) : 0; ph += 2 * Math.PI * f / SR; const tud = t > 0.7 ? Math.sin(2 * Math.PI * 60 * (t - 0.7)) * Math.exp(-(t - 0.7) * 14) * 0.8 : 0; return (t < 0.7 ? Math.sin(ph) * 0.22 * (1 + 0.3 * Math.sin(t * 60)) : 0) + tud; }); }
+    case 'glitch': { let hold = 0, c = 0; return buat(0.28, (t, i) => { if (i % 220 === 0) hold = (r() * 2 - 1) * (r() < 0.5 ? 1 : 0); c = Math.round(hold * 4) / 4; return c * 0.25 * (Math.floor(t * 40) % 2); }); }
+    case 'tekan': return buat(0.25, (t) => (Math.sin(2 * Math.PI * (55 + 90 * Math.exp(-t * 35)) * t) * Math.exp(-t * 14) * 0.55 + (t < 0.01 ? (r() * 2 - 1) * 0.25 : 0)));
+    case 'hook': { const lp = biquad('lp', 400, 0.7); return buat(1.2, (t) => Math.sin(2 * Math.PI * (40 + 80 * Math.exp(-t * 20)) * t) * Math.exp(-t * 3.5) * 0.85 + lp(r() * 2 - 1) * Math.exp(-t * 8) * 0.35); }
+    default: return new Float32Array(1);
+  }
+}
+// band-pass sederhana dengan frekuensi berubah (state-variable filter)
+let _svf = { lo: 0, bp: 0 };
+function bpSweep(x, f) { const F = 2 * Math.sin(Math.PI * Math.min(f, 8000) / SR); const q = 0.6; const hi = x - _svf.lo - q * _svf.bp; _svf.bp += F * hi; _svf.lo += F * _svf.bp; return _svf.bp; }
+
+// ---------------------------------------------------------------- campur akhir
+/**
+ * narasi: Float32Array mono; bgm: [L,R] atau null; sfx: [{t, jenis}]; durasi total (detik).
+ * BGM merunduk otomatis mengikuti energi narasi. Hasil: file WAV stereo ternormalisasi -14 LUFS.
+ */
+function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx = 0.65 }) {
+  const n = Math.ceil(durasi * SR); const L = new Float32Array(n), R = new Float32Array(n);
+  // amplop narasi untuk ducking (serang 15ms, lepas 300ms)
+  const env = new Float32Array(n); let e = 0; const aA = Math.exp(-1 / (0.015 * SR)), aR = Math.exp(-1 / (0.3 * SR));
+  for (let i = 0; i < n; i++) { const v = i < narasi.length ? Math.abs(narasi[i]) : 0; e = v > e ? aA * e + (1 - aA) * v : aR * e + (1 - aR) * v; env[i] = e; }
+  const pk = persentil(env.filter((_, i) => i % 97 === 0 && env[i] > 0.003), 0.9) || 0.1;
+  for (let i = 0; i < n; i++) {
+    const v = i < narasi.length ? narasi[i] : 0;
+    let l = v, r = v;
+    if (bgm) { const duck = 1 - 0.62 * Math.min(1, env[i] / pk); const g = volBgm * duck; l += (bgm[0][i] || 0) * g; r += (bgm[1][i] || 0) * g; }
+    L[i] = l; R[i] = r;
+  }
+  (sfx || []).forEach((s, k) => { const smp = buatSfx(s.jenis, k + 1); const pan = s.jenis === 'whoosh' ? (k % 2 ? 0.4 : -0.4) : 0; const vol = (s.jenis === 'tekan' ? 0.55 : s.jenis === 'notif' ? 0.6 : 1) * volSfx; tambah(L, R, Math.floor(s.t * SR), smp, pan, vol); });
+  const mentah = path.join(dir || '.', 'campur-mentah.wav'); tulisWav(mentah, [L, R]);
+  ff(['-i', mentah, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.89:level=false', '-ar', String(SR), '-ac', '2', keluar]);
+  return keluar;
+}
+
+/** BGM dari MP3 milik sendiri (folder aset/bgm). Dipotong/diulang sesuai durasi, lalu dibaca. */
+function musikDariFile(file, durasi, dir) {
+  const out = path.join(dir || '.', 'bgm-file.wav');
+  ff(['-stream_loop', '-1', '-i', file, '-t', String(durasi + 0.5), '-af', `afade=t=out:st=${Math.max(0, durasi - 1.2)}:d=1.2`, '-ar', String(SR), '-ac', '2', out]);
+  return bacaWav(out).kanal;
+}
+
+module.exports = { SR, tulisWav, bacaWav, pcmKeWav, olahNarasi, selaraskan, pangkasJeda, amplopDari, buatMusik, buatSfx, campur, musikDariFile, GAYA };

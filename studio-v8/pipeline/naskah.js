@@ -1,0 +1,156 @@
+/**
+ * Studio v8 — pipeline/naskah.js
+ * Penulis naskah satir + sutradara adegan. Tiga langkah (semua Gemini gratis):
+ *  1) riset: rangkum fakta terbaru (Google Search grounding bila tersedia, cadangan: cuplikan RSS)
+ *  2) penulis: 3 calon naskah dengan sudut pandang berbeda
+ *  3) editor-sutradara: pilih yang terlucu, rapikan, tulis arahan adegan per kalimat
+ */
+'use strict';
+const { buatTeks } = require('./gemini');
+
+const VERSI_PROMPT = 'v8.1';
+
+const PERSONA = `Kamu adalah penulis utama kanal video pendek satir "Kabar Setengah Sadar" (@kabarsetengahsadar).
+Gaya: komedi satir dan ironi tentang isu yang sedang ramai di Indonesia. Nada santai, cerdas, menyindir dengan datar.
+ATURAN WAJIB:
+- Fakta harus benar. Lucunya datang dari sudut pandang, ironi, perbandingan absurd, dan logika yang dibalik, BUKAN dari mengarang fakta.
+- Jangan pernah mengarang kutipan atas nama orang nyata. Kutipan rekaan hanya boleh diucapkan tokoh generik: "seorang pejabat (fiktif)", "pihak terkait", "netizen", "warga".
+- Sasaran sindiran: kebijakan, kekuasaan, birokrasi, absurditas keadaan, kebiasaan kolektif. BUKAN korban, BUKAN anak, BUKAN suku/agama/ras, BUKAN fisik seseorang.
+- Untuk isu sensitif (korban, bencana, kekerasan): jangan bercanda soal korban; sindir respons, penanganan, atau janji pihak berwenang dengan hormat.
+- Bahasa Indonesia santai sehari-hari, sapa penonton dengan "kamu". Tanpa emoji. Kalimat pendek (maksimal 14 kata).
+- Tulis angka persen sebagai "persen". Hindari singkatan yang sulit dibaca mesin suara.`;
+
+const PANDUAN_ADEGAN = `DAFTAR TEMPLAT ADEGAN (pilih satu per kalimat di "adegan"):
+- studio_berita: presenter di meja berita + layar besar. Cocok untuk kalimat pembuka/fakta. arahan: tokoh[presenter/presenter_hijab], benda[1] (tampil di layar) ATAU teksLayar, ticker (judul berjalan).
+- grafik: grafik naik/turun + angka besar. arahan: grafik{arah:"naik"|"turun", label, nilai:"-15%"}, tokoh[1] kecil bereaksi.
+- angka: angka raksasa menghitung. arahan: angka{dari, ke, awalan:"Rp", akhiran:" T", label, keterangan, buruk:true/false, hujan:"uang"|"koin"|"kertas"|"konfeti"}, benda[1].
+- podium: pejabat jumpa pers di podium berlogo, kilat kamera. arahan: judul (tulisan spanduk), tokoh[pejabat], pose & ekspresi.
+- dialog: dua tokoh berhadapan di suatu latar, balon percakapan. arahan: latar, tokoh[2], balon{tokoh:0|1, teks maks 6 kata, BUKAN mengulang narasi}.
+- lokasi: 1-3 tokoh di suatu latar (umum). arahan: latar, waktu, tokoh[], benda[], teksLayar (stiker maks 4 kata), balon.
+- hp_komentar: layar HP berisi postingan + komentar netizen. arahan: judul (isi postingan), komentar[3-4 komentar lucu maks 8 kata].
+- headline: koran berputar masuk + stempel. arahan: judul (judul koran satir), stempel (1-2 kata, mis. "SERIUS?!", "LAGI?!"), benda[1] atau tokoh[1].
+- kerumunan: banyak warga heboh, papan tulisan. arahan: latar, teksPapan[1-3 tulisan maks 4 kata], tokoh[1] di depan (opsional).
+- daftar: kartu ceklis. arahan: judul, daftar[{teks maks 6 kata, status:"beres"|"gagal"|"tanya"}] (3-4 butir).
+- banding: atas vs bawah (mis. HARAPAN vs KENYATAAN). arahan: kiri{judul, teks, kostum, benda, pose, ekspresi}, kanan{...}.
+- kutipan: kartu kutipan besar. arahan: kutipan (rekaan, maks 18 kata), sumber (WAJIB generik, mis. "pejabat fiktif"), tokoh[1].
+- reaksi: wajah close-up kaget/marah + teks besar. HANYA untuk punchline. arahan: tokoh[1] dengan ekspresi kuat, teksLayar (1-2 kata, mis. "HAH?!").
+- teks: tipografi kinetik besar. arahan: teksLayar (maks 5 kata). Bagus untuk penegasan atau penutup.
+KOSTUM: pejabat, pejabat_batik, pengusaha, crazy_rich, warga, emak, netizen, ojol, pedagang, karyawan, mahasiswa, petani, guru, presenter, presenter_hijab
+LATAR: jalan_kota, pasar, warung_kopi, kantor_pemerintah, gedung_dpr (HANYA bila topik soal DPR), ruang_rapat, ruang_tamu, dapur, spbu, bank_atm, sekolah, bursa (saham/kripto), desa_sawah, rumah_mewah
+WAKTU: siang, sore, malam, hujan
+POSE: diam, bicara, tunjuk, tunjuk_atas, tunjuk_penonton, angkat_bahu, pinggang, panik, dada, tepuk_jidat, dadah, pegang_hp, pegang_mic, sedekap, sorak, hitung_uang, tangan_terbuka, pegang_kertas, mikir
+EKSPRESI: netral, senang, sombong, kaget, sedih, marah, bingung, panik, licik, lelah
+BENDA: uang, lembar_uang, koin, hp, dokumen, tabung_gas, galon, karung_beras, cabai, tv_berita, palu, koper, kalkulator, jam_dinding, megafon, label_harga, layar_harga_merah, kardus, mobil, motor, bendera, piala, kursi_empuk, gelas_kopi, ember, grafik_turun, toga, rumah, dompet, laptop, roket, api
+ATURAN SUTRADARA:
+- Variasi: minimal 5 templat berbeda per video, jangan pakai templat yang sama lebih dari 2 kalimat berturut-turut.
+- Kalimat 1 (hook) paling sering cocok: studio_berita, headline, angka, atau reaksi.
+- Pose dan ekspresi harus berganti tiap kalimat supaya gambar hidup. Tokoh yang "bicara": tandai bicara:true (mulutnya bergerak mengikuti narasi).
+- Balon dialog maksimal 6 kata dan harus menambah lelucon, tidak mengulang narasi.`;
+
+const CONTOH_JSON = `{
+  "judul": "judul YouTube maks 70 karakter, memancing rasa ingin tahu, jujur, diakhiri ' | Satir'",
+  "judulSampul": "maks 6 kata untuk gambar sampul",
+  "hook": { "teks": "kalimat pertama, maks 8 kata", "sorot": "satu kata kunci dari hook" },
+  "suasana": "santai_ironis | upbeat_usil | tegang_lucu | datar_dramatis",
+  "caption": "caption 1-2 kalimat + 4-6 tagar, sebut ini konten satir",
+  "tagar": ["satir", "..."],
+  "kalimat": [
+    { "teks": "kalimat narasi", "tekan": ["satu kata yang ditekan"], "adegan": "studio_berita",
+      "arahan": { "tokoh": [{ "kostum": "presenter", "pose": "bicara", "ekspresi": "kaget", "bicara": true }], "benda": ["koin"], "ticker": "..." } }
+  ]
+}`;
+
+/** Langkah 1: riset fakta. */
+async function riset(topik) {
+  const dasar = [topik.judul, topik.ringkas, ...(topik.cuplikan || [])].filter(Boolean).join('\n- ');
+  const prompt = `Topik berita Indonesia yang sedang ramai:\n- ${dasar}\n\nCari dan rangkum FAKTA TERBARU tentang topik ini dalam 5-8 poin singkat (bahasa Indonesia):\n- apa yang terjadi, kapan, siapa pihak yang terlibat (sebut jabatan/lembaga),\n- angka-angka penting,\n- kenapa publik ramai membicarakannya / reaksi warganet,\n- hal yang ironis atau kontradiktif dari situasinya.\nJangan beropini. Jika ragu sebuah fakta benar, jangan tulis. Akhiri dengan baris "SENSITIF: ya/tidak" (ya bila menyangkut korban, anak, bencana, kekerasan, SARA).`;
+  try {
+    const r = await buatTeks(prompt, { cari: true, suhu: 0.2, maks: 2048 });
+    return { fakta: r.teks, model: r.model, cara: 'pencarian' };
+  } catch (e) {
+    console.warn('[riset] pencarian gagal, pakai cuplikan berita:', e.message);
+    const r = await buatTeks(prompt.replace('Cari dan rangkum', 'Berdasarkan informasi di atas saja, rangkum'), { suhu: 0.2, maks: 2048 });
+    return { fakta: r.teks, model: r.model, cara: 'cuplikan' };
+  }
+}
+
+/** Langkah 2: tiga calon naskah. */
+async function tulisCalon(topik, fakta, setelan = {}) {
+  const kata = setelan.targetKata || 80;
+  const prompt = `${PERSONA}
+
+TOPIK: ${topik.judul}
+FAKTA (sumber kebenaran, jangan menambah fakta baru):
+${fakta}
+
+Tulis 3 CALON naskah narasi video pendek (target ${kata - 10}-${kata + 10} kata per naskah, 6-8 kalimat) dengan 3 sudut lucu BERBEDA, misalnya:
+(a) logika dibalik / ironi resmi, (b) sudut pandang rakyat kecil yang pasrah tapi tajam, (c) perbandingan absurd atau "kalau ini terjadi di hidupmu".
+STRUKTUR WAJIB tiap naskah:
+1. Kalimat 1 = HOOK maksimal 8 kata. Memancing, ironis, membuat orang berhenti menggulir. Jangan diawali "Halo" atau "Tahukah kamu".
+2. Kalimat 2-3 = fakta inti dibumbui ironi.
+3. Kalimat 4-6 = eskalasi lelucon, satu plot twist / punchline paling kuat di sekitar kalimat ke-5 atau ke-6.
+4. Kalimat terakhir = PERTANYAAN ke penonton yang menyambung kembali ke hook (supaya video terasa berulang/loop).
+Untuk tiap naskah beri skor_lucu (1-10) jujur dan alasan singkat.
+Jawab JSON: {"calon":[{"sudut":"...","kalimat":["...","..."],"skor_lucu":7,"alasan":"..."}]}`;
+  const r = await buatTeks(prompt, { json: true, suhu: 1.0, maks: 4096 });
+  const calon = (r.json && r.json.calon) || [];
+  if (!calon.length) throw new Error('Penulis tidak menghasilkan calon naskah');
+  return { calon, model: r.model };
+}
+
+/** Langkah 3: editor + sutradara. */
+async function sutradarai(topik, fakta, calon, setelan = {}) {
+  const prompt = `${PERSONA}
+
+${PANDUAN_ADEGAN}
+
+TOPIK: ${topik.judul}
+FAKTA:
+${fakta}
+
+CALON NASKAH:
+${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalimat || []).join(' ')}`).join('\n\n')}
+
+TUGASMU sebagai editor kepala dan sutradara:
+1. Pilih calon TERLUCU yang tetap akurat (boleh ambil kalimat terbaik dari calon lain).
+2. Rapikan: hook maks 8 kata, tiap kalimat maks 14 kata, total ${(setelan.targetKata || 80) - 10}-${(setelan.targetKata || 80) + 8} kata, 6-8 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Buang kata yang tidak lucu dan tidak perlu.
+3. Pastikan tidak ada kutipan rekaan atas nama orang nyata, dan tidak ada lelucon tentang korban.
+4. Untuk tiap kalimat tentukan adegan + arahan visual yang memperkuat leluconnya (ikuti daftar templat dan aturan sutradara).
+5. Pilih "suasana" musik yang paling cocok.
+Jawab HANYA JSON dengan bentuk persis seperti ini:
+${CONTOH_JSON}`;
+  const r = await buatTeks(prompt, { json: true, suhu: 0.7, maks: 8192 });
+  const n = r.json || {};
+  if (!Array.isArray(n.kalimat) || n.kalimat.length < 4) throw new Error('Sutradara mengembalikan naskah tidak lengkap');
+  return { naskah: n, model: r.model };
+}
+
+/** Pemeriksa akhir dalam kode: batas panjang, hook, pertanyaan penutup, nama kostum dsb. */
+function periksa(n) {
+  const catatan = [];
+  n.kalimat = n.kalimat.filter((k) => k && k.teks && k.teks.trim()).slice(0, 9).map((k) => ({ ...k, teks: k.teks.replace(/\s+/g, ' ').replace(/%/g, ' persen').trim() }));
+  const hookKata = n.kalimat[0].teks.split(' ');
+  if (hookKata.length > 10) { catatan.push('hook dipotong'); }
+  if (!n.hook || !n.hook.teks) n.hook = { teks: n.kalimat[0].teks, sorot: '' };
+  const akhir = n.kalimat[n.kalimat.length - 1];
+  if (!/\?\s*$/.test(akhir.teks)) { akhir.teks = akhir.teks.replace(/[.!]+$/, '') + '?'; catatan.push('penutup dijadikan pertanyaan'); }
+  n.tagar = Array.from(new Set(['satir', ...(n.tagar || []).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
+  if (n.judul && !/satir/i.test(n.judul)) n.judul = (n.judul + ' | Satir').slice(0, 95);
+  if (!n.caption) n.caption = n.judul;
+  if (!/satir/i.test(n.caption)) n.caption += ' (konten satir)';
+  const totalKata = n.kalimat.reduce((a, k) => a + k.teks.split(' ').length, 0);
+  return { naskah: n, catatan, totalKata };
+}
+
+async function buatNaskah(topik, setelan = {}, log = console.log) {
+  log('riset fakta…');
+  const rs = await riset(topik);
+  log('menulis 3 calon naskah…');
+  const cl = await tulisCalon(topik, rs.fakta, setelan);
+  log('editor & sutradara memilih yang terlucu…');
+  const sd = await sutradarai(topik, rs.fakta, cl.calon, setelan);
+  const p = periksa(sd.naskah);
+  return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
+}
+
+module.exports = { buatNaskah, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };

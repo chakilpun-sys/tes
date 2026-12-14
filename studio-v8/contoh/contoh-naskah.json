@@ -1,0 +1,28 @@
+{
+  "judul": "Bitcoin Anjlok, Pejabat Minta Rakyat Sabar",
+  "judulSampul": "BITCOIN ANJLOK, RAKYAT DISURUH SABAR",
+  "hook": { "teks": "Bitcoin anjlok, yang disalahkan malah kamu", "sorot": "KAMU" },
+  "suasana": "upbeat_usil",
+  "caption": "Saat dompet kripto merah, solusi resminya: sabar. #satir #bitcoin",
+  "tagar": ["satir", "bitcoin", "kripto", "beritalucu"],
+  "kalimat": [
+    { "teks": "Bitcoin anjlok, yang disalahkan malah kamu.", "tekan": ["kamu"], "adegan": "studio_berita",
+      "arahan": { "tokoh": [{ "kostum": "presenter", "pose": "bicara", "ekspresi": "kaget" }], "benda": ["koin"], "ticker": "Harga bitcoin turun tajam dalam sepekan" } },
+    { "teks": "Dalam seminggu, harganya turun belasan persen.", "tekan": ["belasan"], "adegan": "grafik",
+      "arahan": { "grafik": { "arah": "turun", "label": "HARGA BITCOIN", "nilai": "-15%" }, "tokoh": [{ "kostum": "netizen", "pose": "panik", "ekspresi": "panik" }] } },
+    { "teks": "Seorang pejabat fiktif langsung menggelar konferensi pers.", "tekan": ["konferensi"], "adegan": "podium",
+      "arahan": { "judul": "KONFERENSI PERS: SEMUA AMAN", "tokoh": [{ "kostum": "pejabat", "pose": "bicara", "ekspresi": "sombong" }] } },
+    { "teks": "Katanya, masalahnya bukan pasar, tapi rakyat kurang sabar.", "tekan": ["sabar"], "adegan": "podium",
+      "arahan": { "tokoh": [{ "kostum": "pejabat", "pose": "tunjuk_penonton", "ekspresi": "licik" }] } },
+    { "teks": "Netizen pun ramai-ramai membalas di kolom komentar.", "tekan": ["netizen"], "adegan": "hp_komentar",
+      "arahan": { "judul": "Pejabat: kerugian kripto karena rakyat kurang sabar", "komentar": ["Sabar juga ada batasnya pak", "Dompet saya sudah sabar dari 2021", "Bisa bayar listrik pakai sabar?", "Plot twist: bapak juga nyangkut"] } },
+    { "teks": "Sementara itu di warung, Pak Joko cuma bisa pasrah.", "tekan": ["pasrah"], "adegan": "dialog",
+      "arahan": { "latar": "warung_kopi", "tokoh": [{ "kostum": "ojol", "pose": "angkat_bahu", "ekspresi": "lelah" }, { "kostum": "pedagang", "pose": "sedekap", "ekspresi": "bingung" }], "balon": { "tokoh": 0, "teks": "Saldo saya tinggal doa" } } },
+    { "teks": "Janji pemulihan pun dicatat dengan rapi.", "tekan": ["rapi"], "adegan": "daftar",
+      "arahan": { "judul": "JANJI PEMULIHAN", "daftar": [{ "teks": "Harga naik lagi", "status": "tanya" }, { "teks": "Rakyat tenang", "status": "gagal" }, { "teks": "Pejabat aman", "status": "beres" }] } },
+    { "teks": "Hasilnya? Yang naik cuma tekanan darah.", "tekan": ["darah"], "adegan": "reaksi",
+      "arahan": { "tokoh": [{ "kostum": "emak", "pose": "panik", "ekspresi": "kaget" }], "teksLayar": "HAH?!" } },
+    { "teks": "Jadi, kamu tim sabar atau tim cabut?", "tekan": ["cabut"], "adegan": "banding",
+      "arahan": { "kiri": { "judul": "TIM SABAR", "teks": "Tahan sampai pensiun", "kostum": "warga", "pose": "dada", "ekspresi": "senang" }, "kanan": { "judul": "TIM CABUT", "teks": "Jual, lalu menangis", "kostum": "netizen", "pose": "panik", "ekspresi": "sedih", "benda": "dompet" } } }
+  ]
+}

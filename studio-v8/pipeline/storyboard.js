@@ -1,0 +1,192 @@
+/**
+ * Studio v8 — pipeline/storyboard.js
+ * Mengubah naskah (keluaran sutradara AI) + waktu suara menjadi storyboard siap render.
+ * Semua masukan AI diperiksa dan dirapikan di sini: nama templat, kostum, latar, pose,
+ * ekspresi, benda yang tidak dikenal diganti dengan nilai aman. Mesin tidak boleh berhenti.
+ */
+'use strict';
+
+const TEMPLAT = ['studio_berita', 'dialog', 'podium', 'grafik', 'angka', 'hp_komentar', 'headline', 'reaksi', 'banding', 'kerumunan', 'daftar', 'lokasi', 'kutipan', 'teks'];
+const KOSTUM = ['pejabat', 'pejabat_batik', 'warga', 'netizen', 'emak', 'pedagang', 'karyawan', 'mahasiswa', 'ojol', 'presenter', 'presenter_hijab', 'crazy_rich', 'petani', 'guru', 'pengusaha'];
+const LATAR = ['studio_berita', 'jalan_kota', 'pasar', 'warung_kopi', 'kantor_pemerintah', 'gedung_dpr', 'ruang_rapat', 'ruang_tamu', 'dapur', 'spbu', 'bank_atm', 'sekolah', 'bursa', 'desa_sawah', 'rumah_mewah', 'polos', 'sinar'];
+const POSE = ['diam', 'bicara', 'tunjuk', 'tunjuk_atas', 'tunjuk_penonton', 'angkat_bahu', 'pinggang', 'panik', 'dada', 'tepuk_jidat', 'dadah', 'pegang_hp', 'pegang_mic', 'sedekap', 'sorak', 'hitung_uang', 'tangan_terbuka', 'pegang_kertas', 'mikir'];
+const EKSPRESI = ['netral', 'senang', 'sombong', 'kaget', 'sedih', 'marah', 'bingung', 'panik', 'licik', 'lelah'];
+const BENDA = ['uang', 'lembar_uang', 'koin', 'hp', 'mikrofon', 'dokumen', 'tabung_gas', 'galon', 'karung_beras', 'cabai', 'tv_berita', 'palu', 'koper', 'kalkulator', 'jam_dinding', 'megafon', 'label_harga', 'layar_harga_merah', 'kardus', 'mobil', 'motor', 'bendera', 'piala', 'kursi_empuk', 'gelas_kopi', 'ember', 'papan_tanda', 'grafik_turun', 'toga', 'rumah', 'dompet', 'laptop', 'roket', 'api'];
+const KAMERA = ['dorong', 'geser_kiri', 'tarik_dekat', 'geser_kanan', 'statis'];
+const TRANSISI = ['whip', 'sapu', 'zoom', 'pop', 'glitch'];
+
+const ALIAS = {
+  kostum: { politisi: 'pejabat', menteri: 'pejabat', anggota_dewan: 'pejabat', dpr: 'pejabat', ibu: 'emak', ibu_ibu: 'emak', rakyat: 'warga', bapak: 'warga', pegawai: 'karyawan', pekerja: 'karyawan', buruh: 'karyawan', influencer: 'crazy_rich', sultan: 'crazy_rich', investor: 'crazy_rich', driver: 'ojol', ojek: 'ojol', pelajar: 'mahasiswa', siswa: 'mahasiswa', reporter: 'presenter', pembawa_berita: 'presenter', penjual: 'pedagang', bos: 'pengusaha', konglomerat: 'pengusaha' },
+  latar: { pasar_tradisional: 'pasar', jalan: 'jalan_kota', kota: 'jalan_kota', warung: 'warung_kopi', kantor: 'kantor_pemerintah', kelurahan: 'kantor_pemerintah', dpr: 'gedung_dpr', rapat: 'ruang_rapat', rumah: 'ruang_tamu', kripto: 'bursa', saham: 'bursa', desa: 'desa_sawah', sawah: 'desa_sawah', bank: 'bank_atm', atm: 'bank_atm', studio: 'studio_berita', kelas: 'sekolah', kampus: 'sekolah', pom_bensin: 'spbu' },
+  benda: { uang_kertas: 'lembar_uang', bitcoin: 'koin', kripto: 'koin', handphone: 'hp', ponsel: 'hp', mic: 'mikrofon', kertas: 'dokumen', surat: 'dokumen', gas: 'tabung_gas', elpiji: 'tabung_gas', beras: 'karung_beras', tv: 'tv_berita', televisi: 'tv_berita', jam: 'jam_dinding', toa: 'megafon', harga: 'label_harga', grafik: 'grafik_turun', kursi: 'kursi_empuk', kopi: 'gelas_kopi', poster: 'papan_tanda', spanduk: 'papan_tanda' }
+};
+
+const norm = (s) => String(s || '').toLowerCase().trim().replace(/[\s-]+/g, '_');
+function pilih(nilai, daftar, alias, bawaan) {
+  const n = norm(nilai); if (daftar.includes(n)) return n;
+  if (alias && alias[n]) return alias[n];
+  const mirip = daftar.find((d) => n && (d.includes(n) || n.includes(d)));
+  return mirip || bawaan;
+}
+const potongKata = (s, n) => String(s || '').split(/\s+/).filter(Boolean).slice(0, n).join(' ');
+
+function rapikanTokoh(t, i) {
+  t = t || {};
+  return { kostum: pilih(t.kostum, KOSTUM, ALIAS.kostum, i ? 'warga' : 'pejabat'), pose: pilih(t.pose, POSE, null, 'bicara'), ekspresi: pilih(t.ekspresi, EKSPRESI, null, 'netral'), bicara: !!t.bicara, benih: i };
+}
+
+function rapikanData(templat, a) {
+  a = a || {};
+  const d = {};
+  d.latar = pilih(a.latar, LATAR, ALIAS.latar, null) || undefined;
+  if (['siang', 'sore', 'malam', 'hujan'].includes(a.waktu)) d.waktu = a.waktu;
+  d.tokoh = (Array.isArray(a.tokoh) ? a.tokoh : []).slice(0, 3).map(rapikanTokoh);
+  d.benda = (Array.isArray(a.benda) ? a.benda : []).map((b) => pilih(b, BENDA, ALIAS.benda, null)).filter(Boolean).slice(0, 2);
+  if (a.teksLayar) d.teksLayar = potongKata(a.teksLayar, 6);
+  if (a.judul) d.judul = potongKata(a.judul, 12);
+  if (a.stempel) d.stempel = potongKata(a.stempel, 2);
+  if (a.kutipan) d.kutipan = potongKata(a.kutipan, 22);
+  if (a.sumber) d.sumber = potongKata(a.sumber, 6);
+  if (a.ticker) d.ticker = potongKata(a.ticker, 16);
+  if (Array.isArray(a.komentar)) d.komentar = a.komentar.slice(0, 5).map((k) => potongKata(k, 10));
+  if (Array.isArray(a.teksPapan)) d.teksPapan = a.teksPapan.slice(0, 3).map((k) => potongKata(k, 4));
+  if (Array.isArray(a.daftar)) d.daftar = a.daftar.slice(0, 5).map((x) => (typeof x === 'string' ? { teks: potongKata(x, 7), status: 'gagal' } : { teks: potongKata(x.teks, 7), status: ['beres', 'gagal', 'tanya', 'ya', 'tidak'].includes(x.status) ? x.status : 'gagal' }));
+  if (a.angka && typeof a.angka === 'object') {
+    const num = (v, b) => { const n = Number(String(v ?? '').replace(/[^0-9.,-]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')); return Number.isFinite(n) ? n : b; };
+    d.angka = { dari: num(a.angka.dari, 0), ke: num(a.angka.ke, 100), awalan: potongKata(a.angka.awalan, 2), akhiran: potongKata(a.angka.akhiran, 2), label: potongKata(a.angka.label, 5), keterangan: potongKata(a.angka.keterangan, 12), buruk: a.angka.buruk !== false, hujan: ['uang', 'koin', 'kertas', 'konfeti'].includes(a.angka.hujan) ? a.angka.hujan : undefined };
+  }
+  if (a.grafik && typeof a.grafik === 'object') d.grafik = { arah: a.grafik.arah === 'naik' ? 'naik' : 'turun', label: potongKata(a.grafik.label, 4), nilai: potongKata(a.grafik.nilai, 1) };
+  for (const sisi of ['kiri', 'kanan']) if (a[sisi] && typeof a[sisi] === 'object') {
+    const s = a[sisi]; d[sisi] = { judul: potongKata(s.judul, 3), teks: potongKata(s.teks, 8), kostum: s.kostum ? pilih(s.kostum, KOSTUM, ALIAS.kostum, 'warga') : undefined, benda: s.benda ? pilih(s.benda, BENDA, ALIAS.benda, undefined) : undefined, pose: pilih(s.pose, POSE, null, undefined), ekspresi: pilih(s.ekspresi, EKSPRESI, null, undefined) };
+  }
+  if (a.balon && a.balon.teks) d.balon = { i: Math.min(2, Math.max(0, Number(a.balon.tokoh) || 0)), teks: potongKata(a.balon.teks, 6) };
+  // pengaman per templat
+  if (templat === 'dialog' && d.tokoh.length < 2) { while (d.tokoh.length < 2) d.tokoh.push(rapikanTokoh({ kostum: d.tokoh.length ? 'warga' : 'pejabat' }, d.tokoh.length)); }
+  if (templat === 'studio_berita' && !d.tokoh.length) d.tokoh = [rapikanTokoh({ kostum: 'presenter', pose: 'bicara' }, 0)];
+  if (templat === 'podium' && !d.tokoh.length) d.tokoh = [rapikanTokoh({ kostum: 'pejabat', pose: 'bicara', ekspresi: 'sombong' }, 0)];
+  if (templat === 'reaksi' && !d.tokoh.length) d.tokoh = [rapikanTokoh({ kostum: 'warga', ekspresi: 'kaget' }, 0)];
+  if (templat === 'lokasi' && !d.tokoh.length) d.tokoh = [rapikanTokoh({ kostum: 'warga' }, 0)];
+  if (templat === 'teks' && !d.teksLayar) d.teksLayar = 'TUNGGU DULU';
+  // latar gedung DPR hanya bila topik memang soal DPR (kesepakatan)
+  return d;
+}
+
+/** Ubah satu kata menjadi bentuk banding (tanpa tanda baca, huruf kecil). */
+const bersih = (w) => String(w).toLowerCase().replace(/[^\p{L}\p{N}%]/gu, '');
+
+/**
+ * naskah: { judul, hook:{teks, sorot}, kalimat:[{teks, tekan[], adegan, arahan}] , ... }
+ * waktu:  { kalimat:[{mulai, selesai}], kata:[{w, mulai, selesai, kalimat}], durasi, amplop[], amplopFps }
+ */
+function bangun(naskah, waktu, opsi = {}) {
+  const ks = naskah.kalimat || [];
+  const rng = (() => { let s = 1234567 + (opsi.benih || 0); return () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); })();
+  const topikDpr = /\bdpr\b|dewan|parlemen|senayan/i.test((naskah.judul || '') + ' ' + ks.map((k) => k.teks).join(' '));
+
+  // kelompokkan kalimat menjadi adegan
+  const grup = [];
+  ks.forEach((k, i) => {
+    const templat = pilih(k.adegan, TEMPLAT, null, 'lokasi');
+    const ar = k.arahan || {};
+    const akhir = grup[grup.length - 1];
+    const maks = ['dialog', 'daftar', 'hp_komentar', 'kerumunan', 'banding'].includes(templat) ? 3 : 2;
+    const durGabung = akhir && waktu.kalimat[i] && waktu.kalimat[akhir.kalimat[0]] ? waktu.kalimat[i].selesai - waktu.kalimat[akhir.kalimat[0]].mulai : 0;
+    const batasDetik = ['dialog', 'daftar', 'hp_komentar', 'banding'].includes(templat) ? 7.5 : 5.2;
+    const lanjut = akhir && akhir.templat === templat && ar.baru !== true && akhir.kalimat.length < maks && i !== 1 && durGabung <= batasDetik;
+    if (lanjut) akhir.kalimat.push(i); else grup.push({ templat, kalimat: [i] });
+  });
+
+  const adegan = grup.map((g, gi) => {
+    const k0 = ks[g.kalimat[0]];
+    const d = rapikanData(g.templat, k0.arahan);
+    if (d.latar === 'gedung_dpr' && !topikDpr) d.latar = 'kantor_pemerintah';
+    // gabungkan isi kalimat lanjutan (daftar/komentar menumpuk)
+    g.kalimat.slice(1).forEach((ki) => {
+      const a = rapikanData(g.templat, ks[ki].arahan);
+      if (a.daftar) d.daftar = (d.daftar || []).concat(a.daftar).slice(0, 5);
+      if (a.komentar) d.komentar = (d.komentar || []).concat(a.komentar).slice(0, 5);
+    });
+    // adegan lanjutan dengan templat sama mewarisi isi adegan sebelumnya (judul spanduk, latar, kostum)
+    if (gi > 0 && grup[gi - 1].templat === g.templat && grup[gi - 1]._d) {
+      const p = grup[gi - 1]._d;
+      for (const k of ['judul', 'latar', 'waktu', 'ticker', 'grafik', 'kostumKerumunan', 'teksPapan']) if (d[k] == null && p[k] != null) d[k] = p[k];
+      const tAsli = (k0.arahan && Array.isArray(k0.arahan.tokoh)) ? k0.arahan.tokoh : [];
+      d.tokoh = d.tokoh.map((t, i) => (tAsli[i] && tAsli[i].kostum) || !p.tokoh[i] ? t : { ...t, kostum: p.tokoh[i].kostum, benih: p.tokoh[i].benih });
+    }
+    g._d = d;
+    const mulai = gi === 0 ? 0 : waktu.kalimat[g.kalimat[0]].mulai - 0.06;
+    // ketukan: satu per kalimat
+    d.ketukan = g.kalimat.map((ki) => {
+      const a = rapikanData(g.templat, ks[ki].arahan);
+      const tok = (a.tokoh.length ? a.tokoh : d.tokoh).map((x, j) => ({ pose: x.pose, ekspresi: x.ekspresi, bicara: x.bicara, j }));
+      let bicara = tok.findIndex((x) => x.bicara);
+      if (bicara < 0 && ['studio_berita', 'podium'].includes(g.templat)) bicara = 0;
+      return { t: Math.max(0, waktu.kalimat[ki].mulai - mulai), tokoh: tok, bicara: bicara >= 0 ? bicara : undefined, balon: a.balon, teksLayar: ki === g.kalimat[0] ? undefined : a.teksLayar };
+    });
+    let kamera = KAMERA[gi % KAMERA.length];
+    if (gi > 0 && grup[gi - 1].templat === g.templat) kamera = 'tarik_dekat'; // potongan ke sudut lebih dekat
+    if (g.templat === 'reaksi') kamera = 'goyang';
+    if (['grafik', 'daftar', 'banding', 'kutipan', 'teks'].includes(g.templat)) kamera = 'dorong';
+    if (ks[g.kalimat[0]].arahan && KAMERA.concat(['goyang']).includes(ks[g.kalimat[0]].arahan.kamera)) kamera = ks[g.kalimat[0]].arahan.kamera;
+    return { templat: g.templat, mulai, selesai: 0, kamera, data: d, kalimat: g.kalimat };
+  });
+  const durasi = Math.max(waktu.durasi + 0.7, 3);
+  adegan.forEach((a, i) => { a.selesai = adegan[i + 1] ? adegan[i + 1].mulai : durasi; });
+  // transisi bervariasi; masuk ke reaksi pakai zoom, kadang potong keras
+  adegan.forEach((a, i) => {
+    const b = adegan[i + 1]; if (!b) return;
+    a.transisi = TRANSISI[Math.floor(rng() * TRANSISI.length)];
+    if (i > 0 && adegan[i - 1].transisi === a.transisi) a.transisi = TRANSISI[(TRANSISI.indexOf(a.transisi) + 1) % TRANSISI.length];
+    if (b.templat === 'reaksi') a.transisi = 'zoom';
+    if (b.templat === 'teks' || b.templat === a.templat) a.transisi = 'potong'; // potong keras = ganti sudut kamera
+  });
+  // tandai kata tekanan & guncangan
+  const kata = (waktu.kata || []).map((w) => {
+    const k = ks[w.kalimat] || {}; const tekan = (k.tekan || []).map(bersih);
+    return Object.assign({}, w, { tekan: tekan.includes(bersih(w.w)) });
+  });
+  // batasi punch-in: maksimal 1 per kalimat
+  const sudah = new Set(); kata.forEach((w) => { if (w.tekan) { if (sudah.has(w.kalimat)) w.tekan = false; else sudah.add(w.kalimat); } });
+
+  const hook = naskah.hook || {};
+  return {
+    versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
+    channel: opsi.channel || 'Kabar Setengah Sadar', channelPendek: opsi.channelPendek || 'KSS',
+    hook: { teks: potongKata(hook.teks || (ks[0] && ks[0].teks), 8), sorot: hook.sorot || '', selesai: waktu.kalimat[0] ? waktu.kalimat[0].selesai : 2.5, label: 'SATIR', tampil: !(adegan[0] && ['headline', 'teks'].includes(adegan[0].templat)) },
+    durasi, adegan, kata,
+    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, mulai: w.mulai, selesai: w.selesai })),
+    amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30,
+    efekSuara: rencanaSfx(adegan, kata)
+  };
+}
+
+/** Rencana efek suara: whoosh di transisi, pop di stiker/teks, "ding" di angka, boom kecil di punchline. */
+function rencanaSfx(adegan, kata) {
+  const sfx = [];
+  adegan.forEach((a, i) => {
+    if (i > 0) sfx.push({ t: Math.max(0, a.mulai - 0.16), jenis: adegan[i - 1].transisi === 'potong' ? 'pop' : adegan[i - 1].transisi === 'glitch' ? 'glitch' : 'whoosh' });
+    if (a.templat === 'angka') sfx.push({ t: a.mulai + Math.max(0.6, (a.selesai - a.mulai) * 0.55), jenis: 'ding' });
+    if (a.templat === 'headline' && a.data.stempel) sfx.push({ t: a.mulai + 0.9, jenis: 'stempel' });
+    if (a.templat === 'reaksi') sfx.push({ t: a.mulai + 0.05, jenis: 'boing' });
+    if (a.templat === 'hp_komentar') (a.data.komentar || []).forEach((_, j) => sfx.push({ t: a.mulai + 0.25 + j * Math.max(0.45, (a.selesai - a.mulai - 0.6) / Math.max(1, a.data.komentar.length)), jenis: 'notif' }));
+    if (a.templat === 'grafik') sfx.push({ t: a.mulai + (a.selesai - a.mulai) * 0.45, jenis: a.data.grafik && a.data.grafik.arah === 'naik' ? 'ding' : 'jatuh' });
+  });
+  kata.filter((k) => k.tekan).forEach((k) => sfx.push({ t: k.mulai, jenis: 'tekan' }));
+  sfx.push({ t: 0.02, jenis: 'hook' });
+  return sfx.sort((a, b) => a.t - b.t);
+}
+
+/** Waktu tiruan (tanpa suara asli) untuk uji: kecepatan bicara kira-kira. */
+function waktuTiruan(naskah, kataPerDetik = 2.9) {
+  const kal = [], kata = []; let t = 0.15;
+  (naskah.kalimat || []).forEach((k, i) => {
+    const ws = k.teks.split(/\s+/).filter(Boolean); const mulai = t;
+    ws.forEach((w) => { const d = (0.18 + w.length * 0.055) * (2.9 / kataPerDetik); kata.push({ w, mulai: t, selesai: t + d, kalimat: i }); t += d; });
+    kal.push({ mulai, selesai: t }); t += 0.22;
+  });
+  const fps = 30, n = Math.ceil(t * fps); const amplop = [];
+  for (let f = 0; f < n; f++) { const tt = f / fps; const aktif = kata.some((w) => tt >= w.mulai && tt < w.selesai); amplop.push(aktif ? 0.35 + 0.45 * Math.abs(Math.sin(tt * 19)) : 0); }
+  return { kalimat: kal, kata, durasi: t, amplop, amplopFps: fps };
+}
+
+module.exports = { bangun, waktuTiruan, rapikanData, rencanaSfx, TEMPLAT, KOSTUM, LATAR, POSE, EKSPRESI, BENDA };

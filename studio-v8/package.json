@@ -1,0 +1,12 @@
+{
+  "name": "studio-v8",
+  "version": "8.0.0",
+  "private": true,
+  "description": "Studio video satir otomatis: render di GitHub Actions, kendali lewat Cloudflare Worker + Telegram",
+  "scripts": {
+    "contoh": "node pipeline/render.js --story contoh/contoh-story.json --keluar /tmp/contoh.mp4"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "^0.1.65"
+  }
+}

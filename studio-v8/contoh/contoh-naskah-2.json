@@ -1,0 +1,21 @@
+{
+  "judul": "Harga Beras Naik Lagi, Solusinya Makan Sabar | Satir",
+  "hook": { "teks": "Beras naik lagi, dompet pura-pura kuat", "sorot": "DOMPET" },
+  "suasana": "santai_ironis",
+  "kalimat": [
+    { "teks": "Beras naik lagi, dompet pura-pura kuat.", "tekan": ["dompet"], "adegan": "headline",
+      "arahan": { "judul": "Harga beras tembus rekor, warga mulai hitung butir", "stempel": "LAGI?!", "benda": ["karung_beras"] } },
+    { "teks": "Harga beras premium kini sekitar enam belas ribu per kilo.", "tekan": ["enam"], "adegan": "angka",
+      "arahan": { "angka": { "dari": 12000, "ke": 16200, "awalan": "Rp", "label": "Harga beras / kg", "keterangan": "naik terus, gaji tetap", "hujan": "uang" } } },
+    { "teks": "Di pasar, ibu-ibu menawar seperti sedang negosiasi utang negara.", "tekan": ["negara"], "adegan": "lokasi",
+      "arahan": { "latar": "pasar", "tokoh": [{ "kostum": "emak", "pose": "tunjuk", "ekspresi": "marah" }, { "kostum": "pedagang", "pose": "angkat_bahu", "ekspresi": "bingung" }], "balon": { "tokoh": 1, "teks": "Harga pas, Bu. Pas mahal." } } },
+    { "teks": "Warga pun berkumpul, menuntut kejelasan.", "tekan": ["kejelasan"], "adegan": "kerumunan",
+      "arahan": { "latar": "jalan_kota", "teksPapan": ["BERAS JANGAN MAHAL", "KAMI LAPAR"] } },
+    { "teks": "Seorang pejabat fiktif menjawab dengan bijak.", "tekan": ["bijak"], "adegan": "kutipan",
+      "arahan": { "kutipan": "Kalau beras mahal, cobalah makan lebih sedikit tapi lebih bersyukur.", "sumber": "pejabat fiktif", "tokoh": [{ "kostum": "pejabat_batik" }] } },
+    { "teks": "Bersyukur memang gratis, sayangnya tidak mengenyangkan.", "tekan": ["mengenyangkan"], "adegan": "teks",
+      "arahan": { "teksLayar": "BERSYUKUR TIDAK MENGENYANGKAN" } },
+    { "teks": "Jadi, hari ini kamu makan nasi atau makan sabar?", "tekan": ["sabar"], "adegan": "lokasi",
+      "arahan": { "latar": "dapur", "waktu": "malam", "tokoh": [{ "kostum": "karyawan", "pose": "mikir", "ekspresi": "lelah" }], "teksLayar": "NASI ATAU SABAR?" } }
+  ]
+}
