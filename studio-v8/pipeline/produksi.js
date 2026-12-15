@@ -105,8 +105,8 @@ async function main() {
     const rilis = await kirim.rilisGudang(repo);
     const aMp4 = await kirim.unggahAset(repo, rilis, fileVideo, `${id}.mp4`, 'video/mp4');
     const aJpg = await kirim.unggahAset(repo, rilis, fileSampul, `${id}.jpg`, 'image/jpeg');
-    await kirim.unggahAset(repo, rilis, path.join(dir, `${id}.json`), `${id}.json`, 'application/json');
-    meta.aset = { mp4: aMp4, jpg: aJpg, rilis: rilis.id };
+    const aJson = await kirim.unggahAset(repo, rilis, path.join(dir, `${id}.json`), `${id}.json`, 'application/json');
+    meta.aset = { mp4: aMp4, jpg: aJpg, json: { id: aJson.id }, rilis: rilis.id };
 
     const teks = `🎬 <b>${kirim.esc(meta.judul)}</b>\n⏱ ${meta.durasi} dtk • 🎵 ${kirim.esc(suasana)}${meta.sensitif ? '\n⚠️ <b>Topik sensitif</b> — periksa dulu sebelum disetujui' : ''}\n\n${kirim.esc(meta.caption)}\n\n<code>${id}</code>`;
     const tg = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol: [[{ text: '✅ Setujui', callback_data: `ok:${id}` }, { text: '🔁 Buat ulang', callback_data: `ulang:${id}` }], [{ text: '🗑 Hapus', callback_data: `hapus:${id}` }]] });

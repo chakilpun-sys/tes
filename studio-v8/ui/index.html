@@ -309,7 +309,7 @@ async function muatAntrean() {
   try {
     ANTREAN = await api('/api/antrean'); tampilAntrean();
     const p = STATUS && STATUS.postingHariIni; const s = STATUS && STATUS.setelan;
-    $('#infoPosting').innerHTML = s ? (s.postingAktif ? `📅 Posting otomatis tiap ${String(s.jamPosting).padStart(2, '0')}.00 WIB` : '📅 Posting otomatis mati') + (p ? ` • hari ini sudah diposting (${p.cara})` : STATUS.lewatiHariIni ? ' • jadwal hari ini dilewati' : '') : '';
+    $('#infoPosting').innerHTML = s ? (s.postingAktif ? `📅 Posting otomatis tiap ${String(s.jamPosting).padStart(2, '0')}.00 WIB` : '📅 Posting otomatis mati') + (p ? ` • hari ini sudah diposting (${p.cara})` : STATUS.lewatiHariIni ? ' • jadwal hari ini dilewati' : '') + (STATUS.stok ? `<br>📦 Stok antre ${STATUS.hitung.antre} video • tercatat ${STATUS.stok.total}/${STATUS.stok.batas} • file terposting dihapus dari gudang setelah 14 hari` : '') : '';
   } catch (e) { $('#daftarVideo').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
 }
 function tampilAntrean() {

@@ -157,17 +157,52 @@ async function mulaiProduksi(env, topik, asal = 'studio') {
   return job;
 }
 
+// Indeks ringkas semua video (satu kunci KV) supaya hemat baca: [{id, status, dibuat, prioritas, terposting}]
+const BATAS_INDEKS = 300;
+const TTL_SELESAI = 120 * 86400; // catatan video terposting/dihapus disimpan 120 hari; yang menunggu/antre tidak kedaluwarsa
+async function indeks(env) { return kvGet(env, 'videos', []).then((x) => x.map((e) => (typeof e === 'string' ? { id: e } : e))); }
+/** Video lengkap. Menunggu & antre selalu dimuat semua; terposting hanya 40 terbaru. */
 async function semuaVideo(env) {
-  const ids = await kvGet(env, 'videos', []);
-  const v = await Promise.all(ids.map((id) => kvGet(env, 'video:' + id)));
+  const idx = await indeks(env);
+  const pilih = idx.filter((e) => e.status !== 'dihapus');
+  const aktif = pilih.filter((e) => !['terposting', 'gagal_posting'].includes(e.status));
+  const selesai = pilih.filter((e) => ['terposting', 'gagal_posting'].includes(e.status)).slice(0, 40);
+  const v = await Promise.all([...aktif, ...selesai].map((e) => kvGet(env, 'video:' + e.id)));
   return v.filter(Boolean);
 }
 async function simpanVideo(env, v) {
-  await kvPut(env, 'video:' + v.id, v, 60 * 86400);
-  const ids = await kvGet(env, 'videos', []); if (!ids.includes(v.id)) { ids.unshift(v.id); await kvPut(env, 'videos', ids.slice(0, 80)); }
+  const selesai = ['terposting', 'dihapus', 'gagal_posting'].includes(v.status);
+  await kvPut(env, 'video:' + v.id, v, selesai ? TTL_SELESAI : undefined);
+  const idx = await indeks(env);
+  const e = { id: v.id, status: v.status, dibuat: v.dibuat, prioritas: v.prioritas || 0, terposting: v.terposting || null };
+  const i = idx.findIndex((x) => x.id === v.id);
+  if (i >= 0) idx[i] = e; else idx.unshift(e);
+  // kalau penuh, yang dibuang lebih dulu: dihapus, lalu terposting paling lama. Menunggu/antre tidak pernah dibuang.
+  while (idx.length > BATAS_INDEKS) {
+    let j = idx.map((x) => x.status).lastIndexOf('dihapus');
+    if (j < 0) j = idx.map((x) => x.status === 'terposting' || x.status === 'gagal_posting').lastIndexOf(true);
+    if (j < 0) break;
+    idx.splice(j, 1);
+  }
+  await kvPut(env, 'videos', idx);
 }
 function urutAntrean(vs) {
   return vs.filter((v) => v.status === 'antre').sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
+}
+const hitungStatus = (idx) => ['menunggu', 'antre', 'memposting', 'terposting'].reduce((o, k) => ({ ...o, [k]: idx.filter((v) => v.status === k).length }), {});
+
+/** Bersih-bersih harian: file video di gudang dihapus 14 hari setelah terposting; data dihapus dibuang dari indeks setelah 7 hari. */
+async function bersihGudang(env) {
+  const idx = await indeks(env); const kini = Date.now(); let hapusFile = 0;
+  for (const e of idx) {
+    if (e.status !== 'terposting' || e.bersih || !e.terposting || kini - Date.parse(e.terposting) < 14 * 86400e3) continue;
+    const v = await kvGet(env, 'video:' + e.id);
+    if (v && v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); hapusFile++; }
+    e.bersih = true;
+  }
+  const sisa = idx.filter((e) => !(e.status === 'dihapus' && e.dibuat && kini - Date.parse(e.dibuat) > 7 * 86400e3));
+  await kvPut(env, 'videos', sisa);
+  return hapusFile;
 }
 
 async function aksiVideo(env, id, aksi, asal = 'studio') {
@@ -193,6 +228,8 @@ async function posting(env, v, cara) {
 
 async function cronJam(env) {
   const s = await setelan(env); const jam = sekarangWib().getUTCHours(); const hari = tanggalWib();
+  // bersih-bersih gudang tiap jam 03.00 WIB
+  if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await bersihGudang(env); }
   // posting harian
   if (s.postingAktif && jam === Number(s.jamPosting)) {
     const lewati = await kvGet(env, 'lewatiCron:' + hari);
@@ -283,8 +320,8 @@ async function tanganiTelegram(env, u, asalUrl) {
       return;
     }
     if (cmd === 'menu' && arg === 'status') {
-      const vs = await semuaVideo(env); const s = await setelan(env); const yt = !!(await env.KV.get('yt_refresh'));
-      const hit = (st) => vs.filter((v) => v.status === st).length; const p = await kvGet(env, 'posting:' + tanggalWib());
+      const h = hitungStatus(await indeks(env)); const s = await setelan(env); const yt = !!(await env.KV.get('yt_refresh'));
+      const hit = (st) => h[st] || 0; const p = await kvGet(env, 'posting:' + tanggalWib());
       return kirimPesan(env, `📊 <b>Status Studio v8</b>\nMenunggu: ${hit('menunggu')} • Antre: ${hit('antre')} • Terposting: ${hit('terposting')}\nPosting harian: ${s.postingAktif ? s.jamPosting + '.00 WIB' : 'mati'}${p ? ' (hari ini sudah: ' + p.cara + ')' : ''}\nProduksi otomatis: ${s.otomatis ? s.jamOtomatis + '.00 WIB' : 'mati'}\nYouTube: ${yt ? 'terhubung ✅' : 'belum ❌'}`, menuUtama());
     }
     const peta = { ok: 'setujui', hapus: 'hapus', ulang: 'ulang', post: 'post', utama: 'utamakan' };
@@ -339,8 +376,8 @@ async function api(req, env, ctx, url) {
   if (!(await sudahMasuk(req, env))) return json({ galat: 'belum masuk' }, 401);
   // --- dengan login ---
   if (p === '/api/status') {
-    const vs = await semuaVideo(env); const s = await setelan(env);
-    return json({ versi: VERSI, setelan: s, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: ['menunggu', 'antre', 'memposting', 'terposting'].reduce((o, k) => ({ ...o, [k]: vs.filter((v) => v.status === k).length }), {}), postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
+    const idx = await indeks(env); const s = await setelan(env);
+    return json({ versi: VERSI, setelan: s, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: hitungStatus(idx), stok: { total: idx.length, batas: BATAS_INDEKS }, postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
   }
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
   if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio') }); } catch (e) { return json({ galat: e.message }, 400); } }
