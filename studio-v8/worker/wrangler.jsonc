@@ -1,0 +1,16 @@
+// Pengaturan Cloudflare Worker "studio-v8" untuk pemasangan otomatis dari GitHub (Workers Builds).
+// Secret (STUDIO_PIN, GH_TOKEN, dll.) TIDAK ditulis di sini; tetap diatur di dashboard dan tidak hilang saat deploy.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "studio-v8",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "kv_namespaces": [
+    { "binding": "KV", "id": "20aa0e42c55d4b79a9f75cf17b989d21" }
+  ],
+  "triggers": {
+    "crons": ["0 * * * *"]
+  },
+  "observability": { "enabled": true }
+}
