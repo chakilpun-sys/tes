@@ -1,0 +1,14 @@
+// Pengaman: kalau Cloudflare Workers Builds membaca akar repo, Worker studio-v8 tetap dipasang dari studio-v8/worker.
+// Sumber utama pengaturan ada di studio-v8/worker/wrangler.jsonc (isinya harus sama).
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "studio-v8",
+  "main": "studio-v8/worker/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "kv_namespaces": [
+    { "binding": "KV", "id": "20aa0e42c55d4b79a9f75cf17b989d21" }
+  ],
+  "triggers": { "crons": ["0 * * * *"] },
+  "observability": { "enabled": true }
+}
