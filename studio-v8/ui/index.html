@@ -256,7 +256,7 @@ async function muatBerita(segar) {
           <div class="redup" style="margin-bottom:10px">Skor: tren ${b.rincian.tren} • sumber ${b.rincian.sumber} • kesegaran ${b.rincian.segar} • urgensi ${b.rincian.urgensi}${b.rincian.turun ? ' • diturunkan ' + b.rincian.turun : ''}<br>Sumber: ${esc(b.sumber.join(', ') || '-')}</div>
           <div class="baris"><button class="tombol utama" data-buat="${i}">🎬 Produksi video ini</button>${b.link ? `<a class="tombol" href="${esc(b.link)}" target="_blank" rel="noopener">Buka</a>` : ''}</div>
         </div>
-      </div>`).join('') : '<div class="kosong"><b>📭</b>Berita belum bisa dimuat. Coba ↻</div>';
+      </div>`).join('') : `<div class="kosong"><b>📭</b>Berita belum bisa dimuat. Coba ↻<br><span style="font-size:12px">${esc(Object.entries(BERITA.asal || {}).map(([k, v]) => k + ': ' + v).join(' • '))}</span></div>`;
     $('#tren').innerHTML = (BERITA.tren || []).map((t) => `<span class="chip" data-q="${esc(t.q)}">${esc(t.q)} <span class="redup">${esc(t.trafik || '')}</span></span>`).join('') || '<span class="redup">tren tidak tersedia</span>';
   } catch (e) { $('#berita').innerHTML = `<div class="kosong"><b>⚠️</b>${esc(e.message)}</div>`; }
 }

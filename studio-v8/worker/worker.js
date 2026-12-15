@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.0.0';
+const VERSI = '8.0.1';
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -90,30 +90,44 @@ function jaccard(a, b) { const A = new Set(a), B = new Set(b); let i = 0; for (c
 const ambilTag = (s, tag) => { const m = s.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)); return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : ''; };
 const bersihHtml = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
 
-async function bacaRss(url) {
+const UA_BROWSER = 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+async function bacaRss(url, namaSumber = '') {
   try {
-    const r = await fetch(url, { headers: { 'user-agent': 'Mozilla/5.0 (Linux; Android 12) StudioV8' }, cf: { cacheTtl: 600 } });
-    if (!r.ok) return [];
+    const r = await fetch(url, { headers: { 'user-agent': UA_BROWSER, accept: 'application/rss+xml, application/xml, text/xml, */*', 'accept-language': 'id-ID,id;q=0.9' }, cf: { cacheTtl: 600 } });
+    if (!r.ok) return { item: [], status: r.status };
     const x = await r.text();
-    return (x.match(/<item>[\s\S]*?<\/item>/g) || []).map((it) => ({
-      judul: bersihHtml(ambilTag(it, 'title')), link: ambilTag(it, 'link'), waktu: Date.parse(ambilTag(it, 'pubDate')) || Date.now(),
-      sumber: bersihHtml(ambilTag(it, 'source')), trafik: ambilTag(it, 'ht:approx_traffic'), berita: (it.match(/<ht:news_item_title>([\s\S]*?)<\/ht:news_item_title>/g) || []).map((t) => bersihHtml(t.replace(/<\/?ht:news_item_title>/g, '').replace(/<!\[CDATA\[|\]\]>/g, '')))
+    const item = (x.match(/<item[\s>][\s\S]*?<\/item>/g) || []).map((it) => ({
+      judul: bersihHtml(ambilTag(it, 'title')), link: bersihHtml(ambilTag(it, 'link')), waktu: Date.parse(ambilTag(it, 'pubDate') || ambilTag(it, 'dc:date')) || Date.now(),
+      sumber: bersihHtml(ambilTag(it, 'source')) || namaSumber, trafik: ambilTag(it, 'ht:approx_traffic'),
+      berita: (it.match(/<ht:news_item>[\s\S]*?<\/ht:news_item>/g) || []).map((n) => ({ judul: bersihHtml(ambilTag(n, 'ht:news_item_title')), link: bersihHtml(ambilTag(n, 'ht:news_item_url')), sumber: bersihHtml(ambilTag(n, 'ht:news_item_source')) }))
     }));
-  } catch (e) { return []; }
+    return { item, status: r.status };
+  } catch (e) { return { item: [], status: 'galat' }; }
 }
+
+// Sumber berita: Google News (sering menolak server Cloudflare) + RSS langsung media Indonesia sebagai cadangan.
+const G = 'hl=id&gl=ID&ceid=ID:id';
+const SUMBER_RSS = [
+  ['Google News', `https://news.google.com/rss?${G}`], ['Google News Nasional', `https://news.google.com/rss/headlines/section/topic/NATION?${G}`],
+  ['Google News Bisnis', `https://news.google.com/rss/headlines/section/topic/BUSINESS?${G}`], ['Google News Tekno', `https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?${G}`],
+  ['Antara', 'https://www.antaranews.com/rss/terkini.xml'], ['Detik', 'https://news.detik.com/rss'], ['Detik Finance', 'https://finance.detik.com/rss'],
+  ['CNN Indonesia', 'https://www.cnnindonesia.com/nasional/rss'], ['CNN Indonesia Ekonomi', 'https://www.cnnindonesia.com/ekonomi/rss'], ['CNN Indonesia Tekno', 'https://www.cnnindonesia.com/teknologi/rss'],
+  ['CNBC Indonesia', 'https://www.cnbcindonesia.com/news/rss'], ['Tempo', 'https://rss.tempo.co/nasional'], ['Tempo Bisnis', 'https://rss.tempo.co/bisnis'],
+  ['Republika', 'https://www.republika.co.id/rss'], ['Suara', 'https://www.suara.com/rss/news'], ['Okezone', 'https://sindikasi.okezone.com/index.php/rss/0/RSS2.0'],
+  ['Tribunnews', 'https://www.tribunnews.com/rss'], ['Liputan6', 'https://feed.liputan6.com/rss/news'], ['Kumparan', 'https://lapi.kumparan.com/v2.0/rss/']
+];
 
 async function kumpulkanBerita(env, paksa = false) {
   const cache = await kvGet(env, 'berita');
-  if (!paksa && cache && Date.now() - cache.waktu < 20 * 60 * 1000) return cache;
-  const G = 'hl=id&gl=ID&ceid=ID:id';
-  const [utama, nasional, bisnis, tekno, tren] = await Promise.all([
-    bacaRss(`https://news.google.com/rss?${G}`),
-    bacaRss(`https://news.google.com/rss/headlines/section/topic/NATION?${G}`),
-    bacaRss(`https://news.google.com/rss/headlines/section/topic/BUSINESS?${G}`),
-    bacaRss(`https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?${G}`),
-    bacaRss('https://trends.google.com/trending/rss?geo=ID')
-  ]);
-  const semua = [...utama, ...nasional, ...bisnis, ...tekno].map((b) => { const p = b.judul.lastIndexOf(' - '); return { ...b, judul: p > 20 ? b.judul.slice(0, p) : b.judul, sumber: b.sumber || (p > 20 ? b.judul.slice(p + 3) : '') }; });
+  if (!paksa && cache && cache.daftar && cache.daftar.length && Date.now() - cache.waktu < 20 * 60 * 1000) return cache;
+  const [trenR, ...hasilR] = await Promise.all([bacaRss('https://trends.google.com/trending/rss?geo=ID', 'Google Trends'), ...SUMBER_RSS.map(([n, u]) => bacaRss(u, n))]);
+  const tren = trenR.item;
+  const asal = {}; SUMBER_RSS.forEach(([n], i) => { asal[n] = hasilR[i].item.length || String(hasilR[i].status); });
+  // nama media sesungguhnya: dari tag <source>, akhiran " - Media" di judul Google News, atau nama feed (tanpa rubrik)
+  const mentah = hasilR.flatMap((h) => h.item);
+  // berita yang ikut dalam Google Trends juga dihitung sebagai sumber
+  for (const t of tren) for (const n of t.berita) if (n.judul) mentah.push({ judul: n.judul, link: n.link, sumber: n.sumber, waktu: Date.now() - 3600e3 });
+  const semua = mentah.map((b) => { const p = b.judul.lastIndexOf(' - '); const akhiran = p > 20 ? b.judul.slice(p + 3).trim() : ''; const potong = !!akhiran && (b.sumber.startsWith('Google') || akhiran.toLowerCase() === b.sumber.toLowerCase() || akhiran.length <= 22); return { ...b, judul: potong ? b.judul.slice(0, p) : b.judul, sumber: (potong && b.sumber.startsWith('Google') ? akhiran : b.sumber).replace(/ (Ekonomi|Tekno|Bisnis|Finance|Nasional)$/, '') }; }).filter((b) => b.judul && Date.now() - b.waktu < 3 * 86400e3);
   // kelompokkan berita yang membahas hal sama
   const kel = [];
   for (const b of semua) {
@@ -122,23 +136,24 @@ async function kumpulkanBerita(env, paksa = false) {
     if (!k.item.some((i) => i.judul === b.judul)) k.item.push(b);
     if (b.sumber) k.sumber.add(b.sumber);
   }
-  const trenTk = tren.map((t) => ({ tk: token(t.judul + ' ' + t.berita.join(' ')), q: t.judul, trafik: parseInt(String(t.trafik).replace(/[^0-9]/g, ''), 10) || 1000 }));
+  const trenTk = tren.map((t) => ({ tk: token(t.judul + ' ' + t.berita.map((n) => n.judul).join(' ')), q: t.judul, trafik: parseInt(String(t.trafik).replace(/[^0-9]/g, ''), 10) || 1000 }));
   const dipakai = new Set(await kvGet(env, 'dipakai', []));
   const daftar = kel.map((k) => {
     const wakil = k.item.sort((a, b) => b.waktu - a.waktu)[0];
-    const teksSemua = k.item.map((i) => i.judul).join(' ').toLowerCase();
+    const teksSemua = ' ' + k.item.map((i) => i.judul).join(' ').toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+    const ada = (w) => teksSemua.includes(' ' + w + ' ') || (w.length >= 5 && teksSemua.includes(' ' + w));
     let skorTren = 0, cocokTren = '';
     for (const t of trenTk) { const j = jaccard(k.tk, t.tk); const hit = t.tk.filter((w) => k.tk.includes(w)).length; if (hit >= 1 && (j > 0.08 || hit >= 2)) { const s = Math.min(40, 12 + Math.log10(t.trafik) * 6) * Math.min(1, hit / 2); if (s > skorTren) { skorTren = s; cocokTren = t.q; } } }
     const sumber = Math.min(30, k.sumber.size * 6 + k.item.length * 2);
     const jam = (Date.now() - Math.max(...k.item.map((i) => i.waktu))) / 3600e3;
     const segar = Math.max(0, 20 - jam * 1.2);
-    const urg = Math.min(20, KATA_URGENSI.filter((w) => teksSemua.includes(w)).length * 5);
-    const turun = KATA_TURUN.some((w) => teksSemua.includes(w)) ? -25 : 0;
+    const urg = Math.min(20, KATA_URGENSI.filter(ada).length * 5);
+    const turun = KATA_TURUN.some(ada) ? -25 : 0;
     const skor = Math.max(0, Math.round(skorTren + sumber + segar + urg + turun));
     const kunci = token(wakil.judul).slice(0, 6).join('-');
-    return { kunci, judul: wakil.judul, link: wakil.link, sumber: [...k.sumber].slice(0, 5), jumlahSumber: k.sumber.size || 1, cuplikan: k.item.slice(0, 4).map((i) => i.judul), jam: Math.round(jam * 10) / 10, tren: cocokTren, skor, rincian: { tren: Math.round(skorTren), sumber, segar: Math.round(segar), urgensi: urg, turun }, sensitif: KATA_SENSITIF.some((w) => teksSemua.includes(w)), dipakai: dipakai.has(kunci) };
+    return { kunci, judul: wakil.judul, link: wakil.link, sumber: [...k.sumber].slice(0, 5), jumlahSumber: k.sumber.size || 1, cuplikan: k.item.slice(0, 4).map((i) => i.judul), jam: Math.round(jam * 10) / 10, tren: cocokTren, skor, rincian: { tren: Math.round(skorTren), sumber, segar: Math.round(segar), urgensi: urg, turun }, sensitif: KATA_SENSITIF.some(ada), dipakai: dipakai.has(kunci) };
   }).filter((b) => b.judul.length > 25).sort((a, b) => b.skor - a.skor).slice(0, 30);
-  const hasil = { waktu: Date.now(), daftar, tren: tren.slice(0, 15).map((t) => ({ q: t.judul, trafik: t.trafik })) };
+  const hasil = { waktu: Date.now(), daftar, asal, tren: tren.slice(0, 15).map((t) => ({ q: t.judul, trafik: t.trafik })) };
   await kvPut(env, 'berita', hasil);
   return hasil;
 }
