@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.0.1';
+const VERSI = '8.0.2';
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -81,7 +81,11 @@ const kirimPesan = (env, text, tombol) => tg(env, 'sendMessage', { chat_id: env.
 
 // ====================================================================== berita & skor viral
 const KATA_URGENSI = ['anjlok', 'ambruk', 'melonjak', 'naik', 'kenaikan', 'turun', 'viral', 'heboh', 'ricuh', 'rusuh', 'demo', 'protes', 'korupsi', 'ditangkap', 'tersangka', 'darurat', 'krisis', 'mahal', 'langka', 'phk', 'pajak', 'tarif', 'utang', 'skandal', 'bocor', 'gempa', 'banjir', 'kebakaran', 'mogok', 'harga', 'subsidi', 'bbm', 'listrik', 'rupiah', 'bitcoin', 'kripto', 'saham', 'ihsg', 'dpr', 'menteri', 'presiden', 'kebijakan', 'aturan', 'larangan', 'blokir', 'judi', 'pinjol', 'gaji', 'umr', 'bansos'];
-const KATA_TURUN = ['peresmian', 'meresmikan', 'upacara', 'seremoni', 'hut ke', 'liga', 'klasemen', 'jadwal', 'skor', 'pertandingan', 'vs', 'gol', 'babak', 'piala', 'motogp', 'f1', 'zodiak', 'ramalan', 'resep', 'link live', 'streaming', 'cuaca hari ini', 'kunci jawaban', 'promo', 'diskon'];
+// iklan/spam judi & sejenisnya: dibuang total
+const POLA_SAMPAH = /\b(slot gacor|gacor|maxwin|rtp live|togel|casino|kasino|bonus new member|daftar akun|link alternatif|scatter hitam|[a-z]*toto)\b/i;
+// artikel tips/evergreen & hiburan rutin: bukan bahan satir berita
+const POLA_TURUN = /^(cara|tips|begini|simak|ini dia|inilah|daftar|link|jadwal|resep|ramalan|zodiak|kunci jawaban|spesifikasi|harga hp|review|cek)\b|\b(cara (menghilangkan|mengatasi|membuat|daftar|cek)|link download|nonton|streaming|sinopsis|lirik|trailer|kode redeem|promo|diskon)\b/i;
+const KATA_TURUN = ['championship', 'voli', 'volleyball', 'sepak bola', 'bulu tangkis', 'badminton', 'basket', 'juara', 'gasak', 'tekuk', 'bungkam', 'taklukkan', 'kalahkan', 'menang', 'imbang', 'final', 'semifinal', 'pemain', 'pelatih', 'transfer', 'stadion', 'laga', 'peresmian', 'meresmikan', 'upacara', 'seremoni', 'hut ke', 'liga', 'klasemen', 'jadwal', 'skor', 'pertandingan', 'vs', 'gol', 'babak', 'piala', 'motogp', 'f1', 'zodiak', 'ramalan', 'resep', 'link live', 'streaming', 'cuaca hari ini', 'kunci jawaban', 'promo', 'diskon'];
 const KATA_SENSITIF = ['korban', 'tewas', 'meninggal', 'buli', 'bully', 'perundungan', 'pelecehan', 'kekerasan', 'anak', 'bunuh', 'rusuh', 'kerusuhan', 'bencana', 'gempa', 'banjir', 'longsor', 'penculikan', 'sara', 'agama', 'suku', 'pembunuhan'];
 const STOP = new Set('yang dan di ke dari ini itu untuk dengan pada dalam akan tidak juga ada atau oleh karena jadi bisa sudah saat lebih soal usai jelang hingga para kata buat bagi baru masih'.split(' '));
 
@@ -127,7 +131,8 @@ async function kumpulkanBerita(env, paksa = false) {
   const mentah = hasilR.flatMap((h) => h.item);
   // berita yang ikut dalam Google Trends juga dihitung sebagai sumber
   for (const t of tren) for (const n of t.berita) if (n.judul) mentah.push({ judul: n.judul, link: n.link, sumber: n.sumber, waktu: Date.now() - 3600e3 });
-  const semua = mentah.map((b) => { const p = b.judul.lastIndexOf(' - '); const akhiran = p > 20 ? b.judul.slice(p + 3).trim() : ''; const potong = !!akhiran && (b.sumber.startsWith('Google') || akhiran.toLowerCase() === b.sumber.toLowerCase() || akhiran.length <= 22); return { ...b, judul: potong ? b.judul.slice(0, p) : b.judul, sumber: (potong && b.sumber.startsWith('Google') ? akhiran : b.sumber).replace(/ (Ekonomi|Tekno|Bisnis|Finance|Nasional)$/, '') }; }).filter((b) => b.judul && Date.now() - b.waktu < 3 * 86400e3);
+  const semua0 = mentah.map((b) => { const p = b.judul.lastIndexOf(' - '); const akhiran = p > 20 ? b.judul.slice(p + 3).trim() : ''; const potong = !!akhiran && (b.sumber.startsWith('Google') || akhiran.toLowerCase() === b.sumber.toLowerCase() || akhiran.length <= 22); return { ...b, judul: potong ? b.judul.slice(0, p) : b.judul, sumber: (potong && b.sumber.startsWith('Google') ? akhiran : b.sumber).replace(/ (Ekonomi|Tekno|Bisnis|Finance|Nasional)$/, '') }; }).filter((b) => b.judul && Date.now() - b.waktu < 3 * 86400e3);
+  const semua = semua0.filter((b) => !POLA_SAMPAH.test(b.judul));
   // kelompokkan berita yang membahas hal sama
   const kel = [];
   for (const b of semua) {
@@ -148,7 +153,7 @@ async function kumpulkanBerita(env, paksa = false) {
     const jam = (Date.now() - Math.max(...k.item.map((i) => i.waktu))) / 3600e3;
     const segar = Math.max(0, 20 - jam * 1.2);
     const urg = Math.min(20, KATA_URGENSI.filter(ada).length * 5);
-    const turun = KATA_TURUN.some(ada) ? -25 : 0;
+    const turun = (KATA_TURUN.some(ada) ? -25 : 0) + (POLA_TURUN.test(wakil.judul.trim()) ? -30 : 0);
     const skor = Math.max(0, Math.round(skorTren + sumber + segar + urg + turun));
     const kunci = token(wakil.judul).slice(0, 6).join('-');
     return { kunci, judul: wakil.judul, link: wakil.link, sumber: [...k.sumber].slice(0, 5), jumlahSumber: k.sumber.size || 1, cuplikan: k.item.slice(0, 4).map((i) => i.judul), jam: Math.round(jam * 10) / 10, tren: cocokTren, skor, rincian: { tren: Math.round(skorTren), sumber, segar: Math.round(segar), urgensi: urg, turun }, sensitif: KATA_SENSITIF.some(ada), dipakai: dipakai.has(kunci) };
