@@ -81,6 +81,8 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 | 8 | Jangka panjang: pilihan gaya v7/v8, audit TikTok, musik MP3, persiapan jual | setelah stabil |
 
 ## Daftar tunggu (dikerjakan nanti)
+- [ ] Setelan: tombol "🎙️ Buat contoh suara" menyusut jadi teks "✓ Semua 30 suara punya contoh" saat sudah lengkap (sekalian perbaikan Setelan berikutnya). Setelah 30/30 secret GEMINI_API_KEY_CONTOH boleh dihapus.
+- [ ] Kembalikan GEMINI_API_KEY ke kunci botstudio akun utama sebelum produksi berikutnya (sementara berisi kunci akun studio, 16 Des).
 
 - [ ] Saat v8 resmi rilis: privasi YouTube kembali **Publik**, nyalakan **Posting harian**, pensiunkan beta (v7).
 - [ ] Facebook: isi FB_PAGE_ID & FB_PAGE_TOKEN di GitHub Secrets, nyalakan di Setelan.
