@@ -18,6 +18,7 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 |---|---|---|---|
 | `GH_TOKEN` (token GitHub) | Cloudflare → Worker → Settings → Variables and Secrets | sesuai pilihan saat dibuat (90 hari / custom) | github.com/settings/personal-access-tokens → buat baru (repo **tes**, Actions & Contents: Read and write) → ganti nilai `GH_TOKEN` di Cloudflare |
 | `GEMINI_API_KEY` | GitHub → repo tes → Settings → Secrets → Actions | tidak kedaluwarsa (kecuali dihapus) | aistudio.google.com → Get API key → ganti secret di GitHub |
+| `GEMINI_API_KEY_CONTOH` | GitHub Secrets | tidak | kunci dari **akun studio**, khusus membuat contoh suara (Setelan → 🎙️ Buat contoh suara); produksi tetap pakai `GEMINI_API_KEY` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Cloudflare **dan** GitHub Secrets | tidak | @BotFather → `/token` (kalau perlu token baru) → ganti di **kedua** tempat |
 | `HOOK_SECRET` | Cloudflare **dan** GitHub Secrets | tidak | harus **sama persis** di kedua tempat |
 | `FB_PAGE_ID`, `FB_PAGE_TOKEN` | GitHub Secrets | token halaman bisa dicabut Facebook (ganti sandi, cabut izin) | Graph API Explorer → token pengguna (izin `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`) → tukar ke token jangka panjang → `GET /me/accounts` → salin `access_token` halaman |
@@ -42,6 +43,7 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 | Jam 19.00 tidak ada posting & tidak ada pesan bot | cron Cloudflare mati / Worker error | Cloudflare → Worker → Settings → Trigger Events (harus ada `0 * * * *`); Worker → Logs |
 | Lampu YT merah di studio | belum/terputus | Setelan → Hubungkan / Ulangi |
 | Video tidak bisa diputar di studio | file sudah dibersihkan (lebih dari 14 hari setelah tayang) atau token GitHub bermasalah | normal untuk video lama; selain itu cek `GH_TOKEN` |
+| ▶ Dengar: "belum punya contoh" | suara itu belum direkam | Setelan → 🎙️ Buat contoh suara (±10 suara/hari, lanjut otomatis besoknya) |
 | Narator membaca kalimat aneh / durasi jauh lebih panjang | model suara ikut membaca petunjuk | mesin otomatis merekam ulang; kalau tetap terjadi, laporkan ke programmer |
 
 ## Membaca log

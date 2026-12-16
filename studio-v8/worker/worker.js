@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.3.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.4.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -355,6 +355,22 @@ async function ikonRepo(env, ctx, nama) {
   return res;
 }
 
+// Contoh suara & musik untuk tombol "▶ Dengar" (dibuat alur GitHub studio-v8-contoh.yml, disimpan di repo)
+async function indeksContoh(env) {
+  const r = await gh(env, `/repos/${env.GH_REPO}/contents/studio-v8/contoh/dengar/indeks.json?ref=${env.GH_BRANCH || 'main'}`, { headers: { accept: 'application/vnd.github.raw' } });
+  if (!r.ok) return { suara: {}, musik: {}, urutan: [] };
+  return r.json();
+}
+async function berkasContoh(env, ctx, nama, v) {
+  const cache = caches.default; const kunci = new Request('https://cache.studio/contoh/' + nama + '?v=' + (v || '0'));
+  const ada = await cache.match(kunci); if (ada) return ada;
+  const r = await gh(env, `/repos/${env.GH_REPO}/contents/studio-v8/contoh/dengar/${nama}?ref=${env.GH_BRANCH || 'main'}`, { headers: { accept: 'application/vnd.github.raw' } });
+  if (!r.ok) return teks('contoh tidak ada', 404);
+  const res = new Response(await r.arrayBuffer(), { headers: { 'content-type': 'audio/mpeg', 'cache-control': 'private, max-age=2592000' } });
+  ctx.waitUntil(cache.put(kunci, res.clone()));
+  return res;
+}
+
 // ====================================================================== halaman publik (untuk Google/TikTok)
 const gayaPublik = '<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:28px 20px;line-height:1.6;color:#1b2437}h1{font-size:24px}h2{font-size:18px;margin-top:26px}a{color:#2f6fed}footer{margin-top:40px;color:#7a8499;font-size:13px}</style>';
 const kaki = '<footer><a href="/tentang">Tentang</a> · <a href="/privasi">Kebijakan Privasi</a> · <a href="/ketentuan">Ketentuan Layanan</a></footer>';
@@ -383,6 +399,8 @@ async function api(req, env, ctx, url) {
     const idx = await indeks(env); const s = await setelan(env);
     return json({ versi: VERSI, setelan: s, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: hitungStatus(idx), stok: { total: idx.filter((v) => v.status !== 'dihapus').length, batas: BATAS_INDEKS }, postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
   }
+  if (p === '/api/contoh') return json(await indeksContoh(env));
+  if (p === '/api/contoh/buat' && m === 'POST') { await picuWorkflow(env, 'studio-v8-contoh.yml', { jenis: 'semua', maks: '10' }); return json({ ok: true }); }
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
   if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio') }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []); return json((await Promise.all(ids.slice(0, 12).map((id) => kvGet(env, 'job:' + id)))).filter(Boolean)); }
@@ -407,6 +425,7 @@ export default {
       if (p === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
       if (p === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache' } });
       if (/^\/ikon-(180|192|512)\.png$/.test(p)) return ikonRepo(env, ctx, p.slice(1));
+      if (/^\/contoh\/(suara|musik)-[A-Za-z_]+\.mp3$/.test(p)) return (await sudahMasuk(req, env)) ? berkasContoh(env, ctx, p.slice(8), url.searchParams.get('v')) : teks('belum masuk', 401);
       if (p.startsWith('/api/')) return await api(req, env, ctx, url);
       if (p === '/oauth/youtube') {
         if (!(await sudahMasuk(req, env))) return Response.redirect(url.origin + '/', 302);

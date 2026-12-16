@@ -162,6 +162,8 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
       </select></label>
       <label class="f"><span>Sumber musik</span><select id="sBgm"><option value="auto">MP3 di aset/bgm bila ada, selain itu sintetis</option><option value="sintetis">Selalu sintetis</option></select></label>
       <label class="f" style="margin:0"><span>Volume musik <em id="vBgm"></em></span><input type="range" id="sBgm2" min="0.1" max="0.6" step="0.02"></label>
+      <div class="baris" style="margin-top:14px"><button class="tombol hijau" id="bDengar">▶ Dengar</button><button class="tombol" id="bContoh">🎙️ Buat contoh suara</button></div>
+      <div class="redup" id="iContoh" style="margin-top:8px">Memuat contoh…</div>
     </div>
     <h2><span class="isi">📅 Jadwal</span></h2>
     <div class="kartu">
@@ -362,7 +364,7 @@ function tutupPutar() { $('#vid').pause(); $('#vid').removeAttribute('src'); $('
 
 // ---------- setelan
 const SUARA = ['Puck', 'Charon', 'Kore', 'Fenrir', 'Aoede', 'Zephyr', 'Leda', 'Orus', 'Enceladus', 'Iapetus', 'Umbriel', 'Algieba', 'Despina', 'Erinome', 'Algenib', 'Rasalgethi', 'Laomedeia', 'Achernar', 'Alnilam', 'Schedar', 'Gacrux', 'Pulcherrima', 'Achird', 'Zubenelgenubi', 'Vindemiatrix', 'Sadachbia', 'Sadaltager', 'Sulafat', 'Callirrhoe', 'Autonoe'];
-$('#sSuara').innerHTML = SUARA.map((s) => `<option>${s}</option>`).join('');
+$('#sSuara').innerHTML = SUARA.map((s) => `<option value="${s}">${s}</option>`).join('');
 const jamOpsi = Array.from({ length: 24 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}.00</option>`).join('');
 $('#sJamPost').innerHTML = jamOpsi; $('#sJamOto').innerHTML = jamOpsi;
 const ikat = (id, out, fmt) => { const e = $(id); const f = () => ($(out).textContent = fmt(e.value)); e.oninput = f; return f; };
@@ -373,7 +375,7 @@ async function isiSetelan() {
   $('#sPostAktif').checked = s.postingAktif; $('#sJamPost').value = s.jamPosting; $('#sOto').checked = s.otomatis; $('#sJamOto').value = s.jamOtomatis;
   $('#pYt').checked = s.platform.youtube; $('#pFb').checked = s.platform.facebook; $('#pTt').checked = s.platform.tiktok; $('#sPrivasi').value = s.privasiYoutube || 'public';
   $('#sChannel').value = s.channel; $('#sChannelPendek').value = s.channelPendek;
-  fTempo(); fKata(); fBgm();
+  fTempo(); fKata(); fBgm(); muatContoh();
   $('#iYt').textContent = STATUS.youtube ? 'Terhubung ✅' : STATUS.google ? 'Belum terhubung' : 'Isi GOOGLE_CLIENT_ID dulu di Worker';
   $('#bYt').textContent = STATUS.youtube ? 'Ulangi' : 'Hubungkan';
   $('#iTg').textContent = STATUS.telegram ? 'Satu arah: hanya mengirim kabar (video siap, gagal, hasil posting + file TikTok).' : 'Isi TELEGRAM_BOT_TOKEN di Worker';
@@ -384,6 +386,68 @@ $('#bSimpan').onclick = async () => {
   const s = { suara: $('#sSuara').value, tempo: +$('#sTempo').value, targetKata: +$('#sKata').value, suasana: $('#sSuasana').value, bgm: $('#sBgm').value, volBgm: +$('#sBgm2').value, postingAktif: $('#sPostAktif').checked, jamPosting: +$('#sJamPost').value, otomatis: $('#sOto').checked, jamOtomatis: +$('#sJamOto').value, platform: { youtube: $('#pYt').checked, facebook: $('#pFb').checked, tiktok: $('#pTt').checked }, privasiYoutube: $('#sPrivasi').value, channel: $('#sChannel').value.trim() || 'Setengah Sadar', channelPendek: $('#sChannelPendek').value.trim() || 'KSS' };
   try { await api('/api/setelan', { method: 'POST', body: JSON.stringify(s) }); toast('💾 Setelan tersimpan'); muatStatus(); } catch (e) { toast('❌ ' + e.message); }
 };
+// ---------- ▶ Dengar: narator + musik sesuai setelan, diputar di HP tanpa produksi (contoh dibuat sekali oleh alur GitHub)
+let CONTOH = null, DENGAR = null;
+async function muatContoh() {
+  try { CONTOH = await api('/api/contoh'); } catch (e) { CONTOH = { suara: {}, musik: {} }; }
+  CONTOH.suara = CONTOH.suara || {}; CONTOH.musik = CONTOH.musik || {}; infoContoh();
+}
+function infoContoh() {
+  if (!CONTOH) return; const ada = CONTOH.suara; const pilih = $('#sSuara').value;
+  [...$('#sSuara').options].forEach((o) => { o.textContent = o.value + (ada[o.value] ? '  ✓' : ''); });
+  const n = SUARA.filter((x) => ada[x]).length;
+  $('#iContoh').textContent = `Contoh suara ${n}/${SUARA.length} (✓ = bisa didengar). ` + (ada[pilih] ? `▶ Dengar memutar ${pilih} + musik sesuai kecepatan & volume di atas.` : `${pilih} belum punya contoh — tekan 🎙️ Buat contoh suara (pakai kunci contoh, ±10 suara per hari).`);
+}
+function henti(pelan) {
+  const d = DENGAR; if (!d) return; DENGAR = null; clearInterval(d.jam);
+  try { d.el.pause(); } catch (e) {}
+  const t = d.ctx.currentTime; d.gM.gain.cancelScheduledValues(t); d.gM.gain.setTargetAtTime(0, t, pelan ? 0.4 : 0.03);
+  setTimeout(() => { try { d.musik.stop(); d.ctx.close(); } catch (e) {} }, pelan ? 1600 : 150);
+  $('#bDengar').textContent = '▶ Dengar';
+}
+async function dengar() {
+  if (DENGAR) return henti();
+  if (!CONTOH) await muatContoh();
+  const nama = $('#sSuara').value; const cs = CONTOH.suara[nama];
+  if (!cs) return toast(`🎙️ ${nama} belum punya contoh. Tekan "Buat contoh suara".`, 3500);
+  const suasana = $('#sSuasana').value === 'auto' ? 'santai_ironis' : $('#sSuasana').value; const cm = CONTOH.musik[suasana];
+  if (!cm) return toast('🎵 Contoh musik belum ada. Tekan "Buat contoh suara".', 3500);
+  const btn = $('#bDengar'); btn.textContent = '⏳ Memuat…';
+  const ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+  try {
+    const buf = await ctx.decodeAudioData(await (await fetch(`/contoh/${cm.file}?v=${cm.v}`)).arrayBuffer());
+    const el = new Audio(`/contoh/${cs.file}?v=${cs.v}`); el.preservesPitch = true; el.playbackRate = +$('#sTempo').value;
+    const kompres = ctx.createDynamicsCompressor(); kompres.threshold.value = -8; kompres.ratio.value = 4;
+    const akhir = ctx.createGain(); akhir.gain.value = 0.85; kompres.connect(akhir).connect(ctx.destination);
+    const gN = ctx.createGain(); gN.gain.value = cs.skala; ctx.createMediaElementSource(el).connect(gN).connect(kompres);
+    const musik = ctx.createBufferSource(); musik.buffer = buf; musik.loop = true;
+    const gM = ctx.createGain(); gM.gain.value = 0; musik.connect(gM).connect(kompres);
+    // musik merunduk saat narator bicara, sama seperti campur() di mesin produksi
+    const env = cs.env || []; const urut = env.filter((v) => v > 0.003).sort((a, b) => a - b); const pk = urut[Math.floor(urut.length * 0.9)] || 0.1;
+    const DEPAN = 0.6; musik.start(); const mulai = ctx.currentTime;
+    DENGAR = { ctx, el, musik, gM, jam: 0 }; btn.textContent = '⏹ Berhenti';
+    setTimeout(() => { if (DENGAR && DENGAR.el === el) el.play().catch((e) => { toast('❌ ' + e.message); henti(); }); }, DEPAN * 1000);
+    el.onended = () => { if (DENGAR && DENGAR.el === el) setTimeout(() => henti(true), 700); };
+    DENGAR.jam = setInterval(() => {
+      if (!DENGAR) return; el.playbackRate = +$('#sTempo').value; // geser slider sambil mendengar
+      const bicara = ctx.currentTime - mulai > DEPAN && !el.paused;
+      const e = bicara ? env[Math.floor(el.currentTime * (cs.envHz || 25))] || 0 : 0;
+      const duck = 1 - 0.62 * Math.min(1, e / pk);
+      gM.gain.setTargetAtTime(cm.skala * +$('#sBgm2').value * duck, ctx.currentTime, 0.04);
+    }, 40);
+  } catch (e) { toast('❌ Gagal memutar: ' + e.message, 4000); try { ctx.close(); } catch (x) {} DENGAR = null; btn.textContent = '▶ Dengar'; }
+}
+$('#bDengar').onclick = dengar;
+document.addEventListener('visibilitychange', () => { if (document.hidden) henti(); });
+$('#sSuara').addEventListener('change', () => { henti(); infoContoh(); });
+$('#sSuasana').addEventListener('change', () => { if (DENGAR) { henti(); dengar(); } });
+$('#bContoh').onclick = async () => {
+  const b = $('#bContoh'); b.disabled = true;
+  try { await api('/api/contoh/buat', { method: 'POST' }); toast('🎙️ Mulai membuat contoh (±3–10 menit). Hasilnya dikabarkan bot.', 4500); }
+  catch (e) { toast('❌ ' + e.message, 4000); }
+  setTimeout(() => (b.disabled = false), 60000);
+};
+
 $('#bTgUji').onclick = async () => { try { const r = await api('/api/uji-telegram', { method: 'POST' }); toast(r.ok ? '✅ Notifikasi uji terkirim' : '❌ Gagal: cek TELEGRAM_CHAT_ID'); } catch (e) { toast('❌ ' + e.message); } };
 
 // ---------- mulai

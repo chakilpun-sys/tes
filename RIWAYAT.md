@@ -31,6 +31,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - Jadwal 19.00 v8 terbukti jalan (mengirim peringatan antrean kosong).
   - 8.2.0: penghitung stok hanya video hidup; TikTok berstatus "📱 menunggu unggah manual" sampai ditandai lewat tombol "✅ Sudah di TikTok" di studio; lencana Antrean ikut menghitungnya.
   - Merek: filosofi "Kabar" = jenis konten, "Setengah Sadar" = nama akun (@kabarsetengahsadar di 3 platform). Bug video kini `[KABAR SATIR] SETENGAH SADAR`; label hook & sampul "KABAR SATIR"; sampul tidak lagi tertimpa kotak hook.
+  - 8.4.0: tombol ▶ Dengar di Setelan (narator + musik sesuai kecepatan & volume, diputar di HP tanpa produksi); contoh suara dibuat bertahap oleh alur "Contoh suara & musik" memakai kunci akun studio (GEMINI_API_KEY_CONTOH), ±10 suara/hari; contoh musik sintetis gratis.
   - 8.3.1: daftar berita bersih dari judul berbahasa Inggris & artikel sampingan Google Trends (Trends hanya menaikkan nilai), simbol &apos; dkk diperbaiki, penurun peringkat olahraga ditambah.
   - 8.3.0: studio bisa diinstal sebagai aplikasi (ikon klaper v8, tampil layar penuh); PERAWATAN.md (buku saku perawatan).
   - Pesan posting: video dikirim sebagai video (langsung bisa Bagikan → TikTok, tanpa unduh) dan caption TikTok dalam format kode (ketuk = tersalin), seperti bot v7.
