@@ -50,17 +50,22 @@ async function modelTts() {
   return urut.length ? urut : CADANGAN_TTS;
 }
 
-async function panggil(model, body, label) {
+async function panggil(model, body, label, maksCoba = 2) {
   let galat;
-  for (let coba = 0; coba < 3; coba++) {
+  for (let coba = 0; coba < maksCoba; coba++) {
     try {
       const r = await fetch(`${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KUNCI() }, body: JSON.stringify(body) });
       const teks = await r.text(); let j; try { j = JSON.parse(teks); } catch (e) { j = {}; }
       if (r.ok) return j;
       const pesan = (j.error && j.error.message) || teks.slice(0, 300);
-      galat = new Error(`${label} ${model} HTTP ${r.status}: ${pesan}`); galat.status = r.status;
-      if (r.status === 404 || r.status === 400) break; // model tidak ada / permintaan salah: ganti model
-      if (r.status === 429) await tidur(15000 * (coba + 1)); else await tidur(3000 * (coba + 1));
+      galat = new Error(`${label} ${model} HTTP ${r.status}: ${pesan.split('. For more')[0]}`); galat.status = r.status;
+      if (r.status === 404 || r.status === 400 || r.status === 403) break; // model tidak ada / permintaan ditolak: ganti model
+      if (r.status === 429) {
+        // kuota: tunggu sesuai saran server bila singkat, kalau lama langsung ganti model
+        const tunda = Number(((teks.match(/"retryDelay":\s*"(\d+)/) || [])[1]) || 0);
+        if (!tunda || tunda > 40 || coba + 1 >= maksCoba) break;
+        await tidur(tunda * 1000 + 500);
+      } else await tidur(3000 * (coba + 1));
     } catch (e) { galat = e; await tidur(3000); }
   }
   throw galat;
@@ -68,14 +73,16 @@ async function panggil(model, body, label) {
 
 /** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search) } */
 async function buatTeks(prompt, opsi = {}) {
-  const models = await modelTeks(); let galat;
+  let models = await modelTeks(); let galat;
+  // pencarian Google (grounding) kuotanya kecil: coba satu model saja, sekali; kalau gagal pemanggil memakai cadangan
+  if (opsi.cari) models = models.slice(0, 1);
   for (const m of models) {
     const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: opsi.suhu ?? 0.9, maxOutputTokens: opsi.maks || 8192 } };
     if (opsi.sistem) body.systemInstruction = { parts: [{ text: opsi.sistem }] };
     if (opsi.json) { body.generationConfig.responseMimeType = 'application/json'; if (opsi.skema) body.generationConfig.responseSchema = opsi.skema; }
     if (opsi.cari) body.tools = [{ google_search: {} }];
     try {
-      const j = await panggil(m, body, 'teks');
+      const j = await panggil(m, body, 'teks', opsi.cari ? 1 : 2);
       const c = j.candidates && j.candidates[0];
       const teks = ((c && c.content && c.content.parts) || []).map((p) => p.text || '').join('').trim();
       if (!teks) throw new Error(`teks ${m}: jawaban kosong (${(c && c.finishReason) || 'tanpa alasan'})`);

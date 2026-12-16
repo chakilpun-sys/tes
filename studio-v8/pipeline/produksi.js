@@ -43,6 +43,7 @@ async function main() {
       hasil = await buatNaskah(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
     }
     const naskah = hasil.naskah;
+    console.log('---- NASKAH TERPILIH (' + (hasil.versiPrompt || '-') + ') ----\n' + naskah.kalimat.map((k, i) => `${i + 1}. [${k.adegan || '-'}] ${k.teks}`).join('\n') + '\n---- catatan: ' + (hasil.catatan || []).join('; '));
     fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(hasil, null, 2));
     await tahap('suara', 30, `Naskah jadi (${naskah.kalimat.length} kalimat). Merekam suara narator ${setelan.suara}`);
 

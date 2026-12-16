@@ -128,13 +128,14 @@ ${CONTOH_JSON}`;
 /** Pemeriksa akhir dalam kode: batas panjang, hook, pertanyaan penutup, nama kostum dsb. */
 function periksa(n) {
   const catatan = [];
-  n.kalimat = n.kalimat.filter((k) => k && k.teks && k.teks.trim()).slice(0, 9).map((k) => ({ ...k, teks: k.teks.replace(/\s+/g, ' ').replace(/%/g, ' persen').trim() }));
+  n.kalimat = n.kalimat.map((k) => (typeof k === 'string' ? { teks: k } : k)).filter((k) => k && typeof k.teks === 'string' && k.teks.trim()).slice(0, 9).map((k) => ({ ...k, teks: k.teks.replace(/\s+/g, ' ').replace(/%/g, ' persen').trim(), tekan: Array.isArray(k.tekan) ? k.tekan : k.tekan ? String(k.tekan).split(/\s*,\s*/) : [] }));
   const hookKata = n.kalimat[0].teks.split(' ');
   if (hookKata.length > 10) { catatan.push('hook dipotong'); }
+  if (typeof n.hook === 'string') n.hook = { teks: n.hook, sorot: '' };
   if (!n.hook || !n.hook.teks) n.hook = { teks: n.kalimat[0].teks, sorot: '' };
   const akhir = n.kalimat[n.kalimat.length - 1];
   if (!/\?\s*$/.test(akhir.teks)) { akhir.teks = akhir.teks.replace(/[.!]+$/, '') + '?'; catatan.push('penutup dijadikan pertanyaan'); }
-  n.tagar = Array.from(new Set(['satir', ...(n.tagar || []).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
+  n.tagar = Array.from(new Set(['satir', ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
   if (n.judul && !/satir/i.test(n.judul)) n.judul = (n.judul + ' | Satir').slice(0, 95);
   if (!n.caption) n.caption = n.judul;
   if (!/satir/i.test(n.caption)) n.caption += ' (konten satir)';

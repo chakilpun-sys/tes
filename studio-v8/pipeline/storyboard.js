@@ -21,6 +21,8 @@ const ALIAS = {
   benda: { uang_kertas: 'lembar_uang', bitcoin: 'koin', kripto: 'koin', handphone: 'hp', ponsel: 'hp', mic: 'mikrofon', kertas: 'dokumen', surat: 'dokumen', gas: 'tabung_gas', elpiji: 'tabung_gas', beras: 'karung_beras', tv: 'tv_berita', televisi: 'tv_berita', jam: 'jam_dinding', toa: 'megafon', harga: 'label_harga', grafik: 'grafik_turun', kursi: 'kursi_empuk', kopi: 'gelas_kopi', poster: 'papan_tanda', spanduk: 'papan_tanda' }
 };
 
+/** Apa pun bentuknya (teks, daftar, kosong) jadikan daftar. Teks dipecah di koma. */
+const keDaftar = (v, pecah = true) => (Array.isArray(v) ? v : v == null || v === '' ? [] : typeof v === 'string' && pecah ? v.split(/\s*[,;]\s*/) : [v]).filter((x) => x != null && x !== '');
 const norm = (s) => String(s || '').toLowerCase().trim().replace(/[\s-]+/g, '_');
 function pilih(nilai, daftar, alias, bawaan) {
   const n = norm(nilai); if (daftar.includes(n)) return n;
@@ -40,17 +42,17 @@ function rapikanData(templat, a) {
   const d = {};
   d.latar = pilih(a.latar, LATAR, ALIAS.latar, null) || undefined;
   if (['siang', 'sore', 'malam', 'hujan'].includes(a.waktu)) d.waktu = a.waktu;
-  d.tokoh = (Array.isArray(a.tokoh) ? a.tokoh : []).slice(0, 3).map(rapikanTokoh);
-  d.benda = (Array.isArray(a.benda) ? a.benda : []).map((b) => pilih(b, BENDA, ALIAS.benda, null)).filter(Boolean).slice(0, 2);
+  d.tokoh = keDaftar(a.tokoh, false).filter((t) => typeof t === 'object' || typeof t === 'string').map((t) => (typeof t === 'string' ? { kostum: t } : t)).slice(0, 3).map(rapikanTokoh);
+  d.benda = keDaftar(a.benda).map((b) => pilih(b, BENDA, ALIAS.benda, null)).filter(Boolean).slice(0, 2);
   if (a.teksLayar) d.teksLayar = potongKata(a.teksLayar, 6);
   if (a.judul) d.judul = potongKata(a.judul, 12);
   if (a.stempel) d.stempel = potongKata(a.stempel, 2);
   if (a.kutipan) d.kutipan = potongKata(a.kutipan, 22);
   if (a.sumber) d.sumber = potongKata(a.sumber, 6);
   if (a.ticker) d.ticker = potongKata(a.ticker, 16);
-  if (Array.isArray(a.komentar)) d.komentar = a.komentar.slice(0, 5).map((k) => potongKata(k, 10));
-  if (Array.isArray(a.teksPapan)) d.teksPapan = a.teksPapan.slice(0, 3).map((k) => potongKata(k, 4));
-  if (Array.isArray(a.daftar)) d.daftar = a.daftar.slice(0, 5).map((x) => (typeof x === 'string' ? { teks: potongKata(x, 7), status: 'gagal' } : { teks: potongKata(x.teks, 7), status: ['beres', 'gagal', 'tanya', 'ya', 'tidak'].includes(x.status) ? x.status : 'gagal' }));
+  if (a.komentar) d.komentar = keDaftar(a.komentar, false).slice(0, 5).map((k) => potongKata(k, 10));
+  if (a.teksPapan) d.teksPapan = keDaftar(a.teksPapan).slice(0, 3).map((k) => potongKata(k, 4));
+  if (a.daftar) d.daftar = keDaftar(a.daftar, false).slice(0, 5).map((x) => (typeof x === 'string' ? { teks: potongKata(x, 7), status: 'gagal' } : { teks: potongKata(x.teks, 7), status: ['beres', 'gagal', 'tanya', 'ya', 'tidak'].includes(x.status) ? x.status : 'gagal' }));
   if (a.angka && typeof a.angka === 'object') {
     const num = (v, b) => { const n = Number(String(v ?? '').replace(/[^0-9.,-]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.')); return Number.isFinite(n) ? n : b; };
     d.angka = { dari: num(a.angka.dari, 0), ke: num(a.angka.ke, 100), awalan: potongKata(a.angka.awalan, 2), akhiran: potongKata(a.angka.akhiran, 2), label: potongKata(a.angka.label, 5), keterangan: potongKata(a.angka.keterangan, 12), buruk: a.angka.buruk !== false, hujan: ['uang', 'koin', 'kertas', 'konfeti'].includes(a.angka.hujan) ? a.angka.hujan : undefined };
@@ -87,7 +89,7 @@ function bangun(naskah, waktu, opsi = {}) {
   const grup = [];
   ks.forEach((k, i) => {
     const templat = pilih(k.adegan, TEMPLAT, null, 'lokasi');
-    const ar = k.arahan || {};
+    const ar = (k.arahan && typeof k.arahan === 'object') ? k.arahan : {};
     const akhir = grup[grup.length - 1];
     const maks = ['dialog', 'daftar', 'hp_komentar', 'kerumunan', 'banding'].includes(templat) ? 3 : 2;
     const durGabung = akhir && waktu.kalimat[i] && waktu.kalimat[akhir.kalimat[0]] ? waktu.kalimat[i].selesai - waktu.kalimat[akhir.kalimat[0]].mulai : 0;
@@ -142,7 +144,7 @@ function bangun(naskah, waktu, opsi = {}) {
   });
   // tandai kata tekanan & guncangan
   const kata = (waktu.kata || []).map((w) => {
-    const k = ks[w.kalimat] || {}; const tekan = (k.tekan || []).map(bersih);
+    const k = ks[w.kalimat] || {}; const tekan = keDaftar(k.tekan).flatMap((x) => String(x).split(/\s+/)).map(bersih);
     return Object.assign({}, w, { tekan: tekan.includes(bersih(w.w)) });
   });
   // batasi punch-in: maksimal 1 per kalimat
