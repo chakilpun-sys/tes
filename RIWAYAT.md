@@ -1,0 +1,41 @@
+# Riwayat Studio Video Otomatis — Kabar Setengah Sadar
+
+Repo **tes** = bengkel: tempat uji, eksperimen, dan catatan riwayat semua versi.
+Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-agent-studio`, akan diganti nama dan dibuat privat).
+
+## Peta versi
+
+| Versi | Sebutan | Ciri | Tempat | Status |
+|---|---|---|---|---|
+| v2–v4 | generasi awal | Motion grafis ikon + teks, tanpa tokoh. Gaya motivasi/keuangan, latar neon, stiker label (SALAH!, FAKTA, WASPADA). Kelemahan: adegan monoton, terasa seperti gabungan klip terpisah. | (file asli sudah dihapus; contoh tersisa di TikTok) | pensiun |
+| v6.6 | **prototipe** | Mulai berkarakter. Satu file HTML di HP; render di HP; Gemini + Cloudinary + Apps Script + Telegram. | repo `ai-agent-studio` → chakilpun-sys.github.io/ai-agent-studio/ | pensiun (digantikan beta) |
+| v7 (beta11) | **beta** | Rig karakter, naskah v3, caption kata besar, ide otomatis. Masih render di HP, jalur posting Apps Script + jembatan Cloudflare. | repo tes `studio-v7/` → chakilpun-sys.github.io/tes/studio-v7/ | **aktif memposting** |
+| v8 | **prarilis** | Dibangun ulang dari nol. HP jadi remote; render 1080p di GitHub Actions; kendali di Cloudflare Worker; bot Telegram satu arah. | repo tes `studio-v8/` → studio-v8.chakil-pun.workers.dev | uji coba |
+
+`tes-rig/` = mesin uji visual & naskah untuk v7 (dijalankan juga lewat server lokal di HP, localhost:8158).
+
+## Catatan v8 (prarilis)
+
+- **14 Des 2026** — v8.0.0 dibangun: mesin gambar 14 templat adegan, 15 kostum tokoh ber-rig, 16 latar, 34 benda, transisi, takarir kata per kata; naskah riset → 3 calon → editor/sutradara; suara Gemini Puck dengan pangkas jeda; musik & SFX sintetis; Worker (studio, antrean, cron 19.00, berita + skor 🔥); posting YouTube/FB otomatis, TikTok manual. Uji render di GitHub Actions berhasil (±1 menit).
+- **15 Des** — stok 300 video tanpa kedaluwarsa; file gudang dihapus 14 hari setelah tayang.
+- **16 Des** — pemasangan: secrets, KV, cron, Worker dipasang otomatis dari GitHub (Workers Builds).
+  - 8.0.1–8.0.2: berita dari 19 RSS media Indonesia; buang iklan judi, turunkan artikel tips & olahraga.
+  - Uji produksi pertama: gagal di storyboard (bentuk data dari AI) → diperbaiki; kuota Google Search Gemini habis → langsung pakai cadangan.
+  - **Video pertama v8 jadi** (39 dtk). Temuan: narator ikut membacakan petunjuk gaya → petunjuk dihapus + pengaman rekam ulang; pita bursa mengikuti arah berita.
+  - 8.1.0: bot Telegram **satu arah** (hanya notifikasi; video hanya dikirim saat posting untuk TikTok).
+
+## Keputusan penting
+
+- Tetap gratis; satu-satunya layanan berbayar adalah langganan Claude Pro.
+- Posting 1 video/hari; "Post sekarang" melewati jadwal 19.00 hari itu tapi boleh diulang.
+- Kendali hanya lewat studio; bot cuma kurir kabar.
+- TikTok manual (auto-post butuh audit TikTok; dipertimbangkan setelah v8 stabil).
+
+## Daftar tunggu (dikerjakan nanti)
+
+- [ ] Pindah v8 ke repo utama (ganti nama repo, privat, v6 diarsip ke `studio-v6/`, isi ulang Secrets & sambung ulang Builds) — setelah v8 lolos beberapa uji.
+- [ ] Sambungkan YouTube (OAuth) & Facebook (token halaman).
+- [ ] Studio bisa diinstal sebagai aplikasi (manifest, ikon, service worker).
+- [ ] Paket visual kecil: tokoh utama yang konsisten sepanjang video, stiker label per adegan, latar neon teknologi, stiker "KOMEN!" di penutup.
+- [ ] Musik: ganti/tambah MP3 bebas hak cipta di `studio-v8/aset/bgm/`.
+- [ ] Pertimbangkan audit TikTok setelah v8 stabil.
