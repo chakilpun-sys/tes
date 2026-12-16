@@ -86,7 +86,19 @@ function pesanRamah(e) {
 }
 
 /** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search) } */
+/** Server Google kadang penuh (503) di semua model sekaligus: tunggu lalu coba satu putaran lagi (maks 2 putaran tambahan). */
 async function buatTeks(prompt, opsi = {}) {
+  for (let putaran = 0; ; putaran++) {
+    try { return await buatTeks1(prompt, opsi); }
+    catch (e) {
+      const ramai = /HTTP (503|500|429)|high demand|overloaded|UNAVAILABLE/i.test(e.message || '');
+      if (!ramai || opsi.cari || putaran >= 2) throw e;
+      const tunggu = 40 + putaran * 40; console.warn(`[gemini] semua model sibuk, tunggu ${tunggu} dtk lalu coba lagi (putaran ${putaran + 2})`);
+      await new Promise((r) => setTimeout(r, tunggu * 1000));
+    }
+  }
+}
+async function buatTeks1(prompt, opsi = {}) {
   let models = await modelTeks(); let galat;
   // pencarian Google (grounding) kuotanya kecil: coba satu model saja, sekali; kalau gagal pemanggil memakai cadangan
   if (opsi.cari) models = models.slice(0, 1);
