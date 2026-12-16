@@ -91,7 +91,7 @@ async function buatTeks(prompt, opsi = {}) {
   for (let putaran = 0; ; putaran++) {
     try { return await buatTeks1(prompt, opsi); }
     catch (e) {
-      const ramai = /HTTP (503|500|429)|high demand|overloaded|UNAVAILABLE/i.test(e.message || '');
+      const ramai = /HTTP (503|500|504|429)|high demand|overloaded|UNAVAILABLE|tidak menjawab|server ramai/i.test(e.message || '');
       if (!ramai || opsi.cari || putaran >= 2) throw e;
       const tunggu = 40 + putaran * 40; console.warn(`[gemini] semua model sibuk, tunggu ${tunggu} dtk lalu coba lagi (putaran ${putaran + 2})`);
       await new Promise((r) => setTimeout(r, tunggu * 1000));
@@ -108,7 +108,7 @@ async function buatTeks1(prompt, opsi = {}) {
     if (opsi.json) { body.generationConfig.responseMimeType = 'application/json'; if (opsi.skema) body.generationConfig.responseSchema = opsi.skema; }
     if (opsi.cari) body.tools = [{ google_search: {} }];
     try {
-      const j = await panggil(m, body, 'teks', opsi.cari ? 1 : 2);
+      const j = await panggil(m, body, 'teks', opsi.cari ? 1 : 2, opsi.batasMs || 150000);
       const c = j.candidates && j.candidates[0];
       const teks = ((c && c.content && c.content.parts) || []).map((p) => p.text || '').join('').trim();
       if (!teks) throw new Error(`teks ${m}: jawaban kosong (${(c && c.finishReason) || 'tanpa alasan'})`);
