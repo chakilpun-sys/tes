@@ -25,7 +25,7 @@ async function main() {
   const jobId = process.env.JOB_ID || 'lokal-' + Date.now().toString(36);
   const topikMentah = (process.env.TOPIK || '').trim();
   const topik = json(topikMentah, null) || (topikMentah ? { judul: topikMentah } : { judul: 'Bitcoin anjlok, pejabat minta rakyat sabar', ringkas: 'Contoh uji' });
-  const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, channel: 'Kabar Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
+  const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
   const id = 'v' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(2, 16).replace(/[-:T]/g, '') + Math.random().toString(36).slice(2, 5);
   const dir = path.join(AKAR, 'keluaran', id); fs.mkdirSync(dir, { recursive: true });
   const log = (m) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s] ${m}`);

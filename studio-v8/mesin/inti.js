@@ -301,18 +301,19 @@
 
   // ---------------------------------------------------------------- bug merek (pojok)
   M.gambarMerek = function (ctx, env) {
-    const nama = (env.story.channel || 'KABAR SETENGAH SADAR').toUpperCase();
+    // filosofi merek: [KABAR SATIR] = jenis konten, SETENGAH SADAR = nama akun
+    const nama = (env.story.channel || 'Setengah Sadar').toUpperCase();
+    const label = (env.story.labelKonten || 'KABAR SATIR').toUpperCase();
     const t = env.t; const a = clamp(t / 0.5, 0, 1);
     ctx.save(); ctx.globalAlpha = 0.92 * a;
-    ctx.font = T.font(26, 'tebal');
-    const w = ctx.measureText(nama).width;
+    ctx.font = T.font(20, 'tebal'); const wl = ctx.measureText(label).width + 28;
+    ctx.font = T.font(26, 'tebal'); const wn = ctx.measureText(nama).width;
     const x = 52, y = 236;
-    G.isiRR(ctx, x, y - 26, w + 118, 52, 14, 'rgba(17,26,46,.78)');
-    G.isiRR(ctx, x + 8, y - 18, 78, 36, 9, M.TEMA.warna.merah);
-    T.tulis(ctx, 'SATIR', x + 47, y + 1, { ukuran: 20, warna: '#fff' });
-    // titik berkedip
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(nama, x + 100, y + 2);
+    G.isiRR(ctx, x, y - 26, wl + wn + 40, 52, 14, 'rgba(17,26,46,.78)');
+    G.isiRR(ctx, x + 8, y - 18, wl, 36, 9, M.TEMA.warna.merah);
+    T.tulis(ctx, label, x + 8 + wl / 2, y + 1, { ukuran: 20, warna: '#fff' });
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = T.font(26, 'tebal');
+    ctx.fillText(nama, x + wl + 22, y + 2);
     ctx.restore();
   };
 
@@ -470,7 +471,7 @@
     const envL = { t, frame, story, potongan: story.potongan, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
     if (!opsi.tanpaEfek) M.gambarEfek(ctx, envL);
     M.gambarMerek(ctx, envL);
-    M.gambarHook(ctx, envL);
+    if (!opsi.tanpaHook) M.gambarHook(ctx, envL);
     if (!opsi.tanpaTakarir) M.gambarTakarir(ctx, envL);
     ctx.restore();
   };

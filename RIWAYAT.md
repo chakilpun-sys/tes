@@ -30,6 +30,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - **Uji posting ujung ke ujung berhasil**: video disetujui → Post → YouTube Shorts (privasi Pribadi) ✅ + satu pesan Telegram berisi hasil, file video & caption TikTok ✅. Facebook dimatikan dulu.
   - Jadwal 19.00 v8 terbukti jalan (mengirim peringatan antrean kosong).
   - 8.2.0: penghitung stok hanya video hidup; TikTok berstatus "📱 menunggu unggah manual" sampai ditandai lewat tombol "✅ Sudah di TikTok" di studio; lencana Antrean ikut menghitungnya.
+  - Merek: filosofi "Kabar" = jenis konten, "Setengah Sadar" = nama akun (@kabarsetengahsadar di 3 platform). Bug video kini `[KABAR SATIR] SETENGAH SADAR`; label hook & sampul "KABAR SATIR"; sampul tidak lagi tertimpa kotak hook.
   - Pesan posting: video dikirim sebagai video (langsung bisa Bagikan → TikTok, tanpa unduh) dan caption TikTok dalam format kode (ketuk = tersalin), seperti bot v7.
 
 ## Keputusan penting
@@ -83,7 +84,6 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - [ ] Pindah v8 ke repo utama (ganti nama repo, privat, v6 diarsip ke `studio-v6/`, isi ulang Secrets & sambung ulang Builds) — setelah v8 lolos beberapa uji.
 - [ ] Studio bisa diinstal sebagai aplikasi (manifest, ikon, service worker).
 - [ ] Paket visual kecil: tokoh utama yang konsisten sepanjang video, stiker label per adegan, latar neon teknologi, stiker "KOMEN!" di penutup.
-- [ ] Sampul: kotak hook tertimpa judul sampul (rapikan).
 - [ ] Musik: ganti/tambah MP3 bebas hak cipta di `studio-v8/aset/bgm/`.
 - [ ] Pertimbangkan audit TikTok setelah v8 stabil.
 - [ ] Pilihan gaya visual per kanal: gaya v7 (kartun bergaris tepi, dipindah dari rig beta) dan gaya v8 (flat). Gaya v6 dilewati. Dikerjakan setelah v8 stabil & pindah ke repo utama.

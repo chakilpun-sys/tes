@@ -176,7 +176,7 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
     </div>
     <h2><span class="isi">🏷 Kanal</span></h2>
     <div class="kartu">
-      <label class="f"><span>Nama kanal (bug di video)</span><input type="text" id="sChannel"></label>
+      <label class="f"><span>Nama akun (bug di video, setelah label KABAR SATIR)</span><input type="text" id="sChannel"></label>
       <label class="f" style="margin:0"><span>Singkatan (logo meja berita)</span><input type="text" id="sChannelPendek" maxlength="6"></label>
     </div>
     <div class="baris" style="margin-top:14px"><button class="tombol utama" id="bSimpan">💾 Simpan setelan</button></div>
@@ -378,7 +378,7 @@ async function isiSetelan() {
   $('#iVersi').textContent = 'Studio v' + STATUS.versi;
 }
 $('#bSimpan').onclick = async () => {
-  const s = { suara: $('#sSuara').value, tempo: +$('#sTempo').value, targetKata: +$('#sKata').value, suasana: $('#sSuasana').value, bgm: $('#sBgm').value, volBgm: +$('#sBgm2').value, postingAktif: $('#sPostAktif').checked, jamPosting: +$('#sJamPost').value, otomatis: $('#sOto').checked, jamOtomatis: +$('#sJamOto').value, platform: { youtube: $('#pYt').checked, facebook: $('#pFb').checked, tiktok: $('#pTt').checked }, privasiYoutube: $('#sPrivasi').value, channel: $('#sChannel').value.trim() || 'Kabar Setengah Sadar', channelPendek: $('#sChannelPendek').value.trim() || 'KSS' };
+  const s = { suara: $('#sSuara').value, tempo: +$('#sTempo').value, targetKata: +$('#sKata').value, suasana: $('#sSuasana').value, bgm: $('#sBgm').value, volBgm: +$('#sBgm2').value, postingAktif: $('#sPostAktif').checked, jamPosting: +$('#sJamPost').value, otomatis: $('#sOto').checked, jamOtomatis: +$('#sJamOto').value, platform: { youtube: $('#pYt').checked, facebook: $('#pFb').checked, tiktok: $('#pTt').checked }, privasiYoutube: $('#sPrivasi').value, channel: $('#sChannel').value.trim() || 'Setengah Sadar', channelPendek: $('#sChannelPendek').value.trim() || 'KSS' };
   try { await api('/api/setelan', { method: 'POST', body: JSON.stringify(s) }); toast('💾 Setelan tersimpan'); muatStatus(); } catch (e) { toast('❌ ' + e.message); }
 };
 $('#bTgUji').onclick = async () => { try { const r = await api('/api/uji-telegram', { method: 'POST' }); toast(r.ok ? '✅ Notifikasi uji terkirim' : '❌ Gagal: cek TELEGRAM_CHAT_ID'); } catch (e) { toast('❌ ' + e.message); } };

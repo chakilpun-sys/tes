@@ -154,8 +154,8 @@ function bangun(naskah, waktu, opsi = {}) {
   const adaGrafik = adegan.find((a) => a.data.grafik && a.data.grafik.arah);
   return {
     versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
-    channel: opsi.channel || 'Kabar Setengah Sadar', channelPendek: opsi.channelPendek || 'KSS',
-    hook: { teks: potongKata(hook.teks || (ks[0] && ks[0].teks), 8), sorot: hook.sorot || '', selesai: waktu.kalimat[0] ? waktu.kalimat[0].selesai : 2.5, label: 'SATIR', tampil: !(adegan[0] && ['headline', 'teks'].includes(adegan[0].templat)) },
+    channel: opsi.channel || 'Setengah Sadar', channelPendek: opsi.channelPendek || 'KSS', labelKonten: 'KABAR SATIR',
+    hook: { teks: potongKata(hook.teks || (ks[0] && ks[0].teks), 8), sorot: hook.sorot || '', selesai: waktu.kalimat[0] ? waktu.kalimat[0].selesai : 2.5, label: 'KABAR SATIR', tampil: !(adegan[0] && ['headline', 'teks'].includes(adegan[0].templat)) },
     durasi, adegan, kata, arahPasar: adaGrafik ? adaGrafik.data.grafik.arah : null,
     kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, mulai: w.mulai, selesai: w.selesai })),
     amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30,

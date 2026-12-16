@@ -32,7 +32,7 @@ const buatKanvas = (w, h) => createCanvas(w, h);
 function renderSampul(M, story, keluar) {
   const c = createCanvas(M.W, M.H); const ctx = c.getContext('2d');
   const t = Math.min((story.hook && story.hook.selesai) || 1.5, M.durasi(story) - 0.1);
-  M.renderFrame(ctx, story, Math.floor(t * M.FPS), { buatKanvas, tanpaTakarir: true });
+  M.renderFrame(ctx, story, Math.floor(t * M.FPS), { buatKanvas, tanpaTakarir: true, tanpaHook: true });
   // gelapkan & tulis judul sampul
   ctx.fillStyle = 'rgba(10,12,24,0.45)'; ctx.fillRect(0, 0, M.W, M.H);
   const teks = (story.judulSampul || (story.hook && story.hook.teks) || story.judul || '').toUpperCase();
@@ -45,7 +45,7 @@ function renderSampul(M, story, keluar) {
     ctx.fillStyle = i % 2 ? '#FFC93C' : '#FFFFFF'; ctx.fillText(b, 0, y);
   });
   ctx.restore();
-  M.teks.pil(ctx, 'SATIR', 540, 1420, { ukuran: 48, latar: '#FF4D4D', warna: '#fff', jenis: 'tebal', pad: 40 });
+  M.teks.pil(ctx, story.labelKonten || 'KABAR SATIR', 540, 1420, { ukuran: 48, latar: '#FF4D4D', warna: '#fff', jenis: 'tebal', pad: 40 });
   fs.writeFileSync(keluar, c.toBuffer('image/jpeg', 90));
 }
 
