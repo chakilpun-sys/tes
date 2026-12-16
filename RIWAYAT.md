@@ -31,6 +31,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - Jadwal 19.00 v8 terbukti jalan (mengirim peringatan antrean kosong).
   - 8.2.0: penghitung stok hanya video hidup; TikTok berstatus "📱 menunggu unggah manual" sampai ditandai lewat tombol "✅ Sudah di TikTok" di studio; lencana Antrean ikut menghitungnya.
   - Merek: filosofi "Kabar" = jenis konten, "Setengah Sadar" = nama akun (@kabarsetengahsadar di 3 platform). Bug video kini `[KABAR SATIR] SETENGAH SADAR`; label hook & sampul "KABAR SATIR"; sampul tidak lagi tertimpa kotak hook.
+  - 8.4.1: ▶ Dengar: kecepatan diolah sendiri (WSOLA, seperti atempo) karena Chrome Android mengabaikan playbackRate; contoh diunduh & diolah lebih dulu di latar belakang; geser kecepatan saat memutar → mulai ulang otomatis; tombol ↺ kembali ke bawaan di tiap slider; perkiraan detik naskah ikut kecepatan; tombol contoh menyusut saat 30/30.
   - 8.4.0: tombol ▶ Dengar di Setelan (narator + musik sesuai kecepatan & volume, diputar di HP tanpa produksi); contoh suara dibuat bertahap oleh alur "Contoh suara & musik" memakai kunci akun studio (GEMINI_API_KEY_CONTOH), ±10 suara/hari; contoh musik sintetis gratis.
   - 8.3.1: daftar berita bersih dari judul berbahasa Inggris & artikel sampingan Google Trends (Trends hanya menaikkan nilai), simbol &apos; dkk diperbaiki, penurun peringkat olahraga ditambah.
   - 8.3.0: studio bisa diinstal sebagai aplikasi (ikon klaper v8, tampil layar penuh); PERAWATAN.md (buku saku perawatan).
@@ -81,7 +82,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 | 8 | Jangka panjang: pilihan gaya v7/v8, audit TikTok, musik MP3, persiapan jual | setelah stabil |
 
 ## Daftar tunggu (dikerjakan nanti)
-- [ ] Setelan: tombol "🎙️ Buat contoh suara" menyusut jadi teks "✓ Semua 30 suara punya contoh" saat sudah lengkap (sekalian perbaikan Setelan berikutnya). Setelah 30/30 secret GEMINI_API_KEY_CONTOH boleh dihapus.
+- [x] Tombol contoh menyusut saat 30/30 (8.4.1). Setelah 30/30 secret GEMINI_API_KEY_CONTOH boleh dihapus.
 - [x] Kunci rapi (16 Des): GEMINI_API_KEY = akun utama (produksi), GEMINI_API_KEY_CONTOH = akun studio (contoh suara).
 
 - [x] Rilis v8 (16 Des): privasi YouTube **Publik**, **Posting harian** 19.00 ON, jadwal beta (pemicu Apps Script) dihapus.

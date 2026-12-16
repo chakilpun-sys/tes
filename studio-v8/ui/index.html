@@ -74,6 +74,7 @@ textarea:focus,select:focus,input:focus{border-color:var(--kuning)}
 label.f{display:block;margin:0 0 14px}
 label.f>span{display:flex;justify-content:space-between;font-weight:700;margin-bottom:7px;font-size:14px}
 label.f>span em{font-style:normal;color:var(--kuning)}
+label.f>span .reset{margin-left:auto;margin-right:10px;border:0;border-radius:8px;padding:2px 9px;background:var(--kartu2);color:var(--redup);font-weight:700;font-size:12.5px;cursor:pointer}
 select,input[type=text],input[type=number]{width:100%;background:var(--bg);border:1px solid var(--garis);border-radius:12px;padding:11px 12px;outline:none;min-height:44px}
 input[type=range]{width:100%;accent-color:var(--kuning)}
 .sakelar{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--garis)}
@@ -368,14 +369,15 @@ $('#sSuara').innerHTML = SUARA.map((s) => `<option value="${s}">${s}</option>`).
 const jamOpsi = Array.from({ length: 24 }, (_, i) => `<option value="${i}">${String(i).padStart(2, '0')}.00</option>`).join('');
 $('#sJamPost').innerHTML = jamOpsi; $('#sJamOto').innerHTML = jamOpsi;
 const ikat = (id, out, fmt) => { const e = $(id); const f = () => ($(out).textContent = fmt(e.value)); e.oninput = f; return f; };
-const fTempo = ikat('#sTempo', '#vTempo', (v) => '×' + Number(v).toFixed(2)), fKata = ikat('#sKata', '#vKata', (v) => v + ' kata ≈ ' + Math.round(v / 2.75) + ' dtk'), fBgm = ikat('#sBgm2', '#vBgm', (v) => Math.round(v * 100) + '%');
+const fTempo0 = ikat('#sTempo', '#vTempo', (v) => '×' + Number(v).toFixed(2)), fKata = ikat('#sKata', '#vKata', (v) => v + ' kata ≈ ' + Math.round(v / (2.55 * +$('#sTempo').value)) + ' dtk'), fBgm = ikat('#sBgm2', '#vBgm', (v) => Math.round(v * 100) + '%');
+const fTempo = () => { fTempo0(); fKata(); }; $('#sTempo').oninput = fTempo; // perkiraan detik ikut kecepatan
 async function isiSetelan() {
   await muatStatus(); if (!STATUS) return; const s = STATUS.setelan;
   $('#sSuara').value = s.suara; $('#sTempo').value = s.tempo; $('#sKata').value = s.targetKata; $('#sSuasana').value = s.suasana; $('#sBgm').value = s.bgm || 'auto'; $('#sBgm2').value = s.volBgm;
   $('#sPostAktif').checked = s.postingAktif; $('#sJamPost').value = s.jamPosting; $('#sOto').checked = s.otomatis; $('#sJamOto').value = s.jamOtomatis;
   $('#pYt').checked = s.platform.youtube; $('#pFb').checked = s.platform.facebook; $('#pTt').checked = s.platform.tiktok; $('#sPrivasi').value = s.privasiYoutube || 'public';
   $('#sChannel').value = s.channel; $('#sChannelPendek').value = s.channelPendek;
-  fTempo(); fKata(); fBgm(); muatContoh();
+  fTempo(); fKata(); fBgm(); cekBawaan(); muatContoh();
   $('#iYt').textContent = STATUS.youtube ? 'Terhubung ✅' : STATUS.google ? 'Belum terhubung' : 'Isi GOOGLE_CLIENT_ID dulu di Worker';
   $('#bYt').textContent = STATUS.youtube ? 'Ulangi' : 'Hubungkan';
   $('#iTg').textContent = STATUS.telegram ? 'Satu arah: hanya mengirim kabar (video siap, gagal, hasil posting + file TikTok).' : 'Isi TELEGRAM_BOT_TOKEN di Worker';
@@ -387,66 +389,125 @@ $('#bSimpan').onclick = async () => {
   try { await api('/api/setelan', { method: 'POST', body: JSON.stringify(s) }); toast('💾 Setelan tersimpan'); muatStatus(); } catch (e) { toast('❌ ' + e.message); }
 };
 // ---------- ▶ Dengar: narator + musik sesuai setelan, diputar di HP tanpa produksi (contoh dibuat sekali oleh alur GitHub)
-let CONTOH = null, DENGAR = null;
+let CONTOH = null, DENGAR = null, KTX = null;
+const DEKODE = new Map(), REGANG = new Map(); // url → AudioBuffer ; suara@tempo → Float32Array
+const pengolah = () => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 48000);
+async function ambilBuffer(url) { // unduh + olah sekali, lalu disimpan di memori
+  if (!DEKODE.has(url)) DEKODE.set(url, fetch(url).then((r) => { if (!r.ok) throw new Error('contoh HTTP ' + r.status); return r.arrayBuffer(); }).then((ab) => pengolah().decodeAudioData(ab)).catch((e) => { DEKODE.delete(url); throw e; }));
+  return DEKODE.get(url);
+}
+/** Regangkan waktu tanpa mengubah nada (WSOLA, sejenis atempo di mesin produksi). */
+function regang(x, sr, tempo) {
+  if (Math.abs(tempo - 1) < 0.004) return x;
+  const N = Math.round(sr * 0.04) & ~1, Hs = N / 2, Ha = Hs * tempo, tol = Math.round(sr * 0.012), L = Hs;
+  const panjang = Math.round(x.length / tempo), y = new Float32Array(panjang + N), w = new Float32Array(panjang + N);
+  const win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N);
+  const korelasi = (p, q, step) => { let s = 0; for (let i = 0; i < L; i += step) s += x[p + i] * x[q + i]; return s; };
+  let lalu = 0;
+  for (let k = 0; ; k++) {
+    const nominal = Math.round(k * Ha), keluar = k * Hs;
+    if (nominal + N + tol >= x.length || keluar >= panjang) break;
+    let pos = nominal;
+    if (k > 0) {
+      const acuan = lalu + Hs; let terbaik = -Infinity;
+      for (let d = -tol; d <= tol; d += 4) { const q = nominal + d; if (q < 0) continue; const c = korelasi(acuan, q, 8); if (c > terbaik) { terbaik = c; pos = q; } }
+      const kasar = pos; terbaik = -Infinity;
+      for (let d = -3; d <= 3; d++) { const q = kasar + d; if (q < 0) continue; const c = korelasi(acuan, q, 2); if (c > terbaik) { terbaik = c; pos = q; } }
+    }
+    for (let i = 0; i < N; i++) { y[keluar + i] += x[pos + i] * win[i]; w[keluar + i] += win[i]; }
+    lalu = pos;
+  }
+  for (let i = 0; i < panjang; i++) if (w[i] > 0.05) y[i] /= w[i];
+  return y.subarray(0, panjang);
+}
+async function suaraTerregang(cs, tempo) {
+  const kunci = cs.file + '@' + tempo.toFixed(2);
+  if (!REGANG.has(kunci)) {
+    const buf = await ambilBuffer(`/contoh/${cs.file}?v=${cs.v}`);
+    await new Promise((r) => setTimeout(r, 0)); // beri waktu layar memperbarui tombol
+    REGANG.set(kunci, regang(buf.getChannelData(0), buf.sampleRate, tempo));
+    if (REGANG.size > 6) REGANG.delete(REGANG.keys().next().value);
+  }
+  return REGANG.get(kunci);
+}
+const pilihanDengar = () => { const nama = $('#sSuara').value; const suasana = $('#sSuasana').value === 'auto' ? 'santai_ironis' : $('#sSuasana').value; return { nama, cs: CONTOH && CONTOH.suara[nama], cm: CONTOH && CONTOH.musik[suasana], tempo: +$('#sTempo').value }; };
+function siapkanDulu() { // unduh & olah di latar belakang supaya tombol langsung bunyi
+  const { cs, cm, tempo } = pilihanDengar(); if (!cs || !cm) return;
+  ambilBuffer(`/contoh/${cm.file}?v=${cm.v}`).catch(() => {});
+  suaraTerregang(cs, tempo).catch(() => {});
+}
 async function muatContoh() {
   try { CONTOH = await api('/api/contoh'); } catch (e) { CONTOH = { suara: {}, musik: {} }; }
-  CONTOH.suara = CONTOH.suara || {}; CONTOH.musik = CONTOH.musik || {}; infoContoh();
+  CONTOH.suara = CONTOH.suara || {}; CONTOH.musik = CONTOH.musik || {}; infoContoh(); siapkanDulu();
 }
 function infoContoh() {
   if (!CONTOH) return; const ada = CONTOH.suara; const pilih = $('#sSuara').value;
   [...$('#sSuara').options].forEach((o) => { o.textContent = o.value + (ada[o.value] ? '  ✓' : ''); });
-  const n = SUARA.filter((x) => ada[x]).length;
-  $('#iContoh').textContent = `Contoh suara ${n}/${SUARA.length} (✓ = bisa didengar). ` + (ada[pilih] ? `▶ Dengar memutar ${pilih} + musik sesuai kecepatan & volume di atas.` : `${pilih} belum punya contoh — tekan 🎙️ Buat contoh suara (pakai kunci contoh, ±10 suara per hari).`);
+  const n = SUARA.filter((x) => ada[x]).length; const lengkap = n >= SUARA.length;
+  $('#bContoh').style.display = lengkap ? 'none' : '';
+  $('#iContoh').textContent = (lengkap ? `✓ Semua ${n} suara punya contoh. ` : `Contoh suara ${n}/${SUARA.length} (✓ = bisa didengar). `) + (ada[pilih] ? `▶ Dengar memutar ${pilih} + musik sesuai kecepatan & volume di atas.` : `${pilih} belum punya contoh — tekan 🎙️ Buat contoh suara (±10 suara per hari).`);
 }
 function henti(pelan) {
   const d = DENGAR; if (!d) return; DENGAR = null; clearInterval(d.jam);
-  try { d.el.pause(); } catch (e) {}
-  const t = d.ctx.currentTime; d.gM.gain.cancelScheduledValues(t); d.gM.gain.setTargetAtTime(0, t, pelan ? 0.4 : 0.03);
-  setTimeout(() => { try { d.musik.stop(); d.ctx.close(); } catch (e) {} }, pelan ? 1600 : 150);
+  const t = KTX.currentTime; try { d.narasi.onended = null; d.narasi.stop(); } catch (e) {}
+  d.gM.gain.cancelScheduledValues(t); d.gM.gain.setTargetAtTime(0, t, pelan ? 0.4 : 0.03);
+  setTimeout(() => { try { d.musik.stop(); } catch (e) {} }, pelan ? 1600 : 150);
   $('#bDengar').textContent = '▶ Dengar';
 }
 async function dengar() {
   if (DENGAR) return henti();
   if (!CONTOH) await muatContoh();
-  const nama = $('#sSuara').value; const cs = CONTOH.suara[nama];
+  const { nama, cs, cm, tempo } = pilihanDengar();
   if (!cs) return toast(`🎙️ ${nama} belum punya contoh. Tekan "Buat contoh suara".`, 3500);
-  const suasana = $('#sSuasana').value === 'auto' ? 'santai_ironis' : $('#sSuasana').value; const cm = CONTOH.musik[suasana];
   if (!cm) return toast('🎵 Contoh musik belum ada. Tekan "Buat contoh suara".', 3500);
-  const btn = $('#bDengar'); btn.textContent = '⏳ Memuat…';
-  const ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
+  KTX = KTX || new (window.AudioContext || window.webkitAudioContext)(); KTX.resume();
+  const btn = $('#bDengar'); btn.textContent = '⏳ Memuat…'; const tanda = {}; DENGAR = { tanda, jam: 0, muat: true };
   try {
-    const buf = await ctx.decodeAudioData(await (await fetch(`/contoh/${cm.file}?v=${cm.v}`)).arrayBuffer());
-    const el = new Audio(`/contoh/${cs.file}?v=${cs.v}`); el.preservesPitch = true; el.playbackRate = +$('#sTempo').value;
+    const [bm, y] = await Promise.all([ambilBuffer(`/contoh/${cm.file}?v=${cm.v}`), suaraTerregang(cs, tempo)]);
+    if (!DENGAR || DENGAR.tanda !== tanda) return; // dibatalkan saat memuat
+    const ctx = KTX; const bn = ctx.createBuffer(1, y.length, 48000); bn.copyToChannel(y, 0);
     const kompres = ctx.createDynamicsCompressor(); kompres.threshold.value = -8; kompres.ratio.value = 4;
     const akhir = ctx.createGain(); akhir.gain.value = 0.85; kompres.connect(akhir).connect(ctx.destination);
-    const gN = ctx.createGain(); gN.gain.value = cs.skala; ctx.createMediaElementSource(el).connect(gN).connect(kompres);
-    const musik = ctx.createBufferSource(); musik.buffer = buf; musik.loop = true;
+    const narasi = ctx.createBufferSource(); narasi.buffer = bn; const gN = ctx.createGain(); gN.gain.value = cs.skala; narasi.connect(gN).connect(kompres);
+    const musik = ctx.createBufferSource(); musik.buffer = bm; musik.loop = true;
     const gM = ctx.createGain(); gM.gain.value = 0; musik.connect(gM).connect(kompres);
     // musik merunduk saat narator bicara, sama seperti campur() di mesin produksi
     const env = cs.env || []; const urut = env.filter((v) => v > 0.003).sort((a, b) => a - b); const pk = urut[Math.floor(urut.length * 0.9)] || 0.1;
-    const DEPAN = 0.6; musik.start(); const mulai = ctx.currentTime;
-    DENGAR = { ctx, el, musik, gM, jam: 0 }; btn.textContent = '⏹ Berhenti';
-    setTimeout(() => { if (DENGAR && DENGAR.el === el) el.play().catch((e) => { toast('❌ ' + e.message); henti(); }); }, DEPAN * 1000);
-    el.onended = () => { if (DENGAR && DENGAR.el === el) setTimeout(() => henti(true), 700); };
+    const DEPAN = 0.6, t0 = ctx.currentTime + 0.05, tN = t0 + DEPAN;
+    musik.start(t0); narasi.start(tN);
+    narasi.onended = () => { if (DENGAR && DENGAR.narasi === narasi) setTimeout(() => henti(true), 700); };
+    DENGAR = { tanda, narasi, musik, gM, tempo, jam: 0 }; btn.textContent = '⏹ Berhenti';
     DENGAR.jam = setInterval(() => {
-      if (!DENGAR) return; el.playbackRate = +$('#sTempo').value; // geser slider sambil mendengar
-      const bicara = ctx.currentTime - mulai > DEPAN && !el.paused;
-      const e = bicara ? env[Math.floor(el.currentTime * (cs.envHz || 25))] || 0 : 0;
+      const t = ctx.currentTime - tN; // detik sejak narator mulai (waktu diputar)
+      const e = t > 0 ? env[Math.floor(t * tempo * (cs.envHz || 25))] || 0 : 0; // amplop pada waktu asli rekaman
       const duck = 1 - 0.62 * Math.min(1, e / pk);
       gM.gain.setTargetAtTime(cm.skala * +$('#sBgm2').value * duck, ctx.currentTime, 0.04);
     }, 40);
-  } catch (e) { toast('❌ Gagal memutar: ' + e.message, 4000); try { ctx.close(); } catch (x) {} DENGAR = null; btn.textContent = '▶ Dengar'; }
+  } catch (e) { toast('❌ Gagal memutar: ' + e.message, 4000); DENGAR = null; btn.textContent = '▶ Dengar'; }
 }
 $('#bDengar').onclick = dengar;
 document.addEventListener('visibilitychange', () => { if (document.hidden) henti(); });
-$('#sSuara').addEventListener('change', () => { henti(); infoContoh(); });
-$('#sSuasana').addEventListener('change', () => { if (DENGAR) { henti(); dengar(); } });
+$('#sSuara').addEventListener('change', () => { henti(); infoContoh(); siapkanDulu(); });
+$('#sSuasana').addEventListener('change', () => { siapkanDulu(); if (DENGAR) { henti(); dengar(); } });
+let jedaTempo = 0;
+$('#sTempo').addEventListener('input', () => { clearTimeout(jedaTempo); jedaTempo = setTimeout(() => { siapkanDulu(); if (DENGAR && DENGAR.narasi && Math.abs(DENGAR.tempo - +$('#sTempo').value) > 0.004) { henti(); dengar(); } }, 350); });
 $('#bContoh').onclick = async () => {
   const b = $('#bContoh'); b.disabled = true;
   try { await api('/api/contoh/buat', { method: 'POST' }); toast('🎙️ Mulai membuat contoh (±3–10 menit). Hasilnya dikabarkan bot.', 4500); }
   catch (e) { toast('❌ ' + e.message, 4000); }
   setTimeout(() => (b.disabled = false), 60000);
 };
+
+// ---------- tombol ↺ kembali ke nilai bawaan (muncul hanya kalau slider bergeser)
+const BAWAAN = { sTempo: [1.08, (v) => '×' + v.toFixed(2)], sKata: [80, (v) => v + ' kata'], sBgm2: [0.3, (v) => Math.round(v * 100) + '%'] };
+for (const [id, [nilai, fmt]] of Object.entries(BAWAAN)) {
+  const el = $('#' + id); const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'reset'; tb.textContent = '↺ ' + fmt(nilai); tb.title = 'Kembalikan ke bawaan';
+  el.closest('label').querySelector('span').insertBefore(tb, el.closest('label').querySelector('span em'));
+  const cek = () => { tb.style.visibility = Math.abs(+el.value - nilai) > 1e-6 ? 'visible' : 'hidden'; };
+  tb.onclick = (e) => { e.preventDefault(); el.value = nilai; el.dispatchEvent(new Event('input')); };
+  el.addEventListener('input', cek); BAWAAN[id].push(cek);
+}
+const cekBawaan = () => Object.values(BAWAAN).forEach((b) => b[2] && b[2]());
 
 $('#bTgUji').onclick = async () => { try { const r = await api('/api/uji-telegram', { method: 'POST' }); toast(r.ok ? '✅ Notifikasi uji terkirim' : '❌ Gagal: cek TELEGRAM_CHAT_ID'); } catch (e) { toast('❌ ' + e.message); } };
 
