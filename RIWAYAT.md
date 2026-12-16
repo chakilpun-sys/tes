@@ -52,6 +52,29 @@ Alasan: berita viral belum tentu ada tiap hari, dan video berita cepat basi; sat
   - Video berita: **wajib setuju manual** (risiko fakta/sensitif).
   - Video keseharian: opsi setuju otomatis ("tidak dihapus dalam 12 jam = setuju"), diaktifkan setelah ±2 minggu hasil terbukti konsisten.
 
+## Rancangan: Optimasi kuota → kualitas (disetujui 16 Des 2026)
+
+Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks Gemini, GitHub Actions, Cloudflare banyak menganggur. Boros di tahap murah (teks), hemat di tahap mahal (suara).
+
+1. **Turnamen naskah**: 6–9 calon dari sudut berbeda → juri AI dengan rubrik tetap (hook 3 dtk, punchline, relate, akurasi, panjang) → 2 finalis di-punch-up → pemenang saja yang direkam. Anggaran maks ±6 panggilan teks/video; kuota tipis → turun ke mode hemat.
+2. **Seleksi topik "potensi lucu"**: AI menilai 10 berita teratas sekaligus; produksi otomatis memilih yang viral + bisa dilucukan.
+3. **Belajar dari penonton** (setelah rilis): baca retensi & penonton per video via YouTube Analytics API (gratis, izin baca tambahan) → kesimpulan mingguan jadi pedoman naskah (pakai tag versi naskah).
+4. **Pemeriksa visual otomatis** (belakangan): AI memeriksa cuplikan gambar sebelum video sampai ke pemilik.
+
+## Peta jalan (urut urgensi)
+
+| Fase | Isi | Kapan |
+|---|---|---|
+| 0 | Penghitung stok + status TikTok manual | sebelum gladi |
+| 1 | Gladi bersih (privasi Pribadi, jadwal otomatis jam terdekat) | 1 hari |
+| 2 | **Rilis**: Publik, 19.00, posting harian ON, beta pensiun (+FB opsional) | hari berikutnya bila gladi lolos |
+| 3 | Turnamen naskah + seleksi potensi lucu | minggu 1 setelah rilis |
+| 4 | Mode Keseharian + autopilot stok + prioritas berita/tanda basi + latar baru | minggu 1–2 |
+| 5 | Pindah ke repo utama (privat, ganti nama) | minggu 2–3 |
+| 6 | Belajar dari penonton (butuh ±15 video publik) | minggu 3–4 |
+| 7 | Kenyamanan & visual: instal aplikasi, sampul, paket visual, setuju otomatis keseharian, pemeriksa visual | bulan 1, bertahap |
+| 8 | Jangka panjang: pilihan gaya v7/v8, audit TikTok, musik MP3, persiapan jual | setelah stabil |
+
 ## Daftar tunggu (dikerjakan nanti)
 
 - [ ] Penghitung stok di tab Antrean: hitung hanya video hidup (menunggu/antre/terposting), bukan catatan yang sudah dihapus.
