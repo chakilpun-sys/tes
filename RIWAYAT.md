@@ -40,3 +40,4 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
 - [ ] Sampul: kotak hook tertimpa judul sampul (rapikan).
 - [ ] Musik: ganti/tambah MP3 bebas hak cipta di `studio-v8/aset/bgm/`.
 - [ ] Pertimbangkan audit TikTok setelah v8 stabil.
+- [ ] Pilihan gaya visual per kanal: gaya v7 (kartun bergaris tepi, dipindah dari rig beta) dan gaya v8 (flat). Gaya v6 dilewati. Dikerjakan setelah v8 stabil & pindah ke repo utama.
