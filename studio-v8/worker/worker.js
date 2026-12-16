@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.1.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.1.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -229,8 +229,8 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan: ' + id);
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
-  else if (aksi === 'hapus') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); } }
-  else if (aksi === 'ulang') { v.status = 'dihapus'; await simpanVideo(env, v); const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal); return { v, job }; }
+  else if (aksi === 'hapus') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } }
+  else if (aksi === 'ulang') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } await simpanVideo(env, v); const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal); return { v, job }; }
   else if (aksi === 'post') { await kvPut(env, 'lewatiCron:' + tanggalWib(), true, 2 * 86400); return { v: await posting(env, v, 'manual') }; }
   else throw new Error('Aksi tidak dikenal');
   await simpanVideo(env, v);

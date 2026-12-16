@@ -37,5 +37,6 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
 - [ ] Sambungkan YouTube (OAuth) & Facebook (token halaman).
 - [ ] Studio bisa diinstal sebagai aplikasi (manifest, ikon, service worker).
 - [ ] Paket visual kecil: tokoh utama yang konsisten sepanjang video, stiker label per adegan, latar neon teknologi, stiker "KOMEN!" di penutup.
+- [ ] Sampul: kotak hook tertimpa judul sampul (rapikan).
 - [ ] Musik: ganti/tambah MP3 bebas hak cipta di `studio-v8/aset/bgm/`.
 - [ ] Pertimbangkan audit TikTok setelah v8 stabil.
