@@ -69,6 +69,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 |---|---|---|
 | 0–1 | Gladi bersih = uji-uji v8 16 Des (lolos) + penghitung stok & status TikTok manual (8.2.0) | ✅ 16 Des |
 | 2 | **Rilis**: Publik, 19.00, posting harian ON, beta pensiun (+FB opsional) | hari berikutnya bila gladi lolos |
+| 2b | **PERAWATAN.md**: buku saku "kalau muncul X, lakukan Y", cara memperbarui token (GitHub, Facebook, YouTube, Gemini), cara membaca log — untuk pemilik & programmer; jaga-jaga bila langganan Claude tidak diperpanjang | tepat setelah rilis |
 | 3 | Turnamen naskah + seleksi potensi lucu | minggu 1 setelah rilis |
 | 4 | Mode Keseharian + autopilot stok + prioritas berita/tanda basi + latar baru | minggu 1–2 |
 | 5 | Pindah ke repo utama (privat, ganti nama) | minggu 2–3 |
