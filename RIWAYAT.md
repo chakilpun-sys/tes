@@ -25,6 +25,11 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - 8.1.0: bot Telegram **satu arah** (hanya notifikasi; video hanya dikirim saat posting untuk TikTok).
   - Produksi kedua berhasil (narasi 28,8 dtk, petunjuk tidak terbaca lagi) tapi tahap naskah 12,5 menit karena Gemini 429 + 503 → batas waktu 90 dtk per panggilan, langsung ganti model saat server ramai, pesan gagal yang mudah dipahami, riset digabung ke penulis (2 panggilan teks per video, bukan 4).
 
+  - 8.1.2: halaman publik /tentang, /privasi, /ketentuan (syarat Google OAuth, nanti juga audit TikTok).
+  - YouTube tersambung (OAuth akun studio, aplikasi Google "Studio v8" status In production).
+  - **Uji posting ujung ke ujung berhasil**: video disetujui → Post → YouTube Shorts (privasi Pribadi) ✅ + satu pesan Telegram berisi hasil, file video & caption TikTok ✅. Facebook dimatikan dulu.
+  - Jadwal 19.00 v8 terbukti jalan (mengirim peringatan antrean kosong).
+
 ## Keputusan penting
 
 - Tetap gratis; satu-satunya layanan berbayar adalah langganan Claude Pro.
@@ -34,8 +39,11 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
 
 ## Daftar tunggu (dikerjakan nanti)
 
+- [ ] Penghitung stok di tab Antrean: hitung hanya video hidup (menunggu/antre/terposting), bukan catatan yang sudah dihapus.
+- [ ] Saat v8 resmi rilis: privasi YouTube kembali **Publik**, nyalakan **Posting harian**, pensiunkan beta (v7).
+- [ ] Facebook: isi FB_PAGE_ID & FB_PAGE_TOKEN di GitHub Secrets, nyalakan di Setelan.
+
 - [ ] Pindah v8 ke repo utama (ganti nama repo, privat, v6 diarsip ke `studio-v6/`, isi ulang Secrets & sambung ulang Builds) — setelah v8 lolos beberapa uji.
-- [ ] Sambungkan YouTube (OAuth) & Facebook (token halaman).
 - [ ] Studio bisa diinstal sebagai aplikasi (manifest, ikon, service worker).
 - [ ] Paket visual kecil: tokoh utama yang konsisten sepanjang video, stiker label per adegan, latar neon teknologi, stiker "KOMEN!" di penutup.
 - [ ] Sampul: kotak hook tertimpa judul sampul (rapikan).
