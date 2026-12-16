@@ -165,14 +165,14 @@ ${topik.ringkas ? 'CATATAN: ' + topik.ringkas : ''}
 
 ${prof.dialog
     ? `Tulis 3 CALON sketsa dialog (target ${kata - 10}-${kata + 10} kata total, 7-9 kalimat), masing-masing dengan sudut lucu BERBEDA (mis. benda dramatis, benda pasif-agresif, benda yang sudah hafal kelakuan manusia).
-Untuk tiap calon: tulis dulu 3 teks POV beda gaya, pilih satu yang paling kuat.
+Untuk tiap calon: pikirkan 3 teks hook beda gaya, tulis hanya yang terkuat di "pov".
 Beri skor_lucu (1-10) jujur dan alasan singkat.
-Jawab JSON: {"calon":[{"sudut":"...","pov_pilihan":["POV: ...","POV: ...","POV: ..."],"pov":"POV: ...","benda":"...","kalimat":[{"penutur":"benda","teks":"..."},{"penutur":"manusia","teks":"..."}],"skor_lucu":7,"alasan":"..."}]}`
+Jawab JSON: {"calon":[{"sudut":"...","pov":"...","benda":"...","kalimat":[{"penutur":"benda","teks":"..."},{"penutur":"manusia","teks":"..."}],"skor_lucu":7,"alasan":"..."}]}`
     : `Tulis 3 CALON naskah narasi (target ${kata - 10}-${kata + 10} kata, 6-8 kalimat), masing-masing dengan sudut lucu BERBEDA (mis. drama berlebihan, sindiran halus, perbandingan absurd).
 Untuk tiap calon: tulis dulu 3 hook beda gaya (angka/konkret, tuduhan langsung, pengakuan dramatis), pilih satu yang paling kuat sebagai kalimat 1.
 Beri skor_lucu (1-10) jujur dan alasan singkat.
 Jawab JSON: {"calon":[{"sudut":"...","hook_pilihan":["...","...","..."],"kalimat":["...","..."],"skor_lucu":7,"alasan":"..."}]}`}`;
-  const r1 = await buatTeks(p1, { json: true, suhu: 1.0, maks: 4096 });
+  const r1 = await buatTeks(p1, { json: true, suhu: 1.0, maks: 8192 });
   const calon = (r1.json && r1.json.calon) || [];
   if (!calon.length) throw new Error('Penulis tidak menghasilkan calon naskah');
   log('editor & sutradara memilih yang terlucu…');

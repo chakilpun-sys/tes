@@ -124,8 +124,19 @@ function bacaJson(s) {
   try { return JSON.parse(s); } catch (e) { /* lanjut */ }
   const a = Math.min(...['{', '['].map((c) => { const i = s.indexOf(c); return i < 0 ? Infinity : i; }));
   const b = Math.max(s.lastIndexOf('}'), s.lastIndexOf(']'));
-  if (a < Infinity && b > a) { const t = s.slice(a, b + 1); try { return JSON.parse(t); } catch (e) { return JSON.parse(perbaikiJson(t)); } }
+  if (a < Infinity && b > a) { const t = s.slice(a, b + 1); try { return JSON.parse(t); } catch (e) { try { return JSON.parse(perbaikiJson(t)); } catch (e2) { const sel = selamatkanJson(perbaikiJson(s.slice(a))); if (sel) return sel; throw e2; } } }
   throw new Error('JSON dari model tidak terbaca');
+}
+
+/** Jawaban terpotong (token habis): potong ke objek lengkap terakhir lalu tutup kurung yang masih terbuka. */
+function selamatkanJson(t) {
+  for (let akhir = t.lastIndexOf('}'); akhir > 0; akhir = t.lastIndexOf('}', akhir - 1)) {
+    const potong = t.slice(0, akhir + 1); const tumpuk = []; let dalam = false;
+    for (let i = 0; i < potong.length; i++) { const c = potong[i]; if (dalam) { if (c === '\\') i++; else if (c === '"') dalam = false; continue; } if (c === '"') dalam = true; else if (c === '{' || c === '[') tumpuk.push(c === '{' ? '}' : ']'); else if (c === '}' || c === ']') tumpuk.pop(); }
+    if (dalam) continue;
+    try { return JSON.parse(potong + tumpuk.reverse().join('')); } catch (e) { /* coba lebih pendek */ }
+  }
+  return null;
 }
 
 /** Perbaiki kesalahan JSON khas model: tanda kutip di dalam teks yang tidak di-escape, koma berlebih, baris baru mentah. */
