@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.1.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.1.2'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -327,6 +327,15 @@ const HALAMAN_MASUK = `<!doctype html><html lang=id><meta charset=utf-8><meta na
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1224;color:#eef;font-family:system-ui,sans-serif}form{background:#161d36;padding:28px;border-radius:20px;width:min(88vw,340px);box-shadow:0 10px 40px #0008}h1{margin:0 0 6px;font-size:22px}p{margin:0 0 18px;color:#9aa6c8;font-size:14px}input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2c3863;background:#0d1224;color:#fff;font-size:20px;letter-spacing:6px;text-align:center}button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:#ffc93c;color:#141414;font-weight:800;font-size:16px}.e{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:8px}</style>
 <form onsubmit="event.preventDefault();fetch('/api/masuk',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:p.value})}).then(r=>r.ok?location.reload():r.json().then(j=>e.textContent=j.galat||'PIN salah'))"><h1>🎬 Studio v8</h1><p>Masukkan PIN studio</p><input id=p type=password inputmode=numeric autocomplete=current-password autofocus><button>Masuk</button><div class=e id=e></div></form>`;
 
+// ====================================================================== halaman publik (untuk Google/TikTok)
+const gayaPublik = '<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:28px 20px;line-height:1.6;color:#1b2437}h1{font-size:24px}h2{font-size:18px;margin-top:26px}a{color:#2f6fed}footer{margin-top:40px;color:#7a8499;font-size:13px}</style>';
+const kaki = '<footer><a href="/tentang">Tentang</a> · <a href="/privasi">Kebijakan Privasi</a> · <a href="/ketentuan">Ketentuan Layanan</a></footer>';
+const HALAMAN_PUBLIK = {
+  '/tentang': `<!doctype html><title>Studio v8 — Kabar Setengah Sadar</title>${gayaPublik}<h1>Studio v8 — Kabar Setengah Sadar</h1><p>Studio v8 adalah alat produksi pribadi milik kanal <b>Kabar Setengah Sadar</b>, kanal video pendek bergenre <b>satir</b> tentang isu yang sedang ramai di Indonesia. Alat ini menyusun naskah, suara, dan animasi, lalu mengunggah video ke kanal milik pemiliknya sendiri setelah disetujui secara manual.</p><p>Aplikasi ini tidak melayani pengguna umum dan tidak mengumpulkan data penonton.</p><p>Kontak: melalui halaman kanal Kabar Setengah Sadar di YouTube, Facebook, atau TikTok.</p>${kaki}`,
+  '/privasi': `<!doctype html><title>Kebijakan Privasi — Studio v8</title>${gayaPublik}<h1>Kebijakan Privasi</h1><p>Berlaku sejak 16 Desember 2026.</p><h2>Data yang diakses</h2><p>Studio v8 hanya mengakses akun YouTube, Facebook, dan TikTok milik pemilik kanal Kabar Setengah Sadar, dengan izin yang diberikan pemilik sendiri, untuk satu tujuan: <b>mengunggah video buatan studio ke kanal tersebut</b>. Izin YouTube yang dipakai: unggah video (youtube.upload) dan membaca info kanal (youtube.readonly).</p><h2>Penyimpanan</h2><p>Token akses disimpan terenkripsi di penyimpanan Cloudflare milik pemilik kanal dan tidak dibagikan kepada pihak mana pun. Studio tidak menyimpan data penonton, komentar, atau data pribadi orang lain.</p><h2>Pencabutan izin</h2><p>Pemilik dapat mencabut izin kapan saja melalui pengaturan keamanan akun Google (myaccount.google.com/permissions) atau melalui tombol putus sambungan di studio.</p><h2>Layanan pihak ketiga</h2><p>Penggunaan data yang diterima dari Google API mematuhi Kebijakan Data Pengguna Layanan API Google, termasuk persyaratan Penggunaan Terbatas. Studio juga menggunakan YouTube API Services; dengan menggunakan studio ini berlaku <a href="https://www.youtube.com/t/terms">Ketentuan Layanan YouTube</a> dan <a href="https://policies.google.com/privacy">Kebijakan Privasi Google</a>.</p>${kaki}`,
+  '/ketentuan': `<!doctype html><title>Ketentuan Layanan — Studio v8</title>${gayaPublik}<h1>Ketentuan Layanan</h1><p>Berlaku sejak 16 Desember 2026.</p><p>Studio v8 adalah alat pribadi untuk kanal Kabar Setengah Sadar dan hanya dipakai oleh pemiliknya. Konten yang dihasilkan adalah <b>satir/parodi</b>; tokoh dan kutipan di dalam video adalah rekaan, sedangkan fakta berita merujuk pada pemberitaan media. Setiap video ditinjau dan disetujui pemilik sebelum diunggah. Penggunaan YouTube tunduk pada <a href="https://www.youtube.com/t/terms">Ketentuan Layanan YouTube</a>.</p>${kaki}`
+};
+
 // ====================================================================== router
 async function api(req, env, ctx, url) {
   const p = url.pathname; const m = req.method;
@@ -366,6 +375,7 @@ export default {
     const url = new URL(req.url); const p = url.pathname;
     try {
       if (p.startsWith('/tg/')) return teks('bot satu arah', 410);
+      if (HALAMAN_PUBLIK[p]) return teks(HALAMAN_PUBLIK[p], 200, 'text/html');
       if (p.startsWith('/api/')) return await api(req, env, ctx, url);
       if (p === '/oauth/youtube') {
         if (!(await sudahMasuk(req, env))) return Response.redirect(url.origin + '/', 302);
