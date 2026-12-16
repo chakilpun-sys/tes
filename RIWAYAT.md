@@ -41,6 +41,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
 ## Daftar tunggu (dikerjakan nanti)
 
 - [ ] Penghitung stok di tab Antrean: hitung hanya video hidup (menunggu/antre/terposting), bukan catatan yang sudah dihapus.
+- [ ] Status TikTok jujur: setelah posting tampil "📱 menunggu unggah manual" (bukan ✅), tombol "✅ Sudah di TikTok" di kartu Terposting, lencana jumlah yang belum diunggah. (Jalur sama dengan penghitung stok: kerjakan sekalian.)
 - [ ] Saat v8 resmi rilis: privasi YouTube kembali **Publik**, nyalakan **Posting harian**, pensiunkan beta (v7).
 - [ ] Facebook: isi FB_PAGE_ID & FB_PAGE_TOKEN di GitHub Secrets, nyalakan di Setelan.
 
