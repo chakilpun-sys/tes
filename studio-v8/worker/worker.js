@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.0.3'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.1.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -247,6 +247,7 @@ async function posting(env, v, cara) {
 }
 
 async function cronJam(env) {
+  await rapikanBot(env).catch(() => {});
   const s = await setelan(env); const jam = sekarangWib().getUTCHours(); const hari = tanggalWib();
   // bersih-bersih gudang tiap jam 03.00 WIB
   if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await bersihGudang(env); }
@@ -256,7 +257,7 @@ async function cronJam(env) {
     const sudah = await kvGet(env, 'posting:' + hari);
     if (!lewati && !sudah) {
       const antre = urutAntrean(await semuaVideo(env));
-      if (antre.length) { await posting(env, antre[0], 'jadwal'); await kirimPesan(env, `⏰ Posting terjadwal ${s.jamPosting}.00 WIB dimulai:\n<b>${esc(antre[0].judul)}</b>`); }
+      if (antre.length) await posting(env, antre[0], 'jadwal');
       else await kirimPesan(env, `⏰ Jam posting ${s.jamPosting}.00, tapi antrean kosong. Setujui video dulu ya.`);
     }
   }
@@ -267,7 +268,7 @@ async function cronJam(env) {
       await kvPut(env, tanda, true, 2 * 86400);
       const b = await kumpulkanBerita(env, true);
       const pilih = b.daftar.find((x) => !x.dipakai && x.skor > 0);
-      if (pilih) { const job = await mulaiProduksi(env, pilih, 'otomatis'); await kirimPesan(env, `🤖 Produksi otomatis: <b>${esc(pilih.judul)}</b>\nskor 🔥${pilih.skor} • job <code>${job}</code>`); }
+      if (pilih) { await mulaiProduksi(env, pilih, 'otomatis'); await kirimPesan(env, `🤖 Produksi otomatis pagi dimulai\n<b>${esc(pilih.judul)}</b> (🔥${pilih.skor})`); }
     }
   }
 }
@@ -279,8 +280,7 @@ async function terimaLapor(env, d) {
     v.hasilPosting = d.hasil; v.status = d.ok ? 'terposting' : 'gagal_posting'; v.terposting = new Date().toISOString();
     await simpanVideo(env, v);
     const h = d.hasil || {};
-    const baris = Object.entries(h).map(([p, r]) => `${r && r.ok ? '✅' : r && r.lewati ? '⏭' : '❌'} ${p}${r && r.url ? ': ' + r.url : ''}${r && r.pesan ? ' — ' + esc(String(r.pesan).slice(0, 140)) : ''}`);
-    await kirimPesan(env, `📤 <b>Hasil posting</b>\n${esc(v.judul)}\n\n${baris.join('\n')}`);
+    if (h.umum) await kirimPesan(env, `❌ <b>Posting gagal</b>\n${esc(v.judul)}\n${esc(String(h.umum.pesan || '').slice(0, 300))}`);
     return;
   }
   const j = (await kvGet(env, 'job:' + d.job)) || { job: d.job, mulai: Date.now() };
@@ -301,69 +301,15 @@ async function tokenYoutube(env) {
   return j.access_token;
 }
 
-// ====================================================================== bot Telegram
-function menuUtama() {
-  return [[{ text: '📰 Berita teratas', callback_data: 'menu:berita' }, { text: '🎬 Produksi otomatis', callback_data: 'menu:auto' }], [{ text: '📋 Atur antrean', callback_data: 'menu:antrean' }, { text: '📊 Status', callback_data: 'menu:status' }]];
-}
-async function tanganiTelegram(env, u, asalUrl) {
-  const pesan = u.message, cb = u.callback_query;
-  const chat = String((pesan && pesan.chat.id) || (cb && cb.message && cb.message.chat.id) || '');
-  if (chat !== String(env.TELEGRAM_CHAT_ID)) return;
-  if (cb) await tg(env, 'answerCallbackQuery', { callback_query_id: cb.id });
-  const data = cb ? cb.data : ((pesan && pesan.text) || '').trim();
-  const [cmd, arg] = data.split(':');
-  try {
-    if (data === '/start' || data === '/menu' || cmd === 'menu' && arg === 'utama') return kirimPesan(env, `🎛 <b>Studio v8</b> siap.\nBuka studio: ${asalUrl}`, menuUtama());
-    if (cmd === 'menu' && arg === 'berita') {
-      const b = await kumpulkanBerita(env); const top = b.daftar.slice(0, 7);
-      await kvPut(env, 'tgBerita', top.map((x) => x.kunci), 86400);
-      const isi = top.map((x, i) => `${i + 1}. 🔥${x.skor} ${x.sensitif ? '⚠️ ' : ''}${x.dipakai ? '♻️ ' : ''}${esc(x.judul)} <i>(${x.jumlahSumber} sumber, ${x.jam} jam)</i>`).join('\n\n');
-      return kirimPesan(env, `📰 <b>Berita teratas</b>\n\n${isi}\n\nPilih nomor untuk diproduksi:`, [top.slice(0, 4).map((_, i) => ({ text: `🎬 ${i + 1}`, callback_data: `buat:${i}` })), top.slice(4).map((_, i) => ({ text: `🎬 ${i + 5}`, callback_data: `buat:${i + 4}` }))]);
-    }
-    if (cmd === 'buat') {
-      const kunci = (await kvGet(env, 'tgBerita', []))[Number(arg)]; const b = await kumpulkanBerita(env); const x = b.daftar.find((y) => y.kunci === kunci);
-      if (!x) return kirimPesan(env, 'Berita sudah kedaluwarsa, buka menu berita lagi.');
-      const job = await mulaiProduksi(env, x, 'telegram');
-      return kirimPesan(env, `🎬 Produksi dimulai (±4-6 menit)\n<b>${esc(x.judul)}</b>\njob <code>${job}</code>\nVideo akan dikirim ke sini untuk disetujui.`);
-    }
-    if (cmd === 'menu' && arg === 'auto') {
-      const b = await kumpulkanBerita(env, true); const x = b.daftar.find((y) => !y.dipakai);
-      if (!x) return kirimPesan(env, 'Belum ada berita baru.');
-      const job = await mulaiProduksi(env, x, 'telegram');
-      return kirimPesan(env, `🤖 Saya pilih berita teratas yang belum dipakai:\n<b>${esc(x.judul)}</b> (🔥${x.skor})\njob <code>${job}</code>`);
-    }
-    if (cmd === 'menu' && arg === 'antrean') {
-      const vs = await semuaVideo(env); const antre = urutAntrean(vs); const tunggu = vs.filter((v) => v.status === 'menunggu');
-      if (!antre.length && !tunggu.length) return kirimPesan(env, '📋 Antrean kosong.', menuUtama());
-      for (const v of tunggu.slice(0, 5)) await kirimPesan(env, `🕓 <b>Menunggu persetujuan</b>\n${esc(v.judul)}\n<code>${v.id}</code>`, [[{ text: '✅ Setujui', callback_data: `ok:${v.id}` }, { text: '🗑 Hapus', callback_data: `hapus:${v.id}` }]]);
-      for (const [i, v] of antre.slice(0, 8).entries()) await kirimPesan(env, `#${i + 1} ${v.prioritas ? '⭐ ' : ''}<b>${esc(v.judul)}</b>\n⏱ ${v.durasi} dtk • <code>${v.id}</code>`, [[{ text: '📤 Post', callback_data: `post:${v.id}` }, { text: '⭐ Utamakan', callback_data: `utama:${v.id}` }, { text: '🗑 Hapus', callback_data: `hapus:${v.id}` }]]);
-      return;
-    }
-    if (cmd === 'menu' && arg === 'status') {
-      const h = hitungStatus(await indeks(env)); const s = await setelan(env); const yt = !!(await env.KV.get('yt_refresh'));
-      const hit = (st) => h[st] || 0; const p = await kvGet(env, 'posting:' + tanggalWib());
-      return kirimPesan(env, `📊 <b>Status Studio v8</b>\nMenunggu: ${hit('menunggu')} • Antre: ${hit('antre')} • Terposting: ${hit('terposting')}\nPosting harian: ${s.postingAktif ? s.jamPosting + '.00 WIB' : 'mati'}${p ? ' (hari ini sudah: ' + p.cara + ')' : ''}\nProduksi otomatis: ${s.otomatis ? s.jamOtomatis + '.00 WIB' : 'mati'}\nYouTube: ${yt ? 'terhubung ✅' : 'belum ❌'}`, menuUtama());
-    }
-    const peta = { ok: 'setujui', hapus: 'hapus', ulang: 'ulang', post: 'post', utama: 'utamakan' };
-    if (peta[cmd] && arg) {
-      const r = await aksiVideo(env, arg, peta[cmd], 'telegram');
-      const label = { setujui: '✅ Disetujui, masuk antrean', hapus: '🗑 Dihapus', ulang: '🔁 Dibuat ulang (job ' + (r.job || '') + ')', post: '📤 Sedang diposting… jadwal 19.00 hari ini dilewati', utamakan: '⭐ Diutamakan (diposting berikutnya)' }[peta[cmd]];
-      if (cb && cb.message) {
-        const lama = cb.message.caption || cb.message.text || '';
-        const metode = cb.message.caption != null ? 'editMessageCaption' : 'editMessageText';
-        const isi = { chat_id: chat, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } };
-        isi[metode === 'editMessageCaption' ? 'caption' : 'text'] = (lama + '\n\n' + label).slice(0, 1000);
-        await tg(env, metode, isi);
-      } else await kirimPesan(env, label);
-      return;
-    }
-    if (pesan && data && !data.startsWith('/')) {
-      // teks bebas = topik manual
-      const job = await mulaiProduksi(env, { judul: data }, 'telegram');
-      return kirimPesan(env, `🎬 Topik manual diterima, produksi dimulai.\njob <code>${job}</code>`);
-    }
-    return kirimPesan(env, 'Menu:', menuUtama());
-  } catch (e) { return kirimPesan(env, '❌ ' + esc(e.message)); }
+// ====================================================================== bot Telegram (SATU ARAH: hanya notifikasi)
+/** Sekali saja: lepas webhook lama & pasang deskripsi bot. Dipanggil otomatis, tidak perlu tombol. */
+async function rapikanBot(env) {
+  if (!env.TELEGRAM_BOT_TOKEN || (await env.KV.get('botSatuArah'))) return;
+  await tg(env, 'deleteWebhook', { drop_pending_updates: true });
+  await tg(env, 'deleteMyCommands', {});
+  await tg(env, 'setMyDescription', { description: 'Notifikasi Studio v8 (satu arah). Bot ini hanya mengirim kabar; semua kendali lewat aplikasi studio.' });
+  await tg(env, 'setMyShortDescription', { short_description: 'Notifikasi Studio v8 (satu arah)' });
+  await env.KV.put('botSatuArah', '1');
 }
 
 // ====================================================================== halaman studio
@@ -396,6 +342,7 @@ async function api(req, env, ctx, url) {
   if (!(await sudahMasuk(req, env))) return json({ galat: 'belum masuk' }, 401);
   // --- dengan login ---
   if (p === '/api/status') {
+    ctx.waitUntil(rapikanBot(env).catch(() => {}));
     const idx = await indeks(env); const s = await setelan(env);
     return json({ versi: VERSI, setelan: s, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: hitungStatus(idx), stok: { total: idx.length, batas: BATAS_INDEKS }, postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
   }
@@ -409,13 +356,7 @@ async function api(req, env, ctx, url) {
   mm = p.match(/^\/api\/video\/([\w-]+)\/aksi$/);
   if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const s = { ...(await setelan(env)), ...b }; await kvPut(env, 'setelan', s); return json(s); }
-  if (p === '/api/pasang-telegram' && m === 'POST') {
-    const sec = (await hmac(env.HOOK_SECRET || 'x', 'tg')).slice(0, 32);
-    const r1 = await tg(env, 'setWebhook', { url: `${url.origin}/tg/${sec}`, secret_token: sec, allowed_updates: ['message', 'callback_query'], drop_pending_updates: true });
-    await tg(env, 'setMyCommands', { commands: [{ command: 'menu', description: 'Menu Studio v8' }] });
-    return json({ ok: !!(r1 && r1.ok), hasil: r1 });
-  }
-  if (p === '/api/uji-telegram' && m === 'POST') { const r = await kirimPesan(env, '👋 Halo dari Studio v8. Bot terhubung.', menuUtama()); return json({ ok: !!(r && r.ok), hasil: r }); }
+  if (p === '/api/uji-telegram' && m === 'POST') { await env.KV.delete('botSatuArah'); await rapikanBot(env); const r = await kirimPesan(env, '👋 Uji notifikasi Studio v8. Bot satu arah: hanya mengirim kabar.'); return json({ ok: !!(r && r.ok), hasil: r }); }
   if (p === '/api/putus-youtube' && m === 'POST') { await env.KV.delete('yt_refresh'); return json({ ok: true }); }
   return json({ galat: 'tidak ditemukan' }, 404);
 }
@@ -424,13 +365,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const p = url.pathname;
     try {
-      if (p.startsWith('/tg/')) {
-        const sec = (await hmac(env.HOOK_SECRET || 'x', 'tg')).slice(0, 32);
-        if (p !== '/tg/' + sec || req.headers.get('x-telegram-bot-api-secret-token') !== sec) return teks('no', 403);
-        const u = await req.json();
-        ctx.waitUntil(tanganiTelegram(env, u, url.origin)); // balas Telegram secepatnya
-        return teks('ok');
-      }
+      if (p.startsWith('/tg/')) return teks('bot satu arah', 410);
       if (p.startsWith('/api/')) return await api(req, env, ctx, url);
       if (p === '/oauth/youtube') {
         if (!(await sudahMasuk(req, env))) return Response.redirect(url.origin + '/', 302);

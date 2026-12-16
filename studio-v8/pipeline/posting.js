@@ -61,10 +61,18 @@ async function keFacebook(file, meta) {
   return { ok: true, url: `https://www.facebook.com/reel/${r1.video_id}`, id: r1.video_id };
 }
 
-async function keTiktokManual(file, meta) {
+/** Satu pesan Telegram per posting: hasil YouTube/FB + file video & caption untuk TikTok manual. */
+async function kabariTelegram(file, meta, hasil, kirimFile) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
+  const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
+  const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + hasil[p].url : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + String(hasil[p].pesan).slice(0, 120) + ')' : ''}`);
+  const kepala = `📤 Tayang: ${meta.judul}\n${baris.join('\n')}`;
+  if (!kirimFile) {
+    const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, disable_web_page_preview: true }) })).json();
+    return { ok: !!j.ok };
+  }
   const fd = new FormData(); fd.append('chat_id', chat);
-  fd.append('caption', `📱 Untuk TikTok (unggah manual). Salin caption di bawah:\n\n${meta.caption}\n${(meta.tagar || []).map((t) => '#' + t).join(' ')}`.slice(0, 1000));
+  fd.append('caption', `${kepala}\n\n📱 TikTok (unggah manual), salin caption:\n${meta.caption}\n${(meta.tagar || []).map((t) => '#' + t).join(' ')}`.slice(0, 1020));
   fd.append('document', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
   const j = await (await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: fd })).json();
   return j.ok ? { ok: true, pesan: 'dikirim ke Telegram' } : { ok: false, pesan: JSON.stringify(j).slice(0, 200) };
@@ -76,12 +84,15 @@ async function keTiktokManual(file, meta) {
   try {
     const file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
     const meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
-    const tugas = [['youtube', keYoutube], ['facebook', keFacebook], ['tiktok', keTiktokManual]];
+    const tugas = [['youtube', keYoutube], ['facebook', keFacebook]];
     for (const [nama, fn] of tugas) {
       if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
       try { hasil[nama] = await fn(file, meta); } catch (e) { hasil[nama] = { ok: false, pesan: e.message }; }
       console.log(nama, JSON.stringify(hasil[nama]));
     }
+    const tiktokAktif = platform.tiktok !== false;
+    hasil.tiktok = await kabariTelegram(file, meta, hasil, tiktokAktif).catch((e) => ({ ok: false, pesan: e.message }));
+    if (!tiktokAktif) hasil.tiktok = { ok: false, lewati: true, pesan: 'dimatikan di setelan' };
     const ok = Object.values(hasil).some((h) => h.ok && h.url);
     await kirim.lapor({ jenis: 'posting', id, ok, hasil });
     if (!ok) process.exitCode = 1;

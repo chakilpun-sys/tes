@@ -5,8 +5,8 @@ Studio v8 adalah studio baru, terpisah dari studio lama. Studio lama, Apps Scrip
 ## Cara kerjanya
 
 ```
-HP (buka link studio)                    Telegram (bot baru)
-        │  pilih berita / tulis topik             │  tombol Setujui / Post / Hapus
+HP (aplikasi studio)                     Telegram (bot baru, satu arah)
+        │  pilih berita, setujui, atur antrean   │  hanya notifikasi + file TikTok
         ▼                                          ▼
    Cloudflare Worker  ── pusat: tampilan studio, antrean, jadwal 19.00, berita viral, login YouTube
         │ memicu
@@ -16,7 +16,7 @@ HP (buka link studio)                    Telegram (bot baru)
      → musik + efek suara → render video 1080p → sampul
         │
         ├── simpan video di GitHub Release "gudang-video"
-        └── kirim video ke Telegram untuk disetujui
+        └── kabari Telegram (teks): video siap disetujui di studio
    Jam 19.00 WIB → Worker memicu posting → YouTube Shorts + Facebook Reels otomatis, TikTok dikirim ke Telegram (unggah manual)
 ```
 
@@ -72,7 +72,7 @@ Repo **tes** → **Settings → Secrets and variables → Actions → New reposi
 ## Langkah 4 — Buka studio & sambungkan bot
 
 1. Buka alamat Worker di HP → masukkan PIN.
-2. Tab **Setelan → Sambungan → Bot Telegram → Pasang**, lalu **Uji**. Bot akan mengirim menu.
+2. Tab **Setelan → Sambungan → Bot Telegram → Uji notifikasi**. Bot bersifat **satu arah**: hanya mengirim kabar, tidak menerima perintah.
 3. *(Disarankan)* Tambahkan ke layar utama HP: menu browser → *Tambahkan ke layar utama*.
 
 ## Langkah 5 — Sambungkan YouTube (sekali saja)
@@ -104,7 +104,7 @@ Pakai **akun Google studio**, yaitu pemilik kanal YouTube, bukan akun utama. Err
 4. Jam **19.00 WIB** (bisa diganti di Setelan), satu video teratas diposting ke YouTube & Facebook. Salinan untuk TikTok dikirim ke Telegram beserta caption.
 5. **Produksi otomatis** (Setelan): tiap pagi mesin mengambil berita teratas yang belum dipakai, lalu mengirim hasilnya untuk kamu setujui. Tidak ada yang terposting tanpa persetujuanmu.
 
-Semua tombol di atas juga ada di bot Telegram: ketik `/menu`. Kalau kamu mengetik teks bebas ke bot, teks itu dipakai sebagai topik baru.
+Bot Telegram hanya mengirim kabar (satu arah): video siap disetujui, produksi gagal, produksi otomatis dimulai, antrean kosong, dan hasil posting beserta file video + caption untuk TikTok. Semua kendali lewat studio.
 
 ## Musik sendiri (opsional)
 
