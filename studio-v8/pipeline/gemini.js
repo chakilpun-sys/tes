@@ -124,8 +124,27 @@ function bacaJson(s) {
   try { return JSON.parse(s); } catch (e) { /* lanjut */ }
   const a = Math.min(...['{', '['].map((c) => { const i = s.indexOf(c); return i < 0 ? Infinity : i; }));
   const b = Math.max(s.lastIndexOf('}'), s.lastIndexOf(']'));
-  if (a < Infinity && b > a) return JSON.parse(s.slice(a, b + 1));
+  if (a < Infinity && b > a) { const t = s.slice(a, b + 1); try { return JSON.parse(t); } catch (e) { return JSON.parse(perbaikiJson(t)); } }
   throw new Error('JSON dari model tidak terbaca');
+}
+
+/** Perbaiki kesalahan JSON khas model: tanda kutip di dalam teks yang tidak di-escape, koma berlebih, baris baru mentah. */
+function perbaikiJson(t) {
+  let o = '', dalam = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (dalam) {
+      if (c === '\\') { o += c + (t[i + 1] || ''); i++; continue; }
+      if (c === '\n') { o += '\\n'; continue; }
+      if (c === '"') {
+        const sisa = t.slice(i + 1).match(/^\s*(.)/); const ber = sisa ? sisa[1] : '';
+        if (ber === ',' || ber === ':' || ber === '}' || ber === ']' || ber === '') { dalam = false; o += c; } else o += '\\"';
+        continue;
+      }
+      o += c;
+    } else { if (c === '"') dalam = true; o += c; }
+  }
+  return o.replace(/,\s*([}\]])/g, '$1');
 }
 
 /** TTS: kembalikan { pcm: Buffer s16le mono, rate } */
@@ -154,4 +173,4 @@ async function suara(teks, opsi = {}) {
   throw galat || new Error('Semua model TTS gagal');
 }
 
-module.exports = { pesanRamah, buatTeks, suara, bacaJson, daftarModel, modelTeks, modelTts };
+module.exports = { pesanRamah, buatTeks, suara, bacaJson, perbaikiJson, daftarModel, modelTeks, modelTts };
