@@ -29,6 +29,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - YouTube tersambung (OAuth akun studio, aplikasi Google "Studio v8" status In production).
   - **Uji posting ujung ke ujung berhasil**: video disetujui → Post → YouTube Shorts (privasi Pribadi) ✅ + satu pesan Telegram berisi hasil, file video & caption TikTok ✅. Facebook dimatikan dulu.
   - Jadwal 19.00 v8 terbukti jalan (mengirim peringatan antrean kosong).
+  - Pesan posting: video dikirim sebagai video (langsung bisa Bagikan → TikTok, tanpa unduh) dan caption TikTok dalam format kode (ketuk = tersalin), seperti bot v7.
 
 ## Keputusan penting
 

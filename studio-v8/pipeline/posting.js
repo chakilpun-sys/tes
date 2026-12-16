@@ -61,20 +61,27 @@ async function keFacebook(file, meta) {
   return { ok: true, url: `https://www.facebook.com/reel/${r1.video_id}`, id: r1.video_id };
 }
 
-/** Satu pesan Telegram per posting: hasil YouTube/FB + file video & caption untuk TikTok manual. */
-async function kabariTelegram(file, meta, hasil, kirimFile) {
+const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** Satu pesan Telegram per posting: video siap dibagikan + hasil YouTube/FB + caption TikTok (ketuk untuk salin). */
+async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
-  const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + hasil[p].url : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + String(hasil[p].pesan).slice(0, 120) + ')' : ''}`);
-  const kepala = `📤 Tayang: ${meta.judul}\n${baris.join('\n')}`;
-  if (!kirimFile) {
-    const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, disable_web_page_preview: true }) })).json();
+  const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 100)) + ')' : ''}`);
+  const kepala = `📤 <b>Tayang:</b> ${esc(meta.judul)}\n${baris.join('\n')}`;
+  if (!kirimVideo) {
+    const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, parse_mode: 'HTML', disable_web_page_preview: true }) })).json();
     return { ok: !!j.ok };
   }
-  const fd = new FormData(); fd.append('chat_id', chat);
-  fd.append('caption', `${kepala}\n\n📱 TikTok (unggah manual), salin caption:\n${meta.caption}\n${(meta.tagar || []).map((t) => '#' + t).join(' ')}`.slice(0, 1020));
-  fd.append('document', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
-  const j = await (await fetch(`https://api.telegram.org/bot${token}/sendDocument`, { method: 'POST', body: fd })).json();
+  // caption TikTok dalam format kode: di Telegram cukup diketuk untuk menyalin
+  const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
+  let capTiktok = `${meta.caption || meta.judul}\n\n${tag}`;
+  const sisa = 1000 - kepala.length - 60;
+  if (capTiktok.length > sisa) capTiktok = capTiktok.slice(0, Math.max(100, sisa));
+  const fd = new FormData(); fd.append('chat_id', chat); fd.append('parse_mode', 'HTML'); fd.append('supports_streaming', 'true');
+  fd.append('caption', `${kepala}\n\n📱 <b>Caption TikTok</b> (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
+  fd.append('video', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
+  const j = await (await fetch(`https://api.telegram.org/bot${token}/sendVideo`, { method: 'POST', body: fd })).json();
   return j.ok ? { ok: true, pesan: 'dikirim ke Telegram' } : { ok: false, pesan: JSON.stringify(j).slice(0, 200) };
 }
 
