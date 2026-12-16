@@ -224,7 +224,9 @@
     const napas = Math.sin(st.t * 2.2 + (o.idx || 0)) * 0.012;
     const sqY = 1 + napas + amp * 0.045, sqX = 1 - napas * 0.6 - amp * 0.025;
     const lompat = st.kejut ? Math.abs(Math.exp(-5 * st.kejut) * Math.sin(st.kejut * 16)) * 60 : 0;
-    const jalan = !!o.jalan; const hop = jalan ? Math.abs(Math.sin(o.fase || 0)) * 18 : 0;
+    const jalan = !!o.jalan; let hop = jalan ? Math.abs(Math.sin(o.fase || 0)) * 18 : 0;
+    if (nama === 'pocong') hop = Math.abs(Math.sin(st.t * (amp > 0.1 ? 7 : 3))) * (jalan ? 70 : 34);
+    if (nama === 'kuntilanak') hop = 60 + Math.sin(st.t * 2) * 22;
     let kakiY = lantai - 110 * u;          // pangkal kaki = dasar benda
     const wjFy = (WAJAH[nama] || {}).fy ?? 0.45;
     if (o.wajahY) kakiY += o.wajahY - (kakiY - (hS - h * wjFy * k)); // close-up: geser supaya wajah di tinggi yang diminta
@@ -246,9 +248,10 @@
       const ax = a.abs ? a.x : bx + a.x, ay = a.abs ? a.y : by + a.y; const cx = b.abs ? b.x : bx + b.x, cy = b.abs ? b.y : by + b.y;
       return { s, bx, by, hx: lerp(ax, cx, pk), hy: lerp(ay, cy, pk), tunjuk: /tunjuk/.test(pose) && s > 0, depan: pose === 'sedekap' || ((pose === 'mikir' || pose === 'tepuk_jidat' || pose === 'dada') && s > 0) };
     });
-    gambarKaki(ctx, x, kakiY - hop - lompat, u, o.fase || 0, jalan);
+    const tanpaKaki = nama === 'pocong' || nama === 'kuntilanak', tanpaTangan = nama === 'pocong';
+    if (!tanpaKaki) gambarKaki(ctx, x, kakiY - hop - lompat, u, o.fase || 0, jalan);
     // lengan belakang
-    tangan.filter((t) => !t.depan).forEach((t) => gambarLengan(ctx, t.bx, t.by, t.hx, t.hy, t.s, u, t.tunjuk));
+    if (!tanpaTangan) tangan.filter((t) => !t.depan).forEach((t) => gambarLengan(ctx, t.bx, t.by, t.hx, t.hy, t.s, u, t.tunjuk));
     // badan benda
     ctx.save(); ctx.translate(x, dasar); ctx.rotate(miring); ctx.scale(sqX * (o.cermin ? -1 : 1), sqY);
     M.BENDA[nama](ctx, -mx * k, -kb[3] * k, k, env, o.opsiBenda || {});
@@ -256,30 +259,48 @@
     // wajah
     gambarWajah(ctx, wajah.x, wajah.y, u, nama, { ...st, idx: o.idx || 0, kejutAlis: st.kejut ? -18 * Math.exp(-4 * st.kejut) : 0 }, o.lihat || { x: 0, y: 0 });
     // lengan depan
-    tangan.filter((t) => t.depan).forEach((t) => gambarLengan(ctx, t.bx, t.by, t.hx, t.hy, t.s, u, t.tunjuk));
+    if (!tanpaTangan) tangan.filter((t) => t.depan).forEach((t) => gambarLengan(ctx, t.bx, t.by, t.hx, t.hy, t.s, u, t.tunjuk));
     return { x: wajah.x, y: dasar - hS * sqY - 30, wajah, u };
   }
   M.bendaHidup = bendaHidup;
 
-  // ====================================================================== "kamu": manusia raksasa yang mengintip dari tepi layar (sketsa POV)
-  let _manusia = null;
-  function manusiaRaksasa(ctx, d, env, k, dekat) {
-    if (!_manusia) _manusia = M.buatTokoh('warga', 11);
+  // ====================================================================== "kamu": manusia yang hadir di sketsa POV
+  const _manusia = new Map();
+  /** cfg: { sk, x, kepalaY, rot } — kepalaY = tinggi pusat kepala di layar */
+  function manusiaRaksasa(ctx, d, env, k, cfg) {
+    const kostum = d.kostumManusia || 'warga';
+    if (!_manusia.has(kostum)) _manusia.set(kostum, M.buatTokoh(kostum, 11));
+    const tk = _manusia.get(kostum);
     const bicara = !!k.manusia;
     const sejak = env.lt - (k.t || 0);
     const masuk = E.outBack(clamp(env.lt / 0.45, 0, 1));
     const eks = k.eksM || d.ekspresiManusia || (bicara ? 'senang' : 'netral');
-    const st = { t: env.t + 3.3, pose: bicara ? 'tunjuk' : 'diam', poseLama: 'diam', poseSejak: bicara ? sejak : 1, ekspresi: eks, mulut: bicara ? clamp(env.amplop * 1.7, 0, 1) : 0, kejut: 0, hadap: -0.55, lihatX: -1, lihatY: 0.3 };
-    // condong masuk dari kanan; saat bicara sedikit lebih maju
-    const maju = bicara ? E.outC(clamp(sejak / 0.3, 0, 1)) * 40 : 0;
-    const sk = dekat ? 1.3 : 1.55;
-    const x = lerp(1400, dekat ? 1000 : 965, masuk) - maju, y = (dekat ? 360 : 790) + 600 * sk;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.16 + Math.sin(env.t * 1.1) * 0.015); ctx.scale(sk, sk);
-    M.gambarTokoh(ctx, _manusia, st);
+    const st = { t: env.t + 3.3, pose: bicara ? (cfg.pose || 'tunjuk') : (cfg.poseDiam || 'diam'), poseLama: 'diam', poseSejak: bicara ? sejak : 1, ekspresi: eks, mulut: bicara ? clamp(env.amplop * 1.7, 0, 1) : 0, kejut: 0, hadap: cfg.hadap ?? -0.55, lihatX: -1, lihatY: 0.3 };
+    const maju = bicara ? E.outC(clamp(sejak / 0.3, 0, 1)) * 30 : 0;
+    const sk = cfg.sk;
+    const x = lerp(1400, cfg.x, masuk) - maju, y = cfg.kepalaY + 600 * sk;
+    ctx.save(); ctx.translate(x, y); ctx.rotate((cfg.rot ?? -0.16) + Math.sin(env.t * 1.1) * 0.015); ctx.scale(sk, sk);
+    M.gambarTokoh(ctx, tk, st);
+    ctx.restore();
+    return tk;
+  }
+  /** Tangan raksasa "kamu" masuk dari kanan, mencolek/meraih benda. */
+  function tanganRaksasa(ctx, env, tx, ty, kulit, lengan) {
+    const p = E.outBack(clamp((env.lt - 0.15) / 0.5, 0, 1)); if (p <= 0) return;
+    const colek = Math.max(0, Math.sin(env.lt * 5)) * 26;
+    const hx = lerp(1300, tx + 70, p) - colek, hy = ty;
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(1200, hy + 150); ctx.lineTo(hx + 90, hy + 46); ctx.lineTo(hx + 90, hy - 50); ctx.lineTo(1200, hy + 10); ctx.closePath(); ctx.fillStyle = kulit; ctx.fill(); ctx.lineWidth = 8; ctx.strokeStyle = GARIS; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(1200, hy + 170); ctx.lineTo(hx + 210, hy + 96); ctx.lineTo(hx + 210, hy - 76); ctx.lineTo(1200, hy - 20); ctx.closePath(); ctx.fillStyle = lengan || '#7B5CC4'; ctx.fill(); ctx.stroke();
+    G.elips(ctx, hx + 40, hy, 78, 62, kulit); ctx.beginPath(); ctx.ellipse(hx + 40, hy, 78, 62, 0, 0, Math.PI * 2); ctx.stroke();
+    // telunjuk mencolek + jari menekuk
+    G.rr(ctx, hx - 110, hy - 22, 130, 40, 20); ctx.fillStyle = kulit; ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 3; i++) { G.rr(ctx, hx - 20, hy + 6 + i * 20, 60, 26, 13); ctx.fillStyle = kulit; ctx.fill(); ctx.lineWidth = 5; ctx.stroke(); }
     ctx.restore();
   }
 
   // ====================================================================== templat adegan
+  // shot (sketsa POV): dua | lebar | tangan | kamu ; dekat = close-up wajah benda
   A.benda_bicara = {
     gambar(ctx, d, env) {
       const LANTAI = H.LANTAI;
@@ -289,26 +310,109 @@
       const kepala = [];
       const dekat = !!d.dekat;
       const { k } = H.ketukanAktif(d, env.lt);
-      // benda pendukung melayang (opsional)
+      const pov = !!d.pov && !dekat && n === 1;
+      const shot = pov ? (d.shot || 'dua') : null;
       (d.benda || []).slice(0, 1).forEach((b) => H.bendaMelayang(ctx, b, n === 1 ? 870 : 540, 640, 0.55, env, 0.3));
-      const pov = !!d.pov && !dekat;
-      for (let i = 0; i < n; i++) {
-        const st = H.stTokoh(d, env, i);
-        let x = n === 1 ? (pov ? 420 : 540) : (i === 0 ? 290 : 790); let jalan = false; let fase = 0;
-        if (d.masuk !== false && i === 0) { const p = clamp(env.lt / 0.55, 0, 1); x = lerp(n === 1 ? -320 : -300, x, E.outC(p)); jalan = p < 1; fase = env.lt * 16; }
-        const lihat = n === 1 ? { x: Math.sin(env.t * 0.7) * 0.25, y: 0.05 } : { x: i === 0 ? 0.8 : -0.8, y: 0 };
-        if (st.bicaraAktif && n > 1) { lihat.x *= 0.4; }
-        const tMaks = dekat ? 1150 : n === 1 ? 820 : 600; const lMaks = dekat ? 960 : n === 1 ? (pov ? 620 : 780) : 460;
-        if (pov && n === 1) { lihat.x = 0.7; lihat.y = -0.2; }
-        const lantai = dekat ? LANTAI + 520 : LANTAI + 40;
-        kepala[i] = bendaHidup(ctx, tokoh[i].kostum, x, lantai, tMaks, lMaks, st, env, { wajahY: dekat ? 820 : undefined, idx: i, jalan, fase, lihat, cermin: n > 1 && i === 1 && tokoh[i].cermin });
-      }
-      if (d.pov && !dekat) manusiaRaksasa(ctx, d, env, k, dekat);
+      // tata letak per shot
+      const L = { dua: { x: 420, t: 820, l: 620, m: { sk: 1.55, x: 965, kepalaY: 790 } }, lebar: { x: 380, t: 600, l: 470, m: { sk: 1.15, x: 820, kepalaY: 960, rot: -0.08 } }, tangan: { x: 470, t: 860, l: 700 }, kamu: { x: 215, t: 430, l: 330, m: { sk: 2.35, x: 700, kepalaY: 690, rot: -0.05, hadap: -0.3 }, depan: true } }[shot] || null;
+      let tkM = null;
+      const gambarBenda = () => {
+        for (let i = 0; i < n; i++) {
+          const st = H.stTokoh(d, env, i);
+          let x = L ? L.x : n === 1 ? 540 : (i === 0 ? 290 : 790); let jalan = false; let fase = 0;
+          if (d.masuk !== false && i === 0 && !(L && L.depan)) { const p = clamp(env.lt / 0.55, 0, 1); x = lerp(n === 1 ? -320 : -300, x, E.outC(p)); jalan = p < 1; fase = env.lt * 16; }
+          const lihat = n === 1 ? { x: Math.sin(env.t * 0.7) * 0.25, y: 0.05 } : { x: i === 0 ? 0.8 : -0.8, y: 0 };
+          if (st.bicaraAktif && n > 1) lihat.x *= 0.4;
+          if (L) { lihat.x = 0.7; lihat.y = shot === 'kamu' ? -0.5 : -0.2; }
+          const tMaks = dekat ? 1150 : L ? L.t : n === 1 ? 820 : 600; const lMaks = dekat ? 960 : L ? L.l : n === 1 ? 780 : 460;
+          const lantai = dekat ? LANTAI + 520 : LANTAI + 40;
+          kepala[i] = bendaHidup(ctx, tokoh[i].kostum, x, lantai, tMaks, lMaks, st, env, { wajahY: dekat ? 820 : undefined, idx: i, jalan, fase, lihat, cermin: n > 1 && i === 1 && tokoh[i].cermin });
+        }
+      };
+      if (L && L.depan) { tkM = manusiaRaksasa(ctx, d, env, k, L.m); gambarBenda(); }
+      else { gambarBenda(); if (L && L.m) tkM = manusiaRaksasa(ctx, d, env, k, L.m); }
+      if (shot === 'tangan') { if (!tkM) tkM = M.buatTokoh(d.kostumManusia || 'warga', 11); tanganRaksasa(ctx, env, kepala[0] ? kepala[0].x + 150 : 760, kepala[0] ? kepala[0].wajah.y + 260 : 1100, tkM.kulit, tkM.wAtas); }
       const bal = kepala.map((p) => p && { x: p.x, y: Math.max(330, p.y) });
       H.balonAktif(ctx, d, env, bal);
       const teks = k.teksLayar || d.teksLayar;
       if (teks) H.stikerTeks(ctx, teks, 540, 470, env.lt - (k.teksLayar ? k.t : 0.3), { ukuran: 118, maxH: 250 });
     }
+  };
+
+  // ====================================================================== HANTU (gaya Hantu Apes)
+  B.pocong = (ctx, x, y, s = 1) => {
+    mulai(ctx, x, y, s);
+    ctx.beginPath(); ctx.moveTo(-120, -30); ctx.quadraticCurveTo(-150, -320, -110, -520); ctx.quadraticCurveTo(0, -600, 110, -520); ctx.quadraticCurveTo(150, -320, 120, -30); ctx.quadraticCurveTo(0, 10, -120, -30); ctx.closePath();
+    ctx.fillStyle = '#F1F3F5'; ctx.fill(); tepi(ctx);
+    ctx.save(); ctx.clip(); ctx.globalAlpha = 0.18; for (let i = 0; i < 7; i++) G.garis(ctx, [-140, -80 - i * 62, 140, -110 - i * 62], 7, '#868E96'); ctx.restore();
+    // ikatan atas + kain menjuntai
+    ctx.beginPath(); ctx.moveTo(-30, -560); ctx.quadraticCurveTo(0, -640, 30, -560); ctx.quadraticCurveTo(70, -620, 60, -680); ctx.quadraticCurveTo(0, -650, -60, -680); ctx.quadraticCurveTo(-70, -620, -30, -560); ctx.fillStyle = '#F1F3F5'; ctx.fill(); tepi(ctx, 6);
+    G.garis(ctx, [-50, -560, 50, -560], 10, '#ADB5BD'); G.garis(ctx, [-60, -90, 60, -90], 10, '#ADB5BD');
+    // lubang wajah
+    ctx.beginPath(); ctx.ellipse(0, -390, 96, 104, 0, 0, Math.PI * 2); ctx.fillStyle = '#C9D3C2'; ctx.fill(); tepi(ctx, 5, '#ADB5BD');
+    ctx.restore();
+  };
+  B.kuntilanak = (ctx, x, y, s = 1, env) => {
+    mulai(ctx, x, y, s);
+    const t = env ? env.t : 0;
+    // gaun putih melambai
+    ctx.beginPath(); ctx.moveTo(-110, -380);
+    ctx.quadraticCurveTo(-170, -160, -170 + Math.sin(t * 3) * 10, 0);
+    for (let i = 0; i <= 6; i++) { const xx = -170 + i * 57; ctx.lineTo(xx, (i % 2 ? -40 : 0) + Math.sin(t * 4 + i) * 10); }
+    ctx.quadraticCurveTo(170, -160, 110, -380); ctx.closePath(); ctx.fillStyle = '#F8F9FA'; ctx.fill(); tepi(ctx);
+    // rambut panjang hitam di belakang & samping
+    ctx.beginPath(); ctx.moveTo(-120, -620); ctx.quadraticCurveTo(-200, -380, -150 + Math.sin(t * 2) * 8, -150); ctx.lineTo(-90, -200); ctx.quadraticCurveTo(-100, -420, -60, -560); ctx.closePath(); ctx.fillStyle = '#111317'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(120, -620); ctx.quadraticCurveTo(200, -380, 150 + Math.sin(t * 2 + 1) * 8, -150); ctx.lineTo(90, -200); ctx.quadraticCurveTo(100, -420, 60, -560); ctx.closePath(); ctx.fill();
+    // wajah pucat
+    ctx.beginPath(); ctx.ellipse(0, -500, 105, 122, 0, 0, Math.PI * 2); ctx.fillStyle = '#E9ECE4'; ctx.fill(); tepi(ctx, 6);
+    // poni
+    ctx.beginPath(); ctx.ellipse(0, -600, 128, 66, 0, Math.PI, 0); ctx.fillStyle = '#111317'; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-128, -600); ctx.quadraticCurveTo(-60, -560, 0, -590); ctx.quadraticCurveTo(60, -560, 128, -600); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  };
+  Object.assign(KOTAK, { pocong: [-150, 150, -690, 10], kuntilanak: [-205, 205, -690, 14] });
+  Object.assign(WAJAH, { pocong: { fy: 0.42 }, kuntilanak: { fy: 0.27 } });
+  M.BENDA_HIDUP = Object.keys(KOTAK);
+
+  // latar kuburan malam
+  M.LATAR.kuburan = function (ctx, d, env) {
+    const g = ctx.createLinearGradient(0, 0, 0, 1920); g.addColorStop(0, '#0B1026'); g.addColorStop(0.6, '#1E2A4A'); g.addColorStop(1, '#2B3A2E');
+    ctx.fillStyle = g; ctx.fillRect(-300, -300, 1680, 2520);
+    G.lingkaran(ctx, 820, 330, 110, '#FFF3BF'); ctx.save(); ctx.globalAlpha = 0.15; G.lingkaran(ctx, 820, 330, 190, '#FFF3BF'); ctx.restore();
+    const r = M.acak(5); ctx.save(); ctx.globalAlpha = 0.7; for (let i = 0; i < 40; i++) G.lingkaran(ctx, r() * 1080, r() * 700, 2 + r() * 2, '#fff'); ctx.restore();
+    // pohon kamboja siluet
+    ctx.fillStyle = '#0D1117'; G.rr(ctx, 90, 600, 60, 1000, 20); ctx.fill();
+    for (const [a, b, c] of [[120, 620, 190], [10, 720, 130], [230, 700, 150]]) { ctx.beginPath(); ctx.arc(a, b, c, 0, Math.PI * 2); ctx.fill(); }
+    // tanah & nisan
+    ctx.fillStyle = '#25331F'; ctx.fillRect(-300, 1420, 1680, 800);
+    const nisan = [[300, 1380, 0.8], [620, 1340, 0.7], [960, 1400, 0.9], [470, 1520, 1.1], [820, 1560, 1.2]];
+    nisan.forEach(([x, y, s]) => { ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.beginPath(); ctx.moveTo(-50, 0); ctx.lineTo(-50, -120); ctx.quadraticCurveTo(0, -170, 50, -120); ctx.lineTo(50, 0); ctx.closePath(); ctx.fillStyle = '#6C757D'; ctx.fill(); tepi(ctx, 5); G.elips(ctx, 0, 6, 90, 18, '#1B2616'); ctx.restore(); });
+    // kabut
+    ctx.save(); ctx.globalAlpha = 0.22; for (let i = 0; i < 4; i++) G.elips(ctx, ((env.t * 30 + i * 400) % 1600) - 260, 1430 + i * 40, 420, 60, '#DEE2E6'); ctx.restore();
+  };
+
+  // ====================================================================== filter CCTV (gaya Hantu Apes)
+  M.filterCctv = function (ctx, env) {
+    const t = env.t; const W = M.W, Hh = M.H;
+    ctx.save();
+    ctx.globalCompositeOperation = 'saturation'; ctx.fillStyle = 'hsl(0,0%,50%)'; ctx.globalAlpha = 0.85; ctx.fillRect(0, 0, W, Hh);
+    ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 1; ctx.fillStyle = 'rgb(150,235,175)'; ctx.fillRect(0, 0, W, Hh);
+    ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = 'rgba(30,60,40,0.9)'; ctx.fillRect(0, 0, W, Hh);
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 0.10; ctx.fillStyle = '#000'; for (let y = 0; y < Hh; y += 6) ctx.fillRect(0, y, W, 2);
+    const r = M.acak(Math.floor(t * 30)); ctx.globalAlpha = 0.18; ctx.fillStyle = '#fff'; for (let i = 0; i < 260; i++) ctx.fillRect(r() * W, r() * Hh, 2 + r() * 3, 2);
+    // garis gangguan sesekali
+    if ((Math.floor(t * 30) % 47) < 3) { ctx.globalAlpha = 0.25; ctx.fillRect(0, (r() * Hh) | 0, W, 18 + r() * 30); }
+    ctx.globalAlpha = 1;
+    // REC & jam
+    if (Math.floor(t * 2) % 2 === 0) G.lingkaran(ctx, 812, 236, 14, '#FF3B3B');
+    M.teks.tulis(ctx, 'REC', 870, 238, { ukuran: 34, warna: '#FFFFFF', font: '700 34px "Poppins"' });
+    const detik = 13 * 60 + 7 + Math.floor(t); const jam = `01:${String(Math.floor(detik / 60) % 60).padStart(2, '0')}:${String(detik % 60).padStart(2, '0')}`;
+    M.teks.tulis(ctx, (env.story.kameraCctv || 'CAM 02') + '   ' + jam, 540, 1710, { ukuran: 36, warna: 'rgba(255,255,255,.85)', font: '700 36px "Poppins"' });
+    // bingkai sudut kamera
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 6;
+    for (const [x, y, sx, sy] of [[60, 300, 1, 1], [1020, 300, -1, 1], [60, 1660, 1, -1], [1020, 1660, -1, -1]]) { ctx.beginPath(); ctx.moveTo(x, y + sy * 60); ctx.lineTo(x, y); ctx.lineTo(x + sx * 60, y); ctx.stroke(); }
+    ctx.restore();
   };
 
   M.DAFTAR_ADEGAN = Object.keys(A);

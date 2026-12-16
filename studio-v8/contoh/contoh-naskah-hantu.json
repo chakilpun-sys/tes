@@ -1,0 +1,8 @@
+{"judul":"Pocong kalah sama tagihan listrik","benda":"pocong","kostumManusia":"emak","hook":{"teks":"CCTV: dapur rumah warga, jam satu malam","sorot":"jam"},"suasana":"tegang_lucu","kalimat":[
+{"penutur":"benda","teks":"Hihihi... kamu sendirian malam ini.","adegan":"benda_bicara","arahan":{"latar":"dapur","tokoh":[{"benda":"pocong","pose":"diam","ekspresi":"licik"}],"ekspresiManusia":"lelah"}},
+{"penutur":"benda","teks":"Aku akan menghantuimu sampai pagi.","adegan":"benda_bicara","arahan":{"tokoh":[{"benda":"pocong","pose":"diam","ekspresi":"sombong"}]}},
+{"penutur":"manusia","teks":"Antre. Tagihan listrik duluan.","adegan":"benda_bicara","arahan":{"tokoh":[{"benda":"pocong","pose":"diam","ekspresi":"bingung"}],"ekspresiManusia":"marah"}},
+{"penutur":"benda","teks":"Hah? Aku ini pocong, lho.","adegan":"benda_bicara","arahan":{"tokoh":[{"benda":"pocong","pose":"diam","ekspresi":"kaget"}]}},
+{"penutur":"manusia","teks":"Tagihannya juga serem. Mau lihat?","adegan":"benda_bicara","arahan":{"tokoh":[{"benda":"pocong","pose":"diam","ekspresi":"panik"}],"ekspresiManusia":"senang"}},
+{"penutur":"benda","teks":"Udah, aku pulang aja. Kuburan lebih tenang.","adegan":"benda_bicara","arahan":{"dekat":true,"tokoh":[{"benda":"pocong","pose":"diam","ekspresi":"sedih"}]}}
+]}

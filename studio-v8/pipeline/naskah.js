@@ -199,9 +199,9 @@ ${prof.contohJson}`;
   if (prof.dialog) {
     p.naskah.kalimat.forEach((k) => { k.penutur = k.penutur === 'manusia' ? 'manusia' : 'benda'; });
     if (p.naskah.kalimat[0].penutur !== 'benda') p.naskah.kalimat[0].penutur = 'benda';
-    const h = p.naskah.hook || {}; if (!/^pov/i.test(h.teks || '')) h.teks = 'POV: ' + (h.teks || ide.split(':')[1] || ide).trim();
+    const h = p.naskah.hook || {}; const awal = prof.chipHook || 'POV'; if (!new RegExp('^' + awal, 'i').test(h.teks || '')) h.teks = awal + ': ' + (h.teks || ide.split(':')[1] || ide).trim();
     h.teks = h.teks.split(/\s+/).slice(0, 11).join(' '); p.naskah.hook = h;
-    p.naskah.suasana = 'sitkom';
+    p.naskah.suasana = prof.suasana || 'sitkom';
   }
   return { ...p, fakta: 'Ide keseharian: ' + ide, calon, model: { penulis: r1.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama, sensitif: false, profil: prof.nama };
 }

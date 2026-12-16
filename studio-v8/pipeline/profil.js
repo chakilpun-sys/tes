@@ -26,7 +26,7 @@ const PROFIL = {
   // Sketsa POV Benda: bukan laporan/narator. Sketsa pendek dua suara (benda vs "kamu"), dilihat dari sudut pandang benda.
   benda: {
     nama: 'benda', label: 'SKETSA', channel: 'POV Benda', akhiranJudul: ' | POV Benda', tagarWajib: 'povbenda', butuhTopik: false,
-    dialog: true, gayaHook: 'pov', warnaLabel: '#0CA678', suasana: 'sitkom', suaraManusia: 'Zubenelgenubi',
+    dialog: true, gayaHook: 'pov', warnaLabel: '#0CA678', suasana: 'sitkom', suaraManusia: 'Zubenelgenubi', templat: ['benda_bicara', 'teks'],
     persona: `Kamu penulis sketsa komedi pendek "POV Benda". Tiap video adalah SKETSA (adegan), BUKAN laporan dan BUKAN narasi ke penonton.
 Situasinya kebiasaan sehari-hari yang hampir semua orang lakukan, dilihat dari sudut pandang sebuah benda rumah tangga.
 Ada DUA penutur:
@@ -96,6 +96,73 @@ ATURAN SUTRADARA:
       'Bantal: ditumpuk tiga biar nyaman, tapi tetap begadang main HP',
       'Galon: diganti cuma kalau tamu datang',
       'Remote TV: tombolnya ditekan makin keras pas baterainya habis'
+    ]
+  },
+
+  // Hantu Apes: sketsa horor lucu bergaya rekaman CCTV malam. Hantu gagal menakuti karena hidup manusia lebih seram.
+  hantu: {
+    nama: 'hantu', label: 'CCTV', channel: 'Hantu Apes', akhiranJudul: ' | Hantu Apes', tagarWajib: 'hantuapes', butuhTopik: false,
+    dialog: true, gayaHook: 'cctv', chipHook: 'CCTV', warnaLabel: '#E03131', suasana: 'tegang_lucu', filter: 'cctv', waktu: 'malam',
+    templat: ['benda_bicara', 'teks'], suaraManusia: 'Zubenelgenubi',
+    suaraBenda: { pocong: 'Enceladus', kuntilanak: 'Despina' },
+    suaraKostum: { emak: 'Kore', warga: 'Zubenelgenubi', ojol: 'Puck', karyawan: 'Achird', mahasiswa: 'Leda', pedagang: 'Sadaltager', netizen: 'Fenrir', petani: 'Gacrux', guru: 'Schedar' },
+    persona: `Kamu penulis sketsa horor-komedi pendek "Hantu Apes". Tiap video seolah rekaman CCTV jam 1 malam.
+Ada DUA penutur:
+- "benda": si HANTU (pocong atau kuntilanak) yang berusaha menakuti manusia, dengan gaya seram yang berlebihan.
+- "manusia": orang biasa yang sama sekali tidak takut, karena hidupnya sudah lebih seram (tagihan, cicilan, dimarahi emak, lembur, macet, harga naik), atau cuek, atau malah memanfaatkan si hantu.
+Rumus: 1-2 kalimat pertama BENAR-BENAR terasa seram (hantu muncul, suara pelan, ancaman), lalu dipatahkan oleh jawaban manusia yang sangat sehari-hari. Eskalasi: hantu makin usaha, manusia makin santai. Punchline: hantu yang akhirnya takut, sedih, atau ikut curhat.
+LARANGAN: tanpa darah, tanpa kekerasan, tanpa adegan menakutkan yang sungguhan untuk anak, tanpa menyinggung agama, ibadah, doa, atau ayat; tanpa tokoh nyata, tanpa politik/SARA, tanpa menghina fisik.
+${ATURAN_NASKAH}
+Tambahan: hook berupa teks layar "CCTV: ..." yang menyebut tempat dan jam (maks 9 kata, tidak dibacakan). Kalimat manusia maks 8 kata. Kalimat terakhir menyambung ke situasi awal (hantu kembali mencoba, atau manusia mengajak hantu ikut menderita).`,
+    panduan: `DAFTAR TEMPLAT ADEGAN (pilih satu per kalimat di "adegan"):
+- benda_bicara: hampir semua kalimat. Si hantu hidup di latar malam; manusia tampil di sebelahnya (kamera CCTV).
+  arahan: latar, tokoh[1]{benda: "pocong"|"kuntilanak", pose, ekspresi}, kostumManusia, ekspresiManusia, teksLayar (stiker maks 3 kata, opsional), dekat:true (close-up wajah hantu, khusus punchline).
+  Hantu SELALU tokoh pertama, hantu yang sama sepanjang video. Manusia yang sama sepanjang video.
+- teks: tipografi besar untuk jeda tegang sebelum punchline. arahan: teksLayar (maks 4 kata).
+HANTU: pocong (melompat, tanpa tangan), kuntilanak (melayang, rambut panjang)
+KOSTUM MANUSIA: emak, warga, ojol, karyawan, mahasiswa, pedagang, netizen, petani, guru
+LATAR: kuburan, ruang_tamu, dapur, jalan_kota, desa_sawah, warung_kopi, spbu, bank_atm
+POSE: diam, bicara, tunjuk, tunjuk_atas, tunjuk_penonton, angkat_bahu, pinggang, panik, dada, tepuk_jidat, dadah, sedekap, sorak, tangan_terbuka, mikir
+EKSPRESI: netral, senang, sombong, kaget, sedih, marah, bingung, panik, licik, lelah
+ATURAN SUTRADARA:
+- Dua kalimat pertama: ekspresi hantu licik/sombong, manusia netral/lelah. Setelah dipatahkan: hantu bingung, kaget, sedih.
+- Pose & ekspresi berganti tiap kalimat. Punchline: dekat:true. Maksimal 1 adegan "teks".`,
+    contohJson: `{
+  "judul": "judul YouTube maks 70 karakter, memancing rasa ingin tahu, jujur",
+  "judulSampul": "maks 6 kata untuk gambar sampul",
+  "benda": "pocong atau kuntilanak",
+  "kostumManusia": "emak",
+  "hook": { "teks": "CCTV: dapur rumah warga, jam satu malam", "sorot": "jam" },
+  "suasana": "tegang_lucu",
+  "caption": "caption 1-2 kalimat + 4-6 tagar",
+  "tagar": ["hantuapes", "..."],
+  "kalimat": [
+    { "penutur": "benda", "teks": "kalimat", "tekan": ["satu kata"], "adegan": "benda_bicara",
+      "arahan": { "latar": "dapur", "tokoh": [{ "benda": "pocong", "pose": "tunjuk_penonton", "ekspresi": "licik" }], "kostumManusia": "emak", "ekspresiManusia": "lelah" } },
+    { "penutur": "manusia", "teks": "jawaban pendek", "adegan": "benda_bicara", "arahan": { "tokoh": [{ "benda": "pocong", "pose": "diam", "ekspresi": "bingung" }], "ekspresiManusia": "marah" } }
+  ]
+}`,
+    ide: [
+      'Pocong menakuti emak-emak yang lagi menghitung uang belanja tanggal tua',
+      'Kuntilanak tertawa di pohon, warga malah minta tolong diangkat jemuran',
+      'Pocong muncul di depan ojol yang belum dapat orderan sejak sore',
+      'Kuntilanak menakuti karyawan yang lembur, karyawannya justru minta digantikan',
+      'Pocong melompat di kuburan, mahasiswa malah minta difoto buat konten',
+      'Kuntilanak mengetuk jendela, ibu rumah tangga cuma tanya bisa nyuci piring nggak',
+      'Pocong menakuti bapak yang baru lihat tagihan listrik bulan ini',
+      'Kuntilanak menangis di dapur, emak menyuruhnya sekalian mengiris bawang',
+      'Pocong muncul di SPBU, pengendara malah tanya dia antre bensin juga',
+      'Kuntilanak muncul di depan ATM, warga yang saldonya nol lebih syok lihat saldo',
+      'Pocong datang ke warung kopi tengah malam, malah diajak debat bola',
+      'Kuntilanak menakuti petani, petaninya curhat harga pupuk naik',
+      'Pocong menakuti netizen yang sedang perang komentar, malah ikut diserang',
+      'Kuntilanak menakuti guru yang sedang memeriksa seratus kertas ujian',
+      'Pocong tersesat di jalan kota, minta diantar ojol tapi ditanya titik jemputnya',
+      'Kuntilanak menakuti anak kos tanggal tua yang lebih takut ditagih ibu kos',
+      'Pocong muncul pas mati lampu, warga malah minta dia jadi penerang karena putih',
+      'Kuntilanak tertawa melengking, tetangga protes karena besok kerja pagi',
+      'Pocong ditawari kerja sampingan jadi satpam malam',
+      'Kuntilanak capek menakuti orang karena semua orang sibuk lihat HP'
     ]
   }
 };

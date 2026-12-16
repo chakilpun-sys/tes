@@ -62,7 +62,7 @@ async function main() {
       if (prof.dialog) {
         // sketsa dua suara: benda (suara sesuai jenis benda) vs "kamu"
         const bendaUtama = String(naskah.benda || (((naskah.kalimat[0].arahan || {}).tokoh || [])[0] || {}).benda || 'galon').toLowerCase();
-        const suaraB = (prof.suaraBenda || {})[bendaUtama] || 'Algieba', suaraM = setelan.suaraManusia || prof.suaraManusia || 'Zubenelgenubi';
+        const suaraB = (prof.suaraBenda || {})[bendaUtama] || 'Algieba', suaraM = setelan.suaraManusia || (prof.suaraKostum || {})[String(naskah.kostumManusia || '').toLowerCase()] || prof.suaraManusia || 'Zubenelgenubi';
         const baris = naskah.kalimat.map((k) => `${k.penutur === 'manusia' ? 'Kamu' : 'Benda'}: ${k.teks}`).join('\n');
         try { tts = await suara(baris, { penutur: [{ nama: 'Benda', suara: suaraB }, { nama: 'Kamu', suara: suaraM }] }); tts.duaSuara = true; console.log(`[suara] dua penutur: Benda=${suaraB}, Kamu=${suaraM}`); }
         catch (e) { console.warn('[suara] dua penutur gagal, pakai satu suara:', e.message); tts = await suara(teksKalimat.join('\n'), { suara: suaraB }); }
@@ -81,7 +81,7 @@ async function main() {
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
 
     // ---------------------------------------------------------- 3. storyboard
-    const story = sb.bangun(naskah, nar.waktu, { id, channel: prof.channel || setelan.channel, channelPendek: setelan.channelPendek, profil: prof.nama, label: prof.label, gayaHook: prof.gayaHook, warnaLabel: prof.warnaLabel, dialog: !!prof.dialog, benih: Math.floor(Math.random() * 1e6) });
+    const story = sb.bangun(naskah, nar.waktu, { id, channel: prof.channel || setelan.channel, channelPendek: setelan.channelPendek, profil: prof.nama, label: prof.label, gayaHook: prof.gayaHook, warnaLabel: prof.warnaLabel, dialog: !!prof.dialog, templatBoleh: prof.templat, waktu: prof.waktu, filter: prof.filter, chipHook: prof.chipHook, kostumManusia: naskah.kostumManusia, benih: Math.floor(Math.random() * 1e6) });
     fs.writeFileSync(path.join(dir, 'story.json'), JSON.stringify(story));
     await tahap('musik', 40, `Storyboard ${story.adegan.length} adegan, ${story.durasi.toFixed(1)} dtk. Menyusun musik & efek suara`);
 

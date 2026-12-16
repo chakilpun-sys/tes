@@ -264,14 +264,14 @@
   // ---------------------------------------------------------------- hook gaya POV: pita gelap + teks diketik
   function hookPov(ctx, h, t, akhir, story) {
     const pIn = clamp(t / 0.3, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
-    const isi = h.teks.replace(/^pov\s*:?\s*/i, '');
+    const isi = h.teks.replace(/^(pov|cctv|rekaman cctv)\s*:?\s*/i, '');
     const n = Math.floor(clamp((t - 0.15) / 0.9, 0, 1) * isi.length);
     ctx.save(); ctx.globalAlpha = 1 - pOut; ctx.translate(0, lerp(-80, 0, E.outC(pIn)));
     ctx.font = T.font(64, 'tebal');
     const baris = T.bungkus(ctx, isi, 800); const lh = 76;
     const tinggi = baris.length * lh + 120, y0 = 330;
     G.isiRR(ctx, 50, y0, 980, tinggi, 30, 'rgba(12,14,22,.86)');
-    T.pil(ctx, 'POV', 100, y0 + 52, { ukuran: 38, latar: story.warnaLabel || '#0CA678', warna: '#fff', rata: 'left', jenis: 'tebal', pad: 24 });
+    T.pil(ctx, h.chip || 'POV', 100, y0 + 52, { ukuran: 38, latar: story.warnaLabel || '#0CA678', warna: '#fff', rata: 'left', jenis: 'tebal', pad: 24 });
     let sisa = n; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = T.font(64, 'tebal');
     baris.forEach((b, i) => { const tampil = b.slice(0, Math.max(0, sisa)); sisa -= b.length + 1; ctx.fillText(tampil, 100, y0 + 120 + lh * i); if (i === baris.length - 1 && n < isi.length && Math.floor(t * 4) % 2 === 0) { const w = ctx.measureText(tampil).width; ctx.fillRect(108 + w, y0 + 92 + lh * i, 6, 56); } });
     ctx.restore();
@@ -282,7 +282,7 @@
     const h = env.story.hook; if (!h || !h.teks || h.tampil === false) return;
     const t = env.t; const akhir = h.selesai || 2.8;
     if (t > akhir + 0.25) return;
-    if (h.gaya === 'pov') { hookPov(ctx, h, t, akhir, env.story); return; }
+    if (h.gaya === 'pov' || h.gaya === 'cctv') { hookPov(ctx, h, t, akhir, env.story); return; }
     const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
     const sc = lerp(1.6, 1, E.outBack(pIn)) * lerp(1, 0.6, E.inQ(pOut));
     ctx.save();
@@ -487,6 +487,7 @@
       gambarAdegan(ctx, story, ad, t, frame, opsi);
     }
     const adSkrg = ads[Math.max(0, ads.findIndex((a) => t >= a.mulai && t < a.selesai))] || ad;
+    if (story.filter === 'cctv' && M.filterCctv) M.filterCctv(ctx, { t, story });
     const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
     if (!opsi.tanpaEfek) M.gambarEfek(ctx, envL);
     M.gambarMerek(ctx, envL);
