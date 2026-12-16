@@ -48,6 +48,9 @@ Alasan: berita viral belum tentu ada tiap hari, dan video berita cepat basi; sat
 - **Antrean**: video berita selalu diposting lebih dulu (cepat basi); video keseharian jadi stok cadangan. Video berita yang mengendap >3 hari diberi tanda ⚠️ mulai basi.
 - **Produksi otomatis pagi**: ada berita skor tinggi → video berita; tidak ada → keseharian; stok keseharian <3 → tambah satu keseharian.
 - Aset tambahan: latar kamar tidur, kos-kosan, jalan macet.
+- **Autopilot**: mesin menjaga stok (mis. selalu 3 video siap tayang), cek tiap pagi, maks 2–3 produksi/hari (kuota). Pemilik cukup menonton & menyetujui.
+  - Video berita: **wajib setuju manual** (risiko fakta/sensitif).
+  - Video keseharian: opsi setuju otomatis ("tidak dihapus dalam 12 jam = setuju"), diaktifkan setelah ±2 minggu hasil terbukti konsisten.
 
 ## Daftar tunggu (dikerjakan nanti)
 
