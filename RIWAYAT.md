@@ -38,6 +38,17 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
 - Kendali hanya lewat studio; bot cuma kurir kabar.
 - TikTok manual (auto-post butuh audit TikTok; dipertimbangkan setelah v8 stabil).
 
+## Rancangan: Mode Keseharian (disetujui 16 Des 2026, desain diserahkan ke Claude)
+
+Alasan: berita viral belum tentu ada tiap hari, dan video berita cepat basi; satir perilaku umum (makan, tidur, mandi, kerja, kos, ojol, belanja online, grup WA, tanggal tua, dll.) relate ke hampir semua lapisan dan tahan lama (evergreen).
+
+- Format **"berita kebiasaan"**: kebiasaan sehari-hari dilaporkan seolah berita penting, gaya penyiar setengah sadar (identitas kanal tetap). Semua templat adegan v8 dipakai ulang.
+- Tab Buat: **📰 Berita | 🏠 Keseharian**. Bank ide keseharian ±30 ide per minggu (satu panggilan AI), per tema + ide musiman (gajian, musim hujan, Ramadan, Lebaran, akhir tahun); ditandai bila sudah dipakai; ide sendiri tetap bisa diketik.
+- Naskah keseharian: tanpa fakta berita, detail spesifik & akrab; yang disindir kebiasaannya, bukan kelompok orang (bukan SARA, kelas, fisik).
+- **Antrean**: video berita selalu diposting lebih dulu (cepat basi); video keseharian jadi stok cadangan. Video berita yang mengendap >3 hari diberi tanda ⚠️ mulai basi.
+- **Produksi otomatis pagi**: ada berita skor tinggi → video berita; tidak ada → keseharian; stok keseharian <3 → tambah satu keseharian.
+- Aset tambahan: latar kamar tidur, kos-kosan, jalan macet.
+
 ## Daftar tunggu (dikerjakan nanti)
 
 - [ ] Penghitung stok di tab Antrean: hitung hanya video hidup (menunggu/antre/terposting), bukan catatan yang sudah dihapus.
