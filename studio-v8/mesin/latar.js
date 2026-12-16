@@ -250,14 +250,14 @@
   };
 
   L.bursa = function (ctx, d, env) {
-    const t = env.t; const turun = d.arah !== 'naik';
+    const t = env.t; const arah = d.arah || (d.grafik && d.grafik.arah) || env.story.arahPasar || null; const turun = arah === 'turun';
     ctx.fillStyle = '#0B1020'; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
     for (let k = 0; k < 6; k++) {
       const x = -220 + (k % 3) * 520, y = 240 + Math.floor(k / 3) * 520;
       G.isiRR(ctx, x, y, 480, 440, 14, '#141B33'); G.isiRR(ctx, x + 12, y + 12, 456, 416, 8, '#0E1428');
       const r = M.acak(k * 7 + 3); let v = 200;
       for (let i = 0; i < 16; i++) {
-        const dv = (r() - (turun ? 0.66 : 0.34)) * 70; const o = v, c2 = v + dv; v = c2;
+        const dv = (r() - (arah === 'turun' ? 0.66 : arah === 'naik' ? 0.34 : 0.5)) * 70; const o = v, c2 = v + dv; v = c2;
         const cx = x + 36 + i * 26; const naik = c2 < o;
         const yo = y + 60 + Math.min(Math.max(o, 20), 380), yc = y + 60 + Math.min(Math.max(c2, 20), 380);
         G.garis(ctx, [cx, Math.min(yo, yc) - 14, cx, Math.max(yo, yc) + 14], 3, naik ? '#2BC48A' : '#FF4D4D', 'butt');
@@ -268,9 +268,12 @@
     ctx.fillStyle = '#111827'; ctx.fillRect(X0, 1300, X1 - X0, 90);
     ctx.save(); ctx.beginPath(); ctx.rect(X0, 1300, X1 - X0, 90); ctx.clip();
     ctx.font = '600 44px Anton'; ctx.textBaseline = 'middle';
-    const isi = ['BTC ▼ 12,4%', 'ETH ▼ 9,8%', 'IHSG ▼ 3,1%', 'RUPIAH ▼ 0,8%', 'DOGE ▼ 21%'];
+    // isi pita: nama pasar dari data (d.pasar) atau umum; panah & warna mengikuti arah berita, netral bila tak diketahui
+    const nama = (d.pasar && d.pasar.length ? d.pasar : ['IHSG', 'EMAS', 'RUPIAH', 'SAHAM', 'KRIPTO']);
+    const rr = M.acak(31); const isi = nama.map((n) => arah ? `${n} ${arah === 'naik' ? '▲' : '▼'} ${(1 + rr() * 9).toFixed(1).replace('.', ',')}%` : n);
+    const warnaPita = arah === 'naik' ? '#2BC48A' : arah === 'turun' ? '#FF6B6B' : '#C9D3EA';
     let x = -((t * 160) % 1400) - 200;
-    for (let rpt = 0; rpt < 3; rpt++) for (const s of isi) { ctx.fillStyle = turun ? '#FF6B6B' : '#2BC48A'; const s2 = turun ? s : s.replace('▼', '▲'); ctx.fillText(s2, x, 1346); x += ctx.measureText(s2).width + 70; }
+    for (let rpt = 0; rpt < 3; rpt++) for (const s2 of isi) { ctx.fillStyle = warnaPita; ctx.fillText(s2, x, 1346); x += ctx.measureText(s2).width + 70; }
     ctx.restore();
     lantai(ctx, '#151C33', '#0A0F1E');
   };

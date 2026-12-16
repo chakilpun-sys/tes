@@ -57,8 +57,15 @@ async function main() {
       tts = { pcm, rate: w.sr };
     } else {
       const { suara } = require('./gemini');
-      const gaya = setelan.gayaSuara || 'Bacakan naskah berikut dalam bahasa Indonesia seperti pembawa berita satir: santai, cepat, tempo mantap, sedikit menyindir dengan datar, beri jeda sangat singkat di antara kalimat, dan beri penekanan kecil pada kata kunci yang lucu. Jangan membaca instruksi ini.';
+      // tanpa kalimat petunjuk: model TTS kadang ikut membacakannya. Gaya diatur lewat isi naskah & pilihan suara.
+      const gaya = setelan.gayaSuara || '';
       tts = await suara(teksKalimat.join('\n'), { suara: setelan.suara, gaya });
+    }
+    // pengaman: kalau suara jauh lebih panjang dari perkiraan (petunjuk ikut terbaca), rekam ulang tanpa petunjuk
+    const kataTotal = teksKalimat.join(' ').split(/\s+/).length; const detikTts = tts.pcm.length / 2 / tts.rate;
+    if (!UJI && detikTts > (kataTotal / 2.3) * 1.45 + 2) {
+      console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
+      const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: setelan.suara });
     }
     const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, { dir, tempo: UJI ? 1.0 : setelan.tempo });
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
