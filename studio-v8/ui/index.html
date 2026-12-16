@@ -122,6 +122,11 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
         <button class="tombol" id="bAuto" title="Pilih berita teratas yang belum dipakai">🤖 Otomatis</button>
       </div>
     </div>
+    <div class="kartu">
+      <div style="font-weight:800;margin-bottom:6px">🧪 Uji gaya baru</div>
+      <div class="redup" style="font-size:13px;margin-bottom:10px">Video uji dikirim ke Telegram dengan tombol 👎 Jelek • 🔁 Revisi • ✅ Terima. Tidak masuk antrean posting. Kotak topik di atas boleh diisi ide sendiri, kosongkan untuk ide acak.</div>
+      <div class="baris"><button class="tombol" id="bGayaBenda">🫖 Curhat Benda</button></div>
+    </div>
     <h2><span class="isi">🔥 Tren Google hari ini</span></h2>
     <div class="tren-wadah" id="tren"><span class="redup">memuat…</span></div>
     <h2><span class="isi">📰 Berita terkini (urut viral & urgensi)</span><button class="tombol kecil" id="bSegar">↻</button></h2>
@@ -274,13 +279,14 @@ $('#berita').onclick = async (ev) => {
 $('#tren').onclick = (ev) => { const c = ev.target.closest('[data-q]'); if (c) { $('#topikManual').value = c.dataset.q; $('#topikManual').focus(); toast('Topik diisi dari tren'); } };
 $('#bSegar').onclick = () => muatBerita(true);
 
-async function produksi(topik, tombol) {
+async function produksi(topik, tombol, profil) {
   const asli = tombol && tombol.innerHTML; if (tombol) { tombol.disabled = true; tombol.innerHTML = '<span class="muat"></span>'; }
-  try { const r = await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik }) }); toast('🎬 Produksi dimulai (±5 menit)'); buka('proses'); mulaiPoll(); return r; }
+  try { const r = await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik, profil: profil || 'satir' }) }); toast(profil && profil !== 'satir' ? '🧪 Uji gaya dimulai, hasil dikirim ke Telegram (±5 menit)' : '🎬 Produksi dimulai (±5 menit)'); buka('proses'); mulaiPoll(); return r; }
   catch (e) { toast('❌ ' + e.message, 4000); }
   finally { if (tombol) { tombol.disabled = false; tombol.innerHTML = asli; } }
 }
 $('#bManual').onclick = () => { const t = $('#topikManual').value.trim(); if (t.length < 8) return toast('Tulis topik minimal 8 huruf'); produksi({ judul: t }, $('#bManual')).then((r) => r && ($('#topikManual').value = '')); };
+$('#bGayaBenda').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaBenda'), 'benda').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bAuto').onclick = async () => { if (!BERITA) await muatBerita(); const b = BERITA.daftar.find((x) => !x.dipakai); if (!b) return toast('Tidak ada berita baru'); if (await tanya('Produksi otomatis', `Pakai berita teratas: "${b.judul}"?`, 'Produksi')) produksi(b, $('#bAuto')); };
 
 // ---------- proses

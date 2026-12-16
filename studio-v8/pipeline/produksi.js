@@ -26,6 +26,8 @@ async function main() {
   const topikMentah = (process.env.TOPIK || '').trim();
   const topik = json(topikMentah, null) || (topikMentah ? { judul: topikMentah } : { judul: 'Bitcoin anjlok, pejabat minta rakyat sabar', ringkas: 'Contoh uji' });
   const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
+  const prof = require('./profil').ambil(setelan.profil);
+  if (prof.nama !== 'satir' && (!topikMentah || !topik.judul || topik.judul === 'manual')) topik.judul = require('./profil').ideAcak(prof, Math.random() * 1e9);
   const id = 'v' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(2, 16).replace(/[-:T]/g, '') + Math.random().toString(36).slice(2, 5);
   const dir = path.join(AKAR, 'keluaran', id); fs.mkdirSync(dir, { recursive: true });
   const log = (m) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s] ${m}`);
@@ -36,9 +38,9 @@ async function main() {
     // ---------------------------------------------------------- 1. naskah
     let hasil;
     if (UJI) {
-      hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
+      hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
     } else {
-      await tahap('naskah', 5, 'Menulis 3 calon naskah');
+      await tahap('naskah', 5, `Menulis 3 calon naskah (${prof.label}): ${topik.judul}`);
       const { buatNaskah } = require('./naskah');
       hasil = await buatNaskah(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
     }
@@ -71,7 +73,7 @@ async function main() {
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
 
     // ---------------------------------------------------------- 3. storyboard
-    const story = sb.bangun(naskah, nar.waktu, { id, channel: setelan.channel, channelPendek: setelan.channelPendek, benih: Math.floor(Math.random() * 1e6) });
+    const story = sb.bangun(naskah, nar.waktu, { id, channel: setelan.channel, channelPendek: setelan.channelPendek, profil: prof.nama, label: prof.label, benih: Math.floor(Math.random() * 1e6) });
     fs.writeFileSync(path.join(dir, 'story.json'), JSON.stringify(story));
     await tahap('musik', 40, `Storyboard ${story.adegan.length} adegan, ${story.durasi.toFixed(1)} dtk. Menyusun musik & efek suara`);
 
@@ -98,7 +100,7 @@ async function main() {
 
     // ---------------------------------------------------------- 6. metadata
     const meta = {
-      id, job: jobId, dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
+      id, job: jobId, profil: prof.nama, dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
       durasi: Math.round(story.durasi * 10) / 10, adegan: story.adegan.map((a) => a.templat), suasana, bgm: sumberBgm, suara: setelan.suara,
       versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan
     };
@@ -116,6 +118,16 @@ async function main() {
     const aJson = await kirim.unggahAset(repo, rilis, path.join(dir, `${id}.json`), `${id}.json`, 'application/json');
     meta.aset = { mp4: aMp4, jpg: aJpg, json: { id: aJson.id }, rilis: rilis.id };
 
+    if (prof.nama !== 'satir') {
+      // uji gaya: lapor dulu (supaya Worker kenal videonya), lalu kirim video + tombol penilaian
+      await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video uji gaya terkirim ke Telegram', video: meta });
+      const tombol = [[{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '🔁 Revisi', callback_data: 'g:revisi:' + id }], [{ text: '✅ Terima gaya ini', callback_data: 'g:terima:' + id }]];
+      const teks = `🧪 <b>Uji gaya: ${kirim.esc(prof.label)}</b>\n${kirim.esc(meta.judul)}\n💡 ${kirim.esc(topik.judul)}\n⏱ ${meta.durasi} dtk\n\n👎 hapus • 🔁 buat ulang dengan naskah baru • ✅ terima`;
+      const r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol });
+      if (!r) await kirim.pesanTelegram(teks + '\n(video gagal dikirim ke Telegram, tonton di studio)', tombol);
+      log('SELESAI (uji gaya)');
+      return;
+    }
     await kirim.pesanTelegram(`✅ <b>Video siap disetujui</b>\n${kirim.esc(meta.judul)}\n⏱ ${meta.durasi} dtk • 🎵 ${kirim.esc(suasana.replace('_', ' '))}${meta.sensitif ? '\n⚠️ Topik sensitif: periksa dulu sebelum disetujui' : ''}\n\nBuka studio → Antrean untuk menonton & menyetujui.`);
     await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video siap disetujui', video: meta });
     log('SELESAI');

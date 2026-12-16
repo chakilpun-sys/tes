@@ -126,7 +126,9 @@ ${CONTOH_JSON}`;
 }
 
 /** Pemeriksa akhir dalam kode: batas panjang, hook, pertanyaan penutup, nama kostum dsb. */
-function periksa(n) {
+function periksa(n, prof) {
+  prof = prof || { akhiranJudul: ' | Satir', tagarWajib: 'satir', nama: 'satir' };
+  const satir = prof.nama === 'satir';
   const catatan = [];
   n.kalimat = n.kalimat.map((k) => (typeof k === 'string' ? { teks: k } : k)).filter((k) => k && typeof k.teks === 'string' && k.teks.trim()).slice(0, 9).map((k) => ({ ...k, teks: k.teks.replace(/\s+/g, ' ').replace(/%/g, ' persen').trim(), tekan: Array.isArray(k.tekan) ? k.tekan : k.tekan ? String(k.tekan).split(/\s*,\s*/) : [] }));
   const hookKata = n.kalimat[0].teks.split(' ');
@@ -135,10 +137,11 @@ function periksa(n) {
   if (!n.hook || !n.hook.teks) n.hook = { teks: n.kalimat[0].teks, sorot: '' };
   const akhir = n.kalimat[n.kalimat.length - 1];
   if (!/\?\s*$/.test(akhir.teks)) { akhir.teks = akhir.teks.replace(/[.!]+$/, '') + '?'; catatan.push('penutup dijadikan pertanyaan'); }
-  n.tagar = Array.from(new Set(['satir', ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
-  if (n.judul && !/satir/i.test(n.judul)) n.judul = (n.judul + ' | Satir').slice(0, 95);
+  n.tagar = Array.from(new Set([prof.tagarWajib, ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
+  const akh = prof.akhiranJudul.replace(/^\s*\|\s*/, '');
+  if (n.judul && !n.judul.toLowerCase().includes(akh.toLowerCase())) n.judul = (n.judul.slice(0, 95 - prof.akhiranJudul.length) + prof.akhiranJudul);
   if (!n.caption) n.caption = n.judul;
-  if (!/satir/i.test(n.caption)) n.caption += ' (konten satir)';
+  if (satir && !/satir/i.test(n.caption)) n.caption += ' (konten satir)';
   const totalKata = n.kalimat.reduce((a, k) => a + k.teks.split(' ').length, 0);
   return { naskah: n, catatan, totalKata };
 }
@@ -150,7 +153,50 @@ function faktaDariCuplikan(topik) {
   return unik.map((b) => '- ' + b).join('\n') + '\n(Hanya gunakan informasi di atas sebagai fakta. Jangan menambah angka atau kejadian yang tidak tertulis.)\nSENSITIF: ' + (/korban|tewas|meninggal|anak|buli|perundungan|kekerasan|bencana|gempa|banjir|rusuh/i.test(unik.join(' ')) ? 'ya' : 'tidak');
 }
 
+/** Profil non-satir (mis. Curhat Benda): tema keseharian, tanpa riset berita. 2 panggilan teks. */
+async function buatNaskahProfil(prof, topik, setelan = {}, log = console.log) {
+  const kata = setelan.targetKata || 80;
+  const ide = topik.judul;
+  log('menulis 3 calon naskah (' + prof.label + ')…');
+  const p1 = `${prof.persona}
+
+IDE VIDEO: ${ide}
+${topik.ringkas ? 'CATATAN: ' + topik.ringkas : ''}
+
+Tulis 3 CALON naskah narasi (target ${kata - 10}-${kata + 10} kata, 6-8 kalimat), masing-masing dengan sudut lucu BERBEDA (mis. drama berlebihan, sindiran halus, perbandingan absurd).
+Untuk tiap calon: tulis dulu 3 hook beda gaya (angka/konkret, tuduhan langsung, pengakuan dramatis), pilih satu yang paling kuat sebagai kalimat 1.
+Beri skor_lucu (1-10) jujur dan alasan singkat.
+Jawab JSON: {"calon":[{"sudut":"...","hook_pilihan":["...","...","..."],"kalimat":["...","..."],"skor_lucu":7,"alasan":"..."}]}`;
+  const r1 = await buatTeks(p1, { json: true, suhu: 1.0, maks: 4096 });
+  const calon = (r1.json && r1.json.calon) || [];
+  if (!calon.length) throw new Error('Penulis tidak menghasilkan calon naskah');
+  log('editor & sutradara memilih yang terlucu…');
+  const p2 = `${prof.persona}
+
+${prof.panduan}
+
+IDE VIDEO: ${ide}
+
+CALON NASKAH:
+${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalimat || []).join(' ')}`).join('\n\n')}
+
+TUGASMU sebagai editor kepala dan sutradara:
+1. Pilih calon TERLUCU dan paling relate (boleh ambil kalimat terbaik dari calon lain).
+2. Rapikan: hook maks 8 kata, tiap kalimat maks 14 kata, total ${kata - 10}-${kata + 8} kata, 6-8 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Buang kata yang tidak lucu.
+3. Untuk tiap kalimat tentukan adegan + arahan visual (ikuti daftar templat dan aturan sutradara). Benda utama sama dari awal sampai akhir.
+4. Pilih "suasana" musik yang paling cocok.
+Jawab HANYA JSON dengan bentuk persis seperti ini:
+${prof.contohJson}`;
+  const r2 = await buatTeks(p2, { json: true, suhu: 0.7, maks: 8192 });
+  const n = r2.json || {};
+  if (!Array.isArray(n.kalimat) || n.kalimat.length < 4) throw new Error('Sutradara mengembalikan naskah tidak lengkap');
+  const p = periksa(n, prof);
+  return { ...p, fakta: 'Ide keseharian: ' + ide, calon, model: { penulis: r1.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama, sensitif: false, profil: prof.nama };
+}
+
 async function buatNaskah(topik, setelan = {}, log = console.log) {
+  const prof = require('./profil').ambil(setelan.profil);
+  if (prof.nama !== 'satir') return buatNaskahProfil(prof, topik, setelan, log);
   // hemat kuota: riset terpisah (Google Search) hanya bila diminta di setelan; bawaan memakai cuplikan berita
   let rs;
   if (setelan.riset === true) { log('riset fakta…'); rs = await riset(topik); }
@@ -163,4 +209,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { buatNaskah, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };
+module.exports = { buatNaskah, buatNaskahProfil, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };

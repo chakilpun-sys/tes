@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.4.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.5.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -170,14 +170,15 @@ async function kumpulkanBerita(env, paksa = false) {
 }
 
 // ====================================================================== produksi & antrean
-async function mulaiProduksi(env, topik, asal = 'studio') {
+async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir') {
   const s = await setelan(env);
   const job = 'j' + Date.now().toString(36);
   const t = { judul: String(topik.judul || '').slice(0, 300), ringkas: String(topik.ringkas || '').slice(0, 600), cuplikan: (topik.cuplikan || []).slice(0, 4), link: topik.link || '', kunci: topik.kunci || '' };
-  if (!t.judul) throw new Error('Topik kosong');
-  const setel = { suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
+  profil = profil || 'satir';
+  if (!t.judul && profil === 'satir') throw new Error('Topik kosong');
+  const setel = { profil, suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
   await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) });
-  await kvPut(env, 'job:' + job, { job, topik: t, asal, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
+  await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
   if (t.kunci) { const d = await kvGet(env, 'dipakai', []); if (!d.includes(t.kunci)) { d.unshift(t.kunci); await kvPut(env, 'dipakai', d.slice(0, 300)); } }
   return job;
@@ -236,7 +237,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
   else if (aksi === 'hapus') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } }
-  else if (aksi === 'ulang') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } await simpanVideo(env, v); const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal); return { v, job }; }
+  else if (aksi === 'ulang') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } await simpanVideo(env, v); const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
   else if (aksi === 'post') { await kvPut(env, 'lewatiCron:' + tanggalWib(), true, 2 * 86400); return { v: await posting(env, v, 'manual') }; }
   else throw new Error('Aksi tidak dikenal');
@@ -294,7 +295,7 @@ async function terimaLapor(env, d) {
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
   if (d.tahap === 'selesai' && d.video) {
     j.video = d.video.id;
-    await simpanVideo(env, { ...d.video, status: 'menunggu' });
+    await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' });
   }
   await kvPut(env, 'job:' + d.job, j, 7 * 86400);
 }
@@ -311,12 +312,49 @@ async function tokenYoutube(env) {
 // ====================================================================== bot Telegram (SATU ARAH: hanya notifikasi)
 /** Sekali saja: lepas webhook lama & pasang deskripsi bot. Dipanggil otomatis, tidak perlu tombol. */
 async function rapikanBot(env) {
-  if (!env.TELEGRAM_BOT_TOKEN || (await env.KV.get('botSatuArah'))) return;
-  await tg(env, 'deleteWebhook', { drop_pending_updates: true });
+  if (!env.TELEGRAM_BOT_TOKEN || (await env.KV.get('botSatuArah2'))) return;
   await tg(env, 'deleteMyCommands', {});
-  await tg(env, 'setMyDescription', { description: 'Notifikasi Studio v8 (satu arah). Bot ini hanya mengirim kabar; semua kendali lewat aplikasi studio.' });
-  await tg(env, 'setMyShortDescription', { short_description: 'Notifikasi Studio v8 (satu arah)' });
-  await env.KV.put('botSatuArah', '1');
+  await tg(env, 'setMyDescription', { description: 'Notifikasi Studio v8. Bot hanya mengirim kabar; satu-satunya yang bisa ditekan: tombol penilaian video uji gaya (Jelek / Revisi / Terima).' });
+  await tg(env, 'setMyShortDescription', { short_description: 'Notifikasi Studio v8' });
+  await env.KV.delete('botTombol'); // pasang ulang webhook tombol di permintaan berikutnya
+  await env.KV.put('botSatuArah2', '1');
+}
+
+// Webhook HANYA untuk tombol (callback_query). Pesan/perintah teks tetap diabaikan (bot tetap satu arah untuk chat).
+async function tokenTg(env) { return (await hmac(env.HOOK_SECRET || 'x', 'tg-tombol')).slice(0, 40); }
+async function pasangWebhook(env, origin) {
+  if (!env.TELEGRAM_BOT_TOKEN || !origin || !/^https:/.test(origin)) return;
+  const tanda = origin + '|v1';
+  if ((await env.KV.get('botTombol')) === tanda) return;
+  const tok = await tokenTg(env);
+  const r = await tg(env, 'setWebhook', { url: origin + '/tg/' + tok, secret_token: tok, allowed_updates: ['callback_query'], drop_pending_updates: true });
+  if (r && r.ok) await env.KV.put('botTombol', tanda);
+}
+async function terimaTelegram(req, env, p) {
+  const tok = await tokenTg(env);
+  if (p !== '/tg/' + tok || req.headers.get('x-telegram-bot-api-secret-token') !== tok) return teks('tolak', 403);
+  const u = await req.json().catch(() => ({}));
+  const cq = u.callback_query; if (!cq) return teks('ok');
+  const pesan = cq.message || {};
+  if (String((pesan.chat || {}).id) !== String(env.TELEGRAM_CHAT_ID)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Bukan untukmu' }); return teks('ok'); }
+  const [, aksi, id] = String(cq.data || '').split(':');
+  const ubah = async (tambahan) => {
+    const isi = (pesan.caption || pesan.text || '') + '\n\n' + tambahan;
+    if (pesan.caption != null || pesan.video) await tg(env, 'editMessageCaption', { chat_id: pesan.chat.id, message_id: pesan.message_id, caption: isi.slice(0, 1000), reply_markup: { inline_keyboard: [] } });
+    else await tg(env, 'editMessageText', { chat_id: pesan.chat.id, message_id: pesan.message_id, text: isi.slice(0, 4000), reply_markup: { inline_keyboard: [] } });
+  };
+  try {
+    if (aksi === 'jelek') { await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Dihapus' }); await ubah('👎 Dinilai jelek, video dihapus.'); }
+    else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah('🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ' + (r.job || '-')); }
+    else if (aksi === 'terima') {
+      const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
+      v.status = 'gaya_diterima'; v.diterima = new Date().toISOString(); await simpanVideo(env, v);
+      await kvPut(env, 'gayaDiterima:' + (v.profil || '-'), { id, judul: v.judul, waktu: v.diterima });
+      await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Gaya diterima' });
+      await ubah('✅ Gaya diterima. Lanjutkan di chat Claude untuk membuat gaya berikutnya.');
+    } else await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Tombol tidak dikenal' });
+  } catch (e) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: ('Gagal: ' + e.message).slice(0, 190), show_alert: true }); }
+  return teks('ok');
 }
 
 // ====================================================================== halaman studio
@@ -384,7 +422,7 @@ const HALAMAN_PUBLIK = {
 async function api(req, env, ctx, url) {
   const p = url.pathname; const m = req.method;
   // --- tanpa login (dilindungi kunci rahasia) ---
-  if (p === '/api/lapor' && m === 'POST') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); await terimaLapor(env, await req.json()); return json({ ok: true }); }
+  if (p === '/api/lapor' && m === 'POST') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); ctx.waitUntil(pasangWebhook(env, url.origin).catch(() => {})); await terimaLapor(env, await req.json()); return json({ ok: true }); }
   if (p === '/api/token/youtube') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); try { return json({ token: await tokenYoutube(env) }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/masuk' && m === 'POST') {
     const { pin } = await req.json().catch(() => ({}));
@@ -395,14 +433,14 @@ async function api(req, env, ctx, url) {
   if (!(await sudahMasuk(req, env))) return json({ galat: 'belum masuk' }, 401);
   // --- dengan login ---
   if (p === '/api/status') {
-    ctx.waitUntil(rapikanBot(env).catch(() => {}));
+    ctx.waitUntil(rapikanBot(env).then(() => pasangWebhook(env, url.origin)).catch(() => {}));
     const idx = await indeks(env); const s = await setelan(env);
     return json({ versi: VERSI, setelan: s, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: hitungStatus(idx), stok: { total: idx.filter((v) => v.status !== 'dihapus').length, batas: BATAS_INDEKS }, postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
   }
   if (p === '/api/contoh') return json(await indeksContoh(env));
   if (p === '/api/contoh/buat' && m === 'POST') { await picuWorkflow(env, 'studio-v8-contoh.yml', { jenis: 'semua', maks: '10' }); return json({ ok: true }); }
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
-  if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio') }); } catch (e) { return json({ galat: e.message }, 400); } }
+  if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir') }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []); return json((await Promise.all(ids.slice(0, 12).map((id) => kvGet(env, 'job:' + id)))).filter(Boolean)); }
   if (p === '/api/runs') { const r = await gh(env, `/repos/${env.GH_REPO}/actions/runs?per_page=8`); const j = await r.json(); return json((j.workflow_runs || []).map((x) => ({ nama: x.name, status: x.status, hasil: x.conclusion, mulai: x.run_started_at, url: x.html_url }))); }
   if (p === '/api/antrean') { const vs = await semuaVideo(env); const urut = urutAntrean(vs).map((v) => v.id); return json({ video: vs.filter((v) => v.status !== 'dihapus'), urutan: urut }); }
@@ -411,7 +449,7 @@ async function api(req, env, ctx, url) {
   mm = p.match(/^\/api\/video\/([\w-]+)\/aksi$/);
   if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const s = { ...(await setelan(env)), ...b }; await kvPut(env, 'setelan', s); return json(s); }
-  if (p === '/api/uji-telegram' && m === 'POST') { await env.KV.delete('botSatuArah'); await rapikanBot(env); const r = await kirimPesan(env, '👋 Uji notifikasi Studio v8. Bot satu arah: hanya mengirim kabar.'); return json({ ok: !!(r && r.ok), hasil: r }); }
+  if (p === '/api/uji-telegram' && m === 'POST') { await env.KV.delete('botSatuArah2'); await rapikanBot(env); await pasangWebhook(env, url.origin); const r = await kirimPesan(env, '👋 Uji notifikasi Studio v8. Bot hanya mengirim kabar (plus tombol penilaian video uji gaya).'); return json({ ok: !!(r && r.ok), hasil: r }); }
   if (p === '/api/putus-youtube' && m === 'POST') { await env.KV.delete('yt_refresh'); return json({ ok: true }); }
   return json({ galat: 'tidak ditemukan' }, 404);
 }
@@ -420,7 +458,7 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url); const p = url.pathname;
     try {
-      if (p.startsWith('/tg/')) return teks('bot satu arah', 410);
+      if (p.startsWith('/tg/')) return req.method === 'POST' ? await terimaTelegram(req, env, p) : teks('webhook tombol', 405);
       if (HALAMAN_PUBLIK[p]) return teks(HALAMAN_PUBLIK[p], 200, 'text/html');
       if (p === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
       if (p === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache' } });

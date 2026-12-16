@@ -1,0 +1,7 @@
+{"judul":"Galon curhat","hook":{"teks":"Aku galon, diangkat cuma pas haus","sorot":"galon"},"kalimat":[
+{"teks":"Aku galon, diangkat cuma pas haus.","adegan":"benda_bicara","arahan":{"latar":"dapur","tokoh":[{"benda":"galon","pose":"tunjuk_penonton","ekspresi":"lelah","bicara":true}]}},
+{"teks":"Tiap pagi kamu tuang, tapi nggak pernah bilang makasih.","adegan":"benda_bicara","arahan":{"latar":"dapur","tokoh":[{"benda":"galon","pose":"angkat_bahu","ekspresi":"sedih","bicara":true},{"benda":"gelas_kopi","pose":"sedekap","ekspresi":"licik"}],"balon":{"tokoh":1,"teks":"Drama banget"}}},
+{"teks":"Begitu kosong, aku ditaruh di pojok kayak mantan.","adegan":"benda_bicara","arahan":{"latar":"dapur","tokoh":[{"benda":"galon","pose":"panik","ekspresi":"marah","bicara":true}],"teksLayar":"DIBUANG"}},
+{"teks":"Kipas angin aja diajak ngobrol tiap malam.","adegan":"benda_bicara","arahan":{"latar":"ruang_tamu","tokoh":[{"benda":"kipas_angin","pose":"dadah","ekspresi":"sombong"},{"benda":"galon","pose":"pinggang","ekspresi":"marah","bicara":true}]}},
+{"teks":"Serius, kamu sadar nggak?","adegan":"benda_bicara","arahan":{"latar":"dapur","dekat":true,"tokoh":[{"benda":"galon","pose":"tepuk_jidat","ekspresi":"kaget","bicara":true}]}}
+]}

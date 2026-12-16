@@ -468,7 +468,7 @@
       gambarAdegan(ctx, story, ad, t, frame, opsi);
     }
     const adSkrg = ads[Math.max(0, ads.findIndex((a) => t >= a.mulai && t < a.selesai))] || ad;
-    const envL = { t, frame, story, potongan: story.potongan, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
+    const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
     if (!opsi.tanpaEfek) M.gambarEfek(ctx, envL);
     M.gambarMerek(ctx, envL);
     if (!opsi.tanpaHook) M.gambarHook(ctx, envL);

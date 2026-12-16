@@ -538,6 +538,6 @@
   };
 
   M.DAFTAR_ADEGAN = Object.keys(A);
-  M._bantuAdegan = { stTokoh, balon, stikerTeks, ketukanAktif, ambilTokoh };
+  M._bantuAdegan = { stTokoh, balon, balonAktif, stikerTeks, ketukanAktif, ambilTokoh, latar, bendaMelayang, garisAksi, LANTAI };
   if (typeof module === 'object' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

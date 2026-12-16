@@ -422,6 +422,7 @@
   /**
    * st: { t, pose, poseLama, poseSejak, ekspresi, mulut(0..1), hadap(-1..1), lihatX, jalan, faseJalan, pegang, kejut }
    */
+  M.EKSPRESI = EKS; M.gambarMulut = gambarMulut; // dipakai mesin/hidup.js (benda bicara)
   M.gambarTokoh = function (ctx, tk, st) {
     const t = st.t || 0; const seed = tk.seed || 0;
     const pose = POSE[st.pose] || POSE.diam; const poseL = POSE[st.poseLama] || pose;
