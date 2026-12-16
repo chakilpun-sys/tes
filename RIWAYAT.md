@@ -23,6 +23,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - Uji produksi pertama: gagal di storyboard (bentuk data dari AI) → diperbaiki; kuota Google Search Gemini habis → langsung pakai cadangan.
   - **Video pertama v8 jadi** (39 dtk). Temuan: narator ikut membacakan petunjuk gaya → petunjuk dihapus + pengaman rekam ulang; pita bursa mengikuti arah berita.
   - 8.1.0: bot Telegram **satu arah** (hanya notifikasi; video hanya dikirim saat posting untuk TikTok).
+  - Produksi kedua berhasil (narasi 28,8 dtk, petunjuk tidak terbaca lagi) tapi tahap naskah 12,5 menit karena Gemini 429 + 503 → batas waktu 90 dtk per panggilan, langsung ganti model saat server ramai, pesan gagal yang mudah dipahami, riset digabung ke penulis (2 panggilan teks per video, bukan 4).
 
 ## Keputusan penting
 

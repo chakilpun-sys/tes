@@ -50,25 +50,39 @@ async function modelTts() {
   return urut.length ? urut : CADANGAN_TTS;
 }
 
-async function panggil(model, body, label, maksCoba = 2) {
+async function panggil(model, body, label, maksCoba = 2, batasMs = 90000) {
   let galat;
   for (let coba = 0; coba < maksCoba; coba++) {
+    const henti = new AbortController(); const jam = setTimeout(() => henti.abort(), batasMs);
     try {
-      const r = await fetch(`${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KUNCI() }, body: JSON.stringify(body) });
+      const r = await fetch(`${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KUNCI() }, body: JSON.stringify(body), signal: henti.signal });
       const teks = await r.text(); let j; try { j = JSON.parse(teks); } catch (e) { j = {}; }
       if (r.ok) return j;
       const pesan = (j.error && j.error.message) || teks.slice(0, 300);
       galat = new Error(`${label} ${model} HTTP ${r.status}: ${pesan.split('. For more')[0]}`); galat.status = r.status;
-      if (r.status === 404 || r.status === 400 || r.status === 403) break; // model tidak ada / permintaan ditolak: ganti model
+      if (r.status === 404 || r.status === 400 || r.status === 403 || r.status === 503 || r.status === 500) break; // tidak ada / ditolak / server ramai: langsung ganti model
       if (r.status === 429) {
         // kuota: tunggu sesuai saran server bila singkat, kalau lama langsung ganti model
         const tunda = Number(((teks.match(/"retryDelay":\s*"(\d+)/) || [])[1]) || 0);
         if (!tunda || tunda > 40 || coba + 1 >= maksCoba) break;
         await tidur(tunda * 1000 + 500);
       } else await tidur(3000 * (coba + 1));
-    } catch (e) { galat = e; await tidur(3000); }
+    } catch (e) {
+      galat = e.name === 'AbortError' ? Object.assign(new Error(`${label} ${model}: tidak menjawab dalam ${batasMs / 1000} dtk (server ramai)`), { status: 504 }) : e;
+      if (e.name === 'AbortError') break;
+      await tidur(3000);
+    } finally { clearTimeout(jam); }
   }
   throw galat;
+}
+
+/** Ubah galat Gemini menjadi pesan yang mudah dipahami. */
+function pesanRamah(e) {
+  const m = String((e && e.message) || e);
+  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return 'Kuota gratis Gemini habis untuk hari ini (direset sekitar jam 15.00 WIB). Coba lagi nanti.';
+  if (/503|504|500|high demand|tidak menjawab|overloaded/i.test(m)) return 'Server Gemini sedang ramai dan tidak menjawab. Coba lagi beberapa saat lagi.';
+  if (/API_KEY|API key|401|403/i.test(m)) return 'Kunci Gemini ditolak. Periksa secret GEMINI_API_KEY di GitHub.';
+  return m;
 }
 
 /** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search) } */
@@ -109,7 +123,7 @@ async function suara(teks, opsi = {}) {
   for (const m of models) {
     const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } } } };
     try {
-      const j = await panggil(m, body, 'tts');
+      const j = await panggil(m, body, 'tts', 2, 150000);
       const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
       const p = parts.find((x) => x.inlineData && x.inlineData.data);
       if (!p) throw new Error(`tts ${m}: tidak ada audio`);
@@ -120,4 +134,4 @@ async function suara(teks, opsi = {}) {
   throw galat || new Error('Semua model TTS gagal');
 }
 
-module.exports = { buatTeks, suara, bacaJson, daftarModel, modelTeks, modelTts };
+module.exports = { pesanRamah, buatTeks, suara, bacaJson, daftarModel, modelTeks, modelTts };

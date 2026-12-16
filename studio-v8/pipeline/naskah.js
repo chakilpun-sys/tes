@@ -143,9 +143,18 @@ function periksa(n) {
   return { naskah: n, catatan, totalKata };
 }
 
+/** Fakta tanpa panggilan tambahan: dari judul & cuplikan berbagai media (hemat kuota). */
+function faktaDariCuplikan(topik) {
+  const baris = [topik.judul, topik.ringkas, ...(topik.cuplikan || [])].filter(Boolean).map((x) => String(x).trim());
+  const unik = Array.from(new Set(baris));
+  return unik.map((b) => '- ' + b).join('\n') + '\n(Hanya gunakan informasi di atas sebagai fakta. Jangan menambah angka atau kejadian yang tidak tertulis.)\nSENSITIF: ' + (/korban|tewas|meninggal|anak|buli|perundungan|kekerasan|bencana|gempa|banjir|rusuh/i.test(unik.join(' ')) ? 'ya' : 'tidak');
+}
+
 async function buatNaskah(topik, setelan = {}, log = console.log) {
-  log('riset fakta…');
-  const rs = await riset(topik);
+  // hemat kuota: riset terpisah (Google Search) hanya bila diminta di setelan; bawaan memakai cuplikan berita
+  let rs;
+  if (setelan.riset === true) { log('riset fakta…'); rs = await riset(topik); }
+  else rs = { fakta: faktaDariCuplikan(topik), model: '-', cara: 'cuplikan' };
   log('menulis 3 calon naskah…');
   const cl = await tulisCalon(topik, rs.fakta, setelan);
   log('editor & sutradara memilih yang terlucu…');

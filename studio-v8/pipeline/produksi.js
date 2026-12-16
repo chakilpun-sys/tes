@@ -38,7 +38,7 @@ async function main() {
     if (UJI) {
       hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
     } else {
-      await tahap('naskah', 5, 'Riset fakta & menulis naskah');
+      await tahap('naskah', 5, 'Menulis 3 calon naskah');
       const { buatNaskah } = require('./naskah');
       hasil = await buatNaskah(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
     }
@@ -121,8 +121,9 @@ async function main() {
     log('SELESAI');
   } catch (e) {
     console.error(e);
-    await kirim.lapor({ job: jobId, id, tahap: 'gagal', persen: 100, pesan: String(e.message || e).slice(0, 400) });
-    await kirim.pesanTelegram(`❌ Produksi gagal\n<code>${kirim.esc(String(e.message || e).slice(0, 600))}</code>\n\nTopik: ${kirim.esc(topik.judul)}`);
+    const ramah = require('./gemini').pesanRamah(e);
+    await kirim.lapor({ job: jobId, id, tahap: 'gagal', persen: 100, pesan: ramah.slice(0, 400) });
+    await kirim.pesanTelegram(`❌ Produksi gagal\n${kirim.esc(ramah.slice(0, 600))}\n\nTopik: ${kirim.esc(topik.judul)}`);
     process.exit(1);
   }
 }
