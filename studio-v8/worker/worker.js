@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.3.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.3.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -85,14 +85,21 @@ const KATA_URGENSI = ['anjlok', 'ambruk', 'melonjak', 'naik', 'kenaikan', 'turun
 const POLA_SAMPAH = /\b(slot gacor|gacor|maxwin|rtp live|togel|casino|kasino|bonus new member|daftar akun|link alternatif|scatter hitam|[a-z]*toto)\b/i;
 // artikel tips/evergreen & hiburan rutin: bukan bahan satir berita
 const POLA_TURUN = /^(cara|tips|begini|simak|ini dia|inilah|daftar|link|jadwal|resep|ramalan|zodiak|kunci jawaban|spesifikasi|harga hp|review|cek)\b|\b(cara (menghilangkan|mengatasi|membuat|daftar|cek)|link download|nonton|streaming|sinopsis|lirik|trailer|kode redeem|promo|diskon)\b/i;
-const KATA_TURUN = ['championship', 'voli', 'volleyball', 'sepak bola', 'bulu tangkis', 'badminton', 'basket', 'juara', 'gasak', 'tekuk', 'bungkam', 'taklukkan', 'kalahkan', 'menang', 'imbang', 'final', 'semifinal', 'pemain', 'pelatih', 'transfer', 'stadion', 'laga', 'peresmian', 'meresmikan', 'upacara', 'seremoni', 'hut ke', 'liga', 'klasemen', 'jadwal', 'skor', 'pertandingan', 'vs', 'gol', 'babak', 'piala', 'motogp', 'f1', 'zodiak', 'ramalan', 'resep', 'link live', 'streaming', 'cuaca hari ini', 'kunci jawaban', 'promo', 'diskon'];
+const KATA_TURUN = ['championship', 'voli', 'volleyball', 'sepak bola', 'bulu tangkis', 'badminton', 'basket', 'juara', 'gasak', 'tekuk', 'bungkam', 'taklukkan', 'kalahkan', 'menang', 'imbang', 'final', 'semifinal', 'pemain', 'pelatih', 'transfer', 'stadion', 'laga', 'peresmian', 'meresmikan', 'upacara', 'seremoni', 'hut ke', 'liga', 'klasemen', 'jadwal', 'skor', 'pertandingan', 'vs', 'gol', 'babak', 'piala', 'motogp', 'f1', 'cup', 'clash', 'intercontinental', 'fifa', 'uefa', 'afc', 'premier league', 'serie a', 'la liga', 'timnas', 'striker', 'kiper', 'derbi', 'derby', 'tandang', 'kandang', 'olimpiade', 'sea games', 'zodiak', 'ramalan', 'resep', 'link live', 'streaming', 'cuaca hari ini', 'kunci jawaban', 'promo', 'diskon'];
 const KATA_SENSITIF = ['korban', 'tewas', 'meninggal', 'buli', 'bully', 'perundungan', 'pelecehan', 'kekerasan', 'anak', 'bunuh', 'rusuh', 'kerusuhan', 'bencana', 'gempa', 'banjir', 'longsor', 'penculikan', 'sara', 'agama', 'suku', 'pembunuhan'];
 const STOP = new Set('yang dan di ke dari ini itu untuk dengan pada dalam akan tidak juga ada atau oleh karena jadi bisa sudah saat lebih soal usai jelang hingga para kata buat bagi baru masih'.split(' '));
 
 function token(s) { return String(s).toLowerCase().replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter((w) => w.length > 2 && !STOP.has(w)); }
 function jaccard(a, b) { const A = new Set(a), B = new Set(b); let i = 0; for (const x of A) if (B.has(x)) i++; return i / Math.max(1, A.size + B.size - i); }
 const ambilTag = (s, tag) => { const m = s.match(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`)); return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : ''; };
-const bersihHtml = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\s+/g, ' ').trim();
+const ENTITAS = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>', nbsp: ' ', hellip: '…', ndash: '–', mdash: '—', lsquo: '‘', rsquo: '’', ldquo: '“', rdquo: '”' };
+const bersihHtml = (s) => s.replace(/<[^>]+>/g, ' ').replace(/&amp;(?=#?\w+;)/g, '&')
+  .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
+  .replace(/&([a-z]+);/gi, (m, n) => ENTITAS[n.toLowerCase()] ?? m).replace(/\s+/g, ' ').trim();
+// judul berbahasa Inggris (media luar) tidak cocok untuk kabar satir lokal
+const KATA_EN = new Set('the and of is are to for with on in at ahead says said more after how why what new his her their a an as by from will was be has have just into over vs.'.split(' '));
+const KATA_ID = new Set('yang dan di ke dari ini itu untuk dengan pada dalam akan tidak juga ada atau oleh karena jadi bisa sudah soal usai jelang hingga para bagi baru masih'.split(' '));
+const judulInggris = (j) => { const w = j.toLowerCase().split(/[^a-z.]+/); const en = w.filter((x) => KATA_EN.has(x)).length; const id = w.filter((x) => KATA_ID.has(x)).length; return en >= 2 && en > id; };
 
 const UA_BROWSER = 'Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
 async function bacaRss(url, namaSumber = '') {
@@ -129,9 +136,8 @@ async function kumpulkanBerita(env, paksa = false) {
   const asal = {}; SUMBER_RSS.forEach(([n], i) => { asal[n] = hasilR[i].item.length || String(hasilR[i].status); });
   // nama media sesungguhnya: dari tag <source>, akhiran " - Media" di judul Google News, atau nama feed (tanpa rubrik)
   const mentah = hasilR.flatMap((h) => h.item);
-  // berita yang ikut dalam Google Trends juga dihitung sebagai sumber
-  for (const t of tren) for (const n of t.berita) if (n.judul) mentah.push({ judul: n.judul, link: n.link, sumber: n.sumber, waktu: Date.now() - 3600e3 });
-  const semua0 = mentah.map((b) => { const p = b.judul.lastIndexOf(' - '); const akhiran = p > 20 ? b.judul.slice(p + 3).trim() : ''; const potong = !!akhiran && (b.sumber.startsWith('Google') || akhiran.toLowerCase() === b.sumber.toLowerCase() || akhiran.length <= 22); return { ...b, judul: potong ? b.judul.slice(0, p) : b.judul, sumber: (potong && b.sumber.startsWith('Google') ? akhiran : b.sumber).replace(/ (Ekonomi|Tekno|Bisnis|Finance|Nasional)$/, '') }; }).filter((b) => b.judul && Date.now() - b.waktu < 3 * 86400e3);
+    // (artikel contoh dari Google Trends tidak lagi tampil sendiri; hanya dipakai menaikkan nilai berita yang topiknya sama)
+  const semua0 = mentah.map((b) => { const p = b.judul.lastIndexOf(' - '); const akhiran = p > 20 ? b.judul.slice(p + 3).trim() : ''; const potong = !!akhiran && (b.sumber.startsWith('Google') || akhiran.toLowerCase() === b.sumber.toLowerCase() || akhiran.length <= 22); return { ...b, judul: potong ? b.judul.slice(0, p) : b.judul, sumber: (potong && b.sumber.startsWith('Google') ? akhiran : b.sumber).replace(/ (Ekonomi|Tekno|Bisnis|Finance|Nasional)$/, '') }; }).filter((b) => b.judul && Date.now() - b.waktu < 3 * 86400e3 && !judulInggris(b.judul));
   const semua = semua0.filter((b) => !POLA_SAMPAH.test(b.judul));
   // kelompokkan berita yang membahas hal sama
   const kel = [];
