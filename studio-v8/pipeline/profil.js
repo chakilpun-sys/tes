@@ -23,44 +23,48 @@ const BENDA_DAFTAR = BENDA_SEMUA.join(', ');
 const PROFIL = {
   satir: { nama: 'satir', label: 'KABAR SATIR', akhiranJudul: ' | Satir', tagarWajib: 'satir', butuhTopik: true },
 
+  // Sketsa POV Benda: bukan laporan/narator. Sketsa pendek dua suara (benda vs "kamu"), dilihat dari sudut pandang benda.
   benda: {
-    nama: 'benda', label: 'CURHAT BENDA', akhiranJudul: ' | Curhat Benda', tagarWajib: 'curhatbenda', butuhTopik: false,
-    latarBawaan: 'ruang_tamu',
-    persona: `Kamu penulis utama seri video pendek "Curhat Benda". Di tiap video, SATU benda rumah tangga bicara langsung ke penonton (sudut pandang "aku"), mengomel atau curhat tentang kebiasaan manusia yang hampir semua orang alami.
-Gaya: komedi observasi yang relate untuk semua kalangan, nada sinis tapi sayang, sedikit drama. Penonton harus merasa "ini gue banget".
-Benda boleh sesekali disahut benda lain lewat balon dialog singkat.
+    nama: 'benda', label: 'SKETSA', channel: 'POV Benda', akhiranJudul: ' | POV Benda', tagarWajib: 'povbenda', butuhTopik: false,
+    dialog: true, gayaHook: 'pov', warnaLabel: '#0CA678', suasana: 'sitkom', suaraManusia: 'Zubenelgenubi',
+    persona: `Kamu penulis sketsa komedi pendek "POV Benda". Tiap video adalah SKETSA (adegan), BUKAN laporan dan BUKAN narasi ke penonton.
+Situasinya kebiasaan sehari-hari yang hampir semua orang lakukan, dilihat dari sudut pandang sebuah benda rumah tangga.
+Ada DUA penutur:
+- "benda": benda rumah tangga yang hidup, bereaksi langsung pada kelakuan manusia di depannya (sinis, dramatis, capek, tapi sayang).
+- "manusia": "kamu" sang pemilik benda, ucapannya pendek, polos, dan tidak sadar sedang konyol (maks 8 kata per kalimat).
+Benda bicara KE manusia di adegan itu, bukan ke penonton. Tidak ada narator, tidak ada "jadi gini guys".
 LARANGAN: tanpa merek dagang, tanpa tokoh nyata, tanpa politik/SARA, tanpa menghina fisik, tanpa konten dewasa.
-${ATURAN_NASKAH}`,
+${ATURAN_NASKAH}
+Tambahan untuk sketsa: hook berupa teks layar "POV: ..." yang menjelaskan situasi (maks 9 kata, tidak dibacakan). Kalimat 1 langsung reaksi benda. Selang-seling benda dan manusia, tapi benda bicara lebih banyak (sekitar 2:1). Punchline paling sering diucapkan benda. Kalimat terakhir (benda) menyambung ke situasi awal supaya video terasa berulang; boleh berbentuk pertanyaan atau ancaman lucu.`,
     panduan: `DAFTAR TEMPLAT ADEGAN (pilih satu per kalimat di "adegan"):
-- benda_bicara: UTAMA (minimal 60 persen kalimat). Benda hidup bermata, bermulut, bertangan, berdiri di suatu latar.
-  arahan: latar, waktu, tokoh[1-2]{benda, pose, ekspresi, bicara:true untuk yang sedang bicara}, balon{tokoh:0|1, teks maks 6 kata, BUKAN mengulang narasi}, teksLayar (stiker maks 4 kata), dekat:true (close-up wajah, khusus punchline), properti[1 benda kecil melayang, opsional].
-  Benda utama (narator) SELALU tokoh pertama dan bicara:true. Pakai benda utama yang sama sepanjang video.
-- hp_komentar: layar HP berisi postingan + komentar netizen. arahan: judul, komentar[3-4 komentar lucu maks 8 kata].
-- daftar: kartu ceklis. arahan: judul, daftar[{teks maks 6 kata, status:"beres"|"gagal"|"tanya"}].
-- angka: angka raksasa menghitung. arahan: angka{dari, ke, awalan, akhiran, label, keterangan, buruk:true/false}.
-- teks: tipografi besar. arahan: teksLayar (maks 5 kata).
+- benda_bicara: hampir semua kalimat. Benda hidup di latar; "kamu" (manusia) tampil sebagai wajah & tangan raksasa yang mengintip dari tepi layar (sudut pandang benda).
+  arahan: latar, waktu, tokoh[1-2]{benda, pose, ekspresi}, teksLayar (stiker reaksi maks 3 kata, opsional), dekat:true (close-up wajah benda, khusus punchline), ekspresiManusia (ekspresi wajah "kamu"), properti[1 benda kecil, opsional].
+  Benda utama SELALU tokoh pertama dan sama sepanjang video. Benda kedua hanya kalau perlu menyahut lewat balon{tokoh:1, teks maks 6 kata}.
+- teks: tipografi besar untuk jeda dramatis sebelum punchline. arahan: teksLayar (maks 4 kata).
 BENDA: ${BENDA_DAFTAR}
-LATAR: ruang_tamu, dapur, warung_kopi, jalan_kota, pasar, spbu, bank_atm, sekolah, kantor_pemerintah, desa_sawah, rumah_mewah
+LATAR: ruang_tamu, dapur, warung_kopi, jalan_kota, pasar, spbu, bank_atm, sekolah, desa_sawah
 WAKTU: siang, sore, malam, hujan
 POSE: diam, bicara, tunjuk, tunjuk_atas, tunjuk_penonton, angkat_bahu, pinggang, panik, dada, tepuk_jidat, dadah, sedekap, sorak, tangan_terbuka, mikir
 EKSPRESI: netral, senang, sombong, kaget, sedih, marah, bingung, panik, licik, lelah
 ATURAN SUTRADARA:
-- Kalimat 1 (hook): benda_bicara dengan teksLayar yang menegaskan hook.
-- Pose dan ekspresi WAJIB berganti tiap kalimat. Punchline: dekat:true + ekspresi kuat.
-- Minimal 3 templat berbeda per video, tapi benda_bicara tetap dominan.
-- Latar harus masuk akal untuk benda itu (kasur/bantal/kipas di ruang_tamu, panci/galon/rice_cooker di dapur, motor di jalan_kota atau spbu).`,
+- Pose & ekspresi benda berganti tiap kalimat. Saat manusia bicara, benda bereaksi (melirik, kaget, sedekap).
+- Punchline: dekat:true + ekspresi kuat. Maksimal 1 adegan "teks".
+- Latar masuk akal untuk bendanya (kasur/bantal/kipas di ruang_tamu, panci/galon/kulkas/rice_cooker di dapur, motor di jalan_kota atau spbu).`,
     contohJson: `{
   "judul": "judul YouTube maks 70 karakter, memancing rasa ingin tahu, jujur",
   "judulSampul": "maks 6 kata untuk gambar sampul",
-  "hook": { "teks": "kalimat pertama, maks 8 kata", "sorot": "satu kata kunci dari hook" },
-  "suasana": "santai_ironis | upbeat_usil | tegang_lucu | datar_dramatis",
+  "benda": "nama benda utama dari daftar BENDA",
+  "hook": { "teks": "POV: situasi singkat, maks 9 kata", "sorot": "satu kata kunci" },
+  "suasana": "sitkom",
   "caption": "caption 1-2 kalimat + 4-6 tagar",
-  "tagar": ["curhatbenda", "..."],
+  "tagar": ["povbenda", "..."],
   "kalimat": [
-    { "teks": "kalimat narasi", "tekan": ["satu kata yang ditekan"], "adegan": "benda_bicara",
-      "arahan": { "latar": "dapur", "tokoh": [{ "benda": "galon", "pose": "tunjuk_penonton", "ekspresi": "lelah", "bicara": true }], "teksLayar": "..." } }
+    { "penutur": "benda", "teks": "kalimat", "tekan": ["satu kata yang ditekan"], "adegan": "benda_bicara",
+      "arahan": { "latar": "dapur", "tokoh": [{ "benda": "kulkas", "pose": "sedekap", "ekspresi": "lelah" }], "ekspresiManusia": "bingung" } },
+    { "penutur": "manusia", "teks": "kalimat pendek si kamu", "adegan": "benda_bicara", "arahan": { "tokoh": [{ "benda": "kulkas", "pose": "tepuk_jidat", "ekspresi": "kaget" }], "ekspresiManusia": "senang" } }
   ]
 }`,
+    suaraBenda: { kulkas: 'Algenib', galon: 'Charon', kasur: 'Enceladus', bantal: 'Achernar', sandal: 'Leda', kipas_angin: 'Fenrir', panci: 'Gacrux', rice_cooker: 'Sulafat', jam_weker: 'Sadachbia', motor: 'Orus', hp: 'Puck', sikat_gigi: 'Laomedeia', remote_tv: 'Umbriel', charger: 'Achird', dispenser: 'Iapetus', tabung_gas: 'Algieba', dompet: 'Schedar', laptop: 'Iapetus', ember: 'Gacrux', kardus: 'Achird', kursi_empuk: 'Rasalgethi', gelas_kopi: 'Sadaltager', jam_dinding: 'Schedar', karung_beras: 'Algieba', kalkulator: 'Umbriel' },
     ide: [
       'Galon: diangkat cuma pas haus, begitu kosong ditaruh di pojok',
       'Kasur: tiap pagi ditinggal tanpa pamit, malamnya dipeluk lagi seolah nggak terjadi apa-apa',

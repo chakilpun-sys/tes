@@ -133,7 +133,11 @@ async function suara(teks, opsi = {}) {
   const models = await modelTts(); let galat;
   const prompt = (opsi.gaya ? opsi.gaya.trim() + '\n\n' : '') + teks;
   for (const m of models) {
-    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } } } };
+    // dua penutur (sketsa): teks berbaris "Nama: kalimat", tiap nama punya suara sendiri
+    const speechConfig = opsi.penutur && opsi.penutur.length === 2
+      ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: opsi.penutur.map((p) => ({ speaker: p.nama, voiceConfig: { prebuiltVoiceConfig: { voiceName: p.suara } } })) } }
+      : { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } };
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig } };
     try {
       const j = await panggil(m, body, 'tts', 2, 150000);
       const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];

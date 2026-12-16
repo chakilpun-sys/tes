@@ -196,6 +196,7 @@ const GAYA = {
   santai_ironis: { bpm: 86, kunci: 62, mayor: true, prog: [[2, 'm9'], [7, '13'], [0, 'maj9'], [9, 'm9']], swing: 0.16, alat: 'epiano', lofi: true, drum: 'lofi' },
   upbeat_usil: { bpm: 112, kunci: 65, mayor: true, prog: [[0, 'add9'], [7, 'add9'], [9, 'm7'], [5, 'maj7']], swing: 0.04, alat: 'marimba', lofi: false, drum: 'pop' },
   tegang_lucu: { bpm: 100, kunci: 57, mayor: false, prog: [[0, 'm7'], [8, 'maj7'], [3, 'maj7'], [7, '7']], swing: 0.0, alat: 'pluck', lofi: false, drum: 'tegang' },
+  sitkom: { bpm: 124, kunci: 67, mayor: true, prog: [[0, 'maj7'], [9, 'm7'], [2, 'm7'], [7, '7']], swing: 0.18, alat: 'marimba', lofi: false, drum: 'pop' },
   datar_dramatis: { bpm: 76, kunci: 60, mayor: false, prog: [[0, 'm9'], [5, 'm9'], [8, 'maj9'], [7, 'sus']], swing: 0.08, alat: 'epiano', lofi: true, drum: 'pelan' }
 };
 const AKOR = { m9: [0, 3, 7, 10, 14], '13': [0, 4, 10, 14, 21], maj9: [0, 4, 7, 11, 14], add9: [0, 4, 7, 14], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], '7': [0, 4, 7, 10], sus: [0, 5, 7, 10, 14] };

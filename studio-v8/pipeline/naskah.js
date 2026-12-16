@@ -136,7 +136,7 @@ function periksa(n, prof) {
   if (typeof n.hook === 'string') n.hook = { teks: n.hook, sorot: '' };
   if (!n.hook || !n.hook.teks) n.hook = { teks: n.kalimat[0].teks, sorot: '' };
   const akhir = n.kalimat[n.kalimat.length - 1];
-  if (!/\?\s*$/.test(akhir.teks)) { akhir.teks = akhir.teks.replace(/[.!]+$/, '') + '?'; catatan.push('penutup dijadikan pertanyaan'); }
+  if (!prof.dialog && !/\?\s*$/.test(akhir.teks)) { akhir.teks = akhir.teks.replace(/[.!]+$/, '') + '?'; catatan.push('penutup dijadikan pertanyaan'); }
   n.tagar = Array.from(new Set([prof.tagarWajib, ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
   const akh = prof.akhiranJudul.replace(/^\s*\|\s*/, '');
   if (n.judul && !n.judul.toLowerCase().includes(akh.toLowerCase())) n.judul = (n.judul.slice(0, 95 - prof.akhiranJudul.length) + prof.akhiranJudul);
@@ -163,10 +163,15 @@ async function buatNaskahProfil(prof, topik, setelan = {}, log = console.log) {
 IDE VIDEO: ${ide}
 ${topik.ringkas ? 'CATATAN: ' + topik.ringkas : ''}
 
-Tulis 3 CALON naskah narasi (target ${kata - 10}-${kata + 10} kata, 6-8 kalimat), masing-masing dengan sudut lucu BERBEDA (mis. drama berlebihan, sindiran halus, perbandingan absurd).
+${prof.dialog
+    ? `Tulis 3 CALON sketsa dialog (target ${kata - 10}-${kata + 10} kata total, 7-9 kalimat), masing-masing dengan sudut lucu BERBEDA (mis. benda dramatis, benda pasif-agresif, benda yang sudah hafal kelakuan manusia).
+Untuk tiap calon: tulis dulu 3 teks POV beda gaya, pilih satu yang paling kuat.
+Beri skor_lucu (1-10) jujur dan alasan singkat.
+Jawab JSON: {"calon":[{"sudut":"...","pov_pilihan":["POV: ...","POV: ...","POV: ..."],"pov":"POV: ...","benda":"...","kalimat":[{"penutur":"benda","teks":"..."},{"penutur":"manusia","teks":"..."}],"skor_lucu":7,"alasan":"..."}]}`
+    : `Tulis 3 CALON naskah narasi (target ${kata - 10}-${kata + 10} kata, 6-8 kalimat), masing-masing dengan sudut lucu BERBEDA (mis. drama berlebihan, sindiran halus, perbandingan absurd).
 Untuk tiap calon: tulis dulu 3 hook beda gaya (angka/konkret, tuduhan langsung, pengakuan dramatis), pilih satu yang paling kuat sebagai kalimat 1.
 Beri skor_lucu (1-10) jujur dan alasan singkat.
-Jawab JSON: {"calon":[{"sudut":"...","hook_pilihan":["...","...","..."],"kalimat":["...","..."],"skor_lucu":7,"alasan":"..."}]}`;
+Jawab JSON: {"calon":[{"sudut":"...","hook_pilihan":["...","...","..."],"kalimat":["...","..."],"skor_lucu":7,"alasan":"..."}]}`}`;
   const r1 = await buatTeks(p1, { json: true, suhu: 1.0, maks: 4096 });
   const calon = (r1.json && r1.json.calon) || [];
   if (!calon.length) throw new Error('Penulis tidak menghasilkan calon naskah');
@@ -178,11 +183,11 @@ ${prof.panduan}
 IDE VIDEO: ${ide}
 
 CALON NASKAH:
-${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalimat || []).join(' ')}`).join('\n\n')}
+${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu})${c.pov ? ' ' + c.pov : ''}:\n${(c.kalimat || []).map((k) => (typeof k === 'string' ? k : `${k.penutur === 'manusia' ? 'KAMU' : 'BENDA'}: ${k.teks}`)).join(prof.dialog ? '\n' : ' ')}`).join('\n\n')}
 
 TUGASMU sebagai editor kepala dan sutradara:
 1. Pilih calon TERLUCU dan paling relate (boleh ambil kalimat terbaik dari calon lain).
-2. Rapikan: hook maks 8 kata, tiap kalimat maks 14 kata, total ${kata - 10}-${kata + 8} kata, 6-8 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Buang kata yang tidak lucu.
+2. Rapikan: ${prof.dialog ? 'teks POV maks 9 kata (di hook.teks), tiap kalimat maks 14 kata (manusia maks 8), total ' + (kata - 10) + '-' + (kata + 8) + ' kata, 7-9 kalimat, tiap kalimat WAJIB punya "penutur" (benda/manusia), kalimat terakhir diucapkan benda dan menyambung ke situasi awal' : 'hook maks 8 kata, tiap kalimat maks 14 kata, total ' + (kata - 10) + '-' + (kata + 8) + ' kata, 6-8 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook'}. Buang kata yang tidak lucu.
 3. Untuk tiap kalimat tentukan adegan + arahan visual (ikuti daftar templat dan aturan sutradara). Benda utama sama dari awal sampai akhir.
 4. Pilih "suasana" musik yang paling cocok.
 Jawab HANYA JSON dengan bentuk persis seperti ini:
@@ -191,6 +196,13 @@ ${prof.contohJson}`;
   const n = r2.json || {};
   if (!Array.isArray(n.kalimat) || n.kalimat.length < 4) throw new Error('Sutradara mengembalikan naskah tidak lengkap');
   const p = periksa(n, prof);
+  if (prof.dialog) {
+    p.naskah.kalimat.forEach((k) => { k.penutur = k.penutur === 'manusia' ? 'manusia' : 'benda'; });
+    if (p.naskah.kalimat[0].penutur !== 'benda') p.naskah.kalimat[0].penutur = 'benda';
+    const h = p.naskah.hook || {}; if (!/^pov/i.test(h.teks || '')) h.teks = 'POV: ' + (h.teks || ide.split(':')[1] || ide).trim();
+    h.teks = h.teks.split(/\s+/).slice(0, 11).join(' '); p.naskah.hook = h;
+    p.naskah.suasana = 'sitkom';
+  }
   return { ...p, fakta: 'Ide keseharian: ' + ide, calon, model: { penulis: r1.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama, sensitif: false, profil: prof.nama };
 }
 

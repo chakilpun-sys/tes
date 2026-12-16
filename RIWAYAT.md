@@ -38,6 +38,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - Pesan posting: video dikirim sebagai video (langsung bisa Bagikan → TikTok, tanpa unduh) dan caption TikTok dalam format kode (ketuk = tersalin), seperti bot v7.
 
 - **17 Des** — 8.5.0: **profil saluran** (tema + gaya + label; mesin tetap satu). Profil baru **Curhat Benda** (uji gaya): benda rumah tangga bicara (mata, alis, mulut ikut suara, tangan karet, kaki), templat `benda_bicara`, 12 benda baru (kasur, bantal, sikat gigi, panci, sandal, kipas angin, kulkas, rice cooker, remote TV, jam weker, charger, dispenser), bank 30 ide keseharian, aturan naskah 17 Des dipakai di profil ini. Video uji dikirim ke Telegram dengan tombol 👎 Jelek (hapus) / 🔁 Revisi (naskah baru) / ✅ Terima; tidak pernah masuk antrean posting. Webhook Telegram hanya menerima tombol; chat tetap satu arah. Tombol uji di studio: tab Buat → 🧪 Uji gaya baru.
+  - Curhat Benda v1 **ditolak** (kemasan masih numpang Kabar Satir). Diganti 8.6.0 **Sketsa POV Benda**: sketsa dua suara (benda vs "kamu", suara benda sesuai jenisnya, mis. kulkas = Algenib; "kamu" = Zubenelgenubi) lewat Gemini multi-speaker (cadangan satu suara), hook pita "POV:" diketik, "kamu" tampil sebagai manusia raksasa di tepi layar dan bibirnya ikut suaranya, takarir berwarna + label penutur (KULKAS/KAMU), kartu berita dibuang (hanya benda_bicara + teks), musik `sitkom`, merek sendiri (SKETSA • POV Benda, hijau).
 
 ## Keputusan penting
 

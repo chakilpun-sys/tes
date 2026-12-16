@@ -225,7 +225,9 @@
     const sqY = 1 + napas + amp * 0.045, sqX = 1 - napas * 0.6 - amp * 0.025;
     const lompat = st.kejut ? Math.abs(Math.exp(-5 * st.kejut) * Math.sin(st.kejut * 16)) * 60 : 0;
     const jalan = !!o.jalan; const hop = jalan ? Math.abs(Math.sin(o.fase || 0)) * 18 : 0;
-    const kakiY = lantai - 110 * u;          // pangkal kaki = dasar benda
+    let kakiY = lantai - 110 * u;          // pangkal kaki = dasar benda
+    const wjFy = (WAJAH[nama] || {}).fy ?? 0.45;
+    if (o.wajahY) kakiY += o.wajahY - (kakiY - (hS - h * wjFy * k)); // close-up: geser supaya wajah di tinggi yang diminta
     const dasar = kakiY - lompat - hop;
     const miring = (o.miring || 0) + Math.sin(st.t * 1.3 + (o.idx || 0)) * 0.015 + (st.pose === 'angkat_bahu' ? Math.sin(st.poseSejak * 6) * 0.03 : 0);
     const mx = (kb[0] + kb[1]) / 2;
@@ -259,6 +261,24 @@
   }
   M.bendaHidup = bendaHidup;
 
+  // ====================================================================== "kamu": manusia raksasa yang mengintip dari tepi layar (sketsa POV)
+  let _manusia = null;
+  function manusiaRaksasa(ctx, d, env, k, dekat) {
+    if (!_manusia) _manusia = M.buatTokoh('warga', 11);
+    const bicara = !!k.manusia;
+    const sejak = env.lt - (k.t || 0);
+    const masuk = E.outBack(clamp(env.lt / 0.45, 0, 1));
+    const eks = k.eksM || d.ekspresiManusia || (bicara ? 'senang' : 'netral');
+    const st = { t: env.t + 3.3, pose: bicara ? 'tunjuk' : 'diam', poseLama: 'diam', poseSejak: bicara ? sejak : 1, ekspresi: eks, mulut: bicara ? clamp(env.amplop * 1.7, 0, 1) : 0, kejut: 0, hadap: -0.55, lihatX: -1, lihatY: 0.3 };
+    // condong masuk dari kanan; saat bicara sedikit lebih maju
+    const maju = bicara ? E.outC(clamp(sejak / 0.3, 0, 1)) * 40 : 0;
+    const sk = dekat ? 1.3 : 1.55;
+    const x = lerp(1400, dekat ? 1000 : 965, masuk) - maju, y = (dekat ? 360 : 790) + 600 * sk;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(-0.16 + Math.sin(env.t * 1.1) * 0.015); ctx.scale(sk, sk);
+    M.gambarTokoh(ctx, _manusia, st);
+    ctx.restore();
+  }
+
   // ====================================================================== templat adegan
   A.benda_bicara = {
     gambar(ctx, d, env) {
@@ -271,16 +291,19 @@
       const { k } = H.ketukanAktif(d, env.lt);
       // benda pendukung melayang (opsional)
       (d.benda || []).slice(0, 1).forEach((b) => H.bendaMelayang(ctx, b, n === 1 ? 870 : 540, 640, 0.55, env, 0.3));
+      const pov = !!d.pov && !dekat;
       for (let i = 0; i < n; i++) {
         const st = H.stTokoh(d, env, i);
-        let x = n === 1 ? 540 : (i === 0 ? 290 : 790); let jalan = false; let fase = 0;
+        let x = n === 1 ? (pov ? 420 : 540) : (i === 0 ? 290 : 790); let jalan = false; let fase = 0;
         if (d.masuk !== false && i === 0) { const p = clamp(env.lt / 0.55, 0, 1); x = lerp(n === 1 ? -320 : -300, x, E.outC(p)); jalan = p < 1; fase = env.lt * 16; }
         const lihat = n === 1 ? { x: Math.sin(env.t * 0.7) * 0.25, y: 0.05 } : { x: i === 0 ? 0.8 : -0.8, y: 0 };
         if (st.bicaraAktif && n > 1) { lihat.x *= 0.4; }
-        const tMaks = dekat ? 1150 : n === 1 ? 820 : 600; const lMaks = dekat ? 960 : n === 1 ? 780 : 460;
+        const tMaks = dekat ? 1150 : n === 1 ? 820 : 600; const lMaks = dekat ? 960 : n === 1 ? (pov ? 620 : 780) : 460;
+        if (pov && n === 1) { lihat.x = 0.7; lihat.y = -0.2; }
         const lantai = dekat ? LANTAI + 520 : LANTAI + 40;
-        kepala[i] = bendaHidup(ctx, tokoh[i].kostum, x, lantai, tMaks, lMaks, st, env, { idx: i, jalan, fase, lihat, cermin: n > 1 && i === 1 && tokoh[i].cermin });
+        kepala[i] = bendaHidup(ctx, tokoh[i].kostum, x, lantai, tMaks, lMaks, st, env, { wajahY: dekat ? 820 : undefined, idx: i, jalan, fase, lihat, cermin: n > 1 && i === 1 && tokoh[i].cermin });
       }
+      if (d.pov && !dekat) manusiaRaksasa(ctx, d, env, k, dekat);
       const bal = kepala.map((p) => p && { x: p.x, y: Math.max(330, p.y) });
       H.balonAktif(ctx, d, env, bal);
       const teks = k.teksLayar || d.teksLayar;

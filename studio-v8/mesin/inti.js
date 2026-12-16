@@ -238,6 +238,8 @@
     const lebar = kataT.map((w) => ctx.measureText(w).width * 1.1);
     let total = lebar.reduce((a, b) => a + b, 0) + lebarSpasi * (kataT.length - 1);
     let skalaMuat = total > 940 ? 940 / total : 1;
+    const np = env.story.namaPenutur; const pen = aktif.kata[0] && aktif.kata[0].penutur;
+    if (np && pen) { const manusia = pen === 'manusia'; T.pil(ctx, manusia ? np.manusia : np.benda, M.W / 2, y - 92, { ukuran: 32, latar: manusia ? '#1C7ED6' : (env.story.warnaLabel || '#0CA678'), warna: '#fff', jenis: 'tebal', pad: 22 }); }
     ctx.translate(M.W / 2, y); ctx.scale(sc * skalaMuat, sc * skalaMuat);
     let x = -total / 2;
     for (let i = 0; i < kataT.length; i++) {
@@ -246,7 +248,7 @@
       const sudah = t >= k.selesai;
       const pk = clamp((t - k.mulai) / 0.12, 0, 1);
       const angkat = on ? E.outBack(pk) : 0;
-      const warna = k.tekan ? M.TEMA.warna.oranye : on ? M.TEMA.warna.kuning : '#FFFFFF';
+      const warna = k.tekan ? M.TEMA.warna.oranye : on ? (k.penutur === 'manusia' ? '#74C0FC' : M.TEMA.warna.kuning) : '#FFFFFF';
       ctx.save();
       ctx.translate(x + w / 2, 0);
       const s2 = 1 + 0.12 * angkat * (on ? 1 : 0);
@@ -259,11 +261,28 @@
     ctx.restore();
   };
 
+  // ---------------------------------------------------------------- hook gaya POV: pita gelap + teks diketik
+  function hookPov(ctx, h, t, akhir, story) {
+    const pIn = clamp(t / 0.3, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
+    const isi = h.teks.replace(/^pov\s*:?\s*/i, '');
+    const n = Math.floor(clamp((t - 0.15) / 0.9, 0, 1) * isi.length);
+    ctx.save(); ctx.globalAlpha = 1 - pOut; ctx.translate(0, lerp(-80, 0, E.outC(pIn)));
+    ctx.font = T.font(64, 'tebal');
+    const baris = T.bungkus(ctx, isi, 800); const lh = 76;
+    const tinggi = baris.length * lh + 120, y0 = 330;
+    G.isiRR(ctx, 50, y0, 980, tinggi, 30, 'rgba(12,14,22,.86)');
+    T.pil(ctx, 'POV', 100, y0 + 52, { ukuran: 38, latar: story.warnaLabel || '#0CA678', warna: '#fff', rata: 'left', jenis: 'tebal', pad: 24 });
+    let sisa = n; ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = T.font(64, 'tebal');
+    baris.forEach((b, i) => { const tampil = b.slice(0, Math.max(0, sisa)); sisa -= b.length + 1; ctx.fillText(tampil, 100, y0 + 120 + lh * i); if (i === baris.length - 1 && n < isi.length && Math.floor(t * 4) % 2 === 0) { const w = ctx.measureText(tampil).width; ctx.fillRect(108 + w, y0 + 92 + lh * i, 6, 56); } });
+    ctx.restore();
+  }
+
   // ---------------------------------------------------------------- hook (3 detik pertama)
   M.gambarHook = function (ctx, env) {
     const h = env.story.hook; if (!h || !h.teks || h.tampil === false) return;
     const t = env.t; const akhir = h.selesai || 2.8;
     if (t > akhir + 0.25) return;
+    if (h.gaya === 'pov') { hookPov(ctx, h, t, akhir, env.story); return; }
     const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
     const sc = lerp(1.6, 1, E.outBack(pIn)) * lerp(1, 0.6, E.inQ(pOut));
     ctx.save();
@@ -310,7 +329,7 @@
     ctx.font = T.font(26, 'tebal'); const wn = ctx.measureText(nama).width;
     const x = 52, y = 236;
     G.isiRR(ctx, x, y - 26, wl + wn + 40, 52, 14, 'rgba(17,26,46,.78)');
-    G.isiRR(ctx, x + 8, y - 18, wl, 36, 9, M.TEMA.warna.merah);
+    G.isiRR(ctx, x + 8, y - 18, wl, 36, 9, env.story.warnaLabel || M.TEMA.warna.merah);
     T.tulis(ctx, label, x + 8 + wl / 2, y + 1, { ukuran: 20, warna: '#fff' });
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = T.font(26, 'tebal');
     ctx.fillText(nama, x + wl + 22, y + 2);

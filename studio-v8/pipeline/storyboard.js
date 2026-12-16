@@ -60,6 +60,7 @@ function rapikanData(templat, a) {
     if (!d.tokoh.length) d.tokoh = [rapikanBenda({ benda: 'galon' }, 0)];
     d.benda = keDaftar(a.properti).map((b) => pilih(b, BENDA_SEMUA, ALIAS.benda, null)).filter(Boolean).slice(0, 1);
     if (a.dekat) d.dekat = true;
+    if (a.ekspresiManusia) d.ekspresiManusia = pilih(a.ekspresiManusia, EKSPRESI, null, 'netral');
   }
   if (a.teksLayar) d.teksLayar = potongKata(a.teksLayar, 6);
   if (a.judul) d.judul = potongKata(a.judul, 12);
@@ -120,6 +121,7 @@ function bangun(naskah, waktu, opsi = {}) {
     const k0 = ks[g.kalimat[0]];
     const d = rapikanData(g.templat, k0.arahan);
     if (d.latar === 'gedung_dpr' && !topikDpr) d.latar = 'kantor_pemerintah';
+    if (g.templat === 'benda_bicara') { if (!d.latar && grup._latarBenda) { d.latar = grup._latarBenda; if (!d.waktu && grup._waktuBenda) d.waktu = grup._waktuBenda; } if (d.latar) { grup._latarBenda = d.latar; grup._waktuBenda = d.waktu; } }
     // gabungkan isi kalimat lanjutan (daftar/komentar menumpuk)
     g.kalimat.slice(1).forEach((ki) => {
       const a = rapikanData(g.templat, ks[ki].arahan);
@@ -141,13 +143,16 @@ function bangun(naskah, waktu, opsi = {}) {
       const tok = (a.tokoh.length ? a.tokoh : d.tokoh).map((x, j) => ({ pose: x.pose, ekspresi: x.ekspresi, bicara: x.bicara, j }));
       let bicara = tok.findIndex((x) => x.bicara);
       if (bicara < 0 && ['studio_berita', 'podium', 'benda_bicara'].includes(g.templat)) bicara = 0;
-      return { t: Math.max(0, waktu.kalimat[ki].mulai - mulai), tokoh: tok, bicara: bicara >= 0 ? bicara : undefined, balon: a.balon, teksLayar: ki === g.kalimat[0] ? undefined : a.teksLayar };
+      const manusia = ks[ki].penutur === 'manusia';
+      if (manusia) bicara = -1;
+      return { t: Math.max(0, waktu.kalimat[ki].mulai - mulai), tokoh: tok, bicara: bicara >= 0 ? bicara : undefined, manusia, eksM: a.ekspresiManusia, balon: a.balon, teksLayar: ki === g.kalimat[0] ? undefined : a.teksLayar };
     });
     let kamera = KAMERA[gi % KAMERA.length];
     if (gi > 0 && grup[gi - 1].templat === g.templat) kamera = 'tarik_dekat'; // potongan ke sudut lebih dekat
     if (g.templat === 'reaksi' || (g.templat === 'benda_bicara' && d.dekat)) kamera = 'goyang';
     if (['grafik', 'daftar', 'banding', 'kutipan', 'teks'].includes(g.templat)) kamera = 'dorong';
     if (ks[g.kalimat[0]].arahan && KAMERA.concat(['goyang']).includes(ks[g.kalimat[0]].arahan.kamera)) kamera = ks[g.kalimat[0]].arahan.kamera;
+    if (opsi.dialog && g.templat === 'benda_bicara') d.pov = true;
     return { templat: g.templat, mulai, selesai: 0, kamera, data: d, kalimat: g.kalimat };
   });
   const durasi = Math.max(waktu.durasi + 0.7, 3);
@@ -163,7 +168,7 @@ function bangun(naskah, waktu, opsi = {}) {
   // tandai kata tekanan & guncangan
   const kata = (waktu.kata || []).map((w) => {
     const k = ks[w.kalimat] || {}; const tekan = keDaftar(k.tekan).flatMap((x) => String(x).split(/\s+/)).map(bersih);
-    return Object.assign({}, w, { tekan: tekan.includes(bersih(w.w)) });
+    return Object.assign({}, w, { tekan: tekan.includes(bersih(w.w)), penutur: k.penutur });
   });
   // batasi punch-in: maksimal 1 per kalimat
   const sudah = new Set(); kata.forEach((w) => { if (w.tekan) { if (sudah.has(w.kalimat)) w.tekan = false; else sudah.add(w.kalimat); } });
@@ -173,9 +178,10 @@ function bangun(naskah, waktu, opsi = {}) {
   return {
     versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
     channel: opsi.channel || 'Setengah Sadar', channelPendek: opsi.channelPendek || 'KSS', labelKonten: opsi.label || 'KABAR SATIR', profil: opsi.profil || 'satir', takarirY: opsi.profil === 'benda' ? 1400 : undefined,
-    hook: { teks: potongKata(hook.teks || (ks[0] && ks[0].teks), 8), sorot: hook.sorot || '', selesai: waktu.kalimat[0] ? waktu.kalimat[0].selesai : 2.5, label: opsi.label || 'KABAR SATIR', tampil: !(adegan[0] && ['headline', 'teks'].includes(adegan[0].templat)) },
+    hook: { teks: potongKata(hook.teks || (ks[0] && ks[0].teks), opsi.gayaHook === 'pov' ? 11 : 8), sorot: hook.sorot || '', selesai: opsi.gayaHook === 'pov' ? Math.max(3, (waktu.kalimat[1] || waktu.kalimat[0] || { selesai: 3 }).selesai) : waktu.kalimat[0] ? waktu.kalimat[0].selesai : 2.5, label: opsi.label || 'KABAR SATIR', tampil: opsi.gayaHook === 'pov' || !(adegan[0] && ['headline', 'teks'].includes(adegan[0].templat)), gaya: opsi.gayaHook || 'kartu' },
+    warnaLabel: opsi.warnaLabel, namaPenutur: opsi.dialog ? { benda: String(naskah.benda || ((((ks[0] || {}).arahan || {}).tokoh || [])[0] || {}).benda || 'BENDA').replace(/_/g, ' ').toUpperCase(), manusia: 'KAMU' } : undefined,
     durasi, adegan, kata, arahPasar: adaGrafik ? adaGrafik.data.grafik.arah : null,
-    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, mulai: w.mulai, selesai: w.selesai })),
+    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, penutur: (ks[i] || {}).penutur, mulai: w.mulai, selesai: w.selesai })),
     amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30,
     efekSuara: rencanaSfx(adegan, kata)
   };
