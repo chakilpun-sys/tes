@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.1.2'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.2.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -194,7 +194,7 @@ async function simpanVideo(env, v) {
   const selesai = ['terposting', 'dihapus', 'gagal_posting'].includes(v.status);
   await kvPut(env, 'video:' + v.id, v, selesai ? TTL_SELESAI : undefined);
   const idx = await indeks(env);
-  const e = { id: v.id, status: v.status, dibuat: v.dibuat, prioritas: v.prioritas || 0, terposting: v.terposting || null };
+  const tkt = v.hasilPosting && v.hasilPosting.tiktok; const e = { id: v.id, status: v.status, dibuat: v.dibuat, prioritas: v.prioritas || 0, terposting: v.terposting || null, tiktok: tkt && tkt.manual ? (tkt.ok ? 'selesai' : 'menunggu') : null };
   const i = idx.findIndex((x) => x.id === v.id);
   if (i >= 0) idx[i] = e; else idx.unshift(e);
   // kalau penuh, yang dibuang lebih dulu: dihapus, lalu terposting paling lama. Menunggu/antre tidak pernah dibuang.
@@ -209,7 +209,7 @@ async function simpanVideo(env, v) {
 function urutAntrean(vs) {
   return vs.filter((v) => v.status === 'antre').sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
 }
-const hitungStatus = (idx) => ['menunggu', 'antre', 'memposting', 'terposting'].reduce((o, k) => ({ ...o, [k]: idx.filter((v) => v.status === k).length }), {});
+const hitungStatus = (idx) => ({ ...['menunggu', 'antre', 'memposting', 'terposting'].reduce((o, k) => ({ ...o, [k]: idx.filter((v) => v.status === k).length }), {}), tiktokMenunggu: idx.filter((v) => v.status === 'terposting' && v.tiktok === 'menunggu').length, hidup: idx.filter((v) => v.status !== 'dihapus').length });
 
 /** Bersih-bersih harian: file video di gudang dihapus 14 hari setelah terposting; data dihapus dibuang dari indeks setelah 7 hari. */
 async function bersihGudang(env) {
@@ -231,6 +231,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
   else if (aksi === 'hapus') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } }
   else if (aksi === 'ulang') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } await simpanVideo(env, v); const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal); return { v, job }; }
+  else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
   else if (aksi === 'post') { await kvPut(env, 'lewatiCron:' + tanggalWib(), true, 2 * 86400); return { v: await posting(env, v, 'manual') }; }
   else throw new Error('Aksi tidak dikenal');
   await simpanVideo(env, v);
@@ -353,7 +354,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/status') {
     ctx.waitUntil(rapikanBot(env).catch(() => {}));
     const idx = await indeks(env); const s = await setelan(env);
-    return json({ versi: VERSI, setelan: s, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: hitungStatus(idx), stok: { total: idx.length, batas: BATAS_INDEKS }, postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
+    return json({ versi: VERSI, setelan: s, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: hitungStatus(idx), stok: { total: idx.filter((v) => v.status !== 'dihapus').length, batas: BATAS_INDEKS }, postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
   }
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
   if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio') }); } catch (e) { return json({ galat: e.message }, 400); } }

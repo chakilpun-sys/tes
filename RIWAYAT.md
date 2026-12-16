@@ -29,6 +29,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - YouTube tersambung (OAuth akun studio, aplikasi Google "Studio v8" status In production).
   - **Uji posting ujung ke ujung berhasil**: video disetujui → Post → YouTube Shorts (privasi Pribadi) ✅ + satu pesan Telegram berisi hasil, file video & caption TikTok ✅. Facebook dimatikan dulu.
   - Jadwal 19.00 v8 terbukti jalan (mengirim peringatan antrean kosong).
+  - 8.2.0: penghitung stok hanya video hidup; TikTok berstatus "📱 menunggu unggah manual" sampai ditandai lewat tombol "✅ Sudah di TikTok" di studio; lencana Antrean ikut menghitungnya.
   - Pesan posting: video dikirim sebagai video (langsung bisa Bagikan → TikTok, tanpa unduh) dan caption TikTok dalam format kode (ketuk = tersalin), seperti bot v7.
 
 ## Keputusan penting
@@ -65,8 +66,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 | Fase | Isi | Kapan |
 |---|---|---|
-| 0 | Penghitung stok + status TikTok manual | sebelum gladi |
-| 1 | Gladi bersih (privasi Pribadi, jadwal otomatis jam terdekat) | 1 hari |
+| 0–1 | Gladi bersih = uji-uji v8 16 Des (lolos) + penghitung stok & status TikTok manual (8.2.0) | ✅ 16 Des |
 | 2 | **Rilis**: Publik, 19.00, posting harian ON, beta pensiun (+FB opsional) | hari berikutnya bila gladi lolos |
 | 3 | Turnamen naskah + seleksi potensi lucu | minggu 1 setelah rilis |
 | 4 | Mode Keseharian + autopilot stok + prioritas berita/tanda basi + latar baru | minggu 1–2 |
@@ -77,8 +77,6 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 ## Daftar tunggu (dikerjakan nanti)
 
-- [ ] Penghitung stok di tab Antrean: hitung hanya video hidup (menunggu/antre/terposting), bukan catatan yang sudah dihapus.
-- [ ] Status TikTok jujur: setelah posting tampil "📱 menunggu unggah manual" (bukan ✅), tombol "✅ Sudah di TikTok" di kartu Terposting, lencana jumlah yang belum diunggah. (Jalur sama dengan penghitung stok: kerjakan sekalian.)
 - [ ] Saat v8 resmi rilis: privasi YouTube kembali **Publik**, nyalakan **Posting harian**, pensiunkan beta (v7).
 - [ ] Facebook: isi FB_PAGE_ID & FB_PAGE_TOKEN di GitHub Secrets, nyalakan di Setelan.
 

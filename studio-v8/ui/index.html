@@ -233,7 +233,7 @@ async function muatStatus() {
     $('#cJam').textContent = STATUS.jamWib + ' WIB';
     $('#cYt').className = 'chip ' + (STATUS.youtube ? 'ok' : 'no'); $('#cYt').textContent = (STATUS.youtube ? '●' : '○') + ' YT';
     $('#cTg').className = 'chip ' + (STATUS.telegram ? 'ok' : 'no'); $('#cTg').textContent = (STATUS.telegram ? '●' : '○') + ' TG';
-    const n = STATUS.hitung.menunggu; const l = $('#lAntre'); l.textContent = n; l.style.display = n ? 'grid' : 'none';
+    const n = STATUS.hitung.menunggu + (STATUS.hitung.tiktokMenunggu || 0); const l = $('#lAntre'); l.textContent = n; l.style.display = n ? 'grid' : 'none';
   } catch (e) { $('#cJam').textContent = 'offline'; }
 }
 
@@ -309,7 +309,7 @@ async function muatAntrean() {
   try {
     ANTREAN = await api('/api/antrean'); tampilAntrean();
     const p = STATUS && STATUS.postingHariIni; const s = STATUS && STATUS.setelan;
-    $('#infoPosting').innerHTML = s ? (s.postingAktif ? `📅 Posting otomatis tiap ${String(s.jamPosting).padStart(2, '0')}.00 WIB` : '📅 Posting otomatis mati') + (p ? ` • hari ini sudah diposting (${p.cara})` : STATUS.lewatiHariIni ? ' • jadwal hari ini dilewati' : '') + (STATUS.stok ? `<br>📦 Stok antre ${STATUS.hitung.antre} video • tercatat ${STATUS.stok.total}/${STATUS.stok.batas} • file terposting dihapus dari gudang setelah 14 hari` : '') : '';
+    $('#infoPosting').innerHTML = s ? (s.postingAktif ? `📅 Posting otomatis tiap ${String(s.jamPosting).padStart(2, '0')}.00 WIB` : '📅 Posting otomatis mati') + (p ? ` • hari ini sudah diposting (${p.cara})` : STATUS.lewatiHariIni ? ' • jadwal hari ini dilewati' : '') + (STATUS.stok ? `<br>📦 Siap tayang: <b>${STATUS.hitung.antre}</b> • menunggu persetujuan: ${STATUS.hitung.menunggu}${STATUS.hitung.tiktokMenunggu ? ` • <b style="color:var(--kuning)">📱 ${STATUS.hitung.tiktokMenunggu} belum diunggah ke TikTok</b>` : ''}<br><span style="font-size:12px">Total video ${STATUS.stok.total}/${STATUS.stok.batas} • file terposting dihapus dari gudang 14 hari setelah tayang</span>` : '') : '';
   } catch (e) { $('#daftarVideo').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
 }
 function tampilAntrean() {
@@ -332,10 +332,18 @@ function tombolVideo(v) {
   if (v.status === 'antre') return `<div class="baris"><button class="tombol kecil utama" onclick="aksi('${v.id}','post',this)">📤 Post</button><button class="tombol kecil" onclick="aksi('${v.id}','utamakan',this)">⭐</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
   const h = v.hasilPosting || {};
   if (v.status === 'memposting') return '<div class="redup" style="margin-top:8px"><span class="muat"></span> sedang diposting…</div>';
-  return `<div class="redup" style="margin-top:8px">${Object.entries(h).map(([p, r]) => `${r.ok ? '✅' : r.lewati ? '⏭' : '❌'} ${r.url ? `<a style="color:var(--tosca)" href="${esc(r.url)}" target="_blank">${p}</a>` : p}`).join(' &nbsp; ')}${v.status === 'gagal_posting' ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil" onclick="aksi('${v.id}','post',this)">↻ Coba lagi</button></div>` : ''}</div>`;
+  const label = { youtube: 'YouTube', facebook: 'Facebook', tiktok: 'TikTok' };
+  const baris = Object.entries(h).filter(([p]) => p !== 'umum').map(([p, r]) => {
+    if (p === 'tiktok' && r.manual && !r.ok) return `<span style="color:var(--kuning)">📱 TikTok: menunggu unggah manual</span>`;
+    const ik = r.ok ? '✅' : r.lewati ? '⏭' : '❌';
+    return `${ik} ${r.url ? `<a style="color:var(--tosca)" href="${esc(r.url)}" target="_blank">${label[p] || p}</a>` : (label[p] || p)}${p === 'tiktok' && r.ok && r.manual ? ' (manual)' : ''}`;
+  }).join(' &nbsp; ');
+  const tk = h.tiktok && h.tiktok.manual && !h.tiktok.ok ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil hijau" onclick="aksi('${v.id}','tiktok_selesai',this)">✅ Sudah di TikTok</button></div>` : '';
+  const ulang = v.status === 'gagal_posting' ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil" onclick="aksi('${v.id}','post',this)">↻ Coba lagi</button></div>` : '';
+  return `<div class="redup" style="margin-top:8px">${baris}</div>${tk}${ulang}`;
 }
 document.querySelectorAll('#segAntrean button').forEach((b) => (b.onclick = () => { segAktif = b.dataset.s; tampilAntrean(); }));
-const PESAN_AKSI = { setujui: '✅ Masuk antrean', hapus: '🗑 Dihapus', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama' };
+const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk antrean', hapus: '🗑 Dihapus', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama' };
 async function aksi(id, a, el) {
   if (a === 'hapus' && !(await tanya('Hapus video?', 'Video dan filenya di gudang akan dihapus.', 'Hapus'))) return;
   if (a === 'post' && !(await tanya('Posting sekarang?', 'Video langsung diunggah, dan posting jadwal hari ini dilewati.', 'Posting'))) return;

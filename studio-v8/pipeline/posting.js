@@ -82,7 +82,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   fd.append('caption', `${kepala}\n\n📱 <b>Caption TikTok</b> (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
   fd.append('video', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
   const j = await (await fetch(`https://api.telegram.org/bot${token}/sendVideo`, { method: 'POST', body: fd })).json();
-  return j.ok ? { ok: true, pesan: 'dikirim ke Telegram' } : { ok: false, pesan: JSON.stringify(j).slice(0, 200) };
+  // TikTok diunggah manual: statusnya "menunggu" sampai pemilik menandai di studio
+  return j.ok ? { ok: false, manual: true, pesan: 'menunggu unggah manual (file di Telegram)' } : { ok: false, pesan: 'gagal kirim ke Telegram: ' + JSON.stringify(j).slice(0, 160) };
 }
 
 (async () => {
