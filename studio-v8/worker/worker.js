@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.2.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.3.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -324,9 +324,30 @@ async function halamanStudio(env, ctx) {
   ctx.waitUntil(cache.put(kunci, res.clone()));
   return res;
 }
-const HALAMAN_MASUK = `<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Masuk • Studio v8</title>
+const HALAMAN_MASUK = `<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Masuk • Studio v8</title><link rel=manifest href=/manifest.webmanifest><meta name=theme-color content=#0d1224><link rel=apple-touch-icon href=/ikon-180.png>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1224;color:#eef;font-family:system-ui,sans-serif}form{background:#161d36;padding:28px;border-radius:20px;width:min(88vw,340px);box-shadow:0 10px 40px #0008}h1{margin:0 0 6px;font-size:22px}p{margin:0 0 18px;color:#9aa6c8;font-size:14px}input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2c3863;background:#0d1224;color:#fff;font-size:20px;letter-spacing:6px;text-align:center}button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:#ffc93c;color:#141414;font-weight:800;font-size:16px}.e{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:8px}</style>
 <form onsubmit="event.preventDefault();fetch('/api/masuk',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:p.value})}).then(r=>r.ok?location.reload():r.json().then(j=>e.textContent=j.galat||'PIN salah'))"><h1>🎬 Studio v8</h1><p>Masukkan PIN studio</p><input id=p type=password inputmode=numeric autocomplete=current-password autofocus><button>Masuk</button><div class=e id=e></div></form>`;
+
+// ====================================================================== aplikasi terinstal (PWA)
+const MANIFEST = JSON.stringify({
+  name: 'Studio v8 — Setengah Sadar', short_name: 'Studio v8', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
+  background_color: '#0b1020', theme_color: '#0d1224', lang: 'id',
+  icons: [
+    { src: '/ikon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+    { src: '/ikon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+  ]
+});
+// service worker sederhana: selalu ambil dari jaringan (data studio harus segar), cadangan halaman offline
+const SW = `const HAL='/__offline';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('sv8').then(c=>c.put(HAL,new Response('<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;background:#0b1020;color:#fff;padding:30px"><h2>📡 Tidak ada koneksi</h2><p>Studio v8 butuh internet. Coba lagi sebentar.</p>',{headers:{'content-type':'text/html'}}))))});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>caches.match(HAL)))});`;
+async function ikonRepo(env, ctx, nama) {
+  const cache = caches.default; const kunci = new Request('https://cache.studio/' + nama + '-' + VERSI);
+  const ada = await cache.match(kunci); if (ada) return ada;
+  const r = await gh(env, `/repos/${env.GH_REPO}/contents/studio-v8/ui/${nama}?ref=${env.GH_BRANCH || 'main'}`, { headers: { accept: 'application/vnd.github.raw' } });
+  if (!r.ok) return teks('ikon tidak ada', 404);
+  const res = new Response(await r.arrayBuffer(), { headers: { 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } });
+  ctx.waitUntil(cache.put(kunci, res.clone()));
+  return res;
+}
 
 // ====================================================================== halaman publik (untuk Google/TikTok)
 const gayaPublik = '<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{font-family:system-ui,sans-serif;max-width:720px;margin:0 auto;padding:28px 20px;line-height:1.6;color:#1b2437}h1{font-size:24px}h2{font-size:18px;margin-top:26px}a{color:#2f6fed}footer{margin-top:40px;color:#7a8499;font-size:13px}</style>';
@@ -377,6 +398,9 @@ export default {
     try {
       if (p.startsWith('/tg/')) return teks('bot satu arah', 410);
       if (HALAMAN_PUBLIK[p]) return teks(HALAMAN_PUBLIK[p], 200, 'text/html');
+      if (p === '/manifest.webmanifest') return new Response(MANIFEST, { headers: { 'content-type': 'application/manifest+json', 'cache-control': 'public, max-age=3600' } });
+      if (p === '/sw.js') return new Response(SW, { headers: { 'content-type': 'text/javascript', 'cache-control': 'no-cache' } });
+      if (/^\/ikon-(180|192|512)\.png$/.test(p)) return ikonRepo(env, ctx, p.slice(1));
       if (p.startsWith('/api/')) return await api(req, env, ctx, url);
       if (p === '/oauth/youtube') {
         if (!(await sudahMasuk(req, env))) return Response.redirect(url.origin + '/', 302);

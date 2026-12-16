@@ -1,0 +1,65 @@
+# Studio v8 — Buku Saku Perawatan
+
+Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; buku ini berisi apa yang perlu dilakukan kalau ada yang macet.
+
+## Peta singkat
+
+| Bagian | Tempat | Fungsi |
+|---|---|---|
+| Studio (tampilan HP), antrean, jadwal, bot | Cloudflare → Worker `studio-v8` | pusat kendali; jadwal tiap jam (cron `0 * * * *`) |
+| Produksi video | GitHub → repo `tes` → Actions → *Studio v8 - Produksi video* | naskah (Gemini) → suara → musik → render → gudang |
+| Posting | GitHub Actions → *Studio v8 - Posting video* | YouTube + Facebook + kirim file TikTok ke bot |
+| Gudang video | GitHub → repo `tes` → Releases → `gudang-video` | file mp4/jpg/json; dihapus otomatis 14 hari setelah tayang |
+| Kode Worker | `studio-v8/worker/worker.js` | terpasang otomatis ke Cloudflare tiap ada perubahan (Workers Builds) |
+
+## Kunci & kedaluwarsa (catat tanggalnya!)
+
+| Kunci | Disimpan di | Kedaluwarsa | Cara memperbarui |
+|---|---|---|---|
+| `GH_TOKEN` (token GitHub) | Cloudflare → Worker → Settings → Variables and Secrets | sesuai pilihan saat dibuat (90 hari / custom) | github.com/settings/personal-access-tokens → buat baru (repo **tes**, Actions & Contents: Read and write) → ganti nilai `GH_TOKEN` di Cloudflare |
+| `GEMINI_API_KEY` | GitHub → repo tes → Settings → Secrets → Actions | tidak kedaluwarsa (kecuali dihapus) | aistudio.google.com → Get API key → ganti secret di GitHub |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Cloudflare **dan** GitHub Secrets | tidak | @BotFather → `/token` (kalau perlu token baru) → ganti di **kedua** tempat |
+| `HOOK_SECRET` | Cloudflare **dan** GitHub Secrets | tidak | harus **sama persis** di kedua tempat |
+| `FB_PAGE_ID`, `FB_PAGE_TOKEN` | GitHub Secrets | token halaman bisa dicabut Facebook (ganti sandi, cabut izin) | Graph API Explorer → token pengguna (izin `pages_manage_posts`, `pages_read_engagement`, `pages_show_list`) → tukar ke token jangka panjang → `GET /me/accounts` → salin `access_token` halaman |
+| Izin YouTube | KV Cloudflare (otomatis) | tidak, selama aplikasi Google "Studio v8" berstatus **In production** | Studio → Setelan → YouTube → **Ulangi** (pakai mode samaran + akun studio) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Cloudflare | tidak | console.cloud.google.com (akun studio) → project `studio-v8` → Clients |
+| `STUDIO_PIN` | Cloudflare | tidak | ganti nilai → semua HP diminta PIN lagi |
+
+> Setelah menghapus/mengganti secret di Cloudflare, tekan **Deploy**. Pemasangan otomatis dari GitHub **tidak** menghapus secret (sudah dipasang pengaman `keep_vars`).
+
+## Kalau muncul X, lakukan Y
+
+| Gejala | Penyebab paling mungkin | Langkah |
+|---|---|---|
+| Halaman studio: "Tampilan belum bisa dimuat dari GitHub" | `GH_TOKEN` kedaluwarsa / salah | perbarui `GH_TOKEN` (tabel di atas) |
+| Tekan Produksi → error "Gagal memicu …: HTTP 401/403" | `GH_TOKEN` kedaluwarsa atau izinnya kurang | perbarui `GH_TOKEN` |
+| Produksi macet di "Antri" lebih dari 5 menit | Actions tidak jalan / gagal sebelum mulai | Studio → Proses → Mesin GitHub → ↻ → **Log** |
+| Bot: "Kuota gratis Gemini habis" | kuota harian | tunggu reset ±15.00 WIB; tidak ada yang rusak |
+| Bot: "Server Gemini sedang ramai" | server Google padat | coba lagi beberapa menit kemudian |
+| Bot: "Kunci Gemini ditolak" | `GEMINI_API_KEY` salah / dicabut | buat kunci baru, ganti secret di GitHub |
+| Hasil posting ❌ YouTube "token" / "invalid_grant" | izin YouTube dicabut / kedaluwarsa | Setelan → YouTube → **Ulangi** |
+| Hasil posting ❌ Facebook | token halaman dicabut | buat token baru (tabel di atas) |
+| Jam 19.00 tidak ada posting & tidak ada pesan bot | cron Cloudflare mati / Worker error | Cloudflare → Worker → Settings → Trigger Events (harus ada `0 * * * *`); Worker → Logs |
+| Lampu YT merah di studio | belum/terputus | Setelan → Hubungkan / Ulangi |
+| Video tidak bisa diputar di studio | file sudah dibersihkan (lebih dari 14 hari setelah tayang) atau token GitHub bermasalah | normal untuk video lama; selain itu cek `GH_TOKEN` |
+| Narator membaca kalimat aneh / durasi jauh lebih panjang | model suara ikut membaca petunjuk | mesin otomatis merekam ulang; kalau tetap terjadi, laporkan ke programmer |
+
+## Membaca log
+
+- **Produksi/posting**: GitHub → repo tes → **Actions** → pilih jalan terakhir → buka langkah *Produksi* / *Posting*. Baris `---- NASKAH TERPILIH ----` berisi naskah yang dipakai; baris `[gemini]` berisi alasan model gagal.
+- **Worker**: Cloudflare → Worker `studio-v8` → **Logs** (Observability).
+- **Hasil video** cadangan 7 hari: halaman jalan Actions → bagian **Artifacts**.
+
+## Tugas rutin
+
+- **Tiap hari**: setujui video di Antrean; setelah unggah TikTok, tekan **✅ Sudah di TikTok**.
+- **Tiap bulan**: cek tanggal kedaluwarsa `GH_TOKEN`; buka studio → Setelan → pastikan versi & sambungan hijau.
+- **Kuota GitHub Actions** (bila repo privat): 2.000 menit/bulan, satu video ±3 menit.
+
+## Untuk programmer
+
+- Mesin gambar: `mesin/` (inti, tokoh, latar, benda, adegan) — deterministik, jalan di Node (`@napi-rs/canvas`) dan browser.
+- Pipeline: `pipeline/produksi.js` (orkestra), `naskah.js` (penulis + sutradara), `gemini.js` (cadangan model, batas waktu, pesan ramah), `audio.js` (penyelarasan, musik, SFX, loudnorm), `storyboard.js` (merapikan keluaran AI), `render.js`, `kirim.js`, `posting.js`.
+- Uji lokal tanpa kunci: `cd studio-v8 && npm ci && node pipeline/produksi.js --uji` (butuh ffmpeg + espeak-ng).
+- Uji di GitHub tanpa Gemini: Actions → *Studio v8 - Produksi video* → Run workflow → `mode` = `uji`.
+- Catatan perubahan & keputusan: `RIWAYAT.md` di akar repo.

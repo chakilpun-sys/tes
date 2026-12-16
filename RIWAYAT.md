@@ -31,6 +31,7 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
   - Jadwal 19.00 v8 terbukti jalan (mengirim peringatan antrean kosong).
   - 8.2.0: penghitung stok hanya video hidup; TikTok berstatus "📱 menunggu unggah manual" sampai ditandai lewat tombol "✅ Sudah di TikTok" di studio; lencana Antrean ikut menghitungnya.
   - Merek: filosofi "Kabar" = jenis konten, "Setengah Sadar" = nama akun (@kabarsetengahsadar di 3 platform). Bug video kini `[KABAR SATIR] SETENGAH SADAR`; label hook & sampul "KABAR SATIR"; sampul tidak lagi tertimpa kotak hook.
+  - 8.3.0: studio bisa diinstal sebagai aplikasi (ikon klaper v8, tampil layar penuh); PERAWATAN.md (buku saku perawatan).
   - Pesan posting: video dikirim sebagai video (langsung bisa Bagikan → TikTok, tanpa unduh) dan caption TikTok dalam format kode (ketuk = tersalin), seperti bot v7.
 
 ## Keputusan penting
@@ -69,7 +70,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 |---|---|---|
 | 0–1 | Gladi bersih = uji-uji v8 16 Des (lolos) + penghitung stok & status TikTok manual (8.2.0) | ✅ 16 Des |
 | 2 | **Rilis**: Publik, 19.00, posting harian ON, beta pensiun (+FB opsional) | hari berikutnya bila gladi lolos |
-| 2b | **PERAWATAN.md**: buku saku "kalau muncul X, lakukan Y", cara memperbarui token (GitHub, Facebook, YouTube, Gemini), cara membaca log — untuk pemilik & programmer; jaga-jaga bila langganan Claude tidak diperpanjang | tepat setelah rilis |
+| 2b | ✅ **PERAWATAN.md** (16 Des): buku saku "kalau muncul X, lakukan Y", cara memperbarui token (GitHub, Facebook, YouTube, Gemini), cara membaca log — untuk pemilik & programmer; jaga-jaga bila langganan Claude tidak diperpanjang | tepat setelah rilis |
 | 3 | Turnamen naskah + seleksi potensi lucu | minggu 1 setelah rilis |
 | 4 | Mode Keseharian + autopilot stok + prioritas berita/tanda basi + latar baru | minggu 1–2 |
 | 5 | Pindah ke repo utama (privat, ganti nama) | minggu 2–3 |
@@ -83,7 +84,6 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - [ ] Facebook: isi FB_PAGE_ID & FB_PAGE_TOKEN di GitHub Secrets, nyalakan di Setelan.
 
 - [ ] Pindah v8 ke repo utama (ganti nama repo, privat, v6 diarsip ke `studio-v6/`, isi ulang Secrets & sambung ulang Builds) — setelah v8 lolos beberapa uji.
-- [ ] Studio bisa diinstal sebagai aplikasi (manifest, ikon, service worker).
 - [ ] Paket visual kecil: tokoh utama yang konsisten sepanjang video, stiker label per adegan, latar neon teknologi, stiker "KOMEN!" di penutup.
 - [ ] Musik: ganti/tambah MP3 bebas hak cipta di `studio-v8/aset/bgm/`.
 - [ ] Pertimbangkan audit TikTok setelah v8 stabil.

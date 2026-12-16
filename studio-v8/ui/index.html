@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d1224">
 <title>Studio v8</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/ikon-192.png">
+<link rel="apple-touch-icon" href="/ikon-180.png">
 <style>
 :root{--bg:#0b1020;--kartu:#141a30;--kartu2:#1b2340;--garis:#26304f;--teks:#eef1fb;--redup:#8e9abf;--kuning:#ffc93c;--merah:#ff5a5f;--hijau:#2bc48a;--tosca:#21b8c4;--ungu:#8b6cff;--r:16px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -384,6 +387,7 @@ $('#bSimpan').onclick = async () => {
 $('#bTgUji').onclick = async () => { try { const r = await api('/api/uji-telegram', { method: 'POST' }); toast(r.ok ? '✅ Notifikasi uji terkirim' : '❌ Gagal: cek TELEGRAM_CHAT_ID'); } catch (e) { toast('❌ ' + e.message); } };
 
 // ---------- mulai
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 muatStatus(); muatBerita(); muatJobs();
 try { const q = new URLSearchParams(location.search).get('tab'); const t = q || localStorage.getItem('tab'); if (t && t !== 'buat') buka(t); } catch (e) {}
 setInterval(() => { if (!document.hidden) muatStatus(); }, 60000);
