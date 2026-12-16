@@ -47,7 +47,7 @@ async function main() {
     const naskah = hasil.naskah;
     console.log('---- NASKAH TERPILIH (' + (hasil.versiPrompt || '-') + ') ----\n' + naskah.kalimat.map((k, i) => `${i + 1}. [${k.adegan || '-'}] ${k.teks}`).join('\n') + '\n---- catatan: ' + (hasil.catatan || []).join('; '));
     fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(hasil, null, 2));
-    await tahap('suara', 30, `Naskah jadi (${naskah.kalimat.length} kalimat). Merekam suara narator ${setelan.suara}`);
+    await tahap('suara', 30, `Naskah jadi (${naskah.kalimat.length} kalimat). ${prof.dialog ? 'Merekam dua suara (benda & kamu)' : 'Merekam suara narator ' + setelan.suara}`);
 
     // ---------------------------------------------------------- 2. suara
     const teksKalimat = naskah.kalimat.map((k) => k.teks);
