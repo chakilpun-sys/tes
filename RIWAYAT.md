@@ -84,8 +84,8 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - [ ] Setelan: tombol "🎙️ Buat contoh suara" menyusut jadi teks "✓ Semua 30 suara punya contoh" saat sudah lengkap (sekalian perbaikan Setelan berikutnya). Setelah 30/30 secret GEMINI_API_KEY_CONTOH boleh dihapus.
 - [ ] Kembalikan GEMINI_API_KEY ke kunci botstudio akun utama sebelum produksi berikutnya (sementara berisi kunci akun studio, 16 Des).
 
-- [ ] Saat v8 resmi rilis: privasi YouTube kembali **Publik**, nyalakan **Posting harian**, pensiunkan beta (v7).
-- [ ] Facebook: isi FB_PAGE_ID & FB_PAGE_TOKEN di GitHub Secrets, nyalakan di Setelan.
+- [x] Rilis v8 (16 Des): privasi YouTube **Publik**, **Posting harian** 19.00 ON, jadwal beta (pemicu Apps Script) dihapus.
+- [x] Facebook: FB_PAGE_ID & FB_PAGE_TOKEN diisi, dinyalakan di Setelan (16 Des; teruji saat posting pertama).
 
 - [ ] Pindah v8 ke repo utama (ganti nama repo, privat, v6 diarsip ke `studio-v6/`, isi ulang Secrets & sambung ulang Builds) — setelah v8 lolos beberapa uji.
 - [ ] Paket visual kecil: tokoh utama yang konsisten sepanjang video, stiker label per adegan, latar neon teknologi, stiker "KOMEN!" di penutup.
