@@ -75,6 +75,17 @@ async function riset(topik) {
 }
 
 /** Langkah 2: tiga calon naskah. */
+/** Bentuk penyampaian satir diacak tiap video supaya isinya tidak terasa satu cetakan. */
+const BENTUK_CERITA = [
+  'laporan kejadian yang makin lama makin kacau',
+  'satu adegan kecil di rumah atau warung yang menggambarkan seluruh masalahnya',
+  'hitung-hitungan sehari-hari yang hasilnya absurd (hanya angka dari FAKTA atau pengandaian yang jelas)',
+  'membayangkan kalau aturan atau kejadian itu diterapkan ke hidup pribadi',
+  'mulai dari akibat paling konyol, lalu baru penyebabnya',
+  'sebelum dan sesudah, dengan satu detail yang dibawa terus sampai akhir'
+];
+const bentukAcak = () => BENTUK_CERITA[Math.floor(Math.random() * BENTUK_CERITA.length)];
+
 async function tulisCalon(topik, fakta, setelan = {}) {
   const kata = setelan.targetKata || 80;
   const prompt = `${PERSONA}
@@ -85,6 +96,7 @@ ${fakta}
 
 Tulis 3 CALON naskah narasi video pendek (target ${kata - 10}-${kata + 10} kata per naskah, 6-8 kalimat) dengan 3 sudut lucu BERBEDA, misalnya:
 (a) logika dibalik / ironi resmi, (b) sudut pandang rakyat kecil yang pasrah tapi tajam, (c) perbandingan absurd atau "kalau ini terjadi di hidupmu".
+BENTUK PENYAMPAIAN video ini (untuk isi di antara hook dan penutup): ${bentukAcak()}.
 STRUKTUR WAJIB tiap naskah:
 1. Kalimat 1 = HOOK maksimal 8 kata. Memancing, ironis, membuat orang berhenti menggulir. Jangan diawali "Halo" atau "Tahukah kamu".
 2. Kalimat 2-3 = fakta inti dibumbui ironi.
