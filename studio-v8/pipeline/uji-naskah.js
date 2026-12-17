@@ -16,7 +16,7 @@ async function kirimTele(teks) {
 (async () => {
   let set = {}; try { set = JSON.parse(process.env.SETELAN || '{}'); } catch (e) { /* abaikan */ }
   const prof = prof0.ambil(set.profil || 'bayang');
-  const n = Math.max(1, Math.min(5, Number(process.env.JUMLAH) || 3));
+  const n = Math.max(1, Math.min(5, Number(set.jumlah || process.env.JUMLAH) || 3));
   const bank = (prof.ide || []).slice();
   for (let i = bank.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
   const kata = prof.targetKata || 190;

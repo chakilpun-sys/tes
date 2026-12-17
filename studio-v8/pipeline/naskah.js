@@ -258,6 +258,7 @@ function periksaCerita(judul, kalimat, target) {
   kalimat.forEach((k, i) => { const n = k.split(/\s+/).length; if (n > 17) m.push(`kalimat ${i + 1} terlalu panjang (${n} kata): pecah jadi dua`); });
   const berat = KATA_BERAT.filter((w) => new RegExp('\\b' + w, 'i').test(teks)); if (berat.length) m.push('kata terlalu sastra, ganti dengan kata sehari-hari: ' + berat.join(', '));
   const rasa = teks.match(/\b(takut|ketakutan|menakutkan|panik|gemetar|ngeri|cemas|tegang|merinding|gelisah|kaget|terkejut|khawatir)\b/gi) || []; if (rasa.length >= 2) m.push('terlalu banyak kata perasaan (' + Array.from(new Set(rasa.map((x) => x.toLowerCase()))).join(', ') + '): ganti dengan tindakan atau bunyi yang spesifik');
+  const keras = teks.match(/\b(darah|berdarah|pisau|golok|parang|membunuh|dibunuh|mayat|bangkai|menikam|ditusuk|tertusuk|sayatan|disayat|urat|patah|tulang|terpenggal|memotong|dipotong|menyiksa|disiksa)\b/gi) || []; if (keras.length) m.push('ada unsur kekerasan atau luka (' + Array.from(new Set(keras.map((x) => x.toLowerCase()))).join(', ') + '): hapus, ganti dengan kengerian tanpa luka');
   const kias = (teks.match(/\b(seperti|bagaikan|laksana|ibarat|serupa)\b/gi) || []).length; if (kias > 3) m.push(`terlalu banyak perumpamaan (${kias}), buang yang puitis`);
   if (kalimat.length < 12 || kalimat.length > 26) m.push(`jumlah kalimat ${kalimat.length}, harus 14 sampai 22`);
   const kj = String(judul || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !KATA_UMUM.has(w));
@@ -288,7 +289,7 @@ Jawab JSON: {"inti":[{"aturan":"","pelanggaran":"","akibat":"","kejutan":"","ben
 
 ${contoh}
 
-Contoh di atas hanya patokan MUTU dan gaya (bahasa tutur, kalimat pendek, satu aturan, akibat berurutan, akhir berbalik). Jangan meniru isinya.
+Contoh di atas hanya patokan MUTU dan gaya (bahasa tutur, kalimat pendek, satu aturan, akibat berurutan, puncak lalu akhir berbalik). Jangan meniru isinya.
 
 INTI CERITA YANG HARUS DITULIS:
 - aturan: ${inti.aturan}
@@ -297,83 +298,50 @@ INTI CERITA YANG HARUS DITULIS:
 - kejutan akhir: ${inti.kejutan}
 - benda untuk judul: ${inti.benda_judul}
 
-Tulis dulu "kerangka" (8 sampai 10 kejadian berurutan, satu kalimat tiap kejadian, tiap kejadian harus menjadi sebab kejadian berikutnya), lalu tulis "kalimat" (${Math.round(kata / 10)} sampai ${Math.round(kata / 8.5)} kalimat, total ${kata - 25} sampai ${kata + 25} kata, tiap kalimat maksimal 15 kata, bahasa tutur sehari-hari), lalu "judul" (dua sampai empat kata dari benda atau aturan inti, ditulis paling akhir).
-Jawab JSON: {"kerangka":["",""],"kalimat":["",""],"judul":""}`;
-  // tiga versi, lalu pemilih memilih yang akhirnya paling tajam dan logikanya paling rapi
-  const versi = []; let rb;
-  for (let v = 0; v < 3; v++) {
-    try {
-      const r = await buatTeks(pb, { json: true, suhu: 0.95, maks: 6144, pro: true });
-      const c = { judul: String((r.json && r.json.judul) || ''), kalimat: rapikanKalimat(r.json && r.json.kalimat) };
-      if (c.kalimat.length >= 10) { c.masalah = periksaCerita(c.judul, c.kalimat, kata); c.model = r.model; versi.push(c); rb = r; log(`versi ${v + 1}: ${c.kalimat.length} kalimat, ${c.masalah.length} masalah di kode`); }
-    } catch (e) { log('versi ' + (v + 1) + ' gagal: ' + String(e.message).slice(0, 90)); }
-  }
+Tulis TIGA VERSI cerita yang berbeda cara bertuturnya (urutan kejadian, detail benda, dan bunyi boleh berbeda, aturan dan kejutan inti tetap). Untuk tiap versi tulis dulu "kerangka" (8 sampai 10 kejadian berurutan, tiap kejadian jadi sebab kejadian berikutnya), lalu "kalimat" (${Math.round(kata / 10)} sampai ${Math.round(kata / 8.5)} kalimat, total ${kata - 25} sampai ${kata + 25} kata, tiap kalimat maksimal 15 kata), lalu "judul" (dua sampai empat kata dari benda atau aturan inti).
+Jawab JSON: {"versi":[{"kerangka":["",""],"kalimat":["",""],"judul":""},{...},{...}]}`;
+  log('menulis tiga versi cerita (satu panggilan)…');
+  const rb = await buatTeks(pb, { json: true, suhu: 0.95, maks: 12000, pro: true });
+  const versi = ((rb.json && rb.json.versi) || []).map((v) => ({ judul: String((v && v.judul) || ''), kalimat: rapikanKalimat(v && v.kalimat) })).filter((v) => v.kalimat.length >= 10);
   if (!versi.length) throw new Error('Tidak ada versi cerita yang jadi');
-  let pilih = 0;
-  if (versi.length > 1) {
-    const pp = `Kamu juri cerita horor lisan Indonesia. Pilih SATU versi terbaik dari ${versi.length} versi di bawah. Utamakan: (1) puncak yang jelas lalu akhir yang berbalik dan nyambung dengan aturan di awal, (2) logika sebab-akibat rapi tanpa kejadian tiba-tiba, (3) detail benda dan bunyi yang konkret, (4) bahasa sehari-hari. Versi dengan masalah di kode kurang diutamakan.
+  versi.forEach((v, i) => { v.masalah = periksaCerita(v.judul, v.kalimat, kata); log(`versi ${i + 1}: ${v.kalimat.length} kalimat, ${v.masalah.length} masalah di kode`); });
+  let model = rb.model; const riwayat = [];
+  // satu panggilan: juri memilih, lalu editor memperbaiki logika, bahasa, kekerasan, dan terutama AKHIR
+  const pj = `Kamu juri sekaligus editor cerita horor lisan berbahasa Indonesia yang tegas.
 
-${versi.map((c, i) => `VERSI ${i + 1} (judul: ${c.judul}; masalah di kode: ${c.masalah.length}):\n${c.kalimat.join(' ')}`).join('\n\n')}
+INTI YANG DIJANJIKAN: aturan = ${inti.aturan} | kejutan akhir = ${inti.kejutan}
 
-Jawab JSON: {"pilih":1,"alasan":"satu kalimat"}`;
-    try { const rj = await buatTeks(pp, { json: true, suhu: 0.2, maks: 1024, pro: true }); const n = Number(rj.json && rj.json.pilih) - 1; if (n >= 0 && n < versi.length) pilih = n; log('juri memilih versi ' + (pilih + 1) + ': ' + String((rj.json && rj.json.alasan) || '').slice(0, 120)); }
-    catch (e) { pilih = versi.map((c) => c.masalah.length).indexOf(Math.min(...versi.map((c) => c.masalah.length))); log('juri gagal, pilih versi dengan masalah paling sedikit'); }
-  }
-  let cerita = { judul: versi[pilih].judul, kalimat: versi[pilih].kalimat };
-  let model = versi[pilih].model; const riwayat = [];
-  for (let putaran = 0; putaran < 2; putaran++) {
-    const masalahKode = cerita.kalimat.length ? periksaCerita(cerita.judul, cerita.kalimat, kata) : ['cerita kosong'];
-    log(`periksa cerita (putaran ${putaran + 1}): ${masalahKode.length} masalah di kode`);
-    const pc = `Kamu editor cerita horor lisan berbahasa Indonesia yang tegas. Periksa cerita ini dengan jujur lalu perbaiki.
+${versi.map((v, i) => `VERSI ${i + 1} (judul: ${v.judul}; masalah di kode: ${v.masalah.length ? v.masalah.join(' / ') : 'tidak ada'}):\n${v.kalimat.map((k, n) => `${n + 1}. ${k}`).join('\n')}`).join('\n\n')}
 
-JUDUL: ${cerita.judul}
-CERITA:
-${cerita.kalimat.map((k, i) => `${i + 1}. ${k}`).join('\n')}
-
-MASALAH YANG SUDAH DITEMUKAN PEMERIKSA OTOMATIS:
-${masalahKode.length ? masalahKode.map((x) => '- ' + x).join('\n') : '(tidak ada)'}
-
-PERIKSA JUGA:
-1. Logika: apakah tiap kejadian masuk akal dan berurutan sebab-akibat? Ada kejadian muncul tiba-tiba, tokoh atau benda hilang, atau aturan di awal yang tidak terpakai?
-2. Apakah akhir berbalik dan nyambung dengan aturan di awal?
-3. Apakah judul benar-benar inti cerita?
-4. Apakah bahasanya sehari-hari? Ganti semua kata puitis atau berat dengan kata biasa.
-5. Apakah penonton bisa menjelaskan ulang ceritanya dalam dua kalimat?
-Aturan penulisan tetap: orang pertama, tanpa tanda seru dan kutip, tanpa agama, tanpa darah, tanpa nama nyata, kalimat maksimal 15 kata.
-Jika ada masalah apa pun, tulis ulang cerita yang sudah diperbaiki (pertahankan ide dan aturan intinya). Jika tidak ada masalah, kembalikan cerita yang sama.
-Jawab JSON: {"lolos":true/false,"masalah":["..."],"judul":"","kalimat":["",""]}`;
-    const rc = await buatTeks(pc, { json: true, suhu: 0.4, maks: 6144, pro: true });
-    const j = rc.json || {}; const baruKal = rapikanKalimat(j.kalimat); const baruJudul = String(j.judul || cerita.judul);
-    riwayat.push({ putaran: putaran + 1, masalahKode, masalahModel: Array.isArray(j.masalah) ? j.masalah : [], lolosModel: !!j.lolos });
-    if (baruKal.length >= 10) { cerita = { judul: baruJudul, kalimat: baruKal }; model = rc.model; }
-    const sisa = periksaCerita(cerita.judul, cerita.kalimat, kata);
-    if (!sisa.length && (j.lolos || putaran === 1)) break;
-    if (!sisa.length && !masalahKode.length && putaran === 0 && j.lolos) break;
-  }
-  // tahap khusus akhir: puncak dan balikan; hanya kalimat terakhir yang boleh ditulis ulang
+TUGAS:
+1. Pilih SATU versi terbaik: puncak jelas lalu akhir berbalik yang nyambung dengan aturan di awal, logika sebab-akibat rapi tanpa kejadian tiba-tiba, detail benda dan bunyi konkret.
+2. Perbaiki versi terpilih: selesaikan semua masalah di kode, ganti kata puitis atau berat dengan kata sehari-hari, hapus kata perasaan (takut, panik, gemetar, ngeri), HAPUS kekerasan dan luka (darah, pisau, patah, urat, menikam), kalimat maksimal 15 kata.
+3. Pastikan AKHIR kuat: puncak teror di sekitar kalimat ke 15 sampai 17, lalu dua sampai tiga kalimat terakhir membalik keadaan atau membuka kengerian baru yang nyambung dengan aturan awal. Jangan berhenti sebelum puncak, jangan menutup dengan kalimat suasana.
+4. Judul harus benda atau aturan inti yang benar-benar muncul minimal dua kali di cerita.
+Jawab JSON: {"pilih":1,"alasan":"satu kalimat","akhir_kuat":true/false,"judul":"","kalimat":["",""]}`;
+  let cerita = { judul: versi[0].judul, kalimat: versi[0].kalimat };
   try {
-    const n = cerita.kalimat.length; const tahan = cerita.kalimat.slice(0, Math.max(8, n - 5)); const ujung = cerita.kalimat.slice(tahan.length);
-    const pk = `Kamu editor akhir cerita horor lisan Indonesia. Nilai apakah akhir cerita ini punya PUNCAK yang jelas dan BALIKAN di dua sampai tiga kalimat terakhir yang nyambung dengan aturan di awal.
-
-ATURAN/INTI YANG DIJANJIKAN: ${inti.aturan} | kejutan yang direncanakan: ${inti.kejutan}
-
-BAGIAN AWAL (tetap, jangan diubah):
-${tahan.join(' ')}
-
-BAGIAN AKHIR SAAT INI:
-${ujung.join(' ')}
-
-Jika akhir sudah punya puncak dan balikan yang kuat, kembalikan akhir yang sama. Jika lemah (berhenti sebelum puncak, menutup dengan suasana, atau balikannya tidak nyambung), tulis ulang bagian akhir saja: 4 sampai 7 kalimat, bahasa sehari-hari, maksimal 15 kata per kalimat, tanpa kata perasaan (takut, panik, gemetar, ngeri), tanpa tanda seru dan kutip. Tunjukkan lewat tindakan atau benda. Kalimat terakhir harus membalik keadaan atau membuka kengerian baru.
-Jawab JSON: {"kuat":true/false,"alasan":"","akhir":["",""]}`;
-    const rk = await buatTeks(pk, { json: true, suhu: 0.7, maks: 2048, pro: true });
-    const ak = rapikanKalimat(rk.json && rk.json.akhir);
-    riwayat.push({ tahap: 'akhir', kuat: !!(rk.json && rk.json.kuat), alasan: String((rk.json && rk.json.alasan) || '').slice(0, 200) });
-    log('periksa akhir: ' + ((rk.json && rk.json.kuat) ? 'sudah kuat' : 'ditulis ulang'));
-    if (ak.length >= 3 && ak.length <= 8 && !(rk.json && rk.json.kuat)) {
-      const coba = { judul: cerita.judul, kalimat: [...tahan, ...ak] };
-      if (periksaCerita(coba.judul, coba.kalimat, kata).length <= periksaCerita(cerita.judul, cerita.kalimat, kata).length + 1) cerita = coba;
-    }
-  } catch (e) { log('periksa akhir dilewati: ' + String(e.message).slice(0, 90)); }
+    const rj = await buatTeks(pj, { json: true, suhu: 0.4, maks: 8192, pro: true });
+    const j = rj.json || {}; const n = Number(j.pilih) - 1; const dasar = versi[n >= 0 && n < versi.length ? n : 0];
+    const hasil = rapikanKalimat(j.kalimat);
+    cerita = hasil.length >= 10 ? { judul: String(j.judul || dasar.judul), kalimat: hasil } : { judul: dasar.judul, kalimat: dasar.kalimat };
+    model = rj.model; riwayat.push({ tahap: 'juri+editor', pilih: n + 1, alasan: String(j.alasan || '').slice(0, 200), akhirKuat: !!j.akhir_kuat });
+    log(`juri memilih versi ${n + 1}: ${String(j.alasan || '').slice(0, 120)}`);
+  } catch (e) {
+    const baik = versi.slice().sort((a, b) => a.masalah.length - b.masalah.length)[0]; cerita = { judul: baik.judul, kalimat: baik.kalimat };
+    log('juri gagal (' + String(e.message).slice(0, 70) + '), pakai versi dengan masalah paling sedikit');
+  }
+  // hanya jika masih ada masalah di kode: satu perbaikan terakhir
+  const sisa1 = periksaCerita(cerita.judul, cerita.kalimat, kata);
+  if (sisa1.length) {
+    log('masih ' + sisa1.length + ' masalah, satu perbaikan terakhir');
+    try {
+      const pf = `Perbaiki cerita horor lisan Indonesia ini. Pertahankan ide, aturan, dan akhir yang berbalik; ubah HANYA yang bermasalah.\n\nJUDUL: ${cerita.judul}\n${cerita.kalimat.map((k, i) => `${i + 1}. ${k}`).join('\n')}\n\nMASALAH:\n${sisa1.map((x) => '- ' + x).join('\n')}\n\nAturan tetap: orang pertama, bahasa sehari-hari, kalimat maksimal 15 kata, tanpa kata perasaan, tanpa kekerasan, tanpa tanda seru dan kutip.\nJawab JSON: {"judul":"","kalimat":["",""]}`;
+      const rf = await buatTeks(pf, { json: true, suhu: 0.3, maks: 6144, pro: true });
+      const kf = rapikanKalimat(rf.json && rf.json.kalimat);
+      if (kf.length >= 10 && periksaCerita(String((rf.json && rf.json.judul) || cerita.judul), kf, kata).length <= sisa1.length) { cerita = { judul: String((rf.json && rf.json.judul) || cerita.judul), kalimat: kf }; model = rf.model; }
+    } catch (e) { log('perbaikan terakhir dilewati: ' + String(e.message).slice(0, 70)); }
+  }
   const akhir = periksaCerita(cerita.judul, cerita.kalimat, kata);
   return { cerita, inti, kerangka: (rb.json && rb.json.kerangka) || [], riwayat, sisaMasalah: akhir, model };
 }

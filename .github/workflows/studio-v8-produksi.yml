@@ -50,6 +50,11 @@ jobs:
           if [ "${{ inputs.mode }}" = "uji" ]; then sudo apt-get install -y -qq espeak-ng; fi
           ffmpeg -version | head -1
       - run: npm ci --no-audit --no-fund
+      - name: Pulihkan naskah tersimpan (jika job ini diulang)
+        uses: actions/cache/restore@v4
+        with:
+          path: studio-v8/.cache
+          key: naskah-${{ inputs.job_id }}
       - name: Produksi
         env:
           JOB_ID: ${{ inputs.job_id }}
@@ -64,6 +69,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ "$MODE" = "uji" ]; then node pipeline/produksi.js --uji --unggah; elif [ "$MODE" = "naskah" ]; then node pipeline/uji-naskah.js; else node pipeline/produksi.js; fi
+      - name: Simpan naskah (supaya tidak ditulis ulang bila gagal di tahap lain)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: studio-v8/.cache
+          key: naskah-${{ inputs.job_id }}
       - name: Simpan hasil (cadangan, 7 hari)
         if: always()
         uses: actions/upload-artifact@v4

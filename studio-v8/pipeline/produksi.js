@@ -40,9 +40,16 @@ async function main() {
     if (UJI) {
       hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
     } else {
-      await tahap('naskah', 5, `Menulis 3 calon naskah (${prof.label}): ${topik.judul}`);
-      const { buatNaskah } = require('./naskah');
-      hasil = await buatNaskah(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
+      const fCache = path.join(AKAR, '.cache', `naskah-${String(jobId).replace(/[^\w-]/g, '_')}.json`);
+      let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
+      if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
+        log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache;
+      } else {
+        await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
+        const { buatNaskah } = require('./naskah');
+        hasil = await buatNaskah(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
+        try { fs.mkdirSync(path.dirname(fCache), { recursive: true }); fs.writeFileSync(fCache, JSON.stringify(hasil)); } catch (e) { /* abaikan */ }
+      }
     }
     const naskah = hasil.naskah;
     console.log('---- NASKAH TERPILIH (' + (hasil.versiPrompt || '-') + ') ----\n' + naskah.kalimat.map((k, i) => `${i + 1}. [${k.adegan || '-'}] ${k.teks}`).join('\n') + '\n---- catatan: ' + (hasil.catatan || []).join('; '));
