@@ -28,6 +28,13 @@ async function main() {
   const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
   const prof = require('./profil').ambil(setelan.profil);
   if (prof.nama !== 'satir' && (!topikMentah || !topik.judul || topik.judul === 'manual')) topik.judul = require('./profil').ideAcak(prof, Math.random() * 1e9);
+  // MODE KESEHARIAN (satir "berita kebiasaan"): tanpa berita; ide dari bank (yang belum dipakai) atau ketikan pemilik
+  if (prof.nama === 'satir' && (setelan.sumber === 'keseharian' || topik.keseharian)) {
+    const kh = require('./ide-keseharian');
+    topik.keseharian = true;
+    if (!topik.judul || topik.judul === 'manual') { const ide = kh.pilihIde({ dipakai: setelan.ideDipakai || [] }); topik.judul = ide.ide; topik.ideId = ide.id; }
+    topik.ringkas = topik.ringkas || 'Kebiasaan sehari-hari';
+  }
   const id = 'v' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(2, 16).replace(/[-:T]/g, '') + Math.random().toString(36).slice(2, 5);
   const dir = path.join(AKAR, 'keluaran', id); fs.mkdirSync(dir, { recursive: true });
   const log = (m) => console.log(`[${((Date.now() - T0) / 1000).toFixed(0)}s] ${m}`);
@@ -138,7 +145,7 @@ async function main() {
 
     // ---------------------------------------------------------- 6. metadata
     const meta = {
-      id, job: jobId, profil: prof.nama, dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
+      id, job: jobId, profil: prof.nama, sumber: topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
       durasi: Math.round(story.durasi * 10) / 10, adegan: story.adegan.map((a) => a.templat), suasana, bgm: sumberBgm, suara: setelan.suara,
       versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan
     };

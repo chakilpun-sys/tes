@@ -106,6 +106,15 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Stok video 2 (aman 17-18 Des). Tidak ada produksi/uji tanggal 17 Des malam supaya kuota Gemini pulih.
 - Usul yang belum dikerjakan (tanpa menyentuh file inti): penjaga harian (cek posting/stok tiap ±19.30, kabari hanya bila masalah), bedah kualitas video tayang, bank ide keseharian ±60 ide.
 
+## v8.10.0 — Mode Keseharian (CABANG `keseharian`, belum di main)
+
+- Dibuat 17 Des malam, sengaja di cabang terpisah supaya studio yang sedang posting harian tidak tersentuh. **Digabung ke main setelah video satir biasa lolos uji (kuota Gemini pulih).**
+- `pipeline/ide-keseharian.js`: bank 66 ide tulisan tangan (tema makan, tidur, rumah, kerja, gadget, pergaulan, jalan, belanja, uang + musiman), `pilihIde` (belum dipakai didahulukan, musiman bulan ini diprioritaskan), `faktaKeseharian` (pengganti cuplikan berita: kebiasaan dilaporkan seperti berita; larangan SARA/korban/nama nyata).
+- Pipeline: `setelan.sumber='keseharian'` → ide dari bank bila judul kosong; meta video kini punya `sumber` (berita|keseharian) dan `ideId`. Naskah keseharian tanpa riset (hemat kuota).
+- Worker: `porsiKeseharian` (30/50/70, bawaan 50) di Setelan; `pilihSumber` (berita panas didahulukan, jaga porsi dari 6 video terakhir, paksa keseharian bila >3 hari tanpa keseharian, tanpa berita layak → keseharian); produksi otomatis pagi memakainya; `urutAntrean`: diutamakan → berita → keseharian → paling lama; ide terpakai dicatat di KV `khDipakai`; `VERSI` dirapikan ke 8.10.0.
+- UI: tombol 📰 Berita | 🏠 Keseharian di tab Buat (ingatan terakhir), kotak ide opsional, chip jenis di Antrean, tanda ⚠️ mulai basi (berita >3 hari), pilihan Porsi di Setelan.
+- Teruji lokal: logika porsi & urutan antrean (9 skenario), bank ide (66, tanpa ulang), sintaks worker & UI, jalur naskah dengan Gemini tiruan, regresi satir/benda. **Belum teruji**: naskah keseharian asli dari Gemini (lucu atau tidak), tampilan di HP, produksi otomatis pagi di server.
+
 ## Daftar tunggu (dikerjakan nanti)
 - [x] Tombol contoh menyusut saat 30/30 (8.4.1). Setelah 30/30 secret GEMINI_API_KEY_CONTOH boleh dihapus.
 - [x] Kunci rapi (16 Des): GEMINI_API_KEY = akun utama (produksi), GEMINI_API_KEY_CONTOH = akun studio (contoh suara).

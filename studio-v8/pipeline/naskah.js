@@ -379,7 +379,8 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   if (prof.nama !== 'satir') return buatNaskahProfil(prof, topik, setelan, log);
   // hemat kuota: riset terpisah (Google Search) hanya bila diminta di setelan; bawaan memakai cuplikan berita
   let rs;
-  if (setelan.riset === true) { log('riset fakta…'); rs = await riset(topik); }
+  if (setelan.riset === true && !topik.keseharian) { log('riset fakta…'); rs = await riset(topik); }
+  else if (topik.keseharian) rs = { fakta: require('./ide-keseharian').faktaKeseharian(topik.judul), model: '-', cara: 'keseharian' };
   else rs = { fakta: faktaDariCuplikan(topik), model: '-', cara: 'cuplikan' };
   log('menulis 3 calon naskah…');
   const cl = await tulisCalon(topik, rs.fakta, setelan);
