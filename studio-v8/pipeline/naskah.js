@@ -235,41 +235,118 @@ function ratakanCerita(n, prof) {
   return { naskah: n, catatan, totalKata };
 }
 
-/** Profil pendongeng (Bayang): cerita utuh satu narator. Dua panggilan teks: dua calon cerita, lalu editor + sutradara. */
+// ---------------------------------------------------------------- cerita pendongeng (jalur bertahap)
+const KATA_BERAT = ['mencekam', 'membekukan', 'pekat', 'merayap', 'menyelimuti', 'mistis', 'kelam', 'suram', 'menggelayut', 'mengiris', 'menusuk', 'semerbak', 'melolong', 'rintihan', 'anyir', 'lirih', 'temaram', 'gulita', 'meremang', 'mencengkeram', 'legam', 'hampa', 'menjalar', 'bergema', 'berselimut', 'menari', 'berbisik lembut', 'memeluk', 'menelan', 'gemerisik', 'sayup'];
+const KATA_UMUM = new Set(['di', 'ke', 'dan', 'yang', 'itu', 'ini', 'dari', 'untuk', 'dengan', 'pada', 'si', 'sang', 'satu']);
+
+/** Pemeriksa di kode (tanpa AI): mengembalikan daftar masalah yang bisa diperbaiki penulis ulang. */
+function periksaCerita(judul, kalimat, target) {
+  const m = []; const teks = kalimat.join(' '); const kata = teks.split(/\s+/).filter(Boolean).length;
+  if (kata < target - 45 || kata > target + 40) m.push(`jumlah kata ${kata}, target ${target - 25} sampai ${target + 25}`);
+  kalimat.forEach((k, i) => { const n = k.split(/\s+/).length; if (n > 17) m.push(`kalimat ${i + 1} terlalu panjang (${n} kata): pecah jadi dua`); });
+  const berat = KATA_BERAT.filter((w) => new RegExp('\\b' + w, 'i').test(teks)); if (berat.length) m.push('kata terlalu sastra, ganti dengan kata sehari-hari: ' + berat.join(', '));
+  const kias = (teks.match(/\b(seperti|bagaikan|laksana|ibarat|serupa)\b/gi) || []).length; if (kias > 3) m.push(`terlalu banyak perumpamaan (${kias}), buang yang puitis`);
+  if (kalimat.length < 12 || kalimat.length > 26) m.push(`jumlah kalimat ${kalimat.length}, harus 14 sampai 22`);
+  const kj = String(judul || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !KATA_UMUM.has(w));
+  const rendah = teks.toLowerCase();
+  if (!kj.length || !kj.some((w) => (rendah.match(new RegExp('\\b' + w, 'g')) || []).length >= 2)) m.push('judul tidak nyambung: tidak ada kata judul yang muncul minimal dua kali di cerita. Ganti judul dengan benda atau aturan inti cerita, atau ubah ceritanya');
+  return m;
+}
+
+const rapikanKalimat = (a) => (Array.isArray(a) ? a : []).map((k) => String(typeof k === 'string' ? k : (k && k.teks) || '').replace(/[“”"«»]/g, '').replace(/\s+/g, ' ').trim()).filter(Boolean);
+
+/** Empat tahap: inti cerita, tulis, periksa+tulis ulang (maks 2 putaran). Memakai model pro lebih dulu. */
+async function tulisCerita(prof, ide, kata, log) {
+  const patokan = require('./cerita-patokan');
+  const contoh = patokan.map((c, i) => `CONTOH PATOKAN ${i + 1} (judul: ${c.judul}):\n${c.kalimat.join(' ')}`).join('\n\n');
+  log('merancang inti cerita…');
+  const pa = `${prof.persona}
+
+IDE: ${ide}
+
+Rancang 3 inti cerita berbeda dari ide itu, lalu pilih yang PALING kuat. Tiap inti berisi satu kalimat untuk: aturan (pantangan yang jelas), pelanggaran (siapa melanggar atau nyaris), akibat (kejadian berurutan yang masuk akal), kejutan (akhir yang berbalik tapi nyambung dengan aturan), benda_judul (benda atau aturan yang menjadi inti dan dipakai di judul).
+Pilih yang kejutannya paling kuat DAN paling mudah dijelaskan ulang dalam dua kalimat.
+Jawab JSON: {"inti":[{"aturan":"","pelanggaran":"","akibat":"","kejutan":"","benda_judul":""}],"terpilih":0}`;
+  const ra = await buatTeks(pa, { json: true, suhu: 1.0, maks: 4096, pro: true });
+  const inti = ((ra.json && ra.json.inti) || [])[Number(ra.json && ra.json.terpilih) || 0] || ((ra.json && ra.json.inti) || [])[0];
+  if (!inti) throw new Error('Inti cerita tidak terbentuk');
+  log('menulis cerita dari inti…');
+  const pb = `${prof.persona}
+
+${contoh}
+
+Contoh di atas hanya patokan MUTU dan gaya (bahasa tutur, kalimat pendek, satu aturan, akibat berurutan, akhir berbalik). Jangan meniru isinya.
+
+INTI CERITA YANG HARUS DITULIS:
+- aturan: ${inti.aturan}
+- pelanggaran: ${inti.pelanggaran}
+- akibat: ${inti.akibat}
+- kejutan akhir: ${inti.kejutan}
+- benda untuk judul: ${inti.benda_judul}
+
+Tulis dulu "kerangka" (8 sampai 10 kejadian berurutan, satu kalimat tiap kejadian, tiap kejadian harus menjadi sebab kejadian berikutnya), lalu tulis "kalimat" (${Math.round(kata / 10)} sampai ${Math.round(kata / 8.5)} kalimat, total ${kata - 25} sampai ${kata + 25} kata, tiap kalimat maksimal 15 kata, bahasa tutur sehari-hari), lalu "judul" (dua sampai empat kata dari benda atau aturan inti, ditulis paling akhir).
+Jawab JSON: {"kerangka":["",""],"kalimat":["",""],"judul":""}`;
+  let rb = await buatTeks(pb, { json: true, suhu: 0.85, maks: 6144, pro: true });
+  let cerita = { judul: String((rb.json && rb.json.judul) || ''), kalimat: rapikanKalimat(rb.json && rb.json.kalimat) };
+  let model = rb.model; const riwayat = [];
+  for (let putaran = 0; putaran < 2; putaran++) {
+    const masalahKode = cerita.kalimat.length ? periksaCerita(cerita.judul, cerita.kalimat, kata) : ['cerita kosong'];
+    log(`periksa cerita (putaran ${putaran + 1}): ${masalahKode.length} masalah di kode`);
+    const pc = `Kamu editor cerita horor lisan berbahasa Indonesia yang tegas. Periksa cerita ini dengan jujur lalu perbaiki.
+
+JUDUL: ${cerita.judul}
+CERITA:
+${cerita.kalimat.map((k, i) => `${i + 1}. ${k}`).join('\n')}
+
+MASALAH YANG SUDAH DITEMUKAN PEMERIKSA OTOMATIS:
+${masalahKode.length ? masalahKode.map((x) => '- ' + x).join('\n') : '(tidak ada)'}
+
+PERIKSA JUGA:
+1. Logika: apakah tiap kejadian masuk akal dan berurutan sebab-akibat? Ada kejadian muncul tiba-tiba, tokoh atau benda hilang, atau aturan di awal yang tidak terpakai?
+2. Apakah akhir berbalik dan nyambung dengan aturan di awal?
+3. Apakah judul benar-benar inti cerita?
+4. Apakah bahasanya sehari-hari? Ganti semua kata puitis atau berat dengan kata biasa.
+5. Apakah penonton bisa menjelaskan ulang ceritanya dalam dua kalimat?
+Aturan penulisan tetap: orang pertama, tanpa tanda seru dan kutip, tanpa agama, tanpa darah, tanpa nama nyata, kalimat maksimal 15 kata.
+Jika ada masalah apa pun, tulis ulang cerita yang sudah diperbaiki (pertahankan ide dan aturan intinya). Jika tidak ada masalah, kembalikan cerita yang sama.
+Jawab JSON: {"lolos":true/false,"masalah":["..."],"judul":"","kalimat":["",""]}`;
+    const rc = await buatTeks(pc, { json: true, suhu: 0.4, maks: 6144, pro: true });
+    const j = rc.json || {}; const baruKal = rapikanKalimat(j.kalimat); const baruJudul = String(j.judul || cerita.judul);
+    riwayat.push({ putaran: putaran + 1, masalahKode, masalahModel: Array.isArray(j.masalah) ? j.masalah : [], lolosModel: !!j.lolos });
+    if (baruKal.length >= 10) { cerita = { judul: baruJudul, kalimat: baruKal }; model = rc.model; }
+    const sisa = periksaCerita(cerita.judul, cerita.kalimat, kata);
+    if (!sisa.length && (j.lolos || putaran === 1)) break;
+    if (!sisa.length && !masalahKode.length && putaran === 0 && j.lolos) break;
+  }
+  const akhir = periksaCerita(cerita.judul, cerita.kalimat, kata);
+  return { cerita, inti, kerangka: (rb.json && rb.json.kerangka) || [], riwayat, sisaMasalah: akhir, model };
+}
+
+/** Profil pendongeng (Bayang/Senter): inti → tulis → periksa → sutradara (hanya membagi adegan, tidak mengubah teks). */
 async function buatNaskahPendongeng(prof, topik, setelan = {}, log = console.log) {
   const ide = topik.judul; const kata = prof.targetKata || 190;
-  log('menulis 2 calon cerita (' + prof.label + ')…');
-  const p1 = `${prof.persona}
-
-IDE CERITA: ${ide}
-${topik.ringkas ? 'CATATAN: ' + topik.ringkas : ''}
-
-Tulis 2 CALON cerita utuh dengan sudut berbeda (target ${kata - 25}-${kata + 25} kata, 14-20 kalimat). Setiap cerita punya: situasi awal yang konkret, satu aturan atau tanda yang tidak beres, eskalasi dalam tiga tahap, titik terseram, lalu penutup yang menggantung atau berbalik.
-Beri skor_seram (1-10) jujur dan alasan singkat.
-Jawab JSON: {"calon":[{"judul":"...","kalimat":["...","..."],"skor_seram":7,"alasan":"..."}]}`;
-  const r1 = await buatTeks(p1, { json: true, suhu: 1.0, maks: 8192 });
-  const calon = (r1.json && r1.json.calon) || [];
-  if (!calon.length) throw new Error('Penulis tidak menghasilkan calon cerita');
-  log('editor & sutradara memilih dan menyusun adegan…');
+  const t = await tulisCerita(prof, ide, kata, log);
+  if (t.sisaMasalah.length) log('catatan: masih ada ' + t.sisaMasalah.length + ' catatan kecil: ' + t.sisaMasalah.join('; '));
+  log('sutradara membagi adegan…');
   const p2 = `${prof.persona}
 
 ${prof.panduan}
 
-IDE CERITA: ${ide}
+CERITA FINAL (JUDUL: ${t.cerita.judul}):
+${t.cerita.kalimat.map((k, i) => `${i + 1}. ${k}`).join('\n')}
 
-CALON CERITA:
-${calon.map((c, i) => `#${i + 1} (${c.judul}, skor ${c.skor_seram}):\n${(c.kalimat || []).join(' ')}`).join('\n\n')}
-
-TUGASMU sebagai editor kepala dan sutradara:
-1. Pilih calon yang paling menyeramkan dan paling utuh (boleh mengambil kalimat terbaik dari calon lain). Pertajam: detail indra, aturan yang jelas, akhir yang membekas. Total ${kata - 25}-${kata + 25} kata, 14-20 kalimat, tiap kalimat maksimal 18 kata.
+TUGASMU sebagai sutradara:
+1. JANGAN mengubah, menambah, atau membuang kata di kalimat mana pun. Salin tiap kalimat PERSIS apa adanya, dengan urutan yang sama, dan jangan menghapus kalimat.
 2. Bagi cerita menjadi 7-10 "bagian" (1-3 kalimat per bagian), tiap bagian satu adegan gambar.
 3. Susun arahan adegan, bunyiLatar, dan sfx sesuai panduan.
+4. "judul" dan "judulSampul" harus sama dengan judul cerita final.
 Jawab HANYA JSON dengan bentuk persis seperti ini:
 ${prof.contohJson}`;
-  const r2 = await buatTeks(p2, { json: true, suhu: 0.7, maks: 8192 });
+  const r2 = await buatTeks(p2, { json: true, suhu: 0.5, maks: 8192 });
   const n = r2.json || {};
+  n.judul = t.cerita.judul; n.judulSampul = t.cerita.judul;
   const p = ratakanCerita(n, prof);
-  return { ...p, fakta: 'Ide cerita: ' + ide, calon, model: { penulis: r1.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama, sensitif: false, profil: prof.nama };
+  return { ...p, fakta: 'Ide cerita: ' + ide, calon: [{ judul: t.cerita.judul, kalimat: t.cerita.kalimat }], inti: t.inti, kerangka: t.kerangka, pemeriksaan: t.riwayat, model: { penulis: t.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama + '-bertahap', sensitif: false, profil: prof.nama };
 }
 
 async function buatNaskah(topik, setelan = {}, log = console.log) {
@@ -288,4 +365,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { buatNaskah, buatNaskahProfil, buatNaskahPendongeng, ratakanCerita, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };
+module.exports = { buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };

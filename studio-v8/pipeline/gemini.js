@@ -35,10 +35,17 @@ function skorModel(n) {
   return s;
 }
 
-async function modelTeks() {
+async function modelTeks(utamakanPro = false) {
   if (process.env.GEMINI_MODEL_TEKS) return [process.env.GEMINI_MODEL_TEKS];
   const d = await daftarModel();
   const ada = d.filter((m) => m.metode.includes('generateContent') && /^gemini/.test(m.nama) && !/tts|audio|image|live/.test(m.nama)).map((m) => m.nama);
+  if (utamakanPro) {
+    // naskah cerita: model pro (lebih pintar) dulu, flash sebagai cadangan bila pro penuh/kuota habis
+    const nilai = (n) => parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || '0');
+    const pro = ada.filter((n) => /pro/.test(n) && !/exp|thinking|vision/.test(n)).sort((x, y) => nilai(y) - nilai(x) || (/preview/.test(x) ? 1 : 0) - (/preview/.test(y) ? 1 : 0)).slice(0, 2);
+    const flash = ada.filter((n) => !pro.includes(n)).sort((x, y) => skorModel(y) - skorModel(x)).slice(0, 3);
+    if (pro.length) return [...pro, ...flash];
+  }
   const urut = ada.sort((a, b) => skorModel(b) - skorModel(a)).slice(0, 4);
   return urut.length ? urut : CADANGAN_TEKS;
 }
@@ -99,7 +106,7 @@ async function buatTeks(prompt, opsi = {}) {
   }
 }
 async function buatTeks1(prompt, opsi = {}) {
-  let models = await modelTeks(); let galat;
+  let models = await modelTeks(!!opsi.pro); let galat;
   // pencarian Google (grounding) kuotanya kecil: coba satu model saja, sekali; kalau gagal pemanggil memakai cadangan
   if (opsi.cari) models = models.slice(0, 1);
   for (const m of models) {

@@ -17,7 +17,7 @@ on:
         required: false
         default: '{}'
       mode:
-        description: 'penuh = pakai Gemini | uji = naskah contoh + suara robot (tes mesin)'
+        description: 'penuh = pakai Gemini | uji = naskah contoh + suara robot (tes mesin) | naskah = tulis 3 cerita saja, kirim ke Telegram'
         required: false
         default: 'penuh'
 
@@ -63,7 +63,7 @@ jobs:
           HOOK_SECRET: ${{ secrets.HOOK_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [ "$MODE" = "uji" ]; then node pipeline/produksi.js --uji --unggah; else node pipeline/produksi.js; fi
+          if [ "$MODE" = "uji" ]; then node pipeline/produksi.js --uji --unggah; elif [ "$MODE" = "naskah" ]; then node pipeline/uji-naskah.js; else node pipeline/produksi.js; fi
       - name: Simpan hasil (cadangan, 7 hari)
         if: always()
         uses: actions/upload-artifact@v4
