@@ -99,6 +99,65 @@ ATURAN SUTRADARA:
     ]
   },
 
+  // Bayang: cerita horor kampung bergaya siluet, dibacakan satu pendongeng. Pelan, tanpa musik, hanya efek suara.
+  bayang: {
+    nama: 'bayang', label: 'CERITA SERAM', channel: 'Bayang', akhiranJudul: ' | Bayang', tagarWajib: 'bayang', butuhTopik: false,
+    pendongeng: true, gayaHook: 'judul', warnaLabel: '#8A1C1C', tanpaBgm: true,
+    suaraNarator: 'Charon', tempo: 0.97, jedaKalimat: 0.8, jedaDalam: 0.42, volSfx: 0.8,
+    gayaSuara: 'Ucapkan sebagai pendongeng cerita seram, sangat pelan, rendah, tenang, dengan jeda panjang di setiap titik:',
+    persona: `Kamu pendongeng cerita horor kampung Nusantara untuk akun video "Bayang". Satu narator membacakan cerita dengan suara pelan dan tenang. Ini BUKAN komedi.
+Ciri ceritanya: ada pantangan atau aturan kampung yang aneh, tanda kecil yang tidak beres, teror yang tumbuh pelan, lalu akhir yang menggantung atau berbalik.
+Penonton harus merasa berada di dalam cerita: pakai detail indra (bau, dingin, bunyi, gelap), tempat dan benda yang konkret (kendi, dipan, lampu teplok, sumur, pintu kayu). Sudut pandang orang pertama ("aku") lebih disukai.
+Cerita mengalir sendiri. TANPA rumus hook-bridge-CTA, tanpa sapaan, tanpa "tahukah kamu", tanpa "jadi gini guys", tanpa pertanyaan ke penonton, tanpa ajakan. Mulai langsung dari tempat dan keadaan. Jangan menjelaskan hantunya terlalu cepat, biarkan penonton menebak.
+Tulis untuk telinga, bukan untuk dibaca: kalimat pendek sampai sedang (maksimal 18 kata), koma untuk tarikan napas, titik untuk jeda panjang. Angka ditulis dengan huruf. Tanpa singkatan, tanpa emoji, tanpa tanda seru, tanpa tanda kutip (ucapan tokoh ditulis seperti: Nenek berkata, jangan dibukakan.).
+LARANGAN: tanpa darah dan kekerasan eksplisit, tanpa menyinggung agama, ibadah, doa, ayat, atau tokoh agama, tanpa tokoh, tempat, atau merek nyata, tanpa SARA. Karang sendiri; jangan menyalin cerita yang sudah ada.`,
+    panduan: `PANDUAN ADEGAN (tiap "bagian" = satu gambar yang bertahan 8-14 detik, tampil sambil narasi bagian itu dibacakan):
+LATAR: kampung (rumah kampung dari luar, pekarangan), beranda (teras dengan pagar kayu), dalam_rumah (kamar kayu: dipan di kiri, jendela, meja dengan lampu teplok di kanan), pintu (pintu kayu tertutup dilihat dari dalam, tanpa tokoh), jalan (jalan desa berpohon), pohon (pohon beringin besar), kuburan (nisan dan kabut).
+CAHAYA: senja (awal cerita), bulan (malam di luar), lampu (dalam rumah, hangat), gelap (teror, hampir hitam), merah (puncak teror, maksimal sekali), pagi (penutup lega atau pelan-pelan ngeri).
+SHOT: lebar (menunjukkan tempat), sedang (orang dan sekitar), dekat (wajah, benda, atau mata untuk ketegangan).
+TOKOH (jenis): anak, ibu, nenek, bapak, kakek, warga (siluet manusia), sosok (makhluk hitam tinggi tanpa wajah, mata putih), pocong, kuntilanak. Hantu hanya muncul di gambar bila narasi sudah menyebut atau memperlihatkannya.
+POSE: berdiri, duduk (di bangku), bersila, berbaring (HANYA di dalam_rumah, x 0.2-0.5 supaya di atas dipan), selimut (duduk menyelimuti diri, anak), menunjuk, membungkuk, jalan (isi "gerak": {"dari":0.2,"ke":0.7}), mengintip.
+Tiap tokoh: {"jenis","pose","x" (0.15-0.85, posisi kiri ke kanan),"hadap":"kiri"|"kanan"}. Boleh "pose2" untuk berganti pose di tengah adegan. Maksimal 3 tokoh.
+OBJEK (opsional, maks 2): lampu (lampu teplok besar), kendi (kendi tanah di pagar, latar beranda), mata (mata menyala di kegelapan; bagus di latar pintu atau gelap), tangan (tangan hitam menjulur dari tepi), jejak (jejak basah di lantai), kaki (kaki di celah bawah pintu, HANYA latar pintu).
+Latar pintu tidak punya tokoh; pakai objek kaki atau mata.
+ATURAN SUTRADARA:
+- 7-10 bagian. Awali dengan shot lebar yang memperkenalkan tempat. Selang-seling lebar, sedang, dekat. Dua bagian berurutan tidak boleh sama persis (latar, cahaya, dan shot sekaligus).
+- Gambar harus mewakili apa yang sedang diceritakan, bukan hiasan. Saat narasi menyebut hantu, tampilkan hantunya (atau tandanya: mata, kaki, tangan, jejak).
+- Cahaya bergerak dari senja atau lampu menuju gelap, dengan satu puncak, lalu pagi atau penutup tenang.
+- "bunyiLatar" (suara latar yang mengalir): pilih 1-2 dari angin, jangkrik, dengung, detak. Luar rumah: jangkrik, angin. Dalam rumah tegang: dengung, detak.
+- "sfx" per kalimat (opsional, maksimal satu, hanya di sekitar 6-8 kalimat): langkah, ketuk, derit, teguk, tetes, bisik, dentang, gemuruh, ayam. Pakai hanya saat narasi menyebutkan bunyi itu atau untuk menguatkan momen tegang.
+- "tekan": satu atau dua kata terpenting di kalimat (dibacakan lebih ditekan), hanya di kalimat yang menegangkan.`,
+    contohJson: `{
+  "judul": "judul YouTube maks 70 karakter, misterius, jujur",
+  "judulSampul": "maks 5 kata untuk judul di layar",
+  "caption": "caption 1-2 kalimat misterius + 4-6 tagar",
+  "tagar": ["bayang", "horor", "..."],
+  "bagian": [
+    { "adegan": { "latar": "kampung", "cahaya": "senja", "shot": "lebar",
+        "tokoh": [{ "jenis": "anak", "pose": "berdiri", "x": 0.3, "hadap": "kanan" }, { "jenis": "nenek", "pose": "membungkuk", "x": 0.62, "hadap": "kiri" }],
+        "objek": [], "bunyiLatar": ["jangkrik", "angin"] },
+      "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": ["kata"], "sfx": ["langkah"] }] }
+  ]
+}`,
+    ide: [
+      'Kendi air di beranda rumah nenek, dan pantangan membukakan pintu saat air habis',
+      'Rumah di ujung gang yang lampunya selalu menyala padahal tak ada yang tinggal',
+      'Sumur tua di belakang rumah yang tiap tengah malam terdengar ada yang menimba',
+      'Tetangga baru yang selalu menolak diberi makanan, dan hanya mau air putih dari sumur kita',
+      'Pantangan menyapu halaman setelah senja di kampung kecil dan penyapu yang selalu pindah tempat',
+      'Dipan di kamar belakang yang tiap pagi seprainya kusut padahal tak ada yang tidur di sana',
+      'Penjaga ronda yang selalu menghitung ada tujuh orang, padahal mereka hanya enam',
+      'Lampu teplok yang apinya menunjuk ke arah orang yang akan jatuh sakit',
+      'Pohon beringin di tengah kampung dan tali yang tiap pagi terikat di dahannya tanpa ada yang mengikat',
+      'Pintu belakang yang kuncinya selalu ditemukan terbuka dari dalam',
+      'Ibu yang tiap malam menaruh satu piring nasi lebih di meja dan tak mau menjelaskan untuk siapa',
+      'Suara anak kecil memanggil dari kebun pisang tiap senja, dan semua warga pura-pura tidak mendengar',
+      'Jalan pintas menuju pasar yang tidak boleh dilewati saat kabut turun',
+      'Cermin retak di rumah warisan kakek yang memantulkan ruangan dengan satu orang lebih banyak',
+      'Rumah panggung yang tangganya selalu bertambah satu anak tangga tiap malam'
+    ]
+  },
+
   // Hantu Apes: sketsa horor lucu bergaya rekaman CCTV malam. Hantu gagal menakuti karena hidup manusia lebih seram.
   hantu: {
     nama: 'hantu', label: 'CCTV', channel: 'Hantu Apes', akhiranJudul: ' | Hantu Apes', tagarWajib: 'hantuapes', butuhTopik: false,

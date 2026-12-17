@@ -97,3 +97,13 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - [ ] Musik: ganti/tambah MP3 bebas hak cipta di `studio-v8/aset/bgm/`.
 - [ ] Pertimbangkan audit TikTok setelah v8 stabil.
 - [ ] Pilihan gaya visual per kanal: gaya v7 (kartun bergaris tepi, dipindah dari rig beta) dan gaya v8 (flat). Gaya v6 dilewati. Dikerjakan setelah v8 stabil & pindah ke repo utama.
+
+## v8.8.0 — Mesin Pendongeng + gaya "Bayang" (uji)
+
+- Profil baru `bayang` (cerita seram bersiluet nuansa Nusantara): satu narator pelan, **tanpa musik latar**, hanya efek suara penguat tegang (langkah, ketukan, derit, teguk, tetes, bisik, dentang, ayam) dan suara latar mengalir (jangkrik, angin, dengung, detak).
+- Cerita mengalir tanpa rumus hook/jembatan/CTA; judul tampil di awal; subtitle gaya tenang; transisi lebur/gelap pelan.
+- Visual sendiri (bukan tiruan akun mana pun): `mesin/bayang.js`, 7 latar, 6 palet cahaya, tokoh siluet, pocong, kuntilanak, objek (lampu, kendi, mata, tangan, jejak, kaki).
+- Naskah: `buatNaskahPendongeng` (2 calon cerita → editor+sutradara JSON per bagian), `ratakanCerita`.
+- Storyboard: `bangunCerita`, `rapikanBayang`, `rencanaSfxCerita`. Encode hemat (CRF 24) dan kompres otomatis bila > 47 MB.
+- Uji lokal tanpa espeak memakai suara pengganti; hasil uji 97 dtk, 11,5 MB.
+- Belum diverifikasi: hasil suara Gemini dengan arahan gaya (cek apakah arahan ikut terbaca), takaran kata/detik, sinkron subtitle.

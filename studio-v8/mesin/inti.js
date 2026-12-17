@@ -229,12 +229,14 @@
     if (!aktif) return;
     if (env.sembunyiTakarir && env.sembunyiTakarir(aktif)) return;
     const lt = t - aktif.mulai;
-    const sc = lerp(0.82, 1, E.outBack(clamp(lt / 0.16, 0, 1)));
+    const tenang = env.story.gayaTakarir === 'tenang';
+    const sc = tenang ? lerp(0.96, 1, E.outC(clamp(lt / 0.3, 0, 1))) : lerp(0.82, 1, E.outBack(clamp(lt / 0.16, 0, 1)));
     const y = env.takarirY || 1330;
     ctx.save();
-    ctx.font = T.font(86, 'tebal');
+    const UK = tenang ? 64 : 86;
+    ctx.font = T.font(UK, 'tebal');
     const kataT = aktif.kata.map((k) => k.w.toUpperCase().replace(/[“”"()]/g, '').replace(/[.,;:]+$/, ''));
-    const lebarSpasi = 30;
+    const lebarSpasi = tenang ? 22 : 30;
     const lebar = kataT.map((w) => ctx.measureText(w).width * 1.1);
     let total = lebar.reduce((a, b) => a + b, 0) + lebarSpasi * (kataT.length - 1);
     let skalaMuat = total > 940 ? 940 / total : 1;
@@ -248,13 +250,13 @@
       const sudah = t >= k.selesai;
       const pk = clamp((t - k.mulai) / 0.12, 0, 1);
       const angkat = on ? E.outBack(pk) : 0;
-      const warna = k.tekan ? M.TEMA.warna.oranye : on ? (k.penutur === 'manusia' ? '#74C0FC' : M.TEMA.warna.kuning) : '#FFFFFF';
+      const warna = tenang ? (on ? '#FFE0AE' : '#F1EAE0') : k.tekan ? M.TEMA.warna.oranye : on ? (k.penutur === 'manusia' ? '#74C0FC' : M.TEMA.warna.kuning) : '#FFFFFF';
       ctx.save();
       ctx.translate(x + w / 2, 0);
-      const s2 = 1 + 0.12 * angkat * (on ? 1 : 0);
-      ctx.scale(s2, s2); ctx.rotate(on ? -0.02 * angkat : 0);
+      const s2 = tenang ? 1 : 1 + 0.12 * angkat * (on ? 1 : 0);
+      ctx.scale(s2, s2); ctx.rotate(tenang ? 0 : on ? -0.02 * angkat : 0);
       ctx.globalAlpha = sudah || on ? 1 : 0.92;
-      T.tulis(ctx, kataT[i], 0, 0, { ukuran: 86, warna, tepi: '#141414', tepiLebar: 16, bayang: 'rgba(0,0,0,.55)', by: 9 });
+      T.tulis(ctx, kataT[i], 0, 0, { ukuran: UK, warna, tepi: '#0a0808', tepiLebar: tenang ? 12 : 16, bayang: 'rgba(0,0,0,.65)', by: tenang ? 5 : 9 });
       ctx.restore();
       x += w + lebarSpasi;
     }
@@ -278,11 +280,27 @@
   }
 
   // ---------------------------------------------------------------- hook (3 detik pertama)
+  // ---------------------------------------------------------------- hook gaya judul (pendongeng): teks tenang memudar masuk
+  function hookJudul(ctx, h, t, akhir) {
+    const a = E.inOutS(clamp(t / 1.2, 0, 1)) * (1 - E.inOutS(clamp((t - akhir + 0.9) / 0.9, 0, 1)));
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = T.font(34, 'tebal'); ctx.fillStyle = 'rgba(255,214,160,.85)';
+    const label = String(h.label || '').toUpperCase().split('').join(' ');
+    ctx.fillText(label, M.W / 2, 700);
+    G.garis(ctx, [M.W / 2 - 60, 742, M.W / 2 + 60, 742], 3, 'rgba(255,214,160,.6)');
+    const isi = String(h.teks || '').toUpperCase(); const fit = T.pas(ctx, isi, 860, 420, 120, 60, 'judul', 1.1);
+    ctx.font = T.font(fit.u, 'judul'); ctx.fillStyle = '#F4EBDD'; ctx.shadowColor = 'rgba(0,0,0,.8)'; ctx.shadowBlur = 24;
+    fit.baris.forEach((b, i) => ctx.fillText(b, M.W / 2, 880 + (i - (fit.baris.length - 1) / 2) * fit.u * 1.1));
+    ctx.restore();
+  }
+
   M.gambarHook = function (ctx, env) {
     const h = env.story.hook; if (!h || !h.teks || h.tampil === false) return;
     const t = env.t; const akhir = h.selesai || 2.8;
     if (t > akhir + 0.25) return;
     if (h.gaya === 'pov' || h.gaya === 'cctv') { hookPov(ctx, h, t, akhir, env.story); return; }
+    if (h.gaya === 'judul') { hookJudul(ctx, h, t, akhir); return; }
     const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
     const sc = lerp(1.6, 1, E.outBack(pIn)) * lerp(1, 0.6, E.inQ(pOut));
     ctx.save();
@@ -362,6 +380,10 @@
 
   // ---------------------------------------------------------------- transisi
   M.TRANSISI = {
+    // lebur halus (cerita pendongeng)
+    lebur(ctx, a, b, p) { ctx.drawImage(a, 0, 0); ctx.save(); ctx.globalAlpha = E.inOutS(p); ctx.drawImage(b, 0, 0); ctx.restore(); },
+    // memudar lewat hitam
+    gelap(ctx, a, b, p) { const k = p < 0.5 ? E.inOutS(p * 2) : E.inOutS((1 - p) * 2); ctx.drawImage(p < 0.5 ? a : b, 0, 0); ctx.fillStyle = `rgba(0,0,0,${k})`; ctx.fillRect(0, 0, M.W, M.H); },
     // geser cepat dengan garis gerak
     whip(ctx, a, b, p) {
       const e = E.inOutC(p), dx = M.W * e;
@@ -465,7 +487,7 @@
     let i = ads.findIndex((a) => t >= a.mulai && t < a.selesai);
     if (i < 0) i = t < (ads[0] ? ads[0].mulai : 0) ? 0 : ads.length - 1;
     const ad = ads[i];
-    const LT = M.LAMA_TRANSISI;
+    const LT = story.lamaTransisi || M.LAMA_TRANSISI;
     ctx.save();
     ctx.fillStyle = '#000'; ctx.fillRect(0, 0, M.W, M.H);
     // transisi berpusat di batas adegan
@@ -488,7 +510,7 @@
     }
     const adSkrg = ads[Math.max(0, ads.findIndex((a) => t >= a.mulai && t < a.selesai))] || ad;
     if (story.filter === 'cctv' && M.filterCctv) M.filterCctv(ctx, { t, story });
-    const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
+    const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && story.hook.gaya !== 'judul' && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
     if (!opsi.tanpaEfek) M.gambarEfek(ctx, envL);
     M.gambarMerek(ctx, envL);
     if (!opsi.tanpaHook) M.gambarHook(ctx, envL);

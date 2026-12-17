@@ -1,0 +1,21 @@
+{"judul":"Kendi di Beranda Nenek | Bayang","judulSampul":"Kendi di Beranda","caption":"Nenek selalu mengisi kendi itu sebelum gelap. Aku baru tahu alasannya malam itu. #bayang #horor #ceritaseram","tagar":["bayang","horor","ceritaseram"],
+"kalimat":[
+{"bagian":0,"teks":"Liburan itu, aku dititipkan di rumah Nenek, di ujung kampung yang listriknya sering mati.","tekan":[],"sfx":[],"arahan":{"latar":"kampung","cahaya":"senja","shot":"lebar","tokoh":[{"jenis":"anak","pose":"berdiri","x":0.3,"hadap":"kanan"},{"jenis":"nenek","pose":"membungkuk","x":0.62,"hadap":"kiri"}],"objek":[],"bunyiLatar":["jangkrik","angin"]}},
+{"bagian":0,"teks":"Tiap senja, Nenek mengisi sebuah kendi tanah dengan air, lalu menaruhnya di pagar beranda.","tekan":[],"sfx":[]},
+{"bagian":1,"teks":"Aku bertanya, untuk siapa air itu.","tekan":[],"sfx":[],"arahan":{"latar":"beranda","cahaya":"senja","shot":"sedang","tokoh":[{"jenis":"nenek","pose":"berdiri","x":0.3,"hadap":"kanan"}],"objek":["kendi"],"bunyiLatar":["jangkrik"]}},
+{"bagian":1,"teks":"Nenek hanya menjawab, jangan pernah disentuh, jangan pernah ditanya.","tekan":["disentuh"],"sfx":[]},
+{"bagian":2,"teks":"Satu lagi, Cu. Kalau tengah malam kamu dengar air itu diteguk, pura-pura saja tidur.","tekan":["diteguk"],"sfx":[],"arahan":{"latar":"beranda","cahaya":"bulan","shot":"dekat","tokoh":[],"objek":["kendi"],"bunyiLatar":["jangkrik","angin"]}},
+{"bagian":2,"teks":"Dan kalau ada yang mengetuk, siapa pun itu, termasuk Nenek, jangan dibukakan sebelum ayam berkokok.","tekan":["termasuk Nenek"],"sfx":[]},
+{"bagian":3,"teks":"Malam pertama, aku tidur di dipan kayu, di sebelah Nenek yang sudah mendengkur pelan.","tekan":[],"sfx":[],"arahan":{"latar":"dalam_rumah","cahaya":"lampu","shot":"sedang","tokoh":[{"jenis":"anak","pose":"berbaring","x":0.38,"hadap":"kanan"},{"jenis":"nenek","pose":"duduk","x":0.84,"hadap":"kiri"}],"objek":[],"bunyiLatar":["dengung"]}},
+{"bagian":4,"teks":"Menjelang tengah malam, dari luar terdengar bunyi air diteguk.","tekan":["diteguk"],"sfx":["teguk"],"arahan":{"latar":"dalam_rumah","cahaya":"lampu","shot":"dekat","tokoh":[{"jenis":"anak","pose":"selimut","x":0.4,"hadap":"kanan"}],"objek":[],"bunyiLatar":["dengung","detak"]}},
+{"bagian":4,"teks":"Pelan, lama, seperti orang yang sudah berhari-hari tidak minum.","tekan":[],"sfx":[]},
+{"bagian":5,"teks":"Lalu langkah kaki naik ke beranda.","tekan":[],"sfx":["langkah"],"arahan":{"latar":"pintu","cahaya":"gelap","shot":"sedang","tokoh":[],"objek":["kaki"],"bunyiLatar":["dengung","detak"]}},
+{"bagian":5,"teks":"Tiga ketukan di pintu, dan suara itu memanggil namaku, memakai suara Nenek.","tekan":["suara Nenek"],"sfx":["ketuk"]},
+{"bagian":6,"teks":"Aku menoleh ke samping. Nenek masih di sebelahku, matanya terpejam, dadanya naik turun.","tekan":["masih"],"sfx":[],"arahan":{"latar":"dalam_rumah","cahaya":"lampu","shot":"sedang","tokoh":[{"jenis":"anak","pose":"selimut","x":0.3,"hadap":"kanan"},{"jenis":"nenek","pose":"berbaring","x":0.46,"hadap":"kanan"}],"objek":[],"bunyiLatar":["dengung","detak"]}},
+{"bagian":7,"teks":"Suara itu mengetuk lagi, lebih pelan, lebih dekat, seolah bibirnya menempel di celah pintu.","tekan":["celah pintu"],"sfx":["bisik"],"arahan":{"latar":"pintu","cahaya":"merah","shot":"dekat","tokoh":[],"objek":["mata"],"bunyiLatar":["detak"]}},
+{"bagian":7,"teks":"Aku menutup telinga, sampai ayam pertama berkokok.","tekan":[],"sfx":["ayam"]},
+{"bagian":8,"teks":"Paginya kendi itu kosong, dan di lantai beranda ada jejak basah menuju rumah sebelah.","tekan":["kosong"],"sfx":[],"arahan":{"latar":"beranda","cahaya":"pagi","shot":"sedang","tokoh":[{"jenis":"nenek","pose":"berdiri","x":0.28,"hadap":"kanan"}],"objek":["jejak"],"bunyiLatar":[]}},
+{"bagian":8,"teks":"Nenek menatapku lama. Kamu tidak membukakan, kan? Aku menggeleng.","tekan":[],"sfx":[]},
+{"bagian":9,"teks":"Nenek tersenyum lega, lalu berbisik, bagus. Penghuni rumah sebelah dulu membukakan.","tekan":["membukakan"],"sfx":[],"arahan":{"latar":"kampung","cahaya":"gelap","shot":"lebar","tokoh":[],"objek":[],"bunyiLatar":["angin"]}},
+{"bagian":9,"teks":"Rumah itu sekarang kosong, tapi tiap malam lampunya menyala.","tekan":["lampunya menyala"],"sfx":["dentang"]}
+]}

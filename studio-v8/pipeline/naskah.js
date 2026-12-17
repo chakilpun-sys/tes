@@ -206,8 +206,75 @@ ${prof.contohJson}`;
   return { ...p, fakta: 'Ide keseharian: ' + ide, calon, model: { penulis: r1.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama, sensitif: false, profil: prof.nama };
 }
 
+
+/** Pemeriksa cerita pendongeng: ratakan "bagian" menjadi kalimat berurutan (tiap kalimat tahu nomor bagiannya). */
+function ratakanCerita(n, prof) {
+  const catatan = [];
+  const bagian = (Array.isArray(n.bagian) ? n.bagian : []).filter((b) => b && Array.isArray(b.kalimat) && b.kalimat.length);
+  if (bagian.length < 4) throw new Error('Cerita kurang dari 4 bagian');
+  const kalimat = [];
+  bagian.forEach((b, bi) => {
+    b.kalimat.map((k) => (typeof k === 'string' ? { teks: k } : k)).filter((k) => k && typeof k.teks === 'string' && k.teks.trim()).forEach((k, ki) => {
+      let teks = k.teks.replace(/[“”"«»]/g, '').replace(/\s+/g, ' ').replace(/%/g, ' persen').trim();
+      if (!/[.!?…]$/.test(teks)) teks += '.';
+      kalimat.push({ teks, bagian: bi, tekan: Array.isArray(k.tekan) ? k.tekan : k.tekan ? String(k.tekan).split(/\s*,\s*/) : [], sfx: Array.isArray(k.sfx) ? k.sfx : k.sfx ? [String(k.sfx)] : [], arahan: ki === 0 ? (b.adegan && typeof b.adegan === 'object' ? b.adegan : {}) : undefined });
+    });
+  });
+  if (kalimat.length < 8) throw new Error('Cerita terlalu pendek (' + kalimat.length + ' kalimat)');
+  if (kalimat.length > 30) { kalimat.length = 30; catatan.push('kalimat dipotong ke 30'); }
+  n.kalimat = kalimat; delete n.bagian;
+  n.tagar = Array.from(new Set([prof.tagarWajib, ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
+  const akh = prof.akhiranJudul.replace(/^\s*\|\s*/, '');
+  if (!n.judul) n.judul = 'Cerita malam';
+  if (!n.judul.toLowerCase().includes(akh.toLowerCase())) n.judul = n.judul.slice(0, 95 - prof.akhiranJudul.length) + prof.akhiranJudul;
+  if (!n.judulSampul) n.judulSampul = n.judul.split('|')[0].trim();
+  n.judulSampul = String(n.judulSampul).split(/\s+/).slice(0, 6).join(' ');
+  if (!n.caption) n.caption = n.judul;
+  const totalKata = kalimat.reduce((a, k) => a + k.teks.split(' ').length, 0);
+  if (totalKata < 120) catatan.push('cerita pendek: ' + totalKata + ' kata');
+  return { naskah: n, catatan, totalKata };
+}
+
+/** Profil pendongeng (Bayang): cerita utuh satu narator. Dua panggilan teks: dua calon cerita, lalu editor + sutradara. */
+async function buatNaskahPendongeng(prof, topik, setelan = {}, log = console.log) {
+  const ide = topik.judul; const kata = prof.targetKata || 190;
+  log('menulis 2 calon cerita (' + prof.label + ')…');
+  const p1 = `${prof.persona}
+
+IDE CERITA: ${ide}
+${topik.ringkas ? 'CATATAN: ' + topik.ringkas : ''}
+
+Tulis 2 CALON cerita utuh dengan sudut berbeda (target ${kata - 25}-${kata + 25} kata, 14-20 kalimat). Setiap cerita punya: situasi awal yang konkret, satu aturan atau tanda yang tidak beres, eskalasi dalam tiga tahap, titik terseram, lalu penutup yang menggantung atau berbalik.
+Beri skor_seram (1-10) jujur dan alasan singkat.
+Jawab JSON: {"calon":[{"judul":"...","kalimat":["...","..."],"skor_seram":7,"alasan":"..."}]}`;
+  const r1 = await buatTeks(p1, { json: true, suhu: 1.0, maks: 8192 });
+  const calon = (r1.json && r1.json.calon) || [];
+  if (!calon.length) throw new Error('Penulis tidak menghasilkan calon cerita');
+  log('editor & sutradara memilih dan menyusun adegan…');
+  const p2 = `${prof.persona}
+
+${prof.panduan}
+
+IDE CERITA: ${ide}
+
+CALON CERITA:
+${calon.map((c, i) => `#${i + 1} (${c.judul}, skor ${c.skor_seram}):\n${(c.kalimat || []).join(' ')}`).join('\n\n')}
+
+TUGASMU sebagai editor kepala dan sutradara:
+1. Pilih calon yang paling menyeramkan dan paling utuh (boleh mengambil kalimat terbaik dari calon lain). Pertajam: detail indra, aturan yang jelas, akhir yang membekas. Total ${kata - 25}-${kata + 25} kata, 14-20 kalimat, tiap kalimat maksimal 18 kata.
+2. Bagi cerita menjadi 7-10 "bagian" (1-3 kalimat per bagian), tiap bagian satu adegan gambar.
+3. Susun arahan adegan, bunyiLatar, dan sfx sesuai panduan.
+Jawab HANYA JSON dengan bentuk persis seperti ini:
+${prof.contohJson}`;
+  const r2 = await buatTeks(p2, { json: true, suhu: 0.7, maks: 8192 });
+  const n = r2.json || {};
+  const p = ratakanCerita(n, prof);
+  return { ...p, fakta: 'Ide cerita: ' + ide, calon, model: { penulis: r1.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama, sensitif: false, profil: prof.nama };
+}
+
 async function buatNaskah(topik, setelan = {}, log = console.log) {
   const prof = require('./profil').ambil(setelan.profil);
+  if (prof.pendongeng) return buatNaskahPendongeng(prof, topik, setelan, log);
   if (prof.nama !== 'satir') return buatNaskahProfil(prof, topik, setelan, log);
   // hemat kuota: riset terpisah (Google Search) hanya bila diminta di setelan; bawaan memakai cuplikan berita
   let rs;
@@ -221,4 +288,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { buatNaskah, buatNaskahProfil, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };
+module.exports = { buatNaskah, buatNaskahProfil, buatNaskahPendongeng, ratakanCerita, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };

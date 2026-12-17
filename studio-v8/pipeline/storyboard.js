@@ -94,11 +94,122 @@ function rapikanData(templat, a) {
 /** Ubah satu kata menjadi bentuk banding (tanpa tanda baca, huruf kecil). */
 const bersih = (w) => String(w).toLowerCase().replace(/[^\p{L}\p{N}%]/gu, '');
 
+
+// ====================================================================== cerita pendongeng (profil Bayang)
+const BY = {
+  latar: ['kampung', 'beranda', 'dalam_rumah', 'pintu', 'jalan', 'pohon', 'kuburan'],
+  cahaya: ['senja', 'bulan', 'lampu', 'merah', 'pagi', 'gelap'],
+  jenis: ['anak', 'ibu', 'nenek', 'bapak', 'kakek', 'warga', 'sosok', 'pocong', 'kuntilanak'],
+  pose: ['berdiri', 'duduk', 'bersila', 'berbaring', 'selimut', 'menunjuk', 'membungkuk', 'jalan', 'mengintip'],
+  objek: ['lampu', 'kendi', 'mata', 'tangan', 'jejak', 'kaki'],
+  shot: ['lebar', 'sedang', 'dekat'],
+  efek: ['langkah', 'ketuk', 'derit', 'teguk', 'tetes', 'bisik', 'dentang', 'gemuruh', 'ayam', 'detak'],
+  bed: ['angin', 'jangkrik', 'dengung', 'detak'],
+  alias: {
+    latar: { rumah: 'dalam_rumah', kamar: 'dalam_rumah', ruang: 'dalam_rumah', dalam: 'dalam_rumah', teras: 'beranda', serambi: 'beranda', desa: 'kampung', pekarangan: 'kampung', halaman: 'kampung', luar: 'kampung', jalan_desa: 'jalan', gang: 'jalan', hutan: 'pohon', beringin: 'pohon', kebun: 'pohon', makam: 'kuburan', pemakaman: 'kuburan', sumur: 'kampung', dapur: 'dalam_rumah' },
+    cahaya: { malam: 'bulan', bulan_purnama: 'bulan', siang: 'pagi', fajar: 'pagi', subuh: 'pagi', remang: 'gelap', hitam: 'gelap', kegelapan: 'gelap', darah: 'merah', sore: 'senja', petang: 'senja', lampu_minyak: 'lampu', temaram: 'lampu', hangat: 'lampu' },
+    jenis: { cucu: 'anak', bocah: 'anak', anak_kecil: 'anak', gadis: 'ibu', wanita: 'ibu', perempuan: 'ibu', emak: 'ibu', pria: 'bapak', lelaki: 'bapak', laki_laki: 'bapak', ayah: 'bapak', penduduk: 'warga', tetangga: 'warga', manusia: 'warga', orang: 'warga', narator: 'warga', hantu: 'sosok', makhluk: 'sosok', bayangan: 'sosok', setan: 'sosok', kunti: 'kuntilanak', kuntilanak_putih: 'kuntilanak' },
+    pose: { tidur: 'berbaring', rebah: 'berbaring', terbaring: 'berbaring', meringkuk: 'selimut', menyelimuti: 'selimut', jongkok: 'duduk', melangkah: 'jalan', berjalan: 'jalan', bungkuk: 'membungkuk', menoleh: 'berdiri', diam: 'berdiri', mengendap: 'mengintip', tunjuk: 'menunjuk' }
+  }
+};
+const klem = (v, a, b, bawaan) => { const n = Number(v); return Number.isFinite(n) ? Math.min(b, Math.max(a, n)) : bawaan; };
+
+function rapikanBayang(a) {
+  a = (a && typeof a === 'object') ? a : {};
+  const d = {};
+  d.latar = pilih(a.latar, BY.latar, BY.alias.latar, 'kampung');
+  d.cahaya = pilih(a.cahaya, BY.cahaya, BY.alias.cahaya, 'bulan');
+  d.shot = pilih(a.shot, BY.shot, null, 'sedang');
+  d.tokoh = keDaftar(a.tokoh, false).filter((t) => t && typeof t === 'object').slice(0, 3).map((t) => {
+    const jenis = pilih(t.jenis || t.kostum || t.benda, BY.jenis, BY.alias.jenis, 'warga');
+    const hantu = jenis === 'pocong' || jenis === 'kuntilanak';
+    const o = { jenis, pose: hantu ? 'berdiri' : pilih(t.pose, BY.pose, BY.alias.pose, 'berdiri'), x: klem(t.x, 0.12, 0.88, 0.5), hadap: t.hadap === 'kiri' ? 'kiri' : 'kanan' };
+    if (!hantu && t.pose2) { const p2 = pilih(t.pose2, BY.pose, BY.alias.pose, null); if (p2) o.pose2 = p2; }
+    if (!hantu && t.gerak && typeof t.gerak === 'object') { const dr = klem(t.gerak.dari, -0.1, 1.1, null), ke = klem(t.gerak.ke, -0.1, 1.1, null); if (dr != null && ke != null) o.gerak = { dari: dr, ke }; }
+    const sk = Number(t.skala); if (sk) o.skala = klem(sk, 0.6, 2.2, undefined);
+    return o;
+  });
+  d.objek = keDaftar(a.objek).map((o) => pilih(o, BY.objek, null, null)).filter(Boolean).filter((o, i, ar) => ar.indexOf(o) === i).slice(0, 2);
+  d.bunyiLatar = keDaftar(a.bunyiLatar).map(norm).filter((x) => BY.bed.includes(x)).filter((x, i, ar) => ar.indexOf(x) === i).slice(0, 2);
+  // aturan gambar
+  if (d.latar === 'pintu') { d.tokoh = []; if (!d.objek.length) d.objek = ['kaki']; }
+  if (d.objek.includes('kaki') && d.latar !== 'pintu') d.objek = d.objek.filter((o) => o !== 'kaki');
+  if (d.objek.includes('kendi') && d.latar !== 'beranda') d.latar = 'beranda';
+  d.tokoh.forEach((t) => {
+    if (t.pose === 'berbaring') { if (d.latar === 'dalam_rumah') t.x = klem(t.x, 0.2, 0.5, 0.38); else t.pose = 'duduk'; }
+    if (t.pose2 === 'berbaring' && d.latar !== 'dalam_rumah') delete t.pose2;
+  });
+  for (let i = 1; i < d.tokoh.length; i++) if (Math.abs(d.tokoh[i].x - d.tokoh[i - 1].x) < 0.16 && !d.tokoh[i].gerak && !d.tokoh[i - 1].gerak) d.tokoh[i].x = d.tokoh[i - 1].x < 0.5 ? Math.min(0.88, d.tokoh[i - 1].x + 0.3) : Math.max(0.12, d.tokoh[i - 1].x - 0.3);
+  if (d.shot === 'dekat' && d.tokoh.length > 1) d.shot = 'sedang';
+  if (d.shot === 'dekat' && !d.tokoh.length && !d.objek.length) d.shot = 'sedang';
+  return d;
+}
+
+function bedBawaan(d) {
+  if (d.cahaya === 'pagi') return [];
+  return d.latar === 'dalam_rumah' || d.latar === 'pintu' ? ['dengung'] : (d.latar === 'kuburan' || d.latar === 'pohon' ? ['jangkrik', 'angin'] : ['jangkrik']);
+}
+
+/** Rencana suara: efek per kalimat (langkah, ketukan, ...) + suara latar yang mengalir antaradegan. Tanpa musik. */
+function rencanaSfxCerita(adegan, ks, waktu) {
+  const sfx = []; const VOL = { langkah: 0.85, ketuk: 1, derit: 0.85, teguk: 0.9, tetes: 0.8, bisik: 0.9, dentang: 0.9, gemuruh: 1, ayam: 0.85, detak: 0.7 };
+  let terakhir = -9;
+  ks.forEach((k, i) => {
+    const nama = keDaftar(k.sfx).map(norm).find((x) => BY.efek.includes(x)); if (!nama || !waktu.kalimat[i]) return;
+    const t = Math.max(0.1, waktu.kalimat[i].mulai - 0.05); if (t - terakhir < 1.6) return;
+    terakhir = t; sfx.push({ t, jenis: nama, vol: VOL[nama] || 0.9, dur: nama === 'detak' ? 5 : undefined });
+  });
+  const BED_VOL = { jangkrik: 0.32, angin: 0.6, dengung: 0.42, detak: 0.55 };
+  const aktif = {}; const hasil = [];
+  adegan.forEach((a) => {
+    const set = new Set(a.data.bunyiLatar && a.data.bunyiLatar.length ? a.data.bunyiLatar : bedBawaan(a.data));
+    Object.keys(aktif).forEach((j) => { if (!set.has(j)) { hasil.push({ jenis: j, ...aktif[j] }); delete aktif[j]; } });
+    set.forEach((j) => { if (aktif[j]) aktif[j].t1 = a.selesai; else aktif[j] = { t0: a.mulai, t1: a.selesai }; });
+  });
+  Object.keys(aktif).forEach((j) => hasil.push({ jenis: j, ...aktif[j] }));
+  hasil.forEach((b) => sfx.push({ jenis: b.jenis, bed: true, t: Math.max(0, b.t0 - 0.2), dur: Math.min(110, b.t1 - b.t0 + 0.9), vol: BED_VOL[b.jenis] || 0.4 }));
+  return sfx.sort((a, b) => a.t - b.t);
+}
+
+function bangunCerita(naskah, waktu, opsi) {
+  const ks = naskah.kalimat || [];
+  const grup = [];
+  ks.forEach((k, i) => { const b = k.bagian == null ? 0 : k.bagian; const ak = grup[grup.length - 1]; if (ak && ak.bagian === b) ak.kalimat.push(i); else grup.push({ bagian: b, kalimat: [i] }); });
+  const mulaiG = (g) => waktu.kalimat[g.kalimat[0]].mulai, akhirG = (g) => waktu.kalimat[g.kalimat[g.kalimat.length - 1]].selesai;
+  for (let i = 1; i < grup.length;) { if (akhirG(grup[i]) - mulaiG(grup[i]) < 3.6) { grup[i - 1].kalimat.push(...grup[i].kalimat); grup.splice(i, 1); } else i++; }
+  const adegan = grup.map((g, gi) => {
+    const d = rapikanBayang(ks[g.kalimat[0]].arahan);
+    const p = gi ? grup[gi - 1]._d : null;
+    if (p && p.latar === d.latar && p.cahaya === d.cahaya && p.shot === d.shot) d.shot = d.shot === 'sedang' ? 'lebar' : 'sedang';
+    if (gi % 3 === 2 && d.shot !== 'dekat') d.tarik = true;
+    g._d = d;
+    // pergantian gambar di tengah jeda antarkalimat: gambar baru sudah tampil saat suara mulai
+    const mulai = gi === 0 ? 0 : Math.max(0, (waktu.kalimat[g.kalimat[0] - 1].selesai + mulaiG(g)) / 2);
+    return { templat: 'bayang', mulai, selesai: 0, kamera: 'statis', data: d, kalimat: g.kalimat };
+  });
+  const durasi = Math.max(waktu.durasi + 1.8, 6);
+  adegan.forEach((a, i) => { a.selesai = adegan[i + 1] ? adegan[i + 1].mulai : durasi; });
+  adegan.forEach((a, i) => { const b = adegan[i + 1]; if (!b) return; a.transisi = a.data.cahaya !== b.data.cahaya && ['gelap', 'merah', 'pagi'].includes(b.data.cahaya) ? 'gelap' : 'lebur'; });
+  const kata = (waktu.kata || []).map((w) => Object.assign({}, w, { tekan: false, penutur: 'benda' }));
+  return {
+    versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
+    channel: opsi.channel || 'Bayang', channelPendek: opsi.channelPendek || 'BYG', labelKonten: opsi.label || 'CERITA SERAM', profil: opsi.profil || 'bayang',
+    takarirY: 1600, gayaTakarir: 'tenang', lamaTransisi: 0.9, warnaLabel: opsi.warnaLabel,
+    hook: { teks: naskah.judulSampul || naskah.judul || '', sorot: '', selesai: 4.6, label: opsi.channel || 'Bayang', tampil: true, gaya: 'judul' },
+    durasi, adegan, kata, arahPasar: null,
+    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, penutur: 'benda', mulai: w.mulai, selesai: w.selesai })),
+    amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30,
+    efekSuara: rencanaSfxCerita(adegan, ks, waktu),
+    encode: { crf: 24, maxrate: '3500k', bufsize: '7000k' }
+  };
+}
+
 /**
  * naskah: { judul, hook:{teks, sorot}, kalimat:[{teks, tekan[], adegan, arahan}] , ... }
  * waktu:  { kalimat:[{mulai, selesai}], kata:[{w, mulai, selesai, kalimat}], durasi, amplop[], amplopFps }
  */
 function bangun(naskah, waktu, opsi = {}) {
+  if (opsi.pendongeng) return bangunCerita(naskah, waktu, opsi);
   const ks = naskah.kalimat || [];
   const rng = (() => { let s = 1234567 + (opsi.benih || 0); return () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); })();
   const topikDpr = /\bdpr\b|dewan|parlemen|senayan/i.test((naskah.judul || '') + ' ' + ks.map((k) => k.teks).join(' '));
@@ -229,4 +340,4 @@ function waktuTiruan(naskah, kataPerDetik = 2.9) {
   return { kalimat: kal, kata, durasi: t, amplop, amplopFps: fps };
 }
 
-module.exports = { bangun, waktuTiruan, rapikanData, rencanaSfx, TEMPLAT, TEMPLAT_BENDA, KOSTUM, LATAR, POSE, EKSPRESI, BENDA, BENDA_SEMUA };
+module.exports = { bangun, bangunCerita, rapikanBayang, rencanaSfxCerita, waktuTiruan, rapikanData, rencanaSfx, TEMPLAT, TEMPLAT_BENDA, KOSTUM, LATAR, POSE, EKSPRESI, BENDA, BENDA_SEMUA };

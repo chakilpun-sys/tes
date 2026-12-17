@@ -271,7 +271,7 @@ function buatMusik(durasi, suasana = 'santai_ironis', benih = 1) {
 }
 
 // ---------------------------------------------------------------- SFX
-function buatSfx(jenis, benih = 1) {
+function buatSfx(jenis, benih = 1, durasi) {
   const r = acak(benih + jenis.length * 31);
   const buat = (dur, fn) => { const n = Math.floor(dur * SR); const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = fn(i / SR, i); return o; };
   switch (jenis) {
@@ -285,6 +285,21 @@ function buatSfx(jenis, benih = 1) {
     case 'glitch': { let hold = 0, c = 0; return buat(0.28, (t, i) => { if (i % 220 === 0) hold = (r() * 2 - 1) * (r() < 0.5 ? 1 : 0); c = Math.round(hold * 4) / 4; return c * 0.25 * (Math.floor(t * 40) % 2); }); }
     case 'tekan': return buat(0.25, (t) => (Math.sin(2 * Math.PI * (55 + 90 * Math.exp(-t * 35)) * t) * Math.exp(-t * 14) * 0.55 + (t < 0.01 ? (r() * 2 - 1) * 0.25 : 0)));
     case 'hook': { const lp = biquad('lp', 400, 0.7); return buat(1.2, (t) => Math.sin(2 * Math.PI * (40 + 80 * Math.exp(-t * 20)) * t) * Math.exp(-t * 3.5) * 0.85 + lp(r() * 2 - 1) * Math.exp(-t * 8) * 0.35); }
+
+    // ---- efek suara horor (gaya Bayang): pelan, alami, tanpa musik ----
+    case 'angin': { const lp = biquad('lp', 520, 0.7), bp = biquad('bp', 380, 0.8); const dur = durasi || 6; return buat(dur, (t) => { const n = r() * 2 - 1; const lfo = 0.5 + 0.5 * Math.sin(2 * Math.PI * 0.11 * t + 1) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 0.037 * t)); return (lp(n) * 0.9 + bp(n) * 0.8) * (0.25 + 0.75 * lfo) * 0.55; }); }
+    case 'jangkrik': { const dur = durasi || 6; const ph = [r() * 6, r() * 6, r() * 6]; return buat(dur, (t) => { let s = 0; [4300, 4720, 5150].forEach((f, k) => { const gate = Math.sin(2 * Math.PI * (23 + k * 3) * t + ph[k]) > 0.2 ? 1 : 0; const grp = Math.sin(2 * Math.PI * (0.9 + k * 0.17) * t + ph[k]) > 0.1 ? 1 : 0; s += Math.sin(2 * Math.PI * f * t) * gate * grp * 0.045; }); return s; }); }
+    case 'dengung': { const dur = durasi || 6; return buat(dur, (t) => { const tr = 0.7 + 0.3 * Math.sin(2 * Math.PI * 0.18 * t); return (Math.sin(2 * Math.PI * 49 * t) * 0.6 + Math.sin(2 * Math.PI * 73.5 * t + 1) * 0.35 + Math.sin(2 * Math.PI * 98.3 * t) * 0.15) * tr * 0.5; }); }
+    case 'detak': { const dur = durasi || 6; const per = 0.92; return buat(dur, (t) => { const u = t % per; const lub = Math.sin(2 * Math.PI * 58 * u) * Math.exp(-u * 22); const d2 = u - 0.2; const dub = d2 > 0 ? Math.sin(2 * Math.PI * 48 * d2) * Math.exp(-d2 * 26) * 0.75 : 0; return (lub + dub) * 0.7; }); }
+    case 'langkah': { const lp = biquad('lp', 260, 0.9), lp2 = biquad('lp', 1500, 0.7); const waktu = [0.05, 0.62, 1.2, 1.82, 2.4]; return buat(2.9, (t) => { let s = 0; for (const w of waktu) { const d = t - w; if (d >= 0 && d < 0.3) s += (lp(r() * 2 - 1) * 1.6 + lp2(r() * 2 - 1) * 0.35 * Math.exp(-d * 60)) * Math.exp(-d * 24) + Math.sin(2 * Math.PI * 70 * d) * Math.exp(-d * 28) * 0.7; } return s * 0.5; }); }
+    case 'ketuk': { const bp = biquad('bp', 900, 1.2); const w = [0.05, 0.55, 1.05]; return buat(1.6, (t) => { let s = 0; for (const a of w) { const d = t - a; if (d >= 0 && d < 0.25) s += Math.sin(2 * Math.PI * (210 - 60 * d) * d) * Math.exp(-d * 26) * 0.9 + bp(r() * 2 - 1) * Math.exp(-d * 45) * 0.7; } return s * 0.7; }); }
+    case 'derit': { const bp = biquad('bp', 700, 6); let ph = 0; return buat(1.9, (t) => { const p = t / 1.9; const f = 150 + 260 * Math.sin(Math.PI * p) + 30 * Math.sin(t * 31); ph += 2 * Math.PI * f / SR; const saw = ((ph / (2 * Math.PI)) % 1) * 2 - 1; const e = Math.sin(Math.PI * Math.pow(p, 0.8)); return (bp(saw) * 2.2 + bp(r() * 2 - 1) * 0.5) * e * 0.35; }); }
+    case 'teguk': { const lp = biquad('lp', 900, 0.8); const w = [0.1, 0.75, 1.35, 2.0]; return buat(2.6, (t) => { let s = 0; for (const a of w) { const d = t - a; if (d >= 0 && d < 0.35) s += Math.sin(2 * Math.PI * (380 - 520 * d) * d) * Math.sin(Math.PI * d / 0.35) * 0.5 + lp(r() * 2 - 1) * Math.sin(Math.PI * d / 0.35) * 0.35; } return s * 0.6; }); }
+    case 'tetes': return buat(1.8, (t) => { let s = 0; for (const a of [0.1, 0.9, 1.5]) { const d = t - a; if (d >= 0) s += Math.sin(2 * Math.PI * (1100 + 700 * Math.exp(-d * 30)) * d) * Math.exp(-d * 30) * 0.45; } return s; });
+    case 'bisik': { const bp = biquad('bp', 3200, 0.9), hp = biquad('hp', 1800, 0.7); return buat(2.4, (t) => { const syl = Math.pow(Math.max(0, Math.sin(2 * Math.PI * 3.1 * t)), 2) * (0.5 + 0.5 * Math.sin(2 * Math.PI * 0.7 * t)); const e = Math.sin(Math.PI * t / 2.4); return (bp(r() * 2 - 1) + hp(r() * 2 - 1) * 0.5) * syl * e * 0.5; }); }
+    case 'dentang': return buat(5, (t) => { let s = 0; [[110, 1], [219, 0.6], [277, 0.5], [452, 0.35], [618, 0.2]].forEach(([f, a], k) => { s += Math.sin(2 * Math.PI * f * t + 0.4 * Math.sin(2 * Math.PI * f * 2.01 * t) * Math.exp(-t * 3)) * a * Math.exp(-t * (0.9 + k * 0.5)); }); return s * 0.35 * Math.min(1, t / 0.004); });
+    case 'gemuruh': { const lp = biquad('lp', 110, 0.8); return buat(3.5, (t) => { const e = Math.pow(Math.sin(Math.PI * Math.min(1, t / 3.5)), 1.5) * (0.7 + 0.3 * Math.sin(t * 9)); return lp(r() * 2 - 1) * 5 * e * 0.5; }); }
+    case 'ayam': { let ph = 0; const seg = [[0.0, 0.35, 520, 880], [0.4, 0.85, 700, 980], [0.9, 1.9, 760, 420]]; return buat(2.2, (t) => { let f = 0, e = 0; for (const [a, b, f0, f1] of seg) if (t >= a && t < b) { const p = (t - a) / (b - a); f = f0 + (f1 - f0) * p + 40 * Math.sin(t * 40); e = Math.sin(Math.PI * Math.pow(p, 0.6)); } ph += 2 * Math.PI * f / SR; return (Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.3 * Math.sin(3 * ph)) * e * 0.28; }); }
     default: return new Float32Array(1);
   }
 }
@@ -309,7 +324,13 @@ function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx =
     if (bgm) { const duck = 1 - 0.62 * Math.min(1, env[i] / pk); const g = volBgm * duck; l += (bgm[0][i] || 0) * g; r += (bgm[1][i] || 0) * g; }
     L[i] = l; R[i] = r;
   }
-  (sfx || []).forEach((s, k) => { const smp = buatSfx(s.jenis, k + 1); const pan = s.jenis === 'whoosh' ? (k % 2 ? 0.4 : -0.4) : 0; const vol = (s.jenis === 'tekan' ? 0.55 : s.jenis === 'notif' ? 0.6 : 1) * volSfx; tambah(L, R, Math.floor(s.t * SR), smp, pan, vol); });
+  (sfx || []).forEach((s, k) => {
+    const smp = buatSfx(s.jenis, k + 1, s.dur);
+    if (s.bed) { const fi = Math.max(1, Math.floor(Math.min(1.4, s.dur / 3) * SR)); for (let i = 0; i < smp.length; i++) smp[i] *= Math.min(1, i / fi, (smp.length - i) / fi); }
+    const pan = s.pan ?? (s.jenis === 'whoosh' ? (k % 2 ? 0.4 : -0.4) : 0);
+    const vol = (s.vol ?? (s.jenis === 'tekan' ? 0.55 : s.jenis === 'notif' ? 0.6 : 1)) * volSfx;
+    tambah(L, R, Math.floor(s.t * SR), smp, pan, vol);
+  });
   const mentah = path.join(dir || '.', 'campur-mentah.wav'); tulisWav(mentah, [L, R]);
   ff(['-i', mentah, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11,alimiter=limit=0.89:level=false', '-ar', String(SR), '-ac', '2', keluar]);
   return keluar;

@@ -17,7 +17,7 @@ function muatMesin() {
   for (const [f, a] of [['ArchivoBlack-Regular.ttf', 'Archivo Black'], ['Anton-Regular.ttf', 'Anton'], ['Poppins-Bold.ttf', 'Poppins'], ['Poppins-Medium.ttf', 'Poppins']]) {
     const p = path.join(fontDir, f); if (fs.existsSync(p)) GlobalFonts.registerFromPath(p, a);
   }
-  for (const f of ['inti.js', 'tokoh.js', 'latar.js', 'benda.js', 'adegan.js', 'hidup.js']) require(path.join(AKAR, 'mesin', f));
+  for (const f of ['inti.js', 'tokoh.js', 'latar.js', 'benda.js', 'adegan.js', 'hidup.js', 'bayang.js']) require(path.join(AKAR, 'mesin', f));
   return globalThis.MESIN;
 }
 
@@ -54,7 +54,8 @@ async function renderVideo(M, story, keluar, audio, onProgres) {
   const total = Math.ceil(M.durasi(story) * FPS);
   const argsFf = ['-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgba', '-s', `${W}x${H}`, '-r', String(FPS), '-i', 'pipe:0'];
   if (audio) argsFf.push('-i', audio);
-  argsFf.push('-c:v', 'libx264', '-preset', process.env.PRESET || 'medium', '-crf', process.env.CRF || '20', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart');
+  const en = story.encode || {};
+  argsFf.push('-c:v', 'libx264', '-preset', process.env.PRESET || 'medium', '-crf', String(en.crf || process.env.CRF || '20'), '-maxrate', en.maxrate || '8M', '-bufsize', en.bufsize || '16M', '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-movflags', '+faststart');
   if (audio) argsFf.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest');
   argsFf.push(keluar);
   const ff = spawn('ffmpeg', argsFf, { stdio: ['pipe', 'inherit', 'inherit'] });
