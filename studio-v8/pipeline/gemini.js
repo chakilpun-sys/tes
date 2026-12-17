@@ -58,12 +58,12 @@ async function modelTts() {
   return urut.length ? urut : CADANGAN_TTS;
 }
 
-async function panggil(model, body, label, maksCoba = 2, batasMs = 90000) {
+async function panggilDenganKunci(kunci, model, body, label, maksCoba = 2, batasMs = 90000) {
   let galat;
   for (let coba = 0; coba < maksCoba; coba++) {
     const henti = new AbortController(); const jam = setTimeout(() => henti.abort(), batasMs);
     try {
-      const r = await fetch(`${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': KUNCI() }, body: JSON.stringify(body), signal: henti.signal });
+      const r = await fetch(`${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci }, body: JSON.stringify(body), signal: henti.signal });
       const teks = await r.text(); let j; try { j = JSON.parse(teks); } catch (e) { j = {}; }
       if (r.ok) return j;
       const pesan = (j.error && j.error.message) || teks.slice(0, 300);
@@ -82,6 +82,23 @@ async function panggil(model, body, label, maksCoba = 2, batasMs = 90000) {
     } finally { clearTimeout(jam); }
   }
   throw galat;
+}
+
+// Kunci cadangan (secret GEMINI_API_KEY_CADANGAN, akun lain): HANYA dipakai bila kunci utama kena kuota (429) untuk model itu.
+const UTAMA_HABIS = new Set(); let CADANGAN_HABIS = false;
+async function panggil(model, body, label, maksCoba = 2, batasMs = 90000) {
+  const cad = process.env.GEMINI_API_KEY_CADANGAN;
+  const adaCad = !!cad && cad !== process.env.GEMINI_API_KEY && !CADANGAN_HABIS;
+  if (!(adaCad && UTAMA_HABIS.has(model))) {
+    try { return await panggilDenganKunci(KUNCI(), model, body, label, maksCoba, batasMs); }
+    catch (e) {
+      if (!(adaCad && e.status === 429)) throw e;
+      UTAMA_HABIS.add(model);
+      console.warn(`[gemini] kunci utama kena kuota (429) di ${model}, mencoba kunci cadangan`);
+    }
+  }
+  try { return await panggilDenganKunci(cad, model, body, label, maksCoba, batasMs); }
+  catch (e) { if (e.status === 429) CADANGAN_HABIS = true; throw e; }
 }
 
 /** Ubah galat Gemini menjadi pesan yang mudah dipahami. */
