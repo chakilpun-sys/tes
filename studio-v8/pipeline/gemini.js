@@ -35,6 +35,7 @@ function skorModel(n) {
   return s;
 }
 
+const HABIS = new Set();
 async function modelTeks(utamakanPro = false) {
   if (process.env.GEMINI_MODEL_TEKS) return [process.env.GEMINI_MODEL_TEKS];
   const d = await daftarModel();
@@ -109,6 +110,8 @@ async function buatTeks1(prompt, opsi = {}) {
   let models = await modelTeks(!!opsi.pro); let galat;
   // pencarian Google (grounding) kuotanya kecil: coba satu model saja, sekali; kalau gagal pemanggil memakai cadangan
   if (opsi.cari) models = models.slice(0, 1);
+  // model yang kuotanya sudah habis (429) dilewati selama proses ini berjalan, supaya tidak menunggu sia-sia
+  const sisa = models.filter((m) => !HABIS.has(m)); if (sisa.length) models = sisa;
   for (const m of models) {
     const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: opsi.suhu ?? 0.9, maxOutputTokens: opsi.maks || 8192 } };
     if (opsi.sistem) body.systemInstruction = { parts: [{ text: opsi.sistem }] };
@@ -120,7 +123,7 @@ async function buatTeks1(prompt, opsi = {}) {
       const teks = ((c && c.content && c.content.parts) || []).map((p) => p.text || '').join('').trim();
       if (!teks) throw new Error(`teks ${m}: jawaban kosong (${(c && c.finishReason) || 'tanpa alasan'})`);
       return { teks, model: m, json: opsi.json ? bacaJson(teks) : undefined };
-    } catch (e) { galat = e; console.warn('[gemini]', e.message); }
+    } catch (e) { galat = e; console.warn('[gemini]', e.message); if (/HTTP 429|exceeded your current quota/i.test(e.message || '') && /pro/.test(m)) HABIS.add(m); }
   }
   throw galat || new Error('Semua model teks gagal');
 }
