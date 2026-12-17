@@ -27,7 +27,7 @@
     if (k.bicara === idx) mulut = clamp(env.amplop * 1.7, 0, 1);
     else if (k.balon && k.balon.i === idx && sejak < 1.6) mulut = clamp(0.5 + 0.5 * Math.sin(lt * 17), 0, 1) * (sejak < 1.4 ? 1 : 0) * 0.8;
     const kejut = (eks === 'kaget' || eks === 'panik') && sebelum.ekspresi !== eks ? sejak : 0;
-    return Object.assign({ t: env.t + idx * 1.7, pose, poseLama: sebelum.pose || pose, poseSejak: sejak, ekspresi: eks, mulut, kejut, bicaraAktif: k.bicara === idx || (k.balon && k.balon.i === idx) }, tambahan);
+    return Object.assign({ t: env.t + idx * 1.7, pose, poseLama: sebelum.pose || pose, poseSejak: sejak, ekspresi: eks, mulut, visem: k.bicara === idx ? env.visem : null, kejut, bicaraAktif: k.bicara === idx || (k.balon && k.balon.i === idx) }, tambahan);
   }
 
   function gambarTokohDi(ctx, d, env, idx, x, y, s, tambahan = {}) {

@@ -156,7 +156,7 @@
       G.garis(ctx, [-28, 0, 28, 0], 13, GARIS); ctx.restore();
     }
     // mulut (ikut suara)
-    ctx.save(); ctx.translate(0, 82); ctx.scale(1.25, 1.25); M.gambarMulut(ctx, 0, 0, e.mulut, st.mulut || 0, t); ctx.restore();
+    ctx.save(); ctx.translate(0, 82); ctx.scale(1.25, 1.25); M.gambarMulut(ctx, 0, 0, e.mulut, st.mulut || 0, t, st.visem); ctx.restore();
     // keringat, air mata, tanda tanya
     if (e.keringat) { const p = (t * 0.9) % 1; ctx.save(); ctx.globalAlpha = 1 - p; const sx = 120, sy = -80 + p * 70; ctx.beginPath(); ctx.moveTo(sx, sy - 22); ctx.quadraticCurveTo(sx + 17, sy + 5, sx, sy + 12); ctx.quadraticCurveTo(sx - 17, sy + 5, sx, sy - 22); ctx.fillStyle = '#8FD3FF'; ctx.fill(); ctx.restore(); }
     if (e.air) { const yy = 30 + ((t * 130) % 90); ctx.save(); ctx.globalAlpha = 0.85; G.elips(ctx, -60, yy, 9, 14, '#7EC8FF'); G.elips(ctx, 60, yy + 25, 9, 14, '#7EC8FF'); ctx.restore(); }
@@ -275,7 +275,7 @@
     const sejak = env.lt - (k.t || 0);
     const masuk = E.outBack(clamp(env.lt / 0.45, 0, 1));
     const eks = k.eksM || d.ekspresiManusia || (bicara ? 'senang' : 'netral');
-    const st = { t: env.t + 3.3, pose: bicara ? (cfg.pose || 'tunjuk') : (cfg.poseDiam || 'diam'), poseLama: 'diam', poseSejak: bicara ? sejak : 1, ekspresi: eks, mulut: bicara ? clamp(env.amplop * 1.7, 0, 1) : 0, kejut: 0, hadap: cfg.hadap ?? -0.55, lihatX: -1, lihatY: 0.3 };
+    const st = { t: env.t + 3.3, pose: bicara ? (cfg.pose || 'tunjuk') : (cfg.poseDiam || 'diam'), poseLama: 'diam', poseSejak: bicara ? sejak : 1, ekspresi: eks, mulut: bicara ? clamp(env.amplop * 1.7, 0, 1) : 0, visem: bicara ? env.visem : null, kejut: 0, hadap: cfg.hadap ?? -0.55, lihatX: -1, lihatY: 0.3 };
     const maju = bicara ? E.outC(clamp(sejak / 0.3, 0, 1)) * 30 : 0;
     const sk = cfg.sk;
     const x = lerp(1400, cfg.x, masuk) - maju, y = cfg.kepalaY + 600 * sk;
