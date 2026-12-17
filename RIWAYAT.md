@@ -94,6 +94,17 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 | 7 | Kenyamanan & visual: instal aplikasi, sampul, paket visual, setuju otomatis keseharian, pemeriksa visual | bulan 1, bertahap |
 | 8 | Jangka panjang: pilihan gaya v7/v8, audit TikTok, musik MP3, persiapan jual | setelah stabil |
 
+## Serah terima dari sesi "rilis v8" (17 Des 2026, 20.55 WIB) → lanjut di sesi pembangun gaya
+
+- **Satu sesi pembangun saja** untuk kode studio. Sesi lain hanya diskusi; hasilnya dicatat di RIWAYAT. Baca RIWAYAT + `studio-v8/PERAWATAN.md` dulu sebelum mengubah kode.
+- Posting publik otomatis pertama 17 Des 19.00: ✅ YouTube, ✅ Facebook Reels (token dari beta berfungsi), TikTok manual via bot.
+- Fitur dari sesi ini: 8.3.0 PWA (ikon klaper v8; di HP pemilik ikon masih berlogo Chrome → kemungkinan terpasang sebagai pintasan / HP tak mendukung WebAPK), 8.3.1 berita bersih (tanpa judul Inggris & artikel sampingan Trends), 8.4.0–8.4.1 tombol ▶ Dengar (contoh suara+musik, WSOLA, ↺ bawaan, alur `studio-v8-contoh.yml`).
+- Contoh suara: **20/30** (sisa 10 → tekan 🎙️ Buat contoh suara setelah kuota pulih ±15.00 WIB). Kunci: `GEMINI_API_KEY` = akun utama (produksi), `GEMINI_API_KEY_CONTOH` = akun studio.
+- ⚠️ **Nomor versi tidak runtut**: `VERSI` di worker.js = 8.7.0, padahal sesi ini sudah memasang 8.4.1 dan log commit menyebut 8.8.0/8.9.0. Rapikan (naikkan ke nomor tertinggi berikutnya) supaya cache tampilan & catatan tidak membingungkan.
+- Uji produksi gaya Senter 17 Des 17.24 gagal karena kuota teks akun utama habis (429) + server ramai (503), bukan karena kode.
+- Urutan kerja yang disepakati: **Wadah (multi-akun ala Gmail)** → **Mode Keseharian** (porsi 50:50, lihat rancangan) → **autopilot stok**. Visi: autopilot, pemilik hanya menyetujui; HP + gratis = nyata.
+- Usul yang belum dikerjakan (tanpa menyentuh file inti): penjaga harian (cek posting/stok tiap ±19.30, kabari hanya bila masalah), bedah kualitas video tayang, bank ide keseharian ±60 ide.
+
 ## Daftar tunggu (dikerjakan nanti)
 - [x] Tombol contoh menyusut saat 30/30 (8.4.1). Setelah 30/30 secret GEMINI_API_KEY_CONTOH boleh dihapus.
 - [x] Kunci rapi (16 Des): GEMINI_API_KEY = akun utama (produksi), GEMINI_API_KEY_CONTOH = akun studio (contoh suara).
