@@ -66,7 +66,7 @@ Alasan: berita viral belum tentu ada tiap hari, dan video berita cepat basi; sat
 - **Produksi otomatis pagi**: ada berita skor tinggi → video berita; tidak ada → keseharian; stok keseharian <3 → tambah satu keseharian.
 - Aset tambahan: latar kamar tidur, kos-kosan, jalan macet.
 - **Porsi berita : keseharian (disetujui 17 Des)**: awal 50:50 berselang-seling; berita panas (🔥 tinggi & segar) didahulukan; bila berita terus-menerus, paksa 1 keseharian tiap 3 hari; slider **Porsi keseharian** (30/50/70%) di Setelan; disesuaikan lagi dari data YouTube setelah ±15 video publik (Fase 6).
-- **Dikerjakan di sesi yang sama dengan Wadah (multi-akun)**, setelah fondasi wadah jadi: keseharian = salah satu *sumber topik* milik wadah satir (di samping berita). Jangan dikerjakan paralel di sesi lain (file yang sama: worker.js, index.html, naskah.js).
+- **Dikerjakan SEBELUM Wadah (urutan diubah 17 Des 21.05)**: keseharian = salah satu *sumber topik* gaya satir (di samping berita); dipindah ke Wadah belakangan. Jangan dikerjakan paralel di sesi lain (file yang sama: worker.js, index.html, naskah.js).
 - **Autopilot**: mesin menjaga stok (mis. selalu 3 video siap tayang), cek tiap pagi, maks 2–3 produksi/hari (kuota). Pemilik cukup menonton & menyetujui.
   - Video berita: **wajib setuju manual** (risiko fakta/sensitif).
   - Video keseharian: opsi setuju otomatis ("tidak dihapus dalam 12 jam = setuju"), diaktifkan setelah ±2 minggu hasil terbukti konsisten.
@@ -102,7 +102,8 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Contoh suara: **20/30** (sisa 10 → tekan 🎙️ Buat contoh suara setelah kuota pulih ±15.00 WIB). Kunci: `GEMINI_API_KEY` = akun utama (produksi), `GEMINI_API_KEY_CONTOH` = akun studio.
 - ⚠️ **Nomor versi tidak runtut**: `VERSI` di worker.js = 8.7.0, padahal sesi ini sudah memasang 8.4.1 dan log commit menyebut 8.8.0/8.9.0. Rapikan (naikkan ke nomor tertinggi berikutnya) supaya cache tampilan & catatan tidak membingungkan.
 - Uji produksi gaya Senter 17 Des 17.24 gagal karena kuota teks akun utama habis (429) + server ramai (503), bukan karena kode.
-- Urutan kerja yang disepakati: **Wadah (multi-akun ala Gmail)** → **Mode Keseharian** (porsi 50:50, lihat rancangan) → **autopilot stok**. Visi: autopilot, pemilik hanya menyetujui; HP + gratis = nyata.
+- **Urutan kerja (DIUBAH 17 Des 21.05, disetujui pemilik)**: 1) uji 1 video satir biasa setelah kuota Gemini reset (pastikan v8 aman) + rapikan nomor versi; 2) **Mode Keseharian** (porsi 50:50, slider 30/50/70%, lihat rancangan; cukup tab 🏠 Keseharian di Buat, tidak butuh Wadah); 3) **autopilot stok** (produksi pagi, prioritas berita, tanda ⚠️ basi); 4) uji ulang Senter (`senter-uji2`) saat kuota longgar; 5) **Wadah multi-akun paling akhir**, setelah autopilot jalan stabil. Visi: autopilot, pemilik hanya menyetujui; HP + gratis = nyata.
+- Stok video 2 (aman 17-18 Des). Tidak ada produksi/uji tanggal 17 Des malam supaya kuota Gemini pulih.
 - Usul yang belum dikerjakan (tanpa menyentuh file inti): penjaga harian (cek posting/stok tiap ±19.30, kabari hanya bila masalah), bedah kualitas video tayang, bank ide keseharian ±60 ide.
 
 ## Daftar tunggu (dikerjakan nanti)
