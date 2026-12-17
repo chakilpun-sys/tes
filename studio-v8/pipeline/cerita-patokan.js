@@ -55,5 +55,80 @@ module.exports = [
       'Bu Wati diam lama, lalu bilang, kamar sebelahmu itu kosong sejak anak kecil itu pindah.',
       'Kami berdua melihat ke depan kamar sebelah. Di depan pintunya ada sandal kecil yang masih basah.'
     ]
+  },
+  {
+    judul: 'Tujuh Gelas Kopi',
+    kalimat: [
+      'Di pos ronda kampungku, aturannya cuma satu.',
+      'Setiap malam kami harus berenam, tidak boleh lebih.',
+      'Kata Pak RT, kalau kamu menghitung dan jumlahnya tujuh, jangan bilang siapa pun.',
+      'Pura-pura saja tidak tahu.',
+      'Aku baru dua bulan ikut ronda.',
+      'Malam itu gerimis, kami duduk melingkar di dekat kompor dan kopi.',
+      'Aku iseng menghitung kepala, satu sampai enam. Beres.',
+      'Tapi waktu menunduk meniup kopi, aku melihat bayangan di lantai pos.',
+      'Ada tujuh bayangan.',
+      'Aku menghitung orang sekali lagi. Tetap enam. Wajahnya aku kenal semua.',
+      'Aku ingat pesan Pak RT dan diam saja.',
+      'Bayangan paling ujung ikut bergoyang waktu semua tertawa.',
+      'Goyangnya terlambat sedikit, selalu sedikit terlambat.',
+      'Pak Anto menyodorkan gelas kopi ke arahku, lalu berhenti.',
+      'Dia menoleh ke ujung bangku yang kosong, lalu menggeleng pelan.',
+      'Kami semua pura-pura tidak tahu sampai subuh.',
+      'Waktu pulang, aku menghitung lagi di jalan. Enam orang berjalan bersamaku.',
+      'Tapi langkah kaki yang kudengar ada tujuh.',
+      'Besok malamnya, Pak RT menaruh tujuh gelas kopi di meja pos.',
+      'Aku bertanya untuk siapa yang ketujuh.',
+      'Pak RT menjawab, supaya dia betah di sini dan tidak ikut pulang ke rumah kita.'
+    ]
+  },
+  {
+    judul: 'Telepon Dari Ibu',
+    kalimat: [
+      'Ibu punya satu pesan sebelum aku merantau.',
+      'Kalau ada telepon dari nomor Ibu lewat jam sepuluh malam, jangan diangkat.',
+      'Ibu tidak pernah menelepon malam. Ibu tidur jam delapan.',
+      'Aku tertawa waktu itu.',
+      'Tiga bulan kemudian, ponselku bergetar jam sebelas malam.',
+      'Di layarnya tertulis, Ibu.',
+      'Aku menatapnya sampai getarnya berhenti.',
+      'Lima menit kemudian, bergetar lagi. Ibu lagi.',
+      'Lalu masuk pesan dari nomor yang sama, Nak, Ibu di depan kosmu, buka pintunya.',
+      'Kosku di lantai dua. Ibuku di kampung, delapan jam naik bus.',
+      'Aku mengintip dari jendela.',
+      'Ada perempuan berdiri di bawah lampu jalan, memegang ponsel, kepalanya menunduk.',
+      'Ponselku bergetar lagi. Ibu lagi.',
+      'Perempuan di bawah itu mengangkat ponselnya ke telinga.',
+      'Aku tidak mengangkat. Dia menurunkan ponselnya pelan.',
+      'Lalu ponselku berbunyi, dan kali ini layarnya menulis, Bapak.',
+      'Aku angkat. Bapak berkata, Nak, jangan angkat telepon dari Ibu malam ini.',
+      'Bapak bilang ponsel Ibu hilang tadi sore, dan sudah dua jam Ibu mencarinya.',
+      'Aku menoleh ke jendela. Perempuan itu sudah tidak ada.',
+      'Di layar ponselku masuk satu pesan baru, Ibu sudah di depan pintumu.'
+    ]
+  },
+  {
+    judul: 'Kursi Pojok',
+    kalimat: [
+      'Warung bakso Pak Mul selalu penuh, kecuali satu kursi di pojok.',
+      'Kursi plastik biru itu kosong terus, bahkan saat orang antre berdiri.',
+      'Aku pelanggan tetap, dan aku penasaran.',
+      'Suatu malam warung sepi, jadi aku bertanya.',
+      'Pak Mul menjawab pelan, kursi itu ada yang punya.',
+      'Ada dua pantangan. Jangan duduk di situ, dan jangan pernah mengajaknya bicara.',
+      'Aku kira dia bercanda, sampai aku melirik meja pojok itu.',
+      'Di sana ada semangkuk bakso yang masih mengepul, padahal tidak ada yang memesan.',
+      'Kuahnya turun pelan, seperti ada yang menyendok.',
+      'Kursinya kosong. Hanya sendok yang bergerak sendiri.',
+      'Aku menunduk dan makan baksoku cepat-cepat.',
+      'Pak Mul ikut menunduk sambil mengelap meja yang sudah bersih.',
+      'Mangkuk di pojok itu akhirnya kosong, bersih sekali, seperti baru dicuci.',
+      'Tanpa sadar, aku bergumam, wah, habis juga.',
+      'Suara sendok jatuh terdengar dari pojok.',
+      'Pak Mul berhenti mengelap dan menatap kursi di sebelahku.',
+      'Kursi plastik biru itu sekarang berdiri tepat di sampingku.',
+      'Tidak ada yang menggesernya. Kakinya masih basah oleh kuah.',
+      'Pak Mul berbisik, kamu sudah menjawabnya. Mulai malam ini, dia ikut kamu pulang.'
+    ]
   }
 ];
