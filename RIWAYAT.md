@@ -107,3 +107,14 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Storyboard: `bangunCerita`, `rapikanBayang`, `rencanaSfxCerita`. Encode hemat (CRF 24) dan kompres otomatis bila > 47 MB.
 - Uji lokal tanpa espeak memakai suara pengganti; hasil uji 97 dtk, 11,5 MB.
 - Belum diverifikasi: hasil suara Gemini dengan arahan gaya (cek apakah arahan ikut terbaca), takaran kata/detik, sinkron subtitle.
+
+## v8.9.0 — Naskah bertahap + gaya "Senter" (uji)
+
+- Naskah pendongeng dibuat ulang: inti cerita → 3 versi (1 panggilan) → juri+editor (1 panggilan, termasuk perbaikan akhir) → perbaikan terakhir bila masih ada masalah. Total 3-4 panggilan Gemini per cerita (jatah gratis terbatas). 5 cerita patokan ditulis tangan (`pipeline/cerita-patokan.js`).
+- Pemeriksa di kode: kata sastra/berat, kata perasaan, kekerasan, panjang kalimat, jumlah kata, kecocokan judul.
+- Bahasa tutur sehari-hari; judul ditulis paling akhir dari inti cerita; puncak di kalimat 15-17 lalu balikan.
+- Suara: arahan gaya TIDAK lagi digabung ke teks (itu penyebab "ucapkan sebagai pendongeng..." terbaca). Jeda per kalimat dari sutradara (`jeda: panjang | sangat_panjang`, hening disisipkan). SFX baru: seret, getar, klik.
+- Naskah disimpan per job (cache Actions) supaya tidak ditulis ulang bila video gagal di tahap lain. Model yang kena 429 dilewati.
+- Mode workflow `naskah` (tulis cerita saja, kirim ke Telegram, `jumlah` di setelan).
+- Gaya baru **Senter** (`profil: senter`, `mesin/senter.js`): layar gelap, sorot senter bergerak menyingkap gambar tinta di kertas lusuh; 24 benda; cahaya hangat/dingin/merah; tanpa wajah tokoh. Bayang (siluet) disimpan sebagai cadangan.
+- Belum diverifikasi: hasil suara Gemini nyata (intonasi), sinkron subtitle di video Actions, nada senter versus naskah nyata.

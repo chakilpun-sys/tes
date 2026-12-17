@@ -38,7 +38,7 @@ async function main() {
     // ---------------------------------------------------------- 1. naskah
     let hasil;
     if (UJI) {
-      hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
+      hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', prof.nama === 'senter' ? 'contoh-naskah-senter.json' : prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
     } else {
       const fCache = path.join(AKAR, '.cache', `naskah-${String(jobId).replace(/[^\w-]/g, '_')}.json`);
       let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
@@ -106,11 +106,11 @@ async function main() {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
-    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
+    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0) } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
 
     // ---------------------------------------------------------- 3. storyboard
-    const story = sb.bangun(naskah, nar.waktu, { id, channel: prof.channel || setelan.channel, channelPendek: setelan.channelPendek, profil: prof.nama, label: prof.label, pendongeng: !!prof.pendongeng, gayaHook: prof.gayaHook, warnaLabel: prof.warnaLabel, dialog: !!prof.dialog, templatBoleh: prof.templat, waktu: prof.waktu, filter: prof.filter, chipHook: prof.chipHook, kostumManusia: naskah.kostumManusia, benih: Math.floor(Math.random() * 1e6) });
+    const story = sb.bangun(naskah, nar.waktu, { id, channel: prof.channel || setelan.channel, channelPendek: setelan.channelPendek, profil: prof.nama, label: prof.label, pendongeng: !!prof.pendongeng, visual: prof.visual, gayaHook: prof.gayaHook, warnaLabel: prof.warnaLabel, dialog: !!prof.dialog, templatBoleh: prof.templat, waktu: prof.waktu, filter: prof.filter, chipHook: prof.chipHook, kostumManusia: naskah.kostumManusia, benih: Math.floor(Math.random() * 1e6) });
     fs.writeFileSync(path.join(dir, 'story.json'), JSON.stringify(story));
     await tahap('musik', 40, `Storyboard ${story.adegan.length} adegan, ${story.durasi.toFixed(1)} dtk. Menyusun musik & efek suara`);
 

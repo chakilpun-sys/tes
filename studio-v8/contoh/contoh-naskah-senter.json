@@ -1,0 +1,360 @@
+{
+ "judul": "Simpul Tali Beringin | Senter",
+ "judulSampul": "Simpul Tali Beringin",
+ "caption": "Jangan pernah menghitung simpul itu. #senter #horor #ceritaseram",
+ "tagar": [
+  "senter",
+  "horor",
+  "ceritaseram"
+ ],
+ "kalimat": [
+  {
+   "bagian": 0,
+   "teks": "Kakek berpesan satu hal tentang pohon beringin di ujung jalan desa kami.",
+   "tekan": [],
+   "sfx": [],
+   "arahan": {
+    "cahaya": "hangat",
+    "shot": "lebar",
+    "sorot": "menyapu",
+    "benda": [
+     {
+      "jenis": "pohon",
+      "x": 0.5,
+      "y": 0.5,
+      "skala": 1.1
+     },
+     {
+      "jenis": "tali",
+      "x": 0.25,
+      "y": 0.5,
+      "skala": 0.8,
+      "simpul": 7
+     }
+    ],
+    "bunyiLatar": [
+     "jangkrik",
+     "angin"
+    ]
+   }
+  },
+  {
+   "bagian": 0,
+   "teks": "Jangan pernah menghitung simpul pada tali yang menggantung di dahannya.",
+   "tekan": [],
+   "sfx": []
+  },
+  {
+   "bagian": 0,
+   "teks": "Katanya, yang sudah dihitung akan ditagih.",
+   "tekan": [],
+   "sfx": []
+  },
+  {
+   "bagian": 1,
+   "teks": "Aku tidak terlalu peduli.",
+   "tekan": [],
+   "sfx": [],
+   "jeda": "panjang",
+   "arahan": {
+    "cahaya": "hangat",
+    "shot": "sedang",
+    "sorot": "menyapu",
+    "benda": [
+     {
+      "jenis": "pohon",
+      "x": 0.3,
+      "y": 0.5,
+      "skala": 0.9
+     },
+     {
+      "jenis": "tali",
+      "x": 0.7,
+      "y": 0.5,
+      "skala": 1.0,
+      "simpul": 7
+     }
+    ],
+    "bunyiLatar": [
+     "jangkrik"
+    ]
+   }
+  },
+  {
+   "bagian": 1,
+   "teks": "Sore itu aku lewat di bawah beringin dan melihat tali tambang usang di dahan rendah.",
+   "tekan": [],
+   "sfx": []
+  },
+  {
+   "bagian": 1,
+   "teks": "Tanpa sadar aku menghitung simpulnya dengan telunjuk. Tujuh.",
+   "tekan": [],
+   "sfx": []
+  },
+  {
+   "bagian": 2,
+   "teks": "Malam harinya aku mengunci kamar dan tidur dengan lampu menyala.",
+   "tekan": [],
+   "sfx": [],
+   "arahan": {
+    "cahaya": "hangat",
+    "shot": "sedang",
+    "sorot": "menyapu",
+    "benda": [
+     {
+      "jenis": "dipan",
+      "x": 0.35,
+      "y": 0.55,
+      "skala": 0.9
+     },
+     {
+      "jenis": "lampu",
+      "x": 0.75,
+      "y": 0.45,
+      "skala": 0.9
+     }
+    ],
+    "bunyiLatar": [
+     "dengung"
+    ]
+   }
+  },
+  {
+   "bagian": 3,
+   "teks": "Jam satu malam, jam dinding berdentang sekali.",
+   "tekan": [],
+   "sfx": [
+    "dentang"
+   ],
+   "arahan": {
+    "cahaya": "dingin",
+    "shot": "sedang",
+    "sorot": "menyapu",
+    "benda": [
+     {
+      "jenis": "jam",
+      "x": 0.5,
+      "y": 0.45,
+      "skala": 1.2
+     }
+    ],
+    "bunyiLatar": [
+     "dengung"
+    ]
+   }
+  },
+  {
+   "bagian": 3,
+   "teks": "Dari teras terdengar bunyi satu simpul terlepas.",
+   "tekan": [],
+   "sfx": [
+    "tetes"
+   ]
+  },
+  {
+   "bagian": 4,
+   "teks": "Lalu ada bunyi tali diseret pelan di lantai semen.",
+   "tekan": [],
+   "sfx": [
+    "seret"
+   ],
+   "arahan": {
+    "cahaya": "dingin",
+    "shot": "lebar",
+    "sorot": "mendekat",
+    "benda": [
+     {
+      "jenis": "lorong",
+      "x": 0.5,
+      "y": 0.5,
+      "skala": 1.2
+     },
+     {
+      "jenis": "tali",
+      "x": 0.78,
+      "y": 0.55,
+      "skala": 0.7,
+      "simpul": 4
+     }
+    ],
+    "bunyiLatar": [
+     "dengung",
+     "detak"
+    ]
+   }
+  },
+  {
+   "bagian": 4,
+   "teks": "Jam dua berdentang, simpul kedua lepas, dan seretan itu masuk ruang tamu.",
+   "tekan": [],
+   "sfx": []
+  },
+  {
+   "bagian": 4,
+   "teks": "Begitu terus tiap jam, simpul demi simpul, seretannya makin dekat.",
+   "tekan": [],
+   "sfx": []
+  },
+  {
+   "bagian": 5,
+   "teks": "Jam enam berdentang, dan seretan itu berhenti tepat di balik pintu kamarku.",
+   "tekan": [],
+   "sfx": [],
+   "jeda": "panjang",
+   "arahan": {
+    "cahaya": "dingin",
+    "shot": "dekat",
+    "sorot": "tahan",
+    "benda": [
+     {
+      "jenis": "pintu",
+      "x": 0.5,
+      "y": 0.5,
+      "skala": 1.15
+     }
+    ],
+    "bunyiLatar": [
+     "detak"
+    ]
+   }
+  },
+  {
+   "bagian": 5,
+   "teks": "Rumah jadi sunyi. Hanya jarum jam yang terdengar.",
+   "tekan": [],
+   "sfx": []
+  },
+  {
+   "bagian": 6,
+   "teks": "Jam dinding berdentang sekali lagi, kali ini di dalam kamarku.",
+   "tekan": [],
+   "sfx": [
+    "dentang"
+   ],
+   "jeda": "sangat_panjang",
+   "arahan": {
+    "cahaya": "dingin",
+    "shot": "sedang",
+    "sorot": "menyapu",
+    "benda": [
+     {
+      "jenis": "jam",
+      "x": 0.3,
+      "y": 0.45,
+      "skala": 0.9
+     },
+     {
+      "jenis": "tali",
+      "x": 0.72,
+      "y": 0.55,
+      "skala": 0.8,
+      "simpul": 1
+     }
+    ],
+    "bunyiLatar": [
+     "detak"
+    ]
+   }
+  },
+  {
+   "bagian": 6,
+   "teks": "Dari celah bawah pintu terdengar simpul ketujuh terlepas.",
+   "tekan": [],
+   "sfx": [
+    "klik"
+   ]
+  },
+  {
+   "bagian": 7,
+   "teks": "Telunjukku, yang tadi sore kupakai menghitung, tiba-tiba terasa ditarik.",
+   "tekan": [],
+   "sfx": [],
+   "arahan": {
+    "cahaya": "merah",
+    "shot": "sedang",
+    "sorot": "menyapu",
+    "kedip": true,
+    "benda": [
+     {
+      "jenis": "tangan",
+      "x": 0.3,
+      "y": 0.55,
+      "skala": 0.8
+     },
+     {
+      "jenis": "tali",
+      "x": 0.7,
+      "y": 0.45,
+      "skala": 0.9,
+      "simpul": 1
+     }
+    ],
+    "bunyiLatar": [
+     "dengung",
+     "detak"
+    ]
+   }
+  },
+  {
+   "bagian": 7,
+   "teks": "Ujung tali itu masuk dari celah pintu, melilit jariku, dan menarikku pelan ke arah pintu.",
+   "tekan": [],
+   "sfx": [
+    "klik"
+   ],
+   "jeda": "panjang"
+  },
+  {
+   "bagian": 8,
+   "teks": "Gagang pintu turun sendiri, pelan, lalu naik lagi.",
+   "tekan": [],
+   "sfx": [
+    "klik"
+   ],
+   "jeda": "sangat_panjang",
+   "arahan": {
+    "cahaya": "merah",
+    "shot": "dekat",
+    "sorot": "tahan",
+    "kedip": true,
+    "benda": [
+     {
+      "jenis": "gagang",
+      "x": 0.5,
+      "y": 0.5,
+      "skala": 1.4,
+      "turun": true
+     }
+    ],
+    "bunyiLatar": [
+     "detak"
+    ]
+   }
+  },
+  {
+   "bagian": 9,
+   "teks": "Dari luar, suara Kakek berbisik, sudah kubilang jangan dihitung, Nak. Sekarang giliranmu ditagih.",
+   "tekan": [],
+   "sfx": [
+    "bisik"
+   ],
+   "arahan": {
+    "cahaya": "dingin",
+    "shot": "sedang",
+    "sorot": "tahan",
+    "benda": [
+     {
+      "jenis": "bayangan",
+      "x": 0.5,
+      "y": 0.5,
+      "skala": 1.0
+     }
+    ],
+    "bunyiLatar": [
+     "angin"
+    ]
+   }
+  }
+ ]
+}

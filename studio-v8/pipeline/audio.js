@@ -136,9 +136,20 @@ function olahNarasi(pcm, rate, kalimat, opsi = {}) {
   ff(['-i', mentah, '-af', `aresample=${SR},atempo=${tempo.toFixed(3)},highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2`, '-ac', '1', '-ar', String(SR), bersih]);
   const x = bacaWav(bersih).kanal[0];
   const sel = selaraskan(x, kalimat);
-  const { y, map } = pangkasJeda(x, sel, opsi);
-  const kal = sel.kalimat.map((k) => ({ mulai: map(k.mulai), selesai: map(k.selesai) }));
-  const kata = sel.kata.map((k) => ({ w: k.w, kalimat: k.kalimat, mulai: map(k.mulai), selesai: Math.max(map(k.mulai) + 0.05, map(k.selesai)) }));
+  let { y, map } = pangkasJeda(x, sel, opsi);
+  let kal = sel.kalimat.map((k) => ({ mulai: map(k.mulai), selesai: map(k.selesai) }));
+  let kata = sel.kata.map((k) => ({ w: k.w, kalimat: k.kalimat, mulai: map(k.mulai), selesai: Math.max(map(k.mulai) + 0.05, map(k.selesai)) }));
+  // jeda tambahan sebelum kalimat tertentu (misalnya sebelum puncak): sisipkan hening, geser waktu sesudahnya
+  if (Array.isArray(opsi.jedaTambahan) && opsi.jedaTambahan.some((v) => v > 0)) {
+    const sisip = []; kal.forEach((k, i) => { const e = Number(opsi.jedaTambahan[i]) || 0; if (e > 0 && i > 0) sisip.push({ t: Math.max(0, k.mulai - 0.06), e }); });
+    if (sisip.length) {
+      const total = sisip.reduce((a, b) => a + Math.round(b.e * SR), 0); const y2 = new Float32Array(y.length + total); let o = 0, pz = 0;
+      for (const sp of sisip) { const i = Math.min(y.length, Math.floor(sp.t * SR)); y2.set(y.subarray(pz, i), o); o += i - pz; o += Math.round(sp.e * SR); pz = i; }
+      y2.set(y.subarray(pz), o);
+      const geser = (t0) => { let d = 0; for (const sp of sisip) if (t0 >= sp.t) d += sp.e; return t0 + d; };
+      kal = kal.map((k) => ({ mulai: geser(k.mulai), selesai: geser(k.selesai) })); kata = kata.map((k) => ({ ...k, mulai: geser(k.mulai), selesai: geser(k.selesai) })); y = y2;
+    }
+  }
   const fileNarasi = path.join(dir, 'narasi.wav'); tulisWav(fileNarasi, [y]);
   return { file: fileNarasi, y, waktu: { kalimat: kal, kata, durasi: y.length / SR, amplop: amplopDari(y, 30), amplopFps: 30 } };
 }
@@ -299,6 +310,9 @@ function buatSfx(jenis, benih = 1, durasi) {
     case 'bisik': { const bp = biquad('bp', 3200, 0.9), hp = biquad('hp', 1800, 0.7); return buat(2.4, (t) => { const syl = Math.pow(Math.max(0, Math.sin(2 * Math.PI * 3.1 * t)), 2) * (0.5 + 0.5 * Math.sin(2 * Math.PI * 0.7 * t)); const e = Math.sin(Math.PI * t / 2.4); return (bp(r() * 2 - 1) + hp(r() * 2 - 1) * 0.5) * syl * e * 0.5; }); }
     case 'dentang': return buat(5, (t) => { let s = 0; [[110, 1], [219, 0.6], [277, 0.5], [452, 0.35], [618, 0.2]].forEach(([f, a], k) => { s += Math.sin(2 * Math.PI * f * t + 0.4 * Math.sin(2 * Math.PI * f * 2.01 * t) * Math.exp(-t * 3)) * a * Math.exp(-t * (0.9 + k * 0.5)); }); return s * 0.35 * Math.min(1, t / 0.004); });
     case 'gemuruh': { const lp = biquad('lp', 110, 0.8); return buat(3.5, (t) => { const e = Math.pow(Math.sin(Math.PI * Math.min(1, t / 3.5)), 1.5) * (0.7 + 0.3 * Math.sin(t * 9)); return lp(r() * 2 - 1) * 5 * e * 0.5; }); }
+    case 'seret': { const lp = biquad('lp', 650, 0.7), hp = biquad('hp', 90, 0.7); return buat(2.6, (t) => { const e = Math.pow(Math.sin(Math.PI * Math.min(1, t / 2.6)), 0.8); const gerak = 0.45 + 0.55 * Math.abs(Math.sin(t * 7.3 + Math.sin(t * 2.1) * 2)); return hp(lp(r() * 2 - 1)) * e * gerak * 1.6; }); }
+    case 'getar': return buat(1.6, (t) => { let s = 0; for (const a of [0.05, 0.55, 1.05]) { const d = t - a; if (d >= 0 && d < 0.4) s += (Math.sin(2 * Math.PI * 170 * d) + 0.5 * Math.sin(2 * Math.PI * 340 * d) + 0.2 * Math.sign(Math.sin(2 * Math.PI * 85 * d))) * Math.min(1, d / 0.01) * Math.min(1, (0.4 - d) / 0.05) * 0.45; } return s; });
+    case 'klik': { const bp = biquad('bp', 2600, 2); return buat(1.0, (t) => { let s = 0; const d1 = t - 0.05; if (d1 >= 0 && d1 < 0.03) s += bp(r() * 2 - 1) * Math.exp(-d1 * 160) * 1.6; const d2 = t - 0.14; if (d2 >= 0 && d2 < 0.35) s += Math.sin(2 * Math.PI * 95 * d2) * Math.exp(-d2 * 18) * 0.8; return s; }); }
     case 'ayam': { let ph = 0; const seg = [[0.0, 0.35, 520, 880], [0.4, 0.85, 700, 980], [0.9, 1.9, 760, 420]]; return buat(2.2, (t) => { let f = 0, e = 0; for (const [a, b, f0, f1] of seg) if (t >= a && t < b) { const p = (t - a) / (b - a); f = f0 + (f1 - f0) * p + 40 * Math.sin(t * 40); e = Math.sin(Math.PI * Math.pow(p, 0.6)); } ph += 2 * Math.PI * f / SR; return (Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.3 * Math.sin(3 * ph)) * e * 0.28; }); }
     default: return new Float32Array(1);
   }

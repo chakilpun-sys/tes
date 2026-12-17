@@ -103,7 +103,7 @@ const BY = {
   pose: ['berdiri', 'duduk', 'bersila', 'berbaring', 'selimut', 'menunjuk', 'membungkuk', 'jalan', 'mengintip'],
   objek: ['lampu', 'kendi', 'mata', 'tangan', 'jejak', 'kaki'],
   shot: ['lebar', 'sedang', 'dekat'],
-  efek: ['langkah', 'ketuk', 'derit', 'teguk', 'tetes', 'bisik', 'dentang', 'gemuruh', 'ayam', 'detak'],
+  efek: ['langkah', 'ketuk', 'derit', 'teguk', 'tetes', 'bisik', 'dentang', 'gemuruh', 'ayam', 'detak', 'seret', 'getar', 'klik'],
   bed: ['angin', 'jangkrik', 'dengung', 'detak'],
   alias: {
     latar: { rumah: 'dalam_rumah', kamar: 'dalam_rumah', ruang: 'dalam_rumah', dalam: 'dalam_rumah', teras: 'beranda', serambi: 'beranda', desa: 'kampung', pekarangan: 'kampung', halaman: 'kampung', luar: 'kampung', jalan_desa: 'jalan', gang: 'jalan', hutan: 'pohon', beringin: 'pohon', kebun: 'pohon', makam: 'kuburan', pemakaman: 'kuburan', sumur: 'kampung', dapur: 'dalam_rumah' },
@@ -145,14 +145,49 @@ function rapikanBayang(a) {
   return d;
 }
 
+
+// ---- Senter: daftar nilai sah dan perapi arahan adegan
+const SN = {
+  benda: ['pintu', 'gagang', 'kendi', 'tali', 'jam', 'dipan', 'jendela', 'lorong', 'pohon', 'kursi', 'sandal', 'tangan', 'mata', 'lampu', 'jejak', 'ponsel', 'mangkuk', 'sumur', 'rumah', 'cermin', 'daun', 'tangga', 'sapu', 'bayangan'],
+  alias: { kunci: 'gagang', handle: 'gagang', pintu_belakang: 'pintu', pagar: 'pintu', celah: 'pintu', jam_dinding: 'jam', ranjang: 'dipan', kasur: 'dipan', tempat_tidur: 'dipan', kamar: 'dipan', korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal', mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', telepon: 'ponsel', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk', sendok: 'mangkuk', rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', kebun_pisang: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga', penyapu: 'sapu', sosok: 'bayangan', hantu: 'bayangan', tokoh: 'bayangan', orang: 'bayangan', siluet: 'bayangan', guci: 'kendi', kendi_tanah: 'kendi' },
+  cahaya: ['hangat', 'dingin', 'merah'],
+  aliasCahaya: { terang: 'hangat', lampu: 'hangat', senja: 'hangat', pagi: 'hangat', rumah: 'hangat', malam: 'dingin', bulan: 'dingin', gelap: 'dingin', biru: 'dingin', darah: 'merah', bahaya: 'merah', puncak: 'merah' },
+  sorot: ['menyapu', 'tahan', 'mendekat']
+};
+function rapikanSenter(a) {
+  a = (a && typeof a === 'object') ? a : {};
+  const d = {};
+  d.cahaya = pilih(a.cahaya, SN.cahaya, SN.aliasCahaya, 'dingin');
+  d.shot = pilih(a.shot, BY.shot, null, 'sedang');
+  d.benda = keDaftar(a.benda, false).filter((b) => b && typeof b === 'object').map((b) => {
+    const j = pilih(b.jenis, SN.benda, SN.alias, null); if (!j) return null;
+    const o = { jenis: j, x: klem(b.x, 0.18, 0.82, 0.5), y: klem(b.y, 0.32, 0.68, 0.48) };
+    const sk = Number(b.skala); if (sk) o.skala = klem(sk, 0.55, 1.7, undefined);
+    if (j === 'tali' && b.simpul != null) o.simpul = Math.round(klem(b.simpul, 1, 12, 7));
+    if (j === 'sandal' && b.pasang != null) o.pasang = Math.round(klem(b.pasang, 1, 7, 5));
+    if (j === 'gagang' && b.turun === false) o.turun = false;
+    if (j === 'ponsel' && b.getar === false) o.getar = false;
+    if (j === 'rumah' && b.terang === false) o.terang = false;
+    return o;
+  }).filter(Boolean).slice(0, 3);
+  for (let i = 1; i < d.benda.length; i++) if (Math.abs(d.benda[i].x - d.benda[i - 1].x) < 0.22 && Math.abs(d.benda[i].y - d.benda[i - 1].y) < 0.12) d.benda[i].x = d.benda[i - 1].x < 0.5 ? Math.min(0.82, d.benda[i - 1].x + 0.34) : Math.max(0.18, d.benda[i - 1].x - 0.34);
+  d.sorot = pilih(a.sorot, SN.sorot, null, d.benda.length > 1 ? 'menyapu' : 'tahan');
+  if (d.benda.length < 2 && d.sorot === 'menyapu') d.sorot = 'tahan';
+  if (d.shot === 'dekat' && d.benda.length > 1) d.shot = 'sedang';
+  d.kedip = !!a.kedip && d.cahaya === 'merah';
+  d.bunyiLatar = keDaftar(a.bunyiLatar).map(norm).filter((x) => BY.bed.includes(x)).filter((x, i, ar) => ar.indexOf(x) === i).slice(0, 2);
+  return d;
+}
+
 function bedBawaan(d) {
+  if (d.benda) return d.cahaya === 'merah' ? ['dengung', 'detak'] : d.cahaya === 'hangat' ? ['jangkrik'] : ['angin', 'jangkrik'];
   if (d.cahaya === 'pagi') return [];
   return d.latar === 'dalam_rumah' || d.latar === 'pintu' ? ['dengung'] : (d.latar === 'kuburan' || d.latar === 'pohon' ? ['jangkrik', 'angin'] : ['jangkrik']);
 }
 
 /** Rencana suara: efek per kalimat (langkah, ketukan, ...) + suara latar yang mengalir antaradegan. Tanpa musik. */
 function rencanaSfxCerita(adegan, ks, waktu) {
-  const sfx = []; const VOL = { langkah: 0.85, ketuk: 1, derit: 0.85, teguk: 0.9, tetes: 0.8, bisik: 0.9, dentang: 0.9, gemuruh: 1, ayam: 0.85, detak: 0.7 };
+  const sfx = []; const VOL = { seret: 0.9, getar: 0.9, klik: 0.9, langkah: 0.85, ketuk: 1, derit: 0.85, teguk: 0.9, tetes: 0.8, bisik: 0.9, dentang: 0.9, gemuruh: 1, ayam: 0.85, detak: 0.7 };
   let terakhir = -9;
   ks.forEach((k, i) => {
     const nama = keDaftar(k.sfx).map(norm).find((x) => BY.efek.includes(x)); if (!nama || !waktu.kalimat[i]) return;
@@ -178,18 +213,21 @@ function bangunCerita(naskah, waktu, opsi) {
   const mulaiG = (g) => waktu.kalimat[g.kalimat[0]].mulai, akhirG = (g) => waktu.kalimat[g.kalimat[g.kalimat.length - 1]].selesai;
   for (let i = 1; i < grup.length;) { if (akhirG(grup[i]) - mulaiG(grup[i]) < 3.6) { grup[i - 1].kalimat.push(...grup[i].kalimat); grup.splice(i, 1); } else i++; }
   const adegan = grup.map((g, gi) => {
-    const d = rapikanBayang(ks[g.kalimat[0]].arahan);
+    const senter = opsi.visual === 'senter';
+    const d = (senter ? rapikanSenter : rapikanBayang)(ks[g.kalimat[0]].arahan);
     const p = gi ? grup[gi - 1]._d : null;
-    if (p && p.latar === d.latar && p.cahaya === d.cahaya && p.shot === d.shot) d.shot = d.shot === 'sedang' ? 'lebar' : 'sedang';
+    if (senter && !d.benda.length) d.benda = p && p.benda.length ? p.benda.slice(0, 1).map((x) => ({ ...x })) : [{ jenis: 'pintu', x: 0.5, y: 0.48 }];
+    const samaPersis = senter ? (p && p.cahaya === d.cahaya && p.shot === d.shot && p.benda.map((x) => x.jenis).join() === d.benda.map((x) => x.jenis).join()) : (p && p.latar === d.latar && p.cahaya === d.cahaya && p.shot === d.shot);
+    if (samaPersis) d.shot = d.shot === 'sedang' ? 'lebar' : 'sedang';
     if (gi % 3 === 2 && d.shot !== 'dekat') d.tarik = true;
     g._d = d;
     // pergantian gambar di tengah jeda antarkalimat: gambar baru sudah tampil saat suara mulai
     const mulai = gi === 0 ? 0 : Math.max(0, (waktu.kalimat[g.kalimat[0] - 1].selesai + mulaiG(g)) / 2);
-    return { templat: 'bayang', mulai, selesai: 0, kamera: 'statis', data: d, kalimat: g.kalimat };
+    return { templat: senter ? 'senter' : 'bayang', mulai, selesai: 0, kamera: 'statis', data: d, kalimat: g.kalimat };
   });
   const durasi = Math.max(waktu.durasi + 1.8, 6);
   adegan.forEach((a, i) => { a.selesai = adegan[i + 1] ? adegan[i + 1].mulai : durasi; });
-  adegan.forEach((a, i) => { const b = adegan[i + 1]; if (!b) return; a.transisi = a.data.cahaya !== b.data.cahaya && ['gelap', 'merah', 'pagi'].includes(b.data.cahaya) ? 'gelap' : 'lebur'; });
+  adegan.forEach((a, i) => { const b = adegan[i + 1]; if (!b) return; a.transisi = opsi.visual === 'senter' ? 'gelap' : (a.data.cahaya !== b.data.cahaya && ['gelap', 'merah', 'pagi'].includes(b.data.cahaya) ? 'gelap' : 'lebur'); });
   const kata = (waktu.kata || []).map((w) => Object.assign({}, w, { tekan: false, penutur: 'benda' }));
   return {
     versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
@@ -343,4 +381,4 @@ function waktuTiruan(naskah, kataPerDetik = 2.9) {
   return { kalimat: kal, kata, durasi: t, amplop, amplopFps: fps };
 }
 
-module.exports = { bangun, bangunCerita, rapikanBayang, rencanaSfxCerita, waktuTiruan, rapikanData, rencanaSfx, TEMPLAT, TEMPLAT_BENDA, KOSTUM, LATAR, POSE, EKSPRESI, BENDA, BENDA_SEMUA };
+module.exports = { bangun, bangunCerita, rapikanBayang, rapikanSenter, rencanaSfxCerita, waktuTiruan, rapikanData, rencanaSfx, TEMPLAT, TEMPLAT_BENDA, KOSTUM, LATAR, POSE, EKSPRESI, BENDA, BENDA_SEMUA };

@@ -128,7 +128,8 @@ ATURAN SUTRADARA:
 - Gambar harus mewakili apa yang sedang diceritakan, bukan hiasan. Saat narasi menyebut hantu, tampilkan hantunya (atau tandanya: mata, kaki, tangan, jejak).
 - Cahaya bergerak dari senja atau lampu menuju gelap, dengan satu puncak, lalu pagi atau penutup tenang.
 - "bunyiLatar" (suara latar yang mengalir): pilih 1-2 dari angin, jangkrik, dengung, detak. Luar rumah: jangkrik, angin. Dalam rumah tegang: dengung, detak.
-- "sfx" per kalimat (opsional, maksimal satu, hanya di sekitar 6-8 kalimat): langkah, ketuk, derit, teguk, tetes, bisik, dentang, gemuruh, ayam. Pakai hanya saat narasi menyebutkan bunyi itu atau untuk menguatkan momen tegang.
+- "sfx" per kalimat (opsional, maksimal satu, hanya di sekitar 6-8 kalimat): langkah, ketuk, derit, teguk, tetes, bisik, dentang, gemuruh, ayam, seret (benda diseret), getar (ponsel bergetar), klik (gagang atau kunci).
+- "jeda" per kalimat (opsional): "panjang" untuk jeda sebelum kejadian penting (3-4 kalimat saja), "sangat_panjang" tepat sebelum puncak teror (maksimal 2 kalimat). Kosongkan untuk jeda biasa. Pakai hanya saat narasi menyebutkan bunyi itu atau untuk menguatkan momen tegang.
 - "tekan": satu atau dua kata terpenting di kalimat (dibacakan lebih ditekan), hanya di kalimat yang menegangkan.`,
     contohJson: `{
   "judul": "judul YouTube maks 70 karakter, misterius, jujur",
@@ -139,7 +140,7 @@ ATURAN SUTRADARA:
     { "adegan": { "latar": "kampung", "cahaya": "senja", "shot": "lebar",
         "tokoh": [{ "jenis": "anak", "pose": "berdiri", "x": 0.3, "hadap": "kanan" }, { "jenis": "nenek", "pose": "membungkuk", "x": 0.62, "hadap": "kiri" }],
         "objek": [], "bunyiLatar": ["jangkrik", "angin"] },
-      "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": ["kata"], "sfx": ["langkah"] }] }
+      "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": ["kata"], "sfx": ["langkah"], "jeda": "panjang" }] }
   ]
 }`,
     ide: [
@@ -228,6 +229,38 @@ ATURAN SUTRADARA:
     ]
   }
 };
+
+
+// Gaya "Senter": cerita seram yang disorot senter di ruang gelap (visual goresan tinta). Naskah, suara, dan SFX sama dengan Bayang.
+PROFIL.senter = Object.assign({}, PROFIL.bayang, {
+  nama: 'senter', label: 'CERITA SERAM', channel: 'Senter', akhiranJudul: ' | Senter', tagarWajib: 'senter', visual: 'senter', warnaLabel: '#8A1C1C',
+  panduan: `PANDUAN ADEGAN (tiap "bagian" = satu adegan 8-14 detik, tampil sambil narasi bagian itu dibacakan). Penonton memegang senter di ruang gelap: lingkaran cahaya menyingkap gambar goresan tinta di atas kertas. Tidak ada tokoh bermuka; hanya benda dan tanda.
+BENDA (jenis): pintu (pintu kayu, ada celah terang di bawah), gagang (gagang pintu close-up, turun sendiri), kendi, tali (opsi simpul 1-12), jam (jam dinding), dipan, jendela, lorong, pohon (beringin dengan akar menjuntai), kursi, sandal (opsi pasang 1-7, yang terakhir kecil dan basah), tangan (menjulur), mata (mata menyala), lampu (teplok), jejak (jejak kaki basah), ponsel (layar menyala dan bergetar), mangkuk (berasap, sendok bergerak), sumur, rumah (rumah kampung, jendela menyala), cermin, daun (kebun pisang), tangga, sapu, bayangan (sosok tinggi hitam bermata putih, hanya untuk puncak teror).
+Tiap benda: {"jenis","x" (0.2-0.8),"y" (0.35-0.65),"skala" (0.6-1.5; benda tunggal 1.0-1.4)}. Maksimal 3 benda per adegan. Benda yang disebut narasi harus tampil.
+CAHAYA senter: hangat (aman, awal, dalam rumah), dingin (malam, firasat), merah (puncak teror, maksimal dua adegan).
+SHOT: lebar (lingkaran besar, untuk memperkenalkan tempat atau banyak benda), sedang, dekat (lingkaran kecil, untuk puncak).
+SOROT: menyapu (cahaya berpindah dari benda ke benda sesuai urutan di daftar), tahan (diam di benda pertama), mendekat (perlahan mengecil ke benda terakhir, bagus menjelang puncak).
+"kedip": true hanya di satu atau dua adegan puncak (senter berkedip).
+ATURAN SUTRADARA:
+- 7-10 bagian. Awali dengan shot lebar yang memperkenalkan tempat atau benda pokok. Dua bagian berurutan tidak boleh sama persis (benda dan cahaya sekaligus).
+- Cahaya bergerak hangat lalu dingin menuju satu puncak merah, lalu penutup dingin atau hangat.
+- "bunyiLatar" (suara latar yang mengalir): pilih 1-2 dari angin, jangkrik, dengung, detak. Luar rumah: jangkrik, angin. Dalam rumah tegang: dengung, detak.
+- "sfx" per kalimat (opsional, maksimal satu, hanya di sekitar 6-8 kalimat): langkah, ketuk, derit, teguk, tetes, bisik, dentang, gemuruh, ayam, seret (benda diseret), getar (ponsel bergetar), klik (gagang atau kunci). Pakai saat narasi menyebut bunyi itu.
+- "jeda" per kalimat (opsional): "panjang" untuk jeda sebelum kejadian penting (3-4 kalimat saja), "sangat_panjang" tepat sebelum puncak teror (maksimal 2 kalimat). Kosongkan untuk jeda biasa.
+- "tekan": kosongkan.`,
+  contohJson: `{
+  "judul": "judul pendek 2-4 kata (pakai judul cerita final)",
+  "judulSampul": "sama dengan judul",
+  "caption": "caption 1-2 kalimat misterius + 4-6 tagar",
+  "tagar": ["senter", "horor", "..."],
+  "bagian": [
+    { "adegan": { "cahaya": "hangat", "shot": "lebar", "sorot": "menyapu",
+        "benda": [{ "jenis": "pohon", "x": 0.5, "y": 0.5, "skala": 1.1 }, { "jenis": "tali", "x": 0.3, "y": 0.5, "skala": 0.9, "simpul": 7 }],
+        "kedip": false, "bunyiLatar": ["jangkrik"] },
+      "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": [], "sfx": ["langkah"], "jeda": "panjang" }] }
+  ]
+}`
+});
 
 function ambil(nama) { return PROFIL[nama] || PROFIL.satir; }
 
