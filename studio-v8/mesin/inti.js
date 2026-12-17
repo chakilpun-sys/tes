@@ -453,6 +453,15 @@
     return a[clamp(i, 0, a.length - 1)] || 0;
   };
 
+  /** Bentuk mulut saat t: vokal kata yang sedang diucapkan (ejaan Indonesia = bunyinya). 'm' = bibir rapat. */
+  M.visemPada = function (story, t) {
+    const w = (story.kata || []).find((k) => t >= k.mulai && t < k.selesai); if (!w) return null;
+    const bunyi = String(w.w).toLowerCase().match(/[aiueo]|[mbp]/g); if (!bunyi) return null;
+    const p = (t - w.mulai) / Math.max(0.01, w.selesai - w.mulai);
+    const b = bunyi[Math.min(bunyi.length - 1, Math.floor(p * bunyi.length))];
+    return 'mbp'.includes(b) ? 'm' : b;
+  };
+
   // ---------------------------------------------------------------- render satu adegan
   function gambarAdegan(ctx, story, ad, t, frame, extra) {
     const lt = t - ad.mulai;
@@ -460,7 +469,7 @@
     const env = {
       t, lt, frame, story, ad, dur: ad.selesai - ad.mulai,
       tekananGlobal: story.tekananGlobal, fokus: null,
-      kalimat: M.kalimatPada(story, t), amplop: M.amplopPada(story, t),
+      kalimat: M.kalimatPada(story, t), amplop: M.amplopPada(story, t), visem: M.visemPada(story, t),
       acak: M.acak(ad.seed), buatKanvas: extra.buatKanvas
     };
     // templat boleh menyiapkan fokus kamera lebih dulu

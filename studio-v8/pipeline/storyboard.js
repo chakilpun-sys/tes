@@ -229,6 +229,9 @@ function bangun(naskah, waktu, opsi = {}) {
     if (lanjut) akhir.kalimat.push(i); else grup.push({ templat, kalimat: [i] });
   });
 
+  // variasi antarvideo: urutan kamera & sudut pandang tidak selalu mulai dari yang sama
+  const geser = Math.floor(rng() * KAMERA.length);
+  const geserShot = Math.floor(rng() * 3);
   const adegan = grup.map((g, gi) => {
     const k0 = ks[g.kalimat[0]];
     const d = rapikanData(g.templat, k0.arahan);
@@ -259,7 +262,7 @@ function bangun(naskah, waktu, opsi = {}) {
       if (manusia) bicara = -1;
       return { t: Math.max(0, waktu.kalimat[ki].mulai - mulai), tokoh: tok, bicara: bicara >= 0 ? bicara : undefined, manusia, eksM: a.ekspresiManusia, balon: a.balon, teksLayar: ki === g.kalimat[0] ? undefined : a.teksLayar };
     });
-    let kamera = KAMERA[gi % KAMERA.length];
+    let kamera = KAMERA[(gi + geser) % KAMERA.length];
     if (gi > 0 && grup[gi - 1].templat === g.templat) kamera = 'tarik_dekat'; // potongan ke sudut lebih dekat
     if (g.templat === 'reaksi' || (g.templat === 'benda_bicara' && d.dekat)) kamera = 'goyang';
     if (['grafik', 'daftar', 'banding', 'kutipan', 'teks'].includes(g.templat)) kamera = 'dorong';
@@ -271,7 +274,7 @@ function bangun(naskah, waktu, opsi = {}) {
       // variasi sudut kamera: kalimat "kamu" → close-up kamu; kalimat benda bergiliran dua / tangan / lebar
       if (!d.dekat) {
         const pakai = grup._shot || [];
-        let shot = ks[g.kalimat[0]].penutur === 'manusia' ? (pakai[pakai.length - 1] === 'kamu' ? 'dua' : 'kamu') : ['dua', 'tangan', 'lebar'][(grup._iBenda = (grup._iBenda || 0) + 1) % 3];
+        let shot = ks[g.kalimat[0]].penutur === 'manusia' ? (pakai[pakai.length - 1] === 'kamu' ? 'dua' : 'kamu') : ['dua', 'tangan', 'lebar'][(geserShot + (grup._iBenda = (grup._iBenda || 0) + 1)) % 3];
         if (gi === 0) shot = 'dua';
         if (pakai[pakai.length - 1] === shot) shot = shot === 'dua' ? 'lebar' : 'dua';
         d.shot = shot; pakai.push(shot); grup._shot = pakai;

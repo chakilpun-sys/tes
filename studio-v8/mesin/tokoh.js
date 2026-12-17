@@ -214,7 +214,7 @@
       ctx.fillStyle = tk.rambut; ctx.fill();
     }
     // mulut
-    gambarMulut(ctx, fx, -536 + (tk.k.kumis ? 6 : 0), e.mulut, st.mulut || 0, t);
+    gambarMulut(ctx, fx, -536 + (tk.k.kumis ? 6 : 0), e.mulut, st.mulut || 0, t, st.visem);
     // kacamata
     if (tk.k.kacamata === 'bulat') {
       ctx.save(); ctx.lineWidth = 6; ctx.strokeStyle = '#1D1A2B';
@@ -231,15 +231,19 @@
     if (e.tanya) { ctx.save(); const b = Math.sin(t * 4) * 8; M.teks.tulis(ctx, '?', 150, -760 + b, { ukuran: 96, warna: M.TEMA.warna.kuning, tepi: '#1D1A2B', tepiLebar: 10 }); ctx.restore(); }
   }
 
-  function gambarMulut(ctx, x, y, jenis, buka, t) {
+  function gambarMulut(ctx, x, y, jenis, buka, t, visem) {
     const gelap = '#3A1F24', lidah = '#E86A6A';
     ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     const o = clamp(buka, 0, 1);
+    // bentuk mulut mengikuti vokal: [lebar, tinggi] relatif
+    const V = visem && o > 0.08 && { a: [1, 1.15], i: [1.25, 0.45], u: [0.42, 0.7], e: [1.15, 0.7], o: [0.6, 1.05], m: [0.9, 0] }[visem];
+    if (V && V[1] === 0) { G.garis(ctx, [x - 28, y + 4, x + 28, y + 4], 9, gelap); ctx.restore(); return; }
+    if (V && (visem === 'u' || visem === 'o')) { const rx = 36 * V[0], ry = (8 + o * 22) * V[1]; G.elips(ctx, x, y + 10, rx, ry, gelap); G.elips(ctx, x, y + 10 + ry * 0.55, rx * 0.6, ry * 0.35, lidah); ctx.restore(); return; }
     if (o > 0.08 && jenis !== 'o' && jenis !== 'teriak') {
       // mulut berbicara: bentuk dasar mengikuti ekspresi
-      const lebar = jenis === 'senyum_lebar' ? 46 : jenis === 'geram' ? 44 : 34;
+      const lebar = (jenis === 'senyum_lebar' ? 46 : jenis === 'geram' ? 44 : 34) * (V ? V[0] : 1);
       const naik = jenis === 'cemberut' ? -6 : jenis === 'senyum_lebar' || jenis === 'senyum_kecil' ? 6 : 0;
-      const tinggi = 6 + o * 34;
+      const tinggi = 6 + o * 34 * (V ? V[1] : 1);
       ctx.beginPath(); ctx.moveTo(x - lebar, y - naik * 0.5);
       ctx.quadraticCurveTo(x, y - 8 + naik * 0.2, x + lebar, y - naik * 0.5);
       ctx.quadraticCurveTo(x + lebar * 0.7, y + tinggi, x, y + tinggi + 4);
