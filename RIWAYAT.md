@@ -48,6 +48,13 @@ Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-ag
 - Kendali hanya lewat studio; bot cuma kurir kabar.
 - TikTok manual (auto-post butuh audit TikTok; dipertimbangkan setelah v8 stabil).
 
+## Visi pemilik (17 Des 2026)
+
+> **Mesin ini autopilot. Pemilik hanya menyetujui hasil.**
+> **HP + gratis = nyata.** Semua dijalankan dari HP spesifikasi rendah, tanpa biaya tambahan.
+
+Setiap fitur baru diuji dengan pertanyaan: apakah ini mengurangi kerja pemilik, bisa dijalankan dari HP, dan tetap gratis?
+
 ## Rancangan: Mode Keseharian (disetujui 16 Des 2026, desain diserahkan ke Claude)
 
 Alasan: berita viral belum tentu ada tiap hari, dan video berita cepat basi; satir perilaku umum (makan, tidur, mandi, kerja, kos, ojol, belanja online, grup WA, tanggal tua, dll.) relate ke hampir semua lapisan dan tahan lama (evergreen).
@@ -58,6 +65,8 @@ Alasan: berita viral belum tentu ada tiap hari, dan video berita cepat basi; sat
 - **Antrean**: video berita selalu diposting lebih dulu (cepat basi); video keseharian jadi stok cadangan. Video berita yang mengendap >3 hari diberi tanda ⚠️ mulai basi.
 - **Produksi otomatis pagi**: ada berita skor tinggi → video berita; tidak ada → keseharian; stok keseharian <3 → tambah satu keseharian.
 - Aset tambahan: latar kamar tidur, kos-kosan, jalan macet.
+- **Porsi berita : keseharian (disetujui 17 Des)**: awal 50:50 berselang-seling; berita panas (🔥 tinggi & segar) didahulukan; bila berita terus-menerus, paksa 1 keseharian tiap 3 hari; slider **Porsi keseharian** (30/50/70%) di Setelan; disesuaikan lagi dari data YouTube setelah ±15 video publik (Fase 6).
+- **Dikerjakan di sesi yang sama dengan Wadah (multi-akun)**, setelah fondasi wadah jadi: keseharian = salah satu *sumber topik* milik wadah satir (di samping berita). Jangan dikerjakan paralel di sesi lain (file yang sama: worker.js, index.html, naskah.js).
 - **Autopilot**: mesin menjaga stok (mis. selalu 3 video siap tayang), cek tiap pagi, maks 2–3 produksi/hari (kuota). Pemilik cukup menonton & menyetujui.
   - Video berita: **wajib setuju manual** (risiko fakta/sensitif).
   - Video keseharian: opsi setuju otomatis ("tidak dihapus dalam 12 jam = setuju"), diaktifkan setelah ±2 minggu hasil terbukti konsisten.
