@@ -135,7 +135,9 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
     <div class="kartu">
       <div style="font-weight:800;margin-bottom:6px">🧪 Uji gaya baru</div>
       <div class="redup" style="font-size:13px;margin-bottom:10px">Video uji dikirim ke Telegram dengan tombol 👎 Jelek • 🔁 Revisi • ✅ Terima. Tidak masuk antrean posting. Kotak topik di atas boleh diisi ide sendiri, kosongkan untuk ide acak.</div>
-      <div class="baris"><button class="tombol" id="bGayaBenda">🫖 Sketsa POV Benda</button><button class="tombol" id="bGayaHantu">👻 Hantu Apes</button></div>
+      <div class="baris" style="align-items:center"><button class="tombol" id="bGayaSenter">🔦 Senter</button><span class="redup" style="font-size:12px">baru • cerita seram ±100 dtk • pakai 3-4 panggilan teks Gemini</span></div>
+      <div class="baris" style="align-items:center;margin-top:8px"><button class="tombol" id="bGayaBenda">🫖 Sketsa POV Benda</button><span class="redup" style="font-size:12px">diterima • visual adegan masih perlu dipoles</span></div>
+      <div class="baris" style="display:none"><button class="tombol" id="bGayaHantu">👻 Hantu Apes</button><span class="redup" style="font-size:12px">diparkir (suara belum sinkron)</span></div>
     </div>
     <h2 id="hTren"><span class="isi">🔥 Tren Google hari ini</span></h2>
     <div class="tren-wadah" id="tren"><span class="redup">memuat…</span></div>
@@ -313,6 +315,7 @@ $('#bKeseharian').onclick = async () => {
   finally { tombol.disabled = false; tombol.innerHTML = asli; }
 };
 $('#bManual').onclick = () => { const t = $('#topikManual').value.trim(); if (t.length < 8) return toast('Tulis topik minimal 8 huruf'); produksi({ judul: t }, $('#bManual')).then((r) => r && ($('#topikManual').value = '')); };
+$('#bGayaSenter').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaSenter'), 'senter').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bGayaBenda').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaBenda'), 'benda').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bGayaHantu').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaHantu'), 'hantu').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bAuto').onclick = async () => { if (!BERITA) await muatBerita(); const b = BERITA.daftar.find((x) => !x.dipakai); if (!b) return toast('Tidak ada berita baru'); if (await tanya('Produksi otomatis', `Pakai berita teratas: "${b.judul}"?`, 'Produksi')) produksi(b, $('#bAuto')); };
