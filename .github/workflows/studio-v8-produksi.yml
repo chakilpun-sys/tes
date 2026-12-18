@@ -84,5 +84,6 @@ jobs:
             studio-v8/keluaran/*/*.mp4
             studio-v8/keluaran/*/*.jpg
             studio-v8/keluaran/*/*.json
+            studio-v8/keluaran/*/narasi-diagnosis.mp3
           retention-days: 7
           if-no-files-found: ignore

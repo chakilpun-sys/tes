@@ -44,11 +44,39 @@ function energiDb(x, hop) {
 }
 const persentil = (arr, p) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
 
+
+/** Cocokkan celah sunyi dengan tanda baca di naskah. Kembali: N-1 celah batas kalimat, atau null bila gagal. */
+function cocokkanTanda(celah, kalimat, hurufKal, awal, akhir) {
+  const N = kalimat.length; const G = celah.length; const span = Math.max(1, akhir - awal);
+  const tot = hurufKal.reduce((a, b) => a + b, 0) + 6 * N;
+  // daftar tanda: koma dalam kalimat (jeda kecil) dan akhir kalimat (jeda batas), dengan perkiraan posisi menurut jumlah huruf
+  const tanda = []; let kum = 0;
+  for (let k = 0; k < N; k++) {
+    const t = kalimat[k].replace(/\s+$/g, ''); let hrf = 0; const ws = t.split(/\s+/);
+    ws.forEach((w, wi) => { hrf += w.replace(/[^\p{L}\p{N}]/gu, '').length; if (wi < ws.length - 1 && /[,;:\u2013\u2014]$/.test(w)) tanda.push({ akhir: false, e: awal + ((kum + hrf + 6 * k) / tot) * span }); });
+    kum += hurufKal[k]; if (k < N - 1) tanda.push({ akhir: true, k, e: awal + ((kum + 6 * (k + 1)) / tot) * span });
+  }
+  const M = tanda.length; if (M < N - 1) return null;
+  const cocok = (i, g) => { const dt = (celah[g].c - tanda[i].e) / 100; return (dt / 0.9) * (dt / 0.9) - (tanda[i].akhir ? 0.6 : 0) * Math.log(celah[g].len); };
+  const lewatTanda = (i) => (tanda[i].akhir ? 4 : 0.35); const lewatCelah = 0.5;
+  const D = Array.from({ length: M + 1 }, () => new Float64Array(G + 1).fill(Infinity)); const B = Array.from({ length: M + 1 }, () => new Int8Array(G + 1));
+  D[0][0] = 0;
+  for (let i = 0; i <= M; i++) for (let g = 0; g <= G; g++) {
+    const v = D[i][g]; if (!isFinite(v)) continue;
+    if (i < M && g < G && v + cocok(i, g) < D[i + 1][g + 1]) { D[i + 1][g + 1] = v + cocok(i, g); B[i + 1][g + 1] = 1; }
+    if (i < M && v + lewatTanda(i) < D[i + 1][g]) { D[i + 1][g] = v + lewatTanda(i); B[i + 1][g] = 2; }
+    if (g < G && v + lewatCelah < D[i][g + 1]) { D[i][g + 1] = v + lewatCelah; B[i][g + 1] = 3; }
+  }
+  const hasil = new Array(N - 1).fill(null); let i = M, g = G;
+  while (i > 0 || g > 0) { const b = B[i][g]; if (b === 1) { if (tanda[i - 1].akhir) hasil[tanda[i - 1].k] = celah[g - 1]; i--; g--; } else if (b === 2) i--; else if (b === 3) g--; else break; }
+  return hasil.every((h) => h) ? hasil : null;
+}
+
 /**
  * Cari batas kalimat & waktu kata dari audio narasi.
  * x: Float32Array mono 48k, kalimat: [teks]. Kembali: { kalimat:[{mulai,selesai}], kata:[{w,mulai,selesai,kalimat}], diam:[{a,b}] }
  */
-function selaraskan(x, kalimat) {
+function selaraskan(x, kalimat, opsi = {}) {
   const hop = SR / 100; const e = energiDb(x, hop); const n = e.length;
   const puncak = persentil(e, 0.95); const ambang = Math.max(puncak - 34, -60);
   const bunyi = Array.from(e, (v) => v > ambang);
@@ -74,6 +102,37 @@ function selaraskan(x, kalimat) {
     const pilih = []; for (let k = N - 2; k >= 0 && g >= 0; k--) { pilih.unshift(g); g = dari[k][g]; }
     if (pilih.length === N - 1) batas = pilih.map((p) => celah[p]);
   }
+  // pengaman laju bicara: batas kalimat yang salah (jeda koma dikira batas kalimat) membuat satu kalimat
+  // dapat jatah waktu terlalu panjang dan kalimat lain terlalu pendek. Kalau laju antar kalimat tidak wajar,
+  // batas dicari ulang dengan syarat laju bicara tiap kalimat sama-sama wajar.
+  const diag = { celah: celah.length, kalimat: N, pengaman: 'tidak dipakai' };
+  const hurufKal = kalimat.map((k) => k.replace(/[^\p{L}\p{N}]/gu, '').length);
+  const lajuDari = (bt) => hurufKal.map((h, k) => { const m = k === 0 ? awal : bt[k - 1].b; const s = k === N - 1 ? akhir + 1 : bt[k].a; return h / Math.max(0.2, (s - m) / 100); });
+  const simpang = (r) => { const pakai = r.filter((_, k) => hurufKal[k] >= 15); if (pakai.length < 2) return 0; const md = persentil(pakai, 0.5); return Math.max(...pakai.map((v) => Math.abs(Math.log(v / md)))); };
+  if (!opsi.tanpaPengaman && N > 2 && batas.length === N - 1 && batas[0].len > 0) {
+    const r1 = lajuDari(batas); const d1 = simpang(r1); diag.laju = r1.map((v) => Math.round(v * 10) / 10); diag.simpang = Math.round(d1 * 100) / 100;
+    if (d1 > Math.log(1.4)) { // satu kalimat >40% lebih cepat atau lebih lambat dari tengah
+      // calon A: cocokkan jeda terdeteksi dengan tanda baca di naskah (koma = jeda dalam, titik = batas kalimat)
+      const bTanda = cocokkanTanda(celah, kalimat, hurufKal, awal, akhir);
+      if (bTanda) { const rT = lajuDari(bTanda); const dT = simpang(rT); diag.tandaBaca = { simpang: Math.round(dT * 100) / 100, batas: bTanda.map((b) => b.a / 100) }; if (dT < d1 * 0.8) { diag.pengaman = 'dipakai (tanda baca)'; diag.batasLama = batas.map((b) => b.a / 100); batas = bTanda; } }
+    }
+    if (diag.pengaman === 'tidak dipakai' && d1 > Math.log(1.4)) { // calon B: sebaran laju bicara
+      const G = celah.length; const totH = hurufKal.reduce((a, b) => a + b, 0); const R = totH / Math.max(1, akhir - awal);
+      const seg = (k, gp, g) => { const m = gp < 0 ? awal : celah[gp].b; const s = g < 0 ? akhir + 1 : celah[g].a; const dur = (s - m) / 100; if (dur < 0.25) return 1e3; const l = Math.log((hurufKal[k] / dur) / R); return 4 * l * l; };
+      const bonus = (g) => -Math.log(celah[g].len) * 0.9;
+      const f = Array.from({ length: N - 1 }, () => new Float64Array(G).fill(Infinity)); const bk = Array.from({ length: N - 1 }, () => new Int32Array(G).fill(-1));
+      for (let g = 0; g < G; g++) f[0][g] = seg(0, -1, g) + bonus(g);
+      for (let k = 1; k < N - 1; k++) for (let g = k; g < G; g++) for (let gp = k - 1; gp < g; gp++) { const v = f[k - 1][gp] + seg(k, gp, g) + bonus(g); if (v < f[k][g]) { f[k][g] = v; bk[k][g] = gp; } }
+      let gb = -1, vb = Infinity; for (let g = 0; g < G; g++) { const v = f[N - 2][g] + seg(N - 1, g, -1); if (v < vb) { vb = v; gb = g; } }
+      const pil = []; for (let k = N - 2, g = gb; k >= 0 && g >= 0; k--) { pil.unshift(g); g = bk[k][g]; }
+      if (pil.length === N - 1) {
+        const bt2 = pil.map((q) => celah[q]); const r2 = lajuDari(bt2); const d2 = simpang(r2);
+        diag.pengaman = d2 < d1 * 0.8 ? 'dipakai (laju)' : 'dicoba, tidak lebih baik'; diag.lajuBaru = r2.map((v) => Math.round(v * 10) / 10); diag.simpangBaru = Math.round(d2 * 100) / 100;
+        diag.batasLama = batas.map((b) => b.a / 100); diag.batasBaru = bt2.map((b) => b.a / 100);
+        if (d2 < d1 * 0.8) batas = bt2;
+      }
+    } else if (diag.pengaman === 'tidak dipakai') diag.pengaman = 'tidak perlu';
+  }
   if (batas.length !== N - 1) batas = harap.map((h) => ({ a: Math.round(h), b: Math.round(h), c: h, len: 0 }));
   const kal = []; for (let k = 0; k < N; k++) { const m = k === 0 ? awal : batas[k - 1].b; const s = k === N - 1 ? akhir + 1 : batas[k].a; kal.push({ mulai: m, selesai: Math.max(m + 5, s) }); }
   // kata: dibagi menurut frame berbunyi di dalam kalimat
@@ -86,7 +145,7 @@ function selaraskan(x, kalimat) {
     ws.forEach((w, wi) => { const i0 = Math.floor((c / tb) * fr.length); c += bw[wi]; const i1 = Math.max(i0, Math.min(fr.length - 1, Math.floor((c / tb) * fr.length) - 1)); kata.push({ w, mulai: fr[i0] / 100, selesai: (fr[i1] + 1) / 100, kalimat: ki }); });
   });
   const diam = celah.map((c) => ({ a: c.a / 100, b: c.b / 100 }));
-  return { kalimat: kal.map((k) => ({ mulai: k.mulai / 100, selesai: k.selesai / 100 })), kata, diam, awal: awal / 100, akhir: (akhir + 1) / 100 };
+  return { kalimat: kal.map((k) => ({ mulai: k.mulai / 100, selesai: k.selesai / 100 })), kata, diam, awal: awal / 100, akhir: (akhir + 1) / 100, diag };
 }
 
 /** Pangkas jeda: awal 0,08 dtk; jeda antar kalimat 0,16 dtk; jeda dalam kalimat maks 0,22 dtk. */
@@ -151,6 +210,11 @@ function olahNarasi(pcm, rate, kalimat, opsi = {}) {
     }
   }
   const fileNarasi = path.join(dir, 'narasi.wav'); tulisWav(fileNarasi, [y]);
+  // diagnosis (ikut tersimpan di hasil uji): jeda yang terdeteksi, batas kalimat terpilih, laju bicara per kalimat
+  try {
+    fs.writeFileSync(path.join(dir, 'selaras-diagnosis.json'), JSON.stringify({ ...sel.diag, diam: sel.diam.map((d) => [d.a, d.b]), awal: sel.awal, akhir: sel.akhir, kalimatMentah: sel.kalimat, kalimatAkhir: kal, teks: kalimat }));
+    ff(['-i', bersih, '-ac', '1', '-b:a', '48k', path.join(dir, 'narasi-diagnosis.mp3')]);
+  } catch (e) { console.warn('[selaras] diagnosis gagal disimpan: ' + e.message); }
   return { file: fileNarasi, y, waktu: { kalimat: kal, kata, durasi: y.length / SR, amplop: amplopDari(y, 30), amplopFps: 30 } };
 }
 
