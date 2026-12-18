@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.12.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.12.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -345,7 +345,7 @@ async function cronJam(env) {
       else if (pilih) { await mulaiProduksi(env, pilih, 'otomatis'); await kirimPesan(env, `🤖 Produksi otomatis pagi dimulai\n<b>${esc(pilih.judul)}</b> (🔥${pilih.skor})`); }
       // autopilot: isi stok dengan keseharian (maks 1 tambahan per hari, total 2 produksi/hari)
       if (s.autopilot) {
-        const kj = await keadaanJob(env); const stok = hitungStok(await semuaVideo(env)); const target = Number(s.targetStok) || 5;
+        const kj = await keadaanJob(env); const stok = hitungStok(await semuaVideo(env)); const target = Math.min(30, Math.max(1, Number(s.targetStok) || 5));
         if (kj.gagalTerbaru && /kuota|habis/i.test(kj.pesanGagal)) await kirimPesan(env, `🛑 Autopilot: kuota Gemini habis, tidak menambah produksi hari ini. Stok ${stok}/${target}.`);
         else if (stok + kj.jalan < target) { await mulaiProduksi(env, { judul: '' }, 'autopilot', 'satir', 'keseharian'); await kirimPesan(env, `🤖 Autopilot mengisi stok: 🏠 keseharian. Stok ${stok}/${target}, sedang dibuat ${kj.jalan + 1}.`); }
         else await kirimPesan(env, `🤖 Autopilot: stok ${stok}/${target}, cukup. Tidak ada tambahan.`);
