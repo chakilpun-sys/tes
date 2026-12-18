@@ -144,8 +144,12 @@ async function main() {
     renderSampul(M, story, fileSampul);
 
     // ---------------------------------------------------------- 6. metadata
+    // mutu jadwal suara: laju bicara tiap kalimat (huruf/dtk); dipakai Worker untuk keputusan terima otomatis
+    const lajuKal = story.kalimat.map((k) => ({ h: String(k.teks).replace(/[^\p{L}\p{N}]/gu, '').length, d: Math.max(0.2, k.selesai - k.mulai) })).filter((k) => k.h >= 15).map((k) => k.h / k.d).sort((a, b) => a - b);
+    const tengah = lajuKal.length ? lajuKal[Math.floor(lajuKal.length / 2)] : 0;
+    const mutu = { laju: lajuKal.map((v) => Math.round(v * 10) / 10), simpang: tengah ? Math.round(Math.max(...lajuKal.map((v) => Math.abs(Math.log(v / tengah)))) * 100) / 100 : 0, jumlahKalimat: story.kalimat.length };
     const meta = {
-      id, job: jobId, profil: prof.nama, sumber: topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
+      mutu, id, job: jobId, profil: prof.nama, sumber: topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
       durasi: Math.round(story.durasi * 10) / 10, adegan: story.adegan.map((a) => a.templat), suasana, bgm: sumberBgm, suara: setelan.suara,
       versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan
     };

@@ -176,3 +176,12 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Uji server pagar bahasa/keseharian sudah dilakukan di cabang keseharian; uji gabungan di main belum (Worker perlu dipasang ulang agar fitur keseharian aktif).
 - Berikutnya: uji 1 video keseharian di main -> autopilot stok -> uji ulang Senter -> aturan durasi gaya cerita panjang -> Fase 6 -> Wadah.
 
+## v8.11.0 — Autopilot stok (CABANG autopilot, 19 Des 2026)
+- Disetujui user 19 Des: terima otomatis, target stok 5, produksi berita 1/hari tetap, tombol Tahan sebagai pengaman, dijalankan dulu ±1 minggu sambil dipantau.
+- Setelan baru: `autopilot` (mati bawaan; dinyalakan user di Setelan > Jadwal) dan `targetStok` (3/5/7). Autopilot menyalakan produksi pagi juga.
+- Alur: pagi (jam produksi) 1 video berita/keseharian sesuai porsi + 1 keseharian tambahan bila stok+sedang dibuat < target (maks 2 produksi/hari; berhenti bila job terbaru gagal karena kuota). Video selesai diperiksa `lolosMutu` (satir, tidak sensitif, durasi 15-60 dtk, kalimat >=5, simpangan laju bicara <=0,41, catatan tanpa "bahasa masih berat"/"gagal"); lolos -> status antre + pesan Telegram dengan tombol Tahan (callback `o:tahan:id`, kembali ke Menunggu); tidak lolos -> tetap Menunggu + pesan alasan.
+- Cadangan 19.00: antrean kosong -> video keseharian Menunggu tertua yang lolos pemeriksaan diposting; kalau tidak ada, pesan Telegram.
+- Pipeline: `meta.mutu` = laju bicara per kalimat + simpangan.
+- Teruji lokal (Worker dengan KV & Telegram tiruan, 9 pemeriksaan). Belum teruji: pesan Telegram & tombol Tahan di HP asli, siklus penuh beberapa hari.
+- Tidak dilakukan otomatis: penilaian lucu/tidaknya video.
+

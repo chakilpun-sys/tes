@@ -17,14 +17,14 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.10.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.11.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
 const SETELAN_BAWAAN = {
   suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, volBgm: 0.3, bgm: 'auto',
   jamPosting: 19, postingAktif: true, platform: { youtube: true, facebook: true, tiktok: true },
-  otomatis: false, jamOtomatis: 6, porsiKeseharian: 50, channel: 'Setengah Sadar', channelPendek: 'KSS', privasiYoutube: 'public'
+  otomatis: false, jamOtomatis: 6, porsiKeseharian: 50, autopilot: false, targetStok: 5, channel: 'Setengah Sadar', channelPendek: 'KSS', privasiYoutube: 'public'
 };
 
 // ====================================================================== util
@@ -275,6 +275,34 @@ async function posting(env, v, cara) {
   return v;
 }
 
+// ====================================================================== autopilot
+/** Pemeriksaan otomatis sebelum video boleh diterima sendiri. Kembali { ok, alasan }. */
+function lolosMutu(v) {
+  const a = [];
+  if (v.profil && v.profil !== 'satir') a.push('bukan gaya satir');
+  if (v.sensitif) a.push('topik sensitif');
+  if (!(v.durasi >= 15 && v.durasi <= 60)) a.push('durasi ' + v.durasi + ' dtk di luar 15-60');
+  if (!v.mutu) a.push('tanpa data jadwal suara');
+  else {
+    if (v.mutu.jumlahKalimat < 5) a.push('kalimat terlalu sedikit');
+    if (v.mutu.simpang > 0.41) a.push('jadwal suara tidak rata (simpang ' + v.mutu.simpang + ')');
+  }
+  if ((v.catatan || []).some((c) => /bahasa masih berat|gagal/i.test(String(c)))) a.push('catatan naskah: ' + (v.catatan || []).filter((c) => /bahasa masih berat|gagal/i.test(String(c))).join('; ').slice(0, 120));
+  return { ok: a.length === 0, alasan: a.join('; ') };
+}
+/** Job produksi yang masih jalan (dalam 40 menit terakhir) dan apakah job terbaru gagal. */
+async function keadaanJob(env) {
+  const ids = (await kvGet(env, 'jobs', [])).slice(0, 8); let jalan = 0, gagalTerbaru = false, pesanGagal = '';
+  for (let i = 0; i < ids.length; i++) {
+    const j = await kvGet(env, 'job:' + ids[i]); if (!j) continue;
+    const baru = Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3;
+    if (j.tahap !== 'selesai' && j.tahap !== 'gagal' && baru) jalan++;
+    if (i === 0 && j.tahap === 'gagal') { gagalTerbaru = true; pesanGagal = j.pesan || ''; }
+  }
+  return { jalan, gagalTerbaru, pesanGagal };
+}
+const hitungStok = (vs) => vs.filter((v) => v.status === 'antre').length;
+
 async function cronJam(env) {
   await rapikanBot(env).catch(() => {});
   const s = await setelan(env); const jam = sekarangWib().getUTCHours(); const hari = tanggalWib();
@@ -286,12 +314,17 @@ async function cronJam(env) {
     const sudah = await kvGet(env, 'posting:' + hari);
     if (!lewati && !sudah) {
       const antre = urutAntrean(await semuaVideo(env));
-      if (antre.length) await posting(env, antre[0], 'jadwal');
-      else await kirimPesan(env, `⏰ Jam posting ${s.jamPosting}.00, tapi antrean kosong. Setujui video dulu ya.`);
+      if (antre.length) { await posting(env, antre[0], 'jadwal'); if (s.autopilot) await kirimPesan(env, `📤 Memposting: <b>${esc(antre[0].judul)}</b>\nStok tersisa ${antre.length - 1} video (target ${s.targetStok}).`); }
+      else {
+        // cadangan autopilot: video keseharian yang masih menunggu dan lolos pemeriksaan
+        const cad = s.autopilot ? (await semuaVideo(env)).filter((v) => v.status === 'menunggu' && (!v.profil || v.profil === 'satir') && v.sumber === 'keseharian' && lolosMutu(v).ok).sort((a, b) => Date.parse(a.dibuat) - Date.parse(b.dibuat))[0] : null;
+        if (cad) { await kirimPesan(env, `🛟 Antrean kosong, memakai cadangan: <b>${esc(cad.judul)}</b>`); await posting(env, cad, 'jadwal'); }
+        else await kirimPesan(env, `⏰ Jam posting ${s.jamPosting}.00, tapi antrean kosong${s.autopilot ? ' dan tidak ada cadangan yang lolos' : '. Setujui video dulu ya'}.`);
+      }
     }
   }
   // produksi otomatis harian
-  if (s.otomatis && jam === Number(s.jamOtomatis)) {
+  if ((s.otomatis || s.autopilot) && jam === Number(s.jamOtomatis)) {
     const tanda = 'otomatis:' + hari;
     if (!(await kvGet(env, tanda))) {
       await kvPut(env, tanda, true, 2 * 86400);
@@ -301,6 +334,13 @@ async function cronJam(env) {
       const sumber = pilihSumber({ porsi: Number(s.porsiKeseharian) || 50, riwayat, adaBerita: !!pilih, beritaPanas: !!pilih && pilih.skor >= 60 });
       if (sumber === 'keseharian') { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, '🤖 Produksi otomatis pagi dimulai\n🏠 Keseharian (ide dari bank)'); }
       else if (pilih) { await mulaiProduksi(env, pilih, 'otomatis'); await kirimPesan(env, `🤖 Produksi otomatis pagi dimulai\n<b>${esc(pilih.judul)}</b> (🔥${pilih.skor})`); }
+      // autopilot: isi stok dengan keseharian (maks 1 tambahan per hari, total 2 produksi/hari)
+      if (s.autopilot) {
+        const kj = await keadaanJob(env); const stok = hitungStok(await semuaVideo(env)); const target = Number(s.targetStok) || 5;
+        if (kj.gagalTerbaru && /kuota|habis/i.test(kj.pesanGagal)) await kirimPesan(env, `🛑 Autopilot: kuota Gemini habis, tidak menambah produksi hari ini. Stok ${stok}/${target}.`);
+        else if (stok + kj.jalan < target) { await mulaiProduksi(env, { judul: '' }, 'autopilot', 'satir', 'keseharian'); await kirimPesan(env, `🤖 Autopilot mengisi stok: 🏠 keseharian. Stok ${stok}/${target}, sedang dibuat ${kj.jalan + 1}.`); }
+        else await kirimPesan(env, `🤖 Autopilot: stok ${stok}/${target}, cukup. Tidak ada tambahan.`);
+      }
     }
   }
 }
@@ -320,6 +360,12 @@ async function terimaLapor(env, d) {
   if (d.tahap === 'selesai' && d.video) {
     j.video = d.video.id;
     await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' });
+    const st = await setelan(env);
+    if (st.autopilot && (!d.video.profil || d.video.profil === 'satir')) {
+      const cek = lolosMutu(d.video);
+      if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kirimPesan(env, `🤖 <b>Diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk • ${d.video.sumber === 'keseharian' ? '🏠 keseharian' : '📰 berita'}\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
+      else await kirimPesan(env, `⚠️ <b>Tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nPeriksa di studio → Menunggu.`);
+    }
     if (d.video.ideId) { const kh = await kvGet(env, 'khDipakai', []); if (!kh.includes(d.video.ideId)) { kh.push(d.video.ideId); await kvPut(env, 'khDipakai', kh.slice(-200)); } }
   }
   await kvPut(env, 'job:' + d.job, j, 7 * 86400);
@@ -369,7 +415,12 @@ async function terimaTelegram(req, env, p) {
     else await tg(env, 'editMessageText', { chat_id: pesan.chat.id, message_id: pesan.message_id, text: isi.slice(0, 4000), reply_markup: { inline_keyboard: [] } });
   };
   try {
-    if (aksi === 'jelek') { await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Dihapus' }); await ubah('👎 Dinilai jelek, video dihapus.'); }
+    if (aksi === 'tahan') {
+      const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
+      if (v.status !== 'antre') { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Sudah tidak di antrean' }); await ubah('ℹ️ Video ini sudah tidak ada di antrean (status: ' + v.status + ').'); return teks('ok'); }
+      v.status = 'menunggu'; delete v.disetujui; await simpanVideo(env, v);
+      await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ditahan' }); await ubah('✋ Ditahan: kembali ke Menunggu, tidak akan tayang sebelum kamu terima.');
+    } else if (aksi === 'jelek') { await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Dihapus' }); await ubah('👎 Dinilai jelek, video dihapus.'); }
     else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah('🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ' + (r.job || '-')); }
     else if (aksi === 'terima') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
