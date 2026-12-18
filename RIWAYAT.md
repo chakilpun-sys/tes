@@ -185,3 +185,9 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Teruji lokal (Worker dengan KV & Telegram tiruan, 9 pemeriksaan). Belum teruji: pesan Telegram & tombol Tahan di HP asli, siklus penuh beberapa hari.
 - Tidak dilakukan otomatis: penilaian lucu/tidaknya video.
 
+## v8.12.0 — Variasi visual (19 Des 2026, sudah di main)
+- Pertanyaan user: kenapa visual terasa templat (koran-grafik, ojol di warung). Jawab: hanya 14 templat, 15 kostum, 16 latar; Gemini cenderung memilih yang aman; tidak ada pelacak pengulangan antar video.
+- Dikerjakan: (1) `meta.visual` (templat, latar, kostum) disimpan tiap video; Worker meringkas 5 video satir terakhir (`riwayatVisual`, video lama dipakai daftar `adegan`-nya) dan mengirimnya ke pipeline; sutradara diberi aturan variasi (kurangi templat/latar/kostum yang sering, hook beda dari video terakhir). (2) Aturan gaya visual berbeda: keseharian (rumah/kantor/jalan, tanpa studio berita/podium) vs berita.
+- Uji server 1 video keseharian dengan riwayat tiruan: hook headline (bukan studio_berita), latar jalan_kota/ruang_tamu, kostum karyawan/pedagang/emak (tanpa ojol/presenter). Berupa aturan di prompt, bukan paksaan kode; Gemini masih bisa melanggar.
+- Ditunda (kalau perlu mengejar tren): tambah templat baru, kostum baru, latar baru.
+
