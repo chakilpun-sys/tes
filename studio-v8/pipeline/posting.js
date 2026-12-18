@@ -55,7 +55,7 @@ async function keFacebook(file, meta) {
   const data = fs.readFileSync(file);
   const r2 = await (await fetch(r1.upload_url, { method: 'POST', headers: { authorization: 'OAuth ' + tok, offset: '0', file_size: String(data.length) }, body: data })).json();
   if (!r2.success) throw new Error('FB unggah: ' + JSON.stringify(r2).slice(0, 300));
-  const q = new URLSearchParams({ upload_phase: 'finish', video_id: r1.video_id, video_state: 'PUBLISHED', description: deskripsi(meta).slice(0, 2000), access_token: tok });
+  const q = new URLSearchParams({ upload_phase: 'finish', video_id: r1.video_id, video_state: meta.uji ? 'DRAFT' : 'PUBLISHED', description: deskripsi(meta).slice(0, 2000), access_token: tok });
   const r3 = await (await fetch(`${G}/${page}/video_reels?${q}`, { method: 'POST' })).json();
   if (!r3.success) throw new Error('FB selesai: ' + JSON.stringify(r3).slice(0, 300));
   return { ok: true, url: `https://www.facebook.com/reel/${r1.video_id}`, id: r1.video_id };
@@ -90,8 +90,18 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const repo = env('GITHUB_REPOSITORY'); const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
   try {
-    const file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
-    const meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
+    let file, meta;
+    if (id === 'uji-panjang') {
+      // video uji 100 dtk dibuat di sini (tanpa gudang, tanpa kuota Gemini): mengetes unggah >90 dtk
+      file = path.join(dir, 'uji-panjang.mp4');
+      require('child_process').execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=720x1280:rate=30:duration=100', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=100', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '32', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-af', 'volume=0.1', '-movflags', '+faststart', file]);
+      meta = { id, judul: 'UJI durasi panjang (hapus saja)', caption: 'Video uji teknis, abaikan.', tagar: ['uji'], durasi: 100, uji: true };
+    } else {
+      file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
+      meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
+    }
+    // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)
+    if (meta.uji) { process.env.PRIVASI = 'private'; console.log('[uji] YouTube=Pribadi, Facebook=Draf, TikTok tidak dikirim'); }
     const tugas = [['youtube', keYoutube], ['facebook', keFacebook]];
     for (const [nama, fn] of tugas) {
       if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
@@ -101,9 +111,9 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       }
       console.log(nama, JSON.stringify(hasil[nama]));
     }
-    const tiktokAktif = platform.tiktok !== false;
+    const tiktokAktif = platform.tiktok !== false && !meta.uji;
     hasil.tiktok = await kabariTelegram(file, meta, hasil, tiktokAktif).catch((e) => ({ ok: false, pesan: e.message }));
-    if (!tiktokAktif) hasil.tiktok = { ok: false, lewati: true, pesan: 'dimatikan di setelan' };
+    if (!tiktokAktif) hasil.tiktok = { ok: false, lewati: true, pesan: meta.uji ? 'uji: tidak dikirim' : 'dimatikan di setelan' };
     const ok = Object.values(hasil).some((h) => h.ok && h.url);
     await kirim.lapor({ jenis: 'posting', id, ok, hasil });
     if (!ok) process.exitCode = 1;
