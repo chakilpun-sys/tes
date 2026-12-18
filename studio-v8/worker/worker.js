@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.11.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.12.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -170,6 +170,14 @@ async function kumpulkanBerita(env, paksa = false) {
 }
 
 // ====================================================================== produksi & antrean
+/** Ringkasan visual 5 video satir terakhir (templat, latar, kostum, hook) untuk aturan variasi di sutradara. */
+async function riwayatVisual(env) {
+  const vs = (await semuaVideo(env)).filter((v) => (!v.profil || v.profil === 'satir') && (v.visual || v.adegan) && v.status !== 'dihapus').sort((a, b) => Date.parse(b.dibuat) - Date.parse(a.dibuat)).slice(0, 5);
+  if (vs.length < 2) return null;
+  const vis = (v) => v.visual || { templat: v.adegan || [] };
+  const hit = (arr) => arr.reduce((o, k) => ({ ...o, [k]: (o[k] || 0) + 1 }), {});
+  return { video: vs.length, templat: hit(vs.flatMap((v) => vis(v).templat || [])), latar: hit(vs.flatMap((v) => vis(v).latar || [])), kostum: hit(vs.flatMap((v) => vis(v).kostum || [])), hook: vs.slice(0, 1).map((v) => (vis(v).templat || [])[0]).filter(Boolean) };
+}
 async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumber = 'berita') {
   const s = await setelan(env);
   const job = 'j' + Date.now().toString(36);
@@ -178,7 +186,8 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   const keseharian = sumber === 'keseharian' && profil === 'satir';
   if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
   if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
-  const setel = { profil, ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
+  const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
+  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
   await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) });
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));

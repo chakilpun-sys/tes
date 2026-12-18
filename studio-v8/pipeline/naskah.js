@@ -116,10 +116,35 @@ Jawab JSON: {"calon":[{"sudut":"...","kalimat":["...","..."],"skor_lucu":7,"alas
 }
 
 /** Langkah 3: editor + sutradara. */
+
+/** Aturan variasi visual untuk sutradara: hindari pengulangan dari 5 video terakhir + gaya visual per jenis video. */
+function aturanVisual(topik, setelan = {}) {
+  const r = setelan.riwayatVisual || null; const baris = [];
+  if (topik && topik.keseharian) {
+    baris.push('GAYA VISUAL KESEHARIAN (video ini tentang kebiasaan sehari-hari, BUKAN berita):',
+      '- Hindari studio_berita, podium, dan grafik/angka kecuali benar-benar lucu. Utamakan lokasi, dialog, hp_komentar, banding, daftar, reaksi.',
+      '- Hook (kalimat 1) pakai lokasi, reaksi, atau hp_komentar, bukan presenter berita.',
+      '- Latar utamakan rumah/kantor/jalan sehari-hari: ruang_tamu, dapur, ruang_rapat, jalan_kota, warung_kopi, sekolah. Tokoh utamakan warga, emak, karyawan, mahasiswa, netizen.');
+  } else {
+    baris.push('GAYA VISUAL BERITA: boleh studio_berita, headline, grafik, angka, podium bila cocok, tetapi tetap ikuti aturan variasi di bawah.');
+  }
+  if (r && r.video >= 2) {
+    const urut = (o) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} (${v}x)`).join(', ');
+    baris.push(`VARIASI ANTAR VIDEO (dari ${r.video} video terakhir; supaya video ini tidak terasa sama):`,
+      `- Templat paling sering dipakai: ${urut(r.templat) || '-'}. Kurangi yang muncul di sebagian besar video; pilih templat lain yang belum sering.`,
+      `- Latar yang sudah sering: ${urut(r.latar) || '-'}. Pilih latar lain dari daftar LATAR; boleh mengulang hanya bila topik mewajibkan.`,
+      `- Kostum yang sudah sering: ${urut(r.kostum) || '-'}. Utamakan kostum lain.`,
+      `- Hook video terakhir memakai: ${(r.hook || []).join(', ') || '-'}. Jangan memakai templat hook yang sama dengan video terakhir.`);
+  }
+  return baris.join('\n');
+}
+
 async function sutradarai(topik, fakta, calon, setelan = {}) {
   const prompt = `${PERSONA}
 
 ${PANDUAN_ADEGAN}
+
+${aturanVisual(topik, setelan)}
 
 TOPIK: ${topik.judul}
 FAKTA:
@@ -422,4 +447,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
