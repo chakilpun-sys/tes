@@ -90,8 +90,16 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const repo = env('GITHUB_REPOSITORY'); const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
   try {
-    const file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
-    const meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
+    let file, meta;
+    if (id === 'uji-panjang') {
+      // video uji 100 dtk dibuat di sini (tanpa gudang, tanpa kuota Gemini): mengetes unggah >90 dtk
+      file = path.join(dir, 'uji-panjang.mp4');
+      require('child_process').execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=720x1280:rate=30:duration=100', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=100', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '32', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-af', 'volume=0.1', '-movflags', '+faststart', file]);
+      meta = { id, judul: 'UJI durasi panjang (hapus saja)', caption: 'Video uji teknis, abaikan.', tagar: ['uji'], durasi: 100, uji: true };
+    } else {
+      file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
+      meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
+    }
     // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)
     if (meta.uji) { process.env.PRIVASI = 'private'; console.log('[uji] YouTube=Pribadi, Facebook=Draf, TikTok tidak dikirim'); }
     const tugas = [['youtube', keYoutube], ['facebook', keFacebook]];
