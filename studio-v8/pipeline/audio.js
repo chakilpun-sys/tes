@@ -151,6 +151,38 @@ function selaraskan(x, kalimat, opsi = {}) {
       }
     } else if (diag.pengaman === 'tidak dipakai') diag.pengaman = 'tidak perlu';
   }
+  // perbaikan kalimat tergabung: model suara kadang membaca dua kalimat tanpa jeda sama sekali, sehingga tidak ada celah untuk dijadikan batas
+  // (satu kalimat dapat jatah sangat panjang, kalimat lain nyaris 0 detik, semua adegan sesudahnya bergeser). Hanya jalan bila sebaran laju
+  // jelas tidak wajar (simpang > ln 2,2; kasus normal < 0,65), dan hanya dipakai bila hasilnya memperbaiki sebaran.
+  if (!opsi.tanpaPengaman && N > 2 && batas.length === N - 1) {
+    try {
+      const r0 = lajuDari(batas); const d0 = simpang(r0);
+      if (d0 > Math.log(2.2)) {
+        const pakai = r0.filter((_, k) => hurufKal[k] >= 15); const md = persentil(pakai, 0.5);
+        const buruk = r0.map((v, k) => v > md * 2 || v < md * 0.5 || ((k === N - 1 ? akhir + 1 : batas[k].a) - (k === 0 ? awal : batas[k - 1].b)) < 25);
+        const batas2 = batas.map((b) => ({ ...b })); const catat = [];
+        for (let k = 0; k < N;) {
+          if (!buruk[k]) { k++; continue; }
+          let q = k; while (q + 1 < N && buruk[q + 1]) q++;
+          const m0 = k === 0 ? awal : batas2[k - 1].b, m1 = q === N - 1 ? akhir + 1 : batas2[q].a; // ujung rentang = batas tepercaya di luar kalimat bermasalah
+          const sk = []; for (let j = k; j <= q; j++) sk.push(kalimat[j].split(/\s+/).reduce((t, w) => t + suku(w.replace(/[^\p{L}]/gu, '')), 0));
+          const tot = sk.reduce((t, v) => t + v, 0); let kum = 0, prev = m0;
+          for (let j = k; j < q; j++) {
+            kum += sk[j - k]; const target = m0 + (kum / tot) * (m1 - m0);
+            let best = Math.round(target), bv = Infinity; // titik paling pelan (batas kata) di sekitar perkiraan, ±0,3 dtk
+            for (let f = Math.max(prev + 25, Math.round(target) - 30); f <= Math.min(m1 - 25, Math.round(target) + 30); f++) { const v = (e[f - 1] + e[f] + e[Math.min(n - 1, f + 1)]) / 3 + Math.abs(f - target) * 0.04; if (v < bv) { bv = v; best = f; } }
+            batas2[j] = { a: best, b: best, c: best, len: 0 }; prev = best;
+          }
+          catat.push(`kalimat ${k + 1}-${q + 1}`); k = q + 1;
+        }
+        if (catat.length) {
+          const r2 = lajuDari(batas2); const d2 = simpang(r2);
+          diag.perbaikanGabung = d2 < d0 * 0.7 ? 'dipakai: ' + catat.join(', ') : 'dicoba, tidak lebih baik'; diag.simpangSesudahGabung = Math.round(d2 * 100) / 100; diag.lajuSesudahGabung = r2.map((v) => Math.round(v * 10) / 10);
+          if (d2 < d0 * 0.7) batas = batas2;
+        }
+      }
+    } catch (err) { diag.perbaikanGabung = 'gagal: ' + String(err.message).slice(0, 80); }
+  }
   if (batas.length !== N - 1) batas = harap.map((h) => ({ a: Math.round(h), b: Math.round(h), c: h, len: 0 }));
   const kal = []; for (let k = 0; k < N; k++) { const m = k === 0 ? awal : batas[k - 1].b; const s = k === N - 1 ? akhir + 1 : batas[k].a; kal.push({ mulai: m, selesai: Math.max(m + 5, s) }); }
   // kata: dibagi menurut frame berbunyi di dalam kalimat

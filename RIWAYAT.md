@@ -218,3 +218,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - HASIL (run 50407901861): YouTube Pribadi OK (https://youtube.com/shorts/L0oWeRrgT8g), Facebook Draf OK (reel 1891314848553085). Facebook menerima video 100 dtk lewat API sebagai Draf.
 - BELUM terbukti: Facebook menerima video >90 dtk saat TAYANG publik (Draf bisa memakai pemeriksaan yang lebih longgar). Cabang "dilewati" di posting.js tetap menjaga bila ditolak.
 - TINDAKAN USER: hapus video Pribadi "UJI durasi panjang" di YouTube Studio dan draf Reel uji di Facebook (Meta Business Suite > Draf).
+
+## v8.13.1 — Perbaikan kalimat tergabung di penyelaras suara (19 Des 2026, ±06.45 WIB, disetujui user 06.27)
+- Laporan user: video Persib (id v2612190601kbz, run 50406558569) suara tidak singkron dari detik ±15. Diagnosis (artefak Actions): kalimat 5 dan 6 dibacakan model suara tanpa jeda yang terdeteksi (lantai noise ±-45 dB), jadi tidak ada celah untuk batas; kalimat 5 dapat 6,6 dtk, kalimat 6 hanya 0,05 dtk, adegan sesudahnya bergeser (simpang laju 2,61).
+- Perbaikan di `pipeline/audio.js` (`selaraskan`): bila simpang laju > ln 2,2 (kasus normal 0,17-0,61), kalimat dengan laju mustahil dikelompokkan, batas dalam rentang dihitung dari suku kata lalu digeser ke titik paling pelan (±0,3 dtk); dipakai hanya bila simpang turun >30%. Diagnosis baru: `perbaikanGabung`, `simpangSesudahGabung`.
+- Teruji (putar ulang pada audio asli, tanpa kuota): 7 audio dari artefak Actions. 6 audio normal hasilnya persis sama; Persib: batas kalimat 5/6 jadi 18,11 dtk (jeda nyata 17,70-18,12), simpang 2,61 -> 0,30, jumlah kata per kalimat cocok. Alat putar ulang: dipakai sesi ini di /tmp (tidak disimpan di repo).
+- BELUM teruji: produksi penuh dengan suara baru (nunggu kuota ±15.00); jenis kegagalan penyelaras lain (jeda tidak terdeteksi tapi laju masih tampak normal) tidak tercakup.
+- Video Persib yang sudah jadi TIDAK ikut diperbaiki; keputusan user (jangan disetujui / dibuat ulang).
+- Kembali bila bermasalah: `git revert` commit v8.13.1.
