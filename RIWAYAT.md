@@ -212,3 +212,9 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Autopilot tidak terpengaruh (hanya menerima satir 15-60 dtk).
 - Teruji: sintaks semua berkas; pemeriksa jumlah kata/kalimat dengan data tiruan. BELUM teruji: laju bicara nyata (angka 2,0 kata/dtk adalah perkiraan; cek durasi video cerita pertama dan sesuaikan `KATA_CERITA` di naskah.js), penolakan Facebook >90 dtk (baru terbukti saat ada posting panjang), produksi penuh dengan suara asli (nunggu kuota ±15.00).
 - Kembali bila bermasalah: `git revert` commit v8.13.0.
+
+## Uji unggah video >90 dtk (19 Des 2026, ±06.10 WIB, disetujui user 06.07; di akun Setengah Sadar)
+- Cabang `uji-posting` (digabung ke main): mode uji di `posting.js` untuk id `uji-panjang`: video 100 dtk dibuat di mesin Actions (ffmpeg), YouTube = Pribadi, Facebook = Draf, TikTok tidak dikirim. Langkah pasang ffmpeg di workflow posting hanya untuk id itu. Sesi pembangun tidak boleh menulis ke rilis gudang, jadi video uji tidak lewat gudang.
+- HASIL (run 50407901861): YouTube Pribadi OK (https://youtube.com/shorts/L0oWeRrgT8g), Facebook Draf OK (reel 1891314848553085). Facebook menerima video 100 dtk lewat API sebagai Draf.
+- BELUM terbukti: Facebook menerima video >90 dtk saat TAYANG publik (Draf bisa memakai pemeriksaan yang lebih longgar). Cabang "dilewati" di posting.js tetap menjaga bila ditolak.
+- TINDAKAN USER: hapus video Pribadi "UJI durasi panjang" di YouTube Studio dan draf Reel uji di Facebook (Meta Business Suite > Draf).
