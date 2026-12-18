@@ -199,3 +199,8 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - **Cabang lain (jangan diganggu)**: `uji-mulut-variasi` (mulut per huruf + variasi kamera, dari sesi lain; menyentuh naskah.js/storyboard.js, harus direkonsiliasi sebelum digabung), `feature/naskah` (prototipe lama).
 - **Aturan kerja**: skill `studio-hemat-aman` dan `alur-proyek-panjang` (panggil dengan mengetik / di awal sesi). Singkat: diskusi dulu, kerjakan setelah sepakat; file utuh; jangan buka kartu alat di chat; jujur soal yang belum teruji; satu fitur per giliran.
 
+## v8.12.1 — Setelan bisa dilipat + target stok bebas (19 Des 2026, 05.24 WIB, disetujui user)
+- Setelan: tiap bagian (Suara & naskah, Jadwal, Platform, Kanal, Sambungan) punya panah ▾, awal tertutup; ketuk judul untuk buka/tutup. Tombol Simpan tetap menyimpan semua bagian.
+- Target stok autopilot: kolom angka 1-30 (sebelumnya pilihan 3/5/7); di luar rentang atau kosong dipakai 5. Worker juga membatasi 1-30. Batas 2 produksi/hari tidak diubah.
+- Teruji: sintaks UI + Worker, logika lipat di DOM tiruan. Belum teruji: tampilan di HP asli (user cek setelah Worker terpasang). Tidak menyentuh produksi/posting.
+- Kembali bila bermasalah: `git revert` commit v8.12.1.
