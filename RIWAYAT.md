@@ -170,3 +170,9 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Diagnosis: hasil uji menyimpan `selaras-diagnosis.json` + `narasi-diagnosis.mp3` (ikut artefak Actions 7 hari).
 - Uji lokal (300 suara tiruan): jeda jelas 3 salah->3 salah; tumpang-tindih sedang 30->19 salah; tumpang-tindih berat 84->54 salah. Belum teruji dengan suara asli di server.
 - Urutan: uji server 1 video -> bila bersih gabung ke main -> baru gabung cabang keseharian (perlu rebase, cabang ini menyentuh audio.js, keseharian tidak).
+
+## Status gabung (18 Des 2026, malam)
+- main sekarang berisi: v8.9.1 perbaikan penyelaras (batas kalimat berbasis durasi suku kata; uji server 2x, user: "mendingan", tidak 100% singkron tapi diterima) + v8.10.0 Mode Keseharian, kunci cadangan, tombol Senter, pagar bahasa.
+- Uji server pagar bahasa/keseharian sudah dilakukan di cabang keseharian; uji gabungan di main belum (Worker perlu dipasang ulang agar fitur keseharian aktif).
+- Berikutnya: uji 1 video keseharian di main -> autopilot stok -> uji ulang Senter -> aturan durasi gaya cerita panjang -> Fase 6 -> Wadah.
+
