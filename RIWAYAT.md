@@ -3,6 +3,14 @@
 Repo **tes** = bengkel: tempat uji, eksperimen, dan catatan riwayat semua versi.
 Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-agent-studio`, akan diganti nama dan dibuat privat).
 
+
+## Alur kerja (disetujui 18 Des 2026, berlaku untuk proyek panjang)
+
+1. **Riwayat satu garis**: semua keputusan (termasuk yang dibatalkan) dan perubahan dicatat di file ini, bertanggal.
+2. **Satu ruang sesi**: satu sesi pembangun. Bila sesi sudah panjang, Claude menyarankan sesi baru, setelah tidak ada pekerjaan gantung (cabang tercatat, commit+push, paragraf serah terima di sini).
+3. **Bertahap**: pondasi → dinding → atap; tiap tahap punya tanda selesai. Saat menunggu (mis. kuota), boleh cicil pekerjaan yang tidak bergantung.
+Aturan lengkap: skill `alur-proyek-panjang` (umum) dan `studio-hemat-aman` (khusus studio).
+
 ## Peta versi
 
 | Versi | Sebutan | Ciri | Tempat | Status |
