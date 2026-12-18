@@ -3,6 +3,14 @@
 Repo **tes** = bengkel: tempat uji, eksperimen, dan catatan riwayat semua versi.
 Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-agent-studio`, akan diganti nama dan dibuat privat).
 
+
+## Alur kerja (disetujui 18 Des 2026, berlaku untuk proyek panjang)
+
+1. **Riwayat satu garis**: semua keputusan (termasuk yang dibatalkan) dan perubahan dicatat di file ini, bertanggal.
+2. **Satu ruang sesi**: satu sesi pembangun. Bila sesi sudah panjang, Claude menyarankan sesi baru, setelah tidak ada pekerjaan gantung (cabang tercatat, commit+push, paragraf serah terima di sini).
+3. **Bertahap**: pondasi → dinding → atap; tiap tahap punya tanda selesai. Saat menunggu (mis. kuota), boleh cicil pekerjaan yang tidak bergantung.
+Aturan lengkap: skill `alur-proyek-panjang` (umum) dan `studio-hemat-aman` (khusus studio).
+
 ## Peta versi
 
 | Versi | Sebutan | Ciri | Tempat | Status |
@@ -105,6 +113,21 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - **Urutan kerja (DIUBAH 17 Des 21.05, disetujui pemilik)**: 1) uji 1 video satir biasa setelah kuota Gemini reset (pastikan v8 aman) + rapikan nomor versi; 2) **Mode Keseharian** (porsi 50:50, slider 30/50/70%, lihat rancangan; cukup tab 🏠 Keseharian di Buat, tidak butuh Wadah); 3) **autopilot stok** (produksi pagi, prioritas berita, tanda ⚠️ basi); 4) uji ulang Senter (`senter-uji2`) saat kuota longgar; 5) **Wadah multi-akun paling akhir**, setelah autopilot jalan stabil. Visi: autopilot, pemilik hanya menyetujui; HP + gratis = nyata.
 - Stok video 2 (aman 17-18 Des). Tidak ada produksi/uji tanggal 17 Des malam supaya kuota Gemini pulih.
 - Usul yang belum dikerjakan (tanpa menyentuh file inti): penjaga harian (cek posting/stok tiap ±19.30, kabari hanya bila masalah), bedah kualitas video tayang, bank ide keseharian ±60 ide.
+
+## v8.10.0 — Mode Keseharian (CABANG `keseharian`, belum di main)
+
+- Dibuat 17 Des malam, sengaja di cabang terpisah supaya studio yang sedang posting harian tidak tersentuh. **Digabung ke main setelah video satir biasa lolos uji (kuota Gemini pulih).**
+- `pipeline/ide-keseharian.js`: bank 66 ide tulisan tangan (tema makan, tidur, rumah, kerja, gadget, pergaulan, jalan, belanja, uang + musiman), `pilihIde` (belum dipakai didahulukan, musiman bulan ini diprioritaskan), `faktaKeseharian` (pengganti cuplikan berita: kebiasaan dilaporkan seperti berita; larangan SARA/korban/nama nyata).
+- Pipeline: `setelan.sumber='keseharian'` → ide dari bank bila judul kosong; meta video kini punya `sumber` (berita|keseharian) dan `ideId`. Naskah keseharian tanpa riset (hemat kuota).
+- Worker: `porsiKeseharian` (30/50/70, bawaan 50) di Setelan; `pilihSumber` (berita panas didahulukan, jaga porsi dari 6 video terakhir, paksa keseharian bila >3 hari tanpa keseharian, tanpa berita layak → keseharian); produksi otomatis pagi memakainya; `urutAntrean`: diutamakan → berita → keseharian → paling lama; ide terpakai dicatat di KV `khDipakai`; `VERSI` dirapikan ke 8.10.0.
+- UI: tombol 📰 Berita | 🏠 Keseharian di tab Buat (ingatan terakhir), kotak ide opsional, chip jenis di Antrean, tanda ⚠️ mulai basi (berita >3 hari), pilihan Porsi di Setelan.
+- Kunci cadangan (disetujui pemilik 17 Des 21.23): `gemini.js` memakai `GEMINI_API_KEY_CADANGAN` (di workflow produksi diisi dari secret `GEMINI_API_KEY_CONTOH`, akun studio) HANYA saat kunci utama kena 429 untuk model itu; bila cadangan juga 429, berhenti seperti biasa. Catatan: syarat layanan Google bisa menganggap multi-akun untuk melewati kuota sebagai pelanggaran; risikonya diketahui pemilik. Contoh suara 30/30 selesai dulu (kunci itu masih dipakai alur contoh); fallback TTS ikut memakai kuota suara akun studio.
+- Kartu "Uji gaya baru" dirapikan (disetujui 17 Des 21.32): tombol 🔦 Senter ditambah, tiap tombol diberi keterangan status (Senter baru; POV Benda diterima, visual perlu dipoles; Hantu Apes diparkir dan disembunyikan, kode tetap ada).
+- **Aturan durasi gaya cerita panjang (disetujui 17 Des 21.28, BELUM dikodekan; dikerjakan setelah uji besok)**: target 90-120 dtk, batas keras 170 dtk (YouTube Shorts sampai 3 menit); gaya satir tetap ±30 dtk; video >90 dtk: Facebook dicoba sekali, bila ditolak dicatat "dilewati" tanpa menggagalkan posting lain (sumber resmi FB bilang tanpa batas, dokumentasi API lain masih 90 dtk, belum terbukti); TikTok manual.
+- **Keputusan 17 Des 21.38**: tab "Pantau" DIBATALKAN (autopilot: pemilik hanya menyetujui). Pembaca data YouTube (retensi & angka per video) dibuat sebagai bagian Fase 6 "Belajar dari penonton" (setelah ±15 video publik), tanpa tampilan; ringkasan mingguan 1 pesan Telegram (video terbaik, hook yang menahan penonton, porsi yang dipakai) DISETUJUI pemilik 17 Des 21.40, dikerjakan bersama Fase 6. Urutan kerja: 1) uji satir, 2) Mode Keseharian, 3) autopilot stok, 4) uji ulang Senter, 5) Belajar dari penonton, 6) Wadah multi-akun.
+- **Pagar bahasa ringan untuk satir & keseharian (disetujui 18 Des 16.32; versi prompt naskah v8.2)**: temuan uji satir cabai (18 Des): naskah berbahasa sastra ("merah merona", "melejit", "batinmu menangis", "menusuk ke dalam hati", "inovasi ajaib"). Perbaikan di `naskah.js`: (1) aturan "BAHASA HARUS RINGAN" + contoh berat/ringan di PERSONA dan tugas sutradara; (2) `periksaBahasa` (daftar ±27 kata/kiasan berat, cek kata utuh); (3) bila masih berat: SATU panggilan `ringankanBahasa` (kalimat saja, adegan tetap; gagal = dipakai apa adanya, dicatat). Tanpa panggilan tambahan bila naskah sudah ringan. Teruji lokal dengan Gemini tiruan (naskah cabai lama terdeteksi 15 kata berat; 3 skenario alur; regresi satir/benda OK). **Belum teruji**: hasil nyata dari Gemini (apakah sungguh ringan dan tetap lucu) → uji ulang topik cabai setelah ini.
+- **Perombakan gaya satir (lambat/panjang) DITUNDA** (keputusan 18 Des 16.32): masuk rencana, diputuskan setelah ±15 video publik dengan data retensi (Fase 6). Satir tetap ±30 dtk.
+- Teruji lokal: logika porsi & urutan antrean (9 skenario), bank ide (66, tanpa ulang), sintaks worker & UI, jalur naskah dengan Gemini tiruan, regresi satir/benda. **Belum teruji**: naskah keseharian asli dari Gemini (lucu atau tidak), tampilan di HP, produksi otomatis pagi di server.
 
 ## Daftar tunggu (dikerjakan nanti)
 - [x] Tombol contoh menyusut saat 30/30 (8.4.1). Setelah 30/30 secret GEMINI_API_KEY_CONTOH boleh dihapus.

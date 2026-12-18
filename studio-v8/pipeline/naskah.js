@@ -8,7 +8,7 @@
 'use strict';
 const { buatTeks } = require('./gemini');
 
-const VERSI_PROMPT = 'v8.1';
+const VERSI_PROMPT = 'v8.2';
 
 const PERSONA = `Kamu adalah penulis utama akun video pendek satir "Setengah Sadar" (@kabarsetengahsadar), dengan sajian "kabar satir".
 Gaya: komedi satir dan ironi tentang isu yang sedang ramai di Indonesia. Nada santai, cerdas, menyindir dengan datar.
@@ -18,6 +18,11 @@ ATURAN WAJIB:
 - Sasaran sindiran: kebijakan, kekuasaan, birokrasi, absurditas keadaan, kebiasaan kolektif. BUKAN korban, BUKAN anak, BUKAN suku/agama/ras, BUKAN fisik seseorang.
 - Untuk isu sensitif (korban, bencana, kekerasan): jangan bercanda soal korban; sindir respons, penanganan, atau janji pihak berwenang dengan hormat.
 - Bahasa Indonesia santai sehari-hari, sapa penonton dengan "kamu". Tanpa emoji. Kalimat pendek (maksimal 14 kata).
+- BAHASA HARUS RINGAN, seperti ngobrol di warung, BUKAN puisi dan BUKAN pidato. Lucunya dari kejadian dan punchline, bukan dari kata-kata indah.
+  Dilarang kata sastra dan kiasan berbunga: merona, melejit, melambung, menusuk hati, batin menangis, sugesti, inovasi ajaib, memutar otak, gulung tikar, imajinasi, dijamin, menggelayut, menari-nari.
+  Contoh BERAT: "Piringmu merah merona, tapi cabainya pensiun dini." Contoh RINGAN: "Sambalnya merah, tapi cabainya nggak ada."
+  Contoh BERAT: "Pedasnya hilang di lidah, namun menusuk ke dalam hati." Contoh RINGAN: "Nggak pedas di mulut, pedasnya pas bayar."
+  Tiap kalimat satu ide, kata yang dipakai orang tiap hari. Kalau satu kalimat butuh dibaca dua kali supaya paham, tulis ulang lebih sederhana.
 - Tulis angka persen sebagai "persen". Hindari singkatan yang sulit dibaca mesin suara.`;
 
 const PANDUAN_ADEGAN = `DAFTAR TEMPLAT ADEGAN (pilih satu per kalimat di "adegan"):
@@ -125,7 +130,7 @@ ${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalima
 
 TUGASMU sebagai editor kepala dan sutradara:
 1. Pilih calon TERLUCU yang tetap akurat (boleh ambil kalimat terbaik dari calon lain).
-2. Rapikan: hook maks 8 kata, tiap kalimat maks 14 kata, total ${(setelan.targetKata || 80) - 10}-${(setelan.targetKata || 80) + 8} kata, 6-8 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Buang kata yang tidak lucu dan tidak perlu.
+2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 14 kata, total ${(setelan.targetKata || 80) - 10}-${(setelan.targetKata || 80) + 8} kata, 6-8 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Buang kata yang tidak lucu dan tidak perlu.
 3. Pastikan tidak ada kutipan rekaan atas nama orang nyata, dan tidak ada lelucon tentang korban.
 4. Untuk tiap kalimat tentukan adegan + arahan visual yang memperkuat leluconnya (ikuti daftar templat dan aturan sutradara).
 5. Pilih "suasana" musik yang paling cocok.
@@ -135,6 +140,31 @@ ${CONTOH_JSON}`;
   const n = r.json || {};
   if (!Array.isArray(n.kalimat) || n.kalimat.length < 4) throw new Error('Sutradara mengembalikan naskah tidak lengkap');
   return { naskah: n, model: r.model };
+}
+
+// Kata/kiasan terlalu sastra untuk satir (pagar bahasa ringan). Dicek di kode, tanpa AI.
+const KATA_BERAT_SATIR = ['merona', 'melejit', 'melambung', 'menusuk', 'batinmu', 'batin', 'sugesti', 'inovasi ajaib', 'memutar otak', 'gulung tikar', 'imajinasi', 'dijamin', 'menggelayut', 'menari', 'pensiun dini', 'lekas', 'kembali melonjak', 'melonjak tinggi', 'sensasi', 'niscaya', 'laksana', 'bagaikan', 'sungguh', 'senantiasa', 'hakikat', 'kian', 'dipaksa melatih'];
+/** Kata berat yang masih ada di naskah satir (mengembalikan daftar). */
+function periksaBahasa(n) {
+  const teks = (n.kalimat || []).map((k) => (typeof k === 'string' ? k : k.teks)).join(' ');
+  return KATA_BERAT_SATIR.filter((w) => new RegExp('(^|[^a-z])' + w + '(?![a-z])', 'i').test(teks));
+}
+/** Satu perbaikan: tulis ulang kalimat saja (adegan tetap) bila masih ada kata berat. Gagal = naskah dipakai apa adanya. */
+async function ringankanBahasa(n, berat, log) {
+  const kal = n.kalimat.map((k) => k.teks);
+  const prompt = `Tulis ulang kalimat-kalimat ini dengan bahasa Indonesia SANGAT RINGAN, seperti ngobrol di warung. Jumlah kalimat HARUS sama (${kal.length}), urutan sama, lelucon dan maknanya sama, tiap kalimat maksimal 14 kata, kalimat pertama maksimal 8 kata, kalimat terakhir tetap pertanyaan.
+Ganti kata atau kiasan berat ini dengan kata sehari-hari: ${berat.join(', ')}. Jangan pakai kiasan berbunga, jangan pakai kata yang butuh dibaca dua kali.
+KALIMAT:
+${kal.map((t, i) => `${i + 1}. ${t}`).join('\n')}
+Jawab JSON: {"kalimat":["...","..."]}`;
+  try {
+    const r = await buatTeks(prompt, { json: true, suhu: 0.6, maks: 2048 });
+    const baru = r.json && r.json.kalimat;
+    if (!Array.isArray(baru) || baru.length !== kal.length || baru.some((t) => typeof t !== 'string' || !t.trim())) { log('ringankan bahasa: jawaban tidak cocok, dipakai apa adanya'); return n; }
+    n.kalimat = n.kalimat.map((k, i) => ({ ...k, teks: baru[i].replace(/\s+/g, ' ').replace(/%/g, ' persen').trim() }));
+    if (n.hook && n.hook.teks) n.hook.teks = n.kalimat[0].teks;
+    return n;
+  } catch (e) { log('ringankan bahasa gagal (' + String(e.message).slice(0, 60) + '), dipakai apa adanya'); return n; }
 }
 
 /** Pemeriksa akhir dalam kode: batas panjang, hook, pertanyaan penutup, nama kostum dsb. */
@@ -379,14 +409,17 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   if (prof.nama !== 'satir') return buatNaskahProfil(prof, topik, setelan, log);
   // hemat kuota: riset terpisah (Google Search) hanya bila diminta di setelan; bawaan memakai cuplikan berita
   let rs;
-  if (setelan.riset === true) { log('riset fakta…'); rs = await riset(topik); }
+  if (setelan.riset === true && !topik.keseharian) { log('riset fakta…'); rs = await riset(topik); }
+  else if (topik.keseharian) rs = { fakta: require('./ide-keseharian').faktaKeseharian(topik.judul), model: '-', cara: 'keseharian' };
   else rs = { fakta: faktaDariCuplikan(topik), model: '-', cara: 'cuplikan' };
   log('menulis 3 calon naskah…');
   const cl = await tulisCalon(topik, rs.fakta, setelan);
   log('editor & sutradara memilih yang terlucu…');
   const sd = await sutradarai(topik, rs.fakta, cl.calon, setelan);
-  const p = periksa(sd.naskah);
+  let p = periksa(sd.naskah);
+  let berat = periksaBahasa(p.naskah);
+  if (berat.length) { log('bahasa masih berat (' + berat.join(', ') + '), ditulis ulang sekali…'); p.naskah = await ringankanBahasa(p.naskah, berat, log); p = periksa(p.naskah); berat = periksaBahasa(p.naskah); p.catatan.push(berat.length ? 'bahasa masih berat: ' + berat.join(', ') : 'bahasa diringankan otomatis'); }
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, VERSI_PROMPT };
+module.exports = { buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };

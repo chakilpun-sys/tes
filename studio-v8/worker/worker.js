@@ -17,14 +17,14 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.7.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.10.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
 const SETELAN_BAWAAN = {
   suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, volBgm: 0.3, bgm: 'auto',
   jamPosting: 19, postingAktif: true, platform: { youtube: true, facebook: true, tiktok: true },
-  otomatis: false, jamOtomatis: 6, channel: 'Setengah Sadar', channelPendek: 'KSS', privasiYoutube: 'public'
+  otomatis: false, jamOtomatis: 6, porsiKeseharian: 50, channel: 'Setengah Sadar', channelPendek: 'KSS', privasiYoutube: 'public'
 };
 
 // ====================================================================== util
@@ -170,13 +170,15 @@ async function kumpulkanBerita(env, paksa = false) {
 }
 
 // ====================================================================== produksi & antrean
-async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir') {
+async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumber = 'berita') {
   const s = await setelan(env);
   const job = 'j' + Date.now().toString(36);
   const t = { judul: String(topik.judul || '').slice(0, 300), ringkas: String(topik.ringkas || '').slice(0, 600), cuplikan: (topik.cuplikan || []).slice(0, 4), link: topik.link || '', kunci: topik.kunci || '' };
   profil = profil || 'satir';
-  if (!t.judul && profil === 'satir') throw new Error('Topik kosong');
-  const setel = { profil, suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
+  const keseharian = sumber === 'keseharian' && profil === 'satir';
+  if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
+  if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
+  const setel = { profil, ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
   await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) });
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
@@ -214,7 +216,26 @@ async function simpanVideo(env, v) {
   await kvPut(env, 'videos', idx);
 }
 function urutAntrean(vs) {
-  return vs.filter((v) => v.status === 'antre').sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
+  // urutan: yang diutamakan, lalu BERITA (cepat basi) sebelum keseharian (stok cadangan), lalu yang paling lama menunggu
+  const jenis = (v) => (v.sumber === 'keseharian' ? 1 : 0);
+  return vs.filter((v) => v.status === 'antre').sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || jenis(a) - jenis(b) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
+}
+
+/**
+ * Berita atau keseharian untuk produksi otomatis berikutnya.
+ * - tidak ada berita layak → keseharian
+ * - porsi (30/50/70%) dijaga dari 6 video terakhir; berita panas (skor tinggi) didahulukan
+ * - bila tidak ada keseharian dalam 3 hari terakhir (dan sudah ada riwayat) → paksa keseharian
+ * riwayat: video terbaru dulu, tiap item { sumber, dibuat }.
+ */
+function pilihSumber({ porsi = 50, riwayat = [], adaBerita = true, beritaPanas = false, kini = Date.now() }) {
+  if (!adaBerita) return 'keseharian';
+  const terakhir = riwayat.slice(0, 6);
+  const adaKh3Hari = riwayat.some((v) => v.sumber === 'keseharian' && kini - Date.parse(v.dibuat) < 3 * 86400e3);
+  if (riwayat.length && !adaKh3Hari) return 'keseharian';
+  if (beritaPanas) return 'berita';
+  const rasio = terakhir.length ? terakhir.filter((v) => v.sumber === 'keseharian').length / terakhir.length : 0;
+  return rasio < porsi / 100 ? 'keseharian' : 'berita';
 }
 const hitungStatus = (idx) => ({ ...['menunggu', 'antre', 'memposting', 'terposting'].reduce((o, k) => ({ ...o, [k]: idx.filter((v) => v.status === k).length }), {}), tiktokMenunggu: idx.filter((v) => v.status === 'terposting' && v.tiktok === 'menunggu').length, hidup: idx.filter((v) => v.status !== 'dihapus').length });
 
@@ -276,7 +297,10 @@ async function cronJam(env) {
       await kvPut(env, tanda, true, 2 * 86400);
       const b = await kumpulkanBerita(env, true);
       const pilih = b.daftar.find((x) => !x.dipakai && x.skor > 0);
-      if (pilih) { await mulaiProduksi(env, pilih, 'otomatis'); await kirimPesan(env, `🤖 Produksi otomatis pagi dimulai\n<b>${esc(pilih.judul)}</b> (🔥${pilih.skor})`); }
+      const riwayat = (await semuaVideo(env)).filter((v) => v.status !== 'dihapus' && v.profil !== 'benda' && (!v.profil || v.profil === 'satir')).sort((a, c) => Date.parse(c.dibuat) - Date.parse(a.dibuat));
+      const sumber = pilihSumber({ porsi: Number(s.porsiKeseharian) || 50, riwayat, adaBerita: !!pilih, beritaPanas: !!pilih && pilih.skor >= 60 });
+      if (sumber === 'keseharian') { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, '🤖 Produksi otomatis pagi dimulai\n🏠 Keseharian (ide dari bank)'); }
+      else if (pilih) { await mulaiProduksi(env, pilih, 'otomatis'); await kirimPesan(env, `🤖 Produksi otomatis pagi dimulai\n<b>${esc(pilih.judul)}</b> (🔥${pilih.skor})`); }
     }
   }
 }
@@ -296,6 +320,7 @@ async function terimaLapor(env, d) {
   if (d.tahap === 'selesai' && d.video) {
     j.video = d.video.id;
     await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' });
+    if (d.video.ideId) { const kh = await kvGet(env, 'khDipakai', []); if (!kh.includes(d.video.ideId)) { kh.push(d.video.ideId); await kvPut(env, 'khDipakai', kh.slice(-200)); } }
   }
   await kvPut(env, 'job:' + d.job, j, 7 * 86400);
 }
@@ -440,7 +465,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/contoh') return json(await indeksContoh(env));
   if (p === '/api/contoh/buat' && m === 'POST') { await picuWorkflow(env, 'studio-v8-contoh.yml', { jenis: 'semua', maks: '10' }); return json({ ok: true }); }
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
-  if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir') }); } catch (e) { return json({ galat: e.message }, 400); } }
+  if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir', b.sumber === 'keseharian' ? 'keseharian' : 'berita') }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []); return json((await Promise.all(ids.slice(0, 12).map((id) => kvGet(env, 'job:' + id)))).filter(Boolean)); }
   if (p === '/api/runs') { const r = await gh(env, `/repos/${env.GH_REPO}/actions/runs?per_page=8`); const j = await r.json(); return json((j.workflow_runs || []).map((x) => ({ nama: x.name, status: x.status, hasil: x.conclusion, mulai: x.run_started_at, url: x.html_url }))); }
   if (p === '/api/antrean') { const vs = await semuaVideo(env); const urut = urutAntrean(vs).map((v) => v.id); return json({ video: vs.filter((v) => v.status !== 'dihapus'), urutan: urut }); }
