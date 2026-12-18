@@ -36,6 +36,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Pasang ffmpeg (hanya untuk video uji)
+        if: ${{ inputs.video_id == 'uji-panjang' }}
+        run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Posting
         env:
           VIDEO_ID: ${{ inputs.video_id }}
