@@ -204,3 +204,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Target stok autopilot: kolom angka 1-30 (sebelumnya pilihan 3/5/7); di luar rentang atau kosong dipakai 5. Worker juga membatasi 1-30. Batas 2 produksi/hari tidak diubah.
 - Teruji: sintaks UI + Worker, logika lipat di DOM tiruan. Belum teruji: tampilan di HP asli (user cek setelah Worker terpasang). Tidak menyentuh produksi/posting.
 - Kembali bila bermasalah: `git revert` commit v8.12.1.
+
+## v8.13.0 — Aturan durasi gaya cerita panjang (19 Des 2026, ±05.45 WIB, disetujui user 05.29)
+- Cabang `durasi-panjang`. Gaya pendongeng (Bayang/Senter): target cerita 215 kata (rentang 190-240, ±2,0 kata/dtk termasuk jeda = ±95-120 dtk), 18-27 kalimat; batas potong kalimat 34. Satir tidak diubah (±30 dtk, pakai `targetKata` setelan).
+- Batas keras: bila narasi + ±1,8 dtk > 170 dtk, produksi dibatalkan dengan pesan jelas (`produksi.js`).
+- Posting: video >90 dtk, Facebook dicoba sekali; bila ditolak dicatat "dilewati: ... >90 dtk" (⏭), YouTube dan TikTok tidak terganggu (`posting.js`).
+- Autopilot tidak terpengaruh (hanya menerima satir 15-60 dtk).
+- Teruji: sintaks semua berkas; pemeriksa jumlah kata/kalimat dengan data tiruan. BELUM teruji: laju bicara nyata (angka 2,0 kata/dtk adalah perkiraan; cek durasi video cerita pertama dan sesuaikan `KATA_CERITA` di naskah.js), penolakan Facebook >90 dtk (baru terbukti saat ada posting panjang), produksi penuh dengan suara asli (nunggu kuota ±15.00).
+- Kembali bila bermasalah: `git revert` commit v8.13.0.
