@@ -9,6 +9,8 @@
 const { buatTeks } = require('./gemini');
 
 const VERSI_PROMPT = 'v8.2';
+// Durasi gaya cerita panjang: target 90-120 dtk (±2,0 kata/dtk termasuk jeda), batas keras 170 dtk (Shorts maks 3 menit). Satir tidak memakai ini.
+const KATA_CERITA = 215;
 
 const PERSONA = `Kamu adalah penulis utama akun video pendek satir "Setengah Sadar" (@kabarsetengahsadar), dengan sajian "kabar satir".
 Gaya: komedi satir dan ironi tentang isu yang sedang ramai di Indonesia. Nada santai, cerdas, menyindir dengan datar.
@@ -288,7 +290,7 @@ function ratakanCerita(n, prof) {
     });
   });
   if (kalimat.length < 8) throw new Error('Cerita terlalu pendek (' + kalimat.length + ' kalimat)');
-  if (kalimat.length > 30) { kalimat.length = 30; catatan.push('kalimat dipotong ke 30'); }
+  if (kalimat.length > 34) { kalimat.length = 34; catatan.push('kalimat dipotong ke 34'); }
   n.kalimat = kalimat; delete n.bagian;
   n.tagar = Array.from(new Set([prof.tagarWajib, ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
   const akh = prof.akhiranJudul.replace(/^\s*\|\s*/, '');
@@ -298,7 +300,8 @@ function ratakanCerita(n, prof) {
   n.judulSampul = String(n.judulSampul).split(/\s+/).slice(0, 6).join(' ');
   if (!n.caption) n.caption = n.judul;
   const totalKata = kalimat.reduce((a, k) => a + k.teks.split(' ').length, 0);
-  if (totalKata < 120) catatan.push('cerita pendek: ' + totalKata + ' kata');
+  if (totalKata < 150) catatan.push('cerita pendek: ' + totalKata + ' kata');
+  if (totalKata > 270) catatan.push('cerita panjang: ' + totalKata + ' kata (perkiraan > 135 dtk)');
   return { naskah: n, catatan, totalKata };
 }
 
@@ -315,7 +318,7 @@ function periksaCerita(judul, kalimat, target) {
   const rasa = teks.match(/\b(takut|ketakutan|menakutkan|panik|gemetar|ngeri|cemas|tegang|merinding|gelisah|kaget|terkejut|khawatir)\b/gi) || []; if (rasa.length >= 2) m.push('terlalu banyak kata perasaan (' + Array.from(new Set(rasa.map((x) => x.toLowerCase()))).join(', ') + '): ganti dengan tindakan atau bunyi yang spesifik');
   const keras = teks.match(/\b(darah|berdarah|pisau|golok|parang|membunuh|dibunuh|mayat|bangkai|menikam|ditusuk|tertusuk|sayatan|disayat|urat|patah|tulang|terpenggal|memotong|dipotong|menyiksa|disiksa)\b/gi) || []; if (keras.length) m.push('ada unsur kekerasan atau luka (' + Array.from(new Set(keras.map((x) => x.toLowerCase()))).join(', ') + '): hapus, ganti dengan kengerian tanpa luka');
   const kias = (teks.match(/\b(seperti|bagaikan|laksana|ibarat|serupa)\b/gi) || []).length; if (kias > 3) m.push(`terlalu banyak perumpamaan (${kias}), buang yang puitis`);
-  if (kalimat.length < 12 || kalimat.length > 26) m.push(`jumlah kalimat ${kalimat.length}, harus 14 sampai 22`);
+  const kMin = Math.round(target / 12), kMax = Math.round(target / 8); if (kalimat.length < kMin - 2 || kalimat.length > kMax + 3) m.push(`jumlah kalimat ${kalimat.length}, harus ${kMin} sampai ${kMax}`);
   const kj = String(judul || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2 && !KATA_UMUM.has(w));
   const rendah = teks.toLowerCase();
   if (!kj.length || !kj.some((w) => (rendah.match(new RegExp('\\b' + w, 'g')) || []).length >= 2)) m.push('judul tidak nyambung: tidak ada kata judul yang muncul minimal dua kali di cerita. Ganti judul dengan benda atau aturan inti cerita, atau ubah ceritanya');
@@ -403,7 +406,7 @@ Jawab JSON: {"pilih":1,"alasan":"satu kalimat","akhir_kuat":true/false,"judul":"
 
 /** Profil pendongeng (Bayang/Senter): inti → tulis → periksa → sutradara (hanya membagi adegan, tidak mengubah teks). */
 async function buatNaskahPendongeng(prof, topik, setelan = {}, log = console.log) {
-  const ide = topik.judul; const kata = prof.targetKata || 190;
+  const ide = topik.judul; const kata = prof.targetKata || KATA_CERITA;
   const t = await tulisCerita(prof, ide, kata, log);
   if (t.sisaMasalah.length) log('catatan: masih ada ' + t.sisaMasalah.length + ' catatan kecil: ' + t.sisaMasalah.join('; '));
   log('sutradara membagi adegan…');

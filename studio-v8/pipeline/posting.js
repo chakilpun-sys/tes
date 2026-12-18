@@ -95,7 +95,10 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     const tugas = [['youtube', keYoutube], ['facebook', keFacebook]];
     for (const [nama, fn] of tugas) {
       if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
-      try { hasil[nama] = await fn(file, meta); } catch (e) { hasil[nama] = { ok: false, pesan: e.message }; }
+      try { hasil[nama] = await fn(file, meta); } catch (e) {
+        // Facebook Reels lewat API mungkin menolak video >90 dtk: dicoba sekali, bila ditolak dicatat "dilewati" (tidak menggagalkan platform lain)
+        hasil[nama] = (nama === 'facebook' && Number(meta.durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: e.message };
+      }
       console.log(nama, JSON.stringify(hasil[nama]));
     }
     const tiktokAktif = platform.tiktok !== false;
