@@ -45,31 +45,50 @@ function energiDb(x, hop) {
 const persentil = (arr, p) => { const a = Array.from(arr).sort((x, y) => x - y); return a[Math.min(a.length - 1, Math.floor(p * a.length))]; };
 
 
-/** Cocokkan celah sunyi dengan tanda baca di naskah. Kembali: N-1 celah batas kalimat, atau null bila gagal. */
-function cocokkanTanda(celah, kalimat, hurufKal, awal, akhir) {
-  const N = kalimat.length; const G = celah.length; const span = Math.max(1, akhir - awal);
-  const tot = hurufKal.reduce((a, b) => a + b, 0) + 6 * N;
-  // daftar tanda: koma dalam kalimat (jeda kecil) dan akhir kalimat (jeda batas), dengan perkiraan posisi menurut jumlah huruf
-  const tanda = []; let kum = 0;
-  for (let k = 0; k < N; k++) {
-    const t = kalimat[k].replace(/\s+$/g, ''); let hrf = 0; const ws = t.split(/\s+/);
-    ws.forEach((w, wi) => { hrf += w.replace(/[^\p{L}\p{N}]/gu, '').length; if (wi < ws.length - 1 && /[,;:\u2013\u2014]$/.test(w)) tanda.push({ akhir: false, e: awal + ((kum + hrf + 6 * k) / tot) * span }); });
-    kum += hurufKal[k]; if (k < N - 1) tanda.push({ akhir: true, k, e: awal + ((kum + 6 * (k + 1)) / tot) * span });
+/**
+ * Cocokkan celah sunyi dengan tanda baca naskah memakai perkiraan DURASI ucapan (jumlah suku kata x laju global).
+ * Koma = jeda dalam kalimat, titik = batas kalimat. Kembali: N-1 celah batas kalimat, atau null bila gagal.
+ */
+const suku=(w)=>{const m=w.toLowerCase().match(/[aeiou]+/g);return m?m.reduce((a,g)=>a+(g.length>1&&!/^(ai|au|oi|ia|io|ua|ie|ea|ui|eo)$/.test(g)?g.length-1:1)*1,0)||1:1;};
+function cocokDurasi(celah, kalimat, awal, akhir) { // celah: [{a,b,len,c}] frame 10 ms
+  const N=kalimat.length,G=celah.length;const tanda=[];let syl=[];// mark i: {akhir,k}, sylAntara[i]=suku sejak tanda sebelumnya
+  let sejak=0;
+  for(let k=0;k<N;k++){const ws=kalimat[k].trim().split(/\s+/);
+    ws.forEach((w,wi)=>{sejak+=suku(w.replace(/[^\p{L}]/gu,''));const last=wi===ws.length-1;
+      if(!last&&/[,;:\u2013\u2014]$/.test(w)){tanda.push({akhir:false,s:sejak});sejak=0;}
+      else if(last&&k<N-1){tanda.push({akhir:true,k,s:sejak});sejak=0;}});}
+  const sisa=sejak;const M=tanda.length;if(M<N-1)return null;
+  const totS=tanda.reduce((a,t)=>a+t.s,0)+sisa;const span=(akhir-awal)/100;
+  const tau=Math.max(0.05,(span-0.22*M)/totS);
+  const pre=[0];tanda.forEach(t=>pre.push(pre[pre.length-1]+t.s));// pre[i]=suku sampai tanda i-1 (sebelum tanda ke-i)
+  // titik: (i,g) tanda ke-i (1..M) cocok celah g; titik awal (0,-1); titik akhir (M+1,G)
+  const waktuMulai=(g)=>g<0?awal/100:celah[g].b/100, waktuSelesai=(g)=>g>=G?akhir/100:celah[g].a/100;
+  const lewat=(i)=>tanda[i-1].akhir?4:0.35;
+  const idx=(i,g)=>i*(G+2)+(g+1);const D=new Float64Array((M+2)*(G+2)).fill(Infinity);const P=new Int32Array((M+2)*(G+2)).fill(-1);
+  D[idx(0,-1)]=0;
+  for(let i=0;i<=M+1;i++)for(let g=-1;g<=G;g++){
+    if(i===0&&g!==-1)continue; if(i===M+1&&g!==G)continue; if(i>0&&i<=M&&(g<0||g>=G))continue;
+    if(i===0)continue;
+    let best=Infinity,bp=-1;
+    for(let i0=0;i0<i;i0++)for(let g0=(i0===0?-1:0);g0<(i===M+1?G:g);g0++){
+      if(i0===0&&g0!==-1)continue; const v0=D[idx(i0,g0)];if(!isFinite(v0))continue;
+      if(g0>=g&&!(i===M+1))continue;
+      const exp=(pre[i-1]-pre[i0])*tau+ (i===M+1?sisa*tau:tanda[i-1].s*tau);
+      // suku antara tanda i0 (sesudah) sampai tanda i (termasuk)
+      const sk=(i===M+1)?(pre[M]-pre[i0]+sisa):(pre[i]-pre[i0]);
+      const e=sk*tau; const obs=waktuSelesai(g)-waktuMulai(g0); if(obs<0.1)continue;
+      const z=(obs-e)/(0.3+0.12*e);
+      let c=v0+z*z+(g-g0-1)*0.5;
+      for(let m=i0+1;m<i;m++)c+=lewat(m);
+      if(i<=M&&tanda[i-1].akhir)c+=-0.5*Math.log(celah[g].len/10);
+      if(c<best){best=c;bp=idx(i0,g0);}
+    }
+    D[idx(i,g)]=best;P[idx(i,g)]=bp;
   }
-  const M = tanda.length; if (M < N - 1) return null;
-  const cocok = (i, g) => { const dt = (celah[g].c - tanda[i].e) / 100; return (dt / 0.9) * (dt / 0.9) - (tanda[i].akhir ? 0.6 : 0) * Math.log(celah[g].len); };
-  const lewatTanda = (i) => (tanda[i].akhir ? 4 : 0.35); const lewatCelah = 0.5;
-  const D = Array.from({ length: M + 1 }, () => new Float64Array(G + 1).fill(Infinity)); const B = Array.from({ length: M + 1 }, () => new Int8Array(G + 1));
-  D[0][0] = 0;
-  for (let i = 0; i <= M; i++) for (let g = 0; g <= G; g++) {
-    const v = D[i][g]; if (!isFinite(v)) continue;
-    if (i < M && g < G && v + cocok(i, g) < D[i + 1][g + 1]) { D[i + 1][g + 1] = v + cocok(i, g); B[i + 1][g + 1] = 1; }
-    if (i < M && v + lewatTanda(i) < D[i + 1][g]) { D[i + 1][g] = v + lewatTanda(i); B[i + 1][g] = 2; }
-    if (g < G && v + lewatCelah < D[i][g + 1]) { D[i][g + 1] = v + lewatCelah; B[i][g + 1] = 3; }
-  }
-  const hasil = new Array(N - 1).fill(null); let i = M, g = G;
-  while (i > 0 || g > 0) { const b = B[i][g]; if (b === 1) { if (tanda[i - 1].akhir) hasil[tanda[i - 1].k] = celah[g - 1]; i--; g--; } else if (b === 2) i--; else if (b === 3) g--; else break; }
-  return hasil.every((h) => h) ? hasil : null;
+  // ambil titik akhir
+  let cur=idx(M+1,G);if(!isFinite(D[cur]))return null;const hasil=new Array(N-1).fill(null);
+  while(cur>=0){const i=Math.floor(cur/(G+2)),g=cur%(G+2)-1; if(i>=1&&i<=M&&tanda[i-1].akhir)hasil[tanda[i-1].k]=celah[g]; cur=P[cur];}
+  return hasil.every(h=>h)?hasil:null;
 }
 
 /**
@@ -111,10 +130,9 @@ function selaraskan(x, kalimat, opsi = {}) {
   const simpang = (r) => { const pakai = r.filter((_, k) => hurufKal[k] >= 15); if (pakai.length < 2) return 0; const md = persentil(pakai, 0.5); return Math.max(...pakai.map((v) => Math.abs(Math.log(v / md)))); };
   if (!opsi.tanpaPengaman && N > 2 && batas.length === N - 1 && batas[0].len > 0) {
     const r1 = lajuDari(batas); const d1 = simpang(r1); diag.laju = r1.map((v) => Math.round(v * 10) / 10); diag.simpang = Math.round(d1 * 100) / 100;
-    if (d1 > Math.log(1.4)) { // satu kalimat >40% lebih cepat atau lebih lambat dari tengah
-      // calon A: cocokkan jeda terdeteksi dengan tanda baca di naskah (koma = jeda dalam, titik = batas kalimat)
-      const bTanda = cocokkanTanda(celah, kalimat, hurufKal, awal, akhir);
-      if (bTanda) { const rT = lajuDari(bTanda); const dT = simpang(rT); diag.tandaBaca = { simpang: Math.round(dT * 100) / 100, batas: bTanda.map((b) => b.a / 100) }; if (dT < d1 * 0.8) { diag.pengaman = 'dipakai (tanda baca)'; diag.batasLama = batas.map((b) => b.a / 100); batas = bTanda; } }
+    { // calon A (selalu dicoba, hasil simulasi jauh lebih akurat daripada pilihan jeda saja): cocokkan jeda dengan koma/titik naskah memakai perkiraan durasi (suku kata)
+      let bTanda = null; try { bTanda = cocokDurasi(celah, kalimat, awal, akhir); } catch (e) { bTanda = null; }
+      if (bTanda) { diag.pengaman = 'dipakai (durasi suku kata)'; diag.dariAwal = 'selalu'; diag.batasLama = batas.map((b) => b.a / 100); diag.batasBaru = bTanda.map((b) => b.a / 100); diag.lajuBaru = lajuDari(bTanda).map((v) => Math.round(v * 10) / 10); batas = bTanda; }
     }
     if (diag.pengaman === 'tidak dipakai' && d1 > Math.log(1.4)) { // calon B: sebaran laju bicara
       const G = celah.length; const totH = hurufKal.reduce((a, b) => a + b, 0); const R = totH / Math.max(1, akhir - awal);
@@ -421,4 +439,4 @@ function musikDariFile(file, durasi, dir) {
   return bacaWav(out).kanal;
 }
 
-module.exports = { SR, tulisWav, bacaWav, pcmKeWav, olahNarasi, selaraskan, pangkasJeda, amplopDari, buatMusik, buatSfx, campur, musikDariFile, GAYA };
+module.exports = { cocokDurasi, SR, tulisWav, bacaWav, pcmKeWav, olahNarasi, selaraskan, pangkasJeda, amplopDari, buatMusik, buatSfx, campur, musikDariFile, GAYA };

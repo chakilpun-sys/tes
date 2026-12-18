@@ -142,7 +142,8 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 ## v8.9.1 — Perbaikan penyelaras suara (CABANG perbaiki-selaras, dari main, belum digabung)
 - Masalah (ditemukan 18 Des): video satir yang tayang 19.00 (BBM, run 49838805109) dan video uji cabai punya batas kalimat meleset: satu kalimat dapat jatah waktu 6-7 dtk, kalimat lain 1 dtk, jadi visual/subtitle tersendat lalu ngebut. Bug acak (video cabai pertama bersih). Sebab persisnya di mesin belum terbukti (suara mentah tidak tersimpan).
-- Perbaikan: `audio.js` memeriksa laju bicara tiap kalimat; bila ada yang >40% menyimpang dari tengah, batas dicari ulang (calon A: cocokkan jeda dengan koma/titik naskah; calon B: sebaran laju). Dipakai hanya bila simpangan turun minimal 20%. Video normal tidak tersentuh.
+- Uji server 1 (run 50302648225): pengaman v1 jalan tapi batas masih meleset ~1-2 dtk di detik 6-16 (laporan user). Diganti: pencocokan jeda dengan koma/titik naskah memakai perkiraan durasi (suku kata x laju), selalu dipakai; simulasi 300 kasus sulit: salah 84 -> 6.
+- Perbaikan awal: `audio.js` memeriksa laju bicara tiap kalimat; bila ada yang >40% menyimpang dari tengah, batas dicari ulang (calon A: cocokkan jeda dengan koma/titik naskah; calon B: sebaran laju). Dipakai hanya bila simpangan turun minimal 20%. Video normal tidak tersentuh.
 - Diagnosis: hasil uji menyimpan `selaras-diagnosis.json` + `narasi-diagnosis.mp3` (ikut artefak Actions 7 hari).
 - Uji lokal (300 suara tiruan): jeda jelas 3 salah->3 salah; tumpang-tindih sedang 30->19 salah; tumpang-tindih berat 84->54 salah. Belum teruji dengan suara asli di server.
 - Urutan: uji server 1 video -> bila bersih gabung ke main -> baru gabung cabang keseharian (perlu rebase, cabang ini menyentuh audio.js, keseharian tidak).
