@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.13.3'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.14.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -295,6 +295,7 @@ function lolosMutu(v) {
   else {
     if (v.mutu.jumlahKalimat < 5) a.push('kalimat terlalu sedikit');
     if (v.mutu.simpang > 0.41) a.push('jadwal suara tidak rata (simpang ' + v.mutu.simpang + ')');
+    if (v.mutu.sinkron && !v.mutu.sinkron.ok) a.push((v.mutu.sinkron.diperiksa ? 'suara tidak singkron: ' : 'singkron belum terperiksa: ') + String(v.mutu.sinkron.alasan || '').slice(0, 140));
   }
   if ((v.catatan || []).some((c) => /bahasa masih berat|gagal/i.test(String(c)))) a.push('catatan naskah: ' + (v.catatan || []).filter((c) => /bahasa masih berat|gagal/i.test(String(c))).join('; ').slice(0, 120));
   return { ok: a.length === 0, alasan: a.join('; ') };

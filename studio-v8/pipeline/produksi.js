@@ -115,6 +115,17 @@ async function main() {
     }
     const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0) } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
+    // pemeriksa singkron: pengenal suara (Whisper) sebagai pembanding independen untuk waktu kata. Gagal/beda jauh = autopilot menahan video.
+    let sinkron;
+    if (!UJI) {
+      try {
+        const keluarAsr = path.join(dir, 'asr.json');
+        execFileSync('python3', [path.join(__dirname, 'asr.py'), nar.file, keluarAsr], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 300000 });
+        const h = require('./cocok-asr.js').bandingkan(nar.waktu.kata, JSON.parse(fs.readFileSync(keluarAsr, 'utf8')));
+        sinkron = { ok: h.ok, diperiksa: h.diperiksa, maks: h.maks, cocok: `${h.cocok}/${h.total}`, alasan: h.alasan };
+        log(`pemeriksa singkron: ${h.ok ? 'lolos' : 'TAHAN'} (geser maks ${h.maks} dtk, ${h.cocok}/${h.total} kata cocok)${h.alasan ? ' - ' + h.alasan : ''}`);
+      } catch (e) { sinkron = { ok: false, diperiksa: false, alasan: 'pemeriksa tidak jalan: ' + String(e.message || e).split('\n')[0].slice(0, 100) }; log('pemeriksa singkron gagal jalan: ' + sinkron.alasan); }
+    }
     // batas keras durasi: Shorts maks 3 menit (180 dtk); video akhir = narasi + ±1,8 dtk
     if (nar.waktu.durasi + 1.8 > 170) throw new Error(`Video terlalu panjang: ${(nar.waktu.durasi + 1.8).toFixed(0)} dtk (batas 170 dtk). Produksi dibatalkan, buat ulang dengan naskah baru.`);
 
@@ -149,7 +160,7 @@ async function main() {
     // mutu jadwal suara: laju bicara tiap kalimat (huruf/dtk); dipakai Worker untuk keputusan terima otomatis
     const lajuKal = story.kalimat.map((k) => ({ h: String(k.teks).replace(/[^\p{L}\p{N}]/gu, '').length, d: Math.max(0.2, k.selesai - k.mulai) })).filter((k) => k.h >= 15).map((k) => k.h / k.d).sort((a, b) => a - b);
     const tengah = lajuKal.length ? lajuKal[Math.floor(lajuKal.length / 2)] : 0;
-    const mutu = { laju: lajuKal.map((v) => Math.round(v * 10) / 10), simpang: tengah ? Math.round(Math.max(...lajuKal.map((v) => Math.abs(Math.log(v / tengah)))) * 100) / 100 : 0, jumlahKalimat: story.kalimat.length };
+    const mutu = { laju: lajuKal.map((v) => Math.round(v * 10) / 10), simpang: tengah ? Math.round(Math.max(...lajuKal.map((v) => Math.abs(Math.log(v / tengah)))) * 100) / 100 : 0, jumlahKalimat: story.kalimat.length, sinkron };
     // ringkasan visual untuk variasi antar video (dipakai Worker menyusun riwayat 5 video terakhir)
     const visual = { templat: story.adegan.map((a) => a.templat), latar: [...new Set(story.adegan.map((a) => (a.data || {}).latar).filter(Boolean))], kostum: [...new Set(story.adegan.flatMap((a) => ((a.data || {}).tokoh || []).map((t) => t.kostum)).filter(Boolean))] };
     const meta = {
