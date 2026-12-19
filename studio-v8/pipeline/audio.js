@@ -135,16 +135,21 @@ function selaraskan(x, kalimat, opsi = {}) {
       if (bTanda) { diag.pengaman = 'dipakai (durasi suku kata)'; diag.dariAwal = 'selalu'; diag.batasLama = batas.map((b) => b.a / 100); diag.batasBaru = bTanda.map((b) => b.a / 100); diag.lajuBaru = lajuDari(bTanda).map((v) => Math.round(v * 10) / 10); batas = bTanda; }
     }
     if (diag.pengaman === 'tidak dipakai' && d1 > Math.log(1.4)) { // calon B: sebaran laju bicara
-      const G = celah.length; const totH = hurufKal.reduce((a, b) => a + b, 0); const R = totH / Math.max(1, akhir - awal);
-      const seg = (k, gp, g) => { const m = gp < 0 ? awal : celah[gp].b; const s = g < 0 ? akhir + 1 : celah[g].a; const dur = (s - m) / 100; if (dur < 0.25) return 1e3; const l = Math.log((hurufKal[k] / dur) / R); return 4 * l * l; };
-      const bonus = (g) => -Math.log(celah[g].len) * 0.9;
+      // celah maya: titik paling pelan (batas kata) di dalam ucapan menyambung; dipakai bila dua kalimat dibaca tanpa jeda yang terdeteksi.
+      // Penalti 1,5 (+ lebih besar bila cekungan dangkal) supaya jeda nyata tetap diutamakan.
+      const maya = []; { const sm = (f) => (e[Math.max(0, f - 1)] + e[f] + e[Math.min(n - 1, f + 1)]) / 3; let terakhir = -99;
+        for (let f = awal + 40; f < akhir - 40; f++) { if (celah.some((c) => f > c.a - 6 && f < c.b + 6)) continue; const v = sm(f); if (v < sm(f - 1) && v <= sm(f + 1) && v < puncak - 12 && f - terakhir >= 8) { maya.push({ a: f, b: f, len: 1, c: f, maya: true, dalam: v }); terakhir = f; } } }
+      const cl = celah.concat(maya).sort((x, y) => x.a - y.a);
+      const G = cl.length; const totH = hurufKal.reduce((a, b) => a + b, 0); const R = totH / (Math.max(1, akhir - awal) / 100); // huruf per DETIK (dulu per frame: salah satuan)
+      const seg = (k, gp, g) => { const m = gp < 0 ? awal : cl[gp].b; const s = g < 0 ? akhir + 1 : cl[g].a; const dur = (s - m) / 100; if (dur < 0.25) return 1e3; const l = Math.log((hurufKal[k] / dur) / R); return 4 * l * l; };
+      const bonus = (g) => cl[g].maya ? 1.5 + Math.max(0, (cl[g].dalam - (puncak - 30)) / 8) : -Math.log(cl[g].len) * 0.9;
       const f = Array.from({ length: N - 1 }, () => new Float64Array(G).fill(Infinity)); const bk = Array.from({ length: N - 1 }, () => new Int32Array(G).fill(-1));
       for (let g = 0; g < G; g++) f[0][g] = seg(0, -1, g) + bonus(g);
       for (let k = 1; k < N - 1; k++) for (let g = k; g < G; g++) for (let gp = k - 1; gp < g; gp++) { const v = f[k - 1][gp] + seg(k, gp, g) + bonus(g); if (v < f[k][g]) { f[k][g] = v; bk[k][g] = gp; } }
       let gb = -1, vb = Infinity; for (let g = 0; g < G; g++) { const v = f[N - 2][g] + seg(N - 1, g, -1); if (v < vb) { vb = v; gb = g; } }
       const pil = []; for (let k = N - 2, g = gb; k >= 0 && g >= 0; k--) { pil.unshift(g); g = bk[k][g]; }
       if (pil.length === N - 1) {
-        const bt2 = pil.map((q) => celah[q]); const r2 = lajuDari(bt2); const d2 = simpang(r2);
+        const bt2 = pil.map((q) => cl[q]); const r2 = lajuDari(bt2); const d2 = simpang(r2);
         diag.pengaman = d2 < d1 * 0.8 ? 'dipakai (laju)' : 'dicoba, tidak lebih baik'; diag.lajuBaru = r2.map((v) => Math.round(v * 10) / 10); diag.simpangBaru = Math.round(d2 * 100) / 100;
         diag.batasLama = batas.map((b) => b.a / 100); diag.batasBaru = bt2.map((b) => b.a / 100);
         if (d2 < d1 * 0.8) batas = bt2;
