@@ -234,3 +234,13 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Teruji (putar ulang pada audio asli, tanpa kuota, 8 audio): 6 audio normal persis sama; Persib batas 5/6 di 17,92 (di dalam jeda nyata 17,70-18,12), simpang 2,61 -> 0,30; emas batas 1/2 di 2,27 (cekungan 2,16-2,28), semua batas lain tepat di jeda nyata, simpang 1,35 -> 0,21.
 - BELUM teruji: produksi penuh dengan suara baru. Video emas dan Persib yang sudah jadi TIDAK ikut diperbaiki.
 - Kembali bila bermasalah: `git revert` commit v8.13.2.
+
+## v8.13.3 — Batas kalimat: jeda panjang tidak boleh dilewati; bobot singkatan (19 Des 2026, ±15.00 WIB, laporan user 14.22 & 14.26)
+- Laporan user: Persib versi baru (id v2612191416eif, run 50458829900) masih meleset: subtitle tertinggal mulai detik ±6; di detik 11 narator sudah "Situasi ini persis" tapi subtitle masih "tim lawan".
+- Diagnosis (dikonfirmasi dengan pengenal suara faster-whisper 'small' sebagai kunci jawaban waktu kata): (1) pilihan awal penyelaras benar (batas kalimat 3/4 di 10,77) tetapi calon A (`cocokDurasi`, durasi suku kata, tempo seragam) menimpanya dengan 11,91 karena melewati jeda 0,39 dtk sebagai "jeda dalam kalimat" hampir tanpa biaya; narator melambat di awal lalu mempercepat. (2) bobot waktu kata memakai jumlah huruf: singkatan "JDT" (dibaca je-de-te, ±0,7 dtk) hanya 3 huruf, sehingga kata sebelumnya terlambat sampai +0,3 dtk di kalimat 2.
+- Perbaikan `pipeline/audio.js`: (a) `cocokDurasi`: biaya melewati celah +2*(len-18)/20 bila celah >0,18 dtk. (b) waktu kata: singkatan huruf kapital (>=2) dan angka berbobot 3,5 per huruf/angka (kata biasa tetap huruf+1,5).
+- Teruji (kunci jawaban ASR, 10 audio nyata + 6 variasi gangguan gain/derau): batas Persib 3/4 benar; dua batas lain membaik (rqx kalimat 4/5, q2f kalimat 6/7); tidak ada batas yang memburuk; uji gangguan 6/474 kalimat bergeser >0,3 dtk, sama seperti sebelum (semuanya 1 audio lama 182014cy4, bukan akibat perubahan ini). Kesalahan waktu kata dalam kalimat: median 0,06 dtk (tidak berubah, sudah kecil).
+- Dicoba dan DIBATALKAN (tidak membantu pada kunci jawaban): bobot suku kata untuk semua kata; menggeser batas kata ke cekungan energi.
+- Temuan: ambang celah 100 ms membuat pemisah kalimat 7/8 dtk yang berjarak tepat 0,10 dtk rapuh (hilang/ada bergantung encoding). Belum diubah; kandidat perbaikan berikutnya bila terulang.
+- BELUM teruji: produksi penuh baru. Alat uji (ASR + putar ulang) ada di /tmp sesi ini, tidak disimpan di repo.
+- Kembali bila bermasalah: `git revert` commit v8.13.3.
