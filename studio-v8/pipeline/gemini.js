@@ -190,13 +190,15 @@ async function suara(teks, opsi = {}) {
   const models = await modelTts(); let galat;
   const prompt = (opsi.gaya ? opsi.gaya.trim() + '\n\n' : '') + teks;
   for (const m of models) {
+    // tag suara <whispers> dst. hanya dipahami model 3.8; model lain bisa membacanya, jadi dibuang
+    const promptM = /3\.8/.test(m) ? prompt : prompt.replace(/<[a-z -]+>\s*/g, '');
     // dua penutur (sketsa): teks berbaris "Nama: kalimat", tiap nama punya suara sendiri
     const speechConfig = opsi.penutur && opsi.penutur.length === 2
       ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: opsi.penutur.map((p) => ({ speaker: p.nama, voiceConfig: { prebuiltVoiceConfig: { voiceName: p.suara } } })) } }
       : { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } };
-    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig } };
+    const body = { contents: [{ role: 'user', parts: [{ text: promptM }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig } };
     // model TTS baru meminta penutur per bagian teks (speech_metadata.speaker): satu bagian per baris
-    const bodyPerBaris = opsi.penutur ? { ...body, contents: [{ role: 'user', parts: prompt.split('\n').filter(Boolean).map((b) => { const m2 = b.match(/^([^:]{1,20}):\s*(.*)$/); return m2 ? { text: m2[2], speechMetadata: { speaker: m2[1] } } : { text: b }; }) }] } : null;
+    const bodyPerBaris = opsi.penutur ? { ...body, contents: [{ role: 'user', parts: promptM.split('\n').filter(Boolean).map((b) => { const m2 = b.match(/^([^:]{1,20}):\s*(.*)$/); return m2 ? { text: m2[2], speechMetadata: { speaker: m2[1] } } : { text: b }; }) }] } : null;
     try {
       let j;
       try { j = await panggil(m, body, 'tts', 2, 150000); }

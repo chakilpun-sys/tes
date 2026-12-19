@@ -90,7 +90,9 @@ async function main() {
       if (prof.pendongeng) {
         // pendongeng: SATU suara dengan metode lama (satu teks utuh) supaya selaras. Arahan gaya pendek di depan teks.
         const narator = setelan.suaraNarator || prof.suaraNarator;
-        tts = await suara(teksKalimat.join('\n'), { suara: narator, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
+        const teksSuara = require('./nada').teksBernada(naskah.kalimat);
+        if (teksSuara.jumlahTag || teksSuara.jumlahTekan) console.log(`[suara] arahan narator: ${teksSuara.jumlahTag} tag, ${teksSuara.jumlahTekan} kata ditekan`);
+        tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
         // pengaman: kalau terlalu cepat (<1,4 kata/dtk tidak mungkin) atau terlalu lambat, arahan kemungkinan ikut terbaca: rekam ulang tanpa arahan
         const kt = teksKalimat.join(' ').split(/\s+/).length, dt = tts.pcm.length / 2 / tts.rate;

@@ -130,7 +130,8 @@ ATURAN SUTRADARA:
 - "bunyiLatar" (suara latar yang mengalir): pilih 1-2 dari angin, jangkrik, dengung, detak. Luar rumah: jangkrik, angin. Dalam rumah tegang: dengung, detak.
 - "sfx" per kalimat (opsional, maksimal satu, hanya di sekitar 6-8 kalimat): langkah, ketuk, derit, teguk, tetes, bisik, dentang, gemuruh, ayam, seret (benda diseret), getar (ponsel bergetar), klik (gagang atau kunci).
 - "jeda" per kalimat (opsional): "panjang" untuk jeda sebelum kejadian penting (3-4 kalimat saja), "sangat_panjang" tepat sebelum puncak teror (maksimal 2 kalimat). Kosongkan untuk jeda biasa. Pakai hanya saat narasi menyebutkan bunyi itu atau untuk menguatkan momen tegang.
-- "tekan": satu atau dua kata terpenting di kalimat (dibacakan lebih ditekan), hanya di kalimat yang menegangkan.`,
+- "tekan": satu atau dua kata terpenting di kalimat (dibacakan lebih ditekan), hanya di kalimat yang menegangkan.
+- "nada" per kalimat (opsional, cara narator membacakan, maksimal 5 kalimat): "bisik" (ucapan tokoh yang dibisikkan atau kalimat paling seram), "napas" (tarikan napas tertahan sebelum kalimat tegang), "desah" (lega yang semu atau pasrah), "terkesiap" (saat menemukan sesuatu yang salah). Narator tetap tenang: jangan berteriak.`,
     contohJson: `{
   "judul": "judul YouTube maks 70 karakter, misterius, jujur",
   "judulSampul": "maks 5 kata untuk judul di layar",
@@ -247,7 +248,8 @@ ATURAN SUTRADARA:
 - "bunyiLatar" (suara latar yang mengalir): pilih 1-2 dari angin, jangkrik, dengung, detak. Luar rumah: jangkrik, angin. Dalam rumah tegang: dengung, detak.
 - "sfx" per kalimat (opsional, maksimal satu, hanya di sekitar 6-8 kalimat): langkah, ketuk, derit, teguk, tetes, bisik, dentang, gemuruh, ayam, seret (benda diseret), getar (ponsel bergetar), klik (gagang atau kunci). Pakai saat narasi menyebut bunyi itu.
 - "jeda" per kalimat (opsional): "panjang" untuk jeda sebelum kejadian penting (3-4 kalimat saja), "sangat_panjang" tepat sebelum puncak teror (maksimal 2 kalimat). Kosongkan untuk jeda biasa.
-- "tekan": kosongkan.`,
+- "tekan": satu kata terpenting (dibacakan lebih ditekan), hanya di 3-5 kalimat yang menegangkan.
+- "nada" per kalimat (opsional, cara narator membacakan, maksimal 5 kalimat): "bisik" (ucapan tokoh yang dibisikkan atau kalimat paling seram), "napas" (tarikan napas tertahan sebelum kalimat tegang), "desah" (lega yang semu atau pasrah), "terkesiap" (saat menemukan sesuatu yang salah). Narator tetap tenang: jangan berteriak.`,
   contohJson: `{
   "judul": "judul pendek 2-4 kata (pakai judul cerita final)",
   "judulSampul": "sama dengan judul",
@@ -257,7 +259,7 @@ ATURAN SUTRADARA:
     { "adegan": { "cahaya": "hangat", "shot": "lebar", "sorot": "menyapu",
         "benda": [{ "jenis": "pohon", "x": 0.5, "y": 0.5, "skala": 1.1 }, { "jenis": "tali", "x": 0.3, "y": 0.5, "skala": 0.9, "simpul": 7 }],
         "kedip": false, "bunyiLatar": ["jangkrik"] },
-      "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": [], "sfx": ["langkah"], "jeda": "panjang" }] }
+      "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": ["kata"], "sfx": ["langkah"], "jeda": "panjang", "nada": "bisik" }] }
   ]
 }`
 });
