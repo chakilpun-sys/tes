@@ -65,7 +65,7 @@ async function main() {
 
     // ---------------------------------------------------------- 2. suara
     const teksKalimat = naskah.kalimat.map((k) => k.teks);
-    let tts;
+    let tts, teksSuara;
     if (UJI) {
       const f = path.join(dir, 'espeak.wav');
       let adaEspeak = true; try { execFileSync('espeak-ng', ['--version'], { stdio: 'ignore' }); } catch (e) { adaEspeak = false; }
@@ -90,7 +90,7 @@ async function main() {
       if (prof.pendongeng) {
         // pendongeng: SATU suara dengan metode lama (satu teks utuh) supaya selaras. Arahan gaya pendek di depan teks.
         const narator = setelan.suaraNarator || prof.suaraNarator;
-        const teksSuara = require('./nada').teksBernada(naskah.kalimat);
+        teksSuara = require('./nada').teksBernada(naskah.kalimat);
         if (teksSuara.jumlahTag || teksSuara.jumlahTekan) console.log(`[suara] arahan narator: ${teksSuara.jumlahTag} tag, ${teksSuara.jumlahTekan} kata ditekan`);
         tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gayaMeta: require('./nada').GAYA_META, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
@@ -115,7 +115,7 @@ async function main() {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
-    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0) } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
+    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0) } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
     // pemeriksa singkron: pengenal suara (Whisper) sebagai pembanding independen untuk waktu kata. Gagal/beda jauh = autopilot menahan video.
     let sinkron;

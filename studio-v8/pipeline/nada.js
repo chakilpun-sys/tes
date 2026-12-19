@@ -6,7 +6,9 @@
  * Naskah lama tanpa "nada": cadangan aturan sederhana (kalimat sebelum puncak dibisikkan, satu napas sebelum kejadian penting).
  */
 const TAG = { bisik: '<whispers>', napas: '<breath>', desah: '<sigh>', terkesiap: '<gasp>' };
-const MAKS_TAG = 5;
+const MAKS_TAG = 0; // 19 Des: tag bisik/napas terbukti tidak membisik (hanya bunyi napas kasar) -> dimatikan; kontras lewat redaman per kalimat (audio.js)
+const REDAM = { bisik: -3.5, desah: -2, napas: 0, terkesiap: 0 }; // dB per nada
+const REDAM_JEDA = { sangat_panjang: -2.5, panjang: -1.2 };
 
 function besarkan(teks, kata) {
   let t = teks; let n = 0;
@@ -30,7 +32,10 @@ function teksBernada(kalimat) {
     if (nada[i] && jumlahTag < MAKS_TAG) { jumlahTag++; return TAG[nada[i]] + ' ' + b.t; }
     return b.t;
   });
-  return { baris, jumlahTag, jumlahTekan };
+  // redaman per kalimat (dB): nada naskah, atau jeda panjang bila naskah tak punya nada; kalimat biasa 0
+  const ada = ks.some((k) => REDAM[k.nada] !== undefined && k.nada);
+  const redam = ks.map((k) => (ada ? (REDAM[k.nada] || 0) : (REDAM_JEDA[k.jeda] || 0)));
+  return { baris, jumlahTag, jumlahTekan, redam };
 }
 // arahan gaya satu giliran (dikirim terpisah dari teks lewat speech_metadata.style; bukan bagian yang dibacakan)
 const GAYA_META = 'A calm, low-pitched storyteller narrating a creepy true-story. Speak slowly and quietly with clear contrast: ordinary sentences are flat and matter-of-fact, tense sentences slow down and drop in volume, sentences marked with whisper are truly whispered, short dramatic pauses before frightening reveals. Never shout.';

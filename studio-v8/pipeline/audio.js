@@ -265,6 +265,13 @@ function olahNarasi(pcm, rate, kalimat, opsi = {}) {
       kal = kal.map((k) => ({ mulai: geser(k.mulai), selesai: geser(k.selesai) })); kata = kata.map((k) => ({ ...k, mulai: geser(k.mulai), selesai: geser(k.selesai) })); y = y2;
     }
   }
+  // redaman per kalimat (dB, negatif = lebih pelan): kontras ketegangan tanpa mengubah waktu; naik-turun halus 60 ms
+  if (Array.isArray(opsi.redamKalimat) && opsi.redamKalimat.some((v) => v)) {
+    const g = new Float32Array(y.length).fill(1);
+    kal.forEach((k, i) => { const db = Number(opsi.redamKalimat[i]) || 0; if (!db) return; const a = Math.pow(10, db / 20); const i0 = Math.max(0, Math.floor((k.mulai - 0.06) * SR)), i1 = Math.min(y.length, Math.ceil((k.selesai + 0.06) * SR)), f = Math.floor(0.06 * SR);
+      for (let j = i0; j < i1; j++) { const w = Math.min(1, (j - i0) / f, (i1 - j) / f); g[j] = Math.min(g[j], 1 - (1 - a) * Math.max(0, w)); } });
+    for (let j = 0; j < y.length; j++) y[j] *= g[j];
+  }
   const fileNarasi = path.join(dir, 'narasi.wav'); tulisWav(fileNarasi, [y]);
   // diagnosis (ikut tersimpan di hasil uji): jeda yang terdeteksi, batas kalimat terpilih, laju bicara per kalimat
   try {
