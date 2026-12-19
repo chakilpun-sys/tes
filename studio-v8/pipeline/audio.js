@@ -78,7 +78,8 @@ function cocokDurasi(celah, kalimat, awal, akhir) { // celah: [{a,b,len,c}] fram
       const sk=(i===M+1)?(pre[M]-pre[i0]+sisa):(pre[i]-pre[i0]);
       const e=sk*tau; const obs=waktuSelesai(g)-waktuMulai(g0); if(obs<0.1)continue;
       const z=(obs-e)/(0.3+0.12*e);
-      let c=v0+z*z+(g-g0-1)*0.5;
+      // jeda panjang (>=0,2 dtk) hampir selalu batas kalimat: melewatinya sebagai jeda dalam kalimat dikenai biaya tambahan (kasus Persib 11.91 vs 10.77)
+      let c=v0+z*z; for(let gg=g0+1;gg<g;gg++){c+=0.5+2*Math.max(0,(celah[gg].len-18)/20);}
       for(let m=i0+1;m<i;m++)c+=lewat(m);
       if(i<=M&&tanda[i-1].akhir)c+=-0.5*Math.log(celah[g].len/10);
       if(c<best){best=c;bp=idx(i0,g0);}
@@ -195,7 +196,7 @@ function selaraskan(x, kalimat, opsi = {}) {
   kal.forEach((k, ki) => {
     const ws = kalimat[ki].split(/\s+/).filter(Boolean); if (!ws.length) return;
     const fr = []; for (let f = k.mulai; f < k.selesai; f++) if (bunyi[f]) fr.push(f); if (!fr.length) for (let f = k.mulai; f < k.selesai; f++) fr.push(f);
-    const bw = ws.map((w) => w.replace(/[^\p{L}\p{N}]/gu, '').length + 1.5); const tb = bw.reduce((a, b) => a + b, 0);
+    const bw = ws.map((w) => { const b = w.replace(/[^\p{L}\p{N}]/gu, ''); return /^[A-Z]{2,}$/.test(b) || /^[0-9]+$/.test(b) ? b.length * 3.5 + 1.5 : b.length + 1.5; }); /* singkatan (JDT) dan angka dibaca per huruf/angka: jauh lebih lama dari jumlah hurufnya */ const tb = bw.reduce((a, b) => a + b, 0);
     let c = 0;
     ws.forEach((w, wi) => { const i0 = Math.floor((c / tb) * fr.length); c += bw[wi]; const i1 = Math.max(i0, Math.min(fr.length - 1, Math.floor((c / tb) * fr.length) - 1)); kata.push({ w, mulai: fr[i0] / 100, selesai: (fr[i1] + 1) / 100, kalimat: ki }); });
   });
