@@ -49,3 +49,9 @@ Sumber: balasan auditor atas 3 pertanyaan (suara, naskah, visual). Belum diverif
 - PIPER: model `id_ID-news_tts-medium` ada (22,05 kHz, ±63 MB, satu penutur) tetapi datasetnya CC BY-NC-SA 4.0 (nonkomersial, atribusi, share-alike); repositori Piper lama diarsipkan Okt 2025 (lanjut di OHF-Voice/piper1-gpl). Putusan: hanya pembanding, BUKAN mesin produksi (belum diverifikasi sendiri oleh kita).
 - VISUAL: prioritas objek terbaca di HP > ambient 5-12% > zoom 1.00-1.08 > pan 2-3%; parallax ditunda; durasi shot 4-7 dtk normal, 2-4 detail, 2-5 klimaks; jangan semua gerakan di semua shot, sebagian statis.
 - URUTAN auditor: naskah (10 cerita) → uji bisik satu kalimat → kesinambungan suara → visual → parallax terakhir.
+
+## Repo privat `studio-referensi` (diperiksa 19 Des 2026, malam) — hanya ide, tanpa salinan
+- Isi: salinan template agen, kantor 3D, dan catatan alat suara dari karya pihak lain (lisensi nonkomersial, kredit wajib). Hampir semuanya tidak relevan untuk Studio v8.
+- ATURAN PEMILIK: tidak memakai nama atau karya orang lain di proyek ini. Maka TIDAK ada teks, kode, atau berkas dari repo itu yang disalin ke Studio v8. Yang dicatat hanya gagasan umum.
+- Gagasan umum yang dicatat (untuk tahap "verifikasi fakta" yang ditunda): pemeriksa fakta berbentuk tabel per klaim: kutipan klaim persis, status (cocok / salah / tidak bersumber / perlu konteks), sumber, catatan; pemeriksa hanya melapor, tidak memperbaiki naskah. Kita tulis sendiri dengan kata-kata dan aturan kita.
+- earshot (alat efek suara): tidak dipasang; efek suara kita sudah dibuat dari kode sendiri.
