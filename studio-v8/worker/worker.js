@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.14.3'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.14.4'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -193,9 +193,11 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
   const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
-  await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) });
+  // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
+  try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) }); }
+  catch (e) { await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'gagal', persen: 0, pesan: 'Gagal memicu mesin: ' + String(e.message).slice(0, 200), mulai: Date.now(), diubah: Date.now() }, 7 * 86400); throw e; }
   if (t.kunci) { const d = await kvGet(env, 'dipakai', []); if (!d.includes(t.kunci)) { d.unshift(t.kunci); await kvPut(env, 'dipakai', d.slice(0, 300)); } }
   return job;
 }
@@ -286,7 +288,7 @@ async function posting(env, v, cara) {
   if (baru && baru.status === 'terposting') throw new Error('Video ini sudah terposting.');
   if (baru && baru.status === 'memposting' && baru.mulaiPosting && Date.now() - Date.parse(baru.mulaiPosting) < 20 * 60000) throw new Error('Video ini sedang diposting. Tunggu selesai (maks 20 menit).');
   const s = await setelan(env);
-  v.status = 'memposting'; v.mulaiPosting = new Date().toISOString(); v.caraPosting = cara;
+  v.status = 'memposting'; v.mulaiPosting = new Date().toISOString(); v.caraPosting = cara; v.klaimWorkflow = null;
   await simpanVideo(env, v);
   await picuWorkflow(env, 'studio-v8-posting.yml', { video_id: v.id, platform: JSON.stringify(s.platform), privasi: s.privasiYoutube || 'public' });
   await kvPut(env, 'posting:' + tanggalWib(), { id: v.id, cara, waktu: Date.now() }, 3 * 86400);
@@ -517,6 +519,15 @@ const HALAMAN_PUBLIK = {
 async function api(req, env, ctx, url) {
   const p = url.pathname; const m = req.method;
   // --- tanpa login (dilindungi kunci rahasia) ---
+  // klaim posting: workflow posting menanyakan dulu apakah ia yang berhak mengunggah video ini (cegah dua workflow mengunggah video sama)
+  if (p === '/api/posting/klaim' && m === 'POST') {
+    if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401);
+    const { id, run } = await req.json().catch(() => ({})); const v = id ? await kvGet(env, 'video:' + id) : null;
+    if (!v) return json({ boleh: true }); // video uji (tak ada di KV)
+    if (v.status === 'terposting' || (v.klaimWorkflow && v.klaimWorkflow !== String(run))) return json({ boleh: false, alasan: v.status === 'terposting' ? 'sudah terposting' : 'sudah diklaim workflow lain' });
+    if (!v.klaimWorkflow) { v.klaimWorkflow = String(run); await simpanVideo(env, v); }
+    return json({ boleh: true });
+  }
   if (p === '/api/lapor' && m === 'POST') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); ctx.waitUntil(pasangWebhook(env, url.origin).catch(() => {})); await terimaLapor(env, await req.json()); return json({ ok: true }); }
   if (p === '/api/token/youtube') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); try { return json({ token: await tokenYoutube(env) }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/masuk' && m === 'POST') {

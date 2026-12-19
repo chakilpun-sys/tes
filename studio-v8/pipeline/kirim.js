@@ -16,6 +16,15 @@ async function lapor(data) {
   } catch (e) { console.warn('[lapor]', e.message); }
 }
 
+/** Klaim posting: true = boleh mengunggah. Gagal menghubungi Worker = tetap boleh (jangan sampai posting terjadwal gagal karena ini). */
+async function klaimPosting(id) {
+  const url = env('WORKER_URL'); if (!url) return { boleh: true };
+  try {
+    const r = await fetch(url.replace(/\/$/, '') + '/api/posting/klaim', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ id, run: env('GITHUB_RUN_ID') }) });
+    if (!r.ok) return { boleh: true }; return await r.json();
+  } catch (e) { console.warn('[klaim]', e.message); return { boleh: true }; }
+}
+
 const GH = 'https://api.github.com';
 const ghHeader = () => ({ authorization: `Bearer ${env('GITHUB_TOKEN')}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' });
 
@@ -61,4 +70,4 @@ async function pesanTelegram(teks, tombol) {
 
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-module.exports = { lapor, rilisGudang, unggahAset, kirimTelegram, pesanTelegram, esc, ghHeader, GH };
+module.exports = { klaimPosting, lapor, rilisGudang, unggahAset, kirimTelegram, pesanTelegram, esc, ghHeader, GH };
