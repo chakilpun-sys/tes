@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.14.2'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.14.3'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -42,11 +42,16 @@ async function hmac(kunci, pesan) {
   const s = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(pesan));
   return [...new Uint8Array(s)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
-async function tokenSesi(env) { return hmac(env.HOOK_SECRET || 'x', 'sesi:' + (env.STUDIO_PIN || '')); }
+async function tokenSesi(env) { return hmac(env.HOOK_SECRET || 'x', 'sesi:' + (env.STUDIO_PIN || '')); } // dipakai juga sebagai state OAuth (tetap)
+const MASA_SESI = 60 * 86400; // detik
+// sesi: "<kedaluwarsa>.<tanda tangan>"; kedaluwarsa ikut ditandatangani, jadi cookie yang dicuri mati sendiri setelah masa habis
+async function buatSesi(env) { const exp = Math.floor(Date.now() / 1000) + MASA_SESI; return exp + '.' + (await hmac(env.HOOK_SECRET || 'x', 'sesi2:' + exp + ':' + (env.STUDIO_PIN || ''))); }
 async function sudahMasuk(req, env) {
-  const c = req.headers.get('cookie') || ''; const m = c.match(/sesi=([a-f0-9]+)/);
-  return !!(m && env.STUDIO_PIN && m[1] === (await tokenSesi(env)));
+  const c = req.headers.get('cookie') || ''; const m = c.match(/sesi=(\d+)\.([a-f0-9]+)/);
+  if (!m || !env.STUDIO_PIN || Number(m[1]) < Date.now() / 1000) return false;
+  return sama(m[2], await hmac(env.HOOK_SECRET || 'x', 'sesi2:' + m[1] + ':' + env.STUDIO_PIN));
 }
+function sama(a, b) { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 const kunciBenar = (req, env) => env.HOOK_SECRET && req.headers.get('x-kunci') === env.HOOK_SECRET;
 
 async function setelan(env) { const s = await kvGet(env, 'setelan', {}); return { ...SETELAN_BAWAAN, ...s, platform: { ...SETELAN_BAWAAN.platform, ...(s.platform || {}) } }; }
@@ -276,6 +281,10 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
 }
 
 async function posting(env, v, cara) {
+  // cegah posting ganda (tombol ditekan dua kali / cron + tombol): baca status terbaru; sedang diposting (<20 menit) atau sudah terposting = tolak
+  const baru = await kvGet(env, 'video:' + v.id);
+  if (baru && baru.status === 'terposting') throw new Error('Video ini sudah terposting.');
+  if (baru && baru.status === 'memposting' && baru.mulaiPosting && Date.now() - Date.parse(baru.mulaiPosting) < 20 * 60000) throw new Error('Video ini sedang diposting. Tunggu selesai (maks 20 menit).');
   const s = await setelan(env);
   v.status = 'memposting'; v.mulaiPosting = new Date().toISOString(); v.caraPosting = cara;
   await simpanVideo(env, v);
@@ -500,7 +509,7 @@ const gayaPublik = '<meta charset=utf-8><meta name=viewport content="width=devic
 const kaki = '<footer><a href="/tentang">Tentang</a> · <a href="/privasi">Kebijakan Privasi</a> · <a href="/ketentuan">Ketentuan Layanan</a></footer>';
 const HALAMAN_PUBLIK = {
   '/tentang': `<!doctype html><title>Studio v8 — Setengah Sadar</title>${gayaPublik}<h1>Studio v8 — Setengah Sadar</h1><p>Studio v8 adalah alat produksi pribadi milik kanal <b>Setengah Sadar</b>, kanal video pendek bergenre <b>satir</b> tentang isu yang sedang ramai di Indonesia. Alat ini menyusun naskah, suara, dan animasi, lalu mengunggah video ke kanal milik pemiliknya sendiri setelah disetujui secara manual.</p><p>Aplikasi ini tidak melayani pengguna umum dan tidak mengumpulkan data penonton.</p><p>Kontak: melalui halaman kanal Setengah Sadar di YouTube, Facebook, atau TikTok.</p>${kaki}`,
-  '/privasi': `<!doctype html><title>Kebijakan Privasi — Studio v8</title>${gayaPublik}<h1>Kebijakan Privasi</h1><p>Berlaku sejak 16 Desember 2026.</p><h2>Data yang diakses</h2><p>Studio v8 hanya mengakses akun YouTube, Facebook, dan TikTok milik pemilik kanal Setengah Sadar, dengan izin yang diberikan pemilik sendiri, untuk satu tujuan: <b>mengunggah video buatan studio ke kanal tersebut</b>. Izin YouTube yang dipakai: unggah video (youtube.upload) dan membaca info kanal (youtube.readonly).</p><h2>Penyimpanan</h2><p>Token akses disimpan terenkripsi di penyimpanan Cloudflare milik pemilik kanal dan tidak dibagikan kepada pihak mana pun. Studio tidak menyimpan data penonton, komentar, atau data pribadi orang lain.</p><h2>Pencabutan izin</h2><p>Pemilik dapat mencabut izin kapan saja melalui pengaturan keamanan akun Google (myaccount.google.com/permissions) atau melalui tombol putus sambungan di studio.</p><h2>Layanan pihak ketiga</h2><p>Penggunaan data yang diterima dari Google API mematuhi Kebijakan Data Pengguna Layanan API Google, termasuk persyaratan Penggunaan Terbatas. Studio juga menggunakan YouTube API Services; dengan menggunakan studio ini berlaku <a href="https://www.youtube.com/t/terms">Ketentuan Layanan YouTube</a> dan <a href="https://policies.google.com/privacy">Kebijakan Privasi Google</a>.</p>${kaki}`,
+  '/privasi': `<!doctype html><title>Kebijakan Privasi — Studio v8</title>${gayaPublik}<h1>Kebijakan Privasi</h1><p>Berlaku sejak 16 Desember 2026.</p><h2>Data yang diakses</h2><p>Studio v8 hanya mengakses akun YouTube, Facebook, dan TikTok milik pemilik kanal Setengah Sadar, dengan izin yang diberikan pemilik sendiri, untuk satu tujuan: <b>mengunggah video buatan studio ke kanal tersebut</b>. Izin YouTube yang dipakai: unggah video (youtube.upload) dan membaca info kanal (youtube.readonly).</p><h2>Penyimpanan</h2><p>Token akses disimpan di penyimpanan Cloudflare milik pemilik kanal (dilindungi enkripsi bawaan penyimpanan itu dan hanya dapat dibaca oleh Studio ini) dan tidak dibagikan kepada pihak mana pun. Studio tidak menyimpan data penonton, komentar, atau data pribadi orang lain.</p><h2>Pencabutan izin</h2><p>Pemilik dapat mencabut izin kapan saja melalui pengaturan keamanan akun Google (myaccount.google.com/permissions) atau melalui tombol putus sambungan di studio.</p><h2>Layanan pihak ketiga</h2><p>Penggunaan data yang diterima dari Google API mematuhi Kebijakan Data Pengguna Layanan API Google, termasuk persyaratan Penggunaan Terbatas. Studio juga menggunakan YouTube API Services; dengan menggunakan studio ini berlaku <a href="https://www.youtube.com/t/terms">Ketentuan Layanan YouTube</a> dan <a href="https://policies.google.com/privacy">Kebijakan Privasi Google</a>.</p>${kaki}`,
   '/ketentuan': `<!doctype html><title>Ketentuan Layanan — Studio v8</title>${gayaPublik}<h1>Ketentuan Layanan</h1><p>Berlaku sejak 16 Desember 2026.</p><p>Studio v8 adalah alat pribadi untuk kanal Setengah Sadar dan hanya dipakai oleh pemiliknya. Konten yang dihasilkan adalah <b>satir/parodi</b>; tokoh dan kutipan di dalam video adalah rekaan, sedangkan fakta berita merujuk pada pemberitaan media. Setiap video ditinjau dan disetujui pemilik sebelum diunggah. Penggunaan YouTube tunduk pada <a href="https://www.youtube.com/t/terms">Ketentuan Layanan YouTube</a>.</p>${kaki}`
 };
 
@@ -513,8 +522,16 @@ async function api(req, env, ctx, url) {
   if (p === '/api/masuk' && m === 'POST') {
     const { pin } = await req.json().catch(() => ({}));
     if (!env.STUDIO_PIN) return json({ galat: 'STUDIO_PIN belum diisi di Worker' }, 500);
-    if (String(pin) !== String(env.STUDIO_PIN)) return json({ galat: 'PIN salah' }, 401);
-    return json({ ok: true }, 200, { 'set-cookie': `sesi=${await tokenSesi(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${60 * 86400}` });
+    // batas percobaan: 5 PIN salah dari satu alamat = dikunci 15 menit (hitungan di KV, hanya ditulis saat salah)
+    const ip = req.headers.get('cf-connecting-ip') || 'x'; const kg = 'gagalMasuk:' + ip; const cat = await kvGet(env, kg, { n: 0, sampai: 0 });
+    if (cat.sampai > Date.now()) return json({ galat: 'Terlalu banyak percobaan. Coba lagi ' + Math.ceil((cat.sampai - Date.now()) / 60000) + ' menit lagi.' }, 429);
+    if (!sama(await hmac('pin', String(pin)), await hmac('pin', String(env.STUDIO_PIN)))) {
+      const n = (cat.sampai && cat.sampai <= Date.now() ? 0 : cat.n) + 1;
+      await kvPut(env, kg, n >= 5 ? { n: 0, sampai: Date.now() + 15 * 60000 } : { n, sampai: 0 }, 900);
+      return json({ galat: 'PIN salah' }, 401);
+    }
+    if (cat.n) await env.KV.delete(kg);
+    return json({ ok: true }, 200, { 'set-cookie': `sesi=${await buatSesi(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MASA_SESI}` });
   }
   if (!(await sudahMasuk(req, env))) return json({ galat: 'belum masuk' }, 401);
   // --- dengan login ---
