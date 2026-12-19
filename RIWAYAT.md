@@ -226,3 +226,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - BELUM teruji: produksi penuh dengan suara baru (nunggu kuota ±15.00); jenis kegagalan penyelaras lain (jeda tidak terdeteksi tapi laju masih tampak normal) tidak tercakup.
 - Video Persib yang sudah jadi TIDAK ikut diperbaiki; keputusan user (jangan disetujui / dibuat ulang).
 - Kembali bila bermasalah: `git revert` commit v8.13.1.
+
+## v8.13.2 — Perbaikan jalur cadangan penyelaras (calon B) (19 Des 2026, ±12.45 WIB, disetujui user 12.31)
+- Laporan user: video emas Antam (id v2612191216ev9, run 50447864189) tidak singkron dari awal. Diagnosis: kalimat 1 dan 2 dibaca tanpa jeda terdeteksi (jeda ±0,12 dtk di lantai noise -45 dB); penyelaras pindah ke jalur cadangan "calon B", yang menggeser batas kalimat 2-5 satu kalimat (v8.13.1 tidak sempat bekerja karena hanya menangani kalimat bermasalah satu per satu).
+- Akar masalah lama di calon B: laju rata-rata R dihitung huruf per FRAME tapi dibandingkan dengan huruf per DETIK, sehingga B condong ke laju lambat dan sering memperburuk hasil. Diperbaiki (per detik).
+- Calon B kini boleh memilih "celah maya" (titik paling pelan di dalam ucapan menyambung; penalti 1,5 + cekungan dangkal), supaya dua kalimat tanpa jeda tetap bisa dipisah. Perbaikan v8.13.1 tetap jadi pengaman kedua.
+- Teruji (putar ulang pada audio asli, tanpa kuota, 8 audio): 6 audio normal persis sama; Persib batas 5/6 di 17,92 (di dalam jeda nyata 17,70-18,12), simpang 2,61 -> 0,30; emas batas 1/2 di 2,27 (cekungan 2,16-2,28), semua batas lain tepat di jeda nyata, simpang 1,35 -> 0,21.
+- BELUM teruji: produksi penuh dengan suara baru. Video emas dan Persib yang sudah jadi TIDAK ikut diperbaiki.
+- Kembali bila bermasalah: `git revert` commit v8.13.2.
