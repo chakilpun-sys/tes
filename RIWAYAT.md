@@ -261,3 +261,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - **Menunggu**: usulan baru dari user (belum disampaikan). Tanyakan dulu sebelum melanjutkan rencana di atas.
 - **Tindakan user tertunda**: hapus video uji "UJI durasi panjang (hapus saja)" (YouTube private) dan draft reel Facebook di Meta Business Suite; putuskan apakah video cerita panjang boleh tayang campur di akun Setengah Sadar sebelum Wadah ada.
 - **Belum dikerjakan**: Fase 6 "Belajar dari penonton" + ringkasan mingguan Telegram; Wadah multi-akun (terakhir). Belum teruji: Facebook publik >90 dtk; reaksi autopilot pada video yang benar-benar ditahan pemeriksa.
+
+## Riset gaya cerita seram + aturan kerja baru (19 Des 2026, ±16.40 WIB)
+- Pemilik meminta: sebelum membuat/menambah/merevisi gaya, RISET dulu dari banyak sumber (termasuk proyek serupa di GitHub), ambil yang bisa diterapkan, buat kesimpulan, baru kerjakan. Tujuan: mengurangi uji gagal. Catatan lengkap dan rujukan: `studio-v8/RISET.md`.
+- Hasil riset 1 (Senter): penyebab terukur di sistem kita + urutan baru yang DISETUJUI: 1) SFX/volume, 2) tag suara Gemini TTS, 3) naskah kritik-revisi + pemeriksa twist, 4) visual gerak kamera.
