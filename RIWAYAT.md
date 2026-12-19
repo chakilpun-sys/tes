@@ -245,9 +245,9 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - BELUM teruji: produksi penuh baru. Alat uji (ASR + putar ulang) ada di /tmp sesi ini, tidak disimpan di repo.
 - Kembali bila bermasalah: `git revert` commit v8.13.3.
 
-## v8.14.0 — Uji tetap penyelaras + pemeriksa singkron di produksi (19 Des 2026, sore; CABANG uji-selaras-pemeriksa, belum digabung)
+## v8.14.0 — Uji tetap penyelaras + pemeriksa singkron di produksi (19 Des 2026, sore; digabung ke main)
 - Latar: user menegur masalah singkron berulang (4 video hari ini) seharusnya selesai sebelum beta; benar: v8.9.1 sudah mencatat "tidak 100% singkron tapi diterima" tanpa ukuran objektif. Tambalan per kasus tidak cukup.
 - Uji tetap di repo `studio-v8/uji-selaras/`: `jalankan.js` (10 rekaman x 6 gangguan vs waktu kata Whisper; hasil sekarang 6/474 kalimat >0,3 dtk, 0/60 gagal) dan `uji-batas.js` (daftar jeda asli produksi; kode lama 5/53 salah = TIDAK LOLOS, v8.13.3 4/53 = lolos). Temuan jujur: memutar ulang mp3 saja TIDAK membedakan kode lama dari baru (jeda terdeteksi sedikit lain); daftar jeda produksi yang membekukan kasus Persib itulah yang peka. Uji berat (derau ±0,004 ≈ lantai noise nyata) gagal 7/30: kelemahan nyata, jadi informasi saja, belum diperbaiki.
 - Pemeriksa di produksi: `pipeline/asr.py` (faster-whisper 'small', model di-cache Actions) + `pipeline/cocok-asr.js`. Hasil di `mutu.sinkron`. Video ditahan autopilot bila satu kalimat bergeser >0,5 dtk dari ucapan sebenarnya, ada kata menyimpang >0,9 dtk, <50% kata dicocokkan, atau pemeriksa gagal jalan ("belum terperiksa"). Ambang dari data: kasus benar maks 0,33 dtk geser; contoh sengaja rusak 1,1 dtk terdeteksi. Ukur laju bicara (simpang) tidak cukup: Persib salah lolos di bawah ambang 0,41.
 - Worker: `lolosMutu` membaca `mutu.sinkron` (video lama tanpa field tetap diperlakukan seperti biasa).
-- Belum teruji: seluruh rantai di Actions (pasang pip, cache model, waktu tambahan ±25-60 dtk per produksi), jalan nyata pada video baru.
+- Teruji di Actions (run 50465388468, cabang, topik keseharian): pasang pip + cache model jalan, pemeriksa 'lolos' (geser maks 0,22 dtk, 73/77 kata cocok), tambahan waktu ±11 dtk (model sudah di-cache). Belum teruji: reaksi autopilot terhadap video yang benar-benar ditahan (belum ada kasus nyata).
