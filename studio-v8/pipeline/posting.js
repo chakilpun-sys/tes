@@ -89,6 +89,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
 (async () => {
   const repo = env('GITHUB_REPOSITORY'); const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
+  const klaim = await kirim.klaimPosting(id);
+  if (!klaim.boleh) { console.log(`[klaim] ${id} tidak diunggah oleh run ini: ${klaim.alasan || ''}`); return; }
   try {
     let file, meta;
     if (id === 'uji-panjang') {
