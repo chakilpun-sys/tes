@@ -58,12 +58,12 @@ async function modelTts() {
   return urut.length ? urut : CADANGAN_TTS;
 }
 
-async function panggilDenganKunci(kunci, model, body, label, maksCoba = 2, batasMs = 90000) {
+async function panggilDenganKunci(kunci, model, body, label, maksCoba = 2, batasMs = 90000, titik) {
   let galat;
   for (let coba = 0; coba < maksCoba; coba++) {
     const henti = new AbortController(); const jam = setTimeout(() => henti.abort(), batasMs);
     try {
-      const r = await fetch(`${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci }, body: JSON.stringify(body), signal: henti.signal });
+      const r = await fetch(titik === 'interactions' ? `${DASAR}/interactions` : `${DASAR}/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci }, body: JSON.stringify(body), signal: henti.signal });
       const teks = await r.text(); let j; try { j = JSON.parse(teks); } catch (e) { j = {}; }
       if (r.ok) return j;
       const pesan = (j.error && j.error.message) || teks.slice(0, 300);
@@ -86,18 +86,18 @@ async function panggilDenganKunci(kunci, model, body, label, maksCoba = 2, batas
 
 // Kunci cadangan (secret GEMINI_API_KEY_CADANGAN, akun lain): HANYA dipakai bila kunci utama kena kuota (429) untuk model itu.
 const UTAMA_HABIS = new Set(); let CADANGAN_HABIS = false;
-async function panggil(model, body, label, maksCoba = 2, batasMs = 90000) {
+async function panggil(model, body, label, maksCoba = 2, batasMs = 90000, titik) {
   const cad = process.env.GEMINI_API_KEY_CADANGAN;
   const adaCad = !!cad && cad !== process.env.GEMINI_API_KEY && !CADANGAN_HABIS;
   if (!(adaCad && UTAMA_HABIS.has(model))) {
-    try { return await panggilDenganKunci(KUNCI(), model, body, label, maksCoba, batasMs); }
+    try { return await panggilDenganKunci(KUNCI(), model, body, label, maksCoba, batasMs, titik); }
     catch (e) {
       if (!(adaCad && e.status === 429)) throw e;
       UTAMA_HABIS.add(model);
       console.warn(`[gemini] kunci utama kena kuota (429) di ${model}, mencoba kunci cadangan`);
     }
   }
-  try { return await panggilDenganKunci(cad, model, body, label, maksCoba, batasMs); }
+  try { return await panggilDenganKunci(cad, model, body, label, maksCoba, batasMs, titik); }
   catch (e) { if (e.status === 429) CADANGAN_HABIS = true; throw e; }
 }
 
@@ -190,13 +190,26 @@ async function suara(teks, opsi = {}) {
   const models = await modelTts(); let galat;
   const prompt = (opsi.gaya ? opsi.gaya.trim() + '\n\n' : '') + teks;
   for (const m of models) {
+    // tag suara <whispers> dst. hanya dipahami model 3.8; model lain bisa membacanya, jadi dibuang
+    const promptM = /3\.8/.test(m) ? prompt : prompt.replace(/<[a-z -]+>\s*/g, '');
     // dua penutur (sketsa): teks berbaris "Nama: kalimat", tiap nama punya suara sendiri
     const speechConfig = opsi.penutur && opsi.penutur.length === 2
       ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: opsi.penutur.map((p) => ({ speaker: p.nama, voiceConfig: { prebuiltVoiceConfig: { voiceName: p.suara } } })) } }
       : { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } };
-    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig } };
+    const body = { contents: [{ role: 'user', parts: [{ text: promptM }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig } };
     // model TTS baru meminta penutur per bagian teks (speech_metadata.speaker): satu bagian per baris
-    const bodyPerBaris = opsi.penutur ? { ...body, contents: [{ role: 'user', parts: prompt.split('\n').filter(Boolean).map((b) => { const m2 = b.match(/^([^:]{1,20}):\s*(.*)$/); return m2 ? { text: m2[2], speechMetadata: { speaker: m2[1] } } : { text: b }; }) }] } : null;
+    const bodyPerBaris = opsi.penutur ? { ...body, contents: [{ role: 'user', parts: promptM.split('\n').filter(Boolean).map((b) => { const m2 = b.match(/^([^:]{1,20}):\s*(.*)$/); return m2 ? { text: m2[2], speechMetadata: { speaker: m2[1] } } : { text: b }; }) }] } : null;
+    // jalur baru (Interactions API, dokumen Google 3.8): arahan gaya terpisah dari teks (speech_metadata.style) + tag bersudut di teks
+    if (opsi.gayaMeta && /3\.8/.test(m) && !opsi.penutur) {
+      try {
+        const bi = { model: m, input: [{ type: 'user_input', content: [{ type: 'text', text: promptM, annotations: [{ type: 'speech_metadata', style: opsi.gayaMeta }] }] }], response_format: { type: 'audio', mime_type: 'audio/l16', sample_rate: 24000 }, generation_config: { speech_config: [{ voice: opsi.suara || 'Puck' }] } };
+        const ji = await panggil(m, bi, 'tts-interactions', 2, 150000, 'interactions');
+        const au = ((ji.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []).filter((c) => c.type === 'audio' && c.data)).pop();
+        if (!au) throw new Error('tidak ada audio di jawaban interactions');
+        console.log('[suara] jalur interactions (arahan gaya + tag) dipakai');
+        return { pcm: Buffer.from(au.data, 'base64'), rate: 24000, model: m };
+      } catch (e) { console.warn('[gemini] jalur interactions gagal, pakai jalur lama: ' + String(e.message || e).slice(0, 200)); }
+    }
     try {
       let j;
       try { j = await panggil(m, body, 'tts', 2, 150000); }
