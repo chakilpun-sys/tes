@@ -32,4 +32,6 @@ function teksBernada(kalimat) {
   });
   return { baris, jumlahTag, jumlahTekan };
 }
-module.exports = { teksBernada, TAG };
+// arahan gaya satu giliran (dikirim terpisah dari teks lewat speech_metadata.style; bukan bagian yang dibacakan)
+const GAYA_META = 'A calm, low-pitched storyteller narrating a creepy true-story. Speak slowly and quietly with clear contrast: ordinary sentences are flat and matter-of-fact, tense sentences slow down and drop in volume, sentences marked with whisper are truly whispered, short dramatic pauses before frightening reveals. Never shout.';
+module.exports = { teksBernada, TAG, GAYA_META };

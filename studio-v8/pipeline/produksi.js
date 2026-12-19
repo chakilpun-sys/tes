@@ -92,7 +92,7 @@ async function main() {
         const narator = setelan.suaraNarator || prof.suaraNarator;
         const teksSuara = require('./nada').teksBernada(naskah.kalimat);
         if (teksSuara.jumlahTag || teksSuara.jumlahTekan) console.log(`[suara] arahan narator: ${teksSuara.jumlahTag} tag, ${teksSuara.jumlahTekan} kata ditekan`);
-        tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
+        tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gayaMeta: require('./nada').GAYA_META, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
         // pengaman: kalau terlalu cepat (<1,4 kata/dtk tidak mungkin) atau terlalu lambat, arahan kemungkinan ikut terbaca: rekam ulang tanpa arahan
         const kt = teksKalimat.join(' ').split(/\s+/).length, dt = tts.pcm.length / 2 / tts.rate;
