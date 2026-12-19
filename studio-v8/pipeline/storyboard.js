@@ -185,16 +185,30 @@ function bedBawaan(d) {
   return d.latar === 'dalam_rumah' || d.latar === 'pintu' ? ['dengung'] : (d.latar === 'kuburan' || d.latar === 'pohon' ? ['jangkrik', 'angin'] : ['jangkrik']);
 }
 
-/** Rencana suara: efek per kalimat (langkah, ketukan, ...) + suara latar yang mengalir antaradegan. Tanpa musik. */
+/** Rencana suara cerita (riset 19 Des): latar rendah yang terdengar di HP (±15 dB di bawah narasi), efek kecil di JEDA
+ *  (bukan saat narator bicara, supaya tidak tertutup), hening sebelum puncak, dan paling banyak SATU hentakan. Tanpa musik. */
 function rencanaSfxCerita(adegan, ks, waktu) {
-  const sfx = []; const VOL = { seret: 0.9, getar: 0.9, klik: 0.9, langkah: 0.85, ketuk: 1, derit: 0.85, teguk: 0.9, tetes: 0.8, bisik: 0.9, dentang: 0.9, gemuruh: 1, ayam: 0.85, detak: 0.7 };
-  let terakhir = -9;
+  const sfx = []; const VOL = { seret: 0.9, getar: 0.8, klik: 0.9, langkah: 1.6, ketuk: 1, derit: 0.9, teguk: 0.9, tetes: 0.9, bisik: 1, dentang: 0.8, gemuruh: 1.6, ayam: 0.8, detak: 0.9 };
+  const kal = waktu.kalimat || []; let terakhir = -9;
   ks.forEach((k, i) => {
-    const nama = keDaftar(k.sfx).map(norm).find((x) => BY.efek.includes(x)); if (!nama || !waktu.kalimat[i]) return;
-    const t = Math.max(0.1, waktu.kalimat[i].mulai - 0.05); if (t - terakhir < 1.6) return;
+    const nama = keDaftar(k.sfx).map(norm).find((x) => BY.efek.includes(x)); if (!nama || !kal[i]) return;
+    // taruh di jeda sebelum kalimat itu; kalau jedanya sempit, di jeda sesudahnya; kalau tidak ada jeda, di awal kalimat
+    const jedaSebelum = i > 0 ? kal[i].mulai - kal[i - 1].selesai : kal[i].mulai;
+    const jedaSesudah = kal[i + 1] ? kal[i + 1].mulai - kal[i].selesai : 9;
+    // jeda sebelum kalimat puncak (sangat_panjang) dibiarkan hening: efeknya digeser ke jeda sesudah kalimat
+    const t = jedaSebelum >= 0.35 && k.jeda !== 'sangat_panjang' ? Math.max(0.1, (i > 0 ? kal[i - 1].selesai : 0) + 0.05) : jedaSesudah >= 0.35 && !(ks[i + 1] && ks[i + 1].jeda === 'sangat_panjang') ? kal[i].selesai + 0.05 : Math.max(0.1, kal[i].mulai - 0.05);
+    if (t - terakhir < 1.6) return;
     terakhir = t; sfx.push({ t, jenis: nama, vol: VOL[nama] || 0.9, dur: nama === 'detak' ? 5 : undefined });
   });
-  const BED_VOL = { jangkrik: 0.32, angin: 0.6, dengung: 0.42, detak: 0.55 };
+  // hening (latar turun ±92%) di jeda "sangat_panjang" sebelum puncak; satu hentakan di awal kalimat puncak pertama (bila lewat detik 20)
+  let hentak = false;
+  ks.forEach((k, i) => {
+    if (i === 0 || k.jeda !== 'sangat_panjang' || !kal[i] || !kal[i - 1]) return;
+    const t0 = kal[i - 1].selesai + 0.05, t1 = kal[i].mulai - 0.02; if (t1 - t0 < 0.5) return;
+    sfx.push({ jenis: 'hening', t: t0, t0, t1 });
+    if (!hentak && kal[i].mulai > 20) { hentak = true; sfx.push({ t: Math.max(0, kal[i].mulai - 0.12), jenis: 'hentak', vol: 1.5 }); }
+  });
+  const BED_VOL = { jangkrik: 1.0, angin: 0.75, dengung: 0.55, detak: 1.1 };
   const aktif = {}; const hasil = [];
   adegan.forEach((a) => {
     const set = new Set(a.data.bunyiLatar && a.data.bunyiLatar.length ? a.data.bunyiLatar : bedBawaan(a.data));
@@ -202,7 +216,7 @@ function rencanaSfxCerita(adegan, ks, waktu) {
     set.forEach((j) => { if (aktif[j]) aktif[j].t1 = a.selesai; else aktif[j] = { t0: a.mulai, t1: a.selesai }; });
   });
   Object.keys(aktif).forEach((j) => hasil.push({ jenis: j, ...aktif[j] }));
-  hasil.forEach((b) => sfx.push({ jenis: b.jenis, bed: true, t: Math.max(0, b.t0 - 0.2), dur: Math.min(110, b.t1 - b.t0 + 0.9), vol: BED_VOL[b.jenis] || 0.4 }));
+  hasil.forEach((b) => sfx.push({ jenis: b.jenis, bed: true, t: Math.max(0, b.t0 - 0.2), dur: Math.min(110, b.t1 - b.t0 + 0.9), vol: BED_VOL[b.jenis] || 0.5 }));
   return sfx.sort((a, b) => a.t - b.t);
 }
 
