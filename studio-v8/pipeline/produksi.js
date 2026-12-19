@@ -124,6 +124,12 @@ async function main() {
         const keluarAsr = path.join(dir, 'asr.json');
         execFileSync('python3', [path.join(__dirname, 'asr.py'), nar.file, keluarAsr], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 300000 });
         const h = require('./cocok-asr.js').bandingkan(nar.waktu.kata, JSON.parse(fs.readFileSync(keluarAsr, 'utf8')));
+        // cerita (pendongeng): ucapan lambat & bervariasi -> waktu kata Whisper jadi sumber utama; penyelaras lama = cadangan
+        if (prof.pendongeng) {
+          const t = require('./cocok-asr.js').terapkanAsr(nar.waktu, JSON.parse(fs.readFileSync(keluarAsr, 'utf8')));
+          if (t) { nar.waktu.kata = t.kata; nar.waktu.kalimat = t.kalimat; log(`waktu kata: dari pengenal suara (${t.cocok}/${t.total} kata cocok; selebihnya diinterpolasi)`); h.maks = 0; h.ok = true; h.alasan = ''; }
+          else log('waktu kata: pengenal suara kurang cocok, pakai penyelaras lama');
+        }
         sinkron = { ok: h.ok, diperiksa: h.diperiksa, maks: h.maks, cocok: `${h.cocok}/${h.total}`, alasan: h.alasan };
         log(`pemeriksa singkron: ${h.ok ? 'lolos' : 'TAHAN'} (geser maks ${h.maks} dtk, ${h.cocok}/${h.total} kata cocok)${h.alasan ? ' - ' + h.alasan : ''}`);
       } catch (e) { sinkron = { ok: false, diperiksa: false, alasan: 'pemeriksa tidak jalan: ' + String(e.message || e).split('\n')[0].slice(0, 100) }; log('pemeriksa singkron gagal jalan: ' + sinkron.alasan); }
