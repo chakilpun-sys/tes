@@ -265,3 +265,8 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 ## Riset gaya cerita seram + aturan kerja baru (19 Des 2026, ±16.40 WIB)
 - Pemilik meminta: sebelum membuat/menambah/merevisi gaya, RISET dulu dari banyak sumber (termasuk proyek serupa di GitHub), ambil yang bisa diterapkan, buat kesimpulan, baru kerjakan. Tujuan: mengurangi uji gagal. Catatan lengkap dan rujukan: `studio-v8/RISET.md`.
 - Hasil riset 1 (Senter): penyebab terukur di sistem kita + urutan baru yang DISETUJUI: 1) SFX/volume, 2) tag suara Gemini TTS, 3) naskah kritik-revisi + pemeriksa twist, 4) visual gerak kamera.
+
+## v8.14.1 — Senter tahap 1: suara efek dan latar (19 Des 2026, ±17.05 WIB)
+- Dari riset (`studio-v8/RISET.md`): latar 12-18 dB di bawah narasi, efek di jeda, dua momen hening, maks satu hentakan.
+- `storyboard.js` `rencanaSfxCerita`: efek ditaruh di jeda sebelum/sesudah kalimat (bukan saat narator bicara); jeda sebelum kalimat `sangat_panjang` dibiarkan hening (latar turun ±92%); satu `hentak` di awal kalimat puncak pertama (bila lewat detik 20); volume latar/efek dinaikkan. `audio.js`: dengung & detak diberi nada menengah (speaker HP tidak memutar bass), bunyi baru `hentak`, `campur` mendukung jendela `hening`.
+- Teruji: putar ulang campuran Senter (latar 25 → 15 dB di bawah narasi, hening ±1 dtk sunyi, hentakan setara narasi); produksi nyata run 50471949294 (naskah tersimpan senteruji2, 1 suara): latar 18 dB di bawah narasi (sebelumnya 29), singkron lolos. Pemilik: "suara efeknya kerasa, menghidupkan suasana". Satir tidak tersentuh (hanya gaya cerita).
