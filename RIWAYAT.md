@@ -277,3 +277,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - MASALAH BARU: pemeriksa singkron MENAHAN video itu (geser maks 0,84 dtk; 66 celah, simpang 3,1): penyelaras kita (tempo seragam) tidak tahan ucapan yang lambat dan bervariasi. Perbaikan yang diusulkan (belum dikerjakan, tunggu setuju user): pakai waktu kata Whisper (sudah dihitung di produksi untuk pemeriksa) sebagai sumber waktu utama pada gaya cerita, penyelaras lama sebagai cadangan; uji dengan 10 rekaman + rekaman baru ini.
 - Catatan: dengan narator lebih lambat, 193 kata sudah ±106 dtk (target 95-120). JANGAN naikkan KATA_CERITA ke 270 (jadi ±150 dtk).
 - Hentakan diganti pukulan rendah tanpa dentingan (belum didengar user). Tahap 3 (naskah) dan 4 (visual) belum dikerjakan. Kuota mingguan Claude user 95%, reset Senin 12.00.
+
+## Senter tahap 2c — waktu kata dari Whisper (19 Des 2026, malam), cabang `senter-nada`
+- `cocok-asr.js` `terapkanAsr`: untuk profil pendongeng, waktu kata/kalimat diambil dari Whisper (kata tak cocok diinterpolasi dengan durasi wajar; <70% cocok = pakai penyelaras lama). Diuji pada rekaman run 50483443456 (yang tadinya TAHAN, geser 0,84 dtk): batas kalimat wajar semua; uji-selaras tetap LOLOS (6/474, 0/60).
+- Run uji 50493488822 digantung >30 menit di tahap Produksi (kemungkinan Gemini kelebihan beban/ulang terus) lalu saya batalkan. BELUM terbukti di Actions. Ulangi nanti (1 TTS per run).
