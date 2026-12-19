@@ -102,7 +102,7 @@ Pakai **akun Google studio**, yaitu pemilik kanal YouTube, bukan akun utama. Err
 3. **Antrean**: putar video → **Setujui** / 🔁 buat ulang / 🗑 hapus. Video yang disetujui masuk antrean posting.
    **📤 Post** = posting sekarang. Jadwal 19.00 hari itu otomatis dilewati, tapi tombol ini tetap bisa dipakai lagi di hari yang sama. **⭐** = jadikan urutan pertama.
 4. Jam **19.00 WIB** (bisa diganti di Setelan), satu video teratas diposting ke YouTube & Facebook. Salinan untuk TikTok dikirim ke Telegram beserta caption.
-5. **Produksi otomatis** (Setelan): tiap pagi mesin mengambil berita teratas yang belum dipakai, lalu mengirim hasilnya untuk kamu setujui. Tidak ada yang terposting tanpa persetujuanmu.
+5. **Produksi otomatis** (Setelan): tiap pagi mesin mengambil berita teratas yang belum dipakai, lalu mengirim hasilnya untuk kamu setujui. Tidak ada yang terposting tanpa persetujuanmu, kecuali bila kamu sendiri menyalakan **Autopilot** di Setelan (bawaan: mati). Autopilot hanya untuk gaya satir: video yang lolos pemeriksaan mutu disetujui otomatis dan diposting sesuai jadwal, dan setiap keputusannya dikabarkan ke Telegram. Pemeriksaan mutu hanya memeriksa teknis (durasi, sinkron, tempo), bukan kebenaran isi. Gaya cerita (Senter, dll.) tidak pernah disetujui otomatis.
 
 Bot Telegram hanya mengirim kabar (satu arah): video siap disetujui, produksi gagal, produksi otomatis dimulai, antrean kosong, dan hasil posting beserta file video + caption untuk TikTok. Semua kendali lewat studio.
 
