@@ -39,3 +39,5 @@ for(let frame=0;frame<FRAMES;frame++){
 const elapsed=Number(process.hrtime.bigint()-start)/1e9;
 const result={engine:"Custom 3D projection on Canvas 2D (2.5D)",frames:FRAMES,fps:FPS,duration_seconds:FRAMES/FPS,resolution:W+"x"+H,render_seconds:Number(elapsed.toFixed(3)),frames_per_second:Number((FRAMES/elapsed).toFixed(4)),estimated_100s_render_seconds:Number((elapsed*(100*FPS/FRAMES)).toFixed(1)),faces_per_frame:cubeFaces.length+sphereFaces.length+96,note:"Software projection, painter's algorithm, flat shading; not a full 3D engine or z-buffer."};
 fs.writeFileSync(path.join(OUT,"2p5d-result.json"),JSON.stringify(result,null,2));console.log("BENCHMARK_RESULT="+JSON.stringify(result));
+
+// Resolution sweep is configured by the isolated GitHub Actions workflow.
