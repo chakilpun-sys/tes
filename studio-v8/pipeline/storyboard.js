@@ -257,7 +257,7 @@ function bangunCerita(naskah, waktu, opsi) {
   return {
     versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
     channel: opsi.channel || 'Bayang', channelPendek: opsi.channelPendek || 'BYG', labelKonten: opsi.label || 'CERITA SERAM', profil: opsi.profil || 'bayang',
-    takarirY: 1600, gayaTakarir: 'tenang', lamaTransisi: 0.9, warnaLabel: opsi.warnaLabel,
+    takarirY: 1330, gayaTakarir: 'tenang', lamaTransisi: 0.9, warnaLabel: opsi.warnaLabel,
     hook: { teks: naskah.judulSampul || naskah.judul || '', sorot: '', selesai: 4.6, label: opsi.channel || 'Bayang', tampil: true, gaya: 'judul' },
     durasi, adegan, kata, arahPasar: null,
     kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, penutur: 'benda', mulai: w.mulai, selesai: w.selesai })),
