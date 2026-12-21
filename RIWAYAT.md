@@ -398,3 +398,5 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Uji Actions run `50799519030` berhasil: 12 detik, 1080x1920, 30fps; artifact `17436937148`; Telegram API mengonfirmasi video terkirim (message_id 81). Renderer kemudian diperbaiki untuk menghilangkan simpul secara bertahap dan membingkai ulang adegan akhir; uji ulang pada run `50800037137` menunggu hasil.
 - Benchmark renderer ditutup: Three.js SwiftShader 720p dipilih, upscale Lanczos; tidak ada benchmark lanjutan.
 - **Batas/status:** prototipe mandiri dan jalur uji berhasil; belum diintegrasikan ke produksi, belum diaktifkan sebagai profil, dan belum diterima secara visual oleh pemilik. Satir, jadwal 19.00, pipeline produksi, serta Senter Stage 3 tidak disentuh.
+
+- Uji ulang setelah perbaikan (Actions run `50800037137`) **berhasil**: 12 detik, 1080x1920, 30 fps; ffprobe lolos. Video terbaru terkirim ke Telegram, message_id 82; artifact `17437592299`. Frame diperiksa: simpul berkurang bertahap dan komposisi adegan pintu lebih utuh.
