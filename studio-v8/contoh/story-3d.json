@@ -119,7 +119,7 @@
           "kamera": {
             "x": 0,
             "y": 2.5,
-            "z": 8
+            "z": 11
           },
           "entitas": [
             {
@@ -130,7 +130,7 @@
               "id": "sosok-di-balik-pintu",
               "jenis": "sosok",
               "posisi": {
-                "x": -1.5,
+                "x": -0.75,
                 "y": -0.2,
                 "z": 1
               },
