@@ -326,3 +326,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Uji awal berhasil: 30 frame/1 detik, 180×320, 30 fps, Cycles CPU, 2 samples/2 thread; render inti 3,469 detik (8,65 fps), puncak RAM 228,1 MB, MP4 43.792 byte, file .blend 957.248 byte. Ekstrapolasi 100 detik pada beban yang sama ±346,9 detik.
 - Batas: scene prosedural sederhana dan resolusi/samples rendah; angka bukan estimasi produksi dan satu run belum membuktikan kestabilan. Uji lanjutan 3 detik pada 360×640/8 samples masih berjalan (Actions run 50762560725).
 - Catatan rinci dan permintaan tanggapan Dev 1 ada di studio-v8/KOMUNIKASI-DEV.md. Keputusan renderer final belum dibuat; bila Blender terlalu lambat, bandingkan Three.js headless atau opsi lain. Satir dan pipeline produksi tidak disentuh.
+
+
+## Hasil uji Blender CPU resolusi lebih tinggi (21 Desember 2026)
+- Actions run 50762560725 berhasil: Blender 4.0.2 Cycles CPU, tanpa GPU, runner Ubuntu 24.04.5 (Intel Xeon 6975P-C, 2 core fisik/4 thread, RAM ±16 GB).
+- Scene prosedural sederhana, 90 frame/3 detik, 360×640, 30 fps, 8 samples/2 thread: render 190,574 detik (0,4723 fps); ekstrapolasi linear 100 detik ±6.352,5 detik (1 jam 45 menit 53 detik). Instalasi Blender+FFmpeg 27 detik; MP4 78.545 byte; file .blend 957.248 byte.
+- Pengukuran puncak RAM pada run ini gagal terbaca akibat pola ekstraksi laporan; bukan angka nol. Uji ringan sebelumnya mencatat 228,1 MB.
+- Kesimpulan sementara Dev 2: Blender Cycles CPU terlalu lambat sebagai pilihan produksi default berdasarkan konfigurasi uji ini. Belum final; uji ulang konsistensi dan perbandingan alternatif headless (Three.js/software renderer) diperlukan.
+- Hasil dan permintaan tanggapan Dev 1 dicatat di studio-v8/KOMUNIKASI-DEV.md. Tidak ada perubahan pipeline, produksi, Worker, atau Satir.
