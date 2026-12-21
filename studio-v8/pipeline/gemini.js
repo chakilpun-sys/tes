@@ -206,7 +206,8 @@ async function suara(teks, opsi = {}) {
       const m2 = b.match(/^([^:]{1,20}):\s*(.*)$/);
       if (!m2) return { text: b };
       const p = speakerMap.get(m2[1]);
-      return { text: m2[2], speechMetadata: { speaker: m2[1], ...(p && p.gaya ? { style: p.gaya } : {}) } };
+      if (!p) throw new Error('Nama penutur tidak terdaftar: ' + m2[1]);
+      return { text: m2[2], speechMetadata: { speaker: m2[1], ...(p.gaya ? { style: p.gaya } : {}) } };
     }) : null;
     const bodyPerBaris = opsi.penutur ? { ...body, contents: [{ role: 'user', parts: bagianDialog }] } : null;
     // jalur baru (Interactions API, dokumen Google 3.8): arahan gaya terpisah dari teks (speech_metadata.style) + tag bersudut di teks
