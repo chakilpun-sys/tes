@@ -1,7 +1,7 @@
 name: Studio V8 - Uji Scene Representatif 3D
 on:
   push:
-    branches: [uji/3d-representatif]
+    branches: [uji/3d-representatif, uji/3d-optimasi]
     paths:
       - "studio-v8/mesin3d/benchmark-representatif-threejs.js"
       - ".github/workflows/studio-v8-3d-representatif.yml"
