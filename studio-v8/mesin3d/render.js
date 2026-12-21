@@ -53,6 +53,7 @@ sc.add(new T.HemisphereLight(0xe8f3ff,0x746453,2.1));const sun=new T.Directional
 const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0xb9c2bf,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.2;floor.receiveShadow=true;sc.add(floor);
 const mat={wood:new T.MeshStandardMaterial({color:0x805033}),leaf:new T.MeshStandardMaterial({color:0x294f37}),rope:new T.MeshStandardMaterial({color:0xc6a16b}),gold:new T.MeshStandardMaterial({color:0xd9ad55,metalness:.5,roughness:.3}),lamp:new T.MeshStandardMaterial({color:0xffc45b,emissive:0xff8b24,emissiveIntensity:1.4}),shadow:new T.MeshStandardMaterial({color:0x171b29}),door:new T.MeshStandardMaterial({color:0x573522})};
 const objs=new Map();
+function tambahWajahMulut(face,material){const mouth=new T.Mesh(new T.SphereGeometry(.07,16,12),material);mouth.position.set(0,-.095,.02);mouth.scale.set(.9,.22,.38);face.add(mouth);return mouth}
 function create(e){let g=new T.Group();
 if(e.jenis==='pohon'){g.add(new T.Mesh(new T.CylinderGeometry(.35,.65,5,10),mat.wood));g.children[0].position.y=.3;for(let i=0;i<7;i++){let b=new T.Mesh(new T.CylinderGeometry(.08,.16,2.5,7),mat.wood);b.position.set(Math.sin(i*2.4)*1.1,1.6,Math.cos(i*2.4)*.6);b.rotation.z=i%2?-.7:.7;g.add(b)}for(let i=0;i<24;i++){let l=new T.Mesh(new T.IcosahedronGeometry(.48,1),mat.leaf);l.position.set(Math.sin(i*12.9)*2,2.5+(i%5)*.25,Math.cos(i*12.9)*1.3);l.scale.set(1.4,.9,1);g.add(l)}}
 else if(e.jenis==='tali'){let pts=[];for(let i=0;i<=60;i++){let x=-1.8+i*.06;pts.push(new T.Vector3(x,1.2+Math.sin(i/60*Math.PI*2)*.24,0))}g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),90,.055,8,false),mat.rope));for(let i=0;i<7;i++){let k=new T.Mesh(new T.TorusGeometry(.14,.045,6,14),mat.rope);k.position.set(-1.5+i*.5,1.2+Math.sin(i/6*Math.PI*2)*.24,0);g.add(k)}}
@@ -62,7 +63,43 @@ else if(e.jenis==='jam'){const face=new T.Mesh(new T.CylinderGeometry(.72,.72,.1
 else if(e.jenis==='dipan'){const frame=new T.Mesh(new T.BoxGeometry(4,.42,1.8),mat.wood);frame.position.y=-.65;g.add(frame);const mattress=new T.Mesh(new T.BoxGeometry(3.8,.28,1.65),new T.MeshStandardMaterial({color:0x7b8792,roughness:1}));mattress.position.y=-.35;g.add(mattress);for(const x of [-1.7,1.7])for(const z of [-.65,.65]){const leg=new T.Mesh(new T.CylinderGeometry(.07,.09,.6,8),mat.wood);leg.position.set(x,-1,z);g.add(leg)}}
 else if(e.jenis==='lorong'){const wallMat=new T.MeshStandardMaterial({color:0x343b48,roughness:1});for(const x of [-2.4,2.4]){const wall=new T.Mesh(new T.BoxGeometry(.18,4.5,10),wallMat);wall.position.set(x,.1,-2);g.add(wall)}const floor=new T.Mesh(new T.BoxGeometry(5,.12,12),new T.MeshStandardMaterial({color:0x55545a,roughness:1}));floor.position.set(0,-2.05,-2);g.add(floor);const end=new T.Mesh(new T.BoxGeometry(4.8,4.5,.15),wallMat);end.position.set(0,.1,-7);g.add(end)}
 else if(e.jenis==='tangan'){const skin=new T.MeshStandardMaterial({color:0xb98568,roughness:.9});const palm=new T.Mesh(new T.BoxGeometry(.48,.22,.32),skin);g.add(palm);for(let i=0;i<4;i++){const finger=new T.Mesh(new T.CapsuleGeometry(.055,.34,4,8),skin);finger.position.set(-.18+i*.12,.23,.02);finger.rotation.z=-.08;g.add(finger)}const thumb=new T.Mesh(new T.CapsuleGeometry(.065,.25,4,8),skin);thumb.position.set(-.31,.02,.1);thumb.rotation.z=-.85;g.add(thumb)}
-else if(e.jenis==='sosok'||e.jenis==='bayangan'){
+else if(e.jenis==='objek'){
+ const bentuk=e.bentuk,warna=e.warna||'#d9a441',bahan=new T.MeshStandardMaterial({color:warna,roughness:.78,metalness:.04}),detail=new T.MeshStandardMaterial({color:0xf0e6d2,roughness:.9}),gelap=new T.MeshStandardMaterial({color:0x37302a,roughness:.85});
+ let depan=.55;
+ const tambah=(geo,mat,pos,scale)=>{const m=new T.Mesh(geo,mat);if(pos)m.position.set(pos[0],pos[1],pos[2]);if(scale)m.scale.set(scale[0],scale[1],scale[2]);g.add(m);return m};
+ if(bentuk==='bola'){tambah(new T.SphereGeometry(.62,32,24),bahan);depan=.62}
+ else if(bentuk==='kubus'){tambah(new T.BoxGeometry(1.12,1.12,1.12),bahan);depan=.57}
+ else if(bentuk==='balok'){tambah(new T.BoxGeometry(1.42,.92,.76),bahan);depan=.39}
+ else if(bentuk==='tabung'){tambah(new T.CylinderGeometry(.48,.48,1.18,32),bahan);depan=.48}
+ else if(bentuk==='kerucut'){tambah(new T.ConeGeometry(.62,1.2,32),bahan);depan=.58}
+ else if(bentuk==='cincin'){tambah(new T.TorusGeometry(.52,.14,16,40),bahan);depan=.18}
+ else if(bentuk==='buku'){tambah(new T.BoxGeometry(1.16,.16,.88),bahan,[0,0,0]);tambah(new T.BoxGeometry(1.08,.105,.82),detail,[0,-.012,.015]);tambah(new T.BoxGeometry(.055,.17,.9),gelap,[-.55,0,0]);depan=.46}
+ else if(bentuk==='botol'){tambah(new T.CylinderGeometry(.32,.39,.88,28),bahan,[0,-.05,0]);tambah(new T.CylinderGeometry(.14,.18,.25,20),bahan,[0,.52,0]);tambah(new T.CylinderGeometry(.15,.15,.1,20),gelap,[0,.69,0]);depan=.38}
+ else if(bentuk==='gelas'){tambah(new T.CylinderGeometry(.4,.32,.88,32,1,true),bahan);tambah(new T.CylinderGeometry(.32,.32,.07,32),bahan,[0,-.44,0]);const rim=tambah(new T.TorusGeometry(.4,.035,8,32),detail,[0,.44,0]);rim.rotation.x=Math.PI/2;depan=.4}
+ else if(bentuk==='piring'){tambah(new T.CylinderGeometry(.62,.58,.09,40),bahan);const rim=tambah(new T.TorusGeometry(.54,.045,8,40),detail,[0,.06,0]);rim.rotation.x=Math.PI/2;depan=.62}
+ else if(bentuk==='telur'){tambah(new T.SphereGeometry(.55,28,22),bahan,[0,0,0],[.43,.68,.43]);depan=.43}
+ else if(bentuk==='roda'){tambah(new T.TorusGeometry(.5,.16,16,36),bahan);const hub=tambah(new T.CylinderGeometry(.22,.22,.2,24),detail);hub.rotation.x=Math.PI/2;depan=.2}
+ else throw new Error('Bentuk objek tidak didukung renderer: '+String(bentuk));
+ if(e.wajah&&e.wajah.aktif!==false){
+  const face=new T.Group();face.position.set(0,.06,depan+.012);g.add(face);
+  const putih=new T.MeshStandardMaterial({color:0xf8f3e9,roughness:.55}),pupil=new T.MeshStandardMaterial({color:0x25221f,roughness:.65}),alis=new T.MeshStandardMaterial({color:0x3b2b22,roughness:.9}),mulutMat=new T.MeshStandardMaterial({color:0x542b29,roughness:.8});
+  const eyes=[],brows=[];
+  for(const x of [-1,1]){
+   const eye=new T.Group();eye.position.set(x*.145,.105,0);face.add(eye);
+   const white=new T.Mesh(new T.SphereGeometry(.065,16,12),putih);white.scale.set(1,1,.42);eye.add(white);
+   const dot=new T.Mesh(new T.SphereGeometry(.028,12,10),pupil);dot.position.set(0,0,.025);eye.add(dot);eyes.push(eye);
+   const brow=new T.Mesh(new T.BoxGeometry(.13,.025,.025),alis);brow.position.set(x*.145,.205,.008);brow.rotation.z=x*.08;face.add(brow);brows.push(brow);
+  }
+  const mouth=tambahWajahMulut(face,mulutMat);
+  const ekspresi=e.wajah.ekspresi||'netral';
+  if(ekspresi==='marah'){brows[0].rotation.z=-.28;brows[1].rotation.z=.28}
+  else if(ekspresi==='bingung'){brows[0].position.y+=.045}
+  else if(ekspresi==='kaget'){eyes.forEach(x=>x.scale.set(1.2,1.2,1));mouth.scale.y=.62}
+  else if(ekspresi==='senang'){mouth.scale.y=.36}
+  else if(ekspresi==='sedih'){brows[0].rotation.z=.22;brows[1].rotation.z=-.22}
+  g.userData.face={group:face,mouth,eyes,brows};
+ }
+}else if(e.jenis==='sosok'||e.jenis==='bayangan'){
  const siluet=e.jenis==='bayangan';
  const skin=new T.MeshStandardMaterial({color:siluet?0x151b25:0xb98568,roughness:.88});
  const shirt=new T.MeshStandardMaterial({color:siluet?0x090e17:0x41677b,roughness:.92});
