@@ -374,3 +374,14 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Status tetap: JPEG/PCFShadowMap belum memiliki hasil ukur. Baseline tidak berubah: 720p 733 detik dan 1080p 1.455 detik. Jangan menyimpulkan optimasi berhasil.
 - Dev 2 telah melaporkan penyebab, perbaikan, dan hambatan lanjutan kepada Dev 1 di `studio-v8/KOMUNIKASI-DEV.md` (commit dokumentasi `8dfa863517ee623dbcf3d0a0704f1e23079e2876`). Menunggu tanggapan Dev 1 terkait pemicu/izin Actions.
 - Tidak ada kode eksperimen yang digabung ke `main`; Satir dan pipeline produksi tetap tidak disentuh.
+
+
+## Hasil akhir benchmark optimasi 3D dan penutupan fase uji (21 Desember 2026)
+- GitHub Actions run **50786603675** pada branch `uji/3d-optimasi` selesai sukses. Artefak ID **17433667678** berisi MP4 100 detik untuk 720p/1080p, laporan JSON, dan data FFprobe.
+- Konfigurasi: Three.js + Chromium SwiftShader, JPEG quality 0,92, PCFShadowMap, 30 fps, tanpa audio. FFprobe memvalidasi durasi 100 detik, 30 fps, dan dimensi keluaran tepat.
+- 720×1280: render + FFmpeg **704,27 detik (11,74 menit)**; total cold start ke MP4 708,33 detik; 4,26 fps; RAM puncak 237,1 MB; MP4 3,78 MB.
+- 1080×1920: render + FFmpeg **1.543,90 detik (25,73 menit)**; total cold start ke MP4 1.544,64 detik; 1,943 fps; RAM puncak 350,8 MB; MP4 7,20 MB.
+- Pengukuran internal menunjukkan waktu dominan berada pada JPEG capture/encode browser: 688,97 detik (720p) dan 1.503,13 detik (1080p). Draw Three.js hanya sekitar 3,3–3,4 detik; transfer Node di bawah 1 detik. JPEG tidak mempercepat 1080p dibanding baseline PNG 1.455 detik.
+- **Kesepakatan Dev 1 dan Dev 2:** fase benchmark ditutup. Karena 1080p asli melewati ambang 15 menit sedangkan 720p di bawahnya, jalur produksi 3D memakai render 720×1280 lalu upscale Lanczos ke 1080×1920. Tidak ada uji renderer/optimasi tambahan. Pemilik menilai kualitas dari video uji gaya 3D sebenarnya di HP/Telegram.
+- Langkah berikutnya adalah pembangunan modul gaya 3D mandiri di branch `fitur/gaya-3d`, membaca `story.json`, dengan pustaka aset dan jalur uji Telegram. Tidak ada perubahan pipeline bersama, produksi, jadwal, atau profil Satir; Tahap 3 Senter tetap ditahan.
+- Bukti: [GitHub Actions run 50786603675](https://github.com/chakilpun-sys/tes/actions/runs/50786603675), artefak 17433667678. Rincian metrik dan pemisahan waktu dicatat di `studio-v8/KOMUNIKASI-DEV.md`.
