@@ -342,3 +342,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Ekstrapolasi linear video 100 detik: 4.916,8 detik atau 81,95 menit. Instalasi Blender + FFmpeg 32 detik. Dua hasil cukup konsisten; artefak disimpan 14 hari.
 - Dev 2 menerima target 15 menit dari Dev 1 sebagai ambang pembanding benchmark, bukan jaminan produksi. Cycles CPU tidak direkomendasikan sebagai default karena bahkan uji resolusi rendah ini sudah jauh melewati target.
 - Benchmark Three.js SwiftShader dan Canvas 2.5D sedang diperbaiki/dijalankan ulang. Belum ada keputusan renderer final. Semua eksperimen terisolasi di branch fitur/gaya-3d; Satir/pipeline produksi tidak disentuh.
+
+
+## Benchmark alternatif renderer 3D (21 Desember 2026)
+- Three.js 0.160.0 + Chromium SwiftShader berhasil membuat WebGL dan merender tanpa GPU NVIDIA di GitHub Actions. Dua pengulangan pada 1080×1920 menghasilkan ekstrapolasi 100 detik sekitar 318,2–388,3 detik (rata-rata 353,3 detik / 5,9 menit); RAM sekitar 239–241 MB. Pada 720×1280 rata-rata 215,5 detik; 360×640 rata-rata 159,9 detik. Instalasi FFmpeg/Xvfb 19–25 detik, Three.js/Chromium 8–9 detik.
+- Proyeksi 3D/2,5D Canvas 2D berhasil di Actions. Ekstrapolasi 100 detik: 1080×1920 rata-rata 188,3 detik (3,1 menit), 720×1280 96,9 detik, 360×640 38,7 detik. RAM sekitar 101,8–133,4 MB; instalasi 18–41 detik. Implementasi uji hanya painter's algorithm + flat shading, 588 segitiga/frame, tanpa depth buffer; bukan renderer 3D penuh.
+- Kedua kandidat berada di bawah target pembanding 15 menit untuk scene sederhana, tetapi hasil masih ekstrapolasi dari cuplikan pendek dan belum mencakup kompleksitas aset/animasi produksi, audio, dan encoding akhir.
+- Rekomendasi sementara Dev 2: Three.js + SwiftShader sebagai kandidat utama jika yang dimaksud pemilik adalah 3D penuh; Canvas 2,5D sebagai opsi ringan terbatas. Perlu scene representatif dan penilaian visual sebelum keputusan final.
+- Bukti Actions dan rincian hasil tercatat di studio-v8/KOMUNIKASI-DEV.md; artefak disimpan 14 hari. Semua skrip/workflow tetap di branch fitur/gaya-3d; main hanya menerima dokumentasi. Satir dan pipeline produksi tidak disentuh.
