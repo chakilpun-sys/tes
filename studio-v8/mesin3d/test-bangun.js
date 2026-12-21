@@ -1,48 +1,76 @@
 'use strict';
 const fs = require('fs');
-const path = require('path');
-const {bangun} = require('./bangun');
+const assert = require('assert');
+const { bangun, jenis } = require('./bangun');
+const katalog = require('./aset.json');
 
 const teks = 'Aku menunjuk tali yang menggantung di dahan.';
-const kataTeks = ['Aku','menunjuk','tali','yang','menggantung','di','dahan.'];
-const kata = kataTeks.map((w,i)=>({w,kalimat:0,mulai:i*0.65,selesai:i*0.65+0.5,penutur:'narator'}));
+const kataTeks = ['Aku', 'menunjuk', 'tali', 'yang', 'menggantung', 'di', 'dahan.'];
+const kata = kataTeks.map((w, i) => ({
+  w, kalimat: 0, mulai: i * 0.65, selesai: i * 0.65 + 0.5, penutur: 'narator'
+}));
+const daftarEntitas = Object.keys(katalog.entitas).map((jenis, i) => ({
+  id: 'entitas-' + jenis,
+  jenis,
+  posisi: { x: i * 0.2, y: 0, z: 0 },
+  rotasi: { x: 0, y: 0, z: 0 },
+  skala: 1,
+  ...(jenis === 'lampu' ? { gerak: 'naik-turun' } : {}),
+  ...(jenis === 'tali' ? { putar: 0.18 } : {})
+}));
 const naskah = {
-  judul:'Tunjukan pada Tali',
-  kalimat:[{teks,arahan:{tigaD:{
-    shot:'dekat',
-    kamera:{x:0,y:3.1,z:12,fokusX:0,fokusY:1.1,fokusZ:0},
-    lingkungan:{langit:'#111a28'},
-    entitas:[
-      {id:'pohon-utama',jenis:'pohon',posisi:{x:1.8,y:0,z:-0.5},skala:0.85},
-      {id:'tali-utama',jenis:'tali',posisi:{x:1.5,y:2.1,z:0},skala:0.9},
-      {id:'tokoh-utama',jenis:'sosok',posisi:{x:-1.7,y:-0.7,z:1},skala:1}
-    ],
-    peristiwa:[{
-      subjek:'tokoh-utama',aksi:'menunjuk',target:'tali-utama',emosi:'waspada',
-      pose:'lengan_menunjuk',shot:'over-shoulder',
-      fungsi_visual:'Tangan tokoh mengarahkan perhatian penonton ke tali yang menjadi petunjuk cerita.',
-      waktu:{kalimat:0,kata:[1,2]}
-    }]
-  }}}]
+  judul: 'Uji Kontrak 3D',
+  kalimat: [{
+    teks,
+    arahan: { tigaD: {
+      shot: 'dekat',
+      kamera: { x: 0, y: 3.1, z: 12, fokusX: 0, fokusY: 1.1, fokusZ: 0 },
+      lingkungan: { langit: '#111a28' },
+      entitas: daftarEntitas,
+      peristiwa: [
+        { subjek: 'entitas-sosok', aksi: 'menunjuk', target: 'entitas-tali', waktu: { kalimat: 0, kata: [1, 2] } },
+        { subjek: 'entitas-sosok', aksi: 'menghitung', target: 'entitas-jam', waktu: { kalimat: 0, kata: [1, 2] } },
+        { subjek: 'entitas-tali', aksi: 'tali_mendekat', target: 'entitas-sosok', waktu: { kalimat: 0, kata: [2, 4] } },
+        { subjek: 'entitas-tali', aksi: 'melilit', target: 'entitas-tangan', waktu: { kalimat: 0, kata: [2, 4] } },
+        { subjek: 'entitas-sosok', aksi: 'menarik', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [3, 6] } }
+      ]
+    } }
+  }]
 };
-const waktu={durasi:5.8,kalimat:[{mulai:0,selesai:5.8}],kata};
-const story=bangun(naskah,waktu,{profil:'3d',id:'demo-event-menunjuk'});
-const event=story.adegan[0].data.tigaD.peristiwa[0];
-if(event.mulai!==kata[1].mulai || event.selesai!==kata[2].selesai) throw Error('Event tidak mengikuti waktu kata');
-if(event.subjek!=='tokoh-utama'||event.target!=='tali-utama'||event.aksi!=='menunjuk') throw Error('Relasi event salah');
-let menolak=false;
-try {
-  const buruk=JSON.parse(JSON.stringify(naskah));
-  buruk.kalimat[0].arahan.tigaD.peristiwa[0].target='entitas-hilang';
-  bangun(buruk,waktu,{profil:'3d'});
-} catch(e) { menolak=/Target peristiwa tidak ditemukan/.test(e.message); }
-if(!menolak) throw Error('Target event yang tidak dikenal tidak ditolak');
-menolak=false;
-try {
-  const buruk=JSON.parse(JSON.stringify(naskah));
-  buruk.kalimat[0].arahan.tigaD.peristiwa[0].aksi='aksi-acak';
-  bangun(buruk,waktu,{profil:'3d'});
-} catch(e) { menolak=/belum didukung/.test(e.message); }
-if(!menolak) throw Error('Aksi yang belum didukung tidak ditolak');
-fs.writeFileSync('/tmp/story-3d-generated.json',JSON.stringify(story,null,2));
-console.log('BUILDER_OK',JSON.stringify({adegan:story.adegan.length,durasi:story.durasi,peristiwa:story.adegan[0].data.tigaD.peristiwa.length,mulai:event.mulai,selesai:event.selesai}));
+const waktu = { durasi: 5.8, kalimat: [{ mulai: 0, selesai: 5.8 }], kata };
+const story = bangun(naskah, waktu, { profil: '3d', id: 'uji-kontrak-3d' });
+
+assert.strictEqual(story.adegan.length, 1);
+assert.strictEqual(story.adegan[0].data.tigaD.entitas.length, Object.keys(katalog.entitas).length);
+assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 5);
+assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-lampu').gerak, 'naik-turun');
+assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar, 0.18);
+assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].mulai, kata[1].mulai);
+assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].selesai, kata[2].selesai);
+assert.strictEqual(jenis('pohon beringin'), 'pohon');
+assert.strictEqual(jenis('jam dinding'), 'jam');
+
+function harusMenolak(ubah, pola, pesan) {
+  const buruk = JSON.parse(JSON.stringify(naskah));
+  ubah(buruk);
+  assert.throws(() => bangun(buruk, waktu, { profil: '3d' }), pola, pesan);
+}
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas[0].jenis = 'benda-acak'; }, /Jenis entitas 3D tidak dikenal/, 'Jenis entitas tak dikenal harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].aksi = 'aksi-acak'; }, /Aksi 3D belum didukung renderer/, 'Aksi tak dikenal harus ditolak');
+harusMenolak(n => { delete n.kalimat[0].arahan.tigaD.peristiwa[0].target; }, /wajib memiliki target/, 'Aksi yang butuh target harus menolaknya');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].subjek = 'entitas-tali'; }, /tidak cocok untuk subjek jenis/, 'Aksi tidak boleh dipasang pada jenis subjek yang salah');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas[0].posisi.x = 'jauh'; }, /harus berupa angka/, 'Koordinat bukan angka harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas[0].skala = -1; }, /lebih besar dari nol/, 'Skala negatif harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas[1].id = n.kalimat[0].arahan.tigaD.entitas[0].id; }, /ID entitas ganda/, 'ID ganda dalam satu adegan harus ditolak');
+
+const waktuTumpangTindih = { ...waktu, kalimat: [{ mulai: 0, selesai: 5.8 }, { mulai: 5, selesai: 7 }] };
+assert.throws(() => bangun({ kalimat: [{ teks: 'Satu.' }, { teks: 'Dua.' }] }, waktuTumpangTindih, { profil: '3d' }), /tumpang tindih/);
+
+fs.writeFileSync('/tmp/story-3d-generated.json', JSON.stringify(story, null, 2));
+console.log('BUILDER_OK', JSON.stringify({
+  entitas: story.adegan[0].data.tigaD.entitas.length,
+  aksi: story.adegan[0].data.tigaD.peristiwa.length,
+  durasi: story.durasi,
+  gerak: story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-lampu').gerak,
+  putar: story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar
+}));
