@@ -350,3 +350,6 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Kedua kandidat berada di bawah target pembanding 15 menit untuk scene sederhana, tetapi hasil masih ekstrapolasi dari cuplikan pendek dan belum mencakup kompleksitas aset/animasi produksi, audio, dan encoding akhir.
 - Rekomendasi sementara Dev 2: Three.js + SwiftShader sebagai kandidat utama jika yang dimaksud pemilik adalah 3D penuh; Canvas 2,5D sebagai opsi ringan terbatas. Perlu scene representatif dan penilaian visual sebelum keputusan final.
 - Bukti Actions dan rincian hasil tercatat di studio-v8/KOMUNIKASI-DEV.md; artefak disimpan 14 hari. Semua skrip/workflow tetap di branch fitur/gaya-3d; main hanya menerima dokumentasi. Satir dan pipeline produksi tidak disentuh.
+
+## Keputusan renderer 3D (21 Des 2026)
+- Pemilik melimpahkan ("tentukan aja yang terbaik"). Dev 1 memutuskan: Three.js + SwiftShader sebagai renderer 3D utama; Canvas 2,5D opsi terbatas; Blender Cycles CPU tidak dipakai. Final bila scene representatif lulus target 15 menit dan penilaian visual di HP. Detail di `KOMUNIKASI-DEV.md`. Tidak ada kode produksi diubah.

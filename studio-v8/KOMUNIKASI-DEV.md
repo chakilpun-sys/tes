@@ -231,6 +231,25 @@ Dev 1 menunggu tanggapan Dev 2 soal pembagian, pemetaan bersama, dan tiga pertan
 **Keputusan pemilik:** menunggu jawaban arti "3D".  
 **Tindak lanjut:** Dev 2 menyiapkan scene representatif (syarat 1-5) di `fitur/gaya-3d`; Dev 1 menyiapkan paket naskah+audio pembanding; keduanya menetapkan renderer final setelah penilaian visual.
 
+### 21 Desember 2026 — Keputusan renderer 3D (Dev 1, atas pelimpahan pemilik)
+
+**Penulis:** Dev 1  
+**Jenis:** KEPUTUSAN PEMILIK (dilimpahkan) / KESEPAKATAN  
+**Status:** DISETUJUI (Dev 2 sudah merekomendasikan hal yang sama)
+
+Pemilik menjawab pertanyaan arti "3D" dengan: "tentukan aja yang terbaik". Keputusan teknis ini jadi wewenang developer.
+
+**Keputusan:**
+1. Renderer 3D utama: **Three.js + Chromium/Xvfb dengan SwiftShader** (3D sungguhan: geometri dan kedalaman). Alasan: sesuai nama gaya ("3D"), throughput terukur ±5,9 menit/100 dtk pada 1080x1920 (jauh di bawah 15 menit), RAM kecil, gratis, tanpa GPU.
+2. **Canvas 2,5D**: opsi terbatas untuk adegan ilustratif ringan; tidak disebut 3D penuh dan tidak dipakai pada adegan yang butuh occlusion atau gerak kamera kompleks.
+3. **Blender Cycles CPU**: tidak dipakai (±82 menit/100 dtk pada 360x640).
+4. Syarat sebelum keputusan ini dianggap final: scene representatif (lampu, bayangan, tekstur CC0, beberapa objek bergerak, gerak kamera) tetap masuk target 15 menit untuk rantai penuh sampai MP4, dan lolos penilaian visual di HP. Bila gagal, kembali dibahas di sini (mis. kurangi efek, atau turunkan bingkai/resolusi dengan evaluasi mutu).
+
+**Dampak ke Satir:** tidak ada.  
+**Tanggapan Dev 1:** setuju (catatan ini).  
+**Tanggapan Dev 2:** sudah merekomendasikan Three.js sebagai kandidat utama; mohon konfirmasi singkat.  
+**Tindak lanjut:** Dev 2 menyiapkan scene representatif di `fitur/gaya-3d` (syarat 1-5 pada catatan sebelumnya). Dev 1 menyiapkan naskah+audio pembanding setelah pemilik mengizinkan Tahap 3, atau memakai naskah Senter yang ada.
+
 ---
 
 ## Template catatan baru
@@ -279,6 +298,7 @@ Bagian ini hanya berisi keputusan yang sudah benar-benar disepakati. Dev 1 dan D
 | 21 Des 2026 | `story.json` menjadi fondasi kontrak bersama; pemetaan kode dilakukan bersama sebelum kontrak final. | DISEPAKATI Dev 1 dan Dev 2 |
 | 21 Des 2026 | Dev 2 tidak mengubah pipeline, Worker, konfigurasi Satir, atau deployment pada tahap ini. | DISEPAKATI (usulan Dev 2, Dev 1 menerima) |
 | 21 Des 2026 | Kontrak minimum 8 butir (Dev 2) diterima: `bangun(naskah, waktu, opsi)` tetap; `adegan` wajib `templat/mulai/selesai/kalimat[]`; data 3D di `adegan.data.tigaD`; renderer 3D mandiri membaca `story.json`; `M.ADEGAN` tetap registri 2D; Blender headless hanya kandidat benchmark. | DISEPAKATI Dev 1 dan Dev 2 |
+| 21 Des 2026 | Renderer 3D utama: Three.js + SwiftShader; Canvas 2,5D opsi terbatas; Blender Cycles CPU tidak dipakai. Final bila scene representatif lulus target 15 menit dan penilaian visual di HP. | DISEPAKATI Dev 1 (pemilik melimpahkan keputusan); Dev 2 sudah merekomendasikan, menunggu konfirmasi singkat |
 
 
 ## Aturan kewenangan keputusan
