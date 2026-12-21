@@ -77,7 +77,7 @@ else if(e.jenis==='objek'){
  else if(bentuk==='tabung'){tambah(new T.CylinderGeometry(.48,.48,1.18,32),bahan);depan=.48}
  else if(bentuk==='kerucut'){tambah(new T.ConeGeometry(.62,1.2,32),bahan);depan=.58}
  else if(bentuk==='cincin'){tambah(new T.TorusGeometry(.52,.14,16,40),bahan);depan=.18}
- else if(bentuk==='buku'){tambah(new T.BoxGeometry(1.16,.16,.88),bahan,[0,0,0]);tambah(new T.BoxGeometry(1.08,.105,.82),detail,[0,-.012,.015]);tambah(new T.BoxGeometry(.055,.17,.9),gelap,[-.55,0,0]);depan=.46}
+ else if(bentuk==='buku'){tambah(new T.BoxGeometry(1.16,1.3,.18),bahan,[0,0,0]);tambah(new T.BoxGeometry(1.08,1.22,.12),detail,[0,0,.025]);tambah(new T.BoxGeometry(.055,1.3,.19),gelap,[-.55,0,0]);depan=.105}
  else if(bentuk==='botol'){tambah(new T.CylinderGeometry(.32,.39,.88,28),bahan,[0,-.05,0]);tambah(new T.CylinderGeometry(.14,.18,.25,20),bahan,[0,.52,0]);tambah(new T.CylinderGeometry(.15,.15,.1,20),gelap,[0,.69,0]);depan=.38}
  else if(bentuk==='gelas'){tambah(new T.CylinderGeometry(.4,.32,.88,32,1,true),bahan);tambah(new T.CylinderGeometry(.32,.32,.07,32),bahan,[0,-.44,0]);const rim=tambah(new T.TorusGeometry(.4,.035,8,32),detail,[0,.44,0]);rim.rotation.x=Math.PI/2;depan=.4}
  else if(bentuk==='piring'){tambah(new T.CylinderGeometry(.62,.58,.09,40),bahan);const rim=tambah(new T.TorusGeometry(.54,.045,8,40),detail,[0,.06,0]);rim.rotation.x=Math.PI/2;depan=.62}
