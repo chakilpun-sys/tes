@@ -15,7 +15,7 @@ const naskah = {
     entitas:[
       {id:'pohon-utama',jenis:'pohon',posisi:{x:1.8,y:0,z:-0.5},skala:0.85},
       {id:'tali-utama',jenis:'tali',posisi:{x:1.5,y:2.1,z:0},skala:0.9},
-      {id:'tokoh-utama',jenis:'sosok',posisi:{x:-1.7,y:-1.5,z:1},skala:1}
+      {id:'tokoh-utama',jenis:'sosok',posisi:{x:-1.7,y:-0.7,z:1},skala:1}
     ],
     peristiwa:[{
       subjek:'tokoh-utama',aksi:'menunjuk',target:'tali-utama',emosi:'waspada',
