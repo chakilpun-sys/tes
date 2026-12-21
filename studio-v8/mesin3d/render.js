@@ -59,25 +59,68 @@ else if(e.jenis==='dipan'){const frame=new T.Mesh(new T.BoxGeometry(4,.42,1.8),m
 else if(e.jenis==='lorong'){const wallMat=new T.MeshStandardMaterial({color:0x343b48,roughness:1});for(const x of [-2.4,2.4]){const wall=new T.Mesh(new T.BoxGeometry(.18,4.5,10),wallMat);wall.position.set(x,.1,-2);g.add(wall)}const floor=new T.Mesh(new T.BoxGeometry(5,.12,12),new T.MeshStandardMaterial({color:0x55545a,roughness:1}));floor.position.set(0,-2.05,-2);g.add(floor);const end=new T.Mesh(new T.BoxGeometry(4.8,4.5,.15),wallMat);end.position.set(0,.1,-7);g.add(end)}
 else if(e.jenis==='tangan'){const skin=new T.MeshStandardMaterial({color:0xb98568,roughness:.9});const palm=new T.Mesh(new T.BoxGeometry(.48,.22,.32),skin);g.add(palm);for(let i=0;i<4;i++){const finger=new T.Mesh(new T.CapsuleGeometry(.055,.34,4,8),skin);finger.position.set(-.18+i*.12,.23,.02);finger.rotation.z=-.08;g.add(finger)}const thumb=new T.Mesh(new T.CapsuleGeometry(.065,.25,4,8),skin);thumb.position.set(-.31,.02,.1);thumb.rotation.z=-.85;g.add(thumb)}
 else if(e.jenis==='sosok'||e.jenis==='bayangan'){
- const skin=new T.MeshStandardMaterial({color:e.jenis==='bayangan'?0x111722:0xb98568,roughness:.88}),cloth=new T.MeshStandardMaterial({color:e.jenis==='bayangan'?0x090d16:0x34485a,roughness:1}),dark=new T.MeshStandardMaterial({color:0x202938,roughness:1});
- const torso=new T.Mesh(new T.CapsuleGeometry(.29,.72,5,10),cloth);torso.position.y=.05;g.add(torso);
- const neck=new T.Mesh(new T.CylinderGeometry(.11,.13,.2,10),skin);neck.position.y=.57;g.add(neck);
- const head=new T.Mesh(new T.SphereGeometry(.27,18,14),skin);head.position.y=.91;g.add(head);
- const hair=new T.Mesh(new T.SphereGeometry(.275,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.02;g.add(hair);
- const pelvis=new T.Mesh(new T.BoxGeometry(.48,.28,.3),cloth);pelvis.position.y=-.52;g.add(pelvis);
- const legL=new T.Mesh(new T.CapsuleGeometry(.105,.62,4,8),dark);legL.position.set(-.16,-.98,0);g.add(legL);
- const legR=new T.Mesh(new T.CapsuleGeometry(.105,.62,4,8),dark);legR.position.set(.16,-.98,0);g.add(legR);
- const armL=new T.Group();armL.position.set(-.34,.42,0);g.add(armL);
- const armR=new T.Group();armR.position.set(.34,.42,0);g.add(armR);
- for(const arm of [armL,armR]){
-  const upper=new T.Mesh(new T.CapsuleGeometry(.095,.42,4,8),cloth);upper.position.y=-.25;arm.add(upper);
-  const elbow=new T.Mesh(new T.SphereGeometry(.105,10,8),skin);elbow.position.y=-.5;arm.add(elbow);
-  const fore=new T.Mesh(new T.CapsuleGeometry(.075,.38,4,8),skin);fore.position.y=-.72;arm.add(fore);
-  const hand=new T.Mesh(new T.SphereGeometry(.105,10,8),skin);hand.position.set(0,-.96,.02);arm.add(hand);
+ const siluet=e.jenis==='bayangan';
+ const skin=new T.MeshStandardMaterial({color:siluet?0x151b25:0xb98568,roughness:.88});
+ const shirt=new T.MeshStandardMaterial({color:siluet?0x090e17:0x41677b,roughness:.92});
+ const pants=new T.MeshStandardMaterial({color:siluet?0x090e17:0x293b50,roughness:1});
+ const hairMat=new T.MeshStandardMaterial({color:siluet?0x10151e:0x30251f,roughness:1});
+ const shoeMat=new T.MeshStandardMaterial({color:siluet?0x080c13:0x202833,roughness:.95});
+ const eyeWhite=new T.MeshStandardMaterial({color:siluet?0x151b25:0xf3eee4,roughness:.65});
+ const pupilMat=new T.MeshStandardMaterial({color:siluet?0x151b25:0x211c19,roughness:.7});
+ const mouthMat=new T.MeshStandardMaterial({color:siluet?0x151b25:0x542b29,roughness:.8});
+ const bola=(geo,mat,pos,scale)=>{const m=new T.Mesh(geo,mat);m.position.set(pos[0],pos[1],pos[2]);if(scale)m.scale.set(scale[0],scale[1],scale[2]);g.add(m);return m};
+ // Badan dibuat bertingkat dan berlekuk: bahu lebar, pinggang mengecil, pinggul kembali melebar.
+ const torsoPts=[
+  new T.Vector2(.23,-.58),new T.Vector2(.29,-.52),new T.Vector2(.34,-.34),
+  new T.Vector2(.30,-.12),new T.Vector2(.34,.10),new T.Vector2(.43,.34),
+  new T.Vector2(.39,.45),new T.Vector2(.24,.53)
+ ];
+ const torso=new T.Mesh(new T.LatheGeometry(torsoPts,28),shirt);torso.position.y=.02;g.add(torso);
+ const pinggul=new T.Mesh(new T.LatheGeometry([new T.Vector2(.22,-.17),new T.Vector2(.31,-.12),new T.Vector2(.34,.05),new T.Vector2(.29,.14)],24),pants);pinggul.position.y=-.48;g.add(pinggul);
+ const leher=new T.Mesh(new T.CylinderGeometry(.105,.13,.2,18),skin);leher.position.y=.57;g.add(leher);
+ const kerah=new T.Mesh(new T.TorusGeometry(.125,.035,8,24),shirt);kerah.rotation.x=Math.PI/2;kerah.position.set(0,.52,.015);g.add(kerah);
+ // Kepala dan wajah berada dalam satu grup agar arah pandang dan ekspresi ikut bergerak.
+ const head=new T.Group();head.position.y=.91;g.add(head);
+ const kepala=new T.Mesh(new T.SphereGeometry(.30,28,22),skin);kepala.scale.set(.88,1.05,.88);head.add(kepala);
+ for(const x of [-1,1]){const telinga=new T.Mesh(new T.SphereGeometry(.075,14,12),skin);telinga.position.set(x*.265,-.005,0);telinga.scale.set(.65,1,.55);head.add(telinga)}
+ const rambut=new T.Mesh(new T.SphereGeometry(.305,28,18,0,Math.PI*2,0,Math.PI*.57),hairMat);rambut.position.y=.085;head.add(rambut);
+ const poni=new T.Mesh(new T.SphereGeometry(.16,18,12),hairMat);poni.position.set(0,.12,.22);poni.scale.set(1.35,.55,.48);head.add(poni);
+ const eyes=[],brows=[];
+ for(const x of [-1,1]){
+  const mata=new T.Group();mata.position.set(x*.105,.025,.246);head.add(mata);
+  const putih=new T.Mesh(new T.SphereGeometry(.047,16,12),eyeWhite);putih.scale.set(1,1,.55);mata.add(putih);
+  const pupil=new T.Mesh(new T.SphereGeometry(.022,12,10),pupilMat);pupil.position.set(0,-.002,.022);pupil.scale.set(1,1,.55);mata.add(pupil);
+  eyes.push(mata);
+  const curve=new T.CatmullRomCurve3([new T.Vector3(x*.065,.095,.247),new T.Vector3(x*.105,.115,.258),new T.Vector3(x*.15,.095,.245)]);
+  const brow=new T.Mesh(new T.TubeGeometry(curve,10,.018,7,false),hairMat);head.add(brow);brows.push(brow);
  }
- g.userData.rig={armL,armR,head};
+ const hidung=new T.Mesh(new T.SphereGeometry(.055,14,12),skin);hidung.position.set(0,-.055,.285);hidung.scale.set(.72,1.15,.75);head.add(hidung);
+ const mouth=new T.Mesh(new T.SphereGeometry(.064,16,12),mouthMat);mouth.position.set(0,-.145,.258);mouth.scale.set(.9,.22,.38);head.add(mouth);
+ // Lengan berbahu dan siku; lengan atas memakai baju, lengan bawah dan telapak memakai warna kulit.
+ const buatLengan=(sisi)=>{
+  const arm=new T.Group();arm.position.set(sisi*.38,.36,0);g.add(arm);
+  const bahu=new T.Mesh(new T.SphereGeometry(.16,18,14),shirt);bahu.position.set(0,-.04,0);arm.add(bahu);
+  const atas=new T.Mesh(new T.CapsuleGeometry(.115,.38,7,14),shirt);atas.position.y=-.25;arm.add(atas);
+  const siku=new T.Mesh(new T.SphereGeometry(.105,14,12),skin);siku.position.y=-.49;arm.add(siku);
+  const bawah=new T.Mesh(new T.CapsuleGeometry(.082,.36,7,14),skin);bawah.position.y=-.69;arm.add(bawah);
+  const telapak=new T.Mesh(new T.SphereGeometry(.105,16,12),skin);telapak.position.set(0,-.91,.025);telapak.scale.set(.78,1.05,.62);arm.add(telapak);
+  for(let n=0;n<4;n++){const jari=new T.Mesh(new T.CapsuleGeometry(.025,.105,4,8),skin);jari.position.set((n-1.5)*.043,-1.015,.065);arm.add(jari)}
+  const ibu=new T.Mesh(new T.CapsuleGeometry(.03,.09,4,8),skin);ibu.position.set(-sisi*.09,-.92,.075);ibu.rotation.z=sisi*.55;arm.add(ibu);
+  return arm;
+ };
+ const armL=buatLengan(-1),armR=buatLengan(1);
+ // Kaki berlapis dengan lutut, betis, dan sepatu; panjang dan lebar dibuat berbeda.
+ const buatKaki=(sisi)=>{
+  const leg=new T.Group();leg.position.set(sisi*.16,-.30,0);g.add(leg);
+  const paha=new T.Mesh(new T.CapsuleGeometry(.135,.43,7,14),pants);paha.position.y=-.27;leg.add(paha);
+  const lutut=new T.Mesh(new T.SphereGeometry(.12,14,12),pants);lutut.position.y=-.53;leg.add(lutut);
+  const betis=new T.Mesh(new T.CapsuleGeometry(.105,.43,7,14),pants);betis.position.y=-.80;leg.add(betis);
+  const sepatu=new T.Mesh(new T.SphereGeometry(.145,16,12),shoeMat);sepatu.position.set(0,-1.12,.075);sepatu.scale.set(1,.56,1.55);leg.add(sepatu);
+  return leg;
+ };
+ const legL=buatKaki(-1),legR=buatKaki(1);
+ g.userData.rig={armL,armR,head,mouth,eyes,brows,legL,legR,torso};
 }
-else throw new Error('Jenis entitas 3D tidak didukung renderer: '+String(e.jenis));
 g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sc.add(g);return g}
 s.adegan.forEach(a=>a.data.tigaD.entitas.forEach(e=>{if(!objs.has(e.id))objs.set(e.id,create(e))}));
 window.draw=t=>{const allEvents=s.adegan.flatMap(x=>x.data?.tigaD?.peristiwa||[]);const knotsRemoved=allEvents.filter(e=>e.aksi==='simpul_lepas'&&t>=e.selesai).length;let a=s.adegan.find((x,i)=>t>=x.mulai&&(t<x.selesai||i===s.adegan.length-1))||s.adegan[0],c=a.data.tigaD,p=Math.max(0,Math.min(1,(t-a.mulai)/(a.selesai-a.mulai)));sc.background=new T.Color(c.lingkungan?.langit||'#101827');sc.fog.color.copy(sc.background);objs.forEach(o=>o.visible=false);c.entitas.forEach(e=>{let o=objs.get(e.id),v=e.posisi||{},q=e.rotasi||{},z=e.skala||1;o.visible=true;o.position.set(v.x||0,v.y||0,v.z||0);o.scale.set(z,z,z);o.rotation.set(q.x||0,(q.y||0)+p*(e.putar||0),q.z||0);if(e.gerak==='naik-turun')o.position.y+=Math.sin(p*Math.PI*2)*.18;if(e.jenis==='tali'&&a.mulai>=4)o.children.slice(1).forEach((k,i)=>k.visible=i>=knotsRemoved);if(o.userData.clockHands){o.userData.clockHands[0].rotation.z=-p*.2;o.userData.clockHands[1].rotation.z=-p*2.2}if(o.userData.rig){o.userData.rig.armL.rotation.z=-.08;o.userData.rig.armR.rotation.z=.08;o.userData.rig.head.rotation.y=0}});const rope=objs.get('tali-utama');if(rope)rope.children.slice(1).forEach((k,i)=>k.visible=i>=knotsRemoved);(c.peristiwa||[]).forEach(ev=>{if(t<ev.mulai||t>ev.selesai)return;const subject=objs.get(ev.subjek),target=objs.get(ev.target),u=Math.max(0,Math.min(1,(t-ev.mulai)/Math.max(.001,ev.selesai-ev.mulai))),ease=u*u*(3-2*u);if(ev.aksi==='menunjuk'||ev.aksi==='menghitung'){if(subject?.userData.rig){subject.userData.rig.armR.rotation.z=ev.aksi==='menghitung'?-.55+Math.sin(u*Math.PI*8)*.22:.12+1.08*ease;subject.userData.rig.head.rotation.y=target?Math.sign(target.position.x-subject.position.x)*.18:0}}else if(ev.aksi==='tali_mendekat'&&subject){if(!subject.userData.basePosition)subject.userData.basePosition=subject.position.clone();const base=subject.userData.basePosition;subject.position.x=base.x+(target?target.position.x-base.x:0)*ease;subject.position.z=base.z+(target?target.position.z-base.z:0)*ease;subject.position.y=base.y+.035*Math.sin(u*Math.PI*12)}else if(ev.aksi==='melilit'&&subject&&target){subject.position.lerpVectors(subject.userData.basePosition||subject.position,target.position.clone().add(new T.Vector3(0,.15,.35)),ease);subject.rotation.z=ease*Math.PI*.8}else if(ev.aksi==='menarik'&&subject){subject.position.x+=(target?target.position.x-subject.position.x:0)*.025;subject.rotation.z=-.35*ease}else if(ev.aksi==='gagang_bergerak'&&subject?.userData.doorHandle){subject.userData.doorHandle.rotation.x=Math.sin(u*Math.PI*2)*.55;subject.userData.doorHandle.position.y=-.65-.08*Math.sin(u*Math.PI*2)} });let k=c.kamera||{};cam.position.set(k.x??0,k.y??4,k.z??11);cam.lookAt(k.fokusX??0,k.fokusY??.4,k.fokusZ??0);document.getElementById('ttl').textContent=s.judul||'CERITA 3D';document.getElementById('cap').textContent=a.kalimat.map(i=>s.kalimat[i]?.teks||'').join(' ');r.render(sc,cam)};
