@@ -58,10 +58,13 @@ function validasiEvent(event, indeksKalimat, kata, entitas) {
   if (!event.waktu || event.waktu.kalimat !== indeksKalimat || !Array.isArray(event.waktu.kata) || event.waktu.kata.length !== 2) {
     throw Error('Waktu peristiwa wajib {kalimat, kata:[indeksMulai, indeksAkhir]}');
   }
-  const [awal, akhir] = event.waktu.kata;
-  if (!Number.isInteger(awal) || !Number.isInteger(akhir) || awal < 0 || akhir < awal || akhir >= kata.length) {
-    throw Error('Indeks kata peristiwa di luar story.kata[]');
+  const [awalLokal, akhirLokal] = event.waktu.kata;
+  const indeksGlobal = [];
+  kata.forEach((k, indeks) => { if (Number(k.kalimat) === indeksKalimat) indeksGlobal.push(indeks); });
+  if (!Number.isInteger(awalLokal) || !Number.isInteger(akhirLokal) || awalLokal < 0 || akhirLokal < awalLokal || akhirLokal >= indeksGlobal.length) {
+    throw Error('Indeks kata peristiwa harus berada dalam rentang kata kalimatnya');
   }
+  const awal = indeksGlobal[awalLokal], akhir = indeksGlobal[akhirLokal];
   const rentang = kata.slice(awal, akhir + 1);
   if (rentang.some(k => Number(k.kalimat) !== indeksKalimat || !Number.isFinite(Number(k.mulai)) ||
     !Number.isFinite(Number(k.selesai)) || Number(k.selesai) <= Number(k.mulai))) {
@@ -82,6 +85,7 @@ function validasiEvent(event, indeksKalimat, kata, entitas) {
     fungsi_visual: String(event.fungsi_visual || ''),
     kalimat: indeksKalimat,
     kata: [awal, akhir],
+    kataLokal: [awalLokal, akhirLokal],
     mulai: Number(kata[awal].mulai),
     selesai: Number(kata[akhir].selesai)
   };
