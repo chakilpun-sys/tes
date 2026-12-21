@@ -17,7 +17,7 @@ const ALIAS = {
   bayang: 'bayangan', jam_dinding: 'jam', tempat_tidur: 'dipan',
   koridor: 'lorong', tangan_manusia: 'tangan'
 };
-const norm = s => String(s || '').toLowerCase().trim().replace(/[\\s-]+/g, '_');
+const norm = s => String(s || '').toLowerCase().trim().replace(/[\s-]+/g, '_');
 
 function jenis(v) {
   const n = norm(v), x = ALIAS[n] || n;
