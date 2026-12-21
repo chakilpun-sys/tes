@@ -8,7 +8,7 @@
 const JENIS=new Set(['pohon','tali','rumah','pintu','lampu','sosok','batu']);
 const ALIAS={beringin:'pohon',pohon_beringin:'pohon',tambang:'tali',tali_tambang:'tali',rumah_kampung:'rumah',pintu_kamar:'pintu',lentera:'lampu',hantu:'sosok',bayangan:'sosok',orang:'sosok'};
 const norm=s=>String(s||'').toLowerCase().trim().replace(/[\s-]+/g,'_');
-function jenis(v){const n=norm(v);const x=ALIAS[n]||n;return JENIS.has(x)?x:'batu';}
+function jenis(v){const n=norm(v);const x=ALIAS[n]||n;if(!JENIS.has(x))throw Error('Jenis entitas 3D tidak dikenal: '+String(v));return x;}
 function ambilEntitas(kalimat,index){
  const arahan=(kalimat.arahan&&kalimat.arahan.tigaD)||{};
  if(Array.isArray(arahan.entitas)&&arahan.entitas.length)return arahan.entitas;
