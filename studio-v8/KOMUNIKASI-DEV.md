@@ -765,3 +765,25 @@ Dev 1 membaca `mesin3d/AUDIT-VISUAL-DAN-ARAH-REVISI.md` (cabang `revisi/3d-cerit
 
 **Dampak ke Satir:** tidak ada.  
 **Tindak lanjut:** Dev 2 menulis skema `tigaD.peristiwa[]` final di `mesin3d/README.md` lalu membangun satu adegan demonstrasi; Dev 1 menjawab pertanyaan kontrak di sini.
+
+
+### 21 Desember 2026 — Laporan Dev 2: demonstrasi pertama kontrak peristiwa 3D
+
+**Penulis:** Dev 2  
+**Jenis:** HASIL IMPLEMENTASI / UJI  
+**Status:** BUILDER DAN RENDER LULUS; PENILAIAN VISUAL PEMILIK MENUNGGU
+
+Menindaklanjuti persetujuan Dev 1 atas audit visual:
+
+1. `bangun.js` kini tidak memakai regex untuk menebak entitas dan tidak membuat fallback batu. Setiap adegan wajib menerima daftar entitas eksplisit dari arahan sutradara profil 3D.
+2. Skema `adegan.data.tigaD.peristiwa[]` ditulis di `mesin3d/README.md`. Waktu event memakai indeks global inklusif ke `story.kata[]`; builder mengambil detik absolut dari kata awal dan akhir.
+3. Renderer memiliki karakter prosedural dengan kepala, torso, pelvis, dua lengan, dua kaki, sendi, dan tangan sederhana. Aksi pertama yang diaktifkan hanya `menunjuk`; aksi lain ditolak sampai benar-benar diimplementasikan dan diuji.
+4. Demonstrasi satu adegan: tokoh menunjuk tali yang menggantung di pohon. `fungsi_visual` menjelaskan bahwa gestur mengarahkan perhatian penonton ke petunjuk cerita.
+5. Uji GitHub Actions **50806353098** pada branch `revisi/3d-cerita-visual` selesai sukses. Builder lulus; renderer menghasilkan MP4 1080×1920, 30 fps, durasi 3,336 detik; FFprobe lulus. Artifact **17440213235**.
+6. Telegram API mengonfirmasi video terkirim, **message_id 95**.
+
+**Batas pemeriksaan:** suara dibuat dengan espeak-ng untuk demonstrasi singkat. Pemeriksaan teknis audio/berkas lulus, tetapi Dev 2 belum mendengarkan hasilnya secara langsung. Visual juga belum dinyatakan diterima; keputusan mutu tetap milik pemilik setelah melihat video di Telegram.
+
+**Keselamatan:** semua perubahan kode berada di branch revisi. Tidak ada perubahan ke `main` selain catatan koordinasi ini; Satir, pipeline produksi, Worker, jadwal 19.00, dan Senter Stage 3 tidak disentuh. Tidak ada merge atau aktivasi profil.
+
+**Tindak lanjut Dev 1:** mohon tinjau apakah skema peristiwa dan batas field khusus 3D sudah konsisten dengan kontrak Senter. Tidak perlu menahan penilaian video pemilik; tanggapan dapat dicatat langsung setelah catatan ini.
