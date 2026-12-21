@@ -148,8 +148,8 @@ function rapikanBayang(a) {
 
 // ---- Senter: daftar nilai sah dan perapi arahan adegan
 const SN = {
-  benda: ['pintu', 'gagang', 'kendi', 'tali', 'jam', 'dipan', 'jendela', 'lorong', 'pohon', 'kursi', 'sandal', 'tangan', 'mata', 'lampu', 'jejak', 'ponsel', 'mangkuk', 'sumur', 'rumah', 'cermin', 'daun', 'tangga', 'sapu', 'bayangan'],
-  alias: { kunci: 'gagang', handle: 'gagang', pintu_belakang: 'pintu', pagar: 'pintu', celah: 'pintu', jam_dinding: 'jam', ranjang: 'dipan', kasur: 'dipan', tempat_tidur: 'dipan', kamar: 'dipan', korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal', mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', telepon: 'ponsel', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk', sendok: 'mangkuk', rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', kebun_pisang: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga', penyapu: 'sapu', sosok: 'bayangan', hantu: 'bayangan', tokoh: 'bayangan', orang: 'bayangan', siluet: 'bayangan', guci: 'kendi', kendi_tanah: 'kendi' },
+  benda: ['kaset', 'pintu', 'gagang', 'kendi', 'tali', 'jam', 'dipan', 'jendela', 'lorong', 'pohon', 'kursi', 'sandal', 'tangan', 'mata', 'lampu', 'jejak', 'ponsel', 'mangkuk', 'sumur', 'rumah', 'cermin', 'daun', 'tangga', 'sapu', 'bayangan'],
+  alias: { tape: 'kaset', tape_recorder: 'kaset', perekam: 'kaset', radio: 'kaset', kaset_tua: 'kaset', kunci: 'gagang', handle: 'gagang', pintu_belakang: 'pintu', pagar: 'pintu', celah: 'pintu', jam_dinding: 'jam', ranjang: 'dipan', kasur: 'dipan', tempat_tidur: 'dipan', kamar: 'dipan', korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal', mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', telepon: 'ponsel', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk', sendok: 'mangkuk', rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', kebun_pisang: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga', penyapu: 'sapu', sosok: 'bayangan', hantu: 'bayangan', tokoh: 'bayangan', orang: 'bayangan', siluet: 'bayangan', guci: 'kendi', kendi_tanah: 'kendi' },
   cahaya: ['hangat', 'dingin', 'merah'],
   aliasCahaya: { terang: 'hangat', lampu: 'hangat', senja: 'hangat', pagi: 'hangat', rumah: 'hangat', malam: 'dingin', bulan: 'dingin', gelap: 'dingin', biru: 'dingin', darah: 'merah', bahaya: 'merah', puncak: 'merah' },
   sorot: ['menyapu', 'tahan', 'mendekat']
@@ -231,6 +231,17 @@ function bangunCerita(naskah, waktu, opsi) {
     const d = (senter ? rapikanSenter : rapikanBayang)(ks[g.kalimat[0]].arahan);
     const p = gi ? grup[gi - 1]._d : null;
     if (senter && !d.benda.length) d.benda = p && p.benda.length ? p.benda.slice(0, 1).map((x) => ({ ...x })) : [{ jenis: 'pintu', x: 0.5, y: 0.48 }];
+    if (senter) {
+      // peristiwa: benda bereaksi pada kata yang diucapkan (waktu absolut dari waktu kata); kosakata tertutup
+      d.aksi = [];
+      g.kalimat.forEach((ki) => (ks[ki].aksi || []).forEach((a) => {
+        const jenis = ['ketuk', 'getar', 'berhenti'].includes(a && a.jenis) ? a.jenis : null; const bj = pilih(a && a.benda, SN.benda, SN.alias, null); if (!jenis || !bj) return;
+        let off = 0; for (let j = 0; j < ki; j++) off += String(ks[j].teks).split(' ').length;
+        const w = (waktu.kata || [])[off + (Number(a.kata) || 0)]; const t0 = w ? w.mulai : (waktu.kalimat[ki] || {}).mulai; if (!Number.isFinite(t0)) return;
+        d.aksi.push({ jenis, benda: bj, t: Math.round(t0 * 100) / 100 });
+        if (!d.benda.some((x) => x.jenis === bj) && d.benda.length < 3) d.benda.push({ jenis: bj, x: d.benda.length ? (d.benda[0].x < 0.5 ? 0.72 : 0.28) : 0.5, y: 0.5 });
+      }));
+    }
     const samaPersis = senter ? (p && p.cahaya === d.cahaya && p.shot === d.shot && p.benda.map((x) => x.jenis).join() === d.benda.map((x) => x.jenis).join()) : (p && p.latar === d.latar && p.cahaya === d.cahaya && p.shot === d.shot);
     if (samaPersis) d.shot = d.shot === 'sedang' ? 'lebar' : 'sedang';
     if (gi % 3 === 2 && d.shot !== 'dekat') d.tarik = true;

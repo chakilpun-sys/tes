@@ -432,3 +432,10 @@ Karena kuota teks Gemini habis, pemilik menulis naskah uji sendiri (`studio-v8/c
 Diuji lokal: naskah terbaca (24 kalimat, 261 kata, 8 bagian) dan storyboard terbentuk (8 adegan). Belum teruji: suara dan render nyata. Batasan: mesin visual Senter belum punya gambar kaset atau tape recorder, jadi adegan memakai benda terdekat (pintu, rumah, ponsel, ranjang) atau bayangan.
 
 Cara menjalankan: workflow `studio-v8-produksi.yml` pada cabang `fitur/naskah-manual`, setelan `{"profil":"senter","naskahFile":"contoh/naskah-manual-kaset.txt"}`.
+
+
+### 21 Desember 2026 (malam) — Senter: visual peristiwa, irisan pertama (cabang `fitur/senter-peristiwa`)
+
+**Status:** DIKERJAKAN DAN DIUJI LOKAL (gambar diam); video uji menyusul; BELUM DI MAIN
+
+Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisan pertama: `aksi` (ketuk, getar, berhenti) per kalimat, waktunya diambil dari waktu kata narasi; benda bereaksi tepat saat kata diucapkan, senter berpindah ke benda yang beraksi, dan benda baru `kaset` (perekam kaset, gulungan berputar lalu berhenti). Kosakata tertutup di `storyboard.js` (aksi di luar daftar dibuang). Sumber aksi saat ini: kata kunci di `naskah-manual.js` (tanpa AI). Belum dikerjakan: aksi dari sutradara AI untuk jalur otomatis (prompt `profil.js`), sosok yang berakting, lebih banyak benda dan aksi. Satir tidak berubah.

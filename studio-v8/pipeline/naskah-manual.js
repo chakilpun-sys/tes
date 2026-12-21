@@ -12,6 +12,7 @@
 'use strict';
 
 const BENDA = [
+  [/\b(kaset\w*|tape)\b/i, 'kaset'],
   [/\b(pintu|ketuk\w*|gagang)\b/i, 'pintu'], [/\b(rumah|teras)\b/i, 'rumah'], [/\b(kamar|ranjang|kasur)\b/i, 'dipan'],
   [/\b(ponsel|telepon|menelepon|hp)\b/i, 'ponsel'], [/\blampu\b/i, 'lampu'], [/\bcermin\b/i, 'cermin'], [/\bjendela\b/i, 'jendela'],
   [/\btangga\b/i, 'tangga'], [/\blorong\b/i, 'lorong'], [/\bjam\b/i, 'jam'], [/\btangan\b/i, 'tangan'], [/\bmata\b/i, 'mata'],
@@ -53,6 +54,15 @@ function arahanBagian(kal, i, total) {
   };
 }
 
+/** Peristiwa dari kata kunci (tanpa AI): ketukan, kaset berhenti, perekam menyala/berbunyi. kata = urutan kata dalam kalimat. */
+function aksiKalimat(t) {
+  const kata = t.split(' '); const idx = (re) => Math.max(0, kata.findIndex((w) => re.test(w))); const a = [];
+  if (/ketuk/i.test(t)) a.push({ jenis: 'ketuk', benda: 'pintu', kata: idx(/ketuk/i) });
+  if (/(kaset|tape)/i.test(t) && /berhenti/i.test(t) && !/^(kalau|jika|bila)\b/i.test(t)) a.push({ jenis: 'berhenti', benda: 'kaset', kata: idx(/berhenti/i) });
+  else if (/(kaset|tape)/i.test(t) && /(berbunyi|menyala)/i.test(t)) a.push({ jenis: 'getar', benda: 'kaset', kata: idx(/(berbunyi|menyala)/i) });
+  return a;
+}
+
 function dariTeks(teks, prof) {
   const { ratakanCerita } = require('./naskah');
   const { judul, kelompok } = susunBagian(teks);
@@ -61,7 +71,7 @@ function dariTeks(teks, prof) {
     judul, judulSampul: judul,
     bagian: kelompok.map((kal, i) => ({
       adegan: arahanBagian(kal, i, kelompok.length),
-      kalimat: kal.map((t) => { const s = SFX.find(([re]) => re.test(t)); return { teks: t, sfx: s ? [s[1]] : [] }; })
+      kalimat: kal.map((t) => { const s = SFX.find(([re]) => re.test(t)); return { teks: t, sfx: s ? [s[1]] : [], aksi: aksiKalimat(t) }; })
     }))
   };
   const p = ratakanCerita(n, prof);
