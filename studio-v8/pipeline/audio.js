@@ -34,6 +34,13 @@ function bacaWav(file) {
   return { kanal, sr: fmt.sr };
 }
 function pcmKeWav(pcm, rate, file) { const n = pcm.length / 2; const f = new Float32Array(n); for (let i = 0; i < n; i++) f[i] = pcm.readInt16LE(i * 2) / 32768; tulisWav(file, [f], rate); }
+function simpanTtsMentah(audio, rate, file) {
+  const wav = Buffer.isBuffer(audio) && audio.length > 44 &&
+    audio.toString('ascii', 0, 4) === 'RIFF' && audio.toString('ascii', 8, 12) === 'WAVE';
+  if (wav) fs.writeFileSync(file, audio);
+  else pcmKeWav(audio, rate, file);
+  return file;
+}
 const ff = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: ['ignore', 'inherit', 'inherit'] });
 
 // ---------------------------------------------------------------- analisis narasi
@@ -245,7 +252,7 @@ function amplopDari(y, fps = 30) {
  */
 function olahNarasi(pcm, rate, kalimat, opsi = {}) {
   const dir = opsi.dir || '.'; const mentah = path.join(dir, 'tts-mentah.wav'); const bersih = path.join(dir, 'tts-48k.wav');
-  pcmKeWav(pcm, rate, mentah);
+  simpanTtsMentah(pcm, rate, mentah);
   const tempo = Math.min(1.3, Math.max(0.85, opsi.tempo || 1.08));
   // EQ suara penyiar: buang dengung bawah, sedikit tebal di 180Hz, jernih di 3,5kHz, kompresor lembut
   ff(['-i', mentah, '-af', `aresample=${SR},atempo=${tempo.toFixed(3)},highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=3500:t=q:w=1.2:g=3,acompressor=threshold=-20dB:ratio=3:attack=5:release=90:makeup=2`, '-ac', '1', '-ar', String(SR), bersih]);
@@ -488,4 +495,4 @@ function musikDariFile(file, durasi, dir) {
   return bacaWav(out).kanal;
 }
 
-module.exports = { cocokDurasi, SR, tulisWav, bacaWav, pcmKeWav, olahNarasi, selaraskan, pangkasJeda, amplopDari, buatMusik, buatSfx, campur, musikDariFile, GAYA };
+module.exports = { cocokDurasi, SR, tulisWav, bacaWav, pcmKeWav, simpanTtsMentah, olahNarasi, selaraskan, pangkasJeda, amplopDari, buatMusik, buatSfx, campur, musikDariFile, GAYA };
