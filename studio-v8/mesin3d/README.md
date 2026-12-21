@@ -1,6 +1,6 @@
 # Mesin 3D — Profil Pengetahuan 3D
 
-<badge>Eksperimen — belum diaktifkan di produksi</badge>
+**Status: Eksperimen — belum diaktifkan di produksi.**
 
 Mesin ini adalah renderer untuk profil Pengetahuan 3D Studio V8. Tujuannya bukan membuat satu jenis video, melainkan mendukung berbagai topik pengetahuan dengan narator, komedi visual, karakter/objek ekspresif, dan audio yang menyatu dengan cerita.
 
