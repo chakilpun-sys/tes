@@ -435,3 +435,6 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Demonstrasi memuat satu peristiwa: tokoh menunjuk tali. Timing aksi berasal dari indeks kata global `story.kata[]`.
 - Pemeriksaan teknis tidak sama dengan penerimaan visual/audio. Audio memakai espeak-ng dan belum didengarkan langsung oleh Dev 2; penilaian visual menunggu pemilik.
 - Tidak ada merge, aktivasi, atau perubahan produksi/Satir/Senter Stage 3. Catatan koordinasi hasil dikirim ke `studio-v8/KOMUNIKASI-DEV.md` di `main`; menunggu tinjauan kontrak Dev 1.
+
+
+**Catatan debugging uji:** run awal `50806177161` dan `50806242164` gagal pada validasi jenis entitas karena kesalahan escape regex normalisasi label. Pola diperbaiki pada commit `44f69d3962b1f937e12f38136dea16f9ccbce7f4`; run final `50806353098` kemudian lulus penuh. Kegagalan awal tidak mengubah branch utama atau produksi.
