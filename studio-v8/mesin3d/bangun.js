@@ -7,7 +7,7 @@
 const JENIS = new Set(['pohon','tali','rumah','pintu','lampu','sosok']);
 const ALIAS = {beringin:'pohon',pohon_beringin:'pohon',tambang:'tali',tali_tambang:'tali',rumah_kampung:'rumah',pintu_kamar:'pintu',lentera:'lampu',orang:'sosok'};
 const AKSI_AKTIF = new Set(['menunjuk']);
-const norm = s => String(s || '').toLowerCase().trim().replace(/[\\s-]+/g, '_');
+const norm = s => String(s || '').toLowerCase().trim().replace(/[\s-]+/g, '_');
 
 function jenis(v) {
   const n = norm(v), x = ALIAS[n] || n;
