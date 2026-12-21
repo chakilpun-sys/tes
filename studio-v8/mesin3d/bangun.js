@@ -120,9 +120,12 @@ function bangun(naskah, waktu, opsi = {}) {
     if (!Array.isArray(arahan.entitas) || !arahan.entitas.length) {
       throw Error('Arahan sutradara wajib menyebut entitas eksplisit pada kalimat ' + i);
     }
+    const idAdegan = new Set();
     const entitas = arahan.entitas.map((e, j) => {
       const jns = jenis(e.jenis), id = String(e.id || ('entitas-' + jns + '-' + j));
       if (!id.trim()) throw Error('ID entitas tidak boleh kosong');
+      if (idAdegan.has(id)) throw Error('ID entitas ganda pada kalimat ' + i + ': ' + id);
+      idAdegan.add(id);
       if (stabil.has(id) && stabil.get(id) !== jns) throw Error('ID entitas ' + id + ' berubah jenis antaradegan');
       stabil.set(id, jns);
 
