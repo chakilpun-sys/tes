@@ -14,7 +14,7 @@
         "kamera": { "x": 0, "y": 3, "z": 12, "fokusX": 0, "fokusY": 0.5, "fokusZ": 0, "gerak": "dorong", "jarak": 0.5 },
         "entitas": [
           { "id": "narator", "jenis": "sosok", "posisi": { "x": -1.5, "y": -0.8, "z": 0.2 }, "rotasi": { "x": 0, "y": 0.15, "z": 0 }, "skala": 0.9 },
-          { "id": "buku", "jenis": "objek", "bentuk": "buku", "warna": "#4e6688", "wajah": { "aktif": true, "ekspresi": "sombong" }, "posisi": { "x": 0.8, "y": 0.3, "z": 0 }, "rotasi": { "x": 0, "y": 0, "z": 0 }, "skala": 1 },
+          { "id": "buku", "jenis": "objek", "bentuk": "buku", "warna": "#4e6688", "wajah": { "aktif": true, "ekspresi": "senang" }, "posisi": { "x": 0.8, "y": 0.3, "z": 0 }, "rotasi": { "x": 0, "y": 0, "z": 0 }, "skala": 1 },
           { "id": "rak", "jenis": "objek", "bentuk": "balok", "warna": "#8b6548", "posisi": { "x": 0.8, "y": -0.8, "z": -0.35 }, "rotasi": { "x": 0, "y": 0, "z": 0 }, "skala": 1.2 }
         ],
         "peristiwa": [
@@ -139,7 +139,7 @@
         "kamera": { "x": -0.3, "y": 3, "z": 12, "fokusX": 0.3, "fokusY": 0.4, "fokusZ": 0, "gerak": "orbit", "jarak": 0.4, "sudut": 0.06 },
         "entitas": [
           { "id": "narator", "jenis": "sosok", "posisi": { "x": -1.5, "y": -0.8, "z": 0.2 }, "rotasi": { "x": 0, "y": 0.15, "z": 0 }, "skala": 0.9 },
-          { "id": "buku", "jenis": "objek", "bentuk": "buku", "warna": "#4e6688", "wajah": { "aktif": true, "ekspresi": "sombong" }, "posisi": { "x": 0.8, "y": 0.3, "z": 0 }, "rotasi": { "x": 0, "y": 0, "z": 0 }, "skala": 1 }
+          { "id": "buku", "jenis": "objek", "bentuk": "buku", "warna": "#4e6688", "wajah": { "aktif": true, "ekspresi": "senang" }, "posisi": { "x": 0.8, "y": 0.3, "z": 0 }, "rotasi": { "x": 0, "y": 0, "z": 0 }, "skala": 1 }
         ],
         "peristiwa": [
           { "subjek": "narator", "aksi": "terkejut", "waktu": { "kalimat": 7, "kata": [4, 7] } },
