@@ -9,9 +9,10 @@ assert(renderer.includes('const eyes=[],brows=[];'), 'Karakter harus memiliki el
 assert(renderer.includes('const buatLengan='), 'Karakter harus memiliki rig lengan');
 assert(renderer.includes('rig.eyes.forEach'), 'Karakter harus memiliki kedipan mata deterministik');
 assert(renderer.includes("sc.background=new T.Color('#d9e1e4')"), 'Latar bawaan harus terang dan netral, bukan gelap seperti profil horor');
+const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
 for (const nama of Object.keys(katalog.gerakKamera)) {
-  const ada = nama === 'diam' ? renderer.includes("k.gerak||'diam'") : renderer.includes("k.gerak==='" + nama + "'");
-  assert(ada, 'Gerak kamera katalog belum memiliki implementasi renderer: ' + nama);
+  const ada = nama === 'diam' ? builderSource.includes("kamera.gerak = kamera.gerak || 'diam'") : renderer.includes("k.gerak==='" + nama + "'");
+  assert(ada, 'Gerak kamera katalog belum memiliki implementasi: ' + nama);
 }
 for (const nama of Object.keys(katalog.entitas)) {
   assert(renderer.includes("e.jenis==='" + nama + "'"), 'Aset katalog belum memiliki implementasi renderer: ' + nama);
