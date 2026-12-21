@@ -39,7 +39,7 @@ Rentang kata memakai indeks global dan inklusif pada `story.kata[]`. Waktu mulai
 - Builder saat ini hanya mengaktifkan aksi `menunjuk`; aksi lain ditolak sampai implementasi dan tesnya tersedia.
 - Renderer memiliki beberapa bentuk aset dan animasi eksperimental, tetapi belum membuktikan interaksi cerita yang lengkap dan konsisten.
 - Karakter masih berupa geometri prosedural sederhana; kualitas gestur, ekspresi, dan kesinambungan belum dinyatakan lulus.
-- Renderer masih memiliki fallback geometri generik untuk jenis objek yang tidak dikenali. Ini harus diperbaiki agar kesalahan aset tidak diam-diam berubah menjadi objek yang tidak relevan.
+- Renderer sekarang menghentikan proses dengan pesan kesalahan jika jenis entitas tidak memiliki implementasi aset; perubahan ini belum diverifikasi lewat eksekusi render.
 - Belum ada episode 3D yang sesuai identitas baru dan telah dinilai lulus oleh pemilik.
 - Keberhasilan proses render atau ffprobe hanya membuktikan keluaran teknis, bukan mutu visual, cerita, atau audio.
 
