@@ -1,70 +1,91 @@
-# Mesin 3D Studio V8
+# Mesin 3D — Profil Pengetahuan 3D
 
-Status: eksperimen mandiri di branch `fitur/gaya-3d-cerita-utuh`. Belum terhubung ke jalur produksi dan belum disetujui untuk aktivasi.
+<badge>Eksperimen — belum diaktifkan di produksi</badge>
 
-## Identitas profil 3D
+Mesin ini adalah renderer untuk profil Pengetahuan 3D Studio V8. Tujuannya bukan membuat satu jenis video, melainkan mendukung berbagai topik pengetahuan dengan narator, komedi visual, karakter/objek ekspresif, dan audio yang menyatu dengan cerita.
 
-Konten pengetahuan sehari-hari yang dibawakan dengan humor visual 3D. Sasaran semua umur, termasuk anak-anak. Narasi memakai bahasa Indonesia sehari-hari yang ringan dan jelas. Fakta harus akurat; humor ramah anak. Bukan profil horor dan bukan turunan konten Senter.
+## Identitas profil
 
-Bentuk konten tidak memakai satu rumus tetap. Narator dapat menjelaskan lalu disela benda; dua benda dapat berdebat; sebuah kejadian lucu dapat memperlihatkan fakta; atau benda dapat berbicara sementara narator menanggapi. Tidak semua benda harus berbicara.
+- Audiens: semua umur, termasuk anak-anak.
+- Narasi: bahasa Indonesia sehari-hari, ringan dan jelas.
+- Narator selalu menjadi pemandu utama.
+- Objek atau karakter boleh menyela dengan suara berbeda bila membantu cerita; tidak wajib ada di setiap episode.
+- Humor berasal dari situasi, karakter, dan kejutan visual. Bukan sekadar lelucon tempelan.
+- Visual 3D semi-realistis bergaya stilisasi, bentuk dan material mudah dikenali, proporsi meyakinkan, ekspresi jelas, pencahayaan terang-netral.
+- Bukan gaya horor dan tidak mengambil alih identitas Senter.
+- Naskah tidak wajib memakai pola definisi benda, pertanyaan penutup, atau pesan moral.
 
-## Batas aman
+## Modul
 
-- Semua pekerjaan tetap di branch eksperimen ini.
-- Tidak mendaftarkan modul ke `MESIN.ADEGAN` dan tidak mengubah pipeline produksi, Worker, konfigurasi, jadwal, atau profil Satir.
-- Tidak ada output uji yang masuk antrean posting.
-- Integrasi, merge ke `main`, dan aktivasi profil memerlukan keputusan pemilik.
-- Workflow dan sutradara khusus cerita Senter telah dikeluarkan dari branch 3D agar kedua profil tidak tercampur.
-
-## Fondasi teknis yang masih dipakai
-
-- `bangun.js`: membentuk storyboard dari arahan eksplisit `naskah.kalimat[i].arahan.tigaD`.
-- `render.js`: renderer mandiri Three.js 0.160.0 + Chromium SwiftShader.
-- `aset.json`: katalog jenis aset prosedural.
-- `test-bangun.js`: uji builder dan validasi relasi peristiwa.
-- Data khusus 3D ditempatkan di `adegan.data.tigaD`; data timing narasi tetap berasal dari `story.kata[]`.
+- `aset.json`: katalog jenis entitas, bentuk objek, ekspresi, aksi, gerak kamera, dan SFX.
+- `bangun.js`: mengubah naskah + timing audio menjadi storyboard 3D; memvalidasi ID, jenis entitas, bentuk, aksi, kamera, dan efek suara.
+- `render.js`: renderer Three.js melalui Puppeteer/Chromium; menghasilkan MP4 dan dapat mengambil sampul dari frame pertama.
+- `test-bangun.js`: uji kontrak builder dan hubungan aksi.
+- `../pipeline/profil.js`: profil bernama `3d`.
+- `../pipeline/naskah.js`: riset fakta, pemilihan konsep, arahan adegan, dan validasi naskah khusus 3D.
+- `../pipeline/gemini.js` dan `../pipeline/audio.js`: TTS multi-penutur serta penanganan WAV/PCM.
+- `../pipeline/produksi.js`: jalur eksperimen yang mengarahkan profil 3D ke builder dan renderer ini.
 
 ## Kontrak storyboard
 
-Setiap adegan 3D memuat:
-- `lingkungan`: suasana dan pencahayaan.
-- `kamera`: posisi kamera dan titik fokus.
-- `entitas[]`: objek/karakter dengan ID stabil, jenis, posisi, rotasi, dan skala.
-- `peristiwa[]`: pelaku, aksi, target, ekspresi/pose, properti, shot, fungsi visual, serta rentang kata.
+Setiap kalimat memiliki `arahan.tigaD` yang berisi:
 
-Rentang kata memakai indeks global dan inklusif pada `story.kata[]`. Waktu mulai dan selesai peristiwa diambil dari timing kata tersebut; renderer tidak boleh mengarang ulang timing audio.
+- `lingkungan`: latar dan suasana adegan.
+- `kamera`: posisi, titik fokus, dan gerak kamera.
+- `entitas[]`: karakter/objek dengan ID stabil, jenis, posisi, rotasi, dan skala.
+- `peristiwa[]`: aksi, subjek, target bila diperlukan, dan rentang kata.
+- `sfx[]`: efek suara opsional dengan rentang kata.
 
-## Status kemampuan — jangan dilebihkan
+Rentang kata pada aksi dan SFX memakai indeks lokal dalam kalimat terkait, mulai dari 0 dan inklusif. Builder memetakannya ke indeks global dan waktu audio dari `story.kata[]`; renderer tidak boleh mengarang timing.
 
-- Builder saat ini hanya mengaktifkan aksi `menunjuk`; aksi lain ditolak sampai implementasi dan tesnya tersedia.
-- Renderer memiliki beberapa bentuk aset dan animasi eksperimental, tetapi belum membuktikan interaksi cerita yang lengkap dan konsisten.
-- Karakter masih berupa geometri prosedural sederhana; kualitas gestur, ekspresi, dan kesinambungan belum dinyatakan lulus.
-- Renderer sekarang menghentikan proses dengan pesan kesalahan jika jenis entitas tidak memiliki implementasi aset; perubahan ini belum diverifikasi lewat eksekusi render.
-- Belum ada episode 3D yang sesuai identitas baru dan telah dinilai lulus oleh pemilik.
-- Keberhasilan proses render atau ffprobe hanya membuktikan keluaran teknis, bukan mutu visual, cerita, atau audio.
+ID entitas yang sama harus mempertahankan jenis yang sama di semua adegan. Entitas `objek` wajib memiliki `bentuk` yang terdaftar. Warna memakai HEX `#RRGGBB`. Wajah objek opsional; jika objek menjadi penutur, wajah harus aktif dan harus ada aksi `berbicara`.
 
-## Menjalankan uji builder
+## Kemampuan yang sudah dikodekan
 
-Dari folder `studio-v8`:
+- 12 jenis entitas, termasuk karakter manusia dan objek generik.
+- 12 bentuk objek: bola, kubus, balok, tabung, kerucut, cincin, buku, botol, gelas, piring, telur, dan roda.
+- 6 ekspresi objek.
+- 12 aksi yang tercatat di katalog, termasuk bicara, menoleh, mengangguk, menggeleng, terkejut, berjalan, dan melompat.
+- 7 gerak kamera.
+- 22 jenis SFX yang dipetakan ke waktu narasi.
+- TTS dua penutur Gemini 3.8 memakai bagian teks terpisah dan metadata suara per penutur. Audio WAV dari model baru dan PCM mentah model lama ditangani oleh pipeline.
+
+## Uji otomatis
+
+GitHub Actions run `50844643702` lulus pada Node 20.20.2. Cakupannya meliputi pemeriksaan sintaks, kontrak storyboard, bentuk dan aksi objek, pemetaan waktu lokal, SFX, format permintaan TTS dua penutur, WAV/PCM, profil, dan fixture naskah 3D.
+
+Perintah uji lokal dari folder `studio-v8`:
 
 ```sh
-npm install --no-save three@0.160.0 puppeteer@22.15.0
 node mesin3d/test-bangun.js
+node pipeline/test-tts-multi.js
+node pipeline/test-audio-input.js
+node pipeline/test-naskah-3d.js
 ```
 
-Render mandiri membutuhkan paket story 3D yang telah dibentuk, audio, FFmpeg, dan lingkungan Xvfb:
+## Uji render lengkap
+
+Memerlukan FFmpeg, espeak-ng, Three.js, dan Puppeteer:
 
 ```sh
-xvfb-run -a node mesin3d/render.js --story /tmp/story-3d-generated.json --audio /tmp/narasi.wav --keluar /tmp/uji-gaya-3d.mp4
+npm ci
+npm install --no-save three puppeteer
+TOPIK='Uji internal mesin Pengetahuan 3D' SETELAN='{"profil":"3d","suasana":"upbeat_usil"}' node pipeline/produksi.js --uji
 ```
 
-Render internal 720x1280 pada 30 fps; FFmpeg melakukan upscale Lanczos ke 1080x1920 dan mux audio.
+Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhkan API Gemini. Tanpa `GITHUB_TOKEN`, pipeline berhenti setelah menyimpan hasil lokal dan tidak mengunggah ke gudang atau Telegram.
 
-## Urutan pekerjaan berikutnya
+## Batas verifikasi
 
-1. Bersihkan kontrak aset dan hapus fallback objek generik yang menutupi kesalahan storyboard.
-2. Perkuat karakter dan aksi yang benar-benar diperlukan oleh cerita; satu aksi diuji sampai layak sebelum menambah aksi lain.
-3. Susun satu episode orisinal sesuai identitas profil 3D, lengkap dengan naskah, suara, efek, alur, dan storyboard.
-4. Periksa video dan audio secara terpisah sebelum meminta penilaian pemilik.
-5. Baru setelah episode dinilai layak, bahas integrasi pipeline.
+- Belum ada render MP4 yang berhasil diverifikasi setelah integrasi profil, objek ekspresif, audio, dan storyboard.
+- Belum ada pemeriksaan visual terhadap proporsi, material, ekspresi, kesinambungan, atau gerak kamera pada video utuh.
+- Belum ada penilaian sinkronisasi dialog/lip-sync dan kualitas campuran musik/SFX pada hasil akhir.
+- Kelulusan tes otomatis hanya membuktikan sintaks dan kontrak data; bukan bukti kualitas video.
+- Profil tetap berada di branch eksperimen. Belum digabungkan, diaktifkan, atau dijadikan jalur produksi.
 
+## Tahap berikutnya
+
+1. Perluas aset untuk topik selain benda, terutama hewan dan lingkungan.
+2. Jalankan satu render penuh dari fixture, lalu periksa video dan audio secara terpisah.
+3. Perbaiki masalah visual/animasi yang ditemukan sebelum memperluas produksi.
+4. Setelah hasil dinilai layak, baru ajukan integrasi dan aktivasi kepada pemilik.
