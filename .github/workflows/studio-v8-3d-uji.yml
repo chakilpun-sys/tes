@@ -1,7 +1,7 @@
 name: Studio V8 - Uji Gaya 3D
 on:
   push:
-    branches: [fitur/gaya-3d, revisi/3d-cerita-visual]
+    branches: [fitur/gaya-3d, revisi/3d-cerita-visual, fitur/gaya-3d-cerita-utuh]
     paths:
       - "studio-v8/mesin3d/**"
       - "studio-v8/contoh/story-3d.json"
