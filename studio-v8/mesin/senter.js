@@ -201,6 +201,55 @@
       isi(P, badan, INK); gar(P, badan, { tutup: true, w: 5 }); isi(P, bulat(0, -300, 52, 62, 16), INK);
       for (const dx of [-17, 17]) isi(P, bulat(dx, -300, 9, 13, 8), '#f4efe2');
     },
+    // manusia bersiluet (tanpa wajah): pose = berdiri | mendekat | mundur | beku | duduk | menoleh
+    penjaga(P, t, o) {
+      const pose = o.pose || 'berdiri'; const c = P.c;
+      const napas = Math.sin(t * 1.9) * 4; let gx = 0, rot = 0, kepala = 0, lenganA = 0.15, lenganB = 0.15, kaki = 0;
+      if (pose === 'mendekat') { const ph = t * 3.4; gx = Math.sin(ph) * 10; rot = 0.07; kaki = Math.sin(ph) * 38; lenganA = 0.15 + Math.sin(ph) * 0.5; lenganB = 0.15 - Math.sin(ph) * 0.5; kepala = 0.05; }
+      else if (pose === 'mundur') { rot = -0.17 + Math.sin(t * 7) * 0.012; lenganA = 2.3; lenganB = 2.1; kaki = 30; kepala = -0.12; }
+      else if (pose === 'beku') { gx = Math.sin(t * 17) * 1.6; lenganA = 0.05; lenganB = 0.05; kepala = 0.16; rot = 0.02; }
+      else if (pose === 'menoleh') { kepala = Math.sin(t * 1.1) * 0.35 + 0.2; lenganB = 0.6; }
+      const warna = '#2a1f16';
+      c.save(); c.translate(gx, 0); c.rotate(rot);
+      if (pose === 'duduk') {
+        const badan = [[-70, 250], [-80, 60], [-60, -90], [-26, -150], [26, -150], [60, -90], [80, 60], [70, 250]];
+        isi(P, badan, warna); arsir(P, badan, { gap: 12, a: 0.3, warna: '#d8c9a8' }); gar(P, badan, { tutup: true, w: 6 });
+        const lutut = [[-80, 250], [-20, 120], [150, 140], [200, 250]]; isi(P, lutut, warna); gar(P, lutut, { tutup: true, w: 6 });
+        const kpl = bulat(10, -215 + napas * 0.5, 50, 58, 16, 0.25); isi(P, kpl, warna); gar(P, kpl, { tutup: true, w: 6 });
+        c.restore(); return;
+      }
+      isi(P, [[-48, 110], [-40, 250 + kaki * 0.3], [-4, 250 + kaki * 0.3], [0, 110]], warna); isi(P, [[48, 110], [40, 250 - kaki * 0.3], [4, 250 - kaki * 0.3], [0, 110]], warna);
+      gar(P, [[-40, 250 + kaki * 0.3], [-4, 250 + kaki * 0.3]], { w: 6 }); gar(P, [[40, 250 - kaki * 0.3], [4, 250 - kaki * 0.3]], { w: 6 });
+      const badan = [[-58, 120 + napas * 0.4], [-66, -60], [-52, -150], [-24, -178], [24, -178], [52, -150], [66, -60], [58, 120 + napas * 0.4]];
+      isi(P, badan, warna); arsir(P, badan, { gap: 12, a: 0.28, warna: '#d8c9a8' }); gar(P, badan, { tutup: true, w: 6 });
+      for (const [sx, ao] of [[-1, lenganA], [1, lenganB]]) {
+        const L = 150, bx = sx * 62, by = -140; const ux = bx + sx * Math.sin(ao) * L, uy = by + Math.cos(ao) * L;
+        isi(P, [[bx - 14, by], [bx + 14, by], [ux + 11, uy], [ux - 11, uy]], warna); gar(P, [[bx, by], [ux, uy]], { w: 4 });
+      }
+      c.save(); c.translate(0, -214); c.rotate(kepala); const kpl = bulat(0, napas * 0.4, 50, 58, 16); isi(P, kpl, warna); gar(P, kpl, { tutup: true, w: 6 });
+      if (pose === 'menoleh' || pose === 'mundur') isi(P, [[44, -6], [62, 6], [44, 14]], warna); c.restore();
+      c.restore();
+    },
+    // secarik tulisan tangan (mis. label di punggung kaset)
+    tulisan(P, t, o) {
+      const w = 420, h = 300; const d = [[-w / 2, -h / 2], [w / 2 - 20, -h / 2 + 8], [w / 2, -h / 2 + 40], [w / 2 - 8, h / 2], [-w / 2 + 30, h / 2 - 10], [-w / 2, h / 2 - 40]];
+      isi(P, d, '#efe3c2'); gar(P, d, { tutup: true, w: 7 });
+      for (let i = 0; i < 4; i++) { const y = -90 + i * 56; const pts = []; for (let k = 0; k < 14; k++) pts.push([-150 + k * (i === 3 ? 14 : 22), y + Math.sin(k * 1.7 + i * 2) * 9]); gar(P, pts, { w: 5 }); }
+      gar(P, [[-150, 116], [140, 108]], { w: 7, warna: '#9a2a22' });
+    },
+    // denah rumah: satu ruang yang "tidak ada" ditandai putus-putus dan tanda tanya merah
+    denah(P, t, o) {
+      const c = P.c; isi(P, kotak(-250, -200, 500, 400), '#e9dcba'); gar(P, kotak(-250, -200, 500, 400), { tutup: true, w: 9 });
+      gar(P, [[-250, 20], [60, 20]], { w: 7 }); gar(P, [[60, -200], [60, 20]], { w: 7 }); gar(P, [[-60, 20], [-60, 200]], { w: 7 });
+      c.save(); c.setLineDash([16, 14]); gar(P, kotak(70, 30, 170, 160), { tutup: true, w: 5, warna: '#9a2a22' }); c.restore();
+      c.save(); c.font = '150px "Special Elite", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#9a2a22'; c.globalAlpha = 0.55 + 0.35 * Math.max(0, Math.sin(t * 2.4)); c.fillText('?', 155, 112); c.restore();
+    },
+    // undakan teras dengan satu tiang dan lampu mati
+    teras(P, t) {
+      for (let i = 0; i < 3; i++) { const r = kotak(-300 + i * 36, 120 - i * 74, 600 - i * 72, 74); isi(P, r, i % 2 ? '#b99665' : '#a98456'); gar(P, r, { tutup: true, w: 7 }); }
+      gar(P, [[-250, -270], [-250, -90]], { w: 14 }); gar(P, [[-250, -270], [-120, -270]], { w: 8 });
+      gar(P, [[-170, -270], [-170, -230]], { w: 5 }); const lp = bulat(-170, -205, 22, 28, 12); isi(P, lp, '#7d7360'); gar(P, lp, { tutup: true, w: 5 });
+    },
     mulut() {} // cadangan kosong
   };
   const ALIAS = {
@@ -208,7 +257,7 @@
     korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal',
     mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', telepon: 'ponsel', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk',
     rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga',
-    tape: 'kaset', tape_recorder: 'kaset', perekam: 'kaset', radio: 'kaset', kaset_tua: 'kaset', penyapu: 'sapu', sosok: 'bayangan', hantu: 'bayangan', tokoh: 'bayangan', orang: 'bayangan', siluet: 'bayangan', sendok: 'mangkuk', kendi_tanah: 'kendi', guci: 'kendi'
+    tape: 'kaset', tape_recorder: 'kaset', perekam: 'kaset', radio: 'kaset', kaset_tua: 'kaset', penyapu: 'sapu', hantu: 'bayangan', sosok: 'bayangan', orang: 'penjaga', manusia: 'penjaga', tokoh: 'penjaga', pria: 'penjaga', surat: 'tulisan', catatan: 'tulisan', label: 'tulisan', denah_rumah: 'denah', peta: 'denah', undakan: 'teras', beranda: 'teras', siluet: 'bayangan', sendok: 'mangkuk', kendi_tanah: 'kendi', guci: 'kendi'
   };
   const nama = (j) => { const k = String(j || '').toLowerCase().trim().replace(/[\s-]+/g, '_'); if (OBJ[k] && k !== 'mulut') return k; return ALIAS[k] || null; };
 

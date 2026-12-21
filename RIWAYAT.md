@@ -447,3 +447,13 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Belum diubah (butuh izin pemilik, file bersama/produksi): `posting.js deskripsi()` menempelkan "Konten ini SATIR/parodi..." ke SEMUA video, termasuk Senter. Usul: pesan per profil.
 - Belum teruji: tampilan di video penuh hasil Actions (hanya frame diam lokal).
 - 2026-12-21 23.2x — `posting.js deskripsi()`: profil senter/bayang kini memakai catatan "Cerita fiksi...", Satir dan profil tanpa nama tetap kalimat satir yang sama persis (diuji 4 kasus). Disetujui pemilik ("itu bagian kecil"). Belum teruji pada posting nyata.
+
+### 2026-12-22 05.xx — Senter: suara, visual bercerita, nama (cabang fitur/senter-peristiwa)
+- Atas arahan pemilik ("putuskan sendiri, audit, riset, tes, baru lapor"). Umpan balik video uji: efek minim, hanya jangkrik, tak ada ketukan, visual berulang, label ambigu.
+- Audit nyata (dari artefak run 50843844444): hanya 5 efek suara (3 ketuk dari kata kunci, jangkrik penuh, angin); tak ada dengung/detak/merah; kaset muncul di 11 dari 20 adegan; kejadian layar tidak memicu bunyi.
+- Suara (khusus visual=senter, Bayang/Satir tak berubah): `rencanaSfxSenter` (storyboard.js): ketukan/getar/berhenti dibunyikan tepat di kata kejadian (tok x3 selang 0,34 dtk, getar, pita berhenti + klik), hening sebelum ketukan dan sebelum cahaya merah pertama, satu hentakan, dentang di akhir, latar bertingkat (jangkrik berhenti mendadak di ketukan pertama; angin, dengung, detak naik 3 tingkat). audio.js: bunyi baru `tok`, `pita`; narasi diturunkan sesaat di efek penting (hanya bila ditandai, jadi Satir tak berubah).
+- Pengukuran (narasi asli + campuran mentah): latar vs narasi awal -16 dB, tengah -11, puncak -6; puncak ketukan sekitar -5 dB (sebelumnya terpotong 0 dB, sudah diturunkan).
+- Visual: benda baru `penjaga` (siluet manusia, pose berdiri/mendekat/mundur/beku/duduk/menoleh), `tulisan`, `denah`, `teras`; naskah-manual: pose dari kata kerja, variasi (benda tak diulang >=4x dari 5 adegan, tukar sisi/sudut bila sama), cahaya merah hanya di 3 puncak (pertama + dua terakhir), adegan pendek digabung hanya bila <2,2 dtk (Senter).
+- Nama: label "HOROR PENDEK", nama "Tersorot" (sebelumnya "CERITA SERAM"/"Senter"). Riset: "Senter" bentrok dengan pencarian lampu senter; "Lentera Malam" (podcast horor populer) dan "Kisah ..." sudah ramai; "Remang" sudah dipakai serial horor Malaysia. Ketersediaan handle di YouTube/TikTok/IG BELUM bisa dicek dari sini (pemilik perlu mengecek). Bayang masih memakai label "CERITA SERAM".
+- Satir: 6 frame + sampul identik piksel demi piksel setelah semua perubahan.
+- Belum teruji: video penuh dengan suara baru (uji Actions menyusul), jalur Gemini-direktur belum menghasilkan aksi/pose.

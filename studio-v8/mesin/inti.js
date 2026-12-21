@@ -382,7 +382,7 @@
   M.gambarMerek = function (ctx, env) {
     if (env.story.profil === 'senter') { // Senter punya cap sendiri, bukan pil Satir
       const a0 = clamp(env.t / 0.5, 0, 1); const thump = 1 + 0.18 * (1 - E.outC(clamp(env.t / 0.3, 0, 1)));
-      M.gambarStempel(ctx, (env.story.labelKonten || 'CERITA SERAM').toUpperCase(), (env.story.channel || 'Senter').toUpperCase(), 64, 290, { alpha: 0.86 * a0, skala: 0.8 * thump });
+      M.gambarStempel(ctx, (env.story.labelKonten || 'HOROR PENDEK').toUpperCase(), (env.story.channel || 'Tersorot').toUpperCase(), 64, 290, { alpha: 0.86 * a0, skala: 0.8 * thump });
       return;
     }
     // filosofi merek: [KABAR SATIR] = jenis konten, SETENGAH SADAR = nama akun
