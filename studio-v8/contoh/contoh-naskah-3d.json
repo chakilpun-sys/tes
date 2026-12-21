@@ -56,7 +56,7 @@
         ],
         "peristiwa": [
           { "subjek": "buku", "aksi": "berbicara", "waktu": { "kalimat": 2, "kata": [0, 8] } },
-          { "subjek": "buku", "aksi": "menggeleng", "waktu": { "kalimat": 2, "kata": [4, 9] } }
+          { "subjek": "buku", "aksi": "menggeleng", "waktu": { "kalimat": 2, "kata": [4, 8] } }
         ],
         "sfx": [{ "jenis": "boing", "kata": [0, 1], "vol": 0.7 }]
       } }
