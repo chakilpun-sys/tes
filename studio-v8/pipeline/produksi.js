@@ -125,7 +125,7 @@ async function main() {
     }
     // pengaman: kalau suara jauh lebih panjang dari perkiraan (petunjuk ikut terbaca), rekam ulang tanpa petunjuk
     const kataTotal = teksKalimat.join(' ').split(/\s+/).length; const detikTts = tts.pcm.length / 2 / tts.rate;
-    if (!UJI && !prof.pendongeng && detikTts > (kataTotal / 2.3) * 1.45 + 2) {
+    if (!UJI && prof.renderer !== '3d' && !prof.pendongeng && detikTts > (kataTotal / 2.3) * 1.45 + 2) {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); const suaraAman = prof.renderer === '3d' ? (prof.suaraNarator || 'Kore') : prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara; tts = await suara(teksKalimat.join('\n'), { suara: suaraAman });
     }
