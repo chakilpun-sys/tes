@@ -96,13 +96,16 @@ const naskah = {
 const waktu = { durasi: 8, kalimat: [{ mulai: 0, selesai: 5.8 }, { mulai: 5.8, selesai: 8 }], kata };
 const story = bangun(naskah, waktu, { profil: '3d', id: 'uji-kontrak-3d' });
 
-assert.strictEqual(story.adegan.length, 2);
+assert.strictEqual(story.adegan.length, 3, 'Kalimat 5.8 detik harus dipotong menjadi dua shot, kalimat 2.2 detik tetap satu shot');
+assert.strictEqual(story.adegan[0].jumlahPotongan, 2);
+assert.strictEqual(story.adegan[1].potongan, 2);
+assert(story.adegan[1].mulai < story.adegan[1].selesai);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.length, Object.keys(katalog.entitas).length);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 14);
-assert.strictEqual(story.adegan[1].data.tigaD.peristiwa.length, 1);
-assert.deepStrictEqual(story.adegan[1].data.tigaD.peristiwa[0].kata, [7, 9]);
-assert.deepStrictEqual(story.adegan[1].data.tigaD.peristiwa[0].kataLokal, [0, 2]);
-assert.strictEqual(story.adegan[1].data.tigaD.peristiwa[0].mulai, kata[7].mulai);
+assert.strictEqual(story.adegan[2].data.tigaD.peristiwa.length, 1);
+assert.deepStrictEqual(story.adegan[2].data.tigaD.peristiwa[0].kata, [7, 9]);
+assert.deepStrictEqual(story.adegan[2].data.tigaD.peristiwa[0].kataLokal, [0, 2]);
+assert.strictEqual(story.adegan[2].data.tigaD.peristiwa[0].mulai, kata[7].mulai);
 assert.strictEqual(story.efekSuara.length, 1);
 assert.strictEqual(story.efekSuara[0].jenis, 'whoosh');
 assert.strictEqual(story.efekSuara[0].t, kata[1].mulai);
