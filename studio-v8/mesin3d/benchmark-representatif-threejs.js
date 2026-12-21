@@ -17,6 +17,11 @@ function tungguTutup(proc) {
   const fps = Number(process.env.FPS || 30);
   const duration = Number(process.env.DURATION_SECONDS || 100);
   const frames = fps * duration;
+  const captureMode = process.env.CAPTURE_MODE || "jpeg";
+  const jpegQuality = Number(process.env.JPEG_QUALITY || 92) / 100;
+  const shadowType = process.env.SHADOW_TYPE || "PCFShadowMap";
+  if (captureMode !== "jpeg") throw new Error("Unsupported CAPTURE_MODE: " + captureMode);
+  if (!["PCFShadowMap", "PCFSoftShadowMap"].includes(shadowType)) throw new Error("Unsupported SHADOW_TYPE: " + shadowType);
   const out = process.env.OUT || "/tmp/studio-v8-3d-representatif";
   fs.mkdirSync(out, { recursive: true });
   const startTotal = process.hrtime.bigint();
@@ -47,7 +52,8 @@ function tungguTutup(proc) {
       renderer.setPixelRatio(1);
       renderer.setSize(width, height, false);
       renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.type = THREE[shadowType];
+      // Caster bergerak pada scene ini; shadow map diperbarui setiap frame.
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
@@ -244,6 +250,7 @@ function tungguTutup(proc) {
         dust.add(mote);
       }
 
+      window.__renderer = renderer;
       const gl = renderer.getContext();
       window.__draw = (frame, fps) => {
         const t=frame/fps;
@@ -272,6 +279,8 @@ function tungguTutup(proc) {
         vendor: gl.getParameter(gl.VENDOR),
         objects: scene.children.length,
         shadows: renderer.shadowMap.enabled,
+        shadow_type: shadowType,
+        shadow_auto_update: renderer.shadowMap.autoUpdate,
         texture_count: 3,
         scene_description: "Beringin, tali tujuh simpul, rumah, pintu, lentera, tangan, debu; kamera bergerak dan objek beranimasi."
       };
@@ -280,7 +289,7 @@ function tungguTutup(proc) {
     const videoPath = path.join(out, "representatif-" + width + "x" + height + ".mp4");
     const ffmpeg = spawn("ffmpeg", [
       "-hide_banner","-loglevel","error","-y",
-      "-f","image2pipe","-vcodec","png","-framerate",String(fps),"-i","pipe:0",
+      "-f","image2pipe","-vcodec","mjpeg","-framerate",String(fps),"-i","pipe:0",
       "-an","-c:v","libx264","-preset","veryfast","-crf","25",
       "-pix_fmt","yuv420p","-movflags","+faststart",videoPath
     ], { stdio:["pipe","ignore","pipe"] });
@@ -288,11 +297,25 @@ function tungguTutup(proc) {
     ffmpeg.stderr.on("data",d=>{fferr+=d.toString();});
     const ffmpegDone=tungguTutup(ffmpeg);
     const startRender=process.hrtime.bigint();
-
+    let drawMs=0, captureMs=0, transferMs=0;
     for(let frame=0;frame<frames;frame++){
-      await page.evaluate(({frame,fps})=>window.__draw(frame,fps),{frame,fps});
-      const png=await page.screenshot({type:"png"});
-      if(!ffmpeg.stdin.write(png)) await once(ffmpeg.stdin,"drain");
+      const captured=await page.evaluate(({frame,fps,quality})=>{
+        const t0=performance.now();
+        window.__draw(frame,fps);
+        // Objek pembuat bayangan bergerak, jadi shadow map perlu refresh pada frame ini.
+        window.__renderer.shadowMap.needsUpdate = true;
+        const t1=performance.now();
+        const canvas=document.querySelector("canvas");
+        const data=canvas.toDataURL("image/jpeg",quality);
+        const t2=performance.now();
+        return {data:data.split(",")[1],draw_ms:t1-t0,capture_ms:t2-t1};
+      },{frame,fps,quality:jpegQuality});
+      drawMs+=captured.draw_ms;
+      captureMs+=captured.capture_ms;
+      const transferStart=process.hrtime.bigint();
+      const jpeg=Buffer.from(captured.data,"base64");
+      if(!ffmpeg.stdin.write(jpeg)) await once(ffmpeg.stdin,"drain");
+      transferMs+=Number(process.hrtime.bigint()-transferStart)/1e6;
     }
     ffmpeg.stdin.end();
     await ffmpegDone;
@@ -307,11 +330,18 @@ function tungguTutup(proc) {
       resolution:width+"x"+height,
       fps,duration_seconds:duration,frames,
       render_plus_ffmpeg_seconds:Number(renderEncodeSeconds.toFixed(2)),
+      capture_mode:"canvas.toDataURL(image/jpeg)",
+      jpeg_quality:jpegQuality,
+      shadow_type:shadowType,
+      measured_draw_ms:Number(drawMs.toFixed(1)),
+      measured_capture_encode_ms:Number(captureMs.toFixed(1)),
+      measured_node_transfer_ms:Number(transferMs.toFixed(1)),
       total_cold_start_to_mp4_seconds:Number(totalSeconds.toFixed(2)),
       actual_fps:Number((frames/renderEncodeSeconds).toFixed(3)),
       estimated_100s_seconds:Number(renderEncodeSeconds.toFixed(2)),
       mp4_bytes:stat.size,
       audio:"not included; video-only benchmark",
+      note:"Browser-side draw/capture timings; Node transfer includes base64 decode and pipe write.",
       scene:setup
     };
     fs.writeFileSync(path.join(out,"result.json"),JSON.stringify(result,null,2));
