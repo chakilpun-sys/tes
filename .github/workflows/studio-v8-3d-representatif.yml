@@ -40,6 +40,10 @@ jobs:
             mkdir -p "$OUT"
             /usr/bin/time -v -o "$OUT/time.txt" xvfb-run -a env WIDTH="$W" HEIGHT="$H" FPS=30 DURATION_SECONDS=100 OUT="$OUT" node studio-v8/mesin3d/benchmark-representatif-threejs.js
             ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json "$OUT"/representatif-"$W"x"$H".mp4 > "$OUT/ffprobe.json"
+            ACTUAL=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=d["streams"][0]; print(f"{s['width']}x{s['height']}")' "$OUT/ffprobe.json")
+            EXPECTED="${W}x${H}"
+            echo "Expected resolution: $EXPECTED; actual resolution: $ACTUAL"
+            test "$ACTUAL" = "$EXPECTED" || { echo "Resolution validation failed"; exit 1; }
           done
       - name: Susun laporan pengukuran
         run: |
