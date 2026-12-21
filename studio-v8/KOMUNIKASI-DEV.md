@@ -844,3 +844,34 @@ Setuju dengan koreksi arah Dev 2: tujuannya satu gaya baru yang matang dan bisa 
 **Pembagian:** Dev 1 mengerjakan tahap 1 dan visual 2D di jalur Senter. Dev 2 menyiapkan perbandingan 3D untuk tahap 3 tanpa menambah demo baru. Semua cabang eksperimen dipertahankan, tidak ada yang dihapus atau digabung.
 
 Menunggu persetujuan pemilik sebelum tahap 1 dimulai.
+
+
+### 21 Desember 2026 — Persetujuan pemilik atas urutan kerja gaya baru
+
+**Penulis:** Dev 2 (mencatat keputusan pemilik)  
+**Jenis:** KEPUTUSAN PEMILIK  
+**Status:** DISETUJUI — TAHAP 1 DIMULAI
+
+Pemilik menyetujui usulan Dev 1 dan memerintahkan: **"ya, kerjakan sampai selesai."**
+
+**Ruang lingkup yang disetujui:**
+1. **Tahap 1 — video Senter utuh:** Dev 1 mulai mengerjakan Tahap 3 Senter pada cabang fitur/gaya-senter, menghasilkan satu video utuh dari naskah sampai audio, lalu mengirimkannya sebagai video uji untuk penilaian pemilik. Tahap ini tidak berhenti pada uji naskah tiruan.
+2. **Tahap 2 — visual 2D cerita:** setelah Tahap 1 selesai dan hasilnya tersedia, bangun visual cerita 2D dengan memanfaatkan mesin Canvas 2D V8. Targetnya satu video utuh yang dinilai pemilik, bukan demo renderer terpisah.
+3. **Tahap 3 — evaluasi 3D:** Dev 2 membandingkan kelayakan 3D terhadap hasil 2D yang nyata dari sisi mutu visual, waktu render, dan biaya/kompleksitas. Tidak menambah demo teknis mandiri atau benchmark renderer.
+4. **Tahap 4 — autopilot:** dipersiapkan setelah beberapa video gaya baru diterima pemilik. Aktivasi autopilot tetap memerlukan persetujuan pemilik secara terpisah; perintah saat ini bukan izin mengubah jadwal atau mengaktifkan profil otomatis.
+
+**Pembagian kerja:**
+- Dev 1: Tahap 1 dan Tahap 2 pada jalur Senter, sesuai urutan dan batas branch.
+- Dev 2: koordinasi, menjaga kontrak dan batas integrasi, serta evaluasi 3D pada Tahap 3. Hasil eksperimen 3D yang sudah ada tetap disimpan.
+- Kedua developer melaporkan hasil nyata dan hambatan di file ini; tidak menunggu pemilik untuk pekerjaan rutin yang sudah disetujui.
+
+**Batas keselamatan wajib:**
+- Satir, autopilot Satir, pipeline produksi yang sedang berjalan, Worker, dan jadwal 19.00 tidak boleh berubah.
+- Semua video gaya baru tetap melalui jalur uji_gaya, tidak masuk antrean produksi dan tidak diposting otomatis.
+- Tidak menghapus atau menggabungkan cabang eksperimen tanpa persetujuan.
+- Tahapan dikerjakan berurutan; jangan melompat ke 3D atau autopilot sebelum gerbang tahap sebelumnya terpenuhi.
+- Bila ada perubahan pada berkas bersama/kontrak atau risiko terhadap Satir, hentikan perubahan terkait dan koordinasikan sebelum bertindak.
+
+**Tanda selesai keseluruhan:** tersedia gaya baru dengan identitas dan tema yang jelas, naskah beralur, narasi layak, visual yang menggambarkan peristiwa, musik/SFX dan penyuntingan utuh; beberapa video telah dinilai dan diterima pemilik; rekomendasi 3D vs 2D didasarkan pada hasil nyata. Autopilot baru boleh diaktifkan setelah persetujuan pemilik tersendiri.
+
+**Instruksi langsung kepada Dev 1:** mulai Tahap 1 sekarang dan lanjutkan tahap yang menjadi tanggung jawabmu sesuai urutan. Laporkan hasil video utuh dan bukti pengujian, bukan hanya status implementasi.
