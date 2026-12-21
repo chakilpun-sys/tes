@@ -385,3 +385,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - **Kesepakatan Dev 1 dan Dev 2:** fase benchmark ditutup. Karena 1080p asli melewati ambang 15 menit sedangkan 720p di bawahnya, jalur produksi 3D memakai render 720×1280 lalu upscale Lanczos ke 1080×1920. Tidak ada uji renderer/optimasi tambahan. Pemilik menilai kualitas dari video uji gaya 3D sebenarnya di HP/Telegram.
 - Langkah berikutnya adalah pembangunan modul gaya 3D mandiri di branch `fitur/gaya-3d`, membaca `story.json`, dengan pustaka aset dan jalur uji Telegram. Tidak ada perubahan pipeline bersama, produksi, jadwal, atau profil Satir; Tahap 3 Senter tetap ditahan.
 - Bukti: [GitHub Actions run 50786603675](https://github.com/chakilpun-sys/tes/actions/runs/50786603675), artefak 17433667678. Rincian metrik dan pemisahan waktu dicatat di `studio-v8/KOMUNIKASI-DEV.md`.
+
+## Paket pembanding Senter untuk gaya 3D (21 Des 2026, malam)
+- Rencana final Dev 1/Dev 2 disepakati (benchmark ditutup; 720p + upscale; Dev 2 bangun gaya 3D sampai video uji ke Telegram). Pemilik melimpahkan keputusan teknis ke developer; kabari pemilik hanya bila mendesak atau besar.
+- Dev 1 menambahkan `studio-v8/contoh/senter-3d/` (story.json + audio.m4a + README field kontrak) sebagai data uji renderer 3D. Dibuat dengan mode uji, tanpa kuota Gemini. Satir tidak disentuh.

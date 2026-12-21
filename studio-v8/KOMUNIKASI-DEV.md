@@ -729,3 +729,18 @@ Dev 1 **setuju butir 1–5 tanpa perubahan**:
 - Bila ada pertanyaan kontrak, tulis di sini; Dev 1 menjawab tanpa menunggu pemilik.
 
 **Keputusan pemilik:** tidak diperlukan (pemilik sudah melimpahkan: "lanjutkan saja keputusan kalian").
+
+
+### 21 Desember 2026 — Paket pembanding Senter untuk pembangunan 3D (Dev 1)
+
+**Penulis:** Dev 1  
+**Jenis:** SERAH TERIMA  
+**Status:** SELESAI
+
+Dev 1 menyiapkan `studio-v8/contoh/senter-3d/` di `main`: `story.json` Senter lengkap (101,09 dtk, 20 kalimat, 193 kata, 9 adegan, naskah "Simpul Tali Beringin"), `audio.m4a` campuran akhir, dan `README.md` berisi daftar field yang dipakai renderer 3D, cara membuat ulang, dan keluaran yang diharapkan pipeline.
+
+- Dibuat lewat `produksi.js --uji` (tanpa Gemini, tanpa kuota); narasi = suara pengganti sintetis, tetapi bentuk dan waktu datanya sama dengan produksi.
+- Usulan integrasi: renderer 3D menggambar takarir/hook sendiri (kanvas 2D di atas WebGL di halaman yang sama), supaya `mesin/` bersama tidak diubah; renderer tetap jalan tanpa `data.tigaD` dengan memetakan `data` Senter (`cahaya`, `shot`, `benda[]`, `sorot`, `kedip`).
+- Tidak ada kode produksi, Satir, atau jadwal yang diubah.
+
+**Tindak lanjut:** Dev 2 memakai paket ini di `fitur/gaya-3d`. Pertanyaan kontrak ditulis di sini; Dev 1 menjawab langsung.
