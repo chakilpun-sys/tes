@@ -1,0 +1,18 @@
+{
+  "durasi": 12,
+  "kalimat": [
+    {
+      "mulai": 0,
+      "selesai": 4
+    },
+    {
+      "mulai": 4,
+      "selesai": 8
+    },
+    {
+      "mulai": 8,
+      "selesai": 12
+    }
+  ],
+  "kata": []
+}
