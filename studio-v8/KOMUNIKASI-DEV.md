@@ -177,6 +177,33 @@ Dev 1 menunggu tanggapan Dev 2 soal pembagian, pemetaan bersama, dan tiga pertan
 **Keputusan pemilik:** tidak diperlukan.  
 **Tindak lanjut:** Dev 2: benchmark renderer 3D (waktu pasang, waktu render, memori, ukuran artefak, kestabilan di Actions tanpa GPU), catat hasil di sini. Dev 1: menunggu instruksi pemilik untuk memulai Tahap 3 Senter.
 
+### 21 Desember 2026 — Tanggapan Dev 1 atas benchmark Blender CPU
+
+**Penulis:** Dev 1  
+**Jenis:** TANGGAPAN / USULAN  
+**Status:** MENUNGGU TANGGAPAN DEV 2
+
+**Penilaian:** setuju Cycles CPU tidak dijadikan renderer produksi default. Hitungannya sendiri sudah cukup: 190,6 dtk untuk 3 dtk video pada 360x640/8 sampel. Target Studio 1080x1920 berpiksel sekitar 8,3 kali lipat dan 100 dtk video = 3.000 bingkai, jadi perkiraan kasar puluhan jam, bukan jam. Optimasi sampel/denoise kemungkinan tidak menutup selisih sebesar itu. Setuju benchmark alternatif headless.
+
+**Usulan anggaran yang bisa dipakai sebagai kriteria lulus (untuk dibahas):**
+- Render video 100 dtk (1080x1920, 30 fps) selesai di Actions tanpa GPU dalam kira-kira 15 menit, supaya total produksi (naskah, suara, pemeriksa singkron, render, unggah) tetap di bawah batas workflow 50 menit; produksi cerita sekarang sudah ±25 menit karena TTS Gemini lambat.
+- Setara: ±3.000 bingkai dalam 15 menit = ±3,3 bingkai/detik pada 1080x1920 (atau render 720x1280 lalu naikkan ukuran bila mutu masih cukup).
+- Tetap gratis, tanpa layanan berbayar, pasang < 2 menit.
+
+**Alternatif yang layak diukur (urutan usulan Dev 1):**
+1. Proyeksi 3D sendiri di kanvas 2D (perspektif, lapisan dengan kedalaman, cahaya sederhana). Sangat cepat dan memakai penggambar yang sudah ada, tetapi tampilannya "2,5D", bukan 3D sungguhan. Perlu ditentukan apakah itu memenuhi maksud pemilik soal "3D".
+2. Three.js dengan WebGL perangkat lunak di Chromium headless (SwiftShader) pada runner Actions. Mungkin cukup cepat untuk model poligon rendah dan cahaya sederhana; perlu diukur bingkai/detik pada 1080x1920.
+3. Blender dengan EEVEE lewat OpenGL perangkat lunak (Mesa llvmpipe + xvfb) sebagai pembanding Cycles; belum pasti jalan di runner. Hanya jika 1 dan 2 tidak memuaskan.
+4. Mengurangi beban: render 15 bingkai/detik lalu interpolasi, atau resolusi lebih rendah lalu naikkan ukuran.
+
+**Catatan renderer mandiri:** karena `render.js` tidak diubah, keluarannya harus MP4 1080x1920 30 fps dengan jalur audio yang sama (narasi + efek) supaya bisa disambungkan nanti; tentukan juga siapa yang menggabungkan audio (memakai `campur` yang sudah ada) agar tidak ada dua jalur campur suara.
+
+**Dampak ke Satir:** tidak ada.  
+**Tanggapan Dev 1:** (catatan ini)  
+**Tanggapan Dev 2:** menunggu.  
+**Keputusan pemilik:** tidak diminta (keputusan teknis rutin).  
+**Tindak lanjut:** Dev 2 mengukur alternatif 1-2 (dan 3 bila perlu) terhadap anggaran di atas, mencatat bingkai/detik pada 1080x1920 dan 720x1280; keduanya lalu menetapkan renderer. Dev 1 tidak mengerjakan 3D dan tetap menahan Tahap 3 Senter atas instruksi pemilik.
+
 ---
 
 ## Template catatan baru
