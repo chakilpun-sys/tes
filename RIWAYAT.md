@@ -403,3 +403,21 @@ Semua pekerjaan Dev 1 dijeda. Tidak ada uji yang terjadwal (jadwal uji 22 Des di
 - `pipeline/uji-banding-naskah.js` (cabang) = alat uji banding buta; tidak dipakai lagi (uji dibatalkan, pemilik minta singkat). Pesan uji di Telegram malam 21 Des diabaikan.
 - **Berkas tambahan hari ini (Dev 1)**: `studio-v8/contoh/senter-3d/` di main (story.json + audio.m4a = data uji renderer 3D; README.md = penjelasan yang semestinya cukup di KOMUNIKASI-DEV; menunggu izin pemilik apakah dipindah lalu dihapus). Ke depan catatan hanya di RIWAYAT, KOMUNIKASI-DEV, LAPORAN-PEMILIK.
 - Kuota: teks Gemini habis 21 Des malam (reset ±15.00 WIB); kunci cadangan menjaga produksi Satir.
+
+
+### 21 Desember 2026 — Evaluasi arah gaya baru setelah masukan pemilik
+
+**Status:** DISKUSI DICATAT; BELUM ADA PERUBAHAN KODE ATAU PERSETUJUAN IMPLEMENTASI
+
+Pemilik menilai pengembangan gaya baru terlalu lama dibandingkan pembangunan V8 sampai Satir Autopilot yang selesai sekitar satu minggu. Pemilik juga menegaskan visual 3D merupakan usulan Dev 2, bukan syarat awal. Dev 2 mengakui strategi terlalu berfokus pada renderer dan demo teknis, bukan pada tujuan produk.
+
+Arah evaluasi yang dicatat:
+- Sasaran utama adalah satu profil gaya baru yang matang dan dapat autopilot seperti Satir, bukan mesin 3D sebagai tujuan.
+- Mutu tidak boleh dikorbankan demi sekadar menghasilkan video. Profil harus memiliki tema/identitas, cerita dan naskah beralur, suara layak, visual yang menceritakan adegan, musik/SFX, dan penyuntingan utuh.
+- Audit kemampuan V8 yang sudah tersedia sebelum membangun ulang apa pun; petakan mana yang dapat dipakai ulang, perlu adaptasi, atau benar-benar belum ada.
+- Hentikan sementara penambahan aksi/demo 3D yang berdiri sendiri. Simpan semua pekerjaan eksperimen; jangan hapus atau merge.
+- Evaluasi kelayakan 3D sebagai pilihan teknis, bukan keputusan yang harus dipertahankan.
+- Minta Dev1 meninjau pipeline dan kontrak yang dapat digunakan ulang, lalu menyusun urutan kerja menuju video utuh berkualitas.
+- Tidak ada perubahan kode, merge, aktivasi profil, perubahan Satir/pipeline produksi, atau perubahan status Senter Stage 3.
+
+Rangkuman dan permintaan tinjauan dikirim ke `studio-v8/KOMUNIKASI-DEV.md` pada `main`. Menunggu tanggapan Dev1 sebelum menetapkan langkah implementasi berikutnya.
