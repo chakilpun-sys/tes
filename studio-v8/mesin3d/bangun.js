@@ -5,6 +5,8 @@ const JENIS = new Set(Object.keys(KATALOG.entitas || {}));
 const AKSI = KATALOG.aksi || {};
 const GERAK = new Set(Object.keys(KATALOG.gerak || {}));
 const GERAK_KAMERA = new Set(Object.keys(KATALOG.gerakKamera || {}));
+const BENTUK_OBJEK = new Set(Object.keys(KATALOG.bentukObjek || {}));
+const EKSPRESI_OBJEK = new Set(Object.keys(KATALOG.ekspresiObjek || {}));
 
 /**
  * Builder storyboard 3D berbasis arahan sutradara.
@@ -143,6 +145,18 @@ function bangun(naskah, waktu, opsi = {}) {
       if (gerak && !GERAK.has(gerak)) throw Error('Gerak entitas belum didukung renderer: ' + gerak);
       const putar = e.putar == null ? 0 : Number(e.putar);
       if (!Number.isFinite(putar)) throw Error('Putaran entitas ' + id + ' harus berupa angka');
+      const bentuk = e.bentuk == null ? null : String(e.bentuk);
+      if (jns === 'objek' && !BENTUK_OBJEK.has(bentuk)) throw Error('Objek wajib memiliki bentuk yang didukung: ' + String(bentuk));
+      if (jns !== 'objek' && bentuk) throw Error('Properti bentuk hanya berlaku untuk entitas objek');
+      const warna = e.warna == null ? null : String(e.warna);
+      if (warna && (jns !== 'objek' || !/^#[0-9a-f]{6}$/i.test(warna))) throw Error('Warna objek harus berupa HEX #RRGGBB');
+      let wajah = null;
+      if (e.wajah === true) wajah = { aktif: true, ekspresi: 'netral' };
+      else if (e.wajah && typeof e.wajah === 'object' && !Array.isArray(e.wajah)) {
+        const ekspresi = String(e.wajah.ekspresi || 'netral');
+        if (!EKSPRESI_OBJEK.has(ekspresi)) throw Error('Ekspresi wajah objek tidak dikenal: ' + ekspresi);
+        wajah = { aktif: e.wajah.aktif !== false, ekspresi };
+      } else if (e.wajah && jns !== 'objek') throw Error('Wajah hanya berlaku untuk entitas objek');
 
       return {
         id, jenis: jns,
@@ -150,7 +164,10 @@ function bangun(naskah, waktu, opsi = {}) {
         rotasi: vektor(e.rotasi, 'rotasi entitas ' + id),
         skala,
         ...(gerak ? { gerak } : {}),
-        ...(putar ? { putar } : {})
+        ...(putar ? { putar } : {}),
+        ...(bentuk ? { bentuk } : {}),
+        ...(warna ? { warna } : {}),
+        ...(wajah ? { wajah } : {})
       };
     });
     const idEntitas = new Map(entitas.map(e => [e.id, e]));
