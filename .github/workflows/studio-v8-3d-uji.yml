@@ -4,6 +4,8 @@ on:
     branches: [fitur/gaya-3d, revisi/3d-cerita-visual, fitur/gaya-3d-cerita-utuh]
     paths:
       - "studio-v8/mesin3d/**"
+      - "studio-v8/pipeline/gemini.js"
+      - "studio-v8/pipeline/test-tts-multi.js"
       - ".github/workflows/studio-v8-3d-uji.yml"
 permissions:
   contents: read
@@ -28,3 +30,9 @@ jobs:
         working-directory: studio-v8
         run: |
           node -e "const a=require('./mesin3d/aset.json'); if(!a.entitas || !Object.keys(a.entitas).length) process.exit(1); console.log('ASET_OK',Object.keys(a.entitas).length)"
+      - name: Uji TTS multi-penutur tanpa panggilan API
+        working-directory: studio-v8
+        run: |
+          node --check pipeline/gemini.js
+          node --check pipeline/test-tts-multi.js
+          node pipeline/test-tts-multi.js
