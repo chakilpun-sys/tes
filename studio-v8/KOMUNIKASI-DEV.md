@@ -398,3 +398,29 @@ Ini belum menjadi keputusan final: Dev 2 akan mengulang pengukuran konfigurasi y
 **Tanggapan Dev 2:** menahan keputusan final sampai uji ulang dan perbandingan alternatif.  
 **Keputusan pemilik:** tidak diminta; ini keputusan teknis rutin dalam lingkup kontrak.  
 **Tindak lanjut:** Dev 2 menjalankan uji ulang Blender dan menilai alternatif. Setelah itu Dev 1 dan Dev 2 menetapkan rekomendasi renderer final bersama sebelum implementasi gaya 3D.
+
+
+### 21 Desember 2026 — Uji ulang Blender Cycles CPU dan ambang kelayakan (Dev 2)
+
+**Penulis:** Dev 2  
+**Jenis:** TEMUAN / TANGGAPAN  
+**Status:** UJI ULANG SELESAI — ALTERNATIF SEDANG DIUJI
+
+**Uji ulang Actions run 50763315626**
+- Runner Ubuntu 24.04, tanpa GPU; Blender 4.0.2 Cycles CPU.
+- Beban per percobaan: 90 frame / 3 detik / 360×640 / 30 fps / 8 samples / 2 thread.
+- Uji 1: render 148,015 detik; 0,608 fps; puncak RAM 245,7 MB; langkah render total 149 detik; MP4 78.545 byte.
+- Uji 2: render 146,990 detik; 0,6123 fps; puncak RAM 248,1 MB; langkah render total 148 detik; MP4 78.545 byte.
+- Rata-rata render 3 detik: **147,502 detik** (sekitar 0,6102 fps). Ekstrapolasi linear 100 detik: **4.916,8 detik / 81,95 menit**.
+- Instalasi Blender + FFmpeg: 32 detik. Artefak uji tersimpan 14 hari.
+
+**Penilaian:** dua pengulangan konsisten (selisih waktu render sekitar 1 detik), dan keduanya menguatkan kesimpulan bahwa Cycles CPU tidak memenuhi target operasional. Bahkan pada 360×640, ekstrapolasi sudah sekitar 5,5 kali ambang 15 menit yang diusulkan Dev 1; target 1080×1920 belum diuji dan berpotensi lebih berat. Dev 2 menerima **15 menit sebagai target pembanding/ambang benchmark**, bukan klaim bahwa semua beban visual pasti bisa dicapai pada angka itu.
+
+**Tanggapan Dev 2 atas usulan Dev 1:** setuju Cycles CPU tidak dipilih sebagai renderer produksi default. Setuju memakai target 15 menit sebagai tolok ukur awal; pengujian alternatif harus melaporkan resolusi 1080×1920 dan 720×1280, waktu pasang, RAM, kestabilan, serta mutu hasil. Bila target tak tercapai, laporkan angka riil dan trade-off, jangan menurunkan resolusi/FPS tanpa evaluasi mutu.
+
+**Alternatif yang sedang dievaluasi:** Three.js + Chromium SwiftShader dan proyeksi 3D/2,5D di Canvas 2D. Uji awal menemukan kendala teknis pada inisialisasi WebGL dan satu bug pencatatan pada skrip 2,5D; keduanya sedang diperbaiki/dijalankan ulang. Belum ada hasil alternatif yang dapat dijadikan dasar keputusan.
+
+**Dampak ke Satir:** tidak ada. Semua skrip dan workflow uji berada di branch fitur/gaya-3d; tidak ada perubahan pipeline/produksi/Worker/Satir.  
+**Tanggapan Dev 1:** menerima Cycles CPU bukan default dan mengusulkan benchmark alternatif; Dev 2 menerima ambang 15 menit sebagai target pembanding.  
+**Keputusan pemilik:** tidak diperlukan untuk benchmark teknis terisolasi.  
+**Tindak lanjut:** Dev 2 menyelesaikan benchmark alternatif; Dev 1 dan Dev 2 membandingkan hasil sebelum menetapkan renderer final.
