@@ -10,6 +10,10 @@ assert(renderer.includes('const buatLengan='), 'Karakter harus memiliki rig leng
 assert(renderer.includes('rig.eyes.forEach'), 'Karakter harus memiliki kedipan mata deterministik');
 assert(renderer.includes("sc.background=new T.Color('#d9e1e4')"), 'Latar bawaan harus terang dan netral, bukan gelap seperti profil horor');
 const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
+const audioSource = fs.readFileSync(require('path').join(__dirname, '../pipeline/audio.js'), 'utf8');
+for (const nama of Object.keys(katalog.sfx)) {
+  assert(audioSource.includes("case '" + nama + "'"), 'SFX katalog belum memiliki implementasi audio: ' + nama);
+}
 for (const nama of Object.keys(katalog.gerakKamera)) {
   const ada = nama === 'diam' ? builderSource.includes("kamera.gerak = kamera.gerak || 'diam'") : renderer.includes("k.gerak==='" + nama + "'");
   assert(ada, 'Gerak kamera katalog belum memiliki implementasi: ' + nama);
@@ -52,6 +56,7 @@ const naskah = {
         shot: 'dekat',
         kamera: { x: 0, y: 3.1, z: 12, fokusX: 0, fokusY: 1.1, fokusZ: 0, gerak: 'dorong', jarak: 0.7 },
         lingkungan: { langit: '#d9e1e4' },
+        sfx: [{ jenis: 'whoosh', kata: [1, 2], vol: 0.7, pan: -0.2 }],
         entitas: daftarEntitas,
         peristiwa: [
           { subjek: 'entitas-sosok', aksi: 'menunjuk', target: 'entitas-tali', waktu: { kalimat: 0, kata: [1, 2] } },
@@ -98,6 +103,10 @@ assert.strictEqual(story.adegan[1].data.tigaD.peristiwa.length, 1);
 assert.deepStrictEqual(story.adegan[1].data.tigaD.peristiwa[0].kata, [7, 9]);
 assert.deepStrictEqual(story.adegan[1].data.tigaD.peristiwa[0].kataLokal, [0, 2]);
 assert.strictEqual(story.adegan[1].data.tigaD.peristiwa[0].mulai, kata[7].mulai);
+assert.strictEqual(story.efekSuara.length, 1);
+assert.strictEqual(story.efekSuara[0].jenis, 'whoosh');
+assert.strictEqual(story.efekSuara[0].t, kata[1].mulai);
+assert.deepStrictEqual(story.efekSuara[0].kata, [1, 2]);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-lampu').gerak, 'naik-turun');
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar, 0.18);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].mulai, kata[1].mulai);
@@ -125,6 +134,8 @@ harusMenolak(n => { n.kalimat[0].arahan.tigaD.kamera.jarak = -1; }, /tidak boleh
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas.find(e => e.jenis === 'objek').bentuk = 'bentuk-acak'; }, /wajib memiliki bentuk yang didukung/, 'Bentuk objek tak dikenal harus ditolak');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas.find(e => e.jenis === 'objek').warna = 'merah'; }, /Warna objek harus berupa HEX/, 'Warna objek harus tervalidasi');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas.find(e => e.jenis === 'objek').wajah.ekspresi = 'acak'; }, /Ekspresi wajah objek tidak dikenal/, 'Ekspresi wajah tak dikenal harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.sfx[0].jenis = 'suara-acak'; }, /Efek suara belum didukung/, 'SFX tak dikenal harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.sfx[0].pan = 2; }, /Pan SFX harus/, 'Pan SFX di luar rentang harus ditolak');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].aksi = 'aksi-acak'; }, /Aksi 3D belum didukung renderer/, 'Aksi tak dikenal harus ditolak');
 harusMenolak(n => { delete n.kalimat[0].arahan.tigaD.peristiwa[0].target; }, /wajib memiliki target/, 'Aksi yang butuh target harus menolaknya');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].subjek = 'entitas-tali'; }, /tidak cocok untuk subjek jenis/, 'Aksi tidak boleh dipasang pada jenis subjek yang salah');
