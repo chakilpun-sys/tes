@@ -240,7 +240,7 @@ ATURAN SUTRADARA:
     renderer: '3d',
     dialog: false,
     penutupPertanyaan: false,
-    targetKata: 112,
+    targetKata: 130,
     durasiMin: 60,
     durasiMax: 80,
     suasana: 'santai_ironis',
