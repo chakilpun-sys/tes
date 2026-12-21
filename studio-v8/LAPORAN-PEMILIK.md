@@ -94,3 +94,5 @@ Dev 2 merekomendasikan Three.js + SwiftShader sebagai kandidat utama 3D penuh da
 - Prototipe berisi pohon, tali, pintu/rumah, lampu, dan sosok. Perbaikan gerak simpul dan framing adegan akhir telah dibuat; uji ulang sedang berjalan.
 - Satir dan jadwal produksi 19.00 tidak berubah. Senter Stage 3 tetap ditahan.
 - Belum diintegrasikan ke pipeline utama atau diaktifkan. Gerbang berikutnya adalah penilaian video oleh pemilik; integrasi baru dilakukan setelah ada keputusan visual.
+
+**Pembaruan 21 Desember 2026:** uji ulang setelah perbaikan visual berhasil (Actions `50800037137`); video 12 detik, 1080x1920, 30 fps, sudah dikirim ke Telegram (message_id 82). Artifact `17437592299`. Belum diintegrasikan atau diaktifkan; menunggu penilaian visual pemilik.
