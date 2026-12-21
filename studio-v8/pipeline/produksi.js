@@ -121,7 +121,7 @@ async function main() {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
-    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0) } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
+    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: (() => { const dasar = naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0); return prof.visual === 'senter' ? require('./kejadian').jedaKejadian(naskah.kalimat, prof.jedaKalimat, dasar) : dasar; })() } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
     // pemeriksa singkron: pengenal suara (Whisper) sebagai pembanding independen untuk waktu kata. Gagal/beda jauh = autopilot menahan video.
     let sinkron;

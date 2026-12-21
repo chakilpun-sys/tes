@@ -12,11 +12,11 @@
 'use strict';
 
 const BENDA = [ // urutan = prioritas (yang spesifik dulu)
-  [/\b(tulisan|label)\b|belakang kaset|rekaman penjaga/i, 'tulisan'],
+  [/\b(tulisan|label|catatan|surat|kertas)\b|belakang kaset|rekaman penjaga/i, 'tulisan'],
   [/tidak (memiliki|punya|ada) kamar|\bdenah\b/i, 'denah'],
   [/\bkamar belakang\b/i, 'pintu'],
   [/\b(kaset\w*|tape|rekaman)\b/i, 'kaset'],
-  [/\b(pintu|ketuk\w*|gagang)\b/i, 'pintu'], [/\bteras\b/i, 'teras'], [/\brumah\b/i, 'rumah'], [/\b(kamar|ranjang|kasur)\b/i, 'dipan'],
+  [/\b(pintu|ketuk\w*|gagang|kunci)\b/i, 'pintu'], [/\bteras\b/i, 'teras'], [/\b(rumah|penginapan|losmen|vila|gubuk)\b/i, 'rumah'], [/\b(kamar|ranjang|kasur)\b/i, 'dipan'],
   [/\b(ponsel|telepon|menelepon|hp)\b/i, 'ponsel'], [/\blampu\b/i, 'lampu'], [/\bcermin\b/i, 'cermin'], [/\bjendela\b/i, 'jendela'],
   [/\btangga\b/i, 'tangga'], [/\blorong\b/i, 'lorong'], [/\bjam\b/i, 'jam'], [/\btangan\b/i, 'tangan'], [/\bmata\b/i, 'mata'],
   [/\bsumur\b/i, 'sumur'], [/\bkursi\b/i, 'kursi'], [/\btali\b/i, 'tali'], [/\bpohon\b/i, 'pohon'], [/\bbayangan\b/i, 'bayangan']
@@ -35,6 +35,9 @@ const SFX = [
   [/\b(membuka pintu|berderit|terbuka)\b/i, 'derit'], [/\b(menyeret|kursi)\b/i, 'seret'], [/\b(menelan|menelepon)\b/i, 'teguk'],
   [/\b(menetes|keringat)\b/i, 'tetes'], [/\b(padam|mati|mematikan)\b/i, 'klik']
 ];
+// benda penetral bila kalimat tak menyebut benda apa pun: yang paling jarang tampil belakangan dipilih ('bayangan' khusus puncak teror)
+const NETRAL = ['lorong', 'jendela', 'lampu', 'jejak', 'jam', 'kursi'];
+const netral = (riwayat) => { const baru = riwayat.slice(-5).flatMap((r) => r.jenis); return NETRAL.map((j) => [j, baru.filter((x) => x === j).length]).sort((a, b) => a[1] - b[1])[0][0]; };
 const SHOT = ['lebar', 'sedang', 'dekat', 'sedang'];
 
 function pecahKalimat(p) {
@@ -63,8 +66,8 @@ function arahanBagian(kal, i, total, prev, riwayat = [], punc = { n: 0 }) {
   const baru = riwayat.slice(-5).flatMap((r) => r.jenis);
   jenis = jenis.filter((j) => baru.filter((x) => x === j).length < 4);
   let orangFinal = orang;
-  if (!jenis.length && !orang) { if (prev && prev.length && riwayat.length < 2) jenis = prev.map((b) => b.jenis).filter((j) => j !== 'penjaga').slice(0, 1); else if (!riwayat.slice(-2).some((r) => r.orang)) orangFinal = true; else jenis = ['bayangan']; }
-  if (!jenis.length && !orangFinal) jenis = ['bayangan'];
+  if (!jenis.length && !orang) { if (prev && prev.length && riwayat.length < 2) jenis = prev.map((b) => b.jenis).filter((j) => j !== 'penjaga').slice(0, 1); else if (!riwayat.slice(-2).some((r) => r.orang)) orangFinal = true; else jenis = [netral(riwayat)]; }
+  if (!jenis.length && !orangFinal) jenis = [netral(riwayat)];
   const berat = orangFinal ? 1 : 2; jenis = jenis.slice(0, berat);
   const daftar = []; if (orangFinal) daftar.push({ jenis: 'penjaga', pose: pose || 'berdiri' }); jenis.forEach((j) => daftar.push({ jenis: j }));
   const posisi = daftar.length > 1 ? [0.3, 0.7] : [0.5]; daftar.forEach((b, k) => { b.x = posisi[k]; b.y = 0.5; if (b.jenis === 'penjaga') b.skala = daftar.length > 1 ? 0.85 : 1.0; });
@@ -78,14 +81,7 @@ function arahanBagian(kal, i, total, prev, riwayat = [], punc = { n: 0 }) {
   };
 }
 
-/** Peristiwa dari kata kunci (tanpa AI): ketukan, kaset berhenti, perekam menyala/berbunyi. kata = urutan kata dalam kalimat. */
-function aksiKalimat(t) {
-  const kata = t.split(' '); const idx = (re) => Math.max(0, kata.findIndex((w) => re.test(w))); const a = [];
-  if (/ketuk/i.test(t)) a.push({ jenis: 'ketuk', benda: 'pintu', kata: idx(/ketuk/i) });
-  if (/(kaset|tape)/i.test(t) && /berhenti/i.test(t) && !/^(kalau|jika|bila)\b/i.test(t)) a.push({ jenis: 'berhenti', benda: 'kaset', kata: idx(/berhenti/i) });
-  else if (/(kaset|tape)/i.test(t) && /(berbunyi|menyala)/i.test(t)) a.push({ jenis: 'getar', benda: 'kaset', kata: idx(/(berbunyi|menyala)/i) });
-  return a;
-}
+const { aksiKalimat } = require('./kejadian');
 
 function dariTeks(teks, prof) {
   const { ratakanCerita } = require('./naskah');

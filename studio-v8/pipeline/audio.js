@@ -441,7 +441,17 @@ function buatSfx(jenis, benih = 1, durasi) {
     case 'seret': { const lp = biquad('lp', 650, 0.7), hp = biquad('hp', 90, 0.7); return buat(2.6, (t) => { const e = Math.pow(Math.sin(Math.PI * Math.min(1, t / 2.6)), 0.8); const gerak = 0.45 + 0.55 * Math.abs(Math.sin(t * 7.3 + Math.sin(t * 2.1) * 2)); return hp(lp(r() * 2 - 1)) * e * gerak * 1.6; }); }
     case 'getar': return buat(1.6, (t) => { let s = 0; for (const a of [0.05, 0.55, 1.05]) { const d = t - a; if (d >= 0 && d < 0.4) s += (Math.sin(2 * Math.PI * 170 * d) + 0.5 * Math.sin(2 * Math.PI * 340 * d) + 0.2 * Math.sign(Math.sin(2 * Math.PI * 85 * d))) * Math.min(1, d / 0.01) * Math.min(1, (0.4 - d) / 0.05) * 0.45; } return s; });
     case 'tok': { const bp = biquad('bp', 1100, 1.1); return buat(0.32, (t) => Math.sin(2 * Math.PI * (150 + 70 * Math.exp(-t * 45)) * t) * Math.exp(-t * 26) * 0.95 + bp(r() * 2 - 1) * Math.exp(-t * 75) * 0.8); }
-    case 'pita': { let ph = 0; const lp = biquad('lp', 3500, 0.7); return buat(1.0, (t) => { const f = 700 * Math.exp(-t * 4.6) + 20; ph += 2 * Math.PI * f / SR; const e = Math.max(0, 1 - t / 1.0); return (Math.sign(Math.sin(ph)) * 0.18 + Math.sin(ph) * 0.2) * e + lp(r() * 2 - 1) * 0.1 * e; }); }
+    case 'pita': { // kaset berhenti: putaran melambat (nada dan desis ikut turun), lalu "klak" mekanis. Awal sudah berjalan, bukan nada murni.
+      const T = 0.85, lp = biquad('lp', 4200, 0.7), bpD = biquad('bp', 3200, 0.9), bpK = biquad('bp', 1700, 1.4); let ph1 = 0, ph2 = 0, ph3 = 0, phM = 0;
+      return buat(1.35, (t) => {
+        const sp = t < T ? Math.pow(1 - t / T, 1.7) : 0; const fl = 1 + 0.018 * Math.sin(2 * Math.PI * 5.3 * t) + 0.01 * Math.sin(2 * Math.PI * 11.7 * t); // goyangan tape (wow/flutter)
+        ph1 += 2 * Math.PI * 150 * sp * fl / SR; ph2 += 2 * Math.PI * 300 * sp * fl / SR; ph3 += 2 * Math.PI * 450 * sp * fl / SR; phM += 2 * Math.PI * 62 * sp / SR;
+        const isi = (Math.sin(ph1) * 0.5 + Math.sin(ph2) * 0.28 + Math.sin(ph3) * 0.14) * Math.min(1, sp * 1.6) * 0.5; // isi rekaman yang diputar
+        const desis = bpD(r() * 2 - 1) * (0.05 + 0.22 * sp); const motor = Math.sin(phM) * 0.16 * sp; // desis pita + dengung motor
+        const tk = t - T; let klak = 0; if (tk >= 0 && tk < 0.25) klak = bpK(r() * 2 - 1) * Math.exp(-tk * 120) * 0.9 + Math.sin(2 * Math.PI * 78 * tk) * Math.exp(-tk * 22) * 0.55;
+        const ekor = t >= T ? (r() * 2 - 1) * 0.012 * Math.exp(-(t - T) * 9) : 0;
+        return lp(isi + desis + motor) + klak + ekor;
+      }); }
     case 'klik': { const bp = biquad('bp', 2600, 2); return buat(1.0, (t) => { let s = 0; const d1 = t - 0.05; if (d1 >= 0 && d1 < 0.03) s += bp(r() * 2 - 1) * Math.exp(-d1 * 160) * 1.6; const d2 = t - 0.14; if (d2 >= 0 && d2 < 0.35) s += Math.sin(2 * Math.PI * 95 * d2) * Math.exp(-d2 * 18) * 0.8; return s; }); }
     case 'ayam': { let ph = 0; const seg = [[0.0, 0.35, 520, 880], [0.4, 0.85, 700, 980], [0.9, 1.9, 760, 420]]; return buat(2.2, (t) => { let f = 0, e = 0; for (const [a, b, f0, f1] of seg) if (t >= a && t < b) { const p = (t - a) / (b - a); f = f0 + (f1 - f0) * p + 40 * Math.sin(t * 40); e = Math.sin(Math.PI * Math.pow(p, 0.6)); } ph += 2 * Math.PI * f / SR; return (Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.3 * Math.sin(3 * ph)) * e * 0.28; }); }
     default: return new Float32Array(1);

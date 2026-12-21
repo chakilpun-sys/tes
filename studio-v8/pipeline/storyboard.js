@@ -6,6 +6,8 @@
  */
 'use strict';
 
+const { KEJADIAN, ANTAR, BATAS_GESER } = require('./kejadian');
+
 const TEMPLAT = ['benda_bicara', 'studio_berita', 'dialog', 'podium', 'grafik', 'angka', 'hp_komentar', 'headline', 'reaksi', 'banding', 'kerumunan', 'daftar', 'lokasi', 'kutipan', 'teks'];
 const KOSTUM = ['pejabat', 'pejabat_batik', 'warga', 'netizen', 'emak', 'pedagang', 'karyawan', 'mahasiswa', 'ojol', 'presenter', 'presenter_hijab', 'crazy_rich', 'petani', 'guru', 'pengusaha'];
 const LATAR = ['studio_berita', 'jalan_kota', 'pasar', 'warung_kopi', 'kantor_pemerintah', 'gedung_dpr', 'ruang_rapat', 'ruang_tamu', 'dapur', 'spbu', 'bank_atm', 'sekolah', 'bursa', 'desa_sawah', 'rumah_mewah', 'kuburan', 'polos', 'sinar'];
@@ -195,18 +197,21 @@ function rencanaSfxSenter(adegan, ks, waktu) {
   const ev = []; adegan.forEach((a) => (a.data.aksi || []).forEach((e) => ev.push(e)));
   ev.sort((p, q) => p.t - q.t);
   let terakhirHening = -99; let ketukPertama = null;
+  let akhirKejadian = 0;
   ev.forEach((e) => {
+    const sp = { ...(KEJADIAN[e.jenis] || { awalan: 0.5, bunyi: 1.2 }), awalan: e.awalan != null && !e.tumpang ? e.awalan : (KEJADIAN[e.jenis] || { awalan: 0.5 }).awalan }; const duck = e.tumpang ? 0.93 : 0.6; // tumpang = jatuh di tengah kalimat panjang: narasi dibisukan hampir penuh
+    akhirKejadian = Math.max(akhirKejadian, e.t + sp.bunyi);
     if (e.jenis === 'ketuk') {
       if (ketukPertama == null) ketukPertama = e.t;
-      if (e.t - terakhirHening > 6) { sfx.push({ jenis: 'hening', t: e.t - 0.65, t0: e.t - 0.65, t1: e.t - 0.02 }); terakhirHening = e.t; }
-      for (let k = 0; k < 3; k++) sfx.push({ t: e.t + k * 0.34, jenis: 'tok', vol: 0.85, duck: k === 0 ? 1.3 : undefined, duckDalam: 0.8 });
-    } else if (e.jenis === 'getar') sfx.push({ t: e.t, jenis: 'getar', vol: 1.5, duck: 1.2, duckDalam: 0.7 });
-    else if (e.jenis === 'berhenti') { sfx.push({ jenis: 'hening', t: e.t - 0.5, t0: e.t - 0.5, t1: e.t + 0.9 }); sfx.push({ t: e.t, jenis: 'pita', vol: 1.5, duck: 1, duckDalam: 0.7 }); sfx.push({ t: e.t + 0.55, jenis: 'klik', vol: 1.2 }); }
+      if (e.t - terakhirHening > 6) { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t - 0.02 }); terakhirHening = e.t; }
+      [[0, 0.85], [0.37, 0.92], [0.71, 0.78]].forEach(([dt, v], k) => sfx.push({ t: e.t + dt, jenis: 'tok', vol: v, duck: k === 0 ? sp.bunyi : undefined, duckDalam: duck })); // jarak tak rata seperti tangan sungguhan
+    } else if (e.jenis === 'getar') sfx.push({ t: e.t, jenis: 'getar', vol: 1.3, duck: sp.bunyi, duckDalam: duck });
+    else if (e.jenis === 'berhenti') { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t + 1.0 }); sfx.push({ t: e.t, jenis: 'pita', vol: 1.1, duck: sp.bunyi, duckDalam: duck }); }
   });
   const merah = adegan.find((a) => a.data.cahaya === 'merah');
   if (merah) { sfx.push({ jenis: 'hening', t: Math.max(0, merah.mulai - 0.8), t0: Math.max(0, merah.mulai - 0.8), t1: merah.mulai - 0.02 }); sfx.push({ t: Math.max(0, merah.mulai - 0.1), jenis: 'hentak', vol: 1.3 }); }
   const akhir = ks.length - 1; const kal = waktu.kalimat || [];
-  if (kal[akhir]) sfx.push({ t: kal[akhir].selesai + 0.15, jenis: 'dentang', vol: 1.0 });
+  if (kal[akhir]) sfx.push({ t: Math.max(kal[akhir].selesai + 0.15, akhirKejadian + 0.25), jenis: 'dentang', vol: 1.0 });
   // latar bertingkat (dalam bagian dari total durasi)
   const U = (f) => total * f; const dur = (a, b) => Math.max(1, Math.min(110, b - a));
   const bed = (jenis, a, b, vol) => { if (b - a > 1.5) sfx.push({ jenis, bed: true, t: Math.max(0, a - 0.2), dur: dur(a, b) + 0.9, vol }); };
@@ -264,12 +269,20 @@ function bangunCerita(naskah, waktu, opsi) {
     if (senter && !d.benda.length) d.benda = p && p.benda.length ? p.benda.slice(0, 1).map((x) => ({ ...x })) : [{ jenis: 'pintu', x: 0.5, y: 0.48 }];
     if (senter) {
       // peristiwa: benda bereaksi pada kata yang diucapkan (waktu absolut dari waktu kata); kosakata tertutup
-      d.aksi = [];
+      d.aksi = []; const bebasK = {};
       g.kalimat.forEach((ki) => (ks[ki].aksi || []).forEach((a) => {
         const jenis = ['ketuk', 'getar', 'berhenti'].includes(a && a.jenis) ? a.jenis : null; const bj = pilih(a && a.benda, SN.benda, SN.alias, null); if (!jenis || !bj) return;
         let off = 0; for (let j = 0; j < ki; j++) off += String(ks[j].teks).split(' ').length;
         const w = (waktu.kata || [])[off + (Number(a.kata) || 0)]; const t0 = w ? w.mulai : (waktu.kalimat[ki] || {}).mulai; if (!Number.isFinite(t0)) return;
-        d.aksi.push({ jenis, benda: bj, t: Math.round(t0 * 100) / 100 });
+        // kejadian dibunyikan berurutan di celah SESUDAH kalimat yang menyebutnya (bukan saat narator bicara); bila kata itu jauh dari ujung kalimat panjang, tetap di katanya dan narasi dibisukan sementara
+        const sp = KEJADIAN[jenis], kk = waktu.kalimat[ki], sesudah = waktu.kalimat[ki + 1]; const geser = !!(kk && Number.isFinite(kk.selesai) && kk.selesai - t0 <= BATAS_GESER);
+        let tk = t0, awalanE = 0, tumpang = true;
+        if (geser) {
+          const bebas = Math.max(kk.selesai, bebasK[ki] || 0), pertama = !bebasK[ki], ruang = sesudah ? sesudah.mulai - bebas : 99;
+          awalanE = pertama ? Math.max(0.12, Math.min(sp.awalan, ruang - sp.bunyi - 0.1)) : ANTAR; tk = bebas + awalanE; bebasK[ki] = tk + sp.bunyi;
+          tumpang = !!(sesudah && tk + sp.bunyi > sesudah.mulai - 0.02);
+        }
+        d.aksi.push({ jenis, benda: bj, t: Math.round(tk * 100) / 100, awalan: Math.round(awalanE * 100) / 100, ...(tumpang ? { tumpang: true } : {}) });
         if (!d.benda.some((x) => x.jenis === bj) && d.benda.length < 3) d.benda.push({ jenis: bj, x: d.benda.length ? (d.benda[0].x < 0.5 ? 0.72 : 0.28) : 0.5, y: 0.5 });
       }));
     }
@@ -278,7 +291,9 @@ function bangunCerita(naskah, waktu, opsi) {
     if (gi % 3 === 2 && d.shot !== 'dekat') d.tarik = true;
     g._d = d;
     // pergantian gambar di tengah jeda antarkalimat: gambar baru sudah tampil saat suara mulai
-    const mulai = gi === 0 ? 0 : Math.max(0, (waktu.kalimat[g.kalimat[0] - 1].selesai + mulaiG(g)) / 2);
+    let mulai = gi === 0 ? 0 : Math.max(0, (waktu.kalimat[g.kalimat[0] - 1].selesai + mulaiG(g)) / 2);
+    // adegan baru menunggu kejadian adegan sebelumnya selesai (ketukan tidak terpotong pergantian gambar)
+    if (senter && p && p.aksi && p.aksi.length) { const akhirKej = Math.max(...p.aksi.map((e) => e.t + (KEJADIAN[e.jenis] || { bunyi: 0 }).bunyi)) + 0.1; if (akhirKej > mulai) mulai = Math.max(mulai, Math.min(akhirKej, mulaiG(g) - 0.05)); }
     return { templat: senter ? 'senter' : 'bayang', mulai, selesai: 0, kamera: 'statis', data: d, kalimat: g.kalimat };
   });
   const durasi = Math.max(waktu.durasi + 1.8, 6);
