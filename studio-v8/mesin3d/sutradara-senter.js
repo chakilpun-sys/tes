@@ -11,9 +11,9 @@ const shots=[
  {ids:['pohon','tali','tokoh'],camera:[0,4.3,13,0,1.7,0],light:'#e7a45b',shot:'lebar'},
  {ids:['pohon','tali','tokoh'],camera:[-3,3.4,10,0,1.2,0],light:'#e7a45b',shot:'sedang'},
  {ids:['dipan','lampu','tokoh'],camera:[0,3.2,9,0,.5,0],light:'#d99b57',shot:'sedang'},
- {ids:['jam','tokoh'],camera:[0,2.8,8,0,1.4,0],light:'#6687aa',shot:'dekat'},
+ {ids:['jam','tali','tokoh'],camera:[0,2.8,8,0,1.4,0],light:'#6687aa',shot:'dekat'},
  {ids:['lorong','tali','tokoh'],camera:[0,3.1,12,0,.8,0],light:'#536b8d',shot:'lebar'},
- {ids:['pintu','tokoh'],camera:[0,2.6,7,0,.7,0],light:'#536b8d',shot:'dekat'},
+ {ids:['pintu','tali','tokoh'],camera:[0,2.6,7,0,.7,0],light:'#536b8d',shot:'dekat'},
  {ids:['jam','tali','tokoh'],camera:[1,2.7,8,0,.7,0],light:'#536b8d',shot:'sedang'},
  {ids:['pintu','tali','tangan'],camera:[0,2.2,6,0,.1,0],light:'#8c303b',shot:'dekat'},
  {ids:['pintu','bayangan'],camera:[0,2.8,8,0,.8,0],light:'#536b8d',shot:'sedang'}
