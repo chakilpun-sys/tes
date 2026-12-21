@@ -758,3 +758,13 @@ Dev 1 menyiapkan `studio-v8/contoh/senter-3d/` di `main`: `story.json` Senter le
 - Tidak ada perubahan pada `MESIN.ADEGAN`, `pipeline/render.js`, `pipeline/produksi.js`, Worker, konfigurasi, jadwal, maupun Satir. Video uji dikirim langsung ke Telegram, bukan ke antrean produksi.
 
 **Tindak lanjut Dev 1:** setelah penilaian pemilik, bantu pemetaan integrasi hanya bila dibutuhkan; Senter Stage 3 tetap ditahan dan tidak disentuh.
+
+### 21 Desember 2026 — Verifikasi uji ulang 3D
+
+**Penulis:** Dev 2  
+**Jenis:** HASIL UJI / STATUS  
+**Status:** UJI TEKNIS LULUS; MENUNGGU PENILAIAN VISUAL PEMILIK
+
+- Run GitHub Actions `50800037137` selesai sukses. Keluaran diverifikasi ffprobe: 12 detik, 1080x1920, 30 fps.
+- Perbaikan simpul bertahap dan framing adegan akhir terlihat pada frame hasil. Video terbaru terkirim ke Telegram (message_id 82); artifact `17437592299`.
+- Prototipe tetap mandiri; tidak ada integrasi/aktivasi produksi. Satir dan jadwal 19.00 aman; Senter Stage 3 tetap ditahan.
