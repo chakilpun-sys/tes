@@ -255,8 +255,9 @@ function olahNarasi(pcm, rate, kalimat, opsi = {}) {
   let kal = sel.kalimat.map((k) => ({ mulai: map(k.mulai), selesai: map(k.selesai) }));
   let kata = sel.kata.map((k) => ({ w: k.w, kalimat: k.kalimat, mulai: map(k.mulai), selesai: Math.max(map(k.mulai) + 0.05, map(k.selesai)) }));
   // jeda tambahan sebelum kalimat tertentu (misalnya sebelum puncak): sisipkan hening, geser waktu sesudahnya
-  if (Array.isArray(opsi.jedaTambahan) && opsi.jedaTambahan.some((v) => v > 0)) {
-    const sisip = []; kal.forEach((k, i) => { const e = Number(opsi.jedaTambahan[i]) || 0; if (e > 0 && i > 0) sisip.push({ t: Math.max(0, k.mulai - 0.06), e }); });
+  // opsi.celahMinimal[i] = celah hening total (detik) yang diinginkan sebelum kalimat i; kekurangan dari celah nyata ditambahkan (celah nyata antarkalimat bervariasi 0 sampai 0,8 dtk)
+  if ((Array.isArray(opsi.jedaTambahan) && opsi.jedaTambahan.some((v) => v > 0)) || (Array.isArray(opsi.celahMinimal) && opsi.celahMinimal.some((v) => v > 0))) {
+    const sisip = []; kal.forEach((k, i) => { let e = Number(opsi.jedaTambahan && opsi.jedaTambahan[i]) || 0; const m = Number(opsi.celahMinimal && opsi.celahMinimal[i]) || 0; if (m > 0 && i > 0) e = Math.max(e, m - Math.max(0, k.mulai - kal[i - 1].selesai)); if (e > 0.02 && i > 0) sisip.push({ t: Math.max(0, k.mulai - 0.06), e }); });
     if (sisip.length) {
       const total = sisip.reduce((a, b) => a + Math.round(b.e * SR), 0); const y2 = new Float32Array(y.length + total); let o = 0, pz = 0;
       for (const sp of sisip) { const i = Math.min(y.length, Math.floor(sp.t * SR)); y2.set(y.subarray(pz, i), o); o += i - pz; o += Math.round(sp.e * SR); pz = i; }

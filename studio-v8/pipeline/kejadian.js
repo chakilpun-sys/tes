@@ -77,4 +77,11 @@ function jedaKejadian(kalimat, dasar, awal) {
   return hasil;
 }
 
-module.exports = { batasiKejadian, ANTAR, BATAS_GESER, KEJADIAN, aksiKalimat, lengkapiAksi, butuhCelah, jedaKejadian };
+/** Celah hening total yang diinginkan sebelum tiap kalimat (0 = bebas). Dipakai olahNarasi (opsi.celahMinimal). */
+function celahKejadian(kalimat) {
+  const hasil = kalimat.map(() => 0);
+  kalimat.forEach((k, i) => { const perlu = butuhCelah(k.aksi); if (perlu && i + 1 < kalimat.length) hasil[i + 1] = perlu + 0.2; }); // +0.2 pengaman
+  return hasil;
+}
+
+module.exports = { celahKejadian, batasiKejadian, ANTAR, BATAS_GESER, KEJADIAN, aksiKalimat, lengkapiAksi, butuhCelah, jedaKejadian };
