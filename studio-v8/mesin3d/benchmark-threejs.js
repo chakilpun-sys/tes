@@ -12,12 +12,13 @@ const puppeteer = require("puppeteer");
   fs.mkdirSync(frameDir, { recursive: true });
 
   const browser = await puppeteer.launch({
-    headless: true,
+    headless: false,
     args: [
       "--no-sandbox",
       "--disable-setuid-sandbox",
       "--use-gl=angle",
-      "--use-angle=swiftshader",
+      "--use-angle=swiftshader-webgl",
+      "--ignore-gpu-blocklist",
       "--enable-webgl",
       "--enable-unsafe-swiftshader",
       "--disable-dev-shm-usage",
