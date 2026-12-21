@@ -1,10 +1,40 @@
 #!/usr/bin/env node
 'use strict';
 const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),puppeteer=require('puppeteer');
+const KATALOG=require('./aset.json');
 const arg=k=>{const i=process.argv.indexOf('--'+k);return i<0?'':process.argv[i+1]};
 const story=JSON.parse(fs.readFileSync(path.resolve(arg('story')||'contoh/story-3d.json'),'utf8'));
 const out=path.resolve(arg('keluar')||'/tmp/uji-gaya-3d.mp4'),audio=arg('audio'),W=720,H=1280,FPS=30;
-function valid(s){if(!Array.isArray(s.adegan)||!Array.isArray(s.kalimat)||!s.durasi)throw Error('story.json tidak lengkap');s.adegan.forEach((a,i)=>{if(!a.templat||!Number.isFinite(a.mulai)||!Number.isFinite(a.selesai)||a.selesai<=a.mulai||!Array.isArray(a.kalimat)||!a.kalimat.length||!Array.isArray(a.data?.tigaD?.entitas))throw Error('Kontrak 3D tidak sah pada adegan '+i);a.data.tigaD.entitas.forEach(e=>{if(!e.id||!e.jenis)throw Error('Entitas harus punya id dan jenis');});});}
+function valid(s){
+ if(!Array.isArray(s.adegan)||!Array.isArray(s.kalimat)||!Number.isFinite(Number(s.durasi))||Number(s.durasi)<=0)throw Error('story.json tidak lengkap');
+ const jenis=new Set(Object.keys(KATALOG.entitas||{})),gerak=new Set(Object.keys(KATALOG.gerak||{})),aksi=KATALOG.aksi||{},stabil=new Map();
+ s.adegan.forEach((a,i)=>{
+  const d=a.data?.tigaD;
+  if(!a.templat||!Number.isFinite(a.mulai)||!Number.isFinite(a.selesai)||a.selesai<=a.mulai||!Array.isArray(a.kalimat)||!a.kalimat.length||!d||!Array.isArray(d.entitas)||!d.entitas.length)throw Error('Kontrak 3D tidak sah pada adegan '+i);
+  const lokal=new Map();
+  d.entitas.forEach(e=>{
+   if(!e.id||!jenis.has(e.jenis))throw Error('Entitas tidak terdaftar di katalog: '+String(e.id||e.jenis));
+   if(lokal.has(e.id))throw Error('ID entitas ganda pada adegan '+i+': '+e.id);
+   if(stabil.has(e.id)&&stabil.get(e.id)!==e.jenis)throw Error('Jenis entitas berubah antaradegan: '+e.id);
+   lokal.set(e.id,e);stabil.set(e.id,e.jenis);
+   if(e.gerak&&!gerak.has(e.gerak))throw Error('Gerak entitas tidak dikenal: '+e.gerak);
+   if(e.putar!=null&&!Number.isFinite(Number(e.putar)))throw Error('Putaran entitas tidak sah: '+e.id);
+   for(const sumbu of ['x','y','z'])for(const v of [e.posisi?.[sumbu],e.rotasi?.[sumbu]])if(v!=null&&!Number.isFinite(Number(v)))throw Error('Transformasi entitas tidak sah: '+e.id);
+   if(e.skala!=null&&(!Number.isFinite(Number(e.skala))||Number(e.skala)<=0))throw Error('Skala entitas tidak sah: '+e.id);
+  });
+  const peristiwa=d.peristiwa||[];
+  if(!Array.isArray(peristiwa))throw Error('Daftar peristiwa harus berupa array pada adegan '+i);
+  peristiwa.forEach(ev=>{
+   const spec=aksi[ev.aksi];
+   if(!spec)throw Error('Aksi tidak terdaftar di katalog: '+String(ev.aksi));
+   if(!lokal.has(ev.subjek))throw Error('Subjek peristiwa tidak ditemukan: '+String(ev.subjek));
+   if(spec.targetWajib&&!ev.target)throw Error('Target wajib untuk aksi '+ev.aksi);
+   if(ev.target&&!lokal.has(ev.target))throw Error('Target peristiwa tidak ditemukan: '+String(ev.target));
+   if(Array.isArray(spec.subjekJenis)&&!spec.subjekJenis.includes(lokal.get(ev.subjek).jenis))throw Error('Jenis subjek tidak cocok untuk aksi '+ev.aksi);
+   if(!Number.isFinite(Number(ev.mulai))||!Number.isFinite(Number(ev.selesai))||Number(ev.selesai)<=Number(ev.mulai))throw Error('Waktu peristiwa tidak sah: '+ev.aksi);
+  });
+ });
+}
 valid(story);
 (async()=>{
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-setuid-sandbox','--use-gl=angle','--use-angle=swiftshader-webgl','--ignore-gpu-blocklist','--enable-webgl','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-gpu-sandbox']});
