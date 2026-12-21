@@ -33,14 +33,14 @@ jobs:
           echo "seconds=$((END-START))" >> "$GITHUB_OUTPUT"
           blender --version | head -n 2
           ffmpeg -version | head -n 1
-      - name: Render sampel CPU 3 detik
+      - name: Render sampel CPU 1 detik
         id: render
         run: |
           mkdir -p /tmp/studio-v8-3d-benchmark
           START=$(date +%s)
           /usr/bin/time -v -o /tmp/studio-v8-3d-benchmark/time.txt \
             blender --background --factory-startup --python studio-v8/mesin3d/benchmark.py -- \
-            --frames 90 --width 360 --height 640 --fps 30 --samples 8 --out /tmp/studio-v8-3d-benchmark
+            --frames 30 --width 180 --height 320 --fps 30 --samples 2 --out /tmp/studio-v8-3d-benchmark
           END=$(date +%s)
           echo "wall_seconds=$((END-START))" >> "$GITHUB_OUTPUT"
       - name: Encode dan susun laporan
@@ -49,17 +49,17 @@ jobs:
           RENDER_WALL_SECONDS: ${{ steps.render.outputs.wall_seconds }}
         run: |
           cd /tmp/studio-v8-3d-benchmark
-          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p sample-3s.mp4
+          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p sample-1s.mp4
           python3 - <<'PY'
           import json, os, pathlib, re
           root=pathlib.Path("/tmp/studio-v8-3d-benchmark")
           d=json.loads((root/"blender-result.json").read_text())
           t=(root/"time.txt").read_text(errors="replace")
-          m=re.search(r"Maximum resident set size \\(kbytes\\):\\s*(\\d+)",t)
+          m=re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)",t)
           d["install_seconds_including_apt_update"]=int(os.environ["INSTALL_SECONDS"])
           d["render_step_wall_seconds_including_blender_startup"]=int(os.environ["RENDER_WALL_SECONDS"])
           d["peak_rss_mb"]=round(int(m.group(1))/1024,1) if m else None
-          d["sample_mp4_bytes"]=(root/"sample-3s.mp4").stat().st_size
+          d["sample_mp4_bytes"]=(root/"sample-1s.mp4").stat().st_size
           d["blend_file_bytes"]=(root/"benchmark.blend").stat().st_size
           d["runner"]="GitHub-hosted ubuntu-24.04"
           d["gpu"]="Not used; Cycles device explicitly CPU"
@@ -73,8 +73,8 @@ jobs:
           f"- Puncak RAM proses: {d['peak_rss_mb']} MB",f"- MP4 sampel: {d['sample_mp4_bytes']} byte",
           f"- Berkas .blend: {d['blend_file_bytes']} byte",
           f"- Ekstrapolasi linear 100 detik untuk scene sederhana ini: {d['estimated_100s_render_seconds']} detik","",
-          "**Batas:** scene prosedural sederhana, resolusi 360×640, 8 samples. Angka 100 detik adalah ekstrapolasi, bukan render nyata 100 detik atau beban produksi. Satu run belum membuktikan kestabilan berulang.",""]
-          (root/"report.md").write_text("\\n".join(lines))
+          "**Batas:** scene prosedural sederhana, resolusi 180×320, 2 samples. Angka 100 detik adalah ekstrapolasi, bukan render nyata 100 detik atau beban produksi. Satu run belum membuktikan kestabilan berulang.",""]
+          (root/"report.md").write_text("\n".join(lines))
           print((root/"report.md").read_text())
           PY
       - name: Simpan bukti benchmark
