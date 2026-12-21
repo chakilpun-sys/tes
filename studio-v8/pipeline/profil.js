@@ -229,6 +229,30 @@ ATURAN SUTRADARA:
       'Kuntilanak capek menakuti orang karena semua orang sibuk lihat HP'
     ]
   }
+
+  '3d': {
+    nama: '3d',
+    label: 'PENGETAHUAN 3D',
+    channel: 'Studio V8 3D',
+    akhiranJudul: ' | Pengetahuan 3D',
+    tagarWajib: 'Pengetahuan3D',
+    butuhTopik: true,
+    renderer: '3d',
+    dialog: false,
+    penutupPertanyaan: false,
+    targetKata: 112,
+    durasiMin: 60,
+    durasiMax: 80,
+    suasana: 'santai_ironis',
+    volSfx: 0.62,
+    suaraNarator: 'Kore',
+    suaraObjek: 'Puck',
+    gayaSuaraNarator: 'Bahasa Indonesia jelas dan alami, santai, cerdas, sedikit datar, artikulasi rapi, ramah semua umur.',
+    gayaSuaraObjek: 'Bahasa Indonesia luwes, ekspresif, sedikit usil, karakter suara berbeda dari narator, tetap ramah anak.',
+    persona: `Profil video 3D pengetahuan yang menghibur. Narator selalu menjadi pemandu utama. Karakter atau objek boleh menyela dengan suara berbeda jika benar-benar memperkuat cerita, tetapi tidak wajib ada di setiap episode. Fakta harus akurat dan bisa dipahami anak maupun orang dewasa.`,
+    panduan: `Visual 3D semi-realistis bergaya stilisasi, proporsi meyakinkan, material mudah dikenali, ekspresi dan gerakan jelas, pencahayaan terang-netral. Bukan horor, bukan turunan Senter. Humor berasal dari situasi, karakter, dan kejutan visual; bukan sekadar lelucon tempelan. Hindari format penjelasan ensiklopedia yang basi dan pola cerita yang berulang.`,
+    contohJson: `Setiap kalimat wajib memiliki arahan.tigaD berisi lingkungan, kamera, entitas, peristiwa, dan sfx opsional. Gunakan hanya jenis entitas, bentuk objek, aksi, gerak kamera, dan SFX yang terdaftar di studio-v8/mesin3d/aset.json. Penutur hanya narator atau objek. Objek hanya menjadi penutur jika memiliki wajah aktif dan aksi berbicara.`
+  },
 };
 
 
