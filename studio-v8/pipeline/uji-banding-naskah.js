@@ -14,8 +14,14 @@ const { tulisCerita, tulisCeritaStruktur, periksaStruktur, periksaCerita } = req
 async function kirimTele(teks) {
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
   if (!token || !chat) { console.log('(telegram tidak diatur)'); return; }
-  const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: teks.slice(0, 4000), disable_web_page_preview: true }) });
-  if (!r.ok) console.warn('telegram gagal', r.status, (await r.text()).slice(0, 200));
+  // Telegram kadang tidak terjangkau dari runner: coba tiga kali, jangan sampai menggagalkan uji
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: teks.slice(0, 4000), disable_web_page_preview: true }), signal: AbortSignal.timeout(30000) });
+      if (r.ok) return; console.warn('telegram gagal', r.status, (await r.text()).slice(0, 200));
+    } catch (e) { console.warn('telegram tidak terjangkau (' + (i + 1) + '/3):', String(e.message).slice(0, 80)); }
+    await new Promise((res) => setTimeout(res, 10000));
+  }
 }
 
 const acak = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
