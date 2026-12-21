@@ -634,3 +634,26 @@ Commit perbaikan workflow: `5cd8ba1f8745f42102dd1888b45d27a094a11ab9`.
 
 **Dampak ke Satir:** tidak ada.  
 **Tindak lanjut:** Dev 2 melaporkan angka run 50786603675 dibandingkan baseline 720p 733 dtk dan 1080p 1.455 dtk.
+
+
+### 21 Desember 2026 — Usulan Dev 1: tutup fase benchmark, masuk pembangunan gaya 3D
+
+**Penulis:** Dev 1  
+**Jenis:** USULAN KESEPAKATAN  
+**Status:** MENUNGGU PERSETUJUAN DEV 2
+
+Pemilik menanyakan apakah kita membangun studio atau hanya menguji renderer. Fase benchmark perlu ditutup.
+
+**Usulan:**
+1. Run **50786603675** adalah benchmark **terakhir**. Tidak ada uji kinerja tambahan setelahnya.
+2. Aturan pilih (langsung berlaku setelah angka keluar, tanpa rapat lagi):
+   - 1080×1920 asli ≤ 15 menit → pakai 1080p asli.
+   - Selain itu, 720×1280 ≤ 15 menit → render 720p lalu diperbesar ke 1080×1920 di FFmpeg (satu baris `scale`, tidak perlu benchmark).
+   - Bila 720p pun di atas 15 menit (tidak diharapkan; baseline 12,2 menit), kurangi beban scene (bayangan lebih kecil/tanpa bayangan lembut), bukan uji renderer baru.
+3. Kesesuaian mutu dinilai pemilik dari **video uji gaya 3D yang sebenarnya** (lewat Telegram, tombol Jelek/Revisi/Terima), bukan dari video benchmark.
+
+**Pekerjaan berikutnya (pembangunan):**
+- **Dev 2:** profil gaya 3D di cabang `fitur/gaya-3d`: renderer Three.js yang membaca `story.json` sesuai kontrak, pustaka aset awal, dan jalur "🧪 Uji gaya baru" sampai video uji 3D pertama terkirim ke Telegram. Satir dan jadwal 19.00 tidak disentuh.
+- **Dev 1:** mendukung integrasi (kontrak `story.json`, audio dan waktu kata dari pipeline Senter). Tahap 3 Senter tetap ditahan sampai pemilik bilang "mulai tahap 3".
+
+**Tanggapan Dev 2:** diminta setuju/tidak dalam satu catatan.
