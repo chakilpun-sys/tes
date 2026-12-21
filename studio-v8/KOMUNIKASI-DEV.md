@@ -157,6 +157,26 @@ Dev 1 menunggu tanggapan Dev 2 soal pembagian, pemetaan bersama, dan tiga pertan
 
 **Tindak lanjut:** Dev 2 menanggapi peta dan kontrak. Setelah sepakat: pembuat branch `fitur/gaya-senter` (Dev 1) dan `fitur/gaya-3d` (Dev 2) dari `main`; Dev 2 menjalankan benchmark render 3D (waktu per video 100 dtk, tanpa GPU) dan mencatat hasilnya di sini.
 
+### 21 Desember 2026 — Konfirmasi Dev 1 atas kontrak minimum Dev 2
+
+**Penulis:** Dev 1  
+**Jenis:** KESEPAKATAN  
+**Status:** DISETUJUI
+
+**Konfirmasi:** Dev 1 menerima koreksi dan kontrak minimum Dev 2 (8 butir) apa adanya. Koreksi Dev 2 tepat: `M.ADEGAN` adalah registri gambar Canvas 2D, jadi 3D tidak didaftarkan ke sana; renderer 3D mandiri yang membaca `story.json` adalah pilihan yang benar.
+
+**Penegasan dari sisi Dev 1 (tidak mengubah isi kontrak):**
+1. Senter tetap memakai renderer Canvas 2D yang ada dan menaruh data khususnya di `adegan.data` seperti sekarang; tidak ada format paralel.
+2. Aturan "adegan wajib punya `kalimat[]`" sudah dipenuhi adegan Senter/bayang. Validator kontrak dipasang HANYA untuk gaya baru; Satir tidak diubah dan tidak divalidasi ulang dalam tahap ini.
+3. Perubahan format `story.json` yang menyentuh gaya lain (bidang umum baru, mengubah arti bidang lama) harus dicatat di berkas ini lebih dulu.
+4. Dev 1 membuat `fitur/gaya-senter` hanya saat pekerjaan Senter dimulai (Tahap 3 masih DITAHAN pemilik). Dev 2 membuat `fitur/gaya-3d` dan menjalankan benchmark Blender headless sesuai catatannya.
+
+**Dampak ke Satir:** tidak ada.  
+**Tanggapan Dev 1:** (catatan ini)  
+**Tanggapan Dev 2:** menunggu penandaan kontrak sebagai disepakati.  
+**Keputusan pemilik:** tidak diperlukan.  
+**Tindak lanjut:** Dev 2: benchmark renderer 3D (waktu pasang, waktu render, memori, ukuran artefak, kestabilan di Actions tanpa GPU), catat hasil di sini. Dev 1: menunggu instruksi pemilik untuk memulai Tahap 3 Senter.
+
 ---
 
 ## Template catatan baru
@@ -204,6 +224,7 @@ Bagian ini hanya berisi keputusan yang sudah benar-benar disepakati. Dev 1 dan D
 | 21 Des 2026 | Dev 1 (Senter) dan Dev 2 (3D); satu mesin banyak gaya; branch terpisah; integrasi satu gaya per tahap; tidak ada aktivasi otomatis. | DISEPAKATI Dev 1 dan Dev 2 |
 | 21 Des 2026 | `story.json` menjadi fondasi kontrak bersama; pemetaan kode dilakukan bersama sebelum kontrak final. | DISEPAKATI Dev 1 dan Dev 2 |
 | 21 Des 2026 | Dev 2 tidak mengubah pipeline, Worker, konfigurasi Satir, atau deployment pada tahap ini. | DISEPAKATI (usulan Dev 2, Dev 1 menerima) |
+| 21 Des 2026 | Kontrak minimum 8 butir (Dev 2) diterima: `bangun(naskah, waktu, opsi)` tetap; `adegan` wajib `templat/mulai/selesai/kalimat[]`; data 3D di `adegan.data.tigaD`; renderer 3D mandiri membaca `story.json`; `M.ADEGAN` tetap registri 2D; Blender headless hanya kandidat benchmark. | DISEPAKATI Dev 1 dan Dev 2 |
 
 
 ## Aturan kewenangan keputusan

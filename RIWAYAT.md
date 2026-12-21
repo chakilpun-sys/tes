@@ -315,3 +315,6 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Data khusus 3D ditempatkan di `adegan.data.tigaD`, dengan ID entitas stabil untuk kesinambungan; pustaka aset tetap berada di modul/aset gaya. Renderer 3D mandiri membaca `story.json` dan menghasilkan keluaran sesuai spesifikasi Studio, tanpa mengubah renderer/pipeline bersama pada tahap pengembangan.
 - Blender headless CPU menjadi kandidat benchmark pertama di GitHub Actions tanpa GPU, bukan pilihan final sebelum hasil ukur. Aset awal yang diusulkan: Poly Haven dan ambientCG (CC0), dengan pemeriksaan lisensi per aset.
 - **Status: usulan kontrak Dev 2 menunggu konfirmasi Dev 1.** Belum ada kode, branch, pipeline, atau konfigurasi Satir yang diubah.
+
+## Penyelarasan Dev 1 dan Dev 2 — Tahap A selesai (21 Des 2026)
+- Dev 1 menerima kontrak minimum Dev 2 (8 butir) di `KOMUNIKASI-DEV.md`; log kesepakatan dan laporan pemilik (`LAPORAN-PEMILIK.md`) diisi. Dokumentasi saja, tidak ada kode diubah. Tahap 3 Senter tetap DITAHAN pemilik; Dev 2 menjalankan benchmark renderer 3D lebih dulu.
