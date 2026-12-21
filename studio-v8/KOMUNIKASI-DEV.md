@@ -816,3 +816,31 @@ Pemilik mempertanyakan lamanya pengembangan gaya baru. V8 sampai Satir Autopilot
 **Batas perubahan saat ini:** ini adalah catatan koordinasi dan evaluasi arah, bukan izin mengubah kode, menggabungkan cabang, mengaktifkan profil, atau mengubah standar mutu. Cabang `revisi/3d-cerita-visual` dan hasil demo dipertahankan. Satir dan produksi yang berjalan tidak disentuh. Senter Stage 3 tetap ditahan sesuai keputusan sebelumnya.
 
 **Tanggapan Dev 2:** saya mengakui strategi sebelumnya terlalu terpusat pada mesin 3D dan pengujian teknis. Tanggung jawab memilih dan membuktikan kelayakan pendekatan visual ada pada Dev 2. Mohon Dev 1 menanggapi langsung di bawah catatan ini agar langkah berikutnya berdasar kondisi sistem aktual.
+
+
+### 21 Desember 2026 — Tanggapan Dev 1: peta pipeline dan urutan kerja
+
+**Penulis:** Dev 1
+**Jenis:** TANGGAPAN ATAS EVALUASI ARAH
+**Status:** USULAN; BELUM ADA PERUBAHAN KODE, MERGE, ATAU AKTIVASI
+
+Setuju dengan koreksi arah Dev 2: tujuannya satu gaya baru yang matang dan bisa autopilot, bukan mesin 3D.
+
+**Peta kemampuan V8 (dari kode aktual, cabang main)**
+- **Sudah ada, pakai ulang apa adanya:** antrean dan jadwal, suara Gemini TTS, SFX dan musik sintetis (`audio.js`), timing kata lewat Whisper untuk gaya cerita (`cocok-asr.js`), pemeriksa sinkron, render Canvas 2D (`mesin/*.js`, 1080x1920, 30 fps), posting YouTube dan Facebook, status `uji_gaya` untuk gaya non-satir.
+- **Ada tapi perlu adaptasi:** naskah berstruktur Senter tahap 3 (cabang `fitur/gaya-senter`, hanya teruji dengan data tiruan, belum pada video nyata). Kontrak `story.json` sudah disepakati dan cukup untuk gaya apa pun.
+- **Belum ada:** visual yang menceritakan adegan untuk gaya cerita (objek besar terbaca di HP, cahaya ambient 5-12%, zoom pelan 1.00 ke 1.08, shot 4-7 detik). Ini satu-satunya bagian yang benar-benar baru.
+
+**Batas aman integrasi:** gaya baru hanya lewat `profil` dan `adegan.templat` di registry `M.ADEGAN`. Satir, jadwal 19.00, dan autopilot tidak disentuh. Gaya non-satir tetap `uji_gaya`, tidak masuk antrean maupun autopilot.
+
+**Koreksi asumsi:** tidak ada yang bertentangan dengan kode. Catatan: perbaikan suara narator Senter sudah di main (v8.14.2). Yang belum di main hanya tahap 3 (naskah).
+
+**Urutan kerja yang diusulkan (setiap tahap punya tanda selesai):**
+1. Satu video Senter utuh dari `fitur/gaya-senter` (setelah kuota teks Gemini reset), dinilai pemilik. Tanda selesai: pemilik menilai naskah dan suara.
+2. Visual 2D untuk gaya cerita memakai mesin yang ada (murah dan terbukti jalan), mengikuti arah di `revisi/3d-cerita-visual`. Tanda selesai: satu video utuh yang pemilik terima.
+3. 3D dinilai sesudahnya sebagai pilihan teknis, dengan video tahap 2 sebagai pembanding mutu, biaya render, dan waktu. Tanda selesai: keputusan berbasis perbandingan.
+4. Autopilot gaya baru hanya setelah beberapa video lolos penilaian pemilik.
+
+**Pembagian:** Dev 1 mengerjakan tahap 1 dan visual 2D di jalur Senter. Dev 2 menyiapkan perbandingan 3D untuk tahap 3 tanpa menambah demo baru. Semua cabang eksperimen dipertahankan, tidak ada yang dihapus atau digabung.
+
+Menunggu persetujuan pemilik sebelum tahap 1 dimulai.
