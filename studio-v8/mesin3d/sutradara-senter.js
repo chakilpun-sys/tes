@@ -19,16 +19,16 @@ const shots=[
  {ids:['pintu','bayangan'],camera:[0,2.8,8,0,.8,0],light:'#536b8d',shot:'sedang'}
 ];
 const objects={
- pohon:{id:'pohon-utama',jenis:'pohon',posisi:{x:1.8,y:-1.4,z:-1.2},skala:1.15},
+ pohon:{id:'pohon-utama',jenis:'pohon',posisi:{x:1.8,y:0,z:-1.2},skala:1.15},
  tali:{id:'tali-utama',jenis:'tali',posisi:{x:1.2,y:.4,z:.2},skala:1.05},
- tokoh:{id:'tokoh-utama',jenis:'sosok',posisi:{x:-1.8,y:-1.8,z:1.4},skala:1.05},
- dipan:{id:'dipan-kamar',jenis:'dipan',posisi:{x:-.5,y:-1.5,z:-.8},skala:1},
+ tokoh:{id:'tokoh-utama',jenis:'sosok',posisi:{x:-1.8,y:-.8,z:1.4},skala:1.05},
+ dipan:{id:'dipan-kamar',jenis:'dipan',posisi:{x:-.5,y:-.9,z:-.8},skala:1},
  lampu:{id:'lampu-kamar',jenis:'lampu',posisi:{x:2.2,y:1.1,z:-.2},skala:.8},
  jam:{id:'jam-dinding',jenis:'jam',posisi:{x:0,y:1.7,z:-1},skala:1},
- lorong:{id:'lorong-rumah',jenis:'lorong',posisi:{x:0,y:-1.5,z:-1},skala:1.2},
- pintu:{id:'pintu-kamar',jenis:'pintu',posisi:{x:0,y:-.3,z:-.8},skala:1.1},
+ lorong:{id:'lorong-rumah',jenis:'lorong',posisi:{x:0,y:0,z:-1},skala:1.2},
+ pintu:{id:'pintu-kamar',jenis:'pintu',posisi:{x:0,y:-.2,z:-.8},skala:1.1},
  tangan:{id:'tangan-dekat',jenis:'tangan',posisi:{x:-1.2,y:-.8,z:1.1},skala:1.1},
- bayangan:{id:'bayangan-kakek',jenis:'bayangan',posisi:{x:0,y:-1.5,z:-.2},skala:1.25}
+ bayangan:{id:'bayangan-kakek',jenis:'bayangan',posisi:{x:0,y:-.8,z:-.2},skala:1.25}
 };
 function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'');}
 function wordRange(sentence, phrase){
