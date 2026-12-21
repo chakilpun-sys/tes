@@ -104,3 +104,11 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 1. Jalankan render penuh dari fixture dan periksa apakah buku terbaca sebagai buku dari berbagai sudut.
 2. Jika lulus, lanjutkan model objek lain yang paling sering muncul; jika gagal, perbaiki model buku dahulu.
 3. Setelah objek stabil, baru lanjutkan karakter dan penyutradaraan.
+
+
+## Peningkatan visual tahap ketiga — proporsi dan sampul buku (22 Desember 2026)
+
+- Siluet buku diubah menjadi format potret yang lebih tinggi daripada lebar; blok halaman dan kedua sampul diperkecil/diatur ulang agar tepi halaman terlihat.
+- Sampul mendapat bingkai emas, panel judul dua garis, dan ornamen. Wajah diperkecil serta dinaikkan agar tidak mendominasi bidang sampul.
+- Tes kontrak memeriksa dimensi baru, bingkai dekoratif, dan skala wajah.
+- Status: kode dan tes telah dikirim ke branch eksperimen. Menunggu hasil Actions dan render ulang untuk menilai apakah buku kini terbaca jelas sebagai buku.
