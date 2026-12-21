@@ -271,6 +271,8 @@ function tungguTutup(proc) {
         camera.position.z=10.5-(t/100)*1.1;
         camera.lookAt(targetX,targetY,0);
         warm.intensity=30+Math.sin(t*2.4)*3;
+        // Karena caster (daun, tali, lentera, pintu, tangan) bergerak, refresh diperlukan tiap frame.
+        renderer.shadowMap.needsUpdate = true;
         renderer.render(scene,camera);
       };
       renderer.render(scene,camera);
