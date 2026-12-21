@@ -53,6 +53,7 @@ function tungguTutup(proc) {
       renderer.setSize(width, height, false);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE[shadowType];
+      renderer.shadowMap.autoUpdate = false;
       // Caster bergerak pada scene ini; shadow map diperbarui setiap frame.
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
