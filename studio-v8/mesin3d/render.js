@@ -126,17 +126,45 @@ else if(e.jenis==='objek'){
  else if(bentuk==='kerucut'){tambah(new T.ConeGeometry(.62,1.2,32),bahan);depan=.58}
  else if(bentuk==='cincin'){tambah(new T.TorusGeometry(.52,.14,16,40),bahan);depan=.18}
  else if(bentuk==='buku'){
-  const sampul=new T.MeshStandardMaterial({color:warna,roughness:.58,metalness:.02});
-  const punggung=new T.MeshStandardMaterial({color:0x293e5c,roughness:.68});
-  const kertas=new T.MeshStandardMaterial({color:0xf4edda,roughness:.95});
-  tambah(new T.BoxGeometry(1.2,1.34,.075),sampul,[0,0,.16]);
-  tambah(new T.BoxGeometry(1.2,1.34,.075),sampul,[0,0,-.16]);
-  tambah(new T.BoxGeometry(1.08,1.22,.235),kertas,[.015,0,0]);
-  tambah(new T.BoxGeometry(.12,1.34,.34),punggung,[-.54,0,0]);
-  tambah(new T.BoxGeometry(.035,1.2,.012),detail,[.48,0,.126]);
-  for(let i=0;i<7;i++){const garis=tambah(new T.BoxGeometry(.72,.012,.008),new T.MeshStandardMaterial({color:0xc8bea8,roughness:1}),[.02,.38-i*.11,.124]);}
-  tambah(new T.BoxGeometry(.7,.035,.012),detail,[.08,-.43,.126]);
-  depan=.35;
+  // Blok halaman dan sampul memakai geometri ekstrusi dengan sudut membulat.
+  const halaman=new T.MeshStandardMaterial({color:0xf4edda,roughness:.96});
+  const garisHalaman=new T.MeshStandardMaterial({color:0xc9bea8,roughness:1});
+  const sampul=new T.MeshStandardMaterial({color:warna,roughness:.48,metalness:.035});
+  const sisiSampul=new T.MeshStandardMaterial({color:0x293e5c,roughness:.7});
+  const emas=new T.MeshStandardMaterial({color:0xc5a15a,metalness:.48,roughness:.36});
+  const bentukBuku=(lebar,tinggi,radius)=>{
+   const x=lebar/2,y=tinggi/2,s=new T.Shape();
+   s.moveTo(-x+radius,-y);s.lineTo(x-radius,-y);s.quadraticCurveTo(x,-y,x,-y+radius);
+   s.lineTo(x,y-radius);s.quadraticCurveTo(x,y,x-radius,y);
+   s.lineTo(-x+radius,y);s.quadraticCurveTo(-x,y,-x,y-radius);
+   s.lineTo(-x,-y+radius);s.quadraticCurveTo(-x,-y,-x+radius,-y);
+   return s;
+  };
+  const extrude=(shape,depth,bevel)=>new T.ExtrudeGeometry(shape,{depth,bevelEnabled:bevel,bevelSegments:3,steps:1,bevelSize:bevel?.012:0,bevelThickness:bevel?.012:0,curveSegments:8});
+  const blok=new T.Mesh(extrude(bentukBuku(1.08,1.22,.055),.24,false),halaman);
+  blok.position.z=-.12;g.add(blok);
+  const sampulBelakang=new T.Mesh(extrude(bentukBuku(1.19,1.34,.075),.055,true),sisiSampul);
+  sampulBelakang.position.set(0,0,-.19);g.add(sampulBelakang);
+  const sampulDepan=new T.Mesh(extrude(bentukBuku(1.19,1.34,.075),.06,true),sampul);
+  sampulDepan.position.set(0,0,.115);g.add(sampulDepan);
+  const punggung=new T.Mesh(new T.CylinderGeometry(.105,.105,.1,24,1,true,Math.PI/2,Math.PI),sampul);
+  punggung.rotation.z=Math.PI/2;punggung.scale.set(1,6.3,1);punggung.position.set(-.565,0,-.01);g.add(punggung);
+  for(let i=0;i<11;i++){
+   const y=-.48+i*.096;
+   const garis=new T.Mesh(new T.BoxGeometry(.018,.009,.205),garisHalaman);
+   garis.position.set(.548,y,0);g.add(garis);
+  }
+  for(const y of [-.48,.48]){
+   const pita=new T.Mesh(new T.BoxGeometry(.035,.018,.22),emas);
+   pita.position.set(-.565,y,.015);g.add(pita);
+  }
+  const panel=new T.Mesh(new T.BoxGeometry(.72,.22,.018),sisiSampul);
+  panel.position.set(.02,-.37,.185);g.add(panel);
+  const garisJudul=new T.Mesh(new T.BoxGeometry(.42,.018,.012),emas);
+  garisJudul.position.set(.02,-.37,.198);g.add(garisJudul);
+  const ornamen=new T.Mesh(new T.TorusGeometry(.075,.012,6,24),emas);
+  ornamen.position.set(.02,.43,.19);g.add(ornamen);
+  depan=.205;
  }
  else if(bentuk==='botol'){tambah(new T.CylinderGeometry(.32,.39,.88,28),bahan,[0,-.05,0]);tambah(new T.CylinderGeometry(.14,.18,.25,20),bahan,[0,.52,0]);tambah(new T.CylinderGeometry(.15,.15,.1,20),gelap,[0,.69,0]);depan=.38}
  else if(bentuk==='gelas'){tambah(new T.CylinderGeometry(.4,.32,.88,32,1,true),bahan);tambah(new T.CylinderGeometry(.32,.32,.07,32),bahan,[0,-.44,0]);const rim=tambah(new T.TorusGeometry(.4,.035,8,32),detail,[0,.44,0]);rim.rotation.x=Math.PI/2;depan=.4}
@@ -145,7 +173,7 @@ else if(e.jenis==='objek'){
  else if(bentuk==='roda'){tambah(new T.TorusGeometry(.5,.16,16,36),bahan);const hub=tambah(new T.CylinderGeometry(.22,.22,.2,24),detail);hub.rotation.x=Math.PI/2;depan=.2}
  else throw new Error('Bentuk objek tidak didukung renderer: '+String(bentuk));
  if(e.wajah&&e.wajah.aktif!==false){
-  const face=new T.Group();face.position.set(0,.06,depan+.012);g.add(face);
+  const face=new T.Group();face.position.set(0,e.bentuk==='buku'?.27:.06,depan+.012);g.add(face);
   const putih=new T.MeshStandardMaterial({color:0xf8f3e9,roughness:.55}),pupil=new T.MeshStandardMaterial({color:0x25221f,roughness:.65}),alis=new T.MeshStandardMaterial({color:0x3b2b22,roughness:.9}),mulutMat=new T.MeshStandardMaterial({color:0x542b29,roughness:.8});
   const eyes=[],brows=[];
   for(const x of [-1,1]){
