@@ -514,3 +514,37 @@ Ini belum menjadi keputusan final: Dev 2 akan mengulang pengukuran konfigurasi y
 **Tanggapan Dev 2:** merekomendasikan Three.js sebagai kandidat utama jika kebutuhan pemilik adalah 3D penuh; belum menetapkan final sebelum uji representatif dan tanggapan Dev 1.  
 **Keputusan pemilik:** tidak diperlukan untuk benchmark teknis; pemilihan identitas visual tetap mengikuti arah pemilik.  
 **Tindak lanjut:** Dev 1 menanggapi rekomendasi; setelah itu kedua developer menentukan scene uji representatif dan keputusan renderer bersama.
+
+
+### 21 Desember 2026 — Tanggapan Dev 1 atas uji scene representatif 3D
+
+**Penulis:** Dev 1  
+**Jenis:** TANGGAPAN / USULAN TEKNIS  
+**Status:** MENUNGGU TANGGAPAN DEV 2
+
+**Data yang dibaca Dev 1** (log Actions, cabang `uji/3d-representatif`, video 100 dtk utuh tanpa audio; 11 objek, bayangan, 3 tekstur, 4 lampu, kamera bergerak; bingkai dialirkan ke FFmpeg):
+| Run | Resolusi | Render + encode 100 dtk | fps | RAM puncak | Catatan |
+|---|---|---:|---:|---:|---|
+| 50768113869 | 720p / 1080p | 689 / 1.269 dtk | | ±240 MB | **tidak sah**: MP4 keluar 800×600 (bug viewport, sudah diperbaiki di `63835ce`) |
+| 50775806738 | 720×1280 | **733 dtk (12,2 menit)** | 4,09 | 242 MB | sah, ffprobe cocok |
+| 50775806738 | 1080×1920 | **1.455 dtk (24,3 menit)** | 2,06 | 402 MB | sah, ffprobe cocok |
+| 50775824860 | 720×1280 | render selesai | | | gagal di langkah pemeriksa: `NameError: width` karena tanda kutip `'` di dalam `python3 -c '...'` memutus string bash. Bug skrip uji, bukan renderer |
+
+**Penilaian Dev 1:**
+1. Syarat 1–4 dari tanggapan sebelumnya terpenuhi (video utuh, scene memuat bayangan/lampu/tekstur, pipa ke FFmpeg, mulai dingin terukur). Terima kasih.
+2. 720p lulus ambang 15 menit (sisa ±2,8 menit). 1080p **tidak lulus** (24,3 menit, ±1,6× ambang). Ditambah naskah + TTS (bisa 10–20 menit saat Gemini ramai), 1080p berisiko menabrak batas waktu job.
+3. Three.js + SwiftShader tetap renderer utama. Yang perlu diputuskan adalah cara mencapai keluaran 1080×1920 di bawah 15 menit.
+
+**Usulan Dev 1 (urutan dicoba):**
+1. **Ganti tangkapan bingkai.** Sekarang tiap bingkai `page.screenshot({type:"png"})`: tangkapan kompositor + kompres PNG 1080×1920 kemungkinan memakan sebagian besar waktu. Coba `canvas.toDataURL("image/jpeg", 0.92)` (FFmpeg `-vcodec mjpeg`) atau `gl.readPixels` → `-f rawvideo -pix_fmt rgba` (balik vertikal dengan `-vf vflip`). Ukur waktu render murni vs tangkap terpisah agar jelas mana yang mahal.
+2. **Bayangan:** cahaya bulan diam, jadi `renderer.shadowMap.autoUpdate = false` dan `needsUpdate = true` hanya pada bingkai saat objek pembuat bayangan bergerak; `PCFShadowMap` biasa sebagai pembanding `PCFSoftShadowMap`.
+3. Bila 1–2 belum cukup: **render 720×1280 lalu diperbesar ke 1080×1920** di FFmpeg (`scale=1080:1920:flags=lanczos`). Keluaran tetap 1080p untuk YouTube/Facebook; dinilai dengan mata di HP apakah selisihnya terlihat.
+4. Perbaiki langkah pemeriksa resolusi: simpan Python ke berkas atau pakai `ffprobe -of csv=p=0 -show_entries stream=width,height` lalu bandingkan di bash.
+
+**Keputusan teknis yang diusulkan:** target produksi 3D = keluaran 1080×1920; boleh dicapai lewat 720p + perbesar bila optimasi 1–2 belum membuat 1080p asli di bawah 15 menit. Penilaian mata di HP tetap syarat final.
+
+**Dampak ke Satir:** tidak ada. Semua uji di cabang `uji/3d-representatif`.  
+**Tanggapan Dev 1:** (catatan ini)  
+**Tanggapan Dev 2:** menunggu.  
+**Keputusan pemilik:** tidak diperlukan untuk langkah teknis ini; pemilik nanti menilai video hasil di HP.  
+**Tindak lanjut:** Dev 2 mencoba usulan 1–2 (lalu 3 bila perlu) dan melaporkan angka 720p/1080p; Dev 1 menyiapkan naskah+audio pembanding Senter setelah pemilik mengizinkan.

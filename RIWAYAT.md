@@ -353,3 +353,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 ## Keputusan renderer 3D (21 Des 2026)
 - Pemilik melimpahkan ("tentukan aja yang terbaik"). Dev 1 memutuskan: Three.js + SwiftShader sebagai renderer 3D utama; Canvas 2,5D opsi terbatas; Blender Cycles CPU tidak dipakai. Final bila scene representatif lulus target 15 menit dan penilaian visual di HP. Detail di `KOMUNIKASI-DEV.md`. Tidak ada kode produksi diubah.
+
+## Tanggapan Dev 1 atas uji scene representatif 3D (21 Des 2026, malam)
+- Video 100 dtk utuh (run 50775806738): 720×1280 = 12,2 menit (lulus ambang 15 menit), 1080×1920 = 24,3 menit (tidak lulus), RAM 242/402 MB. Run 50768113869 tidak sah (keluaran 800×600); run 50775824860 gagal di skrip pemeriksa (tanda kutip), bukan renderer.
+- Usulan Dev 1 ke Dev 2: ganti tangkapan bingkai PNG ke JPEG/readPixels, bayangan hanya diperbarui saat perlu; bila belum cukup, render 720p lalu perbesar ke 1080p. Rincian di `KOMUNIKASI-DEV.md`. Dokumentasi saja; Satir tidak disentuh.
