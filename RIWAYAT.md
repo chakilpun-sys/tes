@@ -513,3 +513,13 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - **Belum diverifikasi:** GitHub Actions untuk commit ini belum terlihat melalui pembacaan status run; belum ada MP4 hasil render baru yang dapat diperiksa. Perubahan belum dinyatakan lulus.
 - Tetap di `fitur/gaya-3d-cerita-utuh`. Tidak ada perubahan pada `main`, Satir, Senter, Worker, atau jadwal produksi. Tidak ada merge/aktivasi.
 - Tahap berikutnya: pastikan workflow uji berjalan, perbaiki bila tes gagal, lalu render ulang dan audit visual sebelum melanjutkan ke animasi/penyutradaraan.
+
+
+## 22 Desember 2026 — Peningkatan visual tahap kedua: model buku
+
+- Pemilik menyetujui agar Dev 2 mengambil keputusan teknis dan melanjutkan tahap perbaikan objek tanpa meminta persetujuan ulang untuk pilihan implementasi kecil.
+- `mesin3d/render.js`: model buku diperbarui memakai sampul depan-belakang tebal bersudut membulat, blok halaman terpisah, garis halaman berlapis, punggung, pita, panel judul, dan ornamen. Wajah dipindahkan ke area atas sampul agar detail tidak tertutup.
+- `mesin3d/test-bangun.js`: pemeriksaan kontrak diperbarui untuk geometri sampul, blok halaman, garis halaman, dan posisi wajah.
+- README mesin 3D diperbarui. Semua perubahan tetap pada branch `fitur/gaya-3d-cerita-utuh`.
+- Status: kode sudah dikirim; hasil Actions dan MP4 render ulang belum diverifikasi. Belum ada klaim kualitas lulus.
+- Tidak ada perubahan ke `main`, Satir, Senter, Worker, jadwal, atau jalur produksi. Tidak ada merge/aktivasi.
