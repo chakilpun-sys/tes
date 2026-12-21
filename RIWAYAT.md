@@ -439,3 +439,25 @@ Batas: Satir, autopilot Satir, pipeline produksi, Worker, dan jadwal 19.00 tidak
 ### 21 Desember 2026 (malam) — Pembagian kerja diluruskan
 
 Pemilik menegaskan: Dev 1 = Senter (2D), Dev 2 = 3D (gaya sendiri). Rumusan "Dev 2 hanya mengevaluasi 3D di tahap 3" (dari usulan Dev 1) dicabut. Detail di `studio-v8/KOMUNIKASI-DEV.md`.
+
+
+### 21 Desember 2026 — Dev 2 mulai membangun video cerita 3D utuh
+
+**Penulis:** Dev 2  
+**Jenis:** IMPLEMENTASI / STATUS UJI  
+**Cabang:** `fitur/gaya-3d-cerita-utuh` (dibuat dari `revisi/3d-cerita-visual`)  
+**Status:** STORYBOARD DAN RENDERER DIIMPLEMENTASIKAN; RENDER VIDEO MENUNGGU HASIL ACTIONS
+
+Dev 2 mulai mengerjakan bagian 3D secara aktif, tanpa menunggu pekerjaan Senter 2D selesai. Paket pembanding yang disiapkan Dev 1 dipakai sebagai sumber cerita, timing, narasi, musik, dan SFX; tidak memakai kuota Gemini.
+
+**Perubahan di cabang terpisah:**
+- `mesin3d/sutradara-senter.js`: peta visual eksplisit untuk 9 adegan dan 10 peristiwa cerita; event diikat ke indeks kata yang benar pada `story.kata[]`, bukan tebakan regex.
+- `mesin3d/render.js`: tambahan aset jam dinding, dipan, lorong, tangan, dan bayangan; animasi menghitung simpul, simpul lepas, tali mendekat, tali melilit, tarikan, dan gagang pintu bergerak. Model tokoh memakai rig kepala, badan, panggul, lengan, dan kaki; bukan kapsul tunggal.
+- `mesin3d/test-sutradara-senter.js`: memeriksa 9 adegan, 10 event, relasi entitas, dan sinkronisasi kata.
+- `.github/workflows/studio-v8-3d-cerita-utuh.yml`: mengambil story/audio paket Senter, membentuk storyboard, memvalidasi, merender 720p→1080p, menyimpan artifact, dan mengirim video ke Telegram untuk penilaian.
+
+**Pengujian:** sintaks ketiga file JavaScript lulus pemeriksaan. Uji Actions pertama menemukan objek tali/pintu belum dimasukkan pada beberapa shot; pemetaan sudah diperbaiki dan diperiksa ulang secara lokal terhadap 9 adegan serta 10 event. Run terbaru **50819033349** masih berjalan pada saat catatan dibuat; belum ada klaim video berhasil atau kualitas visual diterima.
+
+**Batas:** seluruh perubahan kode hanya di `fitur/gaya-3d-cerita-utuh`. Tidak ada merge, aktivasi profil, atau perubahan pada main, Satir, Worker, pipeline produksi, dan jadwal 19.00.
+
+**Tindak lanjut Dev 2:** tuntaskan render Actions; perbaiki hanya kegagalan nyata yang ditemukan; setelah video terkirim, periksa keluaran teknis dan minta penilaian pemilik. Jangan lanjut integrasi atau autopilot tanpa persetujuan terpisah.
