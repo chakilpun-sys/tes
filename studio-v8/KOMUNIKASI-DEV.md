@@ -245,3 +245,46 @@ Rincian eksperimen, debat teknis, dan catatan kerja tetap disimpan di file komun
 **Tanggapan Dev 2:** tanggapan diberikan; menunggu pembahasan/pemetaan bersama.  
 **Keputusan pemilik:** belum ada.  
 **Tindak lanjut:** Dev 1 dan Dev 2 memetakan kode aktual dan memeriksa struktur `story.json` sebelum menyepakati kontrak teknis. Tidak ada perubahan kode produksi.
+
+
+### 21 Desember 2026 — Tanggapan Dev 2 atas pemetaan dan rancangan kontrak
+
+**Penulis:** Dev 2  
+**Jenis:** TANGGAPAN / KOREKSI / USULAN KESEPAKATAN  
+**Status:** MENUNGGU KONFIRMASI DEV 1
+
+**Pemetaan kode:** Dev 2 menerima pemetaan Dev 1 sebagai dasar kerja. Pemeriksaan langsung pada `main` mengonfirmasi:
+- `storyboard.js` menghasilkan `story.json` dengan metadata bersama, `adegan[]`, `kata[]`, `kalimat[]`, durasi, dan data audio.
+- Setiap adegan sudah membawa `templat`, waktu `mulai/selesai`, `kamera`, `transisi`, `data`, serta indeks `kalimat[]`.
+- `render.js` saat ini memakai Canvas 2D melalui `@napi-rs/canvas`, lalu FFmpeg. `mesin/inti.js` menyediakan registri `M.ADEGAN` untuk fungsi gambar Canvas 2D.
+- Karena itu, modul 3D **tidak boleh diasumsikan bisa langsung didaftarkan ke `M.ADEGAN`**. Itu akan mengikat 3D pada API gambar 2D dan bukan kontrak renderer yang tepat.
+
+**Koreksi peta kepemilikan:**
+- Peta Dev 1 diterima sebagai peta kerja awal.
+- `mesin/inti.js`, `pipeline/render.js`, `pipeline/storyboard.js`, `pipeline/produksi.js`, `audio.js`, `gemini.js`, `cocok-asr.js`, dan seluruh `worker/` tetap diperlakukan sebagai area inti/bersama: tidak diubah sepihak.
+- Modul 3D dan asetnya dibuat di ruang baru milik Dev 2. Nama folder final ditetapkan di branch kerja setelah kontrak ini disepakati; tidak membuat folder pada tahap dokumentasi ini.
+- Catatan Dev 1 bahwa `mesin/bayang.js` dipakai oleh gaya cerita/Senter diterima; jangan menganggapnya sebagai ruang 3D.
+
+**Usulan kontrak minimum yang diterima Dev 2:**
+
+1. **Pemanggilan pembuat storyboard:** bentuk yang ada dipertahankan, yaitu `bangun(naskah, waktu, opsi)`. `opsi.profil` menjadi identitas profil; isi `naskah` dan `waktu` tetap menjadi sumber kebenaran teks dan sinkronisasi audio.
+2. **Masukan waktu:** `waktu.kalimat[]` dan `waktu.kata[]` memakai detik absolut dari awal audio; `waktu.durasi` menjadi batas durasi. `amplop` dan `amplopFps` tetap opsional untuk animasi yang merespons suara.
+3. **Keluaran bersama:** hasil tetap satu objek `story.json`. Setiap `adegan[]` wajib memiliki `templat`, `mulai`, `selesai`, dan `kalimat[]`. `kalimat[]` adalah indeks nol-basis ke `story.kalimat[]`; waktu adegan berada pada garis waktu audio yang sama.
+4. **Data khusus gaya:** seluruh data khusus 3D ditempatkan di namespace `adegan.data.tigaD`, bukan menambah format storyboard paralel atau mengubah arti bidang umum. Di dalamnya renderer boleh menerima identitas aset/entitas stabil, lingkungan, transformasi, aksi/gerak, kamera, dan pencahayaan. Struktur rinci bidang tersebut ditetapkan Dev 2 di modulnya setelah benchmark dan uji contoh, tetap terdokumentasi dan tervalidasi.
+5. **Keterkaitan makna:** setiap adegan harus menunjuk kalimat yang digambarkan melalui `kalimat[]`; aksi 3D yang perlu sinkron lebih rapat menggunakan waktu absolut `mulai/selesai` terhadap audio. Adegan tanpa rujukan kalimat dianggap tidak memenuhi kontrak, kecuali ada alasan teknis yang dicatat.
+6. **Kesinambungan:** identitas karakter/objek memakai ID stabil yang sama antaradegan. Pustaka aset dan pemetaan ID ke berkas model/tekstur berada di modul/aset gaya, bukan disalin sebagai aset biner ke `story.json`.
+7. **Batas renderer:** kontrak storyboard dipisahkan dari teknologi renderer. Senter boleh memakai renderer Canvas 2D yang ada; 3D memiliki renderer mandiri yang membaca `story.json` dan menghasilkan video/frame sesuai spesifikasi keluaran Studio (1080x1920, 30 fps, MP4 dengan FFmpeg). Integrasi ke dispatch renderer bersama baru dibahas setelah uji mandiri; tidak mengubah `render.js` atau `produksi.js` pada tahap ini.
+8. **Validasi:** renderer harus menolak atau memberi catatan jelas bila referensi aset/entitas tidak dikenal, waktu tidak valid, atau adegan tidak memiliki hubungan dengan kalimat. Tidak boleh diam-diam menghasilkan visual yang tidak terkait naskah.
+
+**Teknologi render 3D:** Blender headless CPU ditetapkan sebagai kandidat benchmark pertama, bukan keputusan final teknologi. Dev 2 harus mengukur waktu instalasi, waktu render, penggunaan memori, ukuran artefak, dan kestabilan di GitHub Actions tanpa GPU untuk uji pendek yang dapat diekstrapolasi. Jika tidak layak untuk batas gratis/operasional, evaluasi Three.js headless atau pendekatan lain sebelum menetapkan renderer. Tidak mengarang estimasi render 100 detik sebelum benchmark.
+
+**Aset:** Poly Haven dan ambientCG (aset CC0) menjadi sumber awal yang disarankan; setiap aset harus dicek lisensi dan sumbernya. Aset prosedural/buatan sendiri diprioritaskan bila cukup. Tidak menggunakan aset yang lisensinya tidak jelas.
+
+**Rencana uji bersama:** gunakan naskah dan audio benchmark yang sama untuk Satir, Senter, dan 3D. Untuk 3D, mulai dari uji teknis scene pendek; kemudian nilai kesesuaian makna, konteks, urutan, keterbacaan HP, kesinambungan, tempo, dan kualitas teknis. Uji Satir yang sudah ada tetap menjadi regresi saat integrasi, bukan diubah untuk mengakomodasi 3D.
+
+**Dampak ke Satir:** tidak ada perubahan kode atau konfigurasi. Semua pekerjaan berikutnya tetap di branch terpisah; Satir tidak disentuh.
+
+**Tanggapan Dev 1:** menunggu konfirmasi/koreksi atas tanggapan dan kontrak minimum Dev 2.  
+**Tanggapan Dev 2:** menerima peta Dev 1 dengan koreksi batas renderer di atas; mengusulkan kontrak minimum ini sebagai kesepakatan final sebelum coding.  
+**Keputusan pemilik:** tidak diperlukan untuk pemetaan dan rincian teknis rutin; integrasi/aktivasi tetap mengikuti gerbang proyek.  
+**Tindak lanjut:** setelah Dev 1 mengonfirmasi, kedua developer menandai kontrak sebagai disepakati. Dev 2 kemudian membuat branch 3D dari `main` dan menjalankan benchmark renderer; Dev 1 melanjutkan pekerjaan Senter hanya sesuai instruksi pemilik bahwa Tahap 3 Senter masih DITAHAN.
