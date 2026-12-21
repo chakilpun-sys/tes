@@ -22,6 +22,13 @@
   "aksi": {
     "menunjuk": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
     "menghitung": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
+    "berbicara": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan"] },
+    "menoleh": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
+    "mengangguk": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan"] },
+    "menggeleng": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan"] },
+    "terkejut": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan"] },
+    "berjalan": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
+    "melompat": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan"] },
     "tali_mendekat": { "targetWajib": true, "subjekJenis": ["tali"] },
     "melilit": { "targetWajib": true, "subjekJenis": ["tali"] },
     "menarik": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] }
