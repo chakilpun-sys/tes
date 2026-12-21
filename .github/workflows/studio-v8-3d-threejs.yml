@@ -1,0 +1,59 @@
+name: Studio V8 - Benchmark Three.js SwiftShader
+on:
+  push:
+    branches: [fitur/gaya-3d]
+    paths:
+      - "studio-v8/mesin3d/benchmark-threejs.js"
+      - ".github/workflows/studio-v8-3d-threejs.yml"
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Catat runner
+        run: |
+          uname -a
+          lscpu | grep -E 'Model name|CPU|Thread|Core|Socket'
+          grep MemTotal /proc/meminfo
+          if command -v nvidia-smi >/dev/null 2>&1; then nvidia-smi; else echo "No NVIDIA GPU detected; Chromium SwiftShader is requested."; fi
+      - name: Pasang FFmpeg dan Node
+        run: |
+          START=$(date +%s)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          node --version
+          npm --version
+          echo "APT_SECONDS=$(($(date +%s)-START))" >> "$GITHUB_ENV"
+      - name: Pasang Three.js dan Chromium
+        run: |
+          START=$(date +%s)
+          npm install --no-save three@0.160.0 puppeteer@22.15.0
+          echo "NPM_SECONDS=$(($(date +%s)-START))" >> "$GITHUB_ENV"
+      - name: Render 3 detik dengan SwiftShader
+        run: |
+          mkdir -p /tmp/studio-v8-threejs
+          /usr/bin/time -v -o /tmp/studio-v8-threejs/time.txt env FRAMES=90 WIDTH=360 HEIGHT=640 FPS=30 OUT=/tmp/studio-v8-threejs node studio-v8/mesin3d/benchmark-threejs.js
+      - name: Encode MP4 dan rangkum
+        run: |
+          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i /tmp/studio-v8-threejs/frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p /tmp/studio-v8-threejs/sample-3s.mp4
+          python3 - <<'PY'
+          import json,re,pathlib,os
+          p=pathlib.Path('/tmp/studio-v8-threejs')
+          d=json.loads((p/'threejs-result.json').read_text())
+          t=(p/'time.txt').read_text(errors='replace')
+          m=re.search(r'Maximum resident set size \\(kbytes\\):\\s*(\\d+)',t)
+          d['peak_rss_mb']=round(int(m.group(1))/1024,1) if m else None
+          d['apt_seconds']=os.getenv('APT_SECONDS')
+          d['npm_install_seconds']=os.getenv('NPM_SECONDS')
+          d['mp4_bytes']=(p/'sample-3s.mp4').stat().st_size
+          (p/'report.json').write_text(json.dumps(d,indent=2))
+          print(json.dumps(d,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-v8-threejs-swiftshader
+          path: /tmp/studio-v8-threejs/
+          retention-days: 14
