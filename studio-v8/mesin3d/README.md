@@ -52,7 +52,7 @@ ID entitas yang sama harus mempertahankan jenis yang sama di semua adegan. Entit
 
 ## Peningkatan visual tahap pertama (22 Desember 2026)
 
-- Model buku kini memakai dua sampul, punggung, blok halaman, dan detail garis halaman; bukan satu balok biru.
+- Model buku diperhalus dengan sampul depan-belakang bersudut membulat dan tebal, blok halaman ekstrusi, garis tepi halaman, punggung, pita emas, panel judul, dan ornamen sampul. Wajah dipindah ke bagian atas agar tidak menutupi detail buku.
 - Adegan interior dapat mengaktifkan set ruangan dengan dinding, lis, jendela berkaca, kusen, dan tirai. Set hanya tampil saat adegan memuat buku/rak/jendela agar tidak otomatis menimpa adegan luar ruang.
 - Entitas bernama `jendela`, `rak`, dan `matahari` mendapat model khusus. Matahari berupa cakram bercahaya dengan halo/radial dan sumber cahaya, bukan bola polos.
 - Tes kontrak menambahkan pemeriksaan keberadaan komponen visual tersebut.
@@ -91,9 +91,16 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Kelulusan tes otomatis hanya membuktikan sintaks dan kontrak data; bukan bukti kualitas video.
 - Profil tetap berada di branch eksperimen. Belum digabungkan, diaktifkan, atau dijadikan jalur produksi.
 
+## Peningkatan visual tahap kedua — model buku (22 Desember 2026)
+
+- Sampul depan dan belakang memakai geometri ekstrusi bersudut membulat dengan ketebalan nyata.
+- Blok halaman dibuat terpisah; tepi halaman diberi garis berlapis. Punggung, pita, panel judul, dan ornamen sampul ditambahkan.
+- Wajah buku dipindahkan ke area atas sampul agar tidak menutupi detail visual.
+- Tes kontrak memeriksa geometri sampul, blok halaman, garis halaman, dan posisi wajah.
+- Status: perubahan kode dan tes dikirim ke branch eksperimen; render baru harus diperiksa sebelum kualitas dinyatakan lulus.
+
 ## Tahap berikutnya
 
-1. Perluas aset untuk topik selain benda, terutama hewan dan lingkungan.
-2. Jalankan satu render penuh dari fixture, lalu periksa video dan audio secara terpisah.
-3. Perbaiki masalah visual/animasi yang ditemukan sebelum memperluas produksi.
-4. Setelah hasil dinilai layak, baru ajukan integrasi dan aktivasi kepada pemilik.
+1. Jalankan render penuh dari fixture dan periksa apakah buku terbaca sebagai buku dari berbagai sudut.
+2. Jika lulus, lanjutkan model objek lain yang paling sering muncul; jika gagal, perbaiki model buku dahulu.
+3. Setelah objek stabil, baru lanjutkan karakter dan penyutradaraan.
