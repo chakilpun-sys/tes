@@ -1,0 +1,36 @@
+{
+  "versi": 1,
+  "renderer": "three.js-0.160.0",
+  "model": "prosedural",
+  "lisensi": "Geometri dan material dibuat dalam kode; tidak memakai aset eksternal.",
+  "entitas": {
+    "pohon": {
+      "jenis": "pohon",
+      "deskripsi": "Batang, cabang, dan tajuk daun prosedural."
+    },
+    "tali": {
+      "jenis": "tali",
+      "deskripsi": "Kurva tali dengan tujuh simpul torus."
+    },
+    "rumah": {
+      "jenis": "rumah",
+      "deskripsi": "Dinding, daun pintu, dan gagang."
+    },
+    "pintu": {
+      "jenis": "pintu",
+      "deskripsi": "Alias aset rumah/pintu."
+    },
+    "lampu": {
+      "jenis": "lampu",
+      "deskripsi": "Badan lentera, bola cahaya, dan point light."
+    },
+    "sosok": {
+      "jenis": "sosok",
+      "deskripsi": "Siluet karakter sederhana."
+    },
+    "batu": {
+      "jenis": "batu",
+      "deskripsi": "Objek cadangan geometri ikosahedron."
+    }
+  }
+}
