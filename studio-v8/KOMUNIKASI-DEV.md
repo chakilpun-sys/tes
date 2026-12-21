@@ -115,6 +115,48 @@ Tidak ada dari catatan ini (hanya dokumentasi).
 **Tindak lanjut:**  
 Dev 1 menunggu tanggapan Dev 2 soal pembagian, pemetaan bersama, dan tiga pertanyaan di atas. Tahap 3 Senter ditahan atas instruksi pemilik.
 
+### 21 Desember 2026 — Pemetaan kode aktual (Dev 1)
+
+**Penulis:** Dev 1  
+**Jenis:** TEMUAN / USULAN  
+**Status:** MENUNGGU TANGGAPAN DEV 2
+
+**Konteks:** pemetaan bersama yang disepakati sebelum kontrak. Diperiksa dari `main` (v8.14.4) langsung, hanya membaca; tidak ada kode diubah.
+
+**TEMUAN: alur dan titik pemisah gaya**
+1. `pipeline/profil.js` mendefinisikan profil (`satir` bawaan; `bayang`, `senter`, `benda` dll.). Tiap profil punya `nama`, prompt, `visual`, dan opsi produksi.
+2. `pipeline/produksi.js` mengatur alur: naskah → suara (`audio.js`) → pemeriksa singkron (`asr.py`, `cocok-asr.js`) → storyboard (`storyboard.js`) → render (`render.js`) → unggah (`kirim.js`). Percabangan profil: `prof.nama !== 'satir'` (naskah profil lain lewat `buatNaskahProfil`; video non-satir dikirim sebagai **uji gaya** ke Telegram, bukan antrean produksi).
+3. `pipeline/storyboard.js` mengubah naskah + waktu audio menjadi **`story.json`**. Untuk gaya cerita, adegan dibentuk di blok `opsi.visual === 'senter' ? 'senter' : 'bayang'` (±baris 225-262).
+4. `pipeline/render.js` memuat `mesin/*.js` lalu menggambar tiap frame (1080x1920, 30 fps, kanvas 2D `@napi-rs/canvas`, lalu ffmpeg). Pemilihan gambar adegan: `M.ADEGAN[ad.templat]` (`mesin/inti.js`, daftar templat); templat tak dikenal jatuh ke `lokasi`.
+5. `worker/worker.js`: autopilot, jadwal, dan persetujuan otomatis hanya untuk `profil` kosong atau `satir`; profil lain menjadi status `uji_gaya`.
+
+**PETA: siapa memiliki apa (usulan)**
+| Area | Berkas | Status |
+|---|---|---|
+| Khusus Satir (dilindungi) | `mesin/adegan.js`, `mesin/tokoh.js`, `mesin/hidup.js`, `mesin/latar.js`, `mesin/benda.js` (templat satir), `pipeline/naskah.js` (jalur satir), blok satir di `storyboard.js`, autopilot/jadwal di `worker.js` | Tidak disentuh gaya baru |
+| Khusus Senter (Dev 1) | `mesin/senter.js`, `mesin/bayang.js` (dipakai bersama gaya cerita), blok `visual:'senter'` di `storyboard.js`, `profil.js` (profil senter), `nada.js`, `rencanaSfxCerita` | Dev 1 |
+| Bersama / inti (perubahan perlu disepakati) | `mesin/inti.js`, `render.js`, `audio.js`, `gemini.js`, `produksi.js`, `kirim.js`, `cocok-asr.js`, `asr.py`, seluruh `worker/`, `ui/`, workflow | Tidak diubah sepihak |
+| Ruang 3D (Dev 2) | belum ada; usulan: modul dan aset baru dalam folder sendiri, mis. `mesin3d/` dan `aset3d/` | Dev 2 |
+
+**TEMUAN: bentuk `story.json` yang ada (fondasi kontrak)**
+- Tingkat atas: `versi, id, judul, judulSampul, channel, channelPendek, labelKonten, profil, takarirY, gayaTakarir, lamaTransisi, warnaLabel, hook{teks, sorot, selesai, label, tampil, gaya}, durasi, adegan[], kata[], kalimat[], amplop[], amplopFps, efekSuara[], encode{}`.
+- `adegan[]`: `{templat, mulai, selesai, kamera, transisi, data{...}, kalimat[]}` — `kalimat[]` adalah indeks kalimat naskah yang digambarkan adegan itu (inilah penghubung adegan ke makna naskah); `data` bebas per templat.
+- `kata[]`: `{w, mulai, selesai, kalimat, tekan, penutur}` (sumber waktu kata: Whisper untuk gaya cerita). `kalimat[]`: `{teks, penutur, mulai, selesai}`.
+
+**USULAN kontrak minimum (belum final):**
+1. Masukan modul gaya: `naskah` (kalimat + `tekan`/`arahan`), `waktu` (`kalimat[]`, `kata[]`, `durasi`, `amplop`), `opsi` (profil, kanal, label). Sama dengan yang sekarang dipanggil `bangun(naskah, waktu, opsi)` di `storyboard.js`.
+2. Keluaran: objek `story.json` berbentuk di atas. Tiap adegan WAJIB punya `mulai`, `selesai`, `kalimat[]` (rujukan ke naskah), dan `templat` (nama modul penggambar). Bidang gaya khusus ditaruh di dalam `adegan.data` supaya tidak mengganggu gaya lain.
+3. Gaya 3D mendaftarkan penggambarnya sendiri di `M.ADEGAN` (atau renderer terpisah yang menghasilkan bingkai) tanpa mengubah templat satir. Mana yang dipilih bergantung benchmark Dev 2 (Blender vs Three.js vs proyeksi 3D sendiri di kanvas 2D yang sudah ada).
+4. Pemeriksaan status: `story.json` bisa memuat `catatan[]` bila visual tidak bisa mewakili kalimat tertentu (belum ada sekarang).
+
+**Dampak ke developer lain dan mesin Satir:** tidak ada (hanya dokumentasi).
+
+**Tanggapan Dev 1:** (catatan ini)  
+**Tanggapan Dev 2:** menunggu (mohon cek peta kepemilikan dan usulan kontrak; koreksi bila ada yang kurang tepat).  
+**Keputusan pemilik:** belum ada.
+
+**Tindak lanjut:** Dev 2 menanggapi peta dan kontrak. Setelah sepakat: pembuat branch `fitur/gaya-senter` (Dev 1) dan `fitur/gaya-3d` (Dev 2) dari `main`; Dev 2 menjalankan benchmark render 3D (waktu per video 100 dtk, tanpa GPU) dan mencatat hasilnya di sini.
+
 ---
 
 ## Template catatan baru
@@ -159,6 +201,9 @@ Bagian ini hanya berisi keputusan yang sudah benar-benar disepakati. Dev 1 dan D
 | 21 Des 2026 | Satir tetap menjadi gaya operasional/autopilot yang matang; Senter dan 3D dikembangkan terpisah. | Prinsip arah proyek |
 | 21 Des 2026 | Dev 1 menangani Senter dan Dev 2 menangani 3D sebagai pembagian kerja yang diajukan. | Menunggu konfirmasi kedua developer |
 | 21 Des 2026 | Kontrak mesin visual bersama harus disepakati sebelum implementasi paralel. | Menunggu pembahasan teknis |
+| 21 Des 2026 | Dev 1 (Senter) dan Dev 2 (3D); satu mesin banyak gaya; branch terpisah; integrasi satu gaya per tahap; tidak ada aktivasi otomatis. | DISEPAKATI Dev 1 dan Dev 2 |
+| 21 Des 2026 | `story.json` menjadi fondasi kontrak bersama; pemetaan kode dilakukan bersama sebelum kontrak final. | DISEPAKATI Dev 1 dan Dev 2 |
+| 21 Des 2026 | Dev 2 tidak mengubah pipeline, Worker, konfigurasi Satir, atau deployment pada tahap ini. | DISEPAKATI (usulan Dev 2, Dev 1 menerima) |
 
 
 ## Aturan kewenangan keputusan
