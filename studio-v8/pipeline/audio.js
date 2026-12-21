@@ -255,8 +255,9 @@ function olahNarasi(pcm, rate, kalimat, opsi = {}) {
   let kal = sel.kalimat.map((k) => ({ mulai: map(k.mulai), selesai: map(k.selesai) }));
   let kata = sel.kata.map((k) => ({ w: k.w, kalimat: k.kalimat, mulai: map(k.mulai), selesai: Math.max(map(k.mulai) + 0.05, map(k.selesai)) }));
   // jeda tambahan sebelum kalimat tertentu (misalnya sebelum puncak): sisipkan hening, geser waktu sesudahnya
-  if (Array.isArray(opsi.jedaTambahan) && opsi.jedaTambahan.some((v) => v > 0)) {
-    const sisip = []; kal.forEach((k, i) => { const e = Number(opsi.jedaTambahan[i]) || 0; if (e > 0 && i > 0) sisip.push({ t: Math.max(0, k.mulai - 0.06), e }); });
+  // opsi.celahMinimal[i] = celah hening total (detik) yang diinginkan sebelum kalimat i; kekurangan dari celah nyata ditambahkan (celah nyata antarkalimat bervariasi 0 sampai 0,8 dtk)
+  if ((Array.isArray(opsi.jedaTambahan) && opsi.jedaTambahan.some((v) => v > 0)) || (Array.isArray(opsi.celahMinimal) && opsi.celahMinimal.some((v) => v > 0))) {
+    const sisip = []; kal.forEach((k, i) => { let e = Number(opsi.jedaTambahan && opsi.jedaTambahan[i]) || 0; const m = Number(opsi.celahMinimal && opsi.celahMinimal[i]) || 0; if (m > 0 && i > 0) e = Math.max(e, m - Math.max(0, k.mulai - kal[i - 1].selesai)); if (e > 0.02 && i > 0) sisip.push({ t: Math.max(0, k.mulai - 0.06), e }); });
     if (sisip.length) {
       const total = sisip.reduce((a, b) => a + Math.round(b.e * SR), 0); const y2 = new Float32Array(y.length + total); let o = 0, pz = 0;
       for (const sp of sisip) { const i = Math.min(y.length, Math.floor(sp.t * SR)); y2.set(y.subarray(pz, i), o); o += i - pz; o += Math.round(sp.e * SR); pz = i; }
@@ -440,6 +441,18 @@ function buatSfx(jenis, benih = 1, durasi) {
     case 'gemuruh': { const lp = biquad('lp', 110, 0.8); return buat(3.5, (t) => { const e = Math.pow(Math.sin(Math.PI * Math.min(1, t / 3.5)), 1.5) * (0.7 + 0.3 * Math.sin(t * 9)); return lp(r() * 2 - 1) * 5 * e * 0.5; }); }
     case 'seret': { const lp = biquad('lp', 650, 0.7), hp = biquad('hp', 90, 0.7); return buat(2.6, (t) => { const e = Math.pow(Math.sin(Math.PI * Math.min(1, t / 2.6)), 0.8); const gerak = 0.45 + 0.55 * Math.abs(Math.sin(t * 7.3 + Math.sin(t * 2.1) * 2)); return hp(lp(r() * 2 - 1)) * e * gerak * 1.6; }); }
     case 'getar': return buat(1.6, (t) => { let s = 0; for (const a of [0.05, 0.55, 1.05]) { const d = t - a; if (d >= 0 && d < 0.4) s += (Math.sin(2 * Math.PI * 170 * d) + 0.5 * Math.sin(2 * Math.PI * 340 * d) + 0.2 * Math.sign(Math.sin(2 * Math.PI * 85 * d))) * Math.min(1, d / 0.01) * Math.min(1, (0.4 - d) / 0.05) * 0.45; } return s; });
+    case 'tok': { const bp = biquad('bp', 1100, 1.1); return buat(0.32, (t) => Math.sin(2 * Math.PI * (150 + 70 * Math.exp(-t * 45)) * t) * Math.exp(-t * 26) * 0.95 + bp(r() * 2 - 1) * Math.exp(-t * 75) * 0.8); }
+    case 'pita': { // kaset berhenti: putaran melambat (nada dan desis ikut turun), lalu "klak" mekanis. Awal sudah berjalan, bukan nada murni.
+      const T = 0.85, lp = biquad('lp', 4200, 0.7), bpD = biquad('bp', 3200, 0.9), bpK = biquad('bp', 1700, 1.4); let ph1 = 0, ph2 = 0, ph3 = 0, phM = 0;
+      return buat(1.35, (t) => {
+        const sp = t < T ? Math.pow(1 - t / T, 1.7) : 0; const fl = 1 + 0.018 * Math.sin(2 * Math.PI * 5.3 * t) + 0.01 * Math.sin(2 * Math.PI * 11.7 * t); // goyangan tape (wow/flutter)
+        ph1 += 2 * Math.PI * 150 * sp * fl / SR; ph2 += 2 * Math.PI * 300 * sp * fl / SR; ph3 += 2 * Math.PI * 450 * sp * fl / SR; phM += 2 * Math.PI * 62 * sp / SR;
+        const isi = (Math.sin(ph1) * 0.5 + Math.sin(ph2) * 0.28 + Math.sin(ph3) * 0.14) * Math.min(1, sp * 1.6) * 0.5; // isi rekaman yang diputar
+        const desis = bpD(r() * 2 - 1) * (0.05 + 0.22 * sp); const motor = Math.sin(phM) * 0.16 * sp; // desis pita + dengung motor
+        const tk = t - T; let klak = 0; if (tk >= 0 && tk < 0.25) klak = bpK(r() * 2 - 1) * Math.exp(-tk * 120) * 0.9 + Math.sin(2 * Math.PI * 78 * tk) * Math.exp(-tk * 22) * 0.55;
+        const ekor = t >= T ? (r() * 2 - 1) * 0.012 * Math.exp(-(t - T) * 9) : 0;
+        return lp(isi + desis + motor) + klak + ekor;
+      }); }
     case 'klik': { const bp = biquad('bp', 2600, 2); return buat(1.0, (t) => { let s = 0; const d1 = t - 0.05; if (d1 >= 0 && d1 < 0.03) s += bp(r() * 2 - 1) * Math.exp(-d1 * 160) * 1.6; const d2 = t - 0.14; if (d2 >= 0 && d2 < 0.35) s += Math.sin(2 * Math.PI * 95 * d2) * Math.exp(-d2 * 18) * 0.8; return s; }); }
     case 'ayam': { let ph = 0; const seg = [[0.0, 0.35, 520, 880], [0.4, 0.85, 700, 980], [0.9, 1.9, 760, 420]]; return buat(2.2, (t) => { let f = 0, e = 0; for (const [a, b, f0, f1] of seg) if (t >= a && t < b) { const p = (t - a) / (b - a); f = f0 + (f1 - f0) * p + 40 * Math.sin(t * 40); e = Math.sin(Math.PI * Math.pow(p, 0.6)); } ph += 2 * Math.PI * f / SR; return (Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.3 * Math.sin(3 * ph)) * e * 0.28; }); }
     default: return new Float32Array(1);
@@ -460,8 +473,11 @@ function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx =
   const env = new Float32Array(n); let e = 0; const aA = Math.exp(-1 / (0.015 * SR)), aR = Math.exp(-1 / (0.3 * SR));
   for (let i = 0; i < n; i++) { const v = i < narasi.length ? Math.abs(narasi[i]) : 0; e = v > e ? aA * e + (1 - aA) * v : aR * e + (1 - aR) * v; env[i] = e; }
   const pk = persentil(env.filter((_, i) => i % 97 === 0 && env[i] > 0.003), 0.9) || 0.1;
+  // penurunan suara narasi sesaat di sekitar efek penting (s.duck = detik), supaya bunyinya tidak tertutup suara narator
+  const gN = new Float32Array(n).fill(1);
+  (sfx || []).filter((s2) => s2.duck).forEach((s2) => { const a0 = Math.floor(s2.t * SR), a1 = Math.min(n, Math.floor((s2.t + s2.duck) * SR)), fd = Math.floor(0.06 * SR); for (let i = Math.max(0, a0 - fd); i < a1 + fd && i < n; i++) { const k = Math.min(1, (i - (a0 - fd)) / fd, (a1 + fd - i) / fd); gN[i] = Math.min(gN[i], 1 - (s2.duckDalam || 0.55) * Math.max(0, k)); } });
   for (let i = 0; i < n; i++) {
-    const v = i < narasi.length ? narasi[i] : 0;
+    const v = i < narasi.length ? narasi[i] * gN[i] : 0;
     let l = v, r = v;
     if (bgm) { const duck = 1 - 0.62 * Math.min(1, env[i] / pk); const g = volBgm * duck; l += (bgm[0][i] || 0) * g; r += (bgm[1][i] || 0) * g; }
     L[i] = l; R[i] = r;

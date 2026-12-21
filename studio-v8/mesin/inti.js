@@ -12,7 +12,7 @@
 
   // ---------------------------------------------------------------- tema
   M.TEMA = {
-    font: { tebal: 'Archivo Black', judul: 'Anton', isi: 'Poppins' },
+    font: { tebal: 'Archivo Black', judul: 'Anton', isi: 'Poppins', mesin: 'Special Elite' },
     warna: {
       malam: '#111A2E', navy: '#1B2A4A', biru: '#2F6FED', biruMuda: '#7FB8FF',
       kuning: '#FFC93C', oranye: '#FF8A3D', merah: '#FF4D4D', merahTua: '#C62E3A',
@@ -233,11 +233,13 @@
     const sc = tenang ? lerp(0.96, 1, E.outC(clamp(lt / 0.3, 0, 1))) : lerp(0.82, 1, E.outBack(clamp(lt / 0.16, 0, 1)));
     const y = env.takarirY || 1330;
     ctx.save();
-    const UK = tenang ? 64 : 86;
-    ctx.font = T.font(UK, 'tebal');
+    const sn = env.story.profil === 'senter'; // Senter: huruf mesin tik di atas gelap
+    const JN = sn ? 'mesin' : 'tebal';
+    const UK = sn ? 54 : tenang ? 64 : 86;
+    ctx.font = T.font(UK, JN);
     const kataT = aktif.kata.map((k) => k.w.toUpperCase().replace(/[“”"()]/g, '').replace(/[.,;:]+$/, ''));
     const lebarSpasi = tenang ? 22 : 30;
-    const lebar = kataT.map((w) => ctx.measureText(w).width * 1.1);
+    const lebar = kataT.map((w) => ctx.measureText(w).width * (sn ? 1.04 : 1.1));
     let total = lebar.reduce((a, b) => a + b, 0) + lebarSpasi * (kataT.length - 1);
     let skalaMuat = total > 940 ? 940 / total : 1;
     const np = env.story.namaPenutur; const pen = aktif.kata[0] && aktif.kata[0].penutur;
@@ -250,13 +252,13 @@
       const sudah = t >= k.selesai;
       const pk = clamp((t - k.mulai) / 0.12, 0, 1);
       const angkat = on ? E.outBack(pk) : 0;
-      const warna = tenang ? (on ? '#FFE0AE' : '#F1EAE0') : k.tekan ? M.TEMA.warna.oranye : on ? (k.penutur === 'manusia' ? '#74C0FC' : M.TEMA.warna.kuning) : '#FFFFFF';
+      const warna = sn ? (on ? '#F3D9A4' : '#D9CDB4') : tenang ? (on ? '#FFE0AE' : '#F1EAE0') : k.tekan ? M.TEMA.warna.oranye : on ? (k.penutur === 'manusia' ? '#74C0FC' : M.TEMA.warna.kuning) : '#FFFFFF';
       ctx.save();
       ctx.translate(x + w / 2, 0);
       const s2 = tenang ? 1 : 1 + 0.12 * angkat * (on ? 1 : 0);
       ctx.scale(s2, s2); ctx.rotate(tenang ? 0 : on ? -0.02 * angkat : 0);
       ctx.globalAlpha = sudah || on ? 1 : 0.92;
-      T.tulis(ctx, kataT[i], 0, 0, { ukuran: UK, warna, tepi: '#0a0808', tepiLebar: tenang ? 12 : 16, bayang: 'rgba(0,0,0,.65)', by: tenang ? 5 : 9 });
+      T.tulis(ctx, kataT[i], 0, 0, { ukuran: UK, jenis: JN, warna, tepi: '#0a0808', tepiLebar: sn ? 9 : tenang ? 12 : 16, bayang: 'rgba(0,0,0,.65)', by: tenang ? 5 : 9 });
       ctx.restore();
       x += w + lebarSpasi;
     }
@@ -300,7 +302,7 @@
     const t = env.t; const akhir = h.selesai || 2.8;
     if (t > akhir + 0.25) return;
     if (h.gaya === 'pov' || h.gaya === 'cctv') { hookPov(ctx, h, t, akhir, env.story); return; }
-    if (h.gaya === 'judul') { hookJudul(ctx, h, t, akhir); return; }
+    if (h.gaya === 'judul') { (env.story.profil === 'senter' ? hookJudulSenter : hookJudul)(ctx, h, t, akhir, env.story); return; }
     const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
     const sc = lerp(1.6, 1, E.outBack(pIn)) * lerp(1, 0.6, E.inQ(pOut));
     ctx.save();
@@ -336,8 +338,53 @@
     ctx.restore();
   };
 
+  // ---------------------------------------------------------------- identitas Senter: tinta, kertas, mesin tik
+  const KERTAS = '#E6D8BC';
+  // coretan tinta bergetar (tetap sama tiap frame): garis dari (x0,y0) ke (x1,y1) dengan sedikit goyang
+  function coret(ctx, x0, y0, x1, y1, lebar, warna, benih) {
+    const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / 38)); ctx.save(); ctx.strokeStyle = warna; ctx.lineWidth = lebar; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+    for (let i = 0; i <= n; i++) { const f = i / n; const g = M.derau(benih + i * 1.7, 3) * lebar * 0.55; ctx.lineTo(lerp(x0, x1, f) + g * 0.4, lerp(y0, y1, f) + g); }
+    ctx.stroke(); ctx.restore();
+  }
+  /** Cap stempel Senter: bingkai coretan ganda, label kecil di atas, nama besar di bawah. */
+  M.gambarStempel = function (ctx, label, nama, x, y, o = {}) {
+    const k = o.skala || 1; const a = o.alpha == null ? 0.9 : o.alpha;
+    ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(o.rot == null ? -0.035 : o.rot); ctx.scale(k, k);
+    ctx.font = T.font(22, 'mesin'); const wl = ctx.measureText(label).width;
+    ctx.font = T.font(40, 'mesin'); const wn = ctx.measureText(nama).width;
+    const w = Math.max(wl + 20, wn) + 44, h = 98; const c = o.warna || KERTAS;
+    coret(ctx, 0, 0, w, 0, 3.5, c, 1); coret(ctx, w, 0, w, h, 3.5, c, 5); coret(ctx, w, h, 0, h, 3.5, c, 9); coret(ctx, 0, h, 0, 0, 3.5, c, 13);
+    coret(ctx, 7, 7, w - 7, 6, 1.6, c, 21); coret(ctx, w - 6, 8, w - 7, h - 7, 1.6, c, 25); coret(ctx, w - 7, h - 6, 6, h - 7, 1.6, c, 29); coret(ctx, 7, h - 7, 6, 8, 1.6, c, 33);
+    ctx.fillStyle = o.warnaTeks || c; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = T.font(22, 'mesin'); try { ctx.letterSpacing = '4px'; } catch (e) { /* abaikan */ } ctx.fillText(label, w / 2, 29);
+    ctx.font = T.font(40, 'mesin'); try { ctx.letterSpacing = '2px'; } catch (e) { /* abaikan */ } ctx.fillText(nama, w / 2, 67);
+    ctx.restore();
+  };
+  function hookJudulSenter(ctx, h, t, akhir) {
+    const a = E.inOutS(clamp(t / 1.2, 0, 1)) * (1 - E.inOutS(clamp((t - akhir + 0.9) / 0.9, 0, 1)));
+    if (a <= 0) return;
+    ctx.save(); ctx.globalAlpha = a * 0.72; ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, M.W, M.H); ctx.restore(); // gelapkan gambar di belakang judul
+    ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const label = String(h.label || '').toUpperCase(); ctx.font = T.font(30, 'mesin'); try { ctx.letterSpacing = '10px'; } catch (e) { /* abaikan */ }
+    ctx.fillStyle = '#C9594E'; ctx.fillText(label, M.W / 2 + 5, 690);
+    try { ctx.letterSpacing = '0px'; } catch (e) { /* abaikan */ }
+    const isi = String(h.teks || '').toUpperCase(); const fit = T.pas(ctx, isi, 880, 440, 92, 48, 'mesin', 1.22);
+    ctx.font = T.font(fit.u, 'mesin'); ctx.fillStyle = KERTAS; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 14;
+    const n = fit.baris.length;
+    fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(M.W / 2, 870 + (i - (n - 1) / 2) * fit.u * 1.22); ctx.rotate((i % 2 ? 0.008 : -0.008)); ctx.fillText(b, 0, 0); ctx.restore(); });
+    ctx.shadowBlur = 0;
+    const yb = 870 + (n / 2) * fit.u * 1.22 + 26; const lw = Math.min(520, 120 + fit.u * 4);
+    coret(ctx, M.W / 2 - lw / 2, yb, M.W / 2 + lw / 2, yb + 4, 5, '#8F2B24', 41);
+    ctx.restore();
+  }
+
   // ---------------------------------------------------------------- bug merek (pojok)
   M.gambarMerek = function (ctx, env) {
+    if (env.story.profil === 'senter') { // Senter punya cap sendiri, bukan pil Satir
+      const a0 = clamp(env.t / 0.5, 0, 1); const thump = 1 + 0.18 * (1 - E.outC(clamp(env.t / 0.3, 0, 1)));
+      M.gambarStempel(ctx, (env.story.labelKonten || 'HOROR PENDEK').toUpperCase(), (env.story.channel || 'Tersorot').toUpperCase(), 64, 290, { alpha: 0.86 * a0, skala: 0.8 * thump });
+      return;
+    }
     // filosofi merek: [KABAR SATIR] = jenis konten, SETENGAH SADAR = nama akun
     const nama = (env.story.channel || 'Setengah Sadar').toUpperCase();
     const label = (env.story.labelKonten || 'KABAR SATIR').toUpperCase();
@@ -521,7 +568,7 @@
     if (story.filter === 'cctv' && M.filterCctv) M.filterCctv(ctx, { t, story });
     const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && story.hook.gaya !== 'judul' && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
     if (!opsi.tanpaEfek) M.gambarEfek(ctx, envL);
-    M.gambarMerek(ctx, envL);
+    if (!opsi.tanpaMerek) M.gambarMerek(ctx, envL);
     if (!opsi.tanpaHook) M.gambarHook(ctx, envL);
     if (!opsi.tanpaTakarir) M.gambarTakarir(ctx, envL);
     ctx.restore();

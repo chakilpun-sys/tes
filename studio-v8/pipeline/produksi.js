@@ -49,7 +49,13 @@ async function main() {
     } else {
       const fCache = path.join(AKAR, '.cache', `naskah-${String(jobId).replace(/[^\w-]/g, '_')}.json`);
       let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
-      if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
+      if (setelan.naskahFile && prof.pendongeng) {
+        // naskah manual dari pemilik (berkas teks di repo), tanpa Gemini teks
+        const fNas = path.resolve(AKAR, String(setelan.naskahFile));
+        if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
+        await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
+        hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof);
+      } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache;
       } else {
         await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
@@ -115,7 +121,7 @@ async function main() {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
-    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0) } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
+    const nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: require('./kejadian').celahKejadian(naskah.kalimat) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo });
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
     // pemeriksa singkron: pengenal suara (Whisper) sebagai pembanding independen untuk waktu kata. Gagal/beda jauh = autopilot menahan video.
     let sinkron;

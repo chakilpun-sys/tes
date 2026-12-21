@@ -286,11 +286,12 @@ function ratakanCerita(n, prof) {
     b.kalimat.map((k) => (typeof k === 'string' ? { teks: k } : k)).filter((k) => k && typeof k.teks === 'string' && k.teks.trim()).forEach((k, ki) => {
       let teks = k.teks.replace(/[“”"«»]/g, '').replace(/\s+/g, ' ').replace(/%/g, ' persen').trim();
       if (!/[.!?…]$/.test(teks)) teks += '.';
-      kalimat.push({ teks, bagian: bi, jeda: String(k.jeda || '').toLowerCase().replace(/[\s-]+/g, '_'), tekan: Array.isArray(k.tekan) ? k.tekan : k.tekan ? String(k.tekan).split(/\s*,\s*/) : [], sfx: Array.isArray(k.sfx) ? k.sfx : k.sfx ? [String(k.sfx)] : [], nada: String(k.nada || '').toLowerCase().trim(), arahan: ki === 0 ? (b.adegan && typeof b.adegan === 'object' ? b.adegan : {}) : undefined });
+      kalimat.push({ teks, bagian: bi, jeda: String(k.jeda || '').toLowerCase().replace(/[\s-]+/g, '_'), tekan: Array.isArray(k.tekan) ? k.tekan : k.tekan ? String(k.tekan).split(/\s*,\s*/) : [], sfx: Array.isArray(k.sfx) ? k.sfx : k.sfx ? [String(k.sfx)] : [], nada: String(k.nada || '').toLowerCase().trim(), aksi: Array.isArray(k.aksi) ? k.aksi : [], arahan: ki === 0 ? (b.adegan && typeof b.adegan === 'object' ? b.adegan : {}) : undefined });
     });
   });
   if (kalimat.length < 8) throw new Error('Cerita terlalu pendek (' + kalimat.length + ' kalimat)');
   if (kalimat.length > 34) { kalimat.length = 34; catatan.push('kalimat dipotong ke 34'); }
+  if (prof.visual === 'senter') require('./kejadian').lengkapiAksi(kalimat); // kejadian dari teks bila penulis tidak menyebutkan (semua jalur naskah)
   n.kalimat = kalimat; delete n.bagian;
   n.tagar = Array.from(new Set([prof.tagarWajib, ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
   const akh = prof.akhiranJudul.replace(/^\s*\|\s*/, '');

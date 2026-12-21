@@ -468,3 +468,51 @@ Dev 2 mulai mengerjakan bagian 3D secara aktif, tanpa menunggu pekerjaan Senter 
 ### 21 Desember 2026 (malam) — Penilaian pemilik atas video uji Senter (naskah manual "kaset")
 
 Run 50815107967 (cabang `fitur/naskah-manual`): narasi 132 dtk, 261 kata, sinkron lolos (237/261 kata cocok), render 516 dtk, status uji_gaya. Penilaian pemilik: "lumayan"; jeda ada, intonasi lumayan oke. Batas yang diterima: TTS gratis tidak bisa berbisik atau tertawa realistis. Visual belum digarap (tidak ada gambar kaset). Suara dan SFX Senter dianggap cukup untuk sekarang; fokus berikutnya naskah tahap 3 dan visual peristiwa. Jalur naskah manual masih di cabang, belum digabung ke main.
+
+### 21 Desember 2026 (malam) — Jalur naskah manual (Dev 1, cabang `fitur/naskah-manual`)
+
+**Status:** DIBUAT DAN DIUJI LOKAL SAJA; BELUM DIJALANKAN DI ACTIONS; BELUM DI MAIN
+
+Karena kuota teks Gemini habis, pemilik menulis naskah uji sendiri (`studio-v8/contoh/naskah-manual-kaset.txt`). Ditambah `pipeline/naskah-manual.js` dan satu cabang di `produksi.js`: bila `setelan.naskahFile` terisi dan profil pendongeng, naskah dibaca dari berkas itu tanpa Gemini teks. Arahan adegan dibuat sederhana oleh kode (benda dari kata kunci, cahaya hangat lalu dingin, SFX dari kata kunci). Satir dan jalur lama tidak berubah.
+
+Diuji lokal: naskah terbaca (24 kalimat, 261 kata, 8 bagian) dan storyboard terbentuk (8 adegan). Belum teruji: suara dan render nyata. Batasan: mesin visual Senter belum punya gambar kaset atau tape recorder, jadi adegan memakai benda terdekat (pintu, rumah, ponsel, ranjang) atau bayangan.
+
+Cara menjalankan: workflow `studio-v8-produksi.yml` pada cabang `fitur/naskah-manual`, setelan `{"profil":"senter","naskahFile":"contoh/naskah-manual-kaset.txt"}`.
+
+
+### 21 Desember 2026 (malam) — Senter: visual peristiwa, irisan pertama (cabang `fitur/senter-peristiwa`)
+
+**Status:** DIKERJAKAN DAN DIUJI LOKAL (gambar diam); video uji menyusul; BELUM DI MAIN
+
+Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisan pertama: `aksi` (ketuk, getar, berhenti) per kalimat, waktunya diambil dari waktu kata narasi; benda bereaksi tepat saat kata diucapkan, senter berpindah ke benda yang beraksi, dan benda baru `kaset` (perekam kaset, gulungan berputar lalu berhenti). Kosakata tertutup di `storyboard.js` (aksi di luar daftar dibuang). Sumber aksi saat ini: kata kunci di `naskah-manual.js` (tanpa AI). Belum dikerjakan: aksi dari sutradara AI untuk jalur otomatis (prompt `profil.js`), sosok yang berakting, lebih banyak benda dan aksi. Satir tidak berubah.
+
+### 2026-12-21 23.4x — Identitas Senter (cabang fitur/senter-peristiwa)
+- Atas persetujuan pemilik ("kerjakan dengan niat"): Senter punya tampilan sendiri, hanya aktif bila profil = senter. Satir dan Bayang tidak berubah.
+- Diganti untuk Senter: lencana jadi cap goresan tinta (kiri atas, y=290), kartu judul pembuka (huruf mesin tik, garis tinta merah, latar digelapkan), subtitle (huruf mesin tik krem), sampul (judul mesin tik + cap, tanpa lencana ganda). Font baru: Special Elite (lisensi Apache 2.0, ada di aset/font).
+- Uji: 6 frame + sampul Satir dirender sebelum dan sesudah, hasilnya identik piksel demi piksel. Frame Senter dicek dengan mata (judul, isi, sampul).
+- Belum diubah (butuh izin pemilik, file bersama/produksi): `posting.js deskripsi()` menempelkan "Konten ini SATIR/parodi..." ke SEMUA video, termasuk Senter. Usul: pesan per profil.
+- Belum teruji: tampilan di video penuh hasil Actions (hanya frame diam lokal).
+- 2026-12-21 23.2x — `posting.js deskripsi()`: profil senter/bayang kini memakai catatan "Cerita fiksi...", Satir dan profil tanpa nama tetap kalimat satir yang sama persis (diuji 4 kasus). Disetujui pemilik ("itu bagian kecil"). Belum teruji pada posting nyata.
+
+### 2026-12-22 05.xx — Senter: suara, visual bercerita, nama (cabang fitur/senter-peristiwa)
+- Atas arahan pemilik ("putuskan sendiri, audit, riset, tes, baru lapor"). Umpan balik video uji: efek minim, hanya jangkrik, tak ada ketukan, visual berulang, label ambigu.
+- Audit nyata (dari artefak run 50843844444): hanya 5 efek suara (3 ketuk dari kata kunci, jangkrik penuh, angin); tak ada dengung/detak/merah; kaset muncul di 11 dari 20 adegan; kejadian layar tidak memicu bunyi.
+- Suara (khusus visual=senter, Bayang/Satir tak berubah): `rencanaSfxSenter` (storyboard.js): ketukan/getar/berhenti dibunyikan tepat di kata kejadian (tok x3 selang 0,34 dtk, getar, pita berhenti + klik), hening sebelum ketukan dan sebelum cahaya merah pertama, satu hentakan, dentang di akhir, latar bertingkat (jangkrik berhenti mendadak di ketukan pertama; angin, dengung, detak naik 3 tingkat). audio.js: bunyi baru `tok`, `pita`; narasi diturunkan sesaat di efek penting (hanya bila ditandai, jadi Satir tak berubah).
+- Pengukuran (narasi asli + campuran mentah): latar vs narasi awal -16 dB, tengah -11, puncak -6; puncak ketukan sekitar -5 dB (sebelumnya terpotong 0 dB, sudah diturunkan).
+- Visual: benda baru `penjaga` (siluet manusia, pose berdiri/mendekat/mundur/beku/duduk/menoleh), `tulisan`, `denah`, `teras`; naskah-manual: pose dari kata kerja, variasi (benda tak diulang >=4x dari 5 adegan, tukar sisi/sudut bila sama), cahaya merah hanya di 3 puncak (pertama + dua terakhir), adegan pendek digabung hanya bila <2,2 dtk (Senter).
+- Nama: label "HOROR PENDEK", nama "Tersorot" (sebelumnya "CERITA SERAM"/"Senter"). Riset: "Senter" bentrok dengan pencarian lampu senter; "Lentera Malam" (podcast horor populer) dan "Kisah ..." sudah ramai; "Remang" sudah dipakai serial horor Malaysia. Ketersediaan handle di YouTube/TikTok/IG BELUM bisa dicek dari sini (pemilik perlu mengecek). Bayang masih memakai label "CERITA SERAM".
+- Satir: 6 frame + sampul identik piksel demi piksel setelah semua perubahan.
+- Belum teruji: video penuh dengan suara baru (uji Actions menyusul), jalur Gemini-direktur belum menghasilkan aksi/pose.
+
+### 2026-12-22 05.5x — Senter: efek tak lagi menabrak narator, kaset natural, jalur umum untuk autopilot (cabang fitur/senter-peristiwa)
+- Umpan balik pemilik atas video uji 50907545537: ketukan dan kaset berhenti menabrak suara narator, bunyi kaset kurang natural; perbaikan harus berlaku untuk naskah lain (autopilot), bukan hanya naskah uji.
+- Sebab: bunyi kejadian ditaruh di kata kejadian, saat narator masih bicara (hanya diredam sebagian). Perbaikan di tingkat mesin, bukan naskah:
+  - modul baru `pipeline/kejadian.js`: kejadian (ketuk, getar, berhenti) dikenali dari TEKS kalimat untuk semua jalur naskah (manual maupun Gemini; dipanggil di `ratakanCerita` bila penulis tak mengisi `aksi`). Menolak kalimat pengandaian ("kalau ... berhenti"), pengingkaran ("tidak ada ketukan") dan "ketukan itu berhenti".
+  - celah: `produksi.js` menambah jeda sebelum kalimat sesudah kalimat berkejadian (`jedaKejadian`), sehingga ada celah hening selebar yang dibutuhkan; `storyboard.js` menaruh bunyi (dan animasinya) berurutan di celah itu; pergantian adegan menunggu kejadian selesai. Kalimat sangat panjang (kata kejadian > 4,5 dtk dari ujung) tetap di katanya dan narasi dibisukan ~93%.
+  - anggaran: maksimal ±11 dtk jeda tambahan per video (prioritas: kaset berhenti dan ketukan di atas getar), supaya durasi tidak melonjak dan tidak membosankan.
+  - suara kaset (`pita` di audio.js) ditulis ulang: putaran melambat (nada, desis, dengung motor turun, goyangan wow/flutter) lalu "klak" mekanis; klik terpisah dihapus. Ketukan: tiga ketukan berjarak tak rata (0,37 dan 0,34 dtk) dengan kekerasan berbeda.
+  - prompt sutradara AI Senter (`profil.js`) kini mengenal penjaga + pose, tulisan, denah, teras, `aksi`, dan aturan variasi; naskah-manual: kosakata benda lebih umum (catatan, surat, penginapan, kunci), benda penetral berputar menggantikan "bayangan" sebagai isi bila kalimat tak menyebut benda.
+- Uji: narasi asli diproses lewat `olahNarasi` dengan jeda kejadian: 7 kejadian, semuanya di celah (energi narasi di jendela bunyi ≈ 0, 0 bentrok dari 7); puncak campuran 0,84 (tak terpotong); naskah kedua yang berbeda (penginapan, jendela, ponsel) menghasilkan kejadian dan adegan wajar. Satir: 6 frame + sampul identik piksel.
+- Belum teruji: pendengaran manusia (suara kaset baru hanya diukur), video penuh hasil Actions dengan perubahan ini, jalur Gemini-direktur memakai `aksi` baru (prompt baru belum dicoba di kuota Gemini).
+- 2026-12-22 05.5x (lanjutan) — Uji Actions 50912195473 dan 50914472704 (naskah kaset, video penuh): pemilik menilai video uji ke-3 "sudah bagus, lebih layak dari sebelumnya". Pengukuran pada garis waktu kalimat nyata: celah hasil `olahNarasi` rata-rata 0,3-0,5 dtk lebih sempit dari target (celah nyata antarkalimat bervariasi 0-0,8 dtk), jadi jeda kini dihitung dari celah nyata (`celahMinimal` di audio.js) dan pengaman dinaikkan ke 0,45 dtk. Run ke-4: 5 dari 7 kejadian punya sisa celah >= 0,1 dtk; 2 kejadian "berhenti" masuk ke ekor senyap bunyinya (tak terdengar bentrok menurut hitungan, belum didengar manusia). Pengaman 0,45 belum diuji ulang di Actions.
+- Kesiapan umum (bukan hanya naskah uji): kejadian, celah, anggaran jeda, pose/benda tak bergantung naskah tertentu; naskah kedua (penginapan) diuji lokal. Belum: jalur Gemini-direktur dengan prompt baru (kuota reset sekitar 15.00 WIB), autopilot TIDAK diaktifkan (perlu persetujuan pemilik tersendiri).

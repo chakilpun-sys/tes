@@ -11,6 +11,7 @@
   'use strict';
   const M = root.MESIN; const G = M.g; const E = M.ease; const { clamp, lerp, inv } = M; const A = M.ADEGAN;
   const INK = '#1a1410';
+  const AMBIEN = 0.09; // terang gambar di luar sorot (riset: 5-12%)
   const OX = 210, OY = 240; // lapisan kerja 1500x2400, titik asal layar ada di (OX,OY)
 
   const TINT = { hangat: '#ffe3b0', dingin: '#bcd0ff', merah: '#ff8f7c' };
@@ -181,10 +182,73 @@
     sapu(P, t) {
       gar(P, [[0, -320], [0, 100]], { w: 12, warna: '#6a5232' }); const bulu = [[-18, 100], [18, 100], [70, 300], [-70, 300]]; isi(P, bulu, '#a08a52'); arsir(P, bulu, { gap: 9, a: 0.5, sudut: 1.5 }); gar(P, bulu, { tutup: true, w: 6 });
     },
+    kaset(P, t, o) {
+      // perekam kaset tua: dua gulungan berputar; berhenti pada saat o.henti (detik absolut) bila ada
+      const tt = Number.isFinite(o.henti) ? Math.min(t, o.henti) : t; const a = tt * 3.4;
+      const badan = kotak(-230, -150, 460, 300); isi(P, badan, '#8a8f93'); arsir(P, badan, { gap: 16, a: 0.25 }); gar(P, badan, { tutup: true, w: 9 });
+      const jendela = kotak(-175, -105, 350, 150); isi(P, jendela, '#2b2724'); gar(P, jendela, { tutup: true, w: 7 });
+      for (const cx of [-85, 85]) {
+        isi(P, bulat(cx, -30, 52, 52, 20), '#d9d2c0'); gar(P, bulat(cx, -30, 52, 52, 20), { tutup: true, w: 6 });
+        for (let k = 0; k < 6; k++) { const s = a + (k * Math.PI) / 3; gar(P, [[cx, -30], [cx + Math.cos(s) * 44, -30 + Math.sin(s) * 44]], { w: 5 }); }
+        isi(P, bulat(cx, -30, 11, 11, 10), INK);
+      }
+      gar(P, [[-85, 22], [85, 22]], { w: 5 }); gar(P, [[-137, -30], [-120, 22]], { w: 4 }); gar(P, [[137, -30], [120, 22]], { w: 4 });
+      for (let i = 0; i < 5; i++) { const bx = -170 + i * 70; isi(P, kotak(bx, 78, 56, 44), i === 1 ? '#c79a3c' : '#5a5f63'); gar(P, kotak(bx, 78, 56, 44), { tutup: true, w: 5 }); }
+      if (!Number.isFinite(o.henti) || t < o.henti) for (let k = 0; k < 3; k++) { const ph = (t * 1.6 + k / 3) % 1; gar(P, [[255 + ph * 60, -40 - ph * 30], [275 + ph * 60, -10], [255 + ph * 60, 20 + ph * 30]], { w: 5, warna: 'rgba(26,20,16,' + (0.7 * (1 - ph)).toFixed(2) + ')' }); }
+    },
     bayangan(P, t) {
       const badan = [[-50, 330], [-60, 40], [-84, -120], [-44, -200], [-34, -260], [34, -260], [44, -200], [84, -120], [60, 40], [50, 330]];
       isi(P, badan, INK); gar(P, badan, { tutup: true, w: 5 }); isi(P, bulat(0, -300, 52, 62, 16), INK);
       for (const dx of [-17, 17]) isi(P, bulat(dx, -300, 9, 13, 8), '#f4efe2');
+    },
+    // manusia bersiluet (tanpa wajah): pose = berdiri | mendekat | mundur | beku | duduk | menoleh
+    penjaga(P, t, o) {
+      const pose = o.pose || 'berdiri'; const c = P.c;
+      const napas = Math.sin(t * 1.9) * 4; let gx = 0, rot = 0, kepala = 0, lenganA = 0.15, lenganB = 0.15, kaki = 0;
+      if (pose === 'mendekat') { const ph = t * 3.4; gx = Math.sin(ph) * 10; rot = 0.07; kaki = Math.sin(ph) * 38; lenganA = 0.15 + Math.sin(ph) * 0.5; lenganB = 0.15 - Math.sin(ph) * 0.5; kepala = 0.05; }
+      else if (pose === 'mundur') { rot = -0.17 + Math.sin(t * 7) * 0.012; lenganA = 2.3; lenganB = 2.1; kaki = 30; kepala = -0.12; }
+      else if (pose === 'beku') { gx = Math.sin(t * 17) * 1.6; lenganA = 0.05; lenganB = 0.05; kepala = 0.16; rot = 0.02; }
+      else if (pose === 'menoleh') { kepala = Math.sin(t * 1.1) * 0.35 + 0.2; lenganB = 0.6; }
+      const warna = '#2a1f16';
+      c.save(); c.translate(gx, 0); c.rotate(rot);
+      if (pose === 'duduk') {
+        const badan = [[-70, 250], [-80, 60], [-60, -90], [-26, -150], [26, -150], [60, -90], [80, 60], [70, 250]];
+        isi(P, badan, warna); arsir(P, badan, { gap: 12, a: 0.3, warna: '#d8c9a8' }); gar(P, badan, { tutup: true, w: 6 });
+        const lutut = [[-80, 250], [-20, 120], [150, 140], [200, 250]]; isi(P, lutut, warna); gar(P, lutut, { tutup: true, w: 6 });
+        const kpl = bulat(10, -215 + napas * 0.5, 50, 58, 16, 0.25); isi(P, kpl, warna); gar(P, kpl, { tutup: true, w: 6 });
+        c.restore(); return;
+      }
+      isi(P, [[-48, 110], [-40, 250 + kaki * 0.3], [-4, 250 + kaki * 0.3], [0, 110]], warna); isi(P, [[48, 110], [40, 250 - kaki * 0.3], [4, 250 - kaki * 0.3], [0, 110]], warna);
+      gar(P, [[-40, 250 + kaki * 0.3], [-4, 250 + kaki * 0.3]], { w: 6 }); gar(P, [[40, 250 - kaki * 0.3], [4, 250 - kaki * 0.3]], { w: 6 });
+      const badan = [[-58, 120 + napas * 0.4], [-66, -60], [-52, -150], [-24, -178], [24, -178], [52, -150], [66, -60], [58, 120 + napas * 0.4]];
+      isi(P, badan, warna); arsir(P, badan, { gap: 12, a: 0.28, warna: '#d8c9a8' }); gar(P, badan, { tutup: true, w: 6 });
+      for (const [sx, ao] of [[-1, lenganA], [1, lenganB]]) {
+        const L = 150, bx = sx * 62, by = -140; const ux = bx + sx * Math.sin(ao) * L, uy = by + Math.cos(ao) * L;
+        isi(P, [[bx - 14, by], [bx + 14, by], [ux + 11, uy], [ux - 11, uy]], warna); gar(P, [[bx, by], [ux, uy]], { w: 4 });
+      }
+      c.save(); c.translate(0, -214); c.rotate(kepala); const kpl = bulat(0, napas * 0.4, 50, 58, 16); isi(P, kpl, warna); gar(P, kpl, { tutup: true, w: 6 });
+      if (pose === 'menoleh' || pose === 'mundur') isi(P, [[44, -6], [62, 6], [44, 14]], warna); c.restore();
+      c.restore();
+    },
+    // secarik tulisan tangan (mis. label di punggung kaset)
+    tulisan(P, t, o) {
+      const w = 420, h = 300; const d = [[-w / 2, -h / 2], [w / 2 - 20, -h / 2 + 8], [w / 2, -h / 2 + 40], [w / 2 - 8, h / 2], [-w / 2 + 30, h / 2 - 10], [-w / 2, h / 2 - 40]];
+      isi(P, d, '#efe3c2'); gar(P, d, { tutup: true, w: 7 });
+      for (let i = 0; i < 4; i++) { const y = -90 + i * 56; const pts = []; for (let k = 0; k < 14; k++) pts.push([-150 + k * (i === 3 ? 14 : 22), y + Math.sin(k * 1.7 + i * 2) * 9]); gar(P, pts, { w: 5 }); }
+      gar(P, [[-150, 116], [140, 108]], { w: 7, warna: '#9a2a22' });
+    },
+    // denah rumah: satu ruang yang "tidak ada" ditandai putus-putus dan tanda tanya merah
+    denah(P, t, o) {
+      const c = P.c; isi(P, kotak(-250, -200, 500, 400), '#e9dcba'); gar(P, kotak(-250, -200, 500, 400), { tutup: true, w: 9 });
+      gar(P, [[-250, 20], [60, 20]], { w: 7 }); gar(P, [[60, -200], [60, 20]], { w: 7 }); gar(P, [[-60, 20], [-60, 200]], { w: 7 });
+      c.save(); c.setLineDash([16, 14]); gar(P, kotak(70, 30, 170, 160), { tutup: true, w: 5, warna: '#9a2a22' }); c.restore();
+      c.save(); c.font = '150px "Special Elite", serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#9a2a22'; c.globalAlpha = 0.55 + 0.35 * Math.max(0, Math.sin(t * 2.4)); c.fillText('?', 155, 112); c.restore();
+    },
+    // undakan teras dengan satu tiang dan lampu mati
+    teras(P, t) {
+      for (let i = 0; i < 3; i++) { const r = kotak(-300 + i * 36, 120 - i * 74, 600 - i * 72, 74); isi(P, r, i % 2 ? '#b99665' : '#a98456'); gar(P, r, { tutup: true, w: 7 }); }
+      gar(P, [[-250, -270], [-250, -90]], { w: 14 }); gar(P, [[-250, -270], [-120, -270]], { w: 8 });
+      gar(P, [[-170, -270], [-170, -230]], { w: 5 }); const lp = bulat(-170, -205, 22, 28, 12); isi(P, lp, '#7d7360'); gar(P, lp, { tutup: true, w: 5 });
     },
     mulut() {} // cadangan kosong
   };
@@ -193,7 +257,7 @@
     korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal',
     mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', telepon: 'ponsel', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk',
     rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga',
-    penyapu: 'sapu', sosok: 'bayangan', hantu: 'bayangan', tokoh: 'bayangan', orang: 'bayangan', siluet: 'bayangan', sendok: 'mangkuk', kendi_tanah: 'kendi', guci: 'kendi'
+    tape: 'kaset', tape_recorder: 'kaset', perekam: 'kaset', radio: 'kaset', kaset_tua: 'kaset', penyapu: 'sapu', hantu: 'bayangan', sosok: 'bayangan', orang: 'penjaga', manusia: 'penjaga', tokoh: 'penjaga', pria: 'penjaga', surat: 'tulisan', catatan: 'tulisan', label: 'tulisan', denah_rumah: 'denah', peta: 'denah', undakan: 'teras', beranda: 'teras', siluet: 'bayangan', sendok: 'mangkuk', kendi_tanah: 'kendi', guci: 'kendi'
   };
   const nama = (j) => { const k = String(j || '').toLowerCase().trim().replace(/[\s-]+/g, '_'); if (OBJ[k] && k !== 'mulut') return k; return ALIAS[k] || null; };
 
@@ -221,10 +285,12 @@
     if (mode === 'tahan' || wp.length === 1) { x = wp[0].x; y = wp[0].y; }
     else { const f = E.inOutS(u) * (wp.length - 1); const i = Math.min(wp.length - 2, Math.floor(f)); const k = E.inOutS(f - i); x = lerp(wp[i].x, wp[i + 1].x, k); y = lerp(wp[i].y, wp[i + 1].y, k); }
     const ak = wp[wp.length - 1]; if (mode === 'mendekat') { x = lerp(x, ak.x, E.inOutS(u)); y = lerp(y, ak.y, E.inOutS(u)); }
+    let kA = 0; const evs = (d.aksi || []).slice().sort((p, q) => p.t - q.t); let aktif = null; for (const a of evs) if (t >= a.t - 0.3) aktif = a;
+    if (aktif && t - aktif.t < 5) { const ix = (d.benda || []).findIndex((b) => nama(b.jenis) === nama(aktif.benda)); if (ix >= 0 && wp[ix]) { kA = E.outC(clamp((t - (aktif.t - 0.3)) / 0.5, 0, 1)); x = lerp(x, wp[ix].x, kA); y = lerp(y, wp[ix].y, kA); } }
     const seed = (env.ad && env.ad.seed) || 1;
     x += 15 * Math.sin(t * 2.1 + seed) + 8 * Math.sin(t * 5.3 + seed * 2); y += 12 * Math.sin(t * 1.7 + seed * 3) + 7 * Math.sin(t * 4.7);
     const shot = d.shot || 'sedang'; let r = shot === 'dekat' ? 285 : shot === 'lebar' ? 420 : 350; if (mode === 'mendekat') r *= lerp(1.0, 0.78, E.inOutS(u));
-    r *= 1 + 0.022 * Math.sin(t * 23) + 0.015 * Math.sin(t * 37);
+    r *= 1 - 0.12 * kA; r *= 1 + 0.022 * Math.sin(t * 23) + 0.015 * Math.sin(t * 37);
     let nyala = 1; if (d.kedip) nyala = Math.sin(t * 9.7) * Math.sin(t * 4.1) > 0.8 ? 0.12 : 1;
     return { x, y, r, nyala };
   }
@@ -244,13 +310,16 @@
       daftar.forEach((e, i) => {
         const b = e.b; const p = pos[i] || { x: 540, y: 900 }; const sk = Number.isFinite(+b.skala) ? clamp(+b.skala, 0.4, 2.2) : (banyak > 1 ? 0.8 : 1.15);
         const P = { c: tg, seed: seedAd * 3.1 + i * 17.7 + denyut * 1.37, amp: 2.4 / Math.max(0.6, sk * 0.9) };
-        tg.save(); tg.translate(p.x, p.y); tg.scale(sk, sk); // bayangan tipis di bawah benda
+        const mine = (d.aksi || []).filter((a) => nama(a.benda) === e.n); let dx = 0, dy = 0; const hn = mine.find((a) => a.jenis === 'berhenti'); const o2 = hn ? Object.assign({}, b, { henti: hn.t }) : b;
+        mine.forEach((a) => { const dt = t - a.t; if (dt < 0) return; if (a.jenis === 'ketuk') { for (let k = 0; k < 3; k++) { const q = dt - k * 0.34; if (q >= 0 && q < 0.35) { dx += 16 * Math.exp(-q * 13) * Math.sin(q * 70); dy -= 5 * Math.exp(-q * 13); } } } else if (a.jenis === 'getar' && dt < 1.4) { dx += 9 * Math.sin(dt * 75) * (1 - dt / 1.4); } });
+        tg.save(); tg.translate(p.x + dx, p.y + dy); tg.scale(sk, sk); // bayangan tipis di bawah benda
         tg.fillStyle = 'rgba(30,20,10,0.12)'; tg.beginPath(); tg.ellipse(0, 250, 190, 26, 0, 0, Math.PI * 2); tg.fill();
-        OBJ[e.n](P, t, b); tg.restore();
+        OBJ[e.n](P, t, o2); tg.restore();
       });
       // warna cahaya senter (mengalikan warna kertas)
       tg.save(); tg.globalCompositeOperation = 'multiply'; tg.fillStyle = TINT[warna]; tg.fillRect(-OX, -OY, 1500, 2400); tg.restore();
       if (L) {
+        ctx.save(); ctx.globalAlpha = AMBIEN; ctx.drawImage(L.c, -OX, -OY); ctx.restore(); // cahaya sekitar redup: gambar tetap samar di luar sorot
         const gl = G.gradRadial(tg, so.x, so.y, so.r * 0.35, so.r * 1.05, [[0, 'rgba(0,0,0,1)'], [0.6, 'rgba(0,0,0,0.92)'], [0.85, 'rgba(0,0,0,0.38)'], [1, 'rgba(0,0,0,0.04)']]);
         tg.globalCompositeOperation = 'destination-in'; tg.globalAlpha = so.nyala; tg.fillStyle = gl; tg.fillRect(-OX, -OY, 1500, 2400); tg.globalAlpha = 1; tg.globalCompositeOperation = 'source-over';
         ctx.drawImage(L.c, -OX, -OY);
