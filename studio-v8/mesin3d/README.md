@@ -50,6 +50,14 @@ ID entitas yang sama harus mempertahankan jenis yang sama di semua adegan. Entit
 - 22 jenis SFX yang dipetakan ke waktu narasi.
 - TTS dua penutur Gemini 3.8 memakai bagian teks terpisah dan metadata suara per penutur. Audio WAV dari model baru dan PCM mentah model lama ditangani oleh pipeline.
 
+## Peningkatan visual tahap pertama (22 Desember 2026)
+
+- Model buku kini memakai dua sampul, punggung, blok halaman, dan detail garis halaman; bukan satu balok biru.
+- Adegan interior dapat mengaktifkan set ruangan dengan dinding, lis, jendela berkaca, kusen, dan tirai. Set hanya tampil saat adegan memuat buku/rak/jendela agar tidak otomatis menimpa adegan luar ruang.
+- Entitas bernama `jendela`, `rak`, dan `matahari` mendapat model khusus. Matahari berupa cakram bercahaya dengan halo/radial dan sumber cahaya, bukan bola polos.
+- Tes kontrak menambahkan pemeriksaan keberadaan komponen visual tersebut.
+- Status: kode sudah dikirim ke branch eksperimen. Hasil Actions dan render ulang belum diverifikasi; jangan menganggap kualitas visual sudah lulus.
+
 ## Uji otomatis
 
 GitHub Actions run `50844643702` lulus pada Node 20.20.2. Cakupannya meliputi pemeriksaan sintaks, kontrak storyboard, bentuk dan aksi objek, pemetaan waktu lokal, SFX, format permintaan TTS dua penutur, WAV/PCM, profil, dan fixture naskah 3D.
