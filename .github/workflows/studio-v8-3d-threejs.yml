@@ -23,7 +23,7 @@ jobs:
         run: |
           START=$(date +%s)
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb
           node --version
           npm --version
           echo "APT_SECONDS=$(($(date +%s)-START))" >> "$GITHUB_ENV"
@@ -35,7 +35,7 @@ jobs:
       - name: Render 3 detik dengan SwiftShader
         run: |
           mkdir -p /tmp/studio-v8-threejs
-          /usr/bin/time -v -o /tmp/studio-v8-threejs/time.txt env FRAMES=90 WIDTH=360 HEIGHT=640 FPS=30 OUT=/tmp/studio-v8-threejs node studio-v8/mesin3d/benchmark-threejs.js
+          /usr/bin/time -v -o /tmp/studio-v8-threejs/time.txt xvfb-run -a env FRAMES=90 WIDTH=360 HEIGHT=640 FPS=30 OUT=/tmp/studio-v8-threejs node studio-v8/mesin3d/benchmark-threejs.js
       - name: Encode MP4 dan rangkum
         run: |
           ffmpeg -hide_banner -loglevel error -y -framerate 30 -i /tmp/studio-v8-threejs/frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p /tmp/studio-v8-threejs/sample-3s.mp4
