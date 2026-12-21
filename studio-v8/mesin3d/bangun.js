@@ -7,6 +7,7 @@ const GERAK = new Set(Object.keys(KATALOG.gerak || {}));
 const GERAK_KAMERA = new Set(Object.keys(KATALOG.gerakKamera || {}));
 const BENTUK_OBJEK = new Set(Object.keys(KATALOG.bentukObjek || {}));
 const EKSPRESI_OBJEK = new Set(Object.keys(KATALOG.ekspresiObjek || {}));
+const SFX = new Set(Object.keys(KATALOG.sfx || {}));
 
 /**
  * Builder storyboard 3D berbasis arahan sutradara.
@@ -91,6 +92,32 @@ function validasiEvent(event, indeksKalimat, kata, entitas) {
   };
 }
 
+
+function validasiSfx(sfx, indeksKalimat, kata) {
+  if (!sfx || typeof sfx !== 'object') throw Error('Efek suara harus berupa objek');
+  if (!SFX.has(sfx.jenis)) throw Error('Efek suara belum didukung: ' + String(sfx.jenis || ''));
+  if (!Array.isArray(sfx.kata) || sfx.kata.length !== 2) throw Error('Waktu SFX wajib memakai rentang kata lokal [awal, akhir]');
+  const indeksGlobal = [];
+  kata.forEach((k, indeks) => { if (Number(k.kalimat) === indeksKalimat) indeksGlobal.push(indeks); });
+  const [awalLokal, akhirLokal] = sfx.kata;
+  if (!Number.isInteger(awalLokal) || !Number.isInteger(akhirLokal) || awalLokal < 0 || akhirLokal < awalLokal || akhirLokal >= indeksGlobal.length) {
+    throw Error('Rentang kata SFX di luar kalimat ' + indeksKalimat);
+  }
+  const awal = indeksGlobal[awalLokal], akhir = indeksGlobal[akhirLokal];
+  const dur = sfx.dur == null ? null : Number(sfx.dur);
+  const vol = sfx.vol == null ? 0.65 : Number(sfx.vol);
+  const pan = sfx.pan == null ? 0 : Number(sfx.pan);
+  if (dur != null && (!Number.isFinite(dur) || dur <= 0 || dur > 12)) throw Error('Durasi SFX harus 0-12 detik');
+  if (!Number.isFinite(vol) || vol < 0 || vol > 1.5) throw Error('Volume SFX harus 0-1.5');
+  if (!Number.isFinite(pan) || pan < -1 || pan > 1) throw Error('Pan SFX harus -1 sampai 1');
+  return {
+    t: Number(kata[awal].mulai), jenis: sfx.jenis,
+    ...(dur != null ? { dur } : {}),
+    vol, pan, bed: !!sfx.bed,
+    kalimat: indeksKalimat, kata: [awal, akhir], kataLokal: [awalLokal, akhirLokal]
+  };
+}
+
 function bangun(naskah, waktu, opsi = {}) {
   if (!naskah || !Array.isArray(naskah.kalimat) || !naskah.kalimat.length) {
     throw Error('naskah.kalimat wajib berupa daftar kalimat');
@@ -103,6 +130,7 @@ function bangun(naskah, waktu, opsi = {}) {
   if (profil !== '3d') throw Error('Builder ini hanya untuk profil 3d');
 
   const stabil = new Map();
+  const efekSuara = [];
   const kalimat = naskah.kalimat.map((k, i) => ({
     teks: String(k.teks || '').trim(),
     mulai: Number(waktu.kalimat[i].mulai),
@@ -178,6 +206,8 @@ function bangun(naskah, waktu, opsi = {}) {
     const idEntitas = new Map(entitas.map(e => [e.id, e]));
     if (idEntitas.size !== entitas.length) throw Error('ID entitas ganda pada kalimat ' + i);
     const peristiwa = (arahan.peristiwa || []).map(e => validasiEvent(e, i, waktu.kata, idEntitas));
+    const sfx = (arahan.sfx || []).map(e => validasiSfx(e, i, waktu.kata));
+    efekSuara.push(...sfx);
     return {
       templat: 'scene_3d',
       mulai: Number(waktu.kalimat[i].mulai),
@@ -204,7 +234,8 @@ function bangun(naskah, waktu, opsi = {}) {
     durasi: Number(waktu.durasi) || akhir,
     kalimat,
     adegan,
-    kata: waktu.kata
+    kata: waktu.kata,
+    efekSuara
   };
 }
 
