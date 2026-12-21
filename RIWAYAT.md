@@ -389,3 +389,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 ## Paket pembanding Senter untuk gaya 3D (21 Des 2026, malam)
 - Rencana final Dev 1/Dev 2 disepakati (benchmark ditutup; 720p + upscale; Dev 2 bangun gaya 3D sampai video uji ke Telegram). Pemilik melimpahkan keputusan teknis ke developer; kabari pemilik hanya bila mendesak atau besar.
 - Dev 1 menambahkan `studio-v8/contoh/senter-3d/` (story.json + audio.m4a + README field kontrak) sebagai data uji renderer 3D. Dibuat dengan mode uji, tanpa kuota Gemini. Satir tidak disentuh.
+
+## Senter Tahap 3 — naskah berstruktur (21 Des 2026, malam), cabang `fitur/gaya-senter`
+- Pemilik: "kerjakan tahap 3". Dibuat `tulisCeritaStruktur` (satu panggilan: kerangka + naskah 6 fase hook/setup/eskalasi/klimaks/twist/aftershock + nilai mandiri 5 kriteria), `periksaStruktur` (validator kode: kata, kalimat, fase, petunjuk ditanam sebelum twist dan dipakai lagi, lokasi 1-2, dialog maks 12 kata, durasi 85-130 dtk; twist TIDAK dideteksi dari kata "ternyata"), satu perbaikan bila ada masalah. Bawaan tetap penulis lama (`setelan.naskahCerita='struktur'` untuk yang baru). Diuji dengan data tiruan.
+- Uji banding buta 5 premis x 2 (run 50800750521) GAGAL: kuota Gemini (pro dan flash 429) habis + server 503, lalu Telegram tidak terjangkau dari runner dan skrip berhenti. Cerita yang sempat terkirim ke Telegram tidak dipakai (kunci lama/baru hilang). Skrip diperbaiki: kunci dicetak per premis, kirim Telegram dicoba ulang. Diulang 22 Des setelah ±15.30 WIB dalam dua kelompok (3 + 2 premis).
