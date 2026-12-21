@@ -223,7 +223,7 @@ async function suara(teks, opsi = {}) {
     }
     try {
       let j;
-      if (bodyPerBaris && /3\\.8/.test(m)) {
+      if (bodyPerBaris && /3\.8/.test(m)) {
         if (bagianDialog.some((p) => !p.speechMetadata)) throw new Error('Multi-penutur Gemini 3.8: setiap baris wajib memakai label Nama: teks');
         j = await panggil(m, bodyPerBaris, 'tts-multi', 2, 150000);
       } else {
