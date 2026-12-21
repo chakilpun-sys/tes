@@ -198,7 +198,14 @@ async function suara(teks, opsi = {}) {
       : { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } };
     const body = { contents: [{ role: 'user', parts: [{ text: promptM }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig } };
     // model TTS baru meminta penutur per bagian teks (speech_metadata.speaker): satu bagian per baris
-    const bodyPerBaris = opsi.penutur ? { ...body, contents: [{ role: 'user', parts: promptM.split('\n').filter(Boolean).map((b) => { const m2 = b.match(/^([^:]{1,20}):\s*(.*)$/); return m2 ? { text: m2[2], speechMetadata: { speaker: m2[1] } } : { text: b }; }) }] } : null;
+    const speakerMap = new Map((opsi.penutur || []).map((p) => [p.nama, p]));
+    const bagianDialog = opsi.penutur ? promptM.split('\n').filter(Boolean).map((b) => {
+      const m2 = b.match(/^([^:]{1,20}):\s*(.*)$/);
+      if (!m2) return { text: b };
+      const p = speakerMap.get(m2[1]);
+      return { text: m2[2], speechMetadata: { speaker: m2[1], ...(p && p.gaya ? { style: p.gaya } : {}) } };
+    }) : null;
+    const bodyPerBaris = opsi.penutur ? { ...body, contents: [{ role: 'user', parts: bagianDialog }] } : null;
     // jalur baru (Interactions API, dokumen Google 3.8): arahan gaya terpisah dari teks (speech_metadata.style) + tag bersudut di teks
     if (opsi.gayaMeta && /3\.8/.test(m) && !opsi.penutur) {
       try {
@@ -212,8 +219,13 @@ async function suara(teks, opsi = {}) {
     }
     try {
       let j;
-      try { j = await panggil(m, body, 'tts', 2, 150000); }
-      catch (e) { if (!(bodyPerBaris && /speech_metadata|speaker/i.test(e.message || ''))) throw e; console.warn('[gemini] tts ' + m + ': coba format penutur per baris'); j = await panggil(m, bodyPerBaris, 'tts', 1, 150000); }
+      if (bodyPerBaris && /3\\.8/.test(m)) {
+        if (bagianDialog.some((p) => !p.speechMetadata)) throw new Error('Multi-penutur Gemini 3.8: setiap baris wajib memakai label Nama: teks');
+        j = await panggil(m, bodyPerBaris, 'tts-multi', 2, 150000);
+      } else {
+        try { j = await panggil(m, body, 'tts', 2, 150000); }
+        catch (e) { if (!(bodyPerBaris && /speech_metadata|speaker/i.test(e.message || ''))) throw e; console.warn('[gemini] tts ' + m + ': coba format penutur per baris'); j = await panggil(m, bodyPerBaris, 'tts', 1, 150000); }
+      }
       const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
       const p = parts.find((x) => x.inlineData && x.inlineData.data);
       if (!p) throw new Error(`tts ${m}: tidak ada audio`);
