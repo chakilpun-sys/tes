@@ -14,7 +14,7 @@ const AKAR = path.join(__dirname, '..');
 
 function muatMesin() {
   const fontDir = path.join(AKAR, 'aset', 'font');
-  for (const [f, a] of [['ArchivoBlack-Regular.ttf', 'Archivo Black'], ['Anton-Regular.ttf', 'Anton'], ['Poppins-Bold.ttf', 'Poppins'], ['Poppins-Medium.ttf', 'Poppins']]) {
+  for (const [f, a] of [['ArchivoBlack-Regular.ttf', 'Archivo Black'], ['Anton-Regular.ttf', 'Anton'], ['Poppins-Bold.ttf', 'Poppins'], ['Poppins-Medium.ttf', 'Poppins'], ['SpecialElite-Regular.ttf', 'Special Elite']]) {
     const p = path.join(fontDir, f); if (fs.existsSync(p)) GlobalFonts.registerFromPath(p, a);
   }
   for (const f of ['inti.js', 'tokoh.js', 'latar.js', 'benda.js', 'adegan.js', 'hidup.js', 'bayang.js', 'senter.js']) require(path.join(AKAR, 'mesin', f));
@@ -32,7 +32,17 @@ const buatKanvas = (w, h) => createCanvas(w, h);
 function renderSampul(M, story, keluar) {
   const c = createCanvas(M.W, M.H); const ctx = c.getContext('2d');
   const t = Math.min((story.hook && story.hook.selesai) || 1.5, M.durasi(story) - 0.1);
-  M.renderFrame(ctx, story, Math.floor(t * M.FPS), { buatKanvas, tanpaTakarir: true, tanpaHook: true });
+  M.renderFrame(ctx, story, Math.floor(t * M.FPS), { buatKanvas, tanpaTakarir: true, tanpaHook: true, tanpaMerek: story.profil === 'senter' });
+  if (story.profil === 'senter') { // sampul Senter: kertas dan tinta, bukan gaya berita Satir
+    ctx.fillStyle = 'rgba(4,4,8,0.64)'; ctx.fillRect(0, 0, M.W, M.H);
+    const teks = (story.judulSampul || (story.hook && story.hook.teks) || story.judul || '').toUpperCase();
+    const fit = M.teks.pas(ctx, teks, 900, 640, 92, 48, 'mesin', 1.22);
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = M.teks.font(fit.u, 'mesin'); ctx.fillStyle = '#E6D8BC'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 16;
+    fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(540, 880 + (i - (fit.baris.length - 1) / 2) * fit.u * 1.22); ctx.rotate(i % 2 ? 0.008 : -0.008); ctx.fillText(b, 0, 0); ctx.restore(); });
+    ctx.restore();
+    M.gambarStempel(ctx, (story.labelKonten || 'CERITA SERAM').toUpperCase(), (story.channel || 'Senter').toUpperCase(), 431, 1330, { alpha: 0.92, skala: 1 });
+    fs.writeFileSync(keluar, c.toBuffer('image/jpeg', 90)); return;
+  }
   // gelapkan & tulis judul sampul
   ctx.fillStyle = 'rgba(10,12,24,0.45)'; ctx.fillRect(0, 0, M.W, M.H);
   const teks = (story.judulSampul || (story.hook && story.hook.teks) || story.judul || '').toUpperCase();

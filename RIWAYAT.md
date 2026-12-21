@@ -439,3 +439,10 @@ Cara menjalankan: workflow `studio-v8-produksi.yml` pada cabang `fitur/naskah-ma
 **Status:** DIKERJAKAN DAN DIUJI LOKAL (gambar diam); video uji menyusul; BELUM DI MAIN
 
 Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisan pertama: `aksi` (ketuk, getar, berhenti) per kalimat, waktunya diambil dari waktu kata narasi; benda bereaksi tepat saat kata diucapkan, senter berpindah ke benda yang beraksi, dan benda baru `kaset` (perekam kaset, gulungan berputar lalu berhenti). Kosakata tertutup di `storyboard.js` (aksi di luar daftar dibuang). Sumber aksi saat ini: kata kunci di `naskah-manual.js` (tanpa AI). Belum dikerjakan: aksi dari sutradara AI untuk jalur otomatis (prompt `profil.js`), sosok yang berakting, lebih banyak benda dan aksi. Satir tidak berubah.
+
+### 2026-12-21 23.4x — Identitas Senter (cabang fitur/senter-peristiwa)
+- Atas persetujuan pemilik ("kerjakan dengan niat"): Senter punya tampilan sendiri, hanya aktif bila profil = senter. Satir dan Bayang tidak berubah.
+- Diganti untuk Senter: lencana jadi cap goresan tinta (kiri atas, y=290), kartu judul pembuka (huruf mesin tik, garis tinta merah, latar digelapkan), subtitle (huruf mesin tik krem), sampul (judul mesin tik + cap, tanpa lencana ganda). Font baru: Special Elite (lisensi Apache 2.0, ada di aset/font).
+- Uji: 6 frame + sampul Satir dirender sebelum dan sesudah, hasilnya identik piksel demi piksel. Frame Senter dicek dengan mata (judul, isi, sampul).
+- Belum diubah (butuh izin pemilik, file bersama/produksi): `posting.js deskripsi()` menempelkan "Konten ini SATIR/parodi..." ke SEMUA video, termasuk Senter. Usul: pesan per profil.
+- Belum teruji: tampilan di video penuh hasil Actions (hanya frame diam lokal).
