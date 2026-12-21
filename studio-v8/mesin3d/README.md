@@ -112,3 +112,11 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Sampul mendapat bingkai emas, panel judul dua garis, dan ornamen. Wajah diperkecil serta dinaikkan agar tidak mendominasi bidang sampul.
 - Tes kontrak memeriksa dimensi baru, bingkai dekoratif, dan skala wajah.
 - Status: kode dan tes telah dikirim ke branch eksperimen. Menunggu hasil Actions dan render ulang untuk menilai apakah buku kini terbaca jelas sebagai buku.
+
+
+### Revisi model buku — tahap ketiga
+
+- Blok halaman diperbesar ketebalannya agar sisi kertas terlihat jelas dari sudut kamera.
+- Sampul depan dan belakang digeser mengikuti blok halaman baru; bingkai, panel judul, ornamen, dan wajah tetap berada di atas permukaan sampul.
+- Buku diberi sudut putar kecil saat dirender agar kamera dapat menangkap ketebalan halaman, bukan hanya bidang sampul dari depan.
+- Tes memeriksa ketebalan blok halaman, garis halaman, dan sudut putar. Hasil render visual tetap menjadi gerbang verifikasi berikutnya.
