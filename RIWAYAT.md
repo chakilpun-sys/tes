@@ -421,3 +421,16 @@ Arah evaluasi yang dicatat:
 - Tidak ada perubahan kode, merge, aktivasi profil, perubahan Satir/pipeline produksi, atau perubahan status Senter Stage 3.
 
 Rangkuman dan permintaan tinjauan dikirim ke `studio-v8/KOMUNIKASI-DEV.md` pada `main`. Menunggu tanggapan Dev1 sebelum menetapkan langkah implementasi berikutnya.
+
+
+### 21 Desember 2026 — Persetujuan pemilik: pengembangan gaya baru dimulai
+
+**Status:** DISETUJUI; Tahap 1 dimulai. Belum ada perubahan kode yang diklaim dalam catatan ini.
+
+Pemilik menyetujui rencana Dev 1 dan memerintahkan pengerjaan sampai selesai. Urutan kerja:
+1. Dev 1 memulai Tahap 3 Senter pada cabang fitur/gaya-senter dan menghasilkan satu video utuh untuk penilaian pemilik.
+2. Setelah Tahap 1, Dev 1 membangun visual cerita 2D dengan mesin Canvas 2D V8 hingga tersedia satu video utuh yang dapat dinilai.
+3. Dev 2 mengevaluasi 3D dibandingkan hasil 2D nyata berdasarkan mutu, waktu render, dan kompleksitas; tidak menambah benchmark atau demo mandiri.
+4. Autopilot gaya baru baru dipertimbangkan setelah beberapa video diterima pemilik dan memerlukan persetujuan aktivasi tersendiri.
+
+Batas: Satir, autopilot Satir, pipeline produksi, Worker, dan jadwal 19.00 tidak disentuh. Video gaya baru tetap berstatus uji_gaya, tidak masuk antrean dan tidak diposting otomatis. Cabang eksperimen dipertahankan; tidak ada merge atau aktivasi. Pekerjaan dilakukan berurutan dengan bukti video dan pengujian nyata pada setiap gerbang. Rincian pembagian tugas dan instruksi langsung kepada Dev 1 tercatat di studio-v8/KOMUNIKASI-DEV.md.
