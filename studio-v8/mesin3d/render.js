@@ -7,7 +7,7 @@ const story=JSON.parse(fs.readFileSync(path.resolve(arg('story')||'contoh/story-
 const out=path.resolve(arg('keluar')||'/tmp/uji-gaya-3d.mp4'),audio=arg('audio'),W=720,H=1280,FPS=30;
 function valid(s){
  if(!Array.isArray(s.adegan)||!Array.isArray(s.kalimat)||!Number.isFinite(Number(s.durasi))||Number(s.durasi)<=0)throw Error('story.json tidak lengkap');
- const jenis=new Set(Object.keys(KATALOG.entitas||{})),gerak=new Set(Object.keys(KATALOG.gerak||{})),gerakKamera=new Set(Object.keys(KATALOG.gerakKamera||{})),aksi=KATALOG.aksi||{},stabil=new Map();
+ const jenis=new Set(Object.keys(KATALOG.entitas||{})),gerak=new Set(Object.keys(KATALOG.gerak||{})),gerakKamera=new Set(Object.keys(KATALOG.gerakKamera||{})),bentukObjek=new Set(Object.keys(KATALOG.bentukObjek||{})),ekspresiObjek=new Set(Object.keys(KATALOG.ekspresiObjek||{})),aksi=KATALOG.aksi||{},stabil=new Map();
  s.adegan.forEach((a,i)=>{
   const d=a.data?.tigaD;
   if(!a.templat||!Number.isFinite(a.mulai)||!Number.isFinite(a.selesai)||a.selesai<=a.mulai||!Array.isArray(a.kalimat)||!a.kalimat.length||!d||!Array.isArray(d.entitas)||!d.entitas.length)throw Error('Kontrak 3D tidak sah pada adegan '+i);
@@ -22,6 +22,10 @@ function valid(s){
    if(stabil.has(e.id)&&stabil.get(e.id)!==e.jenis)throw Error('Jenis entitas berubah antaradegan: '+e.id);
    lokal.set(e.id,e);stabil.set(e.id,e.jenis);
    if(e.gerak&&!gerak.has(e.gerak))throw Error('Gerak entitas tidak dikenal: '+e.gerak);
+   if(e.jenis==='objek'&&!bentukObjek.has(e.bentuk))throw Error('Bentuk objek tidak terdaftar: '+String(e.bentuk));
+   if(e.jenis!=='objek'&&e.bentuk)throw Error('Bentuk hanya boleh dipakai pada entitas objek');
+   if(e.warna&&(e.jenis!=='objek'||!/^#[0-9a-f]{6}$/i.test(String(e.warna))))throw Error('Warna objek tidak sah: '+e.id);
+   if(e.wajah&&(e.jenis!=='objek'||typeof e.wajah!=='object'||!ekspresiObjek.has(e.wajah.ekspresi)))throw Error('Konfigurasi wajah objek tidak sah: '+e.id);
    if(e.putar!=null&&!Number.isFinite(Number(e.putar)))throw Error('Putaran entitas tidak sah: '+e.id);
    for(const sumbu of ['x','y','z'])for(const v of [e.posisi?.[sumbu],e.rotasi?.[sumbu]])if(v!=null&&!Number.isFinite(Number(v)))throw Error('Transformasi entitas tidak sah: '+e.id);
    if(e.skala!=null&&(!Number.isFinite(Number(e.skala))||Number(e.skala)<=0))throw Error('Skala entitas tidak sah: '+e.id);
