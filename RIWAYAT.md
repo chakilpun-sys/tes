@@ -451,3 +451,17 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 
 - Perapian fondasi lanjutan: entri aset cadangan `batu` dihapus dari `aset.json`; renderer tidak lagi mengganti jenis entitas tak dikenal dengan geometri batu generik, melainkan menghentikan render dengan pesan kesalahan. Workflow uji builder diperluas agar branch kerja 3D terbaru ikut menjalankan uji. Perubahan ini belum mendapat hasil eksekusi Actions; jangan dianggap lulus sebelum ada run yang berhasil.
+
+
+## 21 Desember 2026 — Fondasi profil 3D: kontrak, karakter, dan kamera
+
+- Workflow .github/workflows/studio-v8-3d-uji.yml di branch eksperimen diubah dari demonstrasi tali dengan suara sintetis + pengiriman Telegram menjadi pemeriksaan kode/kontrak saja. Uji fondasi tidak lagi mengirim video demo.
+- aset.json kini menjadi katalog yang dipakai builder dan pemeriksa renderer: 11 jenis entitas, 12 aksi (aksi karakter dan interaksi tali), satu gerak objek dasar, serta 7 mode kamera.
+- bangun.js membaca jenis entitas/aksi/gerak dari katalog; memvalidasi ID stabil dan unik, kecocokan subjek-target, waktu peristiwa dari kata narasi, transformasi, skala, dan arahan kamera. Properti gerak/rotasi dan kamera diteruskan ke storyboard.
+- render.js memeriksa storyboard terhadap katalog; karakter manusia dibentuk ulang dengan torso berlekuk, kepala/wajah, mata, alis, rambut, bahu, siku, tangan, lutut, dan sepatu. Ditambahkan kedipan dan gerak idle deterministik serta aksi bicara, menoleh, mengangguk, menggeleng, terkejut, berjalan, dan melompat.
+- Kamera kini mendukung diam, dorong, tarik, geser kiri/kanan, orbit, dan goyang terukur. Pencahayaan dan latar bawaan digeser ke gaya terang-netral agar tidak membawa kesan visual horor Senter.
+- Tes lokal builder lulus pada Node 22.16.0. GitHub Actions run 50841179065 lulus pada Node 20.20.2: pemeriksaan sintaks, kontrak builder, kecocokan katalog dengan implementasi renderer, dan pemeriksaan katalog.
+- Dua run antara gagal dan diperbaiki sebelum run final: 50840313326 menemukan escape regex normalisasi nama entitas yang keliru; 50841096004 menemukan pemeriksaan test yang mengharapkan renderer menyebut mode kamera diam secara eksplisit, padahal diam adalah kondisi tanpa gerak. Keduanya bukan kegagalan render visual.
+- BELUM diuji: eksekusi render setelah perubahan karakter/kamera, mutu visual pada video nyata, animasi pada berbagai sudut kamera, audio/lip-sync, dan penilaian pemilik. Kelulusan Actions hanya bukti pemeriksaan sintaks/kontrak, bukan penerimaan kualitas.
+- Berikutnya: tambah aset objek generik dengan bentuk eksplisit dan wajah yang bisa berbicara, lalu perluas aset pendukung untuk topik pengetahuan yang beragam. Tetap di branch eksperimen; belum integrasi ke profil atau pipeline produksi.
+- Tidak ada perubahan ke main, bagian Dev 1/Senter, Satir, Worker, jadwal, konfigurasi, atau deployment.
