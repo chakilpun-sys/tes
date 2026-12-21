@@ -28,7 +28,7 @@ const puppeteer = require("puppeteer");
   try {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
     await page.setContent("<!doctype html><html><body style='margin:0;background:#111'></body></html>");
-    await page.addScriptTag({ path: require.resolve("three/build/three.min.js") });
+    await page.addScriptTag({ path: path.join(path.dirname(require.resolve("three")), "three.min.js") });
     const setup = await page.evaluate(({ width, height, frames }) => {
       const THREE = window.THREE;
       const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: false, preserveDrawingBuffer: true });
@@ -59,9 +59,6 @@ const puppeteer = require("puppeteer");
 
     const start = process.hrtime.bigint();
     for (let i = 0; i < frames; i++) {
-      await page.evaluate((i) => {
-        const scene = window.__scene;
-      }, i).catch(() => {});
       await page.evaluate(({ i, frames }) => {
         const canvas = document.querySelector("canvas");
         const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
