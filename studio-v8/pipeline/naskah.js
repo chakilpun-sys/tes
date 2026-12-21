@@ -569,20 +569,7 @@ Gunakan objek wajah hanya bila cocok dengan cerita; tidak wajib.`;
   let p = periksa(sd.json, prof);
   p.naskah = validasiNaskah3D(p.naskah, katalog);
   const berat = periksaBahasa(p.naskah);
-  if (berat.length) {
-    log('bahasa 3D perlu diringankan (' + berat.join(', ') + ')…');
-    const prompt = `Tulis ulang HANYA teks kalimat berikut menjadi bahasa Indonesia sehari-hari yang ringan dan jelas. Pertahankan jumlah kalimat, urutan, fakta, humor, penutur, dan semua arahan visual. Jangan mengubah field lain. Kata yang perlu diganti: ${berat.join(', ')}.
-KALIMAT: ${JSON.stringify(p.naskah.kalimat.map(k => k.teks))}
-Jawab JSON: {"teks":["..."]}`;
-    try {
-      const r = await buatTeks(prompt, { json: true, suhu: 0.35, maks: 2048 });
-      if (Array.isArray(r.json && r.json.teks) && r.json.teks.length === p.naskah.kalimat.length) {
-        p.naskah.kalimat = p.naskah.kalimat.map((k, i) => ({ ...k, teks: String(r.json.teks[i] || k.teks) }));
-        p.naskah = periksa(p.naskah, prof).naskah;
-        p.naskah = validasiNaskah3D(p.naskah, katalog);
-      } else p.catatan.push('Bahasa berat tidak berhasil diperbaiki otomatis');
-    } catch (e) { p.catatan.push('Perbaikan bahasa dilewati: ' + String(e.message).slice(0, 80)); }
-  }
+  if (berat.length) p.catatan.push('Perlu pemeriksaan bahasa 3D: ' + berat.join(', '));
   return { ...p, fakta: rs.fakta, calon: cl.json.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: '3d-v1', sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
