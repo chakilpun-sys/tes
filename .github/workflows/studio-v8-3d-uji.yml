@@ -24,11 +24,14 @@ jobs:
       - name: Pasang Three.js dan Chromium
         working-directory: studio-v8
         run: npm install --no-save three@0.160.0 puppeteer@22.15.0
+      - name: Uji builder story.json 3D
+        working-directory: studio-v8
+        run: node mesin3d/test-bangun.js
       - name: Buat audio
         run: espeak-ng -v id -s 145 -w /tmp/narasi-3d.wav "Di bawah pohon beringin, ada tali dengan tujuh simpul. Setiap malam, satu simpul terlepas dengan sendirinya. Pagi ini, tali itu sudah melilit gagang pintuku."
       - name: Render 3D 720p dan upscale 1080p
         working-directory: studio-v8
-        run: xvfb-run -a node mesin3d/render.js --story contoh/story-3d.json --audio /tmp/narasi-3d.wav --keluar /tmp/uji-gaya-3d.mp4
+        run: xvfb-run -a node mesin3d/render.js --story /tmp/story-3d-generated.json --audio /tmp/narasi-3d.wav --keluar /tmp/uji-gaya-3d.mp4
       - name: Validasi video
         run: |
           test -s /tmp/uji-gaya-3d.mp4
