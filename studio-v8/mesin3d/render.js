@@ -55,7 +55,7 @@ server=http.createServer((req,res)=>{
  const pathname=new URL(req.url,'http://localhost').pathname;
  if(pathname.startsWith('/three/')){
   const nama=path.basename(pathname);
-  if(!/^[a-zA-Z0-9._-]+\\.js$/.test(nama)){res.writeHead(400);res.end('Invalid module path');return}
+  if(!/^[a-zA-Z0-9._-]+\.js$/.test(nama)){res.writeHead(400);res.end('Invalid module path');return}
   const file=path.join(threeDir,nama);
   if(!fs.existsSync(file)){res.writeHead(404);res.end('Three.js dependency not found: '+nama);return}
   res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','access-control-allow-origin':'*'});
