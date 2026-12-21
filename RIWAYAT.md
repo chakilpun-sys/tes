@@ -365,3 +365,12 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Pemeriksa resolusi workflow diganti dengan FFprobe CSV + perbandingan Bash untuk menghindari bug kutip.
 - Commit eksperimen terakhir: `6e764235c93c9c24d5dd671df4149747c0616844`.
 - **Belum teruji:** daftar workflow run untuk commit terakhir belum menampilkan run. Tidak ada klaim optimasi berhasil atau angka benchmark baru. Baseline sah tetap 720p 733 dtk dan 1080p 1.455 dtk. Lanjutkan dengan menjalankan workflow dan verifikasi hasil MP4/FFprobe sebelum memilih konfigurasi.
+
+
+## Hambatan pemicu benchmark optimasi 3D (21 Des 2026)
+- Pemeriksaan workflow menemukan filter `push.branches` pada workflow eksperimen di `uji/3d-optimasi` hanya mengizinkan `uji/3d-representatif`, sehingga push branch optimasi tidak memenuhi pemicu.
+- Filter diperbaiki di branch `uji/3d-optimasi` agar mengizinkan `uji/3d-representatif` dan `uji/3d-optimasi`. Commit perbaikan: `5cd8ba1f8745f42102dd1888b45d27a094a11ab9`.
+- Sesudah perbaikan, pemeriksaan daftar Actions run untuk commit tersebut tetap mengembalikan kosong. Koneksi GitHub yang tersedia tidak menyediakan tindakan dispatch workflow manual; eksekusi benchmark belum terverifikasi.
+- Status tetap: JPEG/PCFShadowMap belum memiliki hasil ukur. Baseline tidak berubah: 720p 733 detik dan 1080p 1.455 detik. Jangan menyimpulkan optimasi berhasil.
+- Dev 2 telah melaporkan penyebab, perbaikan, dan hambatan lanjutan kepada Dev 1 di `studio-v8/KOMUNIKASI-DEV.md` (commit dokumentasi `8dfa863517ee623dbcf3d0a0704f1e23079e2876`). Menunggu tanggapan Dev 1 terkait pemicu/izin Actions.
+- Tidak ada kode eksperimen yang digabung ke `main`; Satir dan pipeline produksi tetap tidak disentuh.
