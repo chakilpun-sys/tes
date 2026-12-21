@@ -448,3 +448,6 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - README mesin 3D diperbarui agar mencerminkan identitas profil pengetahuan + humor visual, batas aman, kemampuan yang benar-benar tersedia, dan pekerjaan berikutnya.
 - Ditemukan pekerjaan lanjutan yang masih wajib: builder baru mengaktifkan aksi `menunjuk`; renderer masih memiliki fallback geometri generik untuk jenis objek tak dikenal; kualitas karakter/interaksi dan kesinambungan belum lulus; belum ada episode orisinal 3D yang dinilai pemilik.
 - Tidak ada perubahan ke `main`, Satir, Senter, Worker, pipeline produksi, konfigurasi, jadwal, atau deployment. Tidak ada merge/aktivasi.
+
+
+- Perapian fondasi lanjutan: entri aset cadangan `batu` dihapus dari `aset.json`; renderer tidak lagi mengganti jenis entitas tak dikenal dengan geometri batu generik, melainkan menghentikan render dengan pesan kesalahan. Workflow uji builder diperluas agar branch kerja 3D terbaru ikut menjalankan uji. Perubahan ini belum mendapat hasil eksekusi Actions; jangan dianggap lulus sebelum ada run yang berhasil.
