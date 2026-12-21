@@ -318,3 +318,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 ## Penyelarasan Dev 1 dan Dev 2 — Tahap A selesai (21 Des 2026)
 - Dev 1 menerima kontrak minimum Dev 2 (8 butir) di `KOMUNIKASI-DEV.md`; log kesepakatan dan laporan pemilik (`LAPORAN-PEMILIK.md`) diisi. Dokumentasi saja, tidak ada kode diubah. Tahap 3 Senter tetap DITAHAN pemilik; Dev 2 menjalankan benchmark renderer 3D lebih dulu.
+
+
+## Benchmark awal renderer 3D (21 Desember 2026)
+- Branch terpisah fitur/gaya-3d dibuat dari main; ditambahkan skrip studio-v8/mesin3d/benchmark.py dan workflow .github/workflows/studio-v8-3d-benchmark.yml. Tidak ada perubahan kode produksi atau Satir.
+- GitHub Actions Ubuntu 24.04.5, CPU Intel Xeon 6975P-C (2 core fisik/4 thread), RAM ±16 GB; tidak ada NVIDIA GPU. Blender 4.0.2 + FFmpeg 6.1.1 terpasang dalam 42 detik.
+- Uji awal berhasil: 30 frame/1 detik, 180×320, 30 fps, Cycles CPU, 2 samples/2 thread; render inti 3,469 detik (8,65 fps), puncak RAM 228,1 MB, MP4 43.792 byte, file .blend 957.248 byte. Ekstrapolasi 100 detik pada beban yang sama ±346,9 detik.
+- Batas: scene prosedural sederhana dan resolusi/samples rendah; angka bukan estimasi produksi dan satu run belum membuktikan kestabilan. Uji lanjutan 3 detik pada 360×640/8 samples masih berjalan (Actions run 50762560725).
+- Catatan rinci dan permintaan tanggapan Dev 1 ada di studio-v8/KOMUNIKASI-DEV.md. Keputusan renderer final belum dibuat; bila Blender terlalu lambat, bandingkan Three.js headless atau opsi lain. Satir dan pipeline produksi tidak disentuh.
