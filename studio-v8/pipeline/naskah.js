@@ -536,8 +536,8 @@ Jawab HANYA JSON dengan bentuk yang sama.`;
   return { cerita: { judul: String(j.judul || ''), kalimat }, fase, inti, kerangka: kr, periksaMandiri: j.periksa || null, riwayat, sisaMasalah: masalah, model };
 }
 
-/** Pilih penulis cerita: setelan.naskahCerita = 'struktur' (baru) | 'lama' (bawaan, sampai uji banding dinilai pemilik). */
-function penulisCerita(setelan = {}) { return setelan.naskahCerita === 'struktur' ? tulisCeritaStruktur : tulisCerita; }
+/** Pilih penulis cerita: bawaan 'struktur' (Tahap 3, lebih hemat: 1-2 panggilan); setelan.naskahCerita = 'lama' untuk jalur bertahap lama. */
+function penulisCerita(setelan = {}) { return setelan.naskahCerita === 'lama' ? tulisCerita : tulisCeritaStruktur; }
 
 /** Profil pendongeng (Bayang/Senter): inti → tulis → periksa → sutradara (hanya membagi adegan, tidak mengubah teks). */
 async function buatNaskahPendongeng(prof, topik, setelan = {}, log = console.log) {
@@ -563,7 +563,7 @@ ${prof.contohJson}`;
   const n = r2.json || {};
   n.judul = t.cerita.judul; n.judulSampul = t.cerita.judul;
   const p = ratakanCerita(n, prof);
-  return { ...p, fakta: 'Ide cerita: ' + ide, calon: [{ judul: t.cerita.judul, kalimat: t.cerita.kalimat }], inti: t.inti, kerangka: t.kerangka, pemeriksaan: t.riwayat, model: { penulis: t.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama + (setelan.naskahCerita === 'struktur' ? '-struktur' : '-bertahap'), sensitif: false, profil: prof.nama };
+  return { ...p, fakta: 'Ide cerita: ' + ide, calon: [{ judul: t.cerita.judul, kalimat: t.cerita.kalimat }], inti: t.inti, kerangka: t.kerangka, pemeriksaan: t.riwayat, model: { penulis: t.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama + (setelan.naskahCerita === 'lama' ? '-bertahap' : '-struktur'), sensitif: false, profil: prof.nama };
 }
 
 async function buatNaskah(topik, setelan = {}, log = console.log) {
