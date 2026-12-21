@@ -38,6 +38,8 @@ const naskah = {
   kalimat: [kalimat(0), kalimat(1, 'objek'), kalimat(2), kalimat(3), kalimat(4), kalimat(5)]
 };
 const hasil = validasiNaskah3D(naskah, katalog);
+const contoh = require('../contoh/contoh-naskah-3d.json');
+validasiNaskah3D(contoh, katalog);
 assert.strictEqual(hasil.kalimat.length, 6);
 assert.strictEqual(hasil.kalimat[1].objekBicara, 'objek-utama');
 
