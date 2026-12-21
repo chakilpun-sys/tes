@@ -305,8 +305,6 @@ function tungguTutup(proc) {
       const captured=await page.evaluate(({frame,fps,quality})=>{
         const t0=performance.now();
         window.__draw(frame,fps);
-        // Objek pembuat bayangan bergerak, jadi shadow map perlu refresh pada frame ini.
-        window.__renderer.shadowMap.needsUpdate = true;
         const t1=performance.now();
         const canvas=document.querySelector("canvas");
         const data=canvas.toDataURL("image/jpeg",quality);
