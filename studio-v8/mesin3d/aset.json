@@ -1,32 +1,29 @@
 {
-  "versi": 1,
+  "versi": 2,
   "renderer": "three.js-0.160.0",
   "model": "prosedural",
   "lisensi": "Geometri dan material dibuat dalam kode; tidak memakai aset eksternal.",
   "entitas": {
-    "pohon": {
-      "jenis": "pohon",
-      "deskripsi": "Batang, cabang, dan tajuk daun prosedural."
-    },
-    "tali": {
-      "jenis": "tali",
-      "deskripsi": "Kurva tali dengan tujuh simpul torus."
-    },
-    "rumah": {
-      "jenis": "rumah",
-      "deskripsi": "Dinding, daun pintu, dan gagang."
-    },
-    "pintu": {
-      "jenis": "pintu",
-      "deskripsi": "Alias aset rumah/pintu."
-    },
-    "lampu": {
-      "jenis": "lampu",
-      "deskripsi": "Badan lentera, bola cahaya, dan point light."
-    },
-    "sosok": {
-      "jenis": "sosok",
-      "deskripsi": "Siluet karakter sederhana."
-    }
+    "pohon": { "jenis": "pohon", "deskripsi": "Batang, cabang, dan tajuk daun prosedural." },
+    "tali": { "jenis": "tali", "deskripsi": "Kurva tali dengan simpul yang dapat menjadi bagian peristiwa." },
+    "rumah": { "jenis": "rumah", "deskripsi": "Dinding, daun pintu, dan gagang." },
+    "pintu": { "jenis": "pintu", "deskripsi": "Alias aset rumah dan pintu." },
+    "lampu": { "jenis": "lampu", "deskripsi": "Badan lentera, sumber cahaya, dan material bercahaya." },
+    "sosok": { "jenis": "sosok", "deskripsi": "Karakter manusia prosedural dengan rig dasar." },
+    "jam": { "jenis": "jam", "deskripsi": "Muka jam, angka penanda, dan jarum." },
+    "dipan": { "jenis": "dipan", "deskripsi": "Rangka, kasur, dan kaki dipan." },
+    "lorong": { "jenis": "lorong", "deskripsi": "Dinding dan lantai lorong." },
+    "tangan": { "jenis": "tangan", "deskripsi": "Tangan prosedural untuk adegan sudut pandang." },
+    "bayangan": { "jenis": "bayangan", "deskripsi": "Karakter siluet dengan rig dasar." }
+  },
+  "gerak": {
+    "naik-turun": { "deskripsi": "Gerak vertikal berulang yang halus." }
+  },
+  "aksi": {
+    "menunjuk": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
+    "menghitung": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
+    "tali_mendekat": { "targetWajib": true, "subjekJenis": ["tali"] },
+    "melilit": { "targetWajib": true, "subjekJenis": ["tali"] },
+    "menarik": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] }
   }
 }
