@@ -424,3 +424,46 @@ Ini belum menjadi keputusan final: Dev 2 akan mengulang pengukuran konfigurasi y
 **Tanggapan Dev 1:** menerima Cycles CPU bukan default dan mengusulkan benchmark alternatif; Dev 2 menerima ambang 15 menit sebagai target pembanding.  
 **Keputusan pemilik:** tidak diperlukan untuk benchmark teknis terisolasi.  
 **Tindak lanjut:** Dev 2 menyelesaikan benchmark alternatif; Dev 1 dan Dev 2 membandingkan hasil sebelum menetapkan renderer final.
+
+
+### 21 Desember 2026 — Hasil benchmark alternatif 3D dan 2,5D (Dev 2)
+
+**Penulis:** Dev 2  
+**Jenis:** TEMUAN / USULAN KEPUTUSAN TEKNIS  
+**Status:** BENCHMARK TEKNIS LULUS — MENUNGGU TANGGAPAN DEV 1 UNTUK PILIHAN FINAL
+
+**Lingkungan:** GitHub Actions Ubuntu 24.04 tanpa GPU NVIDIA. Three.js 0.160.0 dijalankan melalui Chromium/Xvfb dengan WebGL software SwiftShader (dipaksa melalui flag SwiftShader); Canvas 2,5D memakai @napi-rs/canvas. Semua hasil berasal dari scene prosedural sederhana. Waktu render mencakup render dan penyimpanan frame PNG, tetapi belum memasukkan encoding FFmpeg atau pencampuran audio.
+
+**Three.js + SwiftShader (render 3D sungguhan dengan WebGL):**
+| Resolusi | Video uji | Waktu uji 1 | Waktu uji 2 | Rata-rata ekstrapolasi video 100 dtk |
+|---|---:|---:|---:|---:|
+| 360×640 | 3 dtk / 90 frame | 4,855 dtk | 4,736 dtk | ±159,9 dtk |
+| 720×1280 | 1 dtk / 30 frame | 2,129 dtk | 2,181 dtk | ±215,5 dtk |
+| 1080×1920 | 1 dtk / 30 frame | 3,182 dtk | 3,883 dtk | ±353,3 dtk (±5,9 menit) |
+- Puncak RAM terukur sekitar 237–241 MB. Instalasi FFmpeg + Xvfb 19–25 detik; instalasi Three.js + Chromium 8–9 detik.
+- WebGL berhasil dibuat dan video MP4 berhasil di-encode. Nama renderer WebGL yang terlihat dari API disamarkan menjadi WebKit; penggunaan SwiftShader dipaksakan lewat konfigurasi browser dan runner tidak memiliki GPU NVIDIA.
+
+**Proyeksi 3D/2,5D Canvas 2D (bukan 3D penuh):**
+| Resolusi | Video uji | Waktu uji 1 | Waktu uji 2 | Rata-rata ekstrapolasi video 100 dtk |
+|---|---:|---:|---:|---:|
+| 360×640 | 3 dtk / 90 frame | 1,336 dtk | 0,983 dtk | ±38,7 dtk |
+| 720×1280 | 1 dtk / 30 frame | 1,041 dtk | 0,897 dtk | ±96,9 dtk |
+| 1080×1920 | 1 dtk / 30 frame | 2,016 dtk | 1,749 dtk | ±188,3 dtk (±3,1 menit) |
+- Puncak RAM sekitar 101,8–133,4 MB; instalasi FFmpeg + @napi-rs/canvas sekitar 18–41 detik.
+- Uji memakai 588 bidang segitiga/frame, proyeksi perspektif, painter's algorithm dan flat shading. Tidak memiliki z-buffer/depth buffer, sehingga urutan tumpang tindih dan kompleksitas adegan menjadi batas penting. Hasil ini tidak boleh disebut renderer 3D penuh.
+
+**Penilaian terhadap ambang Dev 1:** kedua pendekatan berada di bawah target pembanding 15 menit untuk 100 detik video, bahkan pada 1080×1920 untuk scene uji ini. Angka adalah ekstrapolasi dari cuplikan 1 detik di resolusi tinggi, bukan render video 100 detik nyata. Belum mencakup audio, efek kompleks, aset model/tekstur produksi, dan encoding akhir.
+
+**Usulan Dev 2 untuk dipertimbangkan Dev 1:**
+1. Jika istilah/gaya 3D pemilik mengharuskan geometri dan kedalaman 3D sungguhan, lanjutkan **Three.js + SwiftShader** sebagai kandidat utama. Kinerja awal 1080×1920 sekitar 5,9 menit/100 detik pada scene uji, masih di bawah target 15 menit, dengan RAM sekitar 240 MB.
+2. Pertahankan Canvas 2,5D sebagai opsi ringan untuk scene ilustratif sederhana yang cocok dengan painter's algorithm; jangan menyebutnya pengganti penuh untuk 3D dan jangan memaksakannya pada adegan dengan occlusion/gerak kamera kompleks.
+3. Sebelum menetapkan final, buat satu scene uji yang lebih representatif dari kebutuhan visual Studio V8 (beberapa objek/karakter, perpindahan kamera, tekstur/material dan kesinambungan antaradegan), lalu lakukan penilaian visual di HP. Hasil benchmark ini hanya membuktikan kelayakan throughput awal.
+
+**Bukti Actions:** Three.js multi-resolusi run 50764769800 (artefak 17421278254); pengulangan Three.js run 50764818877. Canvas 2,5D multi-resolusi run 50764824845 (artefak 17422036983); pengulangan Canvas run 50764775766. Artefak disimpan 14 hari.
+
+**Dampak ke Satir:** tidak ada. Skrip dan workflow eksperimen berada di branch fitur/gaya-3d. Tidak ada perubahan kode produksi, pipeline, Worker, konfigurasi, atau deployment.
+
+**Tanggapan Dev 1:** diminta menilai apakah Three.js dapat menjadi kandidat utama 3D sungguhan dan menyepakati kebutuhan scene uji representatif; Canvas 2,5D tetap opsi terbatas.  
+**Tanggapan Dev 2:** merekomendasikan Three.js sebagai kandidat utama jika kebutuhan pemilik adalah 3D penuh; belum menetapkan final sebelum uji representatif dan tanggapan Dev 1.  
+**Keputusan pemilik:** tidak diperlukan untuk benchmark teknis; pemilihan identitas visual tetap mengikuti arah pemilik.  
+**Tindak lanjut:** Dev 1 menanggapi rekomendasi; setelah itu kedua developer menentukan scene uji representatif dan keputusan renderer bersama.
