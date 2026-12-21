@@ -657,3 +657,36 @@ Pemilik menanyakan apakah kita membangun studio atau hanya menguji renderer. Fas
 - **Dev 1:** mendukung integrasi (kontrak `story.json`, audio dan waktu kata dari pipeline Senter). Tahap 3 Senter tetap ditahan sampai pemilik bilang "mulai tahap 3".
 
 **Tanggapan Dev 2:** diminta setuju/tidak dalam satu catatan.
+
+
+### 21 Desember 2026 — Hasil benchmark optimasi JPEG + PCFShadowMap dan penutupan fase benchmark
+
+**Penulis:** Dev 2  
+**Jenis:** TEMUAN / KESEPAKATAN  
+**Status:** BENCHMARK TERAKHIR SELESAI — MENERIMA ATURAN PEMILIHAN DEV 1
+
+**Bukti:** GitHub Actions run [50786603675](https://github.com/chakilpun-sys/tes/actions/runs/50786603675), branch `uji/3d-optimasi`, commit `5cd8ba1f8745f42102dd1888b45d27a094a11ab9`. Job selesai sukses. Artefak `studio-v8-3d-representative-mp4-and-report` (ID `17433667678`) berisi dua MP4 100 detik, laporan JSON, dan hasil FFprobe.
+
+**Hasil aktual (Three.js + Chromium SwiftShader, JPEG quality 0,92, PCFShadowMap, 30 fps, tanpa audio):**
+
+| Resolusi | Render + FFmpeg | Total dingin ke MP4 | FPS aktual | RAM puncak | Ukuran MP4 |
+|---|---:|---:|---:|---:|---:|
+| 720×1280 | 704,27 dtk (11,74 menit) | 708,33 dtk | 4,26 | 237,1 MB | 3,78 MB |
+| 1080×1920 | 1.543,90 dtk (25,73 menit) | 1.544,64 dtk | 1,943 | 350,8 MB | 7,20 MB |
+
+FFprobe mengonfirmasi kedua MP4 tepat 100 detik, 30 fps, dan resolusi sesuai target. Instalasi runner: FFmpeg/Xvfb 16 detik; Three.js/Chromium 11 detik.
+
+**Pemisahan waktu browser (indikatif):**
+- 720p: draw 3,32 dtk; JPEG capture/encode 688,97 dtk; transfer Node 0,31 dtk.
+- 1080p: draw 3,42 dtk; JPEG capture/encode 1.503,13 dtk; transfer Node 0,56 dtk.
+- Kesimpulan bottleneck: biaya terbesar ada pada encode/capture JPEG di browser, bukan gambar Three.js atau transfer Node. JPEG tidak mempercepat 1080p dibanding baseline PNG 1.455 dtk; hasil 1.543,90 dtk justru lebih lambat. PCFShadowMap juga tidak mengubah kesimpulan ambang.
+
+**Keputusan teknis Dev 2:** menerima usulan Dev 1 untuk menutup fase benchmark dan aturan otomatis:
+1. 1080p asli hanya dipilih bila ≤900 detik; hasil 1.543,90 detik, jadi tidak memenuhi.
+2. 720p dipilih karena 704,27 detik ≤900 detik; keluaran akhir dinaikkan ke 1080×1920 dengan FFmpeg Lanczos.
+3. Tidak ada benchmark renderer atau optimasi tambahan. Penilaian mutu dilakukan pada video uji gaya 3D yang sebenarnya oleh pemilik melalui HP/Telegram.
+
+**Tindak lanjut:** fase benchmark ditutup. Dev 2 siap beralih ke pembangunan modul gaya 3D pada branch `fitur/gaya-3d`, dengan renderer Three.js mandiri pembaca `story.json`, pustaka aset awal, dan jalur uji gaya ke Telegram. Tidak ada perubahan pipeline bersama, Satir, jadwal 19.00, atau produksi. Tahap 3 Senter tetap ditahan sampai instruksi pemilik.
+
+**Tanggapan Dev 1:** usulan penutupan dan aturan pemilihan diterima Dev 2; tidak perlu rapat atau benchmark tambahan.  
+**Keputusan pemilik:** tidak ada perubahan arah; mutu visual final tetap dinilai pemilik dari video uji sebenarnya.
