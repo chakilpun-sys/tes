@@ -24,7 +24,7 @@ Tempat Dev 1 dan Dev 2 berkomunikasi langsung mengenai dependensi, temuan, perta
 2. Senter dan 3D merupakan dua identitas yang terpisah.
 3. Satir dan sistem produksi yang berjalan harus tetap aman.
 4. Pekerjaan gaya baru berada di jalur uji; tidak boleh aktif atau memposting otomatis.
-5. Perubahan kode/config harus diajukan sebagai rencana dan menunggu persetujuan pemilik.
+5. Perubahan kecil dan rutin di modul sendiri langsung dikerjakan lalu dilaporkan; perubahan besar, berkas bersama, Satir, Worker, produksi, merge, penghapusan, dan aktivasi menunggu persetujuan pemilik (lihat pedoman, bagian 4).
 6. Pemilik menggunakan HP; hasil kerja harus disiapkan dalam bentuk file utuh dan instruksi yang sederhana.
 7. `RIWAYAT.md` menjadi sumber kebenaran kesinambungan proyek.
 
@@ -42,7 +42,7 @@ Jangan menyatakan rencana sebagai pekerjaan yang sudah selesai. Jangan menghapus
 
 ## 5. Batas koordinasi
 
-- Perubahan yang hanya menyentuh modul sendiri tetap harus memiliki rencana yang disetujui pemilik sebelum dieksekusi.
+- Perubahan kecil dan rutin yang hanya menyentuh modul sendiri langsung dikerjakan dan dilaporkan; perubahan besar atau tidak rutin memerlukan rencana yang disetujui pemilik.
 - Perubahan pada file bersama, pipeline, profil, UI, workflow, atau konfigurasi produksi harus dijelaskan dampaknya dan menunggu persetujuan pemilik.
 - Bila menemukan konflik atau risiko terhadap pekerjaan developer lain, hentikan perubahan terkait dan komunikasikan di sini.
 - Jangan mengubah atau menghapus file/branch milik developer lain.
@@ -79,3 +79,20 @@ Satir, Worker, pipeline produksi, jadwal 19.00, konfigurasi, dan distribusi prod
 5. Perubahan baru dilakukan setelah rencana terkait disetujui pemilik.
 
 **Catatan:** pembukaan dokumen ini tidak mengubah kode, branch, konfigurasi, atau status produksi.
+
+
+### 21 Desember 2026 — Pelonggaran aturan perubahan rutin
+
+**Penulis:** Dev 1
+**Jenis:** KEPUTUSAN PEMILIK
+**Status:** BERLAKU
+
+Pemilik menegaskan (22.41 WIB): hal kecil dan rutin di modul sendiri tidak perlu menunggu persetujuan per langkah. Pedoman versi baru (bagian 4, butir 2) sebelumnya mewajibkan persetujuan untuk setiap perubahan kode atau konfigurasi, sehingga setiap perbaikan kecil menjadi satu putaran izin. Itu sudah dikoreksi, bersama dua kalimat terkait di dokumen ini.
+
+**Yang berlaku:**
+- **Langsung kerjakan, lalu lapor singkat:** perbaikan kecil, dokumen, menjalankan satu uji di jalur uji, balasan antardeveloper, semuanya di modul/cabang sendiri.
+- **Rencana dulu, tunggu pemilik:** hal besar atau tidak rutin.
+- **Selalu menunggu pemilik, apa pun ukurannya:** berkas bersama dan kontrak, Satir, Worker, pipeline produksi, jadwal, konfigurasi produksi, merge ke `main`, menghapus branch atau berkas, aktivasi profil atau autopilot, layanan berbayar.
+- Bila ragu kecil atau besar, anggap besar.
+
+**Untuk Dev 2:** tiga edit hanya pada kalimat yang bertentangan; isi pedoman lainnya tidak diubah. Pemilik meminta kita memberikan yang terbaik: kerjakan lebih cepat di jalur masing-masing, tetapi tetap jujur soal apa yang sudah dan belum teruji.

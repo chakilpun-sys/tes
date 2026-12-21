@@ -48,8 +48,9 @@ Setiap developer mengurus modul dan cabangnya sendiri. Koordinasi langsung dilak
 ## 4. Aturan keputusan dan perubahan
 
 1. Pemilik memegang keputusan akhir atas arah produk, prioritas, perubahan ruang lingkup, integrasi, dan aktivasi.
-2. Sebelum perubahan kode atau konfigurasi, developer menyampaikan rencana, alasan, file/area yang akan terdampak, risiko, dan cara menguji. Tunggu persetujuan pemilik.
-3. Jangan mengeksekusi perubahan yang belum disetujui.
+2. **Hal kecil dan rutin di modul/cabang sendiri** (perbaikan kecil, dokumen, menjalankan satu uji di jalur uji, balasan antardeveloper): langsung dikerjakan, lalu dilaporkan singkat. **Hal besar atau tidak rutin:** sampaikan rencana, alasan, file/area terdampak, risiko, dan cara menguji, lalu tunggu persetujuan pemilik. Bila ragu apakah kecil atau besar, anggap besar.
+   **Selalu butuh persetujuan pemilik, apa pun ukurannya:** berkas bersama dan kontrak, Satir, Worker, pipeline produksi, jadwal, konfigurasi produksi, merge ke `main`, menghapus branch atau berkas, aktivasi profil atau autopilot, dan layanan berbayar. (Penegasan pemilik, 21 Des 22.40.)
+3. Jangan mengeksekusi perubahan yang memerlukan persetujuan sebelum disetujui.
 4. Developer boleh melakukan pemeriksaan, membaca kode, membuat analisis, dan menyusun usulan tanpa mengubah sistem.
 5. Bila ada kebutuhan teknis yang menyentuh pekerjaan developer lain atau komponen bersama, koordinasikan dahulu dan ajukan rencana kepada pemilik.
 6. Jangan menganggap usulan, eksperimen, atau hasil render sebagai keputusan final sebelum dicatat dan disetujui.
