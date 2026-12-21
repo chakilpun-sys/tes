@@ -4,6 +4,10 @@ const assert = require('assert');
 const { bangun, jenis } = require('./bangun');
 const katalog = require('./aset.json');
 const renderer = fs.readFileSync(require('path').join(__dirname, 'render.js'), 'utf8');
+assert(renderer.includes('new T.LatheGeometry(torsoPts,28)'), 'Torso karakter harus memiliki bentuk anatomi, bukan kapsul tabung');
+assert(renderer.includes('const eyes=[],brows=[];'), 'Karakter harus memiliki elemen wajah');
+assert(renderer.includes('const buatLengan='), 'Karakter harus memiliki rig lengan');
+assert(renderer.includes('rig.eyes.forEach'), 'Karakter harus memiliki kedipan mata deterministik');
 for (const nama of Object.keys(katalog.entitas)) {
   assert(renderer.includes("e.jenis==='" + nama + "'"), 'Aset katalog belum memiliki implementasi renderer: ' + nama);
 }
