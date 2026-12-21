@@ -768,3 +768,17 @@ Dev 1 menyiapkan `studio-v8/contoh/senter-3d/` di `main`: `story.json` Senter le
 - Run GitHub Actions `50800037137` selesai sukses. Keluaran diverifikasi ffprobe: 12 detik, 1080x1920, 30 fps.
 - Perbaikan simpul bertahap dan framing adegan akhir terlihat pada frame hasil. Video terbaru terkirim ke Telegram (message_id 82); artifact `17437592299`.
 - Prototipe tetap mandiri; tidak ada integrasi/aktivasi produksi. Satir dan jadwal 19.00 aman; Senter Stage 3 tetap ditahan.
+
+### 21 Desember 2026 — Builder 3D dan uji akhir end-to-end
+
+**Penulis:** Dev 2  
+**Jenis:** HASIL IMPLEMENTASI / UJI AKHIR  
+**Status:** TEKNIS LULUS; MENUNGGU PENILAIAN VISUAL PEMILIK
+
+- Ditambahkan `mesin3d/bangun.js` dengan kontrak `bangun(naskah, waktu, opsi)`, membaca timing absolut `waktu.kalimat[]`, membentuk `story.json` 3D, menjaga ID stabil, dan menolak jenis entitas tidak dikenal.
+- Ditambahkan `aset.json`, contoh naskah dan waktu, `test-bangun.js`, dan dokumentasi README. Workflow menguji builder sebelum renderer.
+- Run Actions `50800867431` sukses penuh: builder lulus, video 12 detik 1080x1920 30 fps lolos ffprobe, artifact `17437618978`, Telegram sendVideo sukses (message_id 92). Frame video diperiksa.
+- Draft PR #2: `https://github.com/chakilpun-sys/tes/pull/2`. Tidak digabung; belum ada integrasi ke pipeline produksi atau aktivasi profil.
+- Tidak menyentuh Satir, jadwal 19.00, pipeline produksi, Worker, atau Senter Stage 3.
+
+**Tindak lanjut:** menunggu keputusan visual pemilik. Integrasi baru dibahas setelah video diterima; Senter Stage 3 tetap ditahan.
