@@ -465,3 +465,13 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - BELUM diuji: eksekusi render setelah perubahan karakter/kamera, mutu visual pada video nyata, animasi pada berbagai sudut kamera, audio/lip-sync, dan penilaian pemilik. Kelulusan Actions hanya bukti pemeriksaan sintaks/kontrak, bukan penerimaan kualitas.
 - Berikutnya: tambah aset objek generik dengan bentuk eksplisit dan wajah yang bisa berbicara, lalu perluas aset pendukung untuk topik pengetahuan yang beragam. Tetap di branch eksperimen; belum integrasi ke profil atau pipeline produksi.
 - Tidak ada perubahan ke main, bagian Dev 1/Senter, Satir, Worker, jadwal, konfigurasi, atau deployment.
+
+
+## 21 Desember 2026 — Aset objek ekspresif untuk variasi topik
+
+- Ditambahkan entitas generik objek dengan bentuk wajib dan eksplisit: bola, kubus, balok, tabung, kerucut, cincin, buku, botol, gelas, piring, telur, dan roda. Tidak ada fallback bentuk otomatis.
+- Objek dapat diberi warna HEX dan wajah opsional dengan ekspresi netral, senang, marah, bingung, kaget, atau sedih. Wajah mendukung bicara, menoleh, mengangguk, dan menggeleng; objek juga dapat terkejut dan melompat.
+- Builder menolak bentuk, warna, atau ekspresi yang tidak terdaftar. Renderer memeriksa ulang kontrak sebelum membuat adegan.
+- GitHub Actions run 50841673991 lulus: sintaks builder/renderer/test, pengujian 14 peristiwa, validasi bentuk objek, warna, ekspresi, dan kecocokan bentuk katalog dengan cabang renderer.
+- Batas verifikasi tetap sama: belum ada render video yang dieksekusi setelah penambahan bentuk objek dan wajah. Kelulusan ini belum membuktikan tampilan, material, atau animasi terlihat benar di video.
+- Berikutnya: sambungkan mesin 3D ke profil dan pipeline eksperimen dengan narator sebagai suara utama serta dialog objek opsional. Gunakan TTS multi-penutur yang sudah tersedia; jangan mengubah profil Benda, Satir, atau pipeline produksi utama di main.
