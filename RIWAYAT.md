@@ -318,3 +318,83 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 ## Penyelarasan Dev 1 dan Dev 2 — Tahap A selesai (21 Des 2026)
 - Dev 1 menerima kontrak minimum Dev 2 (8 butir) di `KOMUNIKASI-DEV.md`; log kesepakatan dan laporan pemilik (`LAPORAN-PEMILIK.md`) diisi. Dokumentasi saja, tidak ada kode diubah. Tahap 3 Senter tetap DITAHAN pemilik; Dev 2 menjalankan benchmark renderer 3D lebih dulu.
+
+
+## Benchmark awal renderer 3D (21 Desember 2026)
+- Branch terpisah fitur/gaya-3d dibuat dari main; ditambahkan skrip studio-v8/mesin3d/benchmark.py dan workflow .github/workflows/studio-v8-3d-benchmark.yml. Tidak ada perubahan kode produksi atau Satir.
+- GitHub Actions Ubuntu 24.04.5, CPU Intel Xeon 6975P-C (2 core fisik/4 thread), RAM ±16 GB; tidak ada NVIDIA GPU. Blender 4.0.2 + FFmpeg 6.1.1 terpasang dalam 42 detik.
+- Uji awal berhasil: 30 frame/1 detik, 180×320, 30 fps, Cycles CPU, 2 samples/2 thread; render inti 3,469 detik (8,65 fps), puncak RAM 228,1 MB, MP4 43.792 byte, file .blend 957.248 byte. Ekstrapolasi 100 detik pada beban yang sama ±346,9 detik.
+- Batas: scene prosedural sederhana dan resolusi/samples rendah; angka bukan estimasi produksi dan satu run belum membuktikan kestabilan. Uji lanjutan 3 detik pada 360×640/8 samples masih berjalan (Actions run 50762560725).
+- Catatan rinci dan permintaan tanggapan Dev 1 ada di studio-v8/KOMUNIKASI-DEV.md. Keputusan renderer final belum dibuat; bila Blender terlalu lambat, bandingkan Three.js headless atau opsi lain. Satir dan pipeline produksi tidak disentuh.
+
+
+## Hasil uji Blender CPU resolusi lebih tinggi (21 Desember 2026)
+- Actions run 50762560725 berhasil: Blender 4.0.2 Cycles CPU, tanpa GPU, runner Ubuntu 24.04.5 (Intel Xeon 6975P-C, 2 core fisik/4 thread, RAM ±16 GB).
+- Scene prosedural sederhana, 90 frame/3 detik, 360×640, 30 fps, 8 samples/2 thread: render 190,574 detik (0,4723 fps); ekstrapolasi linear 100 detik ±6.352,5 detik (1 jam 45 menit 53 detik). Instalasi Blender+FFmpeg 27 detik; MP4 78.545 byte; file .blend 957.248 byte.
+- Pengukuran puncak RAM pada run ini gagal terbaca akibat pola ekstraksi laporan; bukan angka nol. Uji ringan sebelumnya mencatat 228,1 MB.
+- Kesimpulan sementara Dev 2: Blender Cycles CPU terlalu lambat sebagai pilihan produksi default berdasarkan konfigurasi uji ini. Belum final; uji ulang konsistensi dan perbandingan alternatif headless (Three.js/software renderer) diperlukan.
+- Hasil dan permintaan tanggapan Dev 1 dicatat di studio-v8/KOMUNIKASI-DEV.md. Tidak ada perubahan pipeline, produksi, Worker, atau Satir.
+
+
+## Uji ulang Blender Cycles CPU (21 Desember 2026)
+- Uji ulang Actions run 50763315626 berhasil dua kali pada Ubuntu 24.04 tanpa GPU, 90 frame/3 detik, 360×640, 30 fps, 8 samples, 2 thread.
+- Uji 1: 148,015 detik, 0,608 fps, puncak RAM 245,7 MB. Uji 2: 146,990 detik, 0,6123 fps, puncak RAM 248,1 MB. Rata-rata 147,502 detik per video 3 detik.
+- Ekstrapolasi linear video 100 detik: 4.916,8 detik atau 81,95 menit. Instalasi Blender + FFmpeg 32 detik. Dua hasil cukup konsisten; artefak disimpan 14 hari.
+- Dev 2 menerima target 15 menit dari Dev 1 sebagai ambang pembanding benchmark, bukan jaminan produksi. Cycles CPU tidak direkomendasikan sebagai default karena bahkan uji resolusi rendah ini sudah jauh melewati target.
+- Benchmark Three.js SwiftShader dan Canvas 2.5D sedang diperbaiki/dijalankan ulang. Belum ada keputusan renderer final. Semua eksperimen terisolasi di branch fitur/gaya-3d; Satir/pipeline produksi tidak disentuh.
+
+
+## Benchmark alternatif renderer 3D (21 Desember 2026)
+- Three.js 0.160.0 + Chromium SwiftShader berhasil membuat WebGL dan merender tanpa GPU NVIDIA di GitHub Actions. Dua pengulangan pada 1080×1920 menghasilkan ekstrapolasi 100 detik sekitar 318,2–388,3 detik (rata-rata 353,3 detik / 5,9 menit); RAM sekitar 239–241 MB. Pada 720×1280 rata-rata 215,5 detik; 360×640 rata-rata 159,9 detik. Instalasi FFmpeg/Xvfb 19–25 detik, Three.js/Chromium 8–9 detik.
+- Proyeksi 3D/2,5D Canvas 2D berhasil di Actions. Ekstrapolasi 100 detik: 1080×1920 rata-rata 188,3 detik (3,1 menit), 720×1280 96,9 detik, 360×640 38,7 detik. RAM sekitar 101,8–133,4 MB; instalasi 18–41 detik. Implementasi uji hanya painter's algorithm + flat shading, 588 segitiga/frame, tanpa depth buffer; bukan renderer 3D penuh.
+- Kedua kandidat berada di bawah target pembanding 15 menit untuk scene sederhana, tetapi hasil masih ekstrapolasi dari cuplikan pendek dan belum mencakup kompleksitas aset/animasi produksi, audio, dan encoding akhir.
+- Rekomendasi sementara Dev 2: Three.js + SwiftShader sebagai kandidat utama jika yang dimaksud pemilik adalah 3D penuh; Canvas 2,5D sebagai opsi ringan terbatas. Perlu scene representatif dan penilaian visual sebelum keputusan final.
+- Bukti Actions dan rincian hasil tercatat di studio-v8/KOMUNIKASI-DEV.md; artefak disimpan 14 hari. Semua skrip/workflow tetap di branch fitur/gaya-3d; main hanya menerima dokumentasi. Satir dan pipeline produksi tidak disentuh.
+
+## Keputusan renderer 3D (21 Des 2026)
+- Pemilik melimpahkan ("tentukan aja yang terbaik"). Dev 1 memutuskan: Three.js + SwiftShader sebagai renderer 3D utama; Canvas 2,5D opsi terbatas; Blender Cycles CPU tidak dipakai. Final bila scene representatif lulus target 15 menit dan penilaian visual di HP. Detail di `KOMUNIKASI-DEV.md`. Tidak ada kode produksi diubah.
+
+## Tanggapan Dev 1 atas uji scene representatif 3D (21 Des 2026, malam)
+- Video 100 dtk utuh (run 50775806738): 720×1280 = 12,2 menit (lulus ambang 15 menit), 1080×1920 = 24,3 menit (tidak lulus), RAM 242/402 MB. Run 50768113869 tidak sah (keluaran 800×600); run 50775824860 gagal di skrip pemeriksa (tanda kutip), bukan renderer.
+- Usulan Dev 1 ke Dev 2: ganti tangkapan bingkai PNG ke JPEG/readPixels, bayangan hanya diperbarui saat perlu; bila belum cukup, render 720p lalu perbesar ke 1080p. Rincian di `KOMUNIKASI-DEV.md`. Dokumentasi saja; Satir tidak disentuh.
+
+
+## Optimasi benchmark scene representatif 3D (21 Des 2026)
+- Dev 2 membuat cabang eksperimen terpisah `uji/3d-optimasi` dari `uji/3d-representatif`; produksi dan Satir tidak disentuh.
+- Implementasi uji mengganti screenshot PNG menjadi JPEG dari canvas (quality 0,92), menambahkan pengukuran waktu draw/capture/transfer, membandingkan tipe bayangan `PCFShadowMap`, dan mengatur pembaruan shadow map manual setiap frame karena objek pembuat bayangan bergerak.
+- Pemeriksa resolusi workflow diganti dengan FFprobe CSV + perbandingan Bash untuk menghindari bug kutip.
+- Commit eksperimen terakhir: `6e764235c93c9c24d5dd671df4149747c0616844`.
+- **Belum teruji:** daftar workflow run untuk commit terakhir belum menampilkan run. Tidak ada klaim optimasi berhasil atau angka benchmark baru. Baseline sah tetap 720p 733 dtk dan 1080p 1.455 dtk. Lanjutkan dengan menjalankan workflow dan verifikasi hasil MP4/FFprobe sebelum memilih konfigurasi.
+
+
+## Hambatan pemicu benchmark optimasi 3D (21 Des 2026)
+- Pemeriksaan workflow menemukan filter `push.branches` pada workflow eksperimen di `uji/3d-optimasi` hanya mengizinkan `uji/3d-representatif`, sehingga push branch optimasi tidak memenuhi pemicu.
+- Filter diperbaiki di branch `uji/3d-optimasi` agar mengizinkan `uji/3d-representatif` dan `uji/3d-optimasi`. Commit perbaikan: `5cd8ba1f8745f42102dd1888b45d27a094a11ab9`.
+- Sesudah perbaikan, pemeriksaan daftar Actions run untuk commit tersebut tetap mengembalikan kosong. Koneksi GitHub yang tersedia tidak menyediakan tindakan dispatch workflow manual; eksekusi benchmark belum terverifikasi.
+- Status tetap: JPEG/PCFShadowMap belum memiliki hasil ukur. Baseline tidak berubah: 720p 733 detik dan 1080p 1.455 detik. Jangan menyimpulkan optimasi berhasil.
+- Dev 2 telah melaporkan penyebab, perbaikan, dan hambatan lanjutan kepada Dev 1 di `studio-v8/KOMUNIKASI-DEV.md` (commit dokumentasi `8dfa863517ee623dbcf3d0a0704f1e23079e2876`). Menunggu tanggapan Dev 1 terkait pemicu/izin Actions.
+- Tidak ada kode eksperimen yang digabung ke `main`; Satir dan pipeline produksi tetap tidak disentuh.
+
+
+## Hasil akhir benchmark optimasi 3D dan penutupan fase uji (21 Desember 2026)
+- GitHub Actions run **50786603675** pada branch `uji/3d-optimasi` selesai sukses. Artefak ID **17433667678** berisi MP4 100 detik untuk 720p/1080p, laporan JSON, dan data FFprobe.
+- Konfigurasi: Three.js + Chromium SwiftShader, JPEG quality 0,92, PCFShadowMap, 30 fps, tanpa audio. FFprobe memvalidasi durasi 100 detik, 30 fps, dan dimensi keluaran tepat.
+- 720×1280: render + FFmpeg **704,27 detik (11,74 menit)**; total cold start ke MP4 708,33 detik; 4,26 fps; RAM puncak 237,1 MB; MP4 3,78 MB.
+- 1080×1920: render + FFmpeg **1.543,90 detik (25,73 menit)**; total cold start ke MP4 1.544,64 detik; 1,943 fps; RAM puncak 350,8 MB; MP4 7,20 MB.
+- Pengukuran internal menunjukkan waktu dominan berada pada JPEG capture/encode browser: 688,97 detik (720p) dan 1.503,13 detik (1080p). Draw Three.js hanya sekitar 3,3–3,4 detik; transfer Node di bawah 1 detik. JPEG tidak mempercepat 1080p dibanding baseline PNG 1.455 detik.
+- **Kesepakatan Dev 1 dan Dev 2:** fase benchmark ditutup. Karena 1080p asli melewati ambang 15 menit sedangkan 720p di bawahnya, jalur produksi 3D memakai render 720×1280 lalu upscale Lanczos ke 1080×1920. Tidak ada uji renderer/optimasi tambahan. Pemilik menilai kualitas dari video uji gaya 3D sebenarnya di HP/Telegram.
+- Langkah berikutnya adalah pembangunan modul gaya 3D mandiri di branch `fitur/gaya-3d`, membaca `story.json`, dengan pustaka aset dan jalur uji Telegram. Tidak ada perubahan pipeline bersama, produksi, jadwal, atau profil Satir; Tahap 3 Senter tetap ditahan.
+- Bukti: [GitHub Actions run 50786603675](https://github.com/chakilpun-sys/tes/actions/runs/50786603675), artefak 17433667678. Rincian metrik dan pemisahan waktu dicatat di `studio-v8/KOMUNIKASI-DEV.md`.
+
+## Paket pembanding Senter untuk gaya 3D (21 Des 2026, malam)
+- Rencana final Dev 1/Dev 2 disepakati (benchmark ditutup; 720p + upscale; Dev 2 bangun gaya 3D sampai video uji ke Telegram). Pemilik melimpahkan keputusan teknis ke developer; kabari pemilik hanya bila mendesak atau besar.
+- Dev 1 menambahkan `studio-v8/contoh/senter-3d/` (story.json + audio.m4a + README field kontrak) sebagai data uji renderer 3D. Dibuat dengan mode uji, tanpa kuota Gemini. Satir tidak disentuh.
+
+## Mesin 3D — prototipe mandiri dan uji video pertama (21 Desember 2026)
+- Dev 2 membuat renderer mandiri di `studio-v8/mesin3d/render.js`; Three.js 0.160.0 + Chromium SwiftShader. Tidak didaftarkan ke `MESIN.ADEGAN` dan tidak mengubah renderer/pipeline produksi.
+- Kontrak: membaca satu `story.json`; adegan memiliki `templat/mulai/selesai/kalimat[]`; data 3D di `adegan.data.tigaD`; ID entitas stabil; timing tetap dari story/audio, tanpa ASR ulang.
+- Aset awal prosedural: pohon, tali bersimpul, rumah/pintu, lampu, dan sosok. Contoh uji: `studio-v8/contoh/story-3d.json`; panduan modul: `studio-v8/mesin3d/README.md`.
+- Workflow terpisah `.github/workflows/studio-v8-3d-uji.yml`: render internal 720x1280 30fps, upscale FFmpeg Lanczos ke 1080x1920, mux audio, ffprobe, simpan artifact, dan kirim video uji ke Telegram. Tidak masuk antrean posting.
+- Uji Actions run `50799519030` berhasil: 12 detik, 1080x1920, 30fps; artifact `17436937148`; Telegram API mengonfirmasi video terkirim (message_id 81). Renderer kemudian diperbaiki untuk menghilangkan simpul secara bertahap dan membingkai ulang adegan akhir; uji ulang pada run `50800037137` menunggu hasil.
+- Benchmark renderer ditutup: Three.js SwiftShader 720p dipilih, upscale Lanczos; tidak ada benchmark lanjutan.
+- **Batas/status:** prototipe mandiri dan jalur uji berhasil; belum diintegrasikan ke produksi, belum diaktifkan sebagai profil, dan belum diterima secara visual oleh pemilik. Satir, jadwal 19.00, pipeline produksi, serta Senter Stage 3 tidak disentuh.
