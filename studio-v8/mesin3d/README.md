@@ -8,6 +8,12 @@ Status: prototipe mandiri, belum terhubung ke jalur produksi.
 - Jalankan hanya dari workflow uji pada branch `fitur/gaya-3d`.
 - Output uji tidak masuk antrean posting.
 
+## Builder storyboard
+
+`bangun.js` mengekspor `bangun(naskah, waktu, opsi)` dan membuat `story.json` dengan data khusus di `adegan.data.tigaD`. Waktu kalimat dibaca dari `waktu.kalimat[]` (detik absolut). ID entitas yang sama dipertahankan lintas adegan. `test-bangun.js` memeriksa kontrak dan menghasilkan story uji.
+
+Katalog aset prosedural awal ada di `aset.json`; tidak ada model eksternal atau lisensi aset pihak ketiga.
+
 ## Kontrak masukan
 Renderer membaca satu `story.json` yang memiliki:
 - `durasi` dalam detik;
@@ -21,7 +27,8 @@ Setiap entitas wajib memiliki `id` stabil dan `jenis`. Jenis awal: `pohon`, `tal
 Dari folder `studio-v8`:
 ```sh
 npm install --no-save three@0.160.0 puppeteer@22.15.0
-xvfb-run -a node mesin3d/render.js --story contoh/story-3d.json --audio /tmp/narasi.wav --keluar /tmp/uji-gaya-3d.mp4
+node mesin3d/test-bangun.js
+xvfb-run -a node mesin3d/render.js --story /tmp/story-3d-generated.json --audio /tmp/narasi.wav --keluar /tmp/uji-gaya-3d.mp4
 ```
 
 Render internal 720x1280 pada 30 fps memakai Three.js + Chromium SwiftShader. FFmpeg mengubahnya menjadi 1080x1920 dengan Lanczos dan menyatukan audio. Renderer memeriksa struktur storyboard dan memeriksa keluaran dengan ffprobe.
