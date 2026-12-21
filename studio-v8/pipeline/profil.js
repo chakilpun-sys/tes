@@ -228,7 +228,7 @@ ATURAN SUTRADARA:
       'Pocong ditawari kerja sampingan jadi satpam malam',
       'Kuntilanak capek menakuti orang karena semua orang sibuk lihat HP'
     ]
-  }
+  },
 
   '3d': {
     nama: '3d',
