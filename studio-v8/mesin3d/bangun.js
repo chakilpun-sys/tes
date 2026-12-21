@@ -151,12 +151,13 @@ function bangun(naskah, waktu, opsi = {}) {
       const warna = e.warna == null ? null : String(e.warna);
       if (warna && (jns !== 'objek' || !/^#[0-9a-f]{6}$/i.test(warna))) throw Error('Warna objek harus berupa HEX #RRGGBB');
       let wajah = null;
+      if (e.wajah && jns !== 'objek') throw Error('Wajah hanya berlaku untuk entitas objek');
       if (e.wajah === true) wajah = { aktif: true, ekspresi: 'netral' };
       else if (e.wajah && typeof e.wajah === 'object' && !Array.isArray(e.wajah)) {
         const ekspresi = String(e.wajah.ekspresi || 'netral');
         if (!EKSPRESI_OBJEK.has(ekspresi)) throw Error('Ekspresi wajah objek tidak dikenal: ' + ekspresi);
         wajah = { aktif: e.wajah.aktif !== false, ekspresi };
-      } else if (e.wajah && jns !== 'objek') throw Error('Wajah hanya berlaku untuk entitas objek');
+      }
 
       return {
         id, jenis: jns,
