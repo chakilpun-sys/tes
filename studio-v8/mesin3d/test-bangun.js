@@ -19,8 +19,10 @@ assert(renderer.includes("bentukBuku(.94,1.34,.045)"), 'Blok halaman buku harus 
 assert(renderer.includes("bentukBuku(1.08,1.48,.065)"), 'Sampul buku harus lebih tinggi daripada lebar');
 assert(renderer.includes("face.scale.set(.68,.68,.68)"), 'Wajah buku harus lebih kecil agar detail sampul tetap terlihat');
 assert(renderer.includes("for(const [x,y,w,h] of [[0,.61,.82,.018]"), 'Sampul buku harus memiliki bingkai dekoratif yang terbaca');
-assert(renderer.includes("for(let i=0;i<11;i++){"), 'Tepi halaman buku harus memiliki garis halaman berlapis');
+assert(renderer.includes("for(let i=0;i<13;i++){"), 'Tepi halaman buku harus memiliki garis halaman berlapis');
 assert(renderer.includes("e.bentuk==='buku'?.48:.06"), 'Wajah buku harus ditempatkan di bagian atas sampul agar tidak menutupi detail');
+assert(renderer.includes("bentukBuku(.94,1.34,.045),.38,false"), 'Blok halaman harus cukup tebal agar sisi kertas terbaca');
+assert(renderer.includes("e.jenis==='objek'&&e.bentuk==='buku'?-0.24:0"), 'Buku harus sedikit diputar agar ketebalan halaman terlihat dari kamera');
 const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
 assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
 const audioSource = fs.readFileSync(require('path').join(__dirname, '../pipeline/audio.js'), 'utf8');
