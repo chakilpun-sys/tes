@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process')
 const KATALOG=require('./aset.json');
 const arg=k=>{const i=process.argv.indexOf('--'+k);return i<0?'':process.argv[i+1]};
 const story=JSON.parse(fs.readFileSync(path.resolve(arg('story')||'contoh/story-3d.json'),'utf8'));
-const out=path.resolve(arg('keluar')||'/tmp/uji-gaya-3d.mp4'),audio=arg('audio'),W=720,H=1280,FPS=30;
+const out=path.resolve(arg('keluar')||'/tmp/uji-gaya-3d.mp4'),audio=arg('audio'),sampul=arg('sampul'),W=720,H=1280,FPS=30;
 function valid(s){
  if(!Array.isArray(s.adegan)||!Array.isArray(s.kalimat)||!Number.isFinite(Number(s.durasi))||Number(s.durasi)<=0)throw Error('story.json tidak lengkap');
  const jenis=new Set(Object.keys(KATALOG.entitas||{})),gerak=new Set(Object.keys(KATALOG.gerak||{})),gerakKamera=new Set(Object.keys(KATALOG.gerakKamera||{})),bentukObjek=new Set(Object.keys(KATALOG.bentukObjek||{})),ekspresiObjek=new Set(Object.keys(KATALOG.ekspresiObjek||{})),aksi=KATALOG.aksi||{},stabil=new Map();
@@ -179,7 +179,7 @@ else if(k.gerak==='goyang'){const amp=k.amplitudo??.025;cx+=Math.sin(t*30)*amp;c
 cam.position.set(cx,cy,cz);cam.lookAt(fx,fy,fz);document.getElementById('ttl').textContent=s.judul||'CERITA 3D';document.getElementById('cap').textContent=a.kalimat.map(i=>s.kalimat[i]?.teks||'').join(' ');r.render(sc,cam)};
 },story);
 const dir='/tmp/frames-3d';fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});const total=Math.ceil(story.durasi*FPS);
-for(let i=0;i<total;i++){await page.evaluate(t=>window.draw(t),i/FPS);await page.screenshot({path:path.join(dir,'f'+String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88});if(i%150===0)console.log('FRAME',i,'/',total)}
+for(let i=0;i<total;i++){await page.evaluate(t=>window.draw(t),i/FPS);const frameFile=path.join(dir,'f'+String(i).padStart(5,'0')+'.jpg');await page.screenshot({path:frameFile,type:'jpeg',quality:88});if(i===0&&sampul){fs.mkdirSync(path.dirname(path.resolve(sampul)),{recursive:true});fs.copyFileSync(frameFile,path.resolve(sampul))}if(i%150===0)console.log('FRAME',i,'/',total)}
 await browser.close();
 const args=['-y','-hide_banner','-loglevel','error','-framerate',String(FPS),'-i',path.join(dir,'f%05d.jpg')];if(audio)args.push('-i',audio);args.push('-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p');if(audio)args.push('-c:a','aac','-b:a','160k','-shortest');else args.push('-an');args.push('-movflags','+faststart',out);
 const ff=spawnSync('ffmpeg',args,{stdio:'inherit'});if(ff.status!==0)throw Error('FFmpeg gagal');const probe=spawnSync('ffprobe',['-v','error','-show_entries','format=duration:stream=width,height,r_frame_rate','-of','json',out],{encoding:'utf8'});if(probe.status!==0)throw Error('ffprobe gagal');fs.writeFileSync(out+'.probe.json',probe.stdout);console.log('VIDEO_OK',probe.stdout);fs.rmSync(dir,{recursive:true,force:true});
