@@ -10,6 +10,12 @@ assert(renderer.includes('const eyes=[],brows=[];'), 'Karakter harus memiliki el
 assert(renderer.includes('const buatLengan='), 'Karakter harus memiliki rig lengan');
 assert(renderer.includes('rig.eyes.forEach'), 'Karakter harus memiliki kedipan mata deterministik');
 assert(renderer.includes("sc.background=new T.Color('#d9e1e4')"), 'Latar bawaan harus terang dan netral, bukan gelap seperti profil horor');
+assert(renderer.includes("const ruang=new T.Group()"), 'Renderer harus memiliki set interior yang dapat diaktifkan sesuai isi adegan');
+assert(renderer.includes("ruang.visible=c.entitas.some"), 'Set interior hanya tampil pada adegan yang memerlukan konteks ruangan');
+assert(renderer.includes("if(e.id==='jendela')"), 'Jendela harus memiliki kusen dan kaca, bukan balok generik');
+assert(renderer.includes("else if(e.id==='matahari')"), 'Matahari harus memiliki bentuk cakram dan sumber cahaya, bukan bola polos');
+assert(renderer.includes("new T.BoxGeometry(1.08,1.22,.235)"), 'Buku harus memiliki blok halaman berlapis di antara dua sampul');
+assert(renderer.includes("for(let i=0;i<7;i++){const garis"), 'Tepi halaman buku harus memiliki detail visual');
 const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
 assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
 const audioSource = fs.readFileSync(require('path').join(__dirname, '../pipeline/audio.js'), 'utf8');
