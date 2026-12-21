@@ -400,3 +400,7 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - **Batas/status:** prototipe mandiri dan jalur uji berhasil; belum diintegrasikan ke produksi, belum diaktifkan sebagai profil, dan belum diterima secara visual oleh pemilik. Satir, jadwal 19.00, pipeline produksi, serta Senter Stage 3 tidak disentuh.
 
 - Uji ulang setelah perbaikan (Actions run `50800037137`) **berhasil**: 12 detik, 1080x1920, 30 fps; ffprobe lolos. Video terbaru terkirim ke Telegram, message_id 82; artifact `17437592299`. Frame diperiksa: simpul berkurang bertahap dan komposisi adegan pintu lebih utuh.
+
+- Ditambahkan builder `mesin3d/bangun.js` dengan antarmuka `bangun(naskah, waktu, opsi)`; membaca `waktu.kalimat[]` detik absolut, menghasilkan `story.json` dengan `adegan.data.tigaD`, mempertahankan ID entitas stabil, dan menolak jenis entitas asing. Ditambahkan katalog aset prosedural `aset.json`, contoh naskah/waktu, serta `test-bangun.js`.
+- Workflow sekarang menguji builder sebelum merender. Uji akhir Actions run `50800867431` **berhasil penuh** termasuk builder, render, ffprobe, artifact, dan Telegram. Video 12 detik 1080x1920 30 fps; Telegram message_id 92; artifact `17437618978`. Frame hasil akhir diperiksa.
+- Draft PR #2 dibuat pada `fitur/gaya-3d`; belum digabung. Gerbang penilaian visual pemilik tetap berlaku sebelum integrasi produksi.
