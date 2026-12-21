@@ -438,3 +438,13 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 
 
 **Catatan debugging uji:** run awal `50806177161` dan `50806242164` gagal pada validasi jenis entitas karena kesalahan escape regex normalisasi label. Pola diperbaiki pada commit `44f69d3962b1f937e12f38136dea16f9ccbce7f4`; run final `50806353098` kemudian lulus penuh. Kegagalan awal tidak mengubah branch utama atau produksi.
+
+
+## 21 Desember 2026 — Pemisahan eksperimen 3D dari materi Senter
+
+- Pemilik mengarahkan agar bagian kerja Dev 2 yang tidak diperlukan dibersihkan, sedangkan fondasi 3D yang masih berguna dipertahankan dan dibereskan.
+- Dihapus dari branch `fitur/gaya-3d-cerita-utuh`: workflow `.github/workflows/studio-v8-3d-cerita-utuh.yml`, sutradara khusus cerita Senter `studio-v8/mesin3d/sutradara-senter.js`, dan tes khusus Senter `studio-v8/mesin3d/test-sutradara-senter.js`. Ketiganya mengikat eksperimen 3D ke naskah/audio Senter dan tidak sesuai pemisahan profil.
+- Fondasi generik `bangun.js`, `render.js`, `aset.json`, dan `test-bangun.js` dipertahankan untuk diperiksa dan diperbaiki; belum dinyatakan siap.
+- README mesin 3D diperbarui agar mencerminkan identitas profil pengetahuan + humor visual, batas aman, kemampuan yang benar-benar tersedia, dan pekerjaan berikutnya.
+- Ditemukan pekerjaan lanjutan yang masih wajib: builder baru mengaktifkan aksi `menunjuk`; renderer masih memiliki fallback geometri generik untuk jenis objek tak dikenal; kualitas karakter/interaksi dan kesinambungan belum lulus; belum ada episode orisinal 3D yang dinilai pemilik.
+- Tidak ada perubahan ke `main`, Satir, Senter, Worker, pipeline produksi, konfigurasi, jadwal, atau deployment. Tidak ada merge/aktivasi.
