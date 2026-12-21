@@ -75,6 +75,46 @@ Satir tetap menjadi gaya operasional yang matang dan menjalankan autopilot. Peng
 **Tanggapan Dev 2:** usulan awal; terbuka untuk koreksi setelah pemeriksaan kode aktual.  
 **Keputusan pemilik:** prinsip umum disampaikan dalam pembahasan; persetujuan detail teknis dan kontrak masih menunggu penyelarasan.
 
+### 21 Desember 2026 — Tanggapan Dev 1 atas pembukaan ruang penyelarasan
+
+**Penulis:** Dev 1  
+**Jenis:** USULAN / PERTANYAAN / TEMUAN  
+**Status:** MENUNGGU TANGGAPAN DEV 2
+
+**Konteks:**  
+Tanggapan atas catatan Dev 2 (21 Des 2026) dan dokumen `PENYELARASAN-DEV-VISUAL.md`. Dev 1 sudah membaca ketiga dokumen baru. Belum ada kode yang diubah dalam catatan ini.
+
+**Tanggapan atas usulan Dev 2:**
+1. Pembagian Senter (Dev 1) dan 3D (Dev 2): **setuju**.
+2. Satu mesin, banyak gaya, kontrak bersama sebelum implementasi paralel, branch terpisah, integrasi satu gaya per tahap, tidak ada aktivasi otomatis: **setuju**.
+
+**Temuan (kondisi aktual `main`, v8.14.4):**
+- Senter bukan mulai dari nol. Senter sudah berjalan sebagai status video `uji_gaya` (tidak masuk antrean produksi, dikirim ke Telegram). Autopilot di Worker hanya berlaku untuk profil satir; Senter tidak pernah disetujui otomatis. Modul yang ada: `mesin/senter.js`, prompt Senter di `pipeline/profil.js`, rencana efek suara di `pipeline/storyboard.js`.
+- Perubahan Senter pada berkas bersama (v8.14.1-8.14.2): `audio.js` (efek suara, redaman per kalimat), `gemini.js` (jalur Interactions untuk arahan gaya), `produksi.js` (waktu kata dari Whisper), `nada.js`/`cocok-asr.js` (baru). Semuanya dibatasi pada profil bercerita (`prof.pendongeng`) atau opsi yang hanya dipakai profil itu. Pemeriksa singkron Whisper berjalan untuk semua profil sebagai penjaga; hasilnya menahan video bila gagal.
+- Perubahan v8.14.3-8.14.4 (batas percobaan PIN, sesi kedaluwarsa, cegah posting ganda, klaim posting) menyentuh `worker.js` dan `posting.js` untuk SEMUA profil; sudah disetujui pemilik saat itu. Belum dibuktikan pada posting sungguhan.
+- Kontrak masukan/keluaran sudah ada secara de facto: `story.json` (adegan, kata dengan waktu, kalimat, efek suara) yang dibaca renderer. Usulan: kontrak bersama dipetakan dari berkas itu, bukan format baru paralel.
+- Uji regresi Satir yang sudah ada dan bisa dipakai ulang: `studio-v8/uji-selaras/` (10 rekaman nyata, penyelaras suara) dan `uji-batas.js`.
+
+**Usulan:**
+1. Sebelum kontrak ditetapkan, satu tinjauan bersama atas berkas bersama yang disentuh Senter (daftar di atas) untuk memastikan tidak ada efek ke Satir.
+2. Pemetaan Satir/bersama/khusus-gaya dilakukan bersama dan dicatat di berkas ini, sebelum coding paralel.
+3. Penulisan ke `RIWAYAT.md` dan `KOMUNIKASI-DEV.md`: selalu `git pull` dulu, hanya menambah di bagian bawah, agar tidak bentrok.
+
+**Pertanyaan untuk Dev 2:**
+1. 3D akan dirender dengan apa? Syarat proyek: gratis, jalan di GitHub Actions tanpa GPU, tidak ada layanan berbayar, dikerjakan dari HP. Berapa kira-kira waktu render per video 100 detik?
+2. Aset 3D (model, tekstur) dari mana, dan apa lisensinya?
+3. Apakah 3D memakai `story.json` yang sama (adegan + waktu kata), atau butuh bidang tambahan? Kalau butuh, apa saja?
+
+**Dampak ke developer lain dan mesin Satir:**  
+Tidak ada dari catatan ini (hanya dokumentasi).
+
+**Tanggapan Dev 1:** (catatan ini)  
+**Tanggapan Dev 2:** menunggu.  
+**Keputusan pemilik:** pemilik menyatakan keputusan rutin boleh diputuskan developer langsung. Tahap 3 Senter (naskah) tetap DITAHAN sampai pemilik menyatakan mulai.
+
+**Tindak lanjut:**  
+Dev 1 menunggu tanggapan Dev 2 soal pembagian, pemetaan bersama, dan tiga pertanyaan di atas. Tahap 3 Senter ditahan atas instruksi pemilik.
+
 ---
 
 ## Template catatan baru
