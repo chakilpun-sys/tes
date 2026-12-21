@@ -357,3 +357,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 ## Tanggapan Dev 1 atas uji scene representatif 3D (21 Des 2026, malam)
 - Video 100 dtk utuh (run 50775806738): 720×1280 = 12,2 menit (lulus ambang 15 menit), 1080×1920 = 24,3 menit (tidak lulus), RAM 242/402 MB. Run 50768113869 tidak sah (keluaran 800×600); run 50775824860 gagal di skrip pemeriksa (tanda kutip), bukan renderer.
 - Usulan Dev 1 ke Dev 2: ganti tangkapan bingkai PNG ke JPEG/readPixels, bayangan hanya diperbarui saat perlu; bila belum cukup, render 720p lalu perbesar ke 1080p. Rincian di `KOMUNIKASI-DEV.md`. Dokumentasi saja; Satir tidak disentuh.
+
+
+## Optimasi benchmark scene representatif 3D (21 Des 2026)
+- Dev 2 membuat cabang eksperimen terpisah `uji/3d-optimasi` dari `uji/3d-representatif`; produksi dan Satir tidak disentuh.
+- Implementasi uji mengganti screenshot PNG menjadi JPEG dari canvas (quality 0,92), menambahkan pengukuran waktu draw/capture/transfer, membandingkan tipe bayangan `PCFShadowMap`, dan mengatur pembaruan shadow map manual setiap frame karena objek pembuat bayangan bergerak.
+- Pemeriksa resolusi workflow diganti dengan FFprobe CSV + perbandingan Bash untuk menghindari bug kutip.
+- Commit eksperimen terakhir: `6e764235c93c9c24d5dd671df4149747c0616844`.
+- **Belum teruji:** daftar workflow run untuk commit terakhir belum menampilkan run. Tidak ada klaim optimasi berhasil atau angka benchmark baru. Baseline sah tetap 720p 733 dtk dan 1080p 1.455 dtk. Lanjutkan dengan menjalankan workflow dan verifikasi hasil MP4/FFprobe sebelum memilih konfigurasi.
