@@ -63,7 +63,7 @@ Dev 2 tidak mengubah mesin Satir, autopilot Satir, atau komponen bersama tanpa p
 
 ### Pemilik proyek
 
-Pemilik memutuskan arah, menerima atau menolak hasil, menyetujui kontrak bersama, menentukan kapan integrasi dilakukan, dan memberi persetujuan sebelum perubahan masuk ke jalur utama atau produksi.
+Pemilik menetapkan arah besar dan menerima laporan akhir. Dev 1 dan Dev 2 diberi kewenangan mengambil keputusan teknis sehari-hari secara mandiri. Persetujuan pemilik hanya diminta bila masalah sekaligus berdampak besar dan mendesak (lihat aturan eskalasi di bawah).
 
 ## 4. Alur kerja bersama
 
@@ -75,7 +75,7 @@ Pemilik memutuskan arah, menerima atau menolak hasil, menyetujui kontrak bersama
 4. Periksa riwayat eksperimen Senter. Dev 1 menentukan mana yang layak dipakai ulang, perlu diperbaiki, atau sebaiknya dibuat ulang. Jangan menimpa hasil yang sudah ada tanpa pemeriksaan.
 5. Kedua developer membahas dan menyepakati kontrak modul gaya sebelum mengubah kode.
 
-**Gerbang persetujuan A:** belum ada perubahan kode produksi sebelum pemilik menyetujui hasil pemetaan dan rancangan kontrak.
+**Gerbang penyelarasan A:** Dev 1 dan Dev 2 menyepakati hasil pemetaan dan rancangan kontrak bersama, lalu mencatatnya. Mereka tidak perlu meminta persetujuan pemilik untuk rincian teknis rutin. Eskalasi hanya dilakukan bila muncul masalah besar sekaligus mendesak.
 
 ### Tahap B — Kontrak mesin visual bersama
 
@@ -187,7 +187,7 @@ Sebelum coding dimulai, kedua developer perlu memberi jawaban tertulis untuk hal
 8. Apa kriteria lulus sebelum integrasi dan aktivasi profil?
 9. Apakah ada kebutuhan perubahan bersama yang harus disetujui pemilik terlebih dahulu?
 
-Tulis hasil pembahasan, perbedaan pendapat, usulan, dan keputusan di `KOMUNIKASI-DEV.md`. Perubahan arsitektur belum dianggap disepakati hanya karena diusulkan oleh salah satu developer.
+Tulis hasil pembahasan, perbedaan pendapat, usulan, dan keputusan di `KOMUNIKASI-DEV.md`. Perubahan arsitektur belum dianggap disepakati hanya karena diusulkan oleh salah satu developer. Namun, jika dampaknya masih dalam ruang kerja yang telah disepakati dan tidak besar-mendesak, Dev 1 dan Dev 2 dapat memutuskan bersama tanpa menunggu pemilik.
 
 ## 8. Definisi selesai
 
@@ -213,3 +213,38 @@ Dokumen ini adalah dasar penyelarasan untuk dibahas. Jika ada perbedaan, keputus
 ## Catatan perubahan dokumen
 
 - 21 Desember 2026 — Dokumen awal dibuat berdasarkan pembahasan pemilik mengenai satu Studio V8 multi-profil, pengembangan paralel Senter dan 3D, kontrak mesin visual bersama, serta perlindungan operasional Satir.
+
+
+## 10. Kewenangan keputusan dan eskalasi kepada pemilik
+
+Pemilik memberi kepercayaan kepada Dev 1 dan Dev 2 untuk menyelesaikan persoalan teknis sehari-hari. Tujuannya agar pekerjaan tidak tersendat oleh permintaan persetujuan untuk hal-hal kecil.
+
+### Keputusan yang dapat diambil developer sendiri
+
+Dev 1 dan Dev 2 boleh memutuskan sendiri, setelah berdiskusi bila berdampak pada pekerjaan bersama, untuk hal-hal seperti:
+- pilihan implementasi teknis di dalam modul gaya masing-masing;
+- perbaikan bug dan penyempurnaan kualitas yang tidak mengubah batas sistem;
+- pemilihan pendekatan, library, struktur internal, dan strategi uji yang paling masuk akal;
+- pembagian tugas kecil, urutan pengerjaan, dan perbaikan dokumentasi;
+- keputusan teknis bersama yang tidak mengubah arah produk atau menimbulkan risiko besar.
+
+Gunakan pertimbangan manfaat, kestabilan, biaya, kesederhanaan, keamanan, dan dampak terhadap developer lain. Jika ada dua pilihan, pilih yang paling baik untuk keseluruhan Studio V8, bukan hanya modul sendiri.
+
+### Kapan pemilik harus dimintai persetujuan
+
+Hubungi pemilik hanya jika masalah **besar sekaligus mendesak**, misalnya:
+- ada risiko nyata Satir/autopilot produksi berhenti atau hasil produksi rusak;
+- ada risiko keamanan, kebocoran rahasia, kehilangan/kerusakan data, atau biaya besar yang segera terjadi;
+- keputusan mendesak mengharuskan perubahan besar pada arsitektur inti, batas profil, atau sistem produksi;
+- ada konflik antar-developer yang menghambat pekerjaan dan tidak dapat diselesaikan melalui diskusi;
+- ada tindakan penting yang sulit dibatalkan dan harus diputuskan segera.
+
+Jika masalah besar tetapi tidak mendesak, developer membahasnya, mencatat pilihan dan rekomendasi terbaik, lalu dapat memasukkannya ke laporan akhir. Jangan mengganggu pemilik dengan permintaan persetujuan untuk persoalan kecil.
+
+### Cara eskalasi dan laporan
+
+- Saat eskalasi mendesak, kirim ringkasan: masalah, dampak jika ditunda, pilihan yang tersedia, rekomendasi, dan keputusan yang diperlukan.
+- Untuk persoalan biasa, catat keputusan dan alasannya di `KOMUNIKASI-DEV.md`; tidak perlu meminta persetujuan.
+- Dokumen khusus pemilik hanya berisi laporan final yang ringkas dan mudah dipahami: hasil yang selesai, hasil pengujian, dampak terhadap Satir/produksi, hal yang belum selesai atau berisiko, dan keputusan penting yang memang perlu diketahui.
+- Jangan mengirim laporan teknis harian yang panjang kepada pemilik. Detail teknis tetap berada di dokumen komunikasi developer.
+
