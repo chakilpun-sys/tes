@@ -1,0 +1,85 @@
+name: Studio V8 - Render Uji Profil 3D
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-v8-3d-render-uji
+  cancel-in-progress: false
+
+jobs:
+  fondasi-3d:
+    name: Periksa fondasi 3D
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Periksa sintaks dan kontrak storyboard
+        working-directory: studio-v8
+        run: |
+          node --check mesin3d/bangun.js
+          node --check mesin3d/render.js
+          node --check mesin3d/test-bangun.js
+          node mesin3d/test-bangun.js
+      - name: Uji TTS, audio, profil, dan naskah tanpa API
+        working-directory: studio-v8
+        run: |
+          node --check pipeline/gemini.js
+          node --check pipeline/test-tts-multi.js
+          node pipeline/test-tts-multi.js
+          node --check pipeline/audio.js
+          node --check pipeline/test-audio-input.js
+          node pipeline/test-audio-input.js
+          node --check pipeline/profil.js
+          node --check pipeline/naskah.js
+          node --check pipeline/produksi.js
+          node --check pipeline/test-naskah-3d.js
+          node pipeline/test-naskah-3d.js
+
+  render-fixture:
+    name: Render MP4 fixture 3D
+    needs: fondasi-3d
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: studio-v8
+    env:
+      JOB_ID: uji-3d-${{ github.run_id }}
+      TOPIK: Uji internal mesin Pengetahuan 3D
+      SETELAN: '{"profil":"3d","suasana":"upbeat_usil"}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio-v8/package-lock.json
+      - name: Pasang FFmpeg dan suara uji lokal
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng
+          ffmpeg -version | head -1
+          espeak-ng --version
+      - name: Pasang dependensi proyek
+        run: npm ci --no-audit --no-fund
+      - name: Pasang Puppeteer dan Three.js
+        run: npm install --no-save --no-audit --no-fund three puppeteer
+      - name: Render fixture lengkap tanpa API dan tanpa Telegram
+        run: node pipeline/produksi.js --uji
+      - name: Simpan MP4, sampul, dan metadata untuk pemeriksaan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-v8-3d-render-${{ github.run_number }}
+          path: |
+            studio-v8/keluaran/**/*.mp4
+            studio-v8/keluaran/**/*.jpg
+            studio-v8/keluaran/**/*.json
+          if-no-files-found: warn
+          retention-days: 7
