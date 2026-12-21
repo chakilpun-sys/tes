@@ -421,3 +421,14 @@ Arah evaluasi yang dicatat:
 - Tidak ada perubahan kode, merge, aktivasi profil, perubahan Satir/pipeline produksi, atau perubahan status Senter Stage 3.
 
 Rangkuman dan permintaan tinjauan dikirim ke `studio-v8/KOMUNIKASI-DEV.md` pada `main`. Menunggu tanggapan Dev1 sebelum menetapkan langkah implementasi berikutnya.
+
+
+### 21 Desember 2026 (malam) — Jalur naskah manual (Dev 1, cabang `fitur/naskah-manual`)
+
+**Status:** DIBUAT DAN DIUJI LOKAL SAJA; BELUM DIJALANKAN DI ACTIONS; BELUM DI MAIN
+
+Karena kuota teks Gemini habis, pemilik menulis naskah uji sendiri (`studio-v8/contoh/naskah-manual-kaset.txt`). Ditambah `pipeline/naskah-manual.js` dan satu cabang di `produksi.js`: bila `setelan.naskahFile` terisi dan profil pendongeng, naskah dibaca dari berkas itu tanpa Gemini teks. Arahan adegan dibuat sederhana oleh kode (benda dari kata kunci, cahaya hangat lalu dingin, SFX dari kata kunci). Satir dan jalur lama tidak berubah.
+
+Diuji lokal: naskah terbaca (24 kalimat, 261 kata, 8 bagian) dan storyboard terbentuk (8 adegan). Belum teruji: suara dan render nyata. Batasan: mesin visual Senter belum punya gambar kaset atau tape recorder, jadi adegan memakai benda terdekat (pintu, rumah, ponsel, ranjang) atau bayangan.
+
+Cara menjalankan: workflow `studio-v8-produksi.yml` pada cabang `fitur/naskah-manual`, setelan `{"profil":"senter","naskahFile":"contoh/naskah-manual-kaset.txt"}`.

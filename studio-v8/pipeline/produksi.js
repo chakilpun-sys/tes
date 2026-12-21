@@ -49,7 +49,13 @@ async function main() {
     } else {
       const fCache = path.join(AKAR, '.cache', `naskah-${String(jobId).replace(/[^\w-]/g, '_')}.json`);
       let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
-      if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
+      if (setelan.naskahFile && prof.pendongeng) {
+        // naskah manual dari pemilik (berkas teks di repo), tanpa Gemini teks
+        const fNas = path.resolve(AKAR, String(setelan.naskahFile));
+        if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
+        await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
+        hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof);
+      } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache;
       } else {
         await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
