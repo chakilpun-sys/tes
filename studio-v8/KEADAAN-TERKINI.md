@@ -15,8 +15,9 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran: `RIWAYAT.md` (riwayat), 
 ## Senter (Dev 1)
 - Selesai di main: SFX dan suara narator (v8.14.2), waktu kata lewat Whisper.
 - Dinilai pemilik: suara, jeda, intonasi "lumayan" (TTS gratis tidak bisa berbisik/tertawa).
-- Belum: naskah tahap 3 (cabang `fitur/gaya-senter`, belum diuji video nyata), visual yang menceritakan peristiwa (arah disetujui, daftar aksi 2D belum diajukan), autopilot Senter (butuh izin pemilik terpisah).
-- Jalur naskah manual (`setelan.naskahFile`) ada di cabang `fitur/naskah-manual`, belum di main.
+- Di main sejak 22 Des 2026 (digabung atas izin pemilik): jalur naskah manual (`setelan.naskahFile`), nama/label "Tersorot" / "HOROR PENDEK", sosok penjaga + benda baru (tulisan, denah, teras), suara dari kejadian layar (ketukan, kaset berhenti, ponsel bergetar) yang dibunyikan di celah hening narasi (`pipeline/kejadian.js`), latar bertingkat, stempel dan font mesin tik. Pemilik menilai suara dan video uji "sudah bagus, lebih layak".
+- Berlaku untuk naskah apa pun: kejadian dikenali dari teks kalimat; anggaran jeda maks ~11 dtk per video.
+- Belum: jalur Gemini-direktur dengan prompt baru belum diuji (kuota reset ~15.00 WIB), naskah tahap 3 (cabang `fitur/gaya-senter`, belum diuji video nyata), autopilot Senter (butuh izin pemilik terpisah, belum diaktifkan). Menunggu: ketajaman naskah (alur, cerita, pilihan kata).
 
 ## Keputusan penting dari `KOMUNIKASI-DEV.md`
 - Kontrak data gaya baru lewat `story.json` (`adegan[]`, `kata[]`, dll.). Satir/Worker/jadwal tidak diubah sepihak.
@@ -32,7 +33,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran: `RIWAYAT.md` (riwayat), 
 | Status | Cabang |
 |---|---|
 | Lama (14-19 Des), riwayat berbeda dari main; kemungkinan sudah masuk lewat squash, BELUM dipastikan; jangan dihapus dulu | `autopilot`, `feature/naskah`, `keseharian`, `perbaiki-selaras`, `uji-mulut-variasi`, `variasi-visual` |
-| Aktif, Dev 1 | `fitur/gaya-senter` (tahap 3, belum merge), `fitur/naskah-manual` (belum merge) |
+| Aktif, Dev 1 | `fitur/gaya-senter` (tahap 3, belum merge). `fitur/naskah-manual` dan `fitur/senter-peristiwa` sudah masuk main (belum dihapus; penghapusan menunggu izin pemilik) |
 | Aktif/eksperimen, Dev 2 | `fitur/gaya-3d`, `fitur/gaya-3d-cerita-utuh`, `revisi/3d-cerita-visual`, `uji/3d-optimasi`, `uji/3d-representatif`, `docs/penyelarasan-dev-visual` |
 
 Berkas sementara: `studio-v8/contoh/senter-3d/` (paket pembanding Senter untuk Dev 2; boleh dihapus setelah Dev 2 selesai, atas izin pemilik).
