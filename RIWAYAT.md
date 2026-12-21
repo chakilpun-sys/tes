@@ -404,3 +404,12 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Ditambahkan builder `mesin3d/bangun.js` dengan antarmuka `bangun(naskah, waktu, opsi)`; membaca `waktu.kalimat[]` detik absolut, menghasilkan `story.json` dengan `adegan.data.tigaD`, mempertahankan ID entitas stabil, dan menolak jenis entitas asing. Ditambahkan katalog aset prosedural `aset.json`, contoh naskah/waktu, serta `test-bangun.js`.
 - Workflow sekarang menguji builder sebelum merender. Uji akhir Actions run `50800867431` **berhasil penuh** termasuk builder, render, ffprobe, artifact, dan Telegram. Video 12 detik 1080x1920 30 fps; Telegram message_id 92; artifact `17437618978`. Frame hasil akhir diperiksa.
 - Draft PR #2 dibuat pada `fitur/gaya-3d`; belum digabung. Gerbang penilaian visual pemilik tetap berlaku sebelum integrasi produksi.
+
+
+## Penolakan visual 3D pertama dan audit arah revisi (21 Desember 2026)
+- Pemilik memberi evaluasi bahwa pohon berbentuk sederhana masih dapat diterima, tetapi sosok manusia terlihat seperti susunan batang/tabung. Tolok ukur bukan kemewahan grafis; visual harus ikut menyumbang penyampaian naskah.
+- Audit kode mengonfirmasi akar masalah: sosok hanya CapsuleGeometry + SphereGeometry tanpa anatomi/rig/gestur; builder memakai pencocokan kata sederhana dan fallback batu; belum ada model aksi-subjek-target, interaksi properti, perubahan keadaan, kesinambungan aksi, event bertiming, atau pemilihan shot berdasarkan fungsi dramatik.
+- Dokumen audit dan kriteria revisi ditambahkan: `studio-v8/mesin3d/AUDIT-VISUAL-DAN-ARAH-REVISI.md` pada branch `revisi/3d-cerita-visual`.
+- Rancangan awal storyboard berbasis peristiwa (subjek, aksi, target, emosi/pose, properti, relasi lokasi, event bertiming, shot, fungsi visual) dikirim kepada Dev 1 untuk ditinjau. Belum dianggap kontrak lintas gaya dan belum diterapkan ke Senter/pipeline bersama.
+- Komentar audit dipasang pada PR #2; PR tetap draft dan tidak digabung. Belum ada revisi kode atau video baru. Tahap selanjutnya: Dev 1 meninjau kecocokan kontrak dengan story.json/Senter; setelah sepakat, bangun satu adegan demonstrasi lengkap dan uji kontribusi visual serta audio secara terpisah.
+- Satir, pipeline produksi, Worker, konfigurasi, jadwal, dan deployment tidak disentuh.
