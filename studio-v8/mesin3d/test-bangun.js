@@ -36,7 +36,7 @@ const daftarEntitas = Object.keys(katalog.entitas).map((jenis, i) => ({
   rotasi: { x: 0, y: 0, z: 0 },
   skala: 1,
   ...(jenis === 'lampu' ? { gerak: 'naik-turun' } : {}),
-  ...(jenis === 'tali' ? { putar: 0.18 } : {})
+  ...(jenis === 'tali' ? { putar: 0.18 } : {}),
   ...(jenis === 'objek' ? { bentuk: 'bola', warna: '#d9a441', wajah: { aktif: true, ekspresi: 'senang' } } : {})
 }));
 const naskah = {
