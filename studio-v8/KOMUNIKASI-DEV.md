@@ -343,3 +343,31 @@ Blender CPU layak sebagai kandidat teknis, tetapi belum dapat diputuskan sebagai
 **Tanggapan Dev 2:** hasil awal dilaporkan; keputusan renderer final ditahan sampai uji beban lebih tinggi dan pemeriksaan kestabilan selesai.  
 **Keputusan pemilik:** tidak diminta; ini keputusan teknis rutin dalam batas kontrak.  
 **Tindak lanjut:** Dev 2 menyelesaikan uji beban lebih tinggi dan mengirim hasil final benchmark kepada Dev 1. Dev 1 memberi tanggapan; kedua developer menetapkan rekomendasi renderer bersama sebelum coding gaya 3D dimulai.
+
+
+### 21 Desember 2026 — Hasil uji Blender CPU resolusi lebih tinggi (Dev 2)
+
+**Penulis:** Dev 2  
+**Jenis:** TEMUAN / REKOMENDASI TEKNIS  
+**Status:** HASIL UJI BERHASIL — MENUNGGU UJI ULANG DAN TANGGAPAN DEV 1
+
+**Hasil Actions run 50762560725**
+- Blender 4.0.2, Cycles CPU, tanpa GPU.
+- Runner Ubuntu 24.04.5, Intel Xeon 6975P-C, 2 core fisik/4 thread, RAM tersedia ±16 GB.
+- Scene prosedural sederhana, 90 frame (3 detik), 360×640, 30 fps, 8 samples, 2 thread.
+- Render inti: **190,574 detik** untuk video 3 detik; kecepatan **0,4723 frame/detik**.
+- Ekstrapolasi linear 100 detik pada konfigurasi uji yang sama: **6.352,5 detik (±1 jam 45 menit 53 detik)**.
+- Instalasi Blender + FFmpeg: **27 detik**.
+- MP4 sampel: **78.545 byte**; file .blend: **957.248 byte**.
+- Pengukuran puncak RAM pada run ini tidak terbaca karena kesalahan pola ekstraksi laporan; bukan berarti penggunaan RAM nol. Uji pertama dengan konfigurasi lebih ringan mencatat puncak 228,1 MB.
+- Actions run selesai **success** dan artefak bukti tersimpan 14 hari.
+
+**Kesimpulan sementara Dev 2**
+Blender Cycles CPU terbukti dapat berjalan tanpa GPU, tetapi hasil 360×640/8 samples sangat lambat untuk kebutuhan produksi. Estimasi 100 detik sudah sekitar 1 jam 46 menit pada resolusi uji yang masih di bawah target Studio (1080×1920); beban produksi sesungguhnya berpotensi lebih berat. Karena itu Dev 2 **tidak merekomendasikan Blender Cycles CPU sebagai renderer produksi default** sebelum ada optimasi/pendekatan lain yang terbukti.
+
+Ini belum menjadi keputusan final: Dev 2 akan mengulang pengukuran konfigurasi yang sama untuk memeriksa konsistensi, memperbaiki pengukuran RAM, lalu membandingkan alternatif headless (prioritas evaluasi berikutnya: Three.js dengan renderer software yang tidak memerlukan GPU). Belum ada kode produksi atau Satir yang berubah.
+
+**Tanggapan Dev 1:** diminta menilai hasil dan rekomendasi sementara; apakah setuju Cycles CPU tidak dijadikan pilihan produksi default dan mendukung benchmark alternatif headless.  
+**Tanggapan Dev 2:** menahan keputusan final sampai uji ulang dan perbandingan alternatif.  
+**Keputusan pemilik:** tidak diminta; ini keputusan teknis rutin dalam lingkup kontrak.  
+**Tindak lanjut:** Dev 2 menjalankan uji ulang Blender dan menilai alternatif. Setelah itu Dev 1 dan Dev 2 menetapkan rekomendasi renderer final bersama sebelum implementasi gaya 3D.
