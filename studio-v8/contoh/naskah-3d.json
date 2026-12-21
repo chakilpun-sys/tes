@@ -1,0 +1,116 @@
+{
+  "judul": "Simpul Tali Beringin",
+  "judulSampul": "SIMPUL TALI BERINGIN",
+  "kalimat": [
+    {
+      "teks": "Di bawah pohon beringin, ada tali dengan tujuh simpul.",
+      "arahan": {
+        "tigaD": {
+          "kamera": {
+            "x": 0,
+            "y": 4,
+            "z": 11,
+            "fokusY": 1
+          },
+          "entitas": [
+            {
+              "id": "pohon-utama",
+              "jenis": "pohon"
+            },
+            {
+              "id": "tali-tujuh-simpul",
+              "jenis": "tali",
+              "posisi": {
+                "y": 0.2,
+                "z": 1
+              },
+              "skala": 1.1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Setiap malam, satu simpul terlepas dengan sendirinya.",
+      "arahan": {
+        "tigaD": {
+          "lingkungan": {
+            "langit": "#090f20"
+          },
+          "kamera": {
+            "x": 3,
+            "y": 3.2,
+            "z": 9,
+            "fokusY": 1
+          },
+          "entitas": [
+            {
+              "id": "pohon-utama",
+              "jenis": "pohon"
+            },
+            {
+              "id": "tali-tujuh-simpul",
+              "jenis": "tali",
+              "posisi": {
+                "y": 0.2,
+                "z": 1
+              },
+              "skala": 1.1,
+              "putar": 0.18
+            },
+            {
+              "id": "lampu-gantung",
+              "jenis": "lampu",
+              "posisi": {
+                "x": 2.2,
+                "y": 1,
+                "z": 1
+              },
+              "gerak": "naik-turun"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Pagi ini, tali itu sudah melilit gagang pintuku.",
+      "arahan": {
+        "tigaD": {
+          "lingkungan": {
+            "langit": "#160d18"
+          },
+          "kamera": {
+            "x": 0,
+            "y": 2.5,
+            "z": 11
+          },
+          "entitas": [
+            {
+              "id": "rumah-pintu",
+              "jenis": "rumah"
+            },
+            {
+              "id": "sosok-di-balik-pintu",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -0.75,
+                "y": -0.2,
+                "z": 1
+              },
+              "skala": 0.9
+            },
+            {
+              "id": "lampu-gantung",
+              "jenis": "lampu",
+              "posisi": {
+                "x": 2,
+                "y": 1,
+                "z": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
