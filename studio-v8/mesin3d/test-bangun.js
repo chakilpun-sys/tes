@@ -26,9 +26,13 @@ for (const nama of Object.keys(katalog.gerak)) {
 
 const teks = 'Aku menunjuk tali yang menggantung di dahan.';
 const kataTeks = ['Aku', 'menunjuk', 'tali', 'yang', 'menggantung', 'di', 'dahan.'];
-const kata = kataTeks.map((w, i) => ({
+const kataPertama = kataTeks.map((w, i) => ({
   w, kalimat: 0, mulai: i * 0.65, selesai: i * 0.65 + 0.5, penutur: 'narator'
 }));
+const kataKedua = ['Objek', 'itu', 'melompat.'].map((w, i) => ({
+  w, kalimat: 1, mulai: 5.8 + i * 0.65, selesai: 6.3 + i * 0.65, penutur: 'objek'
+}));
+const kata = [...kataPertama, ...kataKedua];
 const daftarEntitas = Object.keys(katalog.entitas).map((jenis, i) => ({
   id: 'entitas-' + jenis,
   jenis,
@@ -41,38 +45,59 @@ const daftarEntitas = Object.keys(katalog.entitas).map((jenis, i) => ({
 }));
 const naskah = {
   judul: 'Uji Kontrak 3D',
-  kalimat: [{
-    teks,
-    arahan: { tigaD: {
-      shot: 'dekat',
-      kamera: { x: 0, y: 3.1, z: 12, fokusX: 0, fokusY: 1.1, fokusZ: 0, gerak: 'dorong', jarak: 0.7 },
-      lingkungan: { langit: '#111a28' },
-      entitas: daftarEntitas,
-      peristiwa: [
-        { subjek: 'entitas-sosok', aksi: 'menunjuk', target: 'entitas-tali', waktu: { kalimat: 0, kata: [1, 2] } },
-        { subjek: 'entitas-sosok', aksi: 'menghitung', target: 'entitas-jam', waktu: { kalimat: 0, kata: [1, 2] } },
-        { subjek: 'entitas-tali', aksi: 'tali_mendekat', target: 'entitas-sosok', waktu: { kalimat: 0, kata: [2, 4] } },
-        { subjek: 'entitas-tali', aksi: 'melilit', target: 'entitas-tangan', waktu: { kalimat: 0, kata: [2, 4] } },
-        { subjek: 'entitas-sosok', aksi: 'menarik', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [3, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'berbicara', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'menoleh', target: 'entitas-jam', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'mengangguk', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'menggeleng', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'terkejut', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'berjalan', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'melompat', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-objek', aksi: 'berbicara', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-objek', aksi: 'menoleh', target: 'entitas-sosok', waktu: { kalimat: 0, kata: [0, 6] } }
-      ]
-    } }
-  }]
+  kalimat: [
+    {
+      teks,
+      arahan: { tigaD: {
+        shot: 'dekat',
+        kamera: { x: 0, y: 3.1, z: 12, fokusX: 0, fokusY: 1.1, fokusZ: 0, gerak: 'dorong', jarak: 0.7 },
+        lingkungan: { langit: '#d9e1e4' },
+        entitas: daftarEntitas,
+        peristiwa: [
+          { subjek: 'entitas-sosok', aksi: 'menunjuk', target: 'entitas-tali', waktu: { kalimat: 0, kata: [1, 2] } },
+          { subjek: 'entitas-sosok', aksi: 'menghitung', target: 'entitas-jam', waktu: { kalimat: 0, kata: [1, 2] } },
+          { subjek: 'entitas-tali', aksi: 'tali_mendekat', target: 'entitas-sosok', waktu: { kalimat: 0, kata: [2, 4] } },
+          { subjek: 'entitas-tali', aksi: 'melilit', target: 'entitas-tangan', waktu: { kalimat: 0, kata: [2, 4] } },
+          { subjek: 'entitas-sosok', aksi: 'menarik', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [3, 6] } },
+          { subjek: 'entitas-sosok', aksi: 'berbicara', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-sosok', aksi: 'menoleh', target: 'entitas-jam', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-sosok', aksi: 'mengangguk', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-sosok', aksi: 'menggeleng', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-sosok', aksi: 'terkejut', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-sosok', aksi: 'berjalan', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-sosok', aksi: 'melompat', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-objek', aksi: 'berbicara', waktu: { kalimat: 0, kata: [0, 6] } },
+          { subjek: 'entitas-objek', aksi: 'menoleh', target: 'entitas-sosok', waktu: { kalimat: 0, kata: [0, 6] } }
+        ]
+      } }
+    },
+    {
+      teks: 'Objek itu melompat.',
+      arahan: { tigaD: {
+        shot: 'dekat',
+        kamera: { x: 0, y: 3, z: 12, fokusX: 0, fokusY: 1, fokusZ: 0, gerak: 'diam' },
+        lingkungan: { langit: '#d9e1e4' },
+        entitas: [
+          { id: 'entitas-objek', jenis: 'objek', bentuk: 'bola', warna: '#d9a441', wajah: { aktif: true, ekspresi: 'senang' }, posisi: { x: 1, y: 0, z: 0 }, rotasi: { x: 0, y: 0, z: 0 }, skala: 1 },
+          { id: 'entitas-sosok', jenis: 'sosok', posisi: { x: -1, y: -0.7, z: 0 }, rotasi: { x: 0, y: 0, z: 0 }, skala: 1 }
+        ],
+        peristiwa: [
+          { subjek: 'entitas-objek', aksi: 'melompat', waktu: { kalimat: 1, kata: [0, 2] } }
+        ]
+      } }
+    }
+  ]
 };
-const waktu = { durasi: 5.8, kalimat: [{ mulai: 0, selesai: 5.8 }], kata };
+const waktu = { durasi: 8, kalimat: [{ mulai: 0, selesai: 5.8 }, { mulai: 5.8, selesai: 8 }], kata };
 const story = bangun(naskah, waktu, { profil: '3d', id: 'uji-kontrak-3d' });
 
-assert.strictEqual(story.adegan.length, 1);
+assert.strictEqual(story.adegan.length, 2);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.length, Object.keys(katalog.entitas).length);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 14);
+assert.strictEqual(story.adegan[1].data.tigaD.peristiwa.length, 1);
+assert.deepStrictEqual(story.adegan[1].data.tigaD.peristiwa[0].kata, [7, 9]);
+assert.deepStrictEqual(story.adegan[1].data.tigaD.peristiwa[0].kataLokal, [0, 2]);
+assert.strictEqual(story.adegan[1].data.tigaD.peristiwa[0].mulai, kata[7].mulai);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-lampu').gerak, 'naik-turun');
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar, 0.18);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].mulai, kata[1].mulai);
