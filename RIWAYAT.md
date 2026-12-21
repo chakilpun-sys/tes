@@ -413,3 +413,16 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Rancangan awal storyboard berbasis peristiwa (subjek, aksi, target, emosi/pose, properti, relasi lokasi, event bertiming, shot, fungsi visual) dikirim kepada Dev 1 untuk ditinjau. Belum dianggap kontrak lintas gaya dan belum diterapkan ke Senter/pipeline bersama.
 - Komentar audit dipasang pada PR #2; PR tetap draft dan tidak digabung. Belum ada revisi kode atau video baru. Tahap selanjutnya: Dev 1 meninjau kecocokan kontrak dengan story.json/Senter; setelah sepakat, bangun satu adegan demonstrasi lengkap dan uji kontribusi visual serta audio secara terpisah.
 - Satir, pipeline produksi, Worker, konfigurasi, jadwal, dan deployment tidak disentuh.
+
+
+## 21 Desember 2026 — Revisi fondasi penceritaan 3D: kontrak peristiwa dan demonstrasi pertama
+
+- **Koordinasi:** Dev 1 pada `main` menyetujui audit visual dan batas kontrak. Struktur bersama Senter/Satir tetap; seluruh data baru hanya berada di `adegan.data.tigaD`.
+- **Cabang kerja:** `revisi/3d-cerita-visual`, terpisah dari `main` dan produksi.
+- **Builder:** `bangun.js` tidak lagi menebak entitas dengan regex, tidak lagi membuat fallback batu, dan mewajibkan arahan entitas eksplisit dari sutradara profil 3D. Builder memvalidasi subjek, target, aksi, dan indeks kata.
+- **Timing peristiwa:** `peristiwa[].waktu` memakai `{kalimat, kata:[indeksMulai, indeksAkhir]}`; indeks kata global merujuk `story.kata[]`. Builder mengambil waktu absolut dari kata awal/akhir, bukan mengarang timing.
+- **Demonstrasi awal:** satu adegan dengan pohon, tali, dan tokoh yang menunjuk tali. Renderer mendapat karakter beranatomi sederhana (kepala, torso, pelvis, dua lengan, dua kaki, tangan) dan mengangkat lengan sesuai target selama kata aksi.
+- **Batas kemampuan:** baru aksi `menunjuk` yang diaktifkan dan diuji dalam tahap ini. Aksi lain ditolak sampai implementasi dan tes masing-masing tersedia.
+- **Workflow:** workflow uji diperluas agar berjalan pada cabang revisi; audio demo disesuaikan dengan satu kalimat pendek. Hasil Actions dan video belum diverifikasi pada saat catatan ini ditulis.
+- **Keselamatan:** tidak ada perubahan ke `main`, Satir, pipeline produksi, Worker, jadwal 19.00, atau Senter Stage 3. Tidak ada merge/aktivasi.
+- **Pekerjaan berikutnya:** periksa hasil workflow, log builder, MP4, sinkronisasi aksi, dan audio secara terpisah. Jangan mengklaim visual/audio lulus hanya dari ffprobe.
