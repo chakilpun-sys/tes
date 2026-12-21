@@ -37,6 +37,7 @@ const daftarEntitas = Object.keys(katalog.entitas).map((jenis, i) => ({
   skala: 1,
   ...(jenis === 'lampu' ? { gerak: 'naik-turun' } : {}),
   ...(jenis === 'tali' ? { putar: 0.18 } : {})
+  ...(jenis === 'objek' ? { bentuk: 'bola', warna: '#d9a441', wajah: { aktif: true, ekspresi: 'senang' } } : {})
 }));
 const naskah = {
   judul: 'Uji Kontrak 3D',
@@ -59,7 +60,9 @@ const naskah = {
         { subjek: 'entitas-sosok', aksi: 'menggeleng', waktu: { kalimat: 0, kata: [0, 6] } },
         { subjek: 'entitas-sosok', aksi: 'terkejut', waktu: { kalimat: 0, kata: [0, 6] } },
         { subjek: 'entitas-sosok', aksi: 'berjalan', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [0, 6] } },
-        { subjek: 'entitas-sosok', aksi: 'melompat', waktu: { kalimat: 0, kata: [0, 6] } }
+        { subjek: 'entitas-sosok', aksi: 'melompat', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-objek', aksi: 'berbicara', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-objek', aksi: 'menoleh', target: 'entitas-sosok', waktu: { kalimat: 0, kata: [0, 6] } }
       ]
     } }
   }]
@@ -69,13 +72,20 @@ const story = bangun(naskah, waktu, { profil: '3d', id: 'uji-kontrak-3d' });
 
 assert.strictEqual(story.adegan.length, 1);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.length, Object.keys(katalog.entitas).length);
-assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 12);
+assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 14);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-lampu').gerak, 'naik-turun');
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar, 0.18);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].mulai, kata[1].mulai);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].selesai, kata[2].selesai);
 assert.strictEqual(story.adegan[0].data.tigaD.kamera.gerak, 'dorong');
 assert.strictEqual(story.adegan[0].data.tigaD.kamera.jarak, 0.7);
+const objekUji = story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-objek');
+assert.strictEqual(objekUji.bentuk, 'bola');
+assert.strictEqual(objekUji.warna, '#d9a441');
+assert.deepStrictEqual(objekUji.wajah, { aktif: true, ekspresi: 'senang' });
+for (const nama of Object.keys(katalog.bentukObjek)) {
+  assert(renderer.includes("bentuk==='" + nama + "'"), 'Bentuk objek belum memiliki implementasi renderer: ' + nama);
+}
 assert.strictEqual(jenis('pohon beringin'), 'pohon');
 assert.strictEqual(jenis('jam dinding'), 'jam');
 
@@ -87,6 +97,9 @@ function harusMenolak(ubah, pola, pesan) {
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas[0].jenis = 'benda-acak'; }, /Jenis entitas 3D tidak dikenal/, 'Jenis entitas tak dikenal harus ditolak');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.kamera.gerak = 'kamera-acak'; }, /Gerak kamera belum didukung/, 'Gerak kamera tak dikenal harus ditolak');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.kamera.jarak = -1; }, /tidak boleh negatif/, 'Jarak kamera negatif harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas.find(e => e.jenis === 'objek').bentuk = 'bentuk-acak'; }, /wajib memiliki bentuk yang didukung/, 'Bentuk objek tak dikenal harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas.find(e => e.jenis === 'objek').warna = 'merah'; }, /Warna objek harus berupa HEX/, 'Warna objek harus tervalidasi');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas.find(e => e.jenis === 'objek').wajah.ekspresi = 'acak'; }, /Ekspresi wajah objek tidak dikenal/, 'Ekspresi wajah tak dikenal harus ditolak');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].aksi = 'aksi-acak'; }, /Aksi 3D belum didukung renderer/, 'Aksi tak dikenal harus ditolak');
 harusMenolak(n => { delete n.kalimat[0].arahan.tigaD.peristiwa[0].target; }, /wajib memiliki target/, 'Aksi yang butuh target harus menolaknya');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].subjek = 'entitas-tali'; }, /tidak cocok untuk subjek jenis/, 'Aksi tidak boleh dipasang pada jenis subjek yang salah');
