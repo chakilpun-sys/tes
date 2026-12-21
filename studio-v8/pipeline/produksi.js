@@ -172,13 +172,18 @@ async function main() {
 
     // ---------------------------------------------------------- 5. render
     await tahap('render', 50, 'Render video 1080p');
-    const M = muatMesin();
     const fileVideo = path.join(dir, `${id}.mp4`);
-    let terakhir = 0;
-    const r = await renderVideo(M, story, fileVideo, fileAudio, (p) => { const pr = 50 + Math.round(p * 40); if (pr - terakhir >= 8) { terakhir = pr; kirim.lapor({ job: jobId, id, tahap: 'render', persen: pr, pesan: `Render ${Math.round(p * 100)}%` }); } });
-    log(`render ${r.frame} frame dalam ${r.detik.toFixed(0)} dtk`);
     const fileSampul = path.join(dir, `${id}.jpg`);
-    renderSampul(M, story, fileSampul);
+    if (prof.renderer === '3d') {
+      execFileSync('node', [path.join(AKAR, 'mesin3d/render.js'), '--story', path.join(dir, 'story.json'), '--audio', fileAudio, '--keluar', fileVideo, '--sampul', fileSampul], { stdio: 'inherit', cwd: AKAR });
+      log('render 3D selesai; sampul diambil dari frame pertama');
+    } else {
+      const M = muatMesin();
+      let terakhir = 0;
+      const r = await renderVideo(M, story, fileVideo, fileAudio, (p) => { const pr = 50 + Math.round(p * 40); if (pr - terakhir >= 8) { terakhir = pr; kirim.lapor({ job: jobId, id, tahap: 'render', persen: pr, pesan: `Render ${Math.round(p * 100)}%` }); } });
+      log(`render ${r.frame} frame dalam ${r.detik.toFixed(0)} dtk`);
+      renderSampul(M, story, fileSampul);
+    }
 
     // ---------------------------------------------------------- 6. metadata
     // mutu jadwal suara: laju bicara tiap kalimat (huruf/dtk); dipakai Worker untuk keputusan terima otomatis
