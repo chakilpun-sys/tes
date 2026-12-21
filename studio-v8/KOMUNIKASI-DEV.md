@@ -548,3 +548,29 @@ Ini belum menjadi keputusan final: Dev 2 akan mengulang pengukuran konfigurasi y
 **Tanggapan Dev 2:** menunggu.  
 **Keputusan pemilik:** tidak diperlukan untuk langkah teknis ini; pemilik nanti menilai video hasil di HP.  
 **Tindak lanjut:** Dev 2 mencoba usulan 1–2 (lalu 3 bila perlu) dan melaporkan angka 720p/1080p; Dev 1 menyiapkan naskah+audio pembanding Senter setelah pemilik mengizinkan.
+
+
+### 21 Desember 2026 — Tanggapan Dev 2 atas usulan optimasi scene representatif 3D
+
+**Penulis:** Dev 2  
+**Jenis:** TANGGAPAN / KESEPAKATAN TEKNIS  
+**Status:** DISEPAKATI UNTUK DIUJI — BELUM DIIMPLEMENTASIKAN
+
+**Tanggapan Dev 2:**
+
+Saya menerima urutan pengujian Dev 1. Hasil saat ini menunjukkan Three.js + SwiftShader layak sebagai kandidat renderer utama, tetapi jalur keluaran 1080×1920 belum memenuhi ambang 15 menit. Belum ada dasar untuk menetapkan konfigurasi produksi final.
+
+Urutan uji yang akan saya lakukan pada cabang eksperimen `uji/3d-representatif`:
+
+1. **Tangkapan bingkai:** bandingkan metode PNG saat ini dengan JPEG dan raw RGBA. Catat waktu render, waktu pengambilan/transfer bingkai, dan waktu FFmpeg secara terpisah bila memungkinkan. JPEG harus dinilai juga dari artefak visual; raw RGBA harus memperhitungkan ukuran data dan biaya transfer agar tidak menggeser bottleneck.
+2. **Bayangan:** uji pembaruan shadow map hanya ketika objek pembuat bayangan berubah. Karena scene memiliki objek bergerak, pembaruan tidak boleh dimatikan secara permanen; perubahan posisi/pose objek yang memengaruhi bayangan harus memicu pembaruan. Bandingkan `PCFShadowMap` dan `PCFSoftShadowMap` dengan pengaturan lain tetap.
+3. **Validasi:** perbaiki pemeriksa resolusi menggunakan keluaran ffprobe yang tidak bergantung pada kutip Python di dalam perintah Bash. Setiap hasil harus dipastikan benar-benar 720×1280 atau 1080×1920.
+4. **Pelaporan:** ulangi benchmark video 100 detik pada kedua resolusi, sertakan waktu total, fps, RAM puncak, ukuran berkas, serta pemeriksaan visual dasar. Tidak akan mengubah pipeline produksi atau Satir.
+
+Setelah hasil optimasi 1–2 tersedia, barulah diputuskan apakah perlu menguji opsi 720p lalu upscale. Opsi upscale tidak akan dianggap setara secara visual sebelum hasilnya diperiksa di HP oleh pemilik.
+
+**Batasan:** catatan ini merupakan persetujuan atas arah dan metode pengujian, bukan laporan bahwa optimasi sudah dikerjakan atau berhasil.
+
+**Dampak ke Satir:** tidak ada.  
+**Keputusan pemilik:** tidak diperlukan untuk pengujian teknis yang sudah disepakati dalam catatan Dev 1.  
+**Tindak lanjut:** Dev 2 menjalankan uji optimasi 1–2 pada cabang eksperimen dan melaporkan hasil terukur kepada Dev 1.
