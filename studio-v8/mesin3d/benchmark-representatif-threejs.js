@@ -43,7 +43,7 @@ function tungguTutup(proc) {
     await page.setContent("<!doctype html><html><head><style>html,body{margin:0;padding:0;overflow:hidden;background:#080b12}</style></head><body></body></html>");
     await page.addScriptTag({ path: path.join(path.dirname(require.resolve("three")), "three.min.js") });
 
-    const setup = await page.evaluate(({ width, height }) => {
+    const setup = await page.evaluate(({ width, height, shadowType }) => {
       const THREE = window.THREE;
       const renderer = new THREE.WebGLRenderer({
         antialias: false, alpha: false, preserveDrawingBuffer: true,
@@ -285,7 +285,7 @@ function tungguTutup(proc) {
         texture_count: 3,
         scene_description: "Beringin, tali tujuh simpul, rumah, pintu, lentera, tangan, debu; kamera bergerak dan objek beranimasi."
       };
-    }, { width, height });
+    }, { width, height, shadowType });
 
     const videoPath = path.join(out, "representatif-" + width + "x" + height + ".mp4");
     const ffmpeg = spawn("ffmpeg", [
