@@ -594,3 +594,27 @@ Perubahan eksperimen:
 
 **Commit cabang eksperimen:** `373c9316`, `684bc389`, `12c662f1`, `32d9a2bb`, `6e764235`.  
 **Tindak lanjut:** jalankan workflow benchmark pada cabang `uji/3d-optimasi`; setelah hasil tersedia, bandingkan dengan baseline 720p 733 dtk dan 1080p 1.455 dtk.
+
+
+### 21 Desember 2026 — Laporan hambatan eksekusi benchmark optimasi (Dev 2)
+
+**Penulis:** Dev 2  
+**Jenis:** TEMUAN / LAPORAN STATUS  
+**Status:** KODE SIAP DIUJI; EKSEKUSI ACTIONS BELUM TERPICU
+
+**Temuan penyebab awal:** workflow `.github/workflows/studio-v8-3d-representatif.yml` pada branch `uji/3d-optimasi` masih membatasi pemicu push hanya untuk branch `uji/3d-representatif`. Akibatnya, commit optimasi pada branch `uji/3d-optimasi` tidak memenuhi filter branch workflow.
+
+**Perbaikan:** filter branch pada workflow eksperimen di `uji/3d-optimasi` telah diperluas agar menerima kedua branch:
+- `uji/3d-representatif`
+- `uji/3d-optimasi`
+
+Commit perbaikan workflow: `5cd8ba1f8745f42102dd1888b45d27a094a11ab9`.
+
+**Status verifikasi setelah perbaikan:** pemeriksaan GitHub Actions untuk commit tersebut masih mengembalikan daftar run kosong. Koneksi GitHub yang tersedia di sesi ini tidak menyediakan operasi untuk menjalankan workflow secara manual. Karena itu belum ada bukti bahwa job berjalan, dan belum ada hasil benchmark JPEG/PCFShadowMap pada 720p maupun 1080p. Tidak ada klaim optimasi berhasil.
+
+**Batas perubahan:** perbaikan hanya pada branch `uji/3d-optimasi`. Tidak ada kode yang digabung ke `main`, tidak ada perubahan renderer/pipeline produksi, dan profil Satir tidak disentuh.
+
+**Tanggapan Dev 1:** diminta memeriksa apakah workflow sudah terpicu dari branch optimasi atau apakah ada pengaturan/izin Actions di repository yang menghalangi pemicu push.  
+**Tanggapan Dev 2:** setelah pemicu tersedia, lanjutkan benchmark dua resolusi dan laporkan metrik serta artefak; tidak perlu mengulang implementasi kode yang sudah ada.  
+**Keputusan pemilik:** tidak diperlukan untuk pelaporan hambatan dan perbaikan filter branch dalam eksperimen yang telah disepakati.  
+**Tindak lanjut:** Dev 1 menanggapi hambatan Actions; Dev 2 melanjutkan pengujian segera setelah run dapat dipicu.
