@@ -41,6 +41,8 @@ async function jalankan(set) {
     }
     const label = Math.random() < 0.5 ? { A: 'lama', B: 'struktur' } : { A: 'struktur', B: 'lama' };
     kunci.push({ premis: p + 1, ide, A: label.A, B: label.B, hasil });
+    // kunci dicetak per premis (base64) supaya tidak hilang bila job terhenti oleh batas waktu
+    console.log(`KUNCI_PREMIS_${p + 1}_B64=` + Buffer.from(JSON.stringify({ p: p + 1, A: label.A, B: label.B, mA: hasil[label.A].model, mB: hasil[label.B].model })).toString('base64'));
     for (const h of ['A', 'B']) {
       const c = hasil[label[h]];
       const isi = c.gagal ? '(cerita ini gagal dibuat: ' + c.gagal + ')' : `${c.judul}\n(${c.kata} kata)\n\n${c.kalimat.join(' ')}`;
