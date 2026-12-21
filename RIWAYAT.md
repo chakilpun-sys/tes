@@ -299,3 +299,15 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Diuji (Worker + KV tiruan): klaim run A true, run B false, A lagi true, uji true, setelah terposting false, kunci salah 401. UI sudah menonaktifkan tombol saat diklik (sudah ada).
 - DIPUTUSKAN TIDAK dikerjakan: Turnstile untuk login (berlebihan untuk satu pemakai); KV atomik/Durable Objects (terlalu besar untuk risiko ini). Hitungan percobaan PIN di KV memang tidak atomik: permintaan paralel bisa lolos beberapa kali; PIN enam angka tetap sulit ditebak.
 - BELUM terbukti: posting sungguhan lewat workflow dengan klaim (jalan pertama kali saat posting berikutnya, 19:00 atau tombol Post). Bila klaim bermasalah, gejalanya "tidak diunggah oleh run ini" di log workflow.
+
+
+## Penyelarasan pengembangan gaya visual multi-profil (21 Des 2026) — DOKUMENTASI, MENUNGGU KESEPAKATAN DEV
+- Pemilik mengarahkan Studio V8 ke model satu aplikasi/satu fondasi mesin dengan banyak profil. Setiap profil mewakili satu wadah konten; perpindahan profil kelak mengganti identitas, gaya, audiens, platform, konfigurasi produksi, data, dan aturan autopilot yang terkait.
+- Status operasional saat ini: Satir tetap satu-satunya gaya matang yang menjalankan autopilot. Pengembangan Senter dan 3D tidak boleh mengganggu pipeline, konfigurasi, antrean, jadwal, distribusi, atau hasil Satir.
+- Pembagian kerja yang diajukan: Dev 1 mengembangkan gaya Senter; Dev 2 mengembangkan gaya 3D. Keduanya bekerja terpisah dan menyepakati kontrak mesin visual bersama sebelum implementasi. Kontrak final, pemetaan kode, branch kerja, dan kriteria integrasi masih perlu dibahas serta disetujui.
+- Dokumen dibuat pada branch `docs/penyelarasan-dev-visual`:
+  - `studio-v8/PENYELARASAN-DEV-VISUAL.md` — tujuan, arsitektur sasaran, pembagian tanggung jawab, alur kerja, batas aman Satir, pengujian, integrasi, dan hal yang perlu disepakati.
+  - `studio-v8/KOMUNIKASI-DEV.md` — ruang komunikasi/serah terima Dev 1 dan Dev 2, template catatan, status awal, log kesepakatan, serta aturan keputusan mandiri dan eskalasi.
+- `studio-v8/LAPORAN-PEMILIK.md` — format laporan final yang ringkas untuk pemilik, bukan ruang diskusi teknis harian.
+- Aturan kewenangan: Dev 1 dan Dev 2 memutuskan sendiri persoalan kecil/rutin dengan pertimbangan terbaik; pemilik hanya dimintai persetujuan untuk masalah besar sekaligus mendesak. Keputusan rutin dicatat di `KOMUNIKASI-DEV.md`; pemilik menerima laporan final ringkas.
+- Perubahan pada sesi ini hanya dokumentasi. Tidak ada kode, konfigurasi, pipeline, branch produksi, atau autopilot yang diubah. Menunggu pemeriksaan PR sebelum digabung ke `main`.
