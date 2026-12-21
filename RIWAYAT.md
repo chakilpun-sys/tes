@@ -501,3 +501,15 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 ### Status
 
 Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-3d-cerita-utuh`. Ini belum berarti profil siap dipakai atau hasil videonya sudah layak. Render nyata dan pemeriksaan kualitas tetap menjadi gerbang berikutnya.
+
+
+## 22 Desember 2026 — Peningkatan visual tahap pertama 3D
+
+- Audit render fixture menemukan ruang kosong, buku terlalu mirip balok, jendela/rak/matahari memakai bentuk generik, dan komposisi belum cukup membangun konteks.
+- `mesin3d/render.js`: ditambahkan set interior prosedural (dinding, lis, jendela berkaca, kusen, tirai) yang hanya aktif pada adegan dengan buku/rak/jendela; model buku dibuat berlapis (dua sampul, punggung, blok dan detail halaman); entitas `jendela`, `rak`, dan `matahari` memiliki model khusus. Matahari sekarang berbentuk cakram bercahaya dengan halo/radial dan sumber cahaya.
+- `mesin3d/test-bangun.js`: ditambahkan pemeriksaan kontrak untuk komponen visual baru.
+- README mesin 3D diperbarui.
+- Commit kode renderer: `0edfe2e1a85b9bb06f1bd507285b0a9eb0f885c0`; commit tes: `491bc0ef66f42d298147ab575605340ce25cd48b`.
+- **Belum diverifikasi:** GitHub Actions untuk commit ini belum terlihat melalui pembacaan status run; belum ada MP4 hasil render baru yang dapat diperiksa. Perubahan belum dinyatakan lulus.
+- Tetap di `fitur/gaya-3d-cerita-utuh`. Tidak ada perubahan pada `main`, Satir, Senter, Worker, atau jadwal produksi. Tidak ada merge/aktivasi.
+- Tahap berikutnya: pastikan workflow uji berjalan, perbaiki bila tes gagal, lalu render ulang dan audit visual sebelum melanjutkan ke animasi/penyutradaraan.
