@@ -8,6 +8,11 @@ assert(renderer.includes('new T.LatheGeometry(torsoPts,28)'), 'Torso karakter ha
 assert(renderer.includes('const eyes=[],brows=[];'), 'Karakter harus memiliki elemen wajah');
 assert(renderer.includes('const buatLengan='), 'Karakter harus memiliki rig lengan');
 assert(renderer.includes('rig.eyes.forEach'), 'Karakter harus memiliki kedipan mata deterministik');
+assert(renderer.includes("sc.background=new T.Color('#d9e1e4')"), 'Latar bawaan harus terang dan netral, bukan gelap seperti profil horor');
+for (const nama of Object.keys(katalog.gerakKamera)) {
+  const ada = nama === 'diam' ? renderer.includes("k.gerak||'diam'") : renderer.includes("k.gerak==='" + nama + "'");
+  assert(ada, 'Gerak kamera katalog belum memiliki implementasi renderer: ' + nama);
+}
 for (const nama of Object.keys(katalog.entitas)) {
   assert(renderer.includes("e.jenis==='" + nama + "'"), 'Aset katalog belum memiliki implementasi renderer: ' + nama);
 }
@@ -38,7 +43,7 @@ const naskah = {
     teks,
     arahan: { tigaD: {
       shot: 'dekat',
-      kamera: { x: 0, y: 3.1, z: 12, fokusX: 0, fokusY: 1.1, fokusZ: 0 },
+      kamera: { x: 0, y: 3.1, z: 12, fokusX: 0, fokusY: 1.1, fokusZ: 0, gerak: 'dorong', jarak: 0.7 },
       lingkungan: { langit: '#111a28' },
       entitas: daftarEntitas,
       peristiwa: [
@@ -68,6 +73,8 @@ assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entita
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar, 0.18);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].mulai, kata[1].mulai);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].selesai, kata[2].selesai);
+assert.strictEqual(story.adegan[0].data.tigaD.kamera.gerak, 'dorong');
+assert.strictEqual(story.adegan[0].data.tigaD.kamera.jarak, 0.7);
 assert.strictEqual(jenis('pohon beringin'), 'pohon');
 assert.strictEqual(jenis('jam dinding'), 'jam');
 
@@ -77,6 +84,8 @@ function harusMenolak(ubah, pola, pesan) {
   assert.throws(() => bangun(buruk, waktu, { profil: '3d' }), pola, pesan);
 }
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas[0].jenis = 'benda-acak'; }, /Jenis entitas 3D tidak dikenal/, 'Jenis entitas tak dikenal harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.kamera.gerak = 'kamera-acak'; }, /Gerak kamera belum didukung/, 'Gerak kamera tak dikenal harus ditolak');
+harusMenolak(n => { n.kalimat[0].arahan.tigaD.kamera.jarak = -1; }, /tidak boleh negatif/, 'Jarak kamera negatif harus ditolak');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].aksi = 'aksi-acak'; }, /Aksi 3D belum didukung renderer/, 'Aksi tak dikenal harus ditolak');
 harusMenolak(n => { delete n.kalimat[0].arahan.tigaD.peristiwa[0].target; }, /wajib memiliki target/, 'Aksi yang butuh target harus menolaknya');
 harusMenolak(n => { n.kalimat[0].arahan.tigaD.peristiwa[0].subjek = 'entitas-tali'; }, /tidak cocok untuk subjek jenis/, 'Aksi tidak boleh dipasang pada jenis subjek yang salah');
