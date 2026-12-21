@@ -41,9 +41,9 @@ jobs:
             /tmp/uji-gaya-3d.mp4.probe.json
           retention-days: 14
       - name: Kirim video uji ke Telegram
-        if: ${{ success() && secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Telegram secrets belum tersedia; video tetap disimpan sebagai artifact."; exit 0; fi
           curl --fail --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "video=@/tmp/uji-gaya-3d.mp4" -F "caption=Uji gaya 3D — Simpul Tali Beringin. 720p di-upscale Lanczos ke 1080x1920, 30 fps. Silakan nilai visualnya di Telegram."
