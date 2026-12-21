@@ -175,6 +175,7 @@ async function main() {
     const fileVideo = path.join(dir, `${id}.mp4`);
     const fileSampul = path.join(dir, `${id}.jpg`);
     if (prof.renderer === '3d') {
+      // Render profil 3D tetap lokal; mode UJI tanpa GITHUB_TOKEN berhenti sebelum unggah gudang/Telegram.
       execFileSync('node', [path.join(AKAR, 'mesin3d/render.js'), '--story', path.join(dir, 'story.json'), '--audio', fileAudio, '--keluar', fileVideo, '--sampul', fileSampul], { stdio: 'inherit', cwd: AKAR });
       log('render 3D selesai; sampul diambil dari frame pertama');
     } else {
