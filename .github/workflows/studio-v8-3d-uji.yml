@@ -51,3 +51,44 @@ jobs:
           node --check pipeline/produksi.js
           node --check pipeline/test-naskah-3d.js
           node pipeline/test-naskah-3d.js
+
+  render-fixture:
+    if: contains(github.event.head_commit.message, 'render-fixture')
+    needs: fondasi-3d
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: studio-v8
+    env:
+      JOB_ID: uji-3d-${{ github.run_id }}
+      TOPIK: Uji internal mesin Pengetahuan 3D
+      SETELAN: '{"profil":"3d","suasana":"upbeat_usil"}'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: studio-v8/package-lock.json
+      - name: Pasang ffmpeg dan suara uji
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg espeak-ng
+      - name: Pasang dependensi Studio V8
+        run: npm ci --no-audit --no-fund
+      - name: Pasang Puppeteer dan Three.js
+        run: npm install --no-save --no-audit --no-fund three puppeteer
+      - name: Render fixture 3D tanpa API dan tanpa Telegram
+        run: node pipeline/produksi.js --uji
+      - name: Simpan hasil render untuk pemeriksaan visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-v8-3d-render-${{ github.run_number }}
+          path: |
+            studio-v8/keluaran/**/*.mp4
+            studio-v8/keluaran/**/*.jpg
+            studio-v8/keluaran/**/*.json
+          if-no-files-found: warn
+          retention-days: 7
