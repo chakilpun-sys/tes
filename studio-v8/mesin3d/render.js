@@ -48,17 +48,25 @@ valid(story);
 (async()=>{
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-setuid-sandbox','--use-gl=angle','--use-angle=swiftshader-webgl','--ignore-gpu-blocklist','--enable-webgl','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-gpu-sandbox']});
 const page=await browser.newPage();await page.setViewport({width:W,height:H,deviceScaleFactor:1});
-const threeModule=path.join(path.dirname(require.resolve('three')),'three.module.js');
+const threeDir=path.dirname(require.resolve('three'));
+const threeModule=path.join(threeDir,'three.module.js');
 if(!fs.existsSync(threeModule))throw Error('Three.js module tidak ditemukan: '+threeModule);
 server=http.createServer((req,res)=>{
- if(req.url==='/three.module.js'){res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','access-control-allow-origin':'*'});fs.createReadStream(threeModule).pipe(res);return}
- if(req.url==='/three-global.js'){res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','access-control-allow-origin':'*'});res.end("import * as THREE from './three.module.js'; window.THREE=THREE;");return}
+ const pathname=new URL(req.url,'http://localhost').pathname;
+ if(pathname.startsWith('/three/')){
+  const nama=path.basename(pathname);
+  if(!/^[a-zA-Z0-9._-]+\\.js$/.test(nama)){res.writeHead(400);res.end('Invalid module path');return}
+  const file=path.join(threeDir,nama);
+  if(!fs.existsSync(file)){res.writeHead(404);res.end('Three.js dependency not found: '+nama);return}
+  res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','access-control-allow-origin':'*'});
+  fs.createReadStream(file).pipe(res);return;
+ }
  res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end('<html><head><style>body{margin:0;background:#d9e1e4;font-family:Arial}#cap{position:absolute;bottom:7%;left:5%;right:5%;text-align:center;color:white;font-size:38px;font-weight:bold;text-shadow:0 3px 5px black,2px 2px black,-2px -2px black}#ttl{position:absolute;top:5%;width:100%;text-align:center;color:#b86b1c;font-size:28px;font-weight:bold;text-shadow:0 2px 5px black}</style></head><body><div id="ttl"></div><div id="cap"></div></body></html>');
 });
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
 const base='http://127.0.0.1:'+server.address().port;
 await page.goto(base+'/');
-await page.evaluate(async url=>{const mod=await import(url);window.THREE=mod},base+'/three.module.js');
+await page.evaluate(async url=>{const mod=await import(url);window.THREE=mod},base+'/three/three.module.js');
 if(!await page.evaluate(()=>!!window.THREE?.WebGLRenderer))throw Error('Three.js module gagal dimuat ke browser: WebGLRenderer tidak tersedia');
 await page.evaluate(s=>{
 const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(720,1280);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(r.domElement);
