@@ -27,10 +27,6 @@
     "sosok": {
       "jenis": "sosok",
       "deskripsi": "Siluet karakter sederhana."
-    },
-    "batu": {
-      "jenis": "batu",
-      "deskripsi": "Objek cadangan geometri ikosahedron."
     }
   }
 }
