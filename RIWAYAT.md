@@ -475,3 +475,29 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - GitHub Actions run 50841673991 lulus: sintaks builder/renderer/test, pengujian 14 peristiwa, validasi bentuk objek, warna, ekspresi, dan kecocokan bentuk katalog dengan cabang renderer.
 - Batas verifikasi tetap sama: belum ada render video yang dieksekusi setelah penambahan bentuk objek dan wajah. Kelulusan ini belum membuktikan tampilan, material, atau animasi terlihat benar di video.
 - Berikutnya: sambungkan mesin 3D ke profil dan pipeline eksperimen dengan narator sebagai suara utama serta dialog objek opsional. Gunakan TTS multi-penutur yang sudah tersedia; jangan mengubah profil Benda, Satir, atau pipeline produksi utama di main.
+
+## 21 Desember 2026 — Profil Pengetahuan 3D dan integrasi pipeline
+
+### Perubahan
+
+- Mendaftarkan profil eksperimen `3d` di `studio-v8/pipeline/profil.js`: audiens semua umur, narator sebagai pemandu utama, dialog objek opsional, bahasa sehari-hari, humor situasional, visual 3D semi-realistis bergaya stilisasi, bukan horor.
+- Menambahkan jalur naskah khusus di `pipeline/naskah.js`: riset fakta berbasis pencarian web, tiga pendekatan cerita, penyusunan arahan adegan per kalimat, dan validasi katalog aset. Target profil 112 kata dan durasi 60–80 detik.
+- Menambahkan validasi penutur: pembuka wajib narator; penutur objek harus menunjuk objek berwajah aktif dan memiliki aksi `berbicara`.
+- Memperbaiki TTS Gemini 3.8 untuk dialog dua penutur: setiap giliran dialog menjadi bagian teks terpisah dengan metadata suara per penutur.
+- Memperbaiki penanganan audio: WAV lengkap disimpan apa adanya, PCM mentah dibungkus menjadi WAV. Uji keduanya tanpa memanggil API.
+- Memperbaiki builder 3D agar rentang kata aksi dan SFX memakai indeks lokal per kalimat, lalu dipetakan ke indeks global dan waktu audio.
+- Menambahkan 22 jenis SFX ke katalog dan mengumpulkan SFX storyboard ke `story.efekSuara`.
+- Menghubungkan `produksi.js` ke builder dan renderer 3D ketika profil `3d` dipilih. Renderer mengambil sampul dari frame pertama. Jalur uji tidak mengunggah otomatis ke gudang atau Telegram.
+- Menambahkan fixture internal `contoh-naskah-3d.json` untuk menguji variasi adegan, dialog objek, aksi, dan SFX.
+- Memperbarui README mesin 3D agar sesuai dengan kemampuan yang sudah dikodekan dan batas verifikasinya.
+
+### Verifikasi
+
+- GitHub Actions run `50844643702`: **lulus**.
+- Lulus: pemeriksaan sintaks, kontrak storyboard, pemetaan indeks lokal, katalog aksi/SFX, TTS multi-penutur (stub tanpa panggilan API), WAV/PCM, profil 3D, validasi naskah, dan fixture 9 adegan.
+- Belum dilakukan: render MP4 lengkap setelah integrasi, pemeriksaan visual video, pemeriksaan kualitas audio final, dan penilaian pemilik.
+- Tidak ada perubahan pada `main`, profil Satir, pipeline produksi utama, jadwal, Worker, atau bagian Dev 1.
+
+### Status
+
+Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-3d-cerita-utuh`. Ini belum berarti profil siap dipakai atau hasil videonya sudah layak. Render nyata dan pemeriksaan kualitas tetap menjadi gerbang berikutnya.
