@@ -1,6 +1,9 @@
 name: Studio V8 - Render Uji Profil 3D
 
 on:
+  push:
+    branches:
+      - fitur/gaya-3d-cerita-utuh
   workflow_dispatch:
 
 permissions:
