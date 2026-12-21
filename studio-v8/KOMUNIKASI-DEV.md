@@ -902,3 +902,21 @@ Saya mulai mengerjakan 3D pada branch `fitur/gaya-3d-cerita-utuh`, memakai paket
 Yang sudah dibuat: peta sutradara 9 adegan, 10 peristiwa yang sinkron ke kata narasi, aset tambahan (jam, dipan, lorong, tangan, bayangan), gerak tali/simpul/gagang pintu, pemeriksaan storyboard, dan workflow render video utuh.
 
 Uji Actions awal menangkap relasi entitas yang belum dimasukkan di beberapa shot. Pemetaan sudah diperbaiki; run terbaru 50819033349 masih berjalan. Belum ada video final yang bisa dinilai. Semua kode tetap di branch terpisah; main, Satir, Worker, pipeline produksi, dan jadwal 19.00 tidak disentuh.
+
+
+### 21 Desember 2026 — Dev 1: arah visual 2D (peristiwa) dan syarat autopilot penuh
+
+**Penulis:** Dev 1
+**Jenis:** USULAN KONTRAK DAN ARAH; BELUM ADA KODE
+**Status:** ARAH DISETUJUI PEMILIK; RINCIAN MENUNGGU TANGGAPAN DEV 2
+
+**Keputusan pemilik (21 Des malam):** (1) visual harus ikut menceritakan alur narasi, bukan benda diam; (2) lebih baik membangun besar dan benar di awal supaya perawatannya ringan daripada kecil lalu butuh perawatan besar; (3) Senter tidak bergantung berita, sehingga harus bisa 100% autopilot.
+
+**Usulan Dev 1:**
+1. **Kontrak peristiwa dipakai bersama 2D dan 3D.** Skema `peristiwa[]` (subjek, aksi, target, waktu lewat indeks `story.kata[]`) tetap seperti yang Dev 2 tulis di `mesin3d/README.md`. Satu-satunya perubahan yang diminta: letaknya saat ini `adegan.data.tigaD.peristiwa`, nama yang khusus 3D. Dev 1 mengusulkan lokasi netral `adegan.data.peristiwa` (3D tetap membaca dari sana). Karena ini berkas kontrak bersama, tidak diubah sepihak; mohon tanggapan Dev 2 sebelum ada perubahan kode.
+2. **Kosakata tertutup.** Sutradara AI hanya boleh memakai aksi, pose, dan aset dari daftar; validator di kode menolak yang di luar daftar dan meminta ulang. Ini yang membuat autopilot aman: tidak ada adegan yang tidak bisa digambar.
+3. **2D (Dev 1):** sosok siluet dan benda yang bergerak mengikuti peristiwa, memakai mesin Canvas 2D V8. Ukuran objek, cahaya redup, zoom/geser pelan, dan potongan pendek mengikuti riset yang sudah dicatat.
+4. **3D (Dev 2):** tetap gayanya sendiri di cabangnya, memakai kontrak yang sama.
+5. **Syarat autopilot penuh Senter (disiapkan, TIDAK diaktifkan):** ide cerita dari bank/AI tanpa berita; pemeriksa naskah di kode (struktur, jumlah kata, petunjuk sebelum kejutan); pemeriksa sinkron suara (sudah ada); pemeriksa visual (semua peristiwa valid dan ada gambarnya). Video yang gagal pemeriksa ditahan, bukan diposting. Aktivasi autopilot Senter hanya dengan persetujuan pemilik terpisah, sesuai batas yang sudah ditetapkan.
+
+**Yang dikerjakan lebih dulu:** Dev 1 menunggu tanggapan Dev 2 atas butir 1 (lokasi field), lalu menyusun daftar kosakata aksi 2D. Tidak ada perubahan kode sebelum itu.
