@@ -1,0 +1,67 @@
+name: Studio V8 - Uji Scene Representatif 3D
+on:
+  push:
+    branches: [uji/3d-representatif]
+    paths:
+      - "studio-v8/mesin3d/benchmark-representatif-threejs.js"
+      - ".github/workflows/studio-v8-3d-representatif.yml"
+permissions:
+  contents: read
+jobs:
+  representative-render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Catat spesifikasi runner
+        run: |
+          uname -a
+          lscpu | grep -E 'Model name|CPU|Thread|Core|Socket'
+          grep MemTotal /proc/meminfo
+          if command -v nvidia-smi >/dev/null 2>&1; then nvidia-smi; else echo "No NVIDIA GPU detected; SwiftShader software rendering is requested."; fi
+      - name: Pasang FFmpeg, Xvfb, dan Node
+        run: |
+          START=$(date +%s)
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb
+          echo "APT_SECONDS=$(($(date +%s)-START))" >> "$GITHUB_ENV"
+          node --version
+          npm --version
+      - name: Pasang Three.js dan Chromium
+        run: |
+          START=$(date +%s)
+          npm install --no-save three@0.160.0 puppeteer@22.15.0
+          echo "NPM_SECONDS=$(($(date +%s)-START))" >> "$GITHUB_ENV"
+      - name: Render MP4 aktual 100 detik pada 720p dan 1080p
+        run: |
+          for SPEC in "720 1280" "1080 1920"; do
+            set -- $SPEC
+            W=$1; H=$2; OUT="/tmp/studio-v8-3d-representatif-$W"
+            mkdir -p "$OUT"
+            /usr/bin/time -v -o "$OUT/time.txt" xvfb-run -a env WIDTH="$W" HEIGHT="$H" FPS=30 DURATION_SECONDS=100 OUT="$OUT" node studio-v8/mesin3d/benchmark-representatif-threejs.js
+            ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json "$OUT"/representatif-"$W"x"$H".mp4 > "$OUT/ffprobe.json"
+          done
+      - name: Susun laporan pengukuran
+        run: |
+          python3 - <<'PY'
+          import json,re,pathlib,os
+          reports=[]
+          for w in (720,1080):
+              p=pathlib.Path(f'/tmp/studio-v8-3d-representatif-{w}')
+              d=json.loads((p/'result.json').read_text())
+              t=(p/'time.txt').read_text(errors='replace')
+              m=re.search(r'Maximum resident set size \(kbytes\):\s*(\d+)',t)
+              d['peak_rss_mb']=round(int(m.group(1))/1024,1) if m else None
+              d['apt_install_seconds']=os.getenv('APT_SECONDS')
+              d['npm_install_seconds']=os.getenv('NPM_SECONDS')
+              d['ffprobe']=json.loads((p/'ffprobe.json').read_text())
+              reports.append(d)
+          out=pathlib.Path('/tmp/studio-v8-3d-representatif-report.json')
+          out.write_text(json.dumps(reports,indent=2))
+          print(json.dumps(reports,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-v8-3d-representative-mp4-and-report
+          path: /tmp/studio-v8-3d-representatif-*
+          retention-days: 14
