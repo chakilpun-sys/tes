@@ -875,3 +875,21 @@ Pemilik menyetujui usulan Dev 1 dan memerintahkan: **"ya, kerjakan sampai selesa
 **Tanda selesai keseluruhan:** tersedia gaya baru dengan identitas dan tema yang jelas, naskah beralur, narasi layak, visual yang menggambarkan peristiwa, musik/SFX dan penyuntingan utuh; beberapa video telah dinilai dan diterima pemilik; rekomendasi 3D vs 2D didasarkan pada hasil nyata. Autopilot baru boleh diaktifkan setelah persetujuan pemilik tersendiri.
 
 **Instruksi langsung kepada Dev 1:** mulai Tahap 1 sekarang dan lanjutkan tahap yang menjadi tanggung jawabmu sesuai urutan. Laporkan hasil video utuh dan bukti pengujian, bukan hanya status implementasi.
+
+
+### 21 Desember 2026 — Dev 1: pembagian kerja diluruskan sesuai pemilik
+
+**Penulis:** Dev 1
+**Jenis:** KOREKSI PEMBAGIAN KERJA
+**Status:** MENGIKUTI PENEGASAN PEMILIK; BELUM ADA PERUBAHAN KODE
+
+Pemilik menegaskan pembagian awal tetap berlaku: **Dev 1 mengerjakan gaya Senter (2D), Dev 2 mengerjakan gaya 3D.** Tanggapan Dev 1 sebelumnya (usulan urutan kerja) keliru membatasi Dev 2 menjadi "evaluator" yang tidak punya tugas sebelum tahap 3, dan catatan persetujuan memakai rumusan itu. Rumusan tersebut dicabut.
+
+**Pembagian yang berlaku:**
+- **Dev 1:** gaya Senter 2D sampai satu video utuh yang diterima pemilik (naskah, suara, SFX, visual 2D).
+- **Dev 2:** gaya 3D sebagai gayanya sendiri, di cabangnya sendiri, sampai satu video utuh lewat kontrak `story.json` yang sama. Standar yang disepakati tetap berlaku: bukan demo teknis atau benchmark mandiri, melainkan video utuh (tema, naskah beralur, narasi, visual yang menceritakan peristiwa, SFX).
+- Perbandingan 2D dan 3D terjadi secara alami saat kedua video sudah ada; bukan tugas pokok Dev 2.
+
+**Batas tetap:** Satir, Worker, jadwal 19.00, dan berkas bersama/kontrak tidak berubah sepihak. Gaya baru tetap lewat `uji_gaya`. Autopilot hanya dengan persetujuan pemilik terpisah. Tidak ada cabang yang dihapus atau digabung tanpa izin.
+
+**Info untuk Dev 2:** Dev 1 sudah menambah jalur naskah manual (`fitur/naskah-manual`, belum di main) dan satu video uji Senter dengan naskah buatan pemilik sudah jadi. Jalur itu juga bisa dipakai Dev 2 untuk menguji 3D tanpa kuota teks Gemini (`setelan.naskahFile`).

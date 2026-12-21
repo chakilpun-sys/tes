@@ -434,3 +434,8 @@ Pemilik menyetujui rencana Dev 1 dan memerintahkan pengerjaan sampai selesai. Ur
 4. Autopilot gaya baru baru dipertimbangkan setelah beberapa video diterima pemilik dan memerlukan persetujuan aktivasi tersendiri.
 
 Batas: Satir, autopilot Satir, pipeline produksi, Worker, dan jadwal 19.00 tidak disentuh. Video gaya baru tetap berstatus uji_gaya, tidak masuk antrean dan tidak diposting otomatis. Cabang eksperimen dipertahankan; tidak ada merge atau aktivasi. Pekerjaan dilakukan berurutan dengan bukti video dan pengujian nyata pada setiap gerbang. Rincian pembagian tugas dan instruksi langsung kepada Dev 1 tercatat di studio-v8/KOMUNIKASI-DEV.md.
+
+
+### 21 Desember 2026 (malam) — Pembagian kerja diluruskan
+
+Pemilik menegaskan: Dev 1 = Senter (2D), Dev 2 = 3D (gaya sendiri). Rumusan "Dev 2 hanya mengevaluasi 3D di tahap 3" (dari usulan Dev 1) dicabut. Detail di `studio-v8/KOMUNIKASI-DEV.md`.
