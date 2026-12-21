@@ -4,6 +4,7 @@ const KATALOG = require('./aset.json');
 const JENIS = new Set(Object.keys(KATALOG.entitas || {}));
 const AKSI = KATALOG.aksi || {};
 const GERAK = new Set(Object.keys(KATALOG.gerak || {}));
+const GERAK_KAMERA = new Set(Object.keys(KATALOG.gerakKamera || {}));
 
 /**
  * Builder storyboard 3D berbasis arahan sutradara.
@@ -117,6 +118,13 @@ function bangun(naskah, waktu, opsi = {}) {
 
   const adegan = naskah.kalimat.map((k, i) => {
     const arahan = (k.arahan && k.arahan.tigaD) || {};
+    const kamera = { ...(arahan.kamera || { x: 0, y: 3, z: 12, fokusX: 0, fokusY: 1, fokusZ: 0 }) };
+    kamera.gerak = kamera.gerak || 'diam';
+    if (!GERAK_KAMERA.has(kamera.gerak)) throw Error('Gerak kamera belum didukung: ' + kamera.gerak);
+    for (const nama of ['x', 'y', 'z', 'fokusX', 'fokusY', 'fokusZ', 'jarak', 'sudut', 'amplitudo']) {
+      if (kamera[nama] != null && !Number.isFinite(Number(kamera[nama]))) throw Error('Nilai kamera ' + nama + ' harus berupa angka');
+      if (['jarak', 'sudut', 'amplitudo'].includes(nama) && kamera[nama] != null && Number(kamera[nama]) < 0) throw Error('Nilai kamera ' + nama + ' tidak boleh negatif');
+    }
     if (!Array.isArray(arahan.entitas) || !arahan.entitas.length) {
       throw Error('Arahan sutradara wajib menyebut entitas eksplisit pada kalimat ' + i);
     }
@@ -156,8 +164,8 @@ function bangun(naskah, waktu, opsi = {}) {
       kalimat: [i],
       data: {
         tigaD: {
-          lingkungan: arahan.lingkungan || { langit: '#101827' },
-          kamera: arahan.kamera || { x: 0, y: 3, z: 12, fokusX: 0, fokusY: 1, fokusZ: 0 },
+          lingkungan: arahan.lingkungan || { langit: '#d9e1e4' },
+          kamera,
           entitas,
           peristiwa
         }
