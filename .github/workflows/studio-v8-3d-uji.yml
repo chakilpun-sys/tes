@@ -1,0 +1,49 @@
+name: Studio V8 - Uji Gaya 3D
+on:
+  push:
+    branches: [fitur/gaya-3d]
+    paths:
+      - "studio-v8/mesin3d/**"
+      - "studio-v8/contoh/story-3d.json"
+      - ".github/workflows/studio-v8-3d-uji.yml"
+permissions:
+  contents: read
+jobs:
+  render-3d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pasang FFmpeg dan audio uji
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb espeak-ng
+      - name: Pasang Three.js dan Chromium
+        working-directory: studio-v8
+        run: npm install --no-save three@0.160.0 puppeteer@22.15.0
+      - name: Buat audio
+        run: espeak-ng -v id -s 145 -w /tmp/narasi-3d.wav "Di bawah pohon beringin, ada tali dengan tujuh simpul. Setiap malam, satu simpul terlepas dengan sendirinya. Pagi ini, tali itu sudah melilit gagang pintuku."
+      - name: Render 3D 720p dan upscale 1080p
+        working-directory: studio-v8
+        run: xvfb-run -a node mesin3d/render.js --story contoh/story-3d.json --audio /tmp/narasi-3d.wav --keluar /tmp/uji-gaya-3d.mp4
+      - name: Validasi video
+        run: |
+          test -s /tmp/uji-gaya-3d.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json /tmp/uji-gaya-3d.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-v8-uji-gaya-3d
+          path: |
+            /tmp/uji-gaya-3d.mp4
+            /tmp/uji-gaya-3d.mp4.probe.json
+          retention-days: 14
+      - name: Kirim video uji ke Telegram
+        if: ${{ success() && secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          curl --fail --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "video=@/tmp/uji-gaya-3d.mp4" -F "caption=Uji gaya 3D — Simpul Tali Beringin. 720p di-upscale Lanczos ke 1080x1920, 30 fps. Silakan nilai visualnya di Telegram."
