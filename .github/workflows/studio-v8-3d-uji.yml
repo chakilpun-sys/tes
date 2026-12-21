@@ -1,7 +1,7 @@
 name: Studio V8 - Uji Gaya 3D
 on:
   push:
-    branches: [fitur/gaya-3d]
+    branches: [fitur/gaya-3d, revisi/3d-cerita-visual]
     paths:
       - "studio-v8/mesin3d/**"
       - "studio-v8/contoh/story-3d.json"
@@ -28,7 +28,7 @@ jobs:
         working-directory: studio-v8
         run: node mesin3d/test-bangun.js
       - name: Buat audio
-        run: espeak-ng -v id -s 145 -w /tmp/narasi-3d.wav "Di bawah pohon beringin, ada tali dengan tujuh simpul. Setiap malam, satu simpul terlepas dengan sendirinya. Pagi ini, tali itu sudah melilit gagang pintuku."
+        run: espeak-ng -v id -s 145 -w /tmp/narasi-3d.wav "Aku menunjuk tali yang menggantung di dahan."
       - name: Render 3D 720p dan upscale 1080p
         working-directory: studio-v8
         run: xvfb-run -a node mesin3d/render.js --story /tmp/story-3d-generated.json --audio /tmp/narasi-3d.wav --keluar /tmp/uji-gaya-3d.mp4
@@ -49,4 +49,4 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Telegram secrets belum tersedia; video tetap disimpan sebagai artifact."; exit 0; fi
-          curl --fail --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "video=@/tmp/uji-gaya-3d.mp4" -F "caption=Uji gaya 3D — Simpul Tali Beringin. 720p di-upscale Lanczos ke 1080x1920, 30 fps. Silakan nilai visualnya di Telegram."
+          curl --fail --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "video=@/tmp/uji-gaya-3d.mp4" -F "caption=Demonstrasi revisi visual 3D — tokoh menunjuk tali, aksi mengikuti waktu kata. 720p di-upscale Lanczos ke 1080x1920, 30 fps."
