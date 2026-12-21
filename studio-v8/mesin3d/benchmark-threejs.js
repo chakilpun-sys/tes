@@ -85,3 +85,5 @@ const puppeteer = require("puppeteer");
     await browser.close();
   }
 })().catch(e => { console.error(e); process.exit(1); });
+
+// Resolution sweep is configured by the isolated GitHub Actions workflow.
