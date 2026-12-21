@@ -22,24 +22,34 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg
           npm install --no-save @napi-rs/canvas
           echo "INSTALL_SECONDS=$(($(date +%s)-START))" >> "$GITHUB_ENV"
-      - name: Benchmark 360x640 90 frame
+      - name: Render resolusi 360, 720, dan 1080
         run: |
-          mkdir -p /tmp/studio-v8-2p5d
-          /usr/bin/time -v -o /tmp/studio-v8-2p5d/time.txt env WIDTH=360 HEIGHT=640 FRAMES=90 FPS=30 OUT=/tmp/studio-v8-2p5d node studio-v8/mesin3d/benchmark-2p5d.js
-      - name: Encode dan rangkum
+          for SPEC in "360 640 90" "720 1280 30" "1080 1920 30"; do
+            set -- $SPEC
+            W=$1; H=$2; F=$3; OUT="/tmp/studio-v8-2p5d-$W"
+            mkdir -p "$OUT"
+            /usr/bin/time -v -o "$OUT/time.txt" env WIDTH="$W" HEIGHT="$H" FRAMES="$F" FPS=30 OUT="$OUT" node studio-v8/mesin3d/benchmark-2p5d.js
+            ffmpeg -hide_banner -loglevel error -y -framerate 30 -i "$OUT/frames/frame_%04d.png" -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p "$OUT/sample.mp4"
+          done
+      - name: Gabungkan hasil dan ukur RAM
         run: |
-          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i /tmp/studio-v8-2p5d/frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p /tmp/studio-v8-2p5d/sample-3s.mp4
           python3 - <<'PY'
           import json,re,pathlib,os
-          p=pathlib.Path('/tmp/studio-v8-2p5d');d=json.loads((p/'2p5d-result.json').read_text());t=(p/'time.txt').read_text(errors='replace')
-          m=re.search(r'Maximum resident set size \(kbytes\):\s*(\d+)',t)
-          d['peak_rss_mb']=round(int(m.group(1))/1024,1) if m else None
-          d['install_seconds']=os.getenv('INSTALL_SECONDS')
-          d['mp4_bytes']=(p/'sample-3s.mp4').stat().st_size
-          (p/'report.json').write_text(json.dumps(d,indent=2));print(json.dumps(d,indent=2))
+          reports=[]
+          for w in (360,720,1080):
+              p=pathlib.Path(f'/tmp/studio-v8-2p5d-{w}')
+              d=json.loads((p/'2p5d-result.json').read_text())
+              t=(p/'time.txt').read_text(errors='replace')
+              m=re.search(r'Maximum resident set size \(kbytes\):\s*(\d+)',t)
+              d['peak_rss_mb']=round(int(m.group(1))/1024,1) if m else None
+              d['install_seconds']=os.getenv('INSTALL_SECONDS')
+              d['mp4_bytes']=(p/'sample.mp4').stat().st_size
+              reports.append(d)
+          print(json.dumps(reports,indent=2))
+          pathlib.Path('/tmp/studio-v8-2p5d-report.json').write_text(json.dumps(reports,indent=2))
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: studio-v8-canvas-2p5d
-          path: /tmp/studio-v8-2p5d/
+          name: studio-v8-canvas-2p5d-resolutions
+          path: /tmp/studio-v8-2p5d-*
           retention-days: 14
