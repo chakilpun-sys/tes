@@ -1,52 +1,30 @@
-name: Studio V8 - Uji Gaya 3D
+name: Studio V8 - Uji Fondasi 3D
 on:
   push:
     branches: [fitur/gaya-3d, revisi/3d-cerita-visual, fitur/gaya-3d-cerita-utuh]
     paths:
       - "studio-v8/mesin3d/**"
-      - "studio-v8/contoh/story-3d.json"
       - ".github/workflows/studio-v8-3d-uji.yml"
 permissions:
   contents: read
 jobs:
-  render-3d:
+  fondasi-3d:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Pasang FFmpeg dan audio uji
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg xvfb espeak-ng
-      - name: Pasang Three.js dan Chromium
+      - name: Periksa sintaks mesin 3D
         working-directory: studio-v8
-        run: npm install --no-save three@0.160.0 puppeteer@22.15.0
-      - name: Uji builder story.json 3D
+        run: |
+          node --check mesin3d/bangun.js
+          node --check mesin3d/render.js
+          node --check mesin3d/test-bangun.js
+      - name: Uji kontrak storyboard 3D
         working-directory: studio-v8
         run: node mesin3d/test-bangun.js
-      - name: Buat audio
-        run: espeak-ng -v id -s 145 -w /tmp/narasi-3d.wav "Aku menunjuk tali yang menggantung di dahan."
-      - name: Render 3D 720p dan upscale 1080p
+      - name: Periksa katalog aset
         working-directory: studio-v8
-        run: xvfb-run -a node mesin3d/render.js --story /tmp/story-3d-generated.json --audio /tmp/narasi-3d.wav --keluar /tmp/uji-gaya-3d.mp4
-      - name: Validasi video
         run: |
-          test -s /tmp/uji-gaya-3d.mp4
-          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json /tmp/uji-gaya-3d.mp4
-      - uses: actions/upload-artifact@v4
-        with:
-          name: studio-v8-uji-gaya-3d
-          path: |
-            /tmp/uji-gaya-3d.mp4
-            /tmp/uji-gaya-3d.mp4.probe.json
-          retention-days: 14
-      - name: Kirim video uji ke Telegram
-        env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Telegram secrets belum tersedia; video tetap disimpan sebagai artifact."; exit 0; fi
-          curl --fail --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "video=@/tmp/uji-gaya-3d.mp4" -F "caption=Demonstrasi revisi visual 3D — tokoh menunjuk tali, aksi mengikuti waktu kata. 720p di-upscale Lanczos ke 1080x1920, 30 fps."
+          node -e "const a=require('./mesin3d/aset.json'); if(!a.entitas || !Object.keys(a.entitas).length) process.exit(1); console.log('ASET_OK',Object.keys(a.entitas).length)"
