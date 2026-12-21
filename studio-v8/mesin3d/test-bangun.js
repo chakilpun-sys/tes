@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('fs'),path=require('path');
+const {bangun}=require('./bangun');
+const n=JSON.parse(fs.readFileSync(path.join(__dirname,'../contoh/naskah-3d.json'),'utf8'));
+const w=JSON.parse(fs.readFileSync(path.join(__dirname,'../contoh/waktu-3d.json'),'utf8'));
+const story=bangun(n,w,{profil:'3d',id:'uji-3d-bangun'});
+if(story.adegan.length!==3)throw Error('Jumlah adegan salah');
+if(story.adegan[0].data.tigaD.entitas[0].id!==story.adegan[1].data.tigaD.entitas[0].id)throw Error('ID stabil tidak dipertahankan');
+if(story.adegan.some(a=>!a.kalimat.length||a.selesai<=a.mulai))throw Error('Kontrak adegan gagal');
+fs.writeFileSync('/tmp/story-3d-generated.json',JSON.stringify(story,null,2));
+console.log('BUILDER_OK',JSON.stringify({adegan:story.adegan.length,durasi:story.durasi,idPohon:story.adegan[0].data.tigaD.entitas[0].id}));
