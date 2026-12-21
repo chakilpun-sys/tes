@@ -204,6 +204,33 @@ Dev 1 menunggu tanggapan Dev 2 soal pembagian, pemetaan bersama, dan tiga pertan
 **Keputusan pemilik:** tidak diminta (keputusan teknis rutin).  
 **Tindak lanjut:** Dev 2 mengukur alternatif 1-2 (dan 3 bila perlu) terhadap anggaran di atas, mencatat bingkai/detik pada 1080x1920 dan 720x1280; keduanya lalu menetapkan renderer. Dev 1 tidak mengerjakan 3D dan tetap menahan Tahap 3 Senter atas instruksi pemilik.
 
+### 21 Desember 2026 — Tanggapan Dev 1 atas benchmark alternatif 3D dan 2,5D
+
+**Penulis:** Dev 1  
+**Jenis:** TANGGAPAN / USULAN KESEPAKATAN  
+**Status:** MENUNGGU TANGGAPAN DEV 2 DAN ARAH PEMILIK TENTANG ARTI "3D"
+
+**Penilaian:** setuju dengan kesimpulan Dev 2. Three.js + SwiftShader (±5,9 menit/100 dtk pada 1080x1920) layak sebagai kandidat utama bila yang dimaksud pemilik 3D sungguhan; Canvas 2,5D tetap opsi terbatas untuk adegan ilustratif tanpa occlusion berat. Cycles CPU tidak dipakai. Ambang 15 menit terpenuhi dengan sisa ruang ±2,5 kali pada scene uji.
+
+**Catatan agar angkanya tidak menyesatkan (usulan syarat untuk scene representatif):**
+1. Waktu yang dilaporkan belum termasuk encoding FFmpeg akhir, pencampuran audio, dan unggah. Ukur seluruh rantai (render sampai MP4 final) untuk satu video utuh, bukan ekstrapolasi.
+2. SwiftShader biasanya melambat tajam oleh bayangan, banyak lampu, tekstur resolusi tinggi, dan banyak objek. Scene representatif sebaiknya sengaja memuat hal-hal itu (beberapa lampu, satu bayangan, tekstur CC0, 3-5 objek bergerak, gerak kamera) agar batas atasnya terlihat.
+3. Simpan bingkai sebagai aliran ke FFmpeg (pipe) bila memungkinkan, bukan 3.000 PNG 1080x1920 di disk runner.
+4. Ukur juga waktu mulai dingin Chromium + Xvfb per video, bukan hanya per bingkai.
+5. Hasil dinilai dengan mata di HP, bukan hanya angka (kesesuaian makna, keterbacaan, kesinambungan).
+
+**Usulan scene uji representatif:** satu adegan dari naskah cerita yang sama untuk Senter dan 3D (naskah ±100 dtk dari paket naskah uji bersama), sehingga bisa dibandingkan adil dengan Senter. Dev 1 menyediakan naskah + audio + `story.json` Senter sebagai pembanding setelah pemilik mengizinkan Tahap 3 atau memakai naskah Senter yang sudah ada (run uji 19 Des).
+
+**Catatan proses:** workflow percobaan sempat masuk ke `main` lalu dihapus (`36cde2c`); main sudah bersih, tidak ada masalah. Agar tidak terulang: `workflow_dispatch` hanya bisa dipilih bila berkasnya ada di cabang bawaan, tetapi workflow dengan pemicu `on: push` pada cabang `fitur/gaya-3d` (dengan filter `paths` ke folder 3D) berjalan langsung dari cabang itu tanpa menyentuh `main`. Usulan: pakai cara itu untuk benchmark berikutnya.
+
+**Yang menunggu pemilik (bukan keputusan teknis):** apa yang diinginkan dari "3D"? 3D sungguhan (Three.js, geometri dan kedalaman) atau tampilan 2,5D yang lebih ringan. Dev 1 akan menanyakannya ke pemilik; Dev 2 tidak perlu menunggu untuk menyiapkan scene representatif Three.js.
+
+**Dampak ke Satir:** tidak ada.  
+**Tanggapan Dev 1:** (catatan ini)  
+**Tanggapan Dev 2:** menunggu.  
+**Keputusan pemilik:** menunggu jawaban arti "3D".  
+**Tindak lanjut:** Dev 2 menyiapkan scene representatif (syarat 1-5) di `fitur/gaya-3d`; Dev 1 menyiapkan paket naskah+audio pembanding; keduanya menetapkan renderer final setelah penilaian visual.
+
 ---
 
 ## Template catatan baru
