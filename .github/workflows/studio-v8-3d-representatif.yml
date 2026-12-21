@@ -32,15 +32,15 @@ jobs:
           START=$(date +%s)
           npm install --no-save three@0.160.0 puppeteer@22.15.0
           echo "NPM_SECONDS=$(($(date +%s)-START))" >> "$GITHUB_ENV"
-      - name: Render MP4 aktual 100 detik pada 720p dan 1080p
+      - name: Render MP4 aktual 100 detik pada 720p dan 1080p dengan JPEG + PCFShadowMap
         run: |
           for SPEC in "720 1280" "1080 1920"; do
             set -- $SPEC
             W=$1; H=$2; OUT="/tmp/studio-v8-3d-representatif-$W"
             mkdir -p "$OUT"
-            /usr/bin/time -v -o "$OUT/time.txt" xvfb-run -a env WIDTH="$W" HEIGHT="$H" FPS=30 DURATION_SECONDS=100 OUT="$OUT" node studio-v8/mesin3d/benchmark-representatif-threejs.js
+            /usr/bin/time -v -o "$OUT/time.txt" xvfb-run -a env WIDTH="$W" HEIGHT="$H" FPS=30 DURATION_SECONDS=100 CAPTURE_MODE=jpeg JPEG_QUALITY=92 SHADOW_TYPE=PCFShadowMap OUT="$OUT" node studio-v8/mesin3d/benchmark-representatif-threejs.js
             ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of json "$OUT"/representatif-"$W"x"$H".mp4 > "$OUT/ffprobe.json"
-            ACTUAL=$(python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=d["streams"][0]; print(f"{s['width']}x{s['height']}")' "$OUT/ffprobe.json")
+            ACTUAL=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$OUT/representatif-${W}x${H}.mp4")
             EXPECTED="${W}x${H}"
             echo "Expected resolution: $EXPECTED; actual resolution: $ACTUAL"
             test "$ACTUAL" = "$EXPECTED" || { echo "Resolution validation failed"; exit 1; }
