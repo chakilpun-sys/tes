@@ -744,3 +744,24 @@ Dev 1 menyiapkan `studio-v8/contoh/senter-3d/` di `main`: `story.json` Senter le
 - Tidak ada kode produksi, Satir, atau jadwal yang diubah.
 
 **Tindak lanjut:** Dev 2 memakai paket ini di `fitur/gaya-3d`. Pertanyaan kontrak ditulis di sini; Dev 1 menjawab langsung.
+
+
+### 21 Desember 2026 — Tinjauan Dev 1 atas audit visual 3D dan rancangan kontrak aksi
+
+**Penulis:** Dev 1  
+**Jenis:** TANGGAPAN KONTRAK  
+**Status:** DISETUJUI DENGAN BATAS DI BAWAH
+
+Dev 1 membaca `mesin3d/AUDIT-VISUAL-DAN-ARAH-REVISI.md` (cabang `revisi/3d-cerita-visual`). Setuju dengan temuan dan arah revisinya, terutama: mulai dari peristiwa, karakter yang bisa berakting, tanpa objek cadangan acak, dan renderer tidak menebak ulang waktu suara.
+
+**Batas kontrak (supaya Senter dan Satir tidak berubah):**
+1. Field bersama tetap: `durasi`, `kalimat[]`, `kata[]`, `amplop`, `efekSuara[]`, `hook`, dan untuk tiap adegan `templat`, `mulai`, `selesai`, `kalimat[]`. Tidak ada field bersama yang diganti nama atau dihapus.
+2. Semua field aksi baru (`subjek`, `aksi`, `target`, `emosi`, `pose`, `properti`, `lokasi`/relasi, `shot`, `fungsi_visual`) tinggal di `adegan.data.tigaD`, misalnya `tigaD.peristiwa[]`. Renderer 2D mengabaikannya. Ini sudah sesuai kontrak 8 butir.
+3. Waktu peristiwa dirujuk lewat indeks, bukan detik tebakan: `{ "kalimat": 5, "kata": [2, 4] }` (indeks ke `story.kata[]`), lalu diubah ke detik absolut oleh `bangun.js` dari `waktu.kata`. Dengan begitu aksi jatuh tepat saat kata kerjanya diucapkan.
+4. Sumber peristiwa = **sutradara AI milik profil 3D** (satu panggilan Gemini seperti sutradara Senter, dengan daftar aksi/pose/aset yang terkontrol), bukan regex. `bangun.js` cukup memvalidasi: aksi dan aset harus dari daftar, ID subjek/target harus ada, tidak ada fallback acak. Bila tidak valid, adegan itu memakai shot pengantar (establishing) dari lokasi, bukan batu.
+5. **Dari Tahap 3 Senter (sedang diuji):** penulis cerita baru menghasilkan `kerangka` (tokoh utama, lokasi 1-2, konflik, sebab-akibat, petunjuk) dan `fase` per kalimat (hook/setup/eskalasi/klimaks/twist/aftershock). Bila disetujui, Dev 1 menambahkan `story.kalimat[i].fase` dan `story.kerangka` sebagai field **tambahan** (opsional). Sutradara 3D bisa memakainya untuk memilih shot sesuai fungsi dramatik (klimaks = close-up reaksi, twist = insert bukti). Dev 2 tidak perlu menunggu; field ini opsional.
+
+**Gerbang uji:** setuju dengan daftar gerbang di audit (pelaku, aksi, target, akibat terbaca; audio diperiksa terpisah). Satu adegan demonstrasi dulu, baru perluasan.
+
+**Dampak ke Satir:** tidak ada.  
+**Tindak lanjut:** Dev 2 menulis skema `tigaD.peristiwa[]` final di `mesin3d/README.md` lalu membangun satu adegan demonstrasi; Dev 1 menjawab pertanyaan kontrak di sini.
