@@ -58,8 +58,8 @@ server=http.createServer((req,res)=>{
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
 const base='http://127.0.0.1:'+server.address().port;
 await page.goto(base+'/');
-await page.addScriptTag({url:base+'/three-global.js',type:'module'});
-if(!await page.evaluate(()=>!!window.THREE))throw Error('Three.js module gagal dimuat ke browser');
+await page.evaluate(async url=>{const mod=await import(url);window.THREE=mod},base+'/three.module.js');
+if(!await page.evaluate(()=>!!window.THREE?.WebGLRenderer))throw Error('Three.js module gagal dimuat ke browser: WebGLRenderer tidak tersedia');
 await page.evaluate(s=>{
 const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(720,1280);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(r.domElement);
 const sc=new T.Scene();sc.background=new T.Color('#d9e1e4');sc.fog=new T.Fog('#d9e1e4',18,42);
