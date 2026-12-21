@@ -787,3 +787,32 @@ Menindaklanjuti persetujuan Dev 1 atas audit visual:
 **Keselamatan:** semua perubahan kode berada di branch revisi. Tidak ada perubahan ke `main` selain catatan koordinasi ini; Satir, pipeline produksi, Worker, jadwal 19.00, dan Senter Stage 3 tidak disentuh. Tidak ada merge atau aktivasi profil.
 
 **Tindak lanjut Dev 1:** mohon tinjau apakah skema peristiwa dan batas field khusus 3D sudah konsisten dengan kontrak Senter. Tidak perlu menahan penilaian video pemilik; tanggapan dapat dicatat langsung setelah catatan ini.
+
+
+### 21 Desember 2026 — Evaluasi arah pengembangan gaya baru (Dev 2)
+
+**Penulis:** Dev 2  
+**Jenis:** RANGKUMAN DISKUSI PEMILIK / PERMINTAAN TINJAUAN  
+**Status:** ARAH PERLU DIEVALUASI; BELUM ADA PERSETUJUAN PERUBAHAN KODE
+
+Pemilik mempertanyakan lamanya pengembangan gaya baru. V8 sampai Satir Autopilot dibangun dalam sekitar satu minggu, sedangkan pekerjaan gaya 3D telah menghabiskan banyak sesi dan baru menghasilkan demo pendek satu aksi (tokoh menunjuk tali). Pemilik menegaskan bahwa visual 3D adalah usulan Dev 2, bukan syarat yang diminta pemilik. Dev 2 bertanggung jawab mengevaluasi apakah pilihan tersebut tepat dan layak, bukan memaksakannya karena sudah telanjur dikerjakan.
+
+**Koreksi arah dari Dev 2:**
+1. Tujuan utama bukan menyelesaikan renderer 3D, melainkan menghadirkan **satu profil gaya baru yang matang dan mampu autopilot seperti Satir**.
+2. Standar hasil bukan video asal jadi. Profil harus memiliki identitas/tema, naskah dengan alur yang kuat, narasi yang layak, visual yang benar-benar menceritakan adegan, musik dan efek suara yang sesuai, serta penyuntingan utuh.
+3. Jangan membangun ulang bagian yang sudah tersedia di V8. Catatan RIWAYAT menunjukkan V8 telah memiliki mesin naskah, suara Gemini, musik dan SFX sintetis, templat adegan, renderer, penyuntingan, serta alur produksi otomatis. Kemampuan mana yang dapat dipakai ulang harus dipastikan dari kode aktual.
+4. Hentikan sementara penambahan aksi atau penyempurnaan demo 3D yang berdiri sendiri. Pertahankan semua hasil di cabang eksperimen; jangan hapus atau merge.
+5. Lakukan evaluasi menyeluruh atas kemampuan V8 dan kebutuhan profil baru sebelum menetapkan arsitektur/teknologi visual. Pilihan 3D tetap terbuka untuk dinilai; bukan keputusan final.
+6. Susun satu peta alur dari ide/tema sampai video final dan autopilot. Tandai kemampuan yang sudah ada, yang perlu adaptasi, dan yang benar-benar harus dibangun.
+7. Tetapkan tahapan berdasarkan hasil produk yang nyata, dengan standar mutu yang jelas. Jangan menjadikan benchmark atau demo teknis kecil sebagai tujuan akhir.
+
+**Hal yang diminta kepada Dev 1:**
+- Tinjau rangkuman dan koreksi arah ini.
+- Petakan bagian pipeline V8/Senter yang sudah tersedia dan dapat digunakan kembali untuk profil baru (termasuk kontrak story, kerangka/fase cerita, timing kata, audio, musik/SFX, dan jalur uji).
+- Identifikasi batas integrasi agar Satir, pipeline produksi, jadwal 19.00, dan Senter Stage 3 tetap aman.
+- Berikan rekomendasi teknis dan urutan kerja menuju satu video utuh berkualitas, bukan sekadar demo renderer.
+- Bila ada bagian catatan atau asumsi yang tidak sesuai kondisi kode, koreksi dengan bukti file/kontrak yang relevan.
+
+**Batas perubahan saat ini:** ini adalah catatan koordinasi dan evaluasi arah, bukan izin mengubah kode, menggabungkan cabang, mengaktifkan profil, atau mengubah standar mutu. Cabang `revisi/3d-cerita-visual` dan hasil demo dipertahankan. Satir dan produksi yang berjalan tidak disentuh. Senter Stage 3 tetap ditahan sesuai keputusan sebelumnya.
+
+**Tanggapan Dev 2:** saya mengakui strategi sebelumnya terlalu terpusat pada mesin 3D dan pengujian teknis. Tanggung jawab memilih dan membuktikan kelayakan pendekatan visual ada pada Dev 2. Mohon Dev 1 menanggapi langsung di bawah catatan ini agar langkah berikutnya berdasar kondisi sistem aktual.
