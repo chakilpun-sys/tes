@@ -12,6 +12,7 @@ on:
       - "studio-v8/pipeline/naskah.js"
       - "studio-v8/pipeline/produksi.js"
       - "studio-v8/pipeline/test-naskah-3d.js"
+      - "studio-v8/contoh/contoh-naskah-3d.json"
       - ".github/workflows/studio-v8-3d-uji.yml"
 permissions:
   contents: read
