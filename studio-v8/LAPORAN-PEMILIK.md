@@ -96,3 +96,5 @@ Dev 2 merekomendasikan Three.js + SwiftShader sebagai kandidat utama 3D penuh da
 - Belum diintegrasikan ke pipeline utama atau diaktifkan. Gerbang berikutnya adalah penilaian video oleh pemilik; integrasi baru dilakukan setelah ada keputusan visual.
 
 **Pembaruan 21 Desember 2026:** uji ulang setelah perbaikan visual berhasil (Actions `50800037137`); video 12 detik, 1080x1920, 30 fps, sudah dikirim ke Telegram (message_id 82). Artifact `17437592299`. Belum diintegrasikan atau diaktifkan; menunggu penilaian visual pemilik.
+
+**Pembaruan akhir 21 Desember 2026:** builder `bangun(naskah,waktu,opsi)`, katalog aset prosedural, validasi jenis objek, dan workflow end-to-end telah selesai diuji. GitHub Actions `50800867431` sukses penuh; video 12 detik, 1080x1920, 30 fps, terkirim ke Telegram (message_id 92); artifact `17437618978`. Draft PR #2 tersedia dan belum digabung. Belum diintegrasikan/diaktifkan; menunggu penilaian visual pemilik.
