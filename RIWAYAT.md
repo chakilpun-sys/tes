@@ -446,3 +446,4 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Uji: 6 frame + sampul Satir dirender sebelum dan sesudah, hasilnya identik piksel demi piksel. Frame Senter dicek dengan mata (judul, isi, sampul).
 - Belum diubah (butuh izin pemilik, file bersama/produksi): `posting.js deskripsi()` menempelkan "Konten ini SATIR/parodi..." ke SEMUA video, termasuk Senter. Usul: pesan per profil.
 - Belum teruji: tampilan di video penuh hasil Actions (hanya frame diam lokal).
+- 2026-12-21 23.2x — `posting.js deskripsi()`: profil senter/bayang kini memakai catatan "Cerita fiksi...", Satir dan profil tanpa nama tetap kalimat satir yang sama persis (diuji 4 kasus). Disetujui pemilik ("itu bagian kecil"). Belum teruji pada posting nyata.

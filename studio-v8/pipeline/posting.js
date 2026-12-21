@@ -27,7 +27,10 @@ async function unduhAset(repo, nama, ke) {
 
 function deskripsi(meta) {
   const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
-  return `${meta.caption || meta.judul}\n\n⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.\n\n${tag} #shorts`;
+  // profil cerita (senter/bayang) = fiksi; selain itu (satir, profil lama tanpa nama) tetap kalimat satir yang lama
+  const fiksi = meta.profil === 'senter' || meta.profil === 'bayang';
+  const catatan = fiksi ? '⚠️ Cerita fiksi. Tokoh dan kejadian dalam video adalah rekaan.' : '⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.';
+  return `${meta.caption || meta.judul}\n\n${catatan}\n\n${tag} #shorts`;
 }
 
 async function keYoutube(file, meta) {
