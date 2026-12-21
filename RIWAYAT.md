@@ -299,3 +299,10 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Diuji (Worker + KV tiruan): klaim run A true, run B false, A lagi true, uji true, setelah terposting false, kunci salah 401. UI sudah menonaktifkan tombol saat diklik (sudah ada).
 - DIPUTUSKAN TIDAK dikerjakan: Turnstile untuk login (berlebihan untuk satu pemakai); KV atomik/Durable Objects (terlalu besar untuk risiko ini). Hitungan percobaan PIN di KV memang tidak atomik: permintaan paralel bisa lolos beberapa kali; PIN enam angka tetap sulit ditebak.
 - BELUM terbukti: posting sungguhan lewat workflow dengan klaim (jalan pertama kali saat posting berikutnya, 19:00 atau tombol Post). Bila klaim bermasalah, gejalanya "tidak diunggah oleh run ini" di log workflow.
+
+
+## Dokumentasi penyelarasan developer visual (21 Desember 2026)
+- Tiga dokumen dipindahkan langsung ke `main`: `studio-v8/PENYELARASAN-DEV-VISUAL.md`, `studio-v8/KOMUNIKASI-DEV.md`, dan `studio-v8/LAPORAN-PEMILIK.md`.
+- Isinya mencakup arah Studio V8 multi-profil, pembagian Dev 1 (Senter) dan Dev 2 (3D), kontrak visual bersama, komunikasi developer, perlindungan Satir, serta kewenangan keputusan dan eskalasi.
+- Developer dapat mengambil keputusan teknis rutin secara mandiri. Pemilik hanya perlu dihubungi untuk masalah besar sekaligus mendesak; laporan pemilik berisi hasil akhir yang ringkas.
+- Perubahan ini dokumentasi saja. Tidak mengubah kode, konfigurasi, pipeline, maupun operasional produksi Satir.
