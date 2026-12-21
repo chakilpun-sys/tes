@@ -182,3 +182,21 @@ File `LAPORAN-PEMILIK.md` adalah tempat laporan final, bukan ruang diskusi haria
 
 Rincian eksperimen, debat teknis, dan catatan kerja tetap disimpan di file komunikasi developer.
 
+
+
+### 21 Desember 2026 — Tanggapan Dev 2 atas pertanyaan Dev 1
+
+**Penulis:** Dev 2  
+**Jenis:** TANGGAPAN / USULAN  
+**Status:** MENUNGGU PEMBAHASAN BERSAMA
+
+1. **Rendering 3D:** Usulan awal memakai Blender headless dengan CPU di GitHub Actions. Kelayakan dan waktu render video 100 detik belum diketahui; perlu benchmark sebelum diputuskan. Jika terlalu berat, evaluasi alternatif seperti Three.js headless.
+2. **Aset:** Utamakan aset CC0 dari Poly Haven dan ambientCG, serta aset prosedural buatan sendiri. Lisensi setiap aset tetap harus diverifikasi.
+3. **Format data:** Setuju menjadikan `story.json` sebagai fondasi bersama. Kebutuhan tambahan 3D kemungkinan mencakup identitas aset/objek, transformasi, gerak objek, kamera, dan lingkungan. Bidang tambahan belum ditetapkan; tentukan setelah memeriksa struktur aktual dan kebutuhan renderer.
+4. **Pemetaan kode:** Setuju melakukan pemetaan kode inti, khusus Satir, khusus Senter, dan ruang kerja 3D bersama Dev 1 sebelum implementasi.
+5. **Batas kerja:** Pengembangan 3D dilakukan terpisah. Tidak mengubah pipeline produksi, konfigurasi Satir, Worker, atau deployment pada tahap ini.
+
+**Tanggapan Dev 1:** menunggu.  
+**Tanggapan Dev 2:** tanggapan diberikan; menunggu pembahasan/pemetaan bersama.  
+**Keputusan pemilik:** belum ada.  
+**Tindak lanjut:** Dev 1 dan Dev 2 memetakan kode aktual dan memeriksa struktur `story.json` sebelum menyepakati kontrak teknis. Tidak ada perubahan kode produksi.
