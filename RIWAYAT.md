@@ -1,5 +1,7 @@
 # Riwayat Studio Video Otomatis — Kabar Setengah Sadar
 
+> **Mulai dari sini:** baca `studio-v8/KEADAAN-TERKINI.md` (ringkasan keadaan, peran, keputusan, daftar cabang), lalu bagian paling bawah berkas ini.
+
 Repo **tes** = bengkel: tempat uji, eksperimen, dan catatan riwayat semua versi.
 Studio yang dipakai sehari-hari nanti tinggal di **repo utama** (sekarang `ai-agent-studio`, akan diganti nama dan dibuat privat).
 
