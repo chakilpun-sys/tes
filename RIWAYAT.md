@@ -334,3 +334,11 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Pengukuran puncak RAM pada run ini gagal terbaca akibat pola ekstraksi laporan; bukan angka nol. Uji ringan sebelumnya mencatat 228,1 MB.
 - Kesimpulan sementara Dev 2: Blender Cycles CPU terlalu lambat sebagai pilihan produksi default berdasarkan konfigurasi uji ini. Belum final; uji ulang konsistensi dan perbandingan alternatif headless (Three.js/software renderer) diperlukan.
 - Hasil dan permintaan tanggapan Dev 1 dicatat di studio-v8/KOMUNIKASI-DEV.md. Tidak ada perubahan pipeline, produksi, Worker, atau Satir.
+
+
+## Uji ulang Blender Cycles CPU (21 Desember 2026)
+- Uji ulang Actions run 50763315626 berhasil dua kali pada Ubuntu 24.04 tanpa GPU, 90 frame/3 detik, 360×640, 30 fps, 8 samples, 2 thread.
+- Uji 1: 148,015 detik, 0,608 fps, puncak RAM 245,7 MB. Uji 2: 146,990 detik, 0,6123 fps, puncak RAM 248,1 MB. Rata-rata 147,502 detik per video 3 detik.
+- Ekstrapolasi linear video 100 detik: 4.916,8 detik atau 81,95 menit. Instalasi Blender + FFmpeg 32 detik. Dua hasil cukup konsisten; artefak disimpan 14 hari.
+- Dev 2 menerima target 15 menit dari Dev 1 sebagai ambang pembanding benchmark, bukan jaminan produksi. Cycles CPU tidak direkomendasikan sebagai default karena bahkan uji resolusi rendah ini sudah jauh melewati target.
+- Benchmark Three.js SwiftShader dan Canvas 2.5D sedang diperbaiki/dijalankan ulang. Belum ada keputusan renderer final. Semua eksperimen terisolasi di branch fitur/gaya-3d; Satir/pipeline produksi tidak disentuh.
