@@ -431,8 +431,164 @@ ${prof.contohJson}`;
   return { ...p, fakta: 'Ide cerita: ' + ide, calon: [{ judul: t.cerita.judul, kalimat: t.cerita.kalimat }], inti: t.inti, kerangka: t.kerangka, pemeriksaan: t.riwayat, model: { penulis: t.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama + '-bertahap', sensitif: false, profil: prof.nama };
 }
 
+
+async function risetPengetahuan3D(topik) {
+  const prompt = `Riset faktual untuk topik video pengetahuan: ${topik.judul || topik}.
+Gunakan pencarian web. Utamakan sumber primer, universitas, museum, lembaga ilmiah, ensiklopedia tepercaya, atau publikasi ahli.
+Kumpulkan 6-8 fakta inti yang benar-benar relevan, penjelasan sebab/proses bila penting, dan satu fakta mengejutkan yang bisa dijadikan humor tanpa mengubah kebenaran.
+Bedakan fakta yang mapan dari dugaan atau mitos. Jangan mengarang angka, kutipan, nama, tanggal, atau sumber.
+Sertakan nama sumber dan URL yang mendukung tiap kelompok fakta. Jika sumber bertentangan, jelaskan perbedaannya.
+Topik tambahan dari pemilik: ${topik.ringkas || topik.cuplikan || '-'}
+Kembalikan catatan riset ringkas dalam bahasa Indonesia.`;
+  const r = await buatTeks(prompt, { cari: true, suhu: 0.2, maks: 4096 });
+  if (!r.teks || r.teks.length < 300) throw new Error('Riset pengetahuan 3D tidak menghasilkan fakta yang cukup');
+  return { fakta: r.teks, model: r.model, cara: 'pencarian-web' };
+}
+
+function validasiNaskah3D(n, katalog) {
+  if (!Array.isArray(n.kalimat) || n.kalimat.length < 6 || n.kalimat.length > 9) throw Error('Naskah 3D harus terdiri dari 6-9 kalimat');
+  const jenis = new Set(Object.keys(katalog.entitas || {}));
+  const bentuk = new Set(Object.keys(katalog.bentukObjek || {}));
+  const ekspresi = new Set(Object.keys(katalog.ekspresiObjek || {}));
+  const gerak = new Set(Object.keys(katalog.gerak || {}));
+  const kamera = new Set(Object.keys(katalog.gerakKamera || {}));
+  const aksi = katalog.aksi || {};
+  const sfx = new Set(Object.keys(katalog.sfx || {}));
+  const stabil = new Map();
+  n.kalimat.forEach((k, i) => {
+    if (!k || typeof k.teks !== 'string' || !k.teks.trim()) throw Error('Teks kalimat 3D kosong pada indeks ' + i);
+    k.penutur = k.penutur || 'narator';
+    if (!['narator', 'objek'].includes(k.penutur)) throw Error('Penutur 3D harus narator atau objek pada kalimat ' + i);
+    const d = k.arahan && k.arahan.tigaD;
+    if (!d || !Array.isArray(d.entitas) || !d.entitas.length) throw Error('Arahan 3D atau daftar entitas kosong pada kalimat ' + i);
+    const lokal = new Map();
+    d.entitas.forEach((e) => {
+      if (!e.id || !jenis.has(e.jenis)) throw Error('Jenis entitas 3D tidak terdaftar pada kalimat ' + i);
+      if (lokal.has(e.id)) throw Error('ID entitas ganda pada kalimat ' + i + ': ' + e.id);
+      if (stabil.has(e.id) && stabil.get(e.id) !== e.jenis) throw Error('Jenis entitas berubah antaradegan: ' + e.id);
+      stabil.set(e.id, e.jenis); lokal.set(e.id, e);
+      if (e.jenis === 'objek' && !bentuk.has(e.bentuk)) throw Error('Bentuk objek tidak terdaftar: ' + String(e.bentuk));
+      if (e.jenis !== 'objek' && e.bentuk) throw Error('Bentuk hanya boleh dipakai pada objek');
+      if (e.wajah) {
+        const exp = typeof e.wajah === 'object' ? (e.wajah.ekspresi || 'netral') : 'netral';
+        if (e.jenis !== 'objek' || !ekspresi.has(exp)) throw Error('Ekspresi wajah objek tidak sah: ' + e.id);
+      }
+      if (e.gerak && !gerak.has(e.gerak)) throw Error('Gerak entitas tidak terdaftar: ' + e.gerak);
+      if (e.warna && (e.jenis !== 'objek' || !/^#[0-9a-f]{6}$/i.test(e.warna))) throw Error('Warna objek harus HEX #RRGGBB');
+    });
+    if (d.kamera && d.kamera.gerak && !kamera.has(d.kamera.gerak)) throw Error('Gerak kamera tidak terdaftar: ' + d.kamera.gerak);
+    const kata = k.teks.split(/\s+/).filter(Boolean);
+    const peristiwa = d.peristiwa || [];
+    if (!Array.isArray(peristiwa)) throw Error('Peristiwa 3D harus berupa array');
+    peristiwa.forEach((ev) => {
+      const spec = aksi[ev.aksi];
+      if (!spec || !lokal.has(ev.subjek)) throw Error('Aksi atau subjek peristiwa tidak sah pada kalimat ' + i);
+      if (spec.targetWajib && !ev.target) throw Error('Target wajib untuk aksi ' + ev.aksi);
+      if (ev.target && !lokal.has(ev.target)) throw Error('Target peristiwa tidak ditemukan: ' + ev.target);
+      if (Array.isArray(spec.subjekJenis) && !spec.subjekJenis.includes(lokal.get(ev.subjek).jenis)) throw Error('Jenis subjek tidak cocok untuk aksi ' + ev.aksi);
+      if (!ev.waktu || ev.waktu.kalimat !== i || !Array.isArray(ev.waktu.kata) || ev.waktu.kata.length !== 2) throw Error('Waktu peristiwa harus memakai indeks kata lokal pada kalimat ' + i);
+      const [a, b] = ev.waktu.kata;
+      if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < a || b >= kata.length) throw Error('Rentang kata peristiwa tidak sah pada kalimat ' + i);
+    });
+    (d.sfx || []).forEach((fx) => {
+      if (!sfx.has(fx.jenis) || !Array.isArray(fx.kata) || fx.kata.length !== 2) throw Error('SFX tidak sah pada kalimat ' + i);
+      const [a, b] = fx.kata;
+      if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < a || b >= kata.length) throw Error('Rentang kata SFX tidak sah pada kalimat ' + i);
+    });
+    if (k.penutur === 'objek') {
+      const id = k.objekBicara;
+      const obj = lokal.get(id);
+      if (!obj || obj.jenis !== 'objek' || !obj.wajah || (typeof obj.wajah === 'object' && obj.wajah.aktif === false)) throw Error('Kalimat objek harus menunjuk objek dengan wajah aktif');
+      if (!peristiwa.some((ev) => ev.aksi === 'berbicara' && ev.subjek === id)) throw Error('Objek yang berbicara wajib memiliki peristiwa berbicara');
+    }
+  });
+  if (n.kalimat[0].penutur !== 'narator') throw Error('Kalimat pembuka wajib dibawakan narator');
+  return n;
+}
+
+async function buatNaskah3D(prof, topik, setelan = {}, log = console.log) {
+  const katalog = require('../mesin3d/aset.json');
+  const target = Number(setelan.targetKata3D || prof.targetKata || 112);
+  log('riset fakta pengetahuan…');
+  const rs = setelan.riset === false
+    ? { fakta: 'Riset web dinonaktifkan. Gunakan hanya fakta mapan yang dapat dipastikan; jangan mengarang angka, nama, atau tanggal.', model: '-', cara: 'nonaktif' }
+    : await risetPengetahuan3D(topik);
+  const daftarAset = Object.keys(katalog.entitas).join(', ');
+  const daftarBentuk = Object.keys(katalog.bentukObjek).join(', ');
+  const daftarAksi = Object.keys(katalog.aksi).join(', ');
+  const daftarKamera = Object.keys(katalog.gerakKamera).join(', ');
+  const daftarSfx = Object.keys(katalog.sfx).join(', ');
+  log('menulis tiga pendekatan cerita…');
+  const p1 = `Kamu penulis video 3D pengetahuan yang menghibur untuk semua umur.
+PROFIL: ${prof.persona}
+ARAH HUMOR: ${prof.panduan}
+TOPIK: ${topik.judul || topik}
+FAKTA RISET:
+${rs.fakta}
+Buat TIGA pendekatan cerita yang benar-benar berbeda. Jangan gunakan pola definisi ensiklopedia, jangan mulai dengan "Tahukah kamu", dan jangan mengubah fakta menjadi mitos.
+Setiap pendekatan 8-9 kalimat, sekitar ${target} kata. Hook harus berupa kejadian/visual yang langsung mengundang rasa ingin tahu. Humor harus lahir dari situasi atau karakter, ramah anak, tidak berupa lelucon tempelan. Narator tetap menjadi pemandu utama; objek boleh menyela pada salah satu pendekatan, tetapi tidak wajib.
+Akhir boleh berupa punchline, kejutan fakta, atau pembalikan situasi; tidak harus pertanyaan atau pesan moral.
+Kembalikan JSON: {"calon":[{"sudut":"...","kalimat":["..."],"penutur":["narator"],"skor_lucu":8,"alasan":"..."}]}`;
+  const cl = await buatTeks(p1, { json: true, suhu: 0.85, maks: 4096 });
+  if (!Array.isArray(cl.json && cl.json.calon) || cl.json.calon.length < 3) throw new Error('Penulis 3D tidak menghasilkan tiga pendekatan cerita');
+  log('sutradara menyusun adegan dan aksi 3D…');
+  const p2 = `Kamu editor kepala dan sutradara profil Pengetahuan 3D Studio V8.
+IDENTITAS: ${prof.persona}
+ATURAN VISUAL: ${prof.panduan}
+TOPIK: ${topik.judul || topik}
+FAKTA YANG WAJIB DIJAGA:
+${rs.fakta}
+TIGA CALON:
+${JSON.stringify(cl.json.calon)}
+TARGET: ${target} kata, 6-9 kalimat, durasi sasaran ${prof.durasiMin}-${prof.durasiMax} detik.
+Pilih konsep paling kuat dan tulis naskah final. Bahasa Indonesia sehari-hari, kalimat ringkas, jelas, tidak puitis, humor situasional. Jangan memakai format "benda menjelaskan definisinya" sebagai pola wajib. Variasikan cara bercerita. Jangan menambah fakta yang tidak ada di riset.
+Narator selalu membawakan pembuka. Penutur setiap kalimat hanya "narator" atau "objek". Gunakan "objek" hanya bila karakter objek benar-benar menyela; tidak setiap video harus memiliki dialog. Jika penutur "objek", isi objekBicara dengan ID entitas objek berwajah aktif dan buat aksi "berbicara" untuk ID itu.
+SETIAP KALIMAT wajib memiliki arahan.tigaD yang menggambarkan tindakan yang benar-benar sesuai dengan kalimat. Jangan gunakan visual generik yang tidak berhubungan.
+KATALOG YANG BOLEH DIPAKAI:
+- Entitas: ${daftarAset}
+- Bentuk objek: ${daftarBentuk}
+- Aksi: ${daftarAksi}
+- Gerak kamera: ${daftarKamera}
+- SFX: ${daftarSfx}
+Aturan kontrak:
+1. ID entitas yang sama harus dipakai kembali untuk objek yang sama di adegan lain; jangan ubah jenisnya. ID tidak boleh ganda dalam satu adegan.
+2. Entitas objek wajib punya bentuk dari katalog. Warna harus HEX #RRGGBB. Wajah opsional; ekspresi hanya netral/senang/marah/bingung/kaget/sedih.
+3. Semua posisi dan rotasi berupa {x,y,z}. Skala angka positif. Gerak entitas hanya dari katalog.
+4. Aksi hanya dari katalog. Target wajib bila aksi mensyaratkannya. Waktu aksi memakai indeks kata lokal dalam kalimat itu, mulai dari 0; waktu.kalimat harus sama dengan indeks kalimat dalam daftar.
+5. SFX opsional, jangan memenuhi setiap adegan. Waktu SFX memakai indeks kata lokal dalam kalimat yang sama.
+6. Kamera gunakan gerak dari katalog; gunakan gerak halus dan jangan goyang tanpa alasan.
+7. Setiap adegan punya entitas yang relevan. Aksi harus menghidupkan isi kalimat, bukan sekadar objek bergerak acak.
+8. Untuk kalimat penutur objek, objekBicara wajib menunjuk entitas objek berwajah aktif dan ada peristiwa berbicara untuk ID tersebut.
+9. Gunakan pencahayaan/latar terang-netral, bukan suasana horor. Pilih suasana musik dari: santai_ironis, upbeat_usil, tegang_lucu, sitkom, datar_dramatis.
+10. Jangan mengulang komposisi kamera atau pola cerita pada setiap kalimat.
+Kembalikan HANYA JSON dengan bentuk:
+{"judul":"...","judulSampul":"...","caption":"...","tagar":["..."],"suasana":"santai_ironis","kalimat":[{"teks":"...","penutur":"narator","arahan":{"tigaD":{"shot":"sedang","lingkungan":{"langit":"#d9e1e4"},"kamera":{"x":0,"y":3,"z":12,"fokusX":0,"fokusY":1,"fokusZ":0,"gerak":"dorong","jarak":0.6},"entitas":[{"id":"objek-utama","jenis":"objek","bentuk":"bola","warna":"#d9a441","wajah":{"aktif":true,"ekspresi":"bingung"},"posisi":{"x":0,"y":0,"z":0},"rotasi":{"x":0,"y":0,"z":0},"skala":1}],"peristiwa":[{"subjek":"objek-utama","aksi":"berbicara","waktu":{"kalimat":0,"kata":[0,2]}}],"sfx":[{"jenis":"pop","kata":[0,1],"vol":0.65,"pan":0}]}}}]}
+Gunakan objek wajah hanya bila cocok dengan cerita; tidak wajib.`;
+  const sd = await buatTeks(p2, { json: true, suhu: 0.55, maks: 8192 });
+  if (!sd.json || !Array.isArray(sd.json.kalimat)) throw new Error('Sutradara 3D tidak mengembalikan daftar kalimat');
+  let p = periksa(sd.json, prof);
+  p.naskah = validasiNaskah3D(p.naskah, katalog);
+  const berat = periksaBahasa(p.naskah);
+  if (berat.length) {
+    log('bahasa 3D perlu diringankan (' + berat.join(', ') + ')…');
+    const prompt = `Tulis ulang HANYA teks kalimat berikut menjadi bahasa Indonesia sehari-hari yang ringan dan jelas. Pertahankan jumlah kalimat, urutan, fakta, humor, penutur, dan semua arahan visual. Jangan mengubah field lain. Kata yang perlu diganti: ${berat.join(', ')}.
+KALIMAT: ${JSON.stringify(p.naskah.kalimat.map(k => k.teks))}
+Jawab JSON: {"teks":["..."]}`;
+    try {
+      const r = await buatTeks(prompt, { json: true, suhu: 0.35, maks: 2048 });
+      if (Array.isArray(r.json && r.json.teks) && r.json.teks.length === p.naskah.kalimat.length) {
+        p.naskah.kalimat = p.naskah.kalimat.map((k, i) => ({ ...k, teks: String(r.json.teks[i] || k.teks) }));
+        p.naskah = periksa(p.naskah, prof).naskah;
+        p.naskah = validasiNaskah3D(p.naskah, katalog);
+      } else p.catatan.push('Bahasa berat tidak berhasil diperbaiki otomatis');
+    } catch (e) { p.catatan.push('Perbaikan bahasa dilewati: ' + String(e.message).slice(0, 80)); }
+  }
+  return { ...p, fakta: rs.fakta, calon: cl.json.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: '3d-v1', sensitif: /SENSITIF:\\s*ya/i.test(rs.fakta) };
+}
+
 async function buatNaskah(topik, setelan = {}, log = console.log) {
   const prof = require('./profil').ambil(setelan.profil);
+  if (prof.renderer === '3d') return buatNaskah3D(prof, topik, setelan, log);
   if (prof.pendongeng) return buatNaskahPendongeng(prof, topik, setelan, log);
   if (prof.nama !== 'satir') return buatNaskahProfil(prof, topik, setelan, log);
   // hemat kuota: riset terpisah (Google Search) hanya bila diminta di setelan; bawaan memakai cuplikan berita
@@ -450,4 +606,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { aturanVisual, buatNaskah, buatNaskah3D, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
