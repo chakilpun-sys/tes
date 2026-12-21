@@ -426,3 +426,12 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - **Workflow:** workflow uji diperluas agar berjalan pada cabang revisi; audio demo disesuaikan dengan satu kalimat pendek. Hasil Actions dan video belum diverifikasi pada saat catatan ini ditulis.
 - **Keselamatan:** tidak ada perubahan ke `main`, Satir, pipeline produksi, Worker, jadwal 19.00, atau Senter Stage 3. Tidak ada merge/aktivasi.
 - **Pekerjaan berikutnya:** periksa hasil workflow, log builder, MP4, sinkronisasi aksi, dan audio secara terpisah. Jangan mengklaim visual/audio lulus hanya dari ffprobe.
+
+
+### 21 Desember 2026 — Hasil demonstrasi pertama storyboard peristiwa 3D
+
+- Run GitHub Actions `50806353098` pada `revisi/3d-cerita-visual` selesai **success**. Builder dan render lulus.
+- Video: 1080×1920, 30 fps, durasi 3,336 detik. Artifact `17440213235`; Telegram sendVideo sukses, message_id `95`.
+- Demonstrasi memuat satu peristiwa: tokoh menunjuk tali. Timing aksi berasal dari indeks kata global `story.kata[]`.
+- Pemeriksaan teknis tidak sama dengan penerimaan visual/audio. Audio memakai espeak-ng dan belum didengarkan langsung oleh Dev 2; penilaian visual menunggu pemilik.
+- Tidak ada merge, aktivasi, atau perubahan produksi/Satir/Senter Stage 3. Catatan koordinasi hasil dikirim ke `studio-v8/KOMUNIKASI-DEV.md` di `main`; menunggu tinjauan kontrak Dev 1.
