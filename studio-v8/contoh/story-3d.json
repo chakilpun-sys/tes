@@ -1,0 +1,153 @@
+{
+  "versi": 8,
+  "id": "uji-3d-simpul",
+  "judul": "Simpul Tali Beringin",
+  "durasi": 12,
+  "kalimat": [
+    {
+      "teks": "Di bawah pohon beringin, ada tali dengan tujuh simpul.",
+      "mulai": 0,
+      "selesai": 4
+    },
+    {
+      "teks": "Setiap malam, satu simpul terlepas dengan sendirinya.",
+      "mulai": 4,
+      "selesai": 8
+    },
+    {
+      "teks": "Pagi ini, tali itu sudah melilit gagang pintuku.",
+      "mulai": 8,
+      "selesai": 12
+    }
+  ],
+  "adegan": [
+    {
+      "templat": "scene_3d",
+      "mulai": 0,
+      "selesai": 4,
+      "kalimat": [
+        0
+      ],
+      "data": {
+        "tigaD": {
+          "lingkungan": {
+            "langit": "#101b2a"
+          },
+          "kamera": {
+            "x": 0,
+            "y": 4,
+            "z": 11,
+            "fokusY": 1
+          },
+          "entitas": [
+            {
+              "id": "pohon-utama",
+              "jenis": "pohon"
+            },
+            {
+              "id": "tali-tujuh-simpul",
+              "jenis": "tali",
+              "posisi": {
+                "y": 0.2,
+                "z": 1
+              },
+              "skala": 1.1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "templat": "scene_3d",
+      "mulai": 4,
+      "selesai": 8,
+      "kalimat": [
+        1
+      ],
+      "data": {
+        "tigaD": {
+          "lingkungan": {
+            "langit": "#090f20"
+          },
+          "kamera": {
+            "x": 3,
+            "y": 3.2,
+            "z": 9,
+            "fokusY": 1
+          },
+          "entitas": [
+            {
+              "id": "pohon-utama",
+              "jenis": "pohon"
+            },
+            {
+              "id": "tali-tujuh-simpul",
+              "jenis": "tali",
+              "posisi": {
+                "y": 0.2,
+                "z": 1
+              },
+              "skala": 1.1,
+              "putar": 0.18
+            },
+            {
+              "id": "lampu-gantung",
+              "jenis": "lampu",
+              "posisi": {
+                "x": 2.2,
+                "y": 1,
+                "z": 1
+              },
+              "gerak": "naik-turun"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "templat": "scene_3d",
+      "mulai": 8,
+      "selesai": 12,
+      "kalimat": [
+        2
+      ],
+      "data": {
+        "tigaD": {
+          "lingkungan": {
+            "langit": "#160d18"
+          },
+          "kamera": {
+            "x": 0,
+            "y": 2.5,
+            "z": 8
+          },
+          "entitas": [
+            {
+              "id": "rumah-pintu",
+              "jenis": "rumah"
+            },
+            {
+              "id": "sosok-di-balik-pintu",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -1.5,
+                "y": -0.2,
+                "z": 1
+              },
+              "skala": 0.9
+            },
+            {
+              "id": "lampu-gantung",
+              "jenis": "lampu",
+              "posisi": {
+                "x": 2,
+                "y": 1,
+                "z": 1
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
