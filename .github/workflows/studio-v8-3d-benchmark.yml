@@ -20,7 +20,7 @@ jobs:
       - name: Catat spesifikasi runner
         run: |
           uname -a
-          lscpu | grep -E 'Model name|CPU\\(s\\)|Thread|Core|Socket'
+          lscpu | grep -E 'Model name|CPU|Thread|Core|Socket'
           grep MemTotal /proc/meminfo
           if command -v nvidia-smi >/dev/null 2>&1; then nvidia-smi; else echo "No NVIDIA GPU detected; Cycles CPU is forced."; fi
       - name: Instal Blender dan FFmpeg
@@ -38,8 +38,8 @@ jobs:
         run: |
           mkdir -p /tmp/studio-v8-3d-benchmark
           START=$(date +%s)
-          /usr/bin/time -v -o /tmp/studio-v8-3d-benchmark/time.txt \\
-            blender --background --factory-startup --python studio-v8/mesin3d/benchmark.py -- \\
+          /usr/bin/time -v -o /tmp/studio-v8-3d-benchmark/time.txt \
+            blender --background --factory-startup --python studio-v8/mesin3d/benchmark.py -- \
             --frames 90 --width 360 --height 640 --fps 30 --samples 8 --out /tmp/studio-v8-3d-benchmark
           END=$(date +%s)
           echo "wall_seconds=$((END-START))" >> "$GITHUB_OUTPUT"
