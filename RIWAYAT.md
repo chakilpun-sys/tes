@@ -461,3 +461,8 @@ Dev 2 mulai mengerjakan bagian 3D secara aktif, tanpa menunggu pekerjaan Senter 
 **Batas:** seluruh perubahan kode hanya di `fitur/gaya-3d-cerita-utuh`. Tidak ada merge, aktivasi profil, atau perubahan pada main, Satir, Worker, pipeline produksi, dan jadwal 19.00.
 
 **Tindak lanjut Dev 2:** tuntaskan render Actions; perbaiki hanya kegagalan nyata yang ditemukan; setelah video terkirim, periksa keluaran teknis dan minta penilaian pemilik. Jangan lanjut integrasi atau autopilot tanpa persetujuan terpisah.
+
+
+### 21 Desember 2026 (malam) — Penilaian pemilik atas video uji Senter (naskah manual "kaset")
+
+Run 50815107967 (cabang `fitur/naskah-manual`): narasi 132 dtk, 261 kata, sinkron lolos (237/261 kata cocok), render 516 dtk, status uji_gaya. Penilaian pemilik: "lumayan"; jeda ada, intonasi lumayan oke. Batas yang diterima: TTS gratis tidak bisa berbisik atau tertawa realistis. Visual belum digarap (tidak ada gambar kaset). Suara dan SFX Senter dianggap cukup untuk sekarang; fokus berikutnya naskah tahap 3 dan visual peristiwa. Jalur naskah manual masih di cabang, belum digabung ke main.
