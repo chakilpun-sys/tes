@@ -8,6 +8,10 @@ on:
       - "studio-v8/pipeline/audio.js"
       - "studio-v8/pipeline/test-tts-multi.js"
       - "studio-v8/pipeline/test-audio-input.js"
+      - "studio-v8/pipeline/profil.js"
+      - "studio-v8/pipeline/naskah.js"
+      - "studio-v8/pipeline/produksi.js"
+      - "studio-v8/pipeline/test-naskah-3d.js"
       - ".github/workflows/studio-v8-3d-uji.yml"
 permissions:
   contents: read
@@ -41,3 +45,8 @@ jobs:
           node --check pipeline/audio.js
           node --check pipeline/test-audio-input.js
           node pipeline/test-audio-input.js
+          node --check pipeline/profil.js
+          node --check pipeline/naskah.js
+          node --check pipeline/produksi.js
+          node --check pipeline/test-naskah-3d.js
+          node pipeline/test-naskah-3d.js
