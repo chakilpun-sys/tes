@@ -46,7 +46,14 @@ const naskah = {
         { subjek: 'entitas-sosok', aksi: 'menghitung', target: 'entitas-jam', waktu: { kalimat: 0, kata: [1, 2] } },
         { subjek: 'entitas-tali', aksi: 'tali_mendekat', target: 'entitas-sosok', waktu: { kalimat: 0, kata: [2, 4] } },
         { subjek: 'entitas-tali', aksi: 'melilit', target: 'entitas-tangan', waktu: { kalimat: 0, kata: [2, 4] } },
-        { subjek: 'entitas-sosok', aksi: 'menarik', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [3, 6] } }
+        { subjek: 'entitas-sosok', aksi: 'menarik', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [3, 6] } },
+        { subjek: 'entitas-sosok', aksi: 'berbicara', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-sosok', aksi: 'menoleh', target: 'entitas-jam', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-sosok', aksi: 'mengangguk', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-sosok', aksi: 'menggeleng', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-sosok', aksi: 'terkejut', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-sosok', aksi: 'berjalan', target: 'entitas-dipan', waktu: { kalimat: 0, kata: [0, 6] } },
+        { subjek: 'entitas-sosok', aksi: 'melompat', waktu: { kalimat: 0, kata: [0, 6] } }
       ]
     } }
   }]
@@ -56,7 +63,7 @@ const story = bangun(naskah, waktu, { profil: '3d', id: 'uji-kontrak-3d' });
 
 assert.strictEqual(story.adegan.length, 1);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.length, Object.keys(katalog.entitas).length);
-assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 5);
+assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 12);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-lampu').gerak, 'naik-turun');
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar, 0.18);
 assert.strictEqual(story.adegan[0].data.tigaD.peristiwa[0].mulai, kata[1].mulai);
