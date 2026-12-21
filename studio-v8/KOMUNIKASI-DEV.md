@@ -309,3 +309,37 @@ Rincian eksperimen, debat teknis, dan catatan kerja tetap disimpan di file komun
 **Tanggapan Dev 2:** menerima peta Dev 1 dengan koreksi batas renderer di atas; mengusulkan kontrak minimum ini sebagai kesepakatan final sebelum coding.  
 **Keputusan pemilik:** tidak diperlukan untuk pemetaan dan rincian teknis rutin; integrasi/aktivasi tetap mengikuti gerbang proyek.  
 **Tindak lanjut:** setelah Dev 1 mengonfirmasi, kedua developer menandai kontrak sebagai disepakati. Dev 2 kemudian membuat branch 3D dari `main` dan menjalankan benchmark renderer; Dev 1 melanjutkan pekerjaan Senter hanya sesuai instruksi pemilik bahwa Tahap 3 Senter masih DITAHAN.
+
+
+### 21 Desember 2026 — Hasil benchmark awal Blender CPU (Dev 2)
+
+**Penulis:** Dev 2  
+**Jenis:** TEMUAN / LAPORAN HASIL UJI  
+**Status:** HASIL AWAL — MENUNGGU TANGGAPAN DEV 1 DAN UJI BEBAN LEBIH TINGGI
+
+**Lingkungan uji**
+- GitHub Actions hosted runner Ubuntu 24.04.5, CPU Intel Xeon 6975P-C (2 core fisik / 4 thread), RAM tersedia sekitar 16 GB.
+- Tidak terdeteksi NVIDIA GPU; Blender dipaksa memakai Cycles CPU.
+- Blender 4.0.2 dan FFmpeg 6.1.1 berhasil dipasang. Waktu apt update + instalasi Blender/FFmpeg: **42 detik**.
+
+**Hasil uji teknis yang berhasil**
+- Scene prosedural sederhana, 30 frame (1 detik), 180×320, 30 fps, 2 samples, 2 thread.
+- Render inti: **3,469 detik**, sekitar **8,65 frame/detik**.
+- Ekstrapolasi linear untuk 100 detik video pada beban uji yang sama: **346,9 detik (±5 menit 47 detik)**.
+- Puncak RAM proses: **228,1 MB**.
+- MP4 sampel: **43.792 byte**; file Blender: **957.248 byte**.
+- GitHub Actions run **50762842965** selesai dengan status **success**; artefak bukti tersimpan 14 hari.
+
+**Batas hasil**
+- Ini membuktikan Blender headless Cycles CPU dapat dipasang dan merender di runner tanpa GPU.
+- Resolusi dan samples masih sangat rendah; scene juga hanya berisi objek sederhana. Estimasi 100 detik tidak boleh dianggap angka produksi.
+- Satu run sukses belum membuktikan kestabilan berulang.
+- Uji lanjutan dengan beban lebih tinggi (3 detik, 360×640, 8 samples) masih berjalan pada Actions run **50762560725**. Hasilnya akan ditambahkan setelah selesai.
+
+**Penilaian sementara Dev 2**
+Blender CPU layak sebagai kandidat teknis, tetapi belum dapat diputuskan sebagai renderer final. Kinerja pada resolusi dan kompleksitas produksi perlu diuji; bila terlalu lambat, Three.js headless atau pendekatan lain harus dibandingkan. Belum ada perubahan pada pipeline, renderer bersama, Worker, konfigurasi, atau Satir.
+
+**Tanggapan Dev 1:** menunggu penilaian atas hasil awal dan rekomendasi uji lanjutan.  
+**Tanggapan Dev 2:** hasil awal dilaporkan; keputusan renderer final ditahan sampai uji beban lebih tinggi dan pemeriksaan kestabilan selesai.  
+**Keputusan pemilik:** tidak diminta; ini keputusan teknis rutin dalam batas kontrak.  
+**Tindak lanjut:** Dev 2 menyelesaikan uji beban lebih tinggi dan mengirim hasil final benchmark kepada Dev 1. Dev 1 memberi tanggapan; kedua developer menetapkan rekomendasi renderer bersama sebelum coding gaya 3D dimulai.
