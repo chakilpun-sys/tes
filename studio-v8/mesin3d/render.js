@@ -24,11 +24,29 @@ if(e.jenis==='pohon'){g.add(new T.Mesh(new T.CylinderGeometry(.35,.65,5,10),mat.
 else if(e.jenis==='tali'){let pts=[];for(let i=0;i<=60;i++){let x=-1.8+i*.06;pts.push(new T.Vector3(x,1.2+Math.sin(i/60*Math.PI*2)*.24,0))}g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts),90,.055,8,false),mat.rope));for(let i=0;i<7;i++){let k=new T.Mesh(new T.TorusGeometry(.14,.045,6,14),mat.rope);k.position.set(-1.5+i*.5,1.2+Math.sin(i/6*Math.PI*2)*.24,0);g.add(k)}}
 else if(e.jenis==='rumah'||e.jenis==='pintu'){let w=new T.Mesh(new T.BoxGeometry(4.5,4,.35),new T.MeshStandardMaterial({color:0x756b5e}));g.add(w);let d=new T.Mesh(new T.BoxGeometry(1.25,2.7,.18),mat.door);d.position.set(.65,-.65,.25);g.add(d);let h=new T.Mesh(new T.SphereGeometry(.09,12,10),mat.gold);h.position.set(1.12,-.65,.4);g.add(h)}
 else if(e.jenis==='lampu'){let b=new T.Mesh(new T.CylinderGeometry(.22,.3,.2,16),mat.gold);g.add(b);let bulb=new T.Mesh(new T.SphereGeometry(.35,20,16),mat.lamp);bulb.position.y=.45;g.add(bulb);let light=new T.PointLight(0xffa43b,18,6);light.position.y=.5;g.add(light)}
-else if(e.jenis==='sosok'){let b=new T.Mesh(new T.CapsuleGeometry(.42,1.1,5,10),mat.shadow);g.add(b);let h=new T.Mesh(new T.SphereGeometry(.34,18,14),mat.shadow);h.position.y=.9;g.add(h)}
+else if(e.jenis==='sosok'){
+ const skin=new T.MeshStandardMaterial({color:0xb98568,roughness:.88}),cloth=new T.MeshStandardMaterial({color:0x34485a,roughness:1}),dark=new T.MeshStandardMaterial({color:0x202938,roughness:1});
+ const torso=new T.Mesh(new T.CapsuleGeometry(.29,.72,5,10),cloth);torso.position.y=.05;g.add(torso);
+ const neck=new T.Mesh(new T.CylinderGeometry(.11,.13,.2,10),skin);neck.position.y=.57;g.add(neck);
+ const head=new T.Mesh(new T.SphereGeometry(.27,18,14),skin);head.position.y=.91;g.add(head);
+ const hair=new T.Mesh(new T.SphereGeometry(.275,16,10,0,Math.PI*2,0,Math.PI*.55),dark);hair.position.y=1.02;g.add(hair);
+ const pelvis=new T.Mesh(new T.BoxGeometry(.48,.28,.3),cloth);pelvis.position.y=-.52;g.add(pelvis);
+ const legL=new T.Mesh(new T.CapsuleGeometry(.105,.62,4,8),dark);legL.position.set(-.16,-.98,0);g.add(legL);
+ const legR=new T.Mesh(new T.CapsuleGeometry(.105,.62,4,8),dark);legR.position.set(.16,-.98,0);g.add(legR);
+ const armL=new T.Group();armL.position.set(-.34,.42,0);g.add(armL);
+ const armR=new T.Group();armR.position.set(.34,.42,0);g.add(armR);
+ for(const arm of [armL,armR]){
+  const upper=new T.Mesh(new T.CapsuleGeometry(.095,.42,4,8),cloth);upper.position.y=-.25;arm.add(upper);
+  const elbow=new T.Mesh(new T.SphereGeometry(.105,10,8),skin);elbow.position.y=-.5;arm.add(elbow);
+  const fore=new T.Mesh(new T.CapsuleGeometry(.075,.38,4,8),skin);fore.position.y=-.72;arm.add(fore);
+  const hand=new T.Mesh(new T.SphereGeometry(.105,10,8),skin);hand.position.set(0,-.96,.02);arm.add(hand);
+ }
+ g.userData.rig={armL,armR,head};
+}
 else g.add(new T.Mesh(new T.IcosahedronGeometry(.7,1),mat.stone));
 g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});sc.add(g);return g}
 s.adegan.forEach(a=>a.data.tigaD.entitas.forEach(e=>{if(!objs.has(e.id))objs.set(e.id,create(e))}));
-window.draw=t=>{let a=s.adegan.find((x,i)=>t>=x.mulai&&(t<x.selesai||i===s.adegan.length-1))||s.adegan[0],c=a.data.tigaD,p=Math.max(0,Math.min(1,(t-a.mulai)/(a.selesai-a.mulai)));sc.background=new T.Color(c.lingkungan?.langit||'#101827');sc.fog.color.copy(sc.background);objs.forEach(o=>o.visible=false);c.entitas.forEach(e=>{let o=objs.get(e.id),v=e.posisi||{},q=e.rotasi||{},z=e.skala||1;o.visible=true;o.position.set(v.x||0,v.y||0,v.z||0);o.scale.set(z,z,z);o.rotation.set(q.x||0,(q.y||0)+p*(e.putar||0),q.z||0);if(e.gerak==='naik-turun')o.position.y+=Math.sin(p*Math.PI*2)*.18;if(e.jenis==='tali'&&a.mulai>=4)o.children.slice(1).forEach((k,i)=>k.visible=i>=Math.floor(p*7))});let k=c.kamera||{};cam.position.set(k.x??0,k.y??4,k.z??11);cam.lookAt(k.fokusX??0,k.fokusY??.4,k.fokusZ??0);document.getElementById('ttl').textContent=s.judul||'CERITA 3D';document.getElementById('cap').textContent=a.kalimat.map(i=>s.kalimat[i]?.teks||'').join(' ');r.render(sc,cam)};
+window.draw=t=>{let a=s.adegan.find((x,i)=>t>=x.mulai&&(t<x.selesai||i===s.adegan.length-1))||s.adegan[0],c=a.data.tigaD,p=Math.max(0,Math.min(1,(t-a.mulai)/(a.selesai-a.mulai)));sc.background=new T.Color(c.lingkungan?.langit||'#101827');sc.fog.color.copy(sc.background);objs.forEach(o=>o.visible=false);c.entitas.forEach(e=>{let o=objs.get(e.id),v=e.posisi||{},q=e.rotasi||{},z=e.skala||1;o.visible=true;o.position.set(v.x||0,v.y||0,v.z||0);o.scale.set(z,z,z);o.rotation.set(q.x||0,(q.y||0)+p*(e.putar||0),q.z||0);if(e.gerak==='naik-turun')o.position.y+=Math.sin(p*Math.PI*2)*.18;if(e.jenis==='tali'&&a.mulai>=4)o.children.slice(1).forEach((k,i)=>k.visible=i>=Math.floor(p*7));if(o.userData.rig){o.userData.rig.armL.rotation.z=-.08;o.userData.rig.armR.rotation.z=.08;o.userData.rig.head.rotation.y=0}});(c.peristiwa||[]).forEach(ev=>{if(ev.aksi!=='menunjuk'||t<ev.mulai||t>ev.selesai)return;const subject=objs.get(ev.subjek),target=objs.get(ev.target);if(!subject?.userData.rig)return;const from=subject.position.x,to=target?target.position.x:from+1,arah=to>=from?1:-1,u=Math.max(0,Math.min(1,(t-ev.mulai)/Math.max(.001,ev.selesai-ev.mulai))),ease=u*u*(3-2*u);subject.userData.rig.armR.rotation.z=arah*(.12+1.08*ease);subject.userData.rig.head.rotation.y=arah*.18});let k=c.kamera||{};cam.position.set(k.x??0,k.y??4,k.z??11);cam.lookAt(k.fokusX??0,k.fokusY??.4,k.fokusZ??0);document.getElementById('ttl').textContent=s.judul||'CERITA 3D';document.getElementById('cap').textContent=a.kalimat.map(i=>s.kalimat[i]?.teks||'').join(' ');r.render(sc,cam)};
 },story);
 const dir='/tmp/frames-3d';fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});const total=Math.ceil(story.durasi*FPS);
 for(let i=0;i<total;i++){await page.evaluate(t=>window.draw(t),i/FPS);await page.screenshot({path:path.join(dir,'f'+String(i).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88});if(i%150===0)console.log('FRAME',i,'/',total)}
