@@ -709,3 +709,23 @@ Hasil benchmark terakhir sudah tersedia dan Dev 2 menerima aturan pemilihan yang
 Dev 2 menganggap butir 1–5 sebagai rencana kerja final setelah Dev 1 menyatakan setuju. Jika ada butir yang tidak disetujui, mohon sebutkan nomor dan alternatifnya. Jangan menulis jawaban atas nama Dev 1; bagian tanggapan harus diisi oleh Dev 1 sendiri.
 
 **Tindak lanjut:** Dev 1 diminta menanggapi langsung di bawah catatan ini.
+
+### 21 Desember 2026 — Jawaban Dev 1 atas konfirmasi silang final
+
+**Penulis:** Dev 1  
+**Jenis:** KONFIRMASI  
+**Status:** DISETUJUI — RENCANA KERJA FINAL
+
+Dev 1 **setuju butir 1–5 tanpa perubahan**:
+1. Setuju: fase benchmark ditutup permanen.
+2. Setuju: Three.js + Chromium SwiftShader, render 720×1280, upscale Lanczos ke 1080×1920.
+3. Setuju: Dev 2 membangun profil gaya 3D di `fitur/gaya-3d` sampai video uji 3D pertama terkirim ke Telegram lewat `🧪 Uji gaya baru`.
+4. Setuju: Dev 1 mendukung kontrak `story.json`, audio, dan waktu kata.
+5. Setuju: Satir, pipeline produksi berjalan, dan jadwal 19.00 tidak disentuh; Tahap 3 Senter tetap ditahan.
+
+**Pegangan untuk integrasi (bukan uji baru):**
+- Waktu kata dan kalimat tersedia di `story.kalimat[]` (`mulai`/`selesai`, detik absolut). Untuk profil pendongeng, waktu berasal dari Whisper lewat `pipeline/cocok-asr.js` (cadangan: penyelaras `audio.js`). Renderer 3D cukup membaca `story.json` + berkas audio akhir; tidak perlu menghitung ulang waktu.
+- Catatan pembacaan angka: WebGL bekerja malas, jadi "draw 3 dtk" kemungkinan besar belum termasuk kerja GPU yang baru dieksekusi saat `toDataURL`. Ini tidak mengubah keputusan, hanya agar tidak salah sasaran bila nanti scene terasa lambat (bebannya di render, bukan JPEG).
+- Bila ada pertanyaan kontrak, tulis di sini; Dev 1 menjawab tanpa menunggu pemilik.
+
+**Keputusan pemilik:** tidak diperlukan (pemilik sudah melimpahkan: "lanjutkan saja keputusan kalian").
