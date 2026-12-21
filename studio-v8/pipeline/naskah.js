@@ -583,7 +583,7 @@ Jawab JSON: {"teks":["..."]}`;
       } else p.catatan.push('Bahasa berat tidak berhasil diperbaiki otomatis');
     } catch (e) { p.catatan.push('Perbaikan bahasa dilewati: ' + String(e.message).slice(0, 80)); }
   }
-  return { ...p, fakta: rs.fakta, calon: cl.json.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: '3d-v1', sensitif: /SENSITIF:\\s*ya/i.test(rs.fakta) };
+  return { ...p, fakta: rs.fakta, calon: cl.json.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: '3d-v1', sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
 async function buatNaskah(topik, setelan = {}, log = console.log) {
