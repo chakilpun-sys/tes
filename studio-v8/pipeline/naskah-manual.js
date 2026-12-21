@@ -33,24 +33,21 @@ function susunBagian(teks) {
   const baris = String(teks || '').replace(/\r/g, '').split('\n');
   const judul = (baris.shift() || '').trim().replace(/^#+\s*/, '');
   const paragraf = baris.join('\n').split(/\n\s*\n/).map((p) => pecahKalimat(p)).filter((p) => p.length);
-  let kelompok = paragraf;
-  if (paragraf.length > 10) {
-    const semua = paragraf.flat(), jml = 8, per = semua.length / jml;
-    kelompok = Array.from({ length: jml }, (_, i) => semua.slice(Math.round(i * per), Math.round((i + 1) * per))).filter((g) => g.length);
-  }
+  // satu kalimat = satu bagian (satu gambar), supaya gambar berganti mengikuti alur cerita
+  const kelompok = paragraf.flat().map((k) => [k]);
   return { judul, kelompok };
 }
 
-function arahanBagian(kal, i, total) {
+function arahanBagian(kal, i, total, prev) {
   const teks = kal.join(' '); const ada = [];
   BENDA.forEach(([re, j]) => { const m = teks.search(re); if (m >= 0 && !ada.find((a) => a.j === j)) ada.push({ j, m }); });
   const jenis = ada.sort((a, b) => a.m - b.m).slice(0, 2).map((a) => a.j);
-  if (!jenis.length) jenis.push('bayangan');
+  const warisi = !jenis.length && prev && prev.length; if (!jenis.length && !warisi) jenis.push('bayangan');
   const posisi = jenis.length > 1 ? [0.3, 0.7] : [0.5];
   return {
     cahaya: i < Math.max(1, Math.round(total * 0.25)) ? 'hangat' : 'dingin',
-    shot: SHOT[i % SHOT.length], sorot: jenis.length > 1 ? 'menyapu' : 'tahan',
-    benda: jenis.map((j, k) => ({ jenis: j, x: posisi[k], y: 0.5 }))
+    shot: SHOT[i % SHOT.length], sorot: (warisi ? prev.length : jenis.length) > 1 ? 'menyapu' : 'tahan',
+    benda: warisi ? prev.map((b) => ({ ...b })) : jenis.map((j, k) => ({ jenis: j, x: posisi[k], y: 0.5 }))
   };
 }
 
@@ -67,10 +64,11 @@ function dariTeks(teks, prof) {
   const { ratakanCerita } = require('./naskah');
   const { judul, kelompok } = susunBagian(teks);
   if (!judul) throw new Error('Naskah manual: baris pertama (judul) kosong');
+  let prevB = null;
   const n = {
     judul, judulSampul: judul,
     bagian: kelompok.map((kal, i) => ({
-      adegan: arahanBagian(kal, i, kelompok.length),
+      adegan: (prevB = arahanBagian(kal, i, kelompok.length, prevB && prevB.benda)),
       kalimat: kal.map((t) => { const s = SFX.find(([re]) => re.test(t)); return { teks: t, sfx: s ? [s[1]] : [], aksi: aksiKalimat(t) }; })
     }))
   };

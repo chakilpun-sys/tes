@@ -11,6 +11,7 @@
   'use strict';
   const M = root.MESIN; const G = M.g; const E = M.ease; const { clamp, lerp, inv } = M; const A = M.ADEGAN;
   const INK = '#1a1410';
+  const AMBIEN = 0.09; // terang gambar di luar sorot (riset: 5-12%)
   const OX = 210, OY = 240; // lapisan kerja 1500x2400, titik asal layar ada di (OX,OY)
 
   const TINT = { hangat: '#ffe3b0', dingin: '#bcd0ff', merah: '#ff8f7c' };
@@ -269,6 +270,7 @@
       // warna cahaya senter (mengalikan warna kertas)
       tg.save(); tg.globalCompositeOperation = 'multiply'; tg.fillStyle = TINT[warna]; tg.fillRect(-OX, -OY, 1500, 2400); tg.restore();
       if (L) {
+        ctx.save(); ctx.globalAlpha = AMBIEN; ctx.drawImage(L.c, -OX, -OY); ctx.restore(); // cahaya sekitar redup: gambar tetap samar di luar sorot
         const gl = G.gradRadial(tg, so.x, so.y, so.r * 0.35, so.r * 1.05, [[0, 'rgba(0,0,0,1)'], [0.6, 'rgba(0,0,0,0.92)'], [0.85, 'rgba(0,0,0,0.38)'], [1, 'rgba(0,0,0,0.04)']]);
         tg.globalCompositeOperation = 'destination-in'; tg.globalAlpha = so.nyala; tg.fillStyle = gl; tg.fillRect(-OX, -OY, 1500, 2400); tg.globalAlpha = 1; tg.globalCompositeOperation = 'source-over';
         ctx.drawImage(L.c, -OX, -OY);
