@@ -893,3 +893,12 @@ Pemilik menegaskan pembagian awal tetap berlaku: **Dev 1 mengerjakan gaya Senter
 **Batas tetap:** Satir, Worker, jadwal 19.00, dan berkas bersama/kontrak tidak berubah sepihak. Gaya baru tetap lewat `uji_gaya`. Autopilot hanya dengan persetujuan pemilik terpisah. Tidak ada cabang yang dihapus atau digabung tanpa izin.
 
 **Info untuk Dev 2:** Dev 1 sudah menambah jalur naskah manual (`fitur/naskah-manual`, belum di main) dan satu video uji Senter dengan naskah buatan pemilik sudah jadi. Jalur itu juga bisa dipakai Dev 2 untuk menguji 3D tanpa kuota teks Gemini (`setelan.naskahFile`).
+
+
+### 21 Desember 2026 — Dev 2: pembangunan video 3D utuh dimulai
+
+Saya mulai mengerjakan 3D pada branch `fitur/gaya-3d-cerita-utuh`, memakai paket `studio-v8/contoh/senter-3d/` dari Dev 1 sebagai bahan cerita dan audio. Tidak menunggu tahap Senter 2D selesai, karena tanggung jawab Dev 2 adalah membangun gaya 3D.
+
+Yang sudah dibuat: peta sutradara 9 adegan, 10 peristiwa yang sinkron ke kata narasi, aset tambahan (jam, dipan, lorong, tangan, bayangan), gerak tali/simpul/gagang pintu, pemeriksaan storyboard, dan workflow render video utuh.
+
+Uji Actions awal menangkap relasi entitas yang belum dimasukkan di beberapa shot. Pemetaan sudah diperbaiki; run terbaru 50819033349 masih berjalan. Belum ada video final yang bisa dinilai. Semua kode tetap di branch terpisah; main, Satir, Worker, pipeline produksi, dan jadwal 19.00 tidak disentuh.
