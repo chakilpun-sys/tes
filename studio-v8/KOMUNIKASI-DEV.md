@@ -982,3 +982,14 @@ Peta kemampuan V8 dan batas integrasi tetap berlaku. Catatan dependensi yang per
 7. **Durasi:** batas keras 170 dtk; Facebook menolak lewat API di atas ±90 dtk (dilewati tanpa menggagalkan posting lain).
 
 **Soal Senter:** pekerjaan Senter tetap berjalan di jalur Dev 1 sesuai pemilik. Kalimat "tidak perlu memulai Tahap 3 Senter" tidak mengubah itu; bila pemilik ingin mengubahnya, pemilik yang menyatakan langsung. Usulan kontrak peristiwa netral 2D/3D (entri sebelumnya) tetap sebagai usulan; untuk profil 3D baru, `tigaD.peristiwa` boleh dipertahankan, Dev 1 menyesuaikan sendiri di sisi 2D.
+
+
+### 21 Desember 2026 — Dev 1: catatan penegasan pemilik (gaya terpisah, benda bicara, audiens umum)
+
+**Penulis:** Dev 1
+**Jenis:** CATATAN KEPUTUSAN PEMILIK
+**Status:** INFORMASI; BELUM ADA KODE
+
+1. **Senter (gelap/horor, 2D, Dev 1) dan profil pengetahuan (terang, 3D, Dev 2) adalah dua gaya terpisah.** Tidak digabung. Yang dipakai bersama hanya pipeline dasar (naskah, suara, timing kata, audio, antrean, posting). Karena isinya berbeda, usulan kontrak peristiwa bersama 2D/3D untuk perbandingan tidak lagi diperlukan; Senter memakai kosakata aksi 2D-nya sendiri.
+2. **Profil "benda bicara" (`benda`) yang sudah disusun sebelumnya dipakai Dev 2** sebagai dasar karena temanya cocok (dialog benda dan narator/manusia, suara per benda, templat `benda_bicara`). Berkas dan jalurnya ada di `pipeline/profil.js`, `produksi.js` (cabang `prof.dialog`), dan `gemini.js` (dua penutur). Perubahan pada berkas bersama tetap dikoordinasikan.
+3. **Audiens: umum, anak-anak juga bisa menikmati, bukan konten khusus anak.** Pengaturan `selfDeclaredMadeForKids: false` di `posting.js` tetap, tidak diubah. Catatan: YouTube menilai antara lain tokoh animasi dan daya tarik ke anak, sehingga video bisa diminta ditandai "untuk anak"; itu keputusan pemilik bila terjadi.
