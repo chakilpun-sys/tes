@@ -8,10 +8,9 @@ function valid(s){if(!Array.isArray(s.adegan)||!Array.isArray(s.kalimat)||!s.dur
 valid(story);
 (async()=>{
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-setuid-sandbox','--use-gl=angle','--use-angle=swiftshader-webgl','--ignore-gpu-blocklist','--enable-webgl','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-gpu-sandbox']});
-try{
 const page=await browser.newPage();await page.setViewport({width:W,height:H,deviceScaleFactor:1});
 await page.setContent('<html><head><style>body{margin:0;background:#101827;font-family:Arial}#cap{position:absolute;bottom:7%;left:5%;right:5%;text-align:center;color:white;font-size:38px;font-weight:bold;text-shadow:0 3px 5px black,2px 2px black,-2px -2px black}#ttl{position:absolute;top:5%;width:100%;text-align:center;color:#ffd36a;font-size:28px;font-weight:bold;text-shadow:0 2px 5px black}</style></head><body><div id="ttl"></div><div id="cap"></div></body></html>');
-await page.addScriptTag({path:require.resolve('three/build/three.min.js')});
+await page.addScriptTag({path:path.join(path.dirname(require.resolve('three')),'three.min.js')});
 await page.evaluate(s=>{
 const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(720,1280);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(r.domElement);
 const sc=new T.Scene();sc.background=new T.Color('#101827');sc.fog=new T.Fog('#101827',12,28);
