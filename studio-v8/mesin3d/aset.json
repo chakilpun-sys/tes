@@ -37,6 +37,13 @@
   "ekspresiObjek": {
     "netral": {}, "senang": {}, "marah": {}, "bingung": {}, "kaget": {}, "sedih": {}
   },
+  "sfx": {
+    "whoosh": {}, "pop": {}, "ding": {}, "stempel": {}, "boing": {},
+    "notif": {}, "jatuh": {}, "glitch": {}, "tekan": {}, "hook": {},
+    "langkah": {}, "ketuk": {}, "derit": {}, "teguk": {}, "tetes": {},
+    "hentak": {}, "dentang": {}, "gemuruh": {}, "seret": {}, "getar": {},
+    "klik": {}, "ayam": {}
+  },
   "gerakKamera": {
     "diam": { "deskripsi": "Kamera tetap." },
     "dorong": { "deskripsi": "Kamera bergerak mendekati subjek." },
