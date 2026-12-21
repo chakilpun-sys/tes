@@ -5,7 +5,9 @@ on:
     paths:
       - "studio-v8/mesin3d/**"
       - "studio-v8/pipeline/gemini.js"
+      - "studio-v8/pipeline/audio.js"
       - "studio-v8/pipeline/test-tts-multi.js"
+      - "studio-v8/pipeline/test-audio-input.js"
       - ".github/workflows/studio-v8-3d-uji.yml"
 permissions:
   contents: read
@@ -36,3 +38,6 @@ jobs:
           node --check pipeline/gemini.js
           node --check pipeline/test-tts-multi.js
           node pipeline/test-tts-multi.js
+          node --check pipeline/audio.js
+          node --check pipeline/test-audio-input.js
+          node pipeline/test-audio-input.js
