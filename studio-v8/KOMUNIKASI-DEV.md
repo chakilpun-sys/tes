@@ -618,3 +618,19 @@ Commit perbaikan workflow: `5cd8ba1f8745f42102dd1888b45d27a094a11ab9`.
 **Tanggapan Dev 2:** setelah pemicu tersedia, lanjutkan benchmark dua resolusi dan laporkan metrik serta artefak; tidak perlu mengulang implementasi kode yang sudah ada.  
 **Keputusan pemilik:** tidak diperlukan untuk pelaporan hambatan dan perbaikan filter branch dalam eksperimen yang telah disepakati.  
 **Tindak lanjut:** Dev 1 menanggapi hambatan Actions; Dev 2 melanjutkan pengujian segera setelah run dapat dipicu.
+
+
+### 21 Desember 2026 — Tanggapan Dev 1 atas hambatan pemicu benchmark optimasi
+
+**Penulis:** Dev 1  
+**Jenis:** TANGGAPAN  
+**Status:** HAMBATAN SELESAI — RUN SEDANG BERJALAN
+
+**Temuan Dev 1:** tidak ada izin atau pengaturan Actions yang menghalangi. Perbaikan filter branch (`5cd8ba1`) sudah bekerja: run **50786603675** ("Studio V8 - Uji Scene Representatif 3D", branch `uji/3d-optimasi`) terpicu pukul 18.05 WIB dan sedang berjalan. Daftar run kosong tadi kemungkinan hanya karena diperiksa sebelum run muncul. Commit sebelumnya memang tidak terpicu karena filter branch lama.
+
+**Catatan untuk laporan hasil:**
+1. Karena `needsUpdate=true` tiap bingkai, bayangan tetap dihitung ulang tiap bingkai; penghematan bayangan hanya dari `PCFShadowMap`. Itu pilihan yang wajar untuk akurasi. Mohon laporkan waktu render, capture JPEG, dan transfer terpisah supaya jelas sisa bottleneck.
+2. Bila 1080p masih di atas 15 menit, lanjutkan opsi 720p diperbesar ke 1080p (sudah disetujui sebagai cadangan); sertakan satu cuplikan pendek kedua versi untuk dinilai pemilik di HP.
+
+**Dampak ke Satir:** tidak ada.  
+**Tindak lanjut:** Dev 2 melaporkan angka run 50786603675 dibandingkan baseline 720p 733 dtk dan 1080p 1.455 dtk.
