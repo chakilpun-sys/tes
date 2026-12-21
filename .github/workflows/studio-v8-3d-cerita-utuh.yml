@@ -1,0 +1,58 @@
+name: Studio V8 - Video Cerita 3D Utuh
+on:
+  push:
+    branches: [fitur/gaya-3d-cerita-utuh]
+    paths:
+      - "studio-v8/mesin3d/**"
+      - ".github/workflows/studio-v8-3d-cerita-utuh.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render-cerita-3d:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Pasang FFmpeg dan Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg xvfb
+      - name: Ambil paket cerita Senter yang sudah disiapkan Dev 1
+        run: |
+          mkdir -p studio-v8/contoh/senter-3d
+          curl -fL "https://raw.githubusercontent.com/chakilpun-sys/tes/fitur/naskah-manual/studio-v8/contoh/senter-3d/story.json" -o studio-v8/contoh/senter-3d/story.json
+          curl -fL "https://raw.githubusercontent.com/chakilpun-sys/tes/fitur/naskah-manual/studio-v8/contoh/senter-3d/audio.m4a" -o studio-v8/contoh/senter-3d/audio.m4a
+      - name: Pasang Three.js dan Chromium
+        working-directory: studio-v8
+        run: npm install --no-save three@0.160.0 puppeteer@22.15.0
+      - name: Bentuk storyboard 3D dari 9 adegan cerita
+        working-directory: studio-v8
+        run: node mesin3d/sutradara-senter.js contoh/senter-3d/story.json /tmp/story-senter-3d.json
+      - name: Validasi peristiwa dan sinkronisasi kata
+        working-directory: studio-v8
+        run: node mesin3d/test-sutradara-senter.js /tmp/story-senter-3d.json
+      - name: Render video 3D utuh dengan audio asli paket Senter
+        working-directory: studio-v8
+        run: xvfb-run -a node mesin3d/render.js --story /tmp/story-senter-3d.json --audio contoh/senter-3d/audio.m4a --keluar /tmp/senter-3d-utuh.mp4
+      - name: Validasi keluaran akhir
+        run: |
+          test -s /tmp/senter-3d-utuh.mp4
+          ffprobe -v error -show_entries format=duration:stream=width,height,r_frame_rate -of json /tmp/senter-3d-utuh.mp4 | tee /tmp/senter-3d-utuh.probe.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: studio-v8-senter-3d-utuh
+          path: |
+            /tmp/senter-3d-utuh.mp4
+            /tmp/senter-3d-utuh.probe.json
+          retention-days: 14
+      - name: Kirim video utuh ke Telegram untuk penilaian pemilik
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "Telegram secrets belum tersedia; video tersimpan sebagai artifact."; exit 0; fi
+          curl --fail --silent --show-error -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" -F "chat_id=${TELEGRAM_CHAT_ID}" -F "video=@/tmp/senter-3d-utuh.mp4" -F "caption=Uji video cerita 3D utuh: Simpul Tali Beringin. 9 adegan, narasi + musik + SFX dari paket Senter. Mohon nilai alur visual dan keterbacaan adegan."
