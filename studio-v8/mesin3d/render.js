@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 'use strict';
-const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process'),puppeteer=require('puppeteer');
+const fs=require('fs'),path=require('path'),http=require('http'),{spawnSync}=require('child_process'),puppeteer=require('puppeteer');
+let server=null;
 const KATALOG=require('./aset.json');
 const arg=k=>{const i=process.argv.indexOf('--'+k);return i<0?'':process.argv[i+1]};
 const story=JSON.parse(fs.readFileSync(path.resolve(arg('story')||'contoh/story-3d.json'),'utf8'));
@@ -47,8 +48,18 @@ valid(story);
 (async()=>{
 const browser=await puppeteer.launch({headless:true,args:['--no-sandbox','--disable-setuid-sandbox','--use-gl=angle','--use-angle=swiftshader-webgl','--ignore-gpu-blocklist','--enable-webgl','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-gpu-sandbox']});
 const page=await browser.newPage();await page.setViewport({width:W,height:H,deviceScaleFactor:1});
-await page.setContent('<html><head><style>body{margin:0;background:#d9e1e4;font-family:Arial}#cap{position:absolute;bottom:7%;left:5%;right:5%;text-align:center;color:white;font-size:38px;font-weight:bold;text-shadow:0 3px 5px black,2px 2px black,-2px -2px black}#ttl{position:absolute;top:5%;width:100%;text-align:center;color:#b86b1c;font-size:28px;font-weight:bold;text-shadow:0 2px 5px black}</style></head><body><div id="ttl"></div><div id="cap"></div></body></html>');
-await page.addScriptTag({path:path.join(path.dirname(require.resolve('three')),'three.min.js')});
+const threeModule=path.join(path.dirname(require.resolve('three')),'three.module.js');
+if(!fs.existsSync(threeModule))throw Error('Three.js module tidak ditemukan: '+threeModule);
+server=http.createServer((req,res)=>{
+ if(req.url==='/three.module.js'){res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','access-control-allow-origin':'*'});fs.createReadStream(threeModule).pipe(res);return}
+ if(req.url==='/three-global.js'){res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','access-control-allow-origin':'*'});res.end("import * as THREE from './three.module.js'; window.THREE=THREE;");return}
+ res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end('<html><head><style>body{margin:0;background:#d9e1e4;font-family:Arial}#cap{position:absolute;bottom:7%;left:5%;right:5%;text-align:center;color:white;font-size:38px;font-weight:bold;text-shadow:0 3px 5px black,2px 2px black,-2px -2px black}#ttl{position:absolute;top:5%;width:100%;text-align:center;color:#b86b1c;font-size:28px;font-weight:bold;text-shadow:0 2px 5px black}</style></head><body><div id="ttl"></div><div id="cap"></div></body></html>');
+});
+await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+const base='http://127.0.0.1:'+server.address().port;
+await page.goto(base+'/');
+await page.addScriptTag({url:base+'/three-global.js',type:'module'});
+if(!await page.evaluate(()=>!!window.THREE))throw Error('Three.js module gagal dimuat ke browser');
 await page.evaluate(s=>{
 const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(720,1280);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(r.domElement);
 const sc=new T.Scene();sc.background=new T.Color('#d9e1e4');sc.fog=new T.Fog('#d9e1e4',18,42);
@@ -180,7 +191,7 @@ cam.position.set(cx,cy,cz);cam.lookAt(fx,fy,fz);document.getElementById('ttl').t
 },story);
 const dir='/tmp/frames-3d';fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});const total=Math.ceil(story.durasi*FPS);
 for(let i=0;i<total;i++){await page.evaluate(t=>window.draw(t),i/FPS);const frameFile=path.join(dir,'f'+String(i).padStart(5,'0')+'.jpg');await page.screenshot({path:frameFile,type:'jpeg',quality:88});if(i===0&&sampul){fs.mkdirSync(path.dirname(path.resolve(sampul)),{recursive:true});fs.copyFileSync(frameFile,path.resolve(sampul))}if(i%150===0)console.log('FRAME',i,'/',total)}
-await browser.close();
+await browser.close();if(server){await new Promise(resolve=>server.close(resolve));server=null}
 const args=['-y','-hide_banner','-loglevel','error','-framerate',String(FPS),'-i',path.join(dir,'f%05d.jpg')];if(audio)args.push('-i',audio);args.push('-vf','scale=1080:1920:flags=lanczos','-c:v','libx264','-preset','veryfast','-crf','21','-pix_fmt','yuv420p');if(audio)args.push('-c:a','aac','-b:a','160k','-shortest');else args.push('-an');args.push('-movflags','+faststart',out);
 const ff=spawnSync('ffmpeg',args,{stdio:'inherit'});if(ff.status!==0)throw Error('FFmpeg gagal');const probe=spawnSync('ffprobe',['-v','error','-show_entries','format=duration:stream=width,height,r_frame_rate','-of','json',out],{encoding:'utf8'});if(probe.status!==0)throw Error('ffprobe gagal');fs.writeFileSync(out+'.probe.json',probe.stdout);console.log('VIDEO_OK',probe.stdout);fs.rmSync(dir,{recursive:true,force:true});
-})().catch(e=>{console.error(e);process.exit(1)});
+})().catch(e=>{if(server)server.close();console.error(e);process.exit(1)});
