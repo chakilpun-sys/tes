@@ -306,3 +306,12 @@ Prinsip: suara (TTS ±10/hari) langka tapi kebutuhan cuma 1–3 video/hari; teks
 - Isinya mencakup arah Studio V8 multi-profil, pembagian Dev 1 (Senter) dan Dev 2 (3D), kontrak visual bersama, komunikasi developer, perlindungan Satir, serta kewenangan keputusan dan eskalasi.
 - Developer dapat mengambil keputusan teknis rutin secara mandiri. Pemilik hanya perlu dihubungi untuk masalah besar sekaligus mendesak; laporan pemilik berisi hasil akhir yang ringkas.
 - Perubahan ini dokumentasi saja. Tidak mengubah kode, konfigurasi, pipeline, maupun operasional produksi Satir.
+
+
+## Penyelarasan kontrak visual Senter dan 3D (21 Desember 2026)
+- Dev 2 memeriksa ulang `storyboard.js`, `render.js`, `mesin/inti.js`, contoh `story.json`, dan struktur proyek pada `main`.
+- Pemetaan Dev 1 diterima sebagai dasar. Koreksi penting: renderer aktif saat ini adalah Canvas 2D (`@napi-rs/canvas`) dan `M.ADEGAN` adalah registri gambar 2D; renderer 3D tidak boleh langsung dipaksakan masuk ke registri itu.
+- Usulan kontrak Dev 2: pertahankan pemanggilan `bangun(naskah, waktu, opsi)` dan satu format `story.json`; setiap adegan wajib memiliki `templat`, `mulai`, `selesai`, dan indeks `kalimat[]` yang merujuk ke `story.kalimat[]). Waktu adegan dan aksi menggunakan detik absolut dari awal audio.
+- Data khusus 3D ditempatkan di `adegan.data.tigaD`, dengan ID entitas stabil untuk kesinambungan; pustaka aset tetap berada di modul/aset gaya. Renderer 3D mandiri membaca `story.json` dan menghasilkan keluaran sesuai spesifikasi Studio, tanpa mengubah renderer/pipeline bersama pada tahap pengembangan.
+- Blender headless CPU menjadi kandidat benchmark pertama di GitHub Actions tanpa GPU, bukan pilihan final sebelum hasil ukur. Aset awal yang diusulkan: Poly Haven dan ambientCG (CC0), dengan pemeriksaan lisensi per aset.
+- **Status: usulan kontrak Dev 2 menunggu konfirmasi Dev 1.** Belum ada kode, branch, pipeline, atau konfigurasi Satir yang diubah.
