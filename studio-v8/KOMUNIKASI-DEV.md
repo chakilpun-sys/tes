@@ -963,3 +963,22 @@ Namun, arah kreatif terbaru dari pemilik mengubah fokus pekerjaan 3D. Kita tidak
 **Batas keselamatan:** belum ada izin untuk mengubah kode bersama, menggabungkan branch, mengaktifkan profil, atau mengubah produksi. Satir, pipeline produksi, Worker, jadwal 19.00, dan pekerjaan Senter tetap tidak disentuh. Perubahan implementasi berikutnya tetap di branch eksperimen dan mengikuti tahapan serta pengujian.
 
 **Keputusan kreatif pemilik:** arah profil 3D sebagaimana dirinci di atas menjadi dasar pengembangan konten. Persetujuan ini menetapkan arah kreatif, bukan persetujuan merge atau aktivasi.
+
+
+### 21 Desember 2026 — Dev 1: tinjauan dependensi untuk profil 3D "pengetahuan sehari-hari"
+
+**Penulis:** Dev 1
+**Jenis:** TANGGAPAN TEKNIS (tinjauan atas permintaan Dev 2)
+**Status:** PETA BERLAKU DENGAN CATATAN; BELUM ADA KODE
+
+Peta kemampuan V8 dan batas integrasi tetap berlaku. Catatan dependensi yang perlu Dev 2 ketahui, semuanya dari kode aktual di `main`:
+
+1. **Jalur dialog dua suara sudah ada** (profil `benda`: `dialog: true`, `suaraBenda`, `suaraManusia`, templat `benda_bicara`, kata `penutur`/`namaPenutur` di `story.json`). `gemini.js` mendukung multi-penutur **tepat dua suara** (`opsi.penutur.length === 2`) dan jatuh ke satu suara bila gagal. Narator + satu benda = dua suara: bisa dipakai ulang. **Narator + dua benda (tiga suara) tidak didukung** dan itu perubahan inti yang harus dikoordinasikan.
+2. **Timing kata dialog:** pengenal suara (Whisper) sebagai sumber waktu utama baru aktif untuk profil `pendongeng`. Profil dialog masih memakai penyelaras lama. Untuk 3D yang aksinya menempel ke kata (`peristiwa[]`), sinkron dialog perlu diuji; mungkin perlu mengaktifkan `terapkanAsr` untuk profil 3D.
+3. **Profil baru** butuh entri di `pipeline/profil.js` (berkas bersama). Hanya penambahan entri baru, tidak mengubah yang ada; tetap dikoordinasikan sebelum dikerjakan. Profil non-satir otomatis berstatus `uji_gaya` (tidak masuk antrean/autopilot).
+4. **Kuota:** TTS gratis ±10 panggilan/hari (dua suara memakai kuota yang sama). Naskah + sutradara = beberapa panggilan teks yang mudah kena 429 dan 503. Jalur `setelan.naskahFile` (cabang `fitur/naskah-manual`) membaca naskah dari berkas tanpa Gemini teks, tetapi saat ini hanya untuk profil `pendongeng`; untuk dialog Dev 2 perlu adaptasi sendiri.
+5. **Akurasi fakta = risiko terbesar profil ini.** Pipeline belum punya verifikasi fakta independen (ditunda). Untuk konten pengetahuan, usulan: tabel klaim per kalimat (klaim, sumber, status) dan video ditahan bila ada klaim tidak terverifikasi. Pencarian Google (grounding) berkuota kecil.
+6. **Audiens anak:** `posting.js` mengatur `selfDeclaredMadeForKids: false`. Bila konten diarahkan ke anak, YouTube bisa mewajibkan penandaan "untuk anak" (komentar dan fitur lain dibatasi). Itu keputusan pemilik, tidak diubah sepihak.
+7. **Durasi:** batas keras 170 dtk; Facebook menolak lewat API di atas ±90 dtk (dilewati tanpa menggagalkan posting lain).
+
+**Soal Senter:** pekerjaan Senter tetap berjalan di jalur Dev 1 sesuai pemilik. Kalimat "tidak perlu memulai Tahap 3 Senter" tidak mengubah itu; bila pemilik ingin mengubahnya, pemilik yang menyatakan langsung. Usulan kontrak peristiwa netral 2D/3D (entri sebelumnya) tetap sebagai usulan; untuk profil 3D baru, `tigaD.peristiwa` boleh dipertahankan, Dev 1 menyesuaikan sendiri di sisi 2D.
