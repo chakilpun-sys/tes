@@ -404,10 +404,145 @@ Jawab JSON: {"pilih":1,"alasan":"satu kalimat","akhir_kuat":true/false,"judul":"
   return { cerita, inti, kerangka: (rb.json && rb.json.kerangka) || [], riwayat, sisaMasalah: akhir, model };
 }
 
+// ---------------------------------------------------------------- cerita berstruktur (Tahap 3 Senter, 21 Des 2026)
+// Satu panggilan: kerangka internal + naskah per fase + penilaian mandiri 5 kriteria. Lalu validator kode (tanpa AI).
+// Validator HANYA memeriksa hal yang bisa diukur (kata, kalimat, fase, petunjuk, lokasi, dialog, durasi); twist TIDAK dideteksi dari kata seperti "ternyata".
+const FASE = [
+  { id: 'hook', nama: 'pembuka', porsi: 0.08, isi: 'kalimat pertama langsung menyebut aturan atau kejanggalan inti; penonton harus ingin tahu kelanjutannya' },
+  { id: 'setup', nama: 'dunia normal', porsi: 0.17, isi: 'siapa aku, di mana, kebiasaan normal, aturan dijelaskan dengan alasan sederhana; tanam PETUNJUK pertama' },
+  { id: 'eskalasi', nama: 'eskalasi', porsi: 0.25, isi: 'keanehan pertama lalu keanehan kedua yang lebih besar dan lebih dekat ke aku; tiap keanehan akibat dari yang sebelumnya; tanam PETUNJUK kedua' },
+  { id: 'klimaks', nama: 'klimaks', porsi: 0.25, isi: 'aku melanggar atau nyaris melanggar aturan; kejadian paling menakutkan; tidak bisa lari' },
+  { id: 'twist', nama: 'pembalikan', porsi: 0.2, isi: 'pengungkapan yang MENJELASKAN ULANG kejadian sebelumnya dengan petunjuk yang sudah ditanam; bukan mimpi, bukan kebetulan, bukan penjelasan panjang' },
+  { id: 'aftershock', nama: 'gambar penutup', porsi: 0.05, isi: 'satu kalimat penutup: bukti kecil, pintu yang dibiarkan terbuka, atau kalimat awal yang kini bermakna lain' }
+];
+const KRITERIA = ['hook', 'koherensi', 'eskalasi', 'klimaks', 'twist'];
+const KATA_UCAP = /\b(berkata|bilang|berbisik|bertanya|menjawab|memanggil|berteriak|berpesan|menyahut|mengulang)\b,?/i;
+const katakan = (s) => String(s || '').split(/\s+/).filter(Boolean);
+const kataIsi = (s) => String(s || '').toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3 && !KATA_UMUM.has(w));
+
+/** Ratakan bagian per fase menjadi daftar kalimat + nomor fase tiap kalimat. */
+function ratakanFase(j) {
+  const kalimat = [], fase = [];
+  (Array.isArray(j && j.fase) ? j.fase : []).forEach((f) => { rapikanKalimat(f && f.kalimat).forEach((k) => { kalimat.push(k); fase.push(String((f && f.id) || '')); }); });
+  return { kalimat, fase };
+}
+
+/** Validator kode cerita berstruktur. Mengembalikan daftar masalah (kosong = lolos). */
+function periksaStruktur(j, kata) {
+  const m = []; const { kalimat, fase } = ratakanFase(j); const kr = (j && j.kerangka) || {};
+  if (kalimat.length < 10) return ['cerita kosong atau terlalu pendek (' + kalimat.length + ' kalimat)'];
+  periksaCerita(j.judul, kalimat, kata).forEach((x) => m.push(x));
+  // fase lengkap, urut, tidak kosong
+  const urut = (j.fase || []).map((f) => String((f && f.id) || ''));
+  const harus = FASE.map((f) => f.id);
+  if (urut.join(',') !== harus.join(',')) m.push('fase harus tepat dan berurutan: ' + harus.join(', ') + ' (sekarang: ' + (urut.join(', ') || 'kosong') + ')');
+  // porsi kata tiap fase (toleran: 0,4x sampai 1,8x target)
+  const total = katakan(kalimat.join(' ')).length || 1;
+  FASE.forEach((f) => {
+    const n = katakan(kalimat.filter((_, i) => fase[i] === f.id).join(' ')).length; const t = f.porsi * total;
+    if (!n) m.push(`fase ${f.id} kosong`);
+    else if (f.id !== 'aftershock' && (n < t * 0.4 || n > t * 1.8)) m.push(`fase ${f.id} ${n} kata, seharusnya sekitar ${Math.round(t)} kata`);
+  });
+  if (kalimat.filter((_, i) => fase[i] === 'aftershock').length > 2) m.push('fase aftershock maksimal dua kalimat');
+  // petunjuk: minimal dua, ditanam sebelum twist, benda petunjuk muncul lagi di twist/penutup
+  const awalTwist = fase.indexOf('twist'); const teksAkhir = kalimat.filter((_, i) => fase[i] === 'twist' || fase[i] === 'aftershock').join(' ').toLowerCase();
+  const pet = Array.isArray(kr.petunjuk) ? kr.petunjuk : [];
+  if (pet.length < 2) m.push('kerangka.petunjuk minimal dua petunjuk yang ditanam sebelum pembalikan');
+  let sah = 0, dipakai = 0;
+  pet.forEach((p, i) => {
+    const no = Number(p && p.kalimat) - 1; const benda = kataIsi(p && p.benda);
+    if (!(no >= 0 && no < kalimat.length)) { m.push(`petunjuk ${i + 1}: nomor kalimat tidak sah`); return; }
+    if (awalTwist >= 0 && no >= awalTwist) { m.push(`petunjuk ${i + 1} ada di kalimat ${no + 1}, harus sebelum fase twist (kalimat ${awalTwist + 1})`); return; }
+    const kal = kalimat[no].toLowerCase();
+    if (!benda.length || !benda.some((w) => kal.includes(w.slice(0, Math.max(4, w.length - 2))))) { m.push(`petunjuk ${i + 1}: benda "${(p && p.benda) || ''}" tidak ada di kalimat ${no + 1}`); return; }
+    sah++;
+    if (benda.some((w) => teksAkhir.includes(w.slice(0, Math.max(4, w.length - 2))))) dipakai++;
+  });
+  if (pet.length >= 2 && sah < 2) m.push('kurang dari dua petunjuk yang sah (benda petunjuk tertulis di kalimatnya, sebelum pembalikan)');
+  if (sah >= 2 && !dipakai) m.push('pembalikan tidak menyebut lagi benda petunjuk mana pun: twist harus memakai minimal satu petunjuk yang sudah ditanam');
+  // satu tokoh utama, maksimal dua lokasi, satu konflik
+  const lok = Array.isArray(kr.lokasi) ? kr.lokasi.filter(Boolean) : [];
+  if (!lok.length || lok.length > 2) m.push(`lokasi harus 1-2 (sekarang ${lok.length})`);
+  if (!String(kr.tokoh_utama || '').trim()) m.push('kerangka.tokoh_utama kosong');
+  if (Array.isArray(kr.tokoh_lain) && kr.tokoh_lain.length > 2) m.push(`tokoh lain maksimal dua (sekarang ${kr.tokoh_lain.length})`);
+  if (!String(kr.konflik || '').trim()) m.push('kerangka.konflik kosong');
+  // dialog panjang: ucapan tokoh (sesudah kata ucap) maksimal 12 kata
+  kalimat.forEach((k, i) => { const p = k.split(KATA_UCAP); if (p.length >= 3) { const n = katakan(p.slice(2).join(' ')).length; if (n > 12) m.push(`kalimat ${i + 1}: ucapan tokoh ${n} kata, maksimal 12`); } });
+  // perkiraan durasi narator cerita (±1,8 kata/dtk termasuk jeda, terukur 19 Des): 85-130 dtk
+  const dtk = total / 1.8; if (dtk < 85 || dtk > 130) m.push(`perkiraan durasi ${Math.round(dtk)} dtk, harus 85-130 dtk`);
+  return Array.from(new Set(m));
+}
+
+function promptStruktur(prof, ide, kata, contoh) {
+  const anggaran = FASE.map((f) => `- "${f.id}" (${f.nama}, ±${Math.max(8, Math.round(f.porsi * kata))} kata): ${f.isi}`).join('\n');
+  return `${prof.persona}
+
+${contoh}
+
+Contoh di atas hanya patokan MUTU dan gaya bahasa. Jangan meniru isinya.
+
+IDE: ${ide}
+
+Kerjakan dalam SATU jawaban, urut:
+1. "kerangka" (rencana internal, tidak dibacakan): tokoh_utama (aku, satu kalimat siapa), tokoh_lain (maksimal dua), lokasi (satu atau dua tempat saja), konflik (satu), aturan (pantangan yang jelas), sebab_akibat (5-8 kejadian; tiap kejadian SEBAB kejadian berikutnya, bukan sekadar urutan), twist (apa yang sebenarnya terjadi), penjelasan_ulang (dua kalimat: bagaimana twist menjelaskan ulang kejadian sebelumnya), petunjuk (minimal dua; tiap petunjuk: nomor "kalimat" di cerita akhir tempat petunjuk ditanam, "benda" satu atau dua kata yang tertulis persis di kalimat itu; minimal satu benda petunjuk disebut lagi saat pembalikan, "arti" maknanya setelah twist).
+2. "fase": cerita ±${kata} kata (${kata - 20} sampai ${kata + 20}), dibagi enam fase berurutan dengan anggaran kata:
+${anggaran}
+   Tiap fase berisi "kalimat" (tiap kalimat maksimal 15 kata). Petunjuk harus terasa biasa saat pertama muncul, bukan diberi tanda.
+3. "judul": dua sampai empat kata dari benda atau aturan inti, muncul minimal dua kali di cerita.
+4. "periksa": nilai ceritamu sendiri dengan jujur, 0-2 per kriteria, beserta alasan satu kalimat:
+   hook (kalimat pertama memancing), koherensi (sebab-akibat rapi, tidak ada yang tiba-tiba atau hilang), eskalasi (makin dekat dan makin besar), klimaks (puncak jelas dan menakutkan), twist (menjelaskan ulang kejadian dengan petunjuk yang sudah ditanam).
+   Kalau ada nilai di bawah 2, PERBAIKI fase yang lemah SEBELUM menulis jawaban akhir; nilai yang ditulis adalah nilai cerita akhir.
+Jawab HANYA JSON:
+{"kerangka":{"tokoh_utama":"","tokoh_lain":[""],"lokasi":[""],"konflik":"","aturan":"","sebab_akibat":["",""],"twist":"","penjelasan_ulang":"","petunjuk":[{"kalimat":3,"benda":"","arti":""},{"kalimat":9,"benda":"","arti":""}]},"fase":[{"id":"hook","kalimat":["",""]},{"id":"setup","kalimat":[""]},{"id":"eskalasi","kalimat":[""]},{"id":"klimaks","kalimat":[""]},{"id":"twist","kalimat":[""]},{"id":"aftershock","kalimat":[""]}],"judul":"","periksa":{"hook":{"nilai":2,"alasan":""},"koherensi":{"nilai":2,"alasan":""},"eskalasi":{"nilai":2,"alasan":""},"klimaks":{"nilai":2,"alasan":""},"twist":{"nilai":2,"alasan":""}}}`;
+}
+
+/** Penulis cerita berstruktur: 1 panggilan tulis (+1 perbaikan bila validator kode menemukan masalah). */
+async function tulisCeritaStruktur(prof, ide, kata, log) {
+  const patokan = require('./cerita-patokan');
+  const contoh = patokan.map((c, i) => `CONTOH PATOKAN ${i + 1} (judul: ${c.judul}):\n${c.kalimat.join(' ')}`).join('\n\n');
+  log('menulis cerita berstruktur (kerangka + naskah + periksa mandiri, satu panggilan)…');
+  const r = await buatTeks(promptStruktur(prof, ide, kata, contoh), { json: true, suhu: 0.95, maks: 12000, pro: true });
+  let j = r.json || {}; let model = r.model; const riwayat = [];
+  let masalah = periksaStruktur(j, kata);
+  riwayat.push({ tahap: 'tulis', masalah: masalah.length, periksa: j.periksa || null });
+  log(`validator kode: ${masalah.length ? masalah.length + ' masalah' : 'lolos'}`);
+  if (masalah.length) {
+    const lama = ratakanFase(j);
+    const pf = `Perbaiki cerita horor lisan Indonesia ini. Pertahankan ide, aturan, twist, dan bentuk JSON yang sama persis (kerangka, fase, judul, periksa). Ubah HANYA yang bermasalah; perbarui nomor kalimat petunjuk bila urutan berubah (nomor dihitung dari kalimat pertama cerita).
+
+JSON SEKARANG:
+${JSON.stringify({ kerangka: j.kerangka, fase: j.fase, judul: j.judul })}
+
+NOMOR KALIMAT SEKARANG:
+${lama.kalimat.map((k, i) => `${i + 1}. [${lama.fase[i]}] ${k}`).join('\n')}
+
+MASALAH DARI PEMERIKSA:
+${masalah.map((x) => '- ' + x).join('\n')}
+
+Aturan tetap: orang pertama, bahasa sehari-hari, kalimat maksimal 15 kata, tanpa kata perasaan, tanpa kekerasan, tanpa tanda seru dan kutip.
+Jawab HANYA JSON dengan bentuk yang sama.`;
+    try {
+      const rf = await buatTeks(pf, { json: true, suhu: 0.3, maks: 12000, pro: true });
+      const jf = rf.json || {}; const mf = periksaStruktur(jf, kata);
+      if (ratakanFase(jf).kalimat.length >= 10 && mf.length < masalah.length) { if (!jf.periksa) jf.periksa = j.periksa; j = jf; masalah = mf; model = rf.model; }
+      riwayat.push({ tahap: 'perbaiki', masalah: mf.length });
+      log(`setelah perbaikan: ${mf.length ? mf.length + ' masalah' : 'lolos'}`);
+    } catch (e) { log('perbaikan dilewati: ' + String(e.message).slice(0, 70)); }
+  }
+  const { kalimat, fase } = ratakanFase(j);
+  if (kalimat.length < 10) throw new Error('Cerita berstruktur tidak terbentuk');
+  const kr = j.kerangka || {};
+  const inti = { aturan: kr.aturan || '', pelanggaran: kr.konflik || '', akibat: (kr.sebab_akibat || []).join(' → '), kejutan: kr.twist || '', benda_judul: j.judul || '' };
+  return { cerita: { judul: String(j.judul || ''), kalimat }, fase, inti, kerangka: kr, periksaMandiri: j.periksa || null, riwayat, sisaMasalah: masalah, model };
+}
+
+/** Pilih penulis cerita: setelan.naskahCerita = 'struktur' (baru) | 'lama' (bawaan, sampai uji banding dinilai pemilik). */
+function penulisCerita(setelan = {}) { return setelan.naskahCerita === 'struktur' ? tulisCeritaStruktur : tulisCerita; }
+
 /** Profil pendongeng (Bayang/Senter): inti → tulis → periksa → sutradara (hanya membagi adegan, tidak mengubah teks). */
 async function buatNaskahPendongeng(prof, topik, setelan = {}, log = console.log) {
   const ide = topik.judul; const kata = prof.targetKata || KATA_CERITA;
-  const t = await tulisCerita(prof, ide, kata, log);
+  const t = await penulisCerita(setelan)(prof, ide, kata, log);
   if (t.sisaMasalah.length) log('catatan: masih ada ' + t.sisaMasalah.length + ' catatan kecil: ' + t.sisaMasalah.join('; '));
   log('sutradara membagi adegan…');
   const p2 = `${prof.persona}
@@ -428,7 +563,7 @@ ${prof.contohJson}`;
   const n = r2.json || {};
   n.judul = t.cerita.judul; n.judulSampul = t.cerita.judul;
   const p = ratakanCerita(n, prof);
-  return { ...p, fakta: 'Ide cerita: ' + ide, calon: [{ judul: t.cerita.judul, kalimat: t.cerita.kalimat }], inti: t.inti, kerangka: t.kerangka, pemeriksaan: t.riwayat, model: { penulis: t.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama + '-bertahap', sensitif: false, profil: prof.nama };
+  return { ...p, fakta: 'Ide cerita: ' + ide, calon: [{ judul: t.cerita.judul, kalimat: t.cerita.kalimat }], inti: t.inti, kerangka: t.kerangka, pemeriksaan: t.riwayat, model: { penulis: t.model, sutradara: r2.model }, versiPrompt: VERSI_PROMPT + '-' + prof.nama + (setelan.naskahCerita === 'struktur' ? '-struktur' : '-bertahap'), sensitif: false, profil: prof.nama };
 }
 
 async function buatNaskah(topik, setelan = {}, log = console.log) {
@@ -450,4 +585,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, ratakanFase, penulisCerita, FASE, KRITERIA, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };

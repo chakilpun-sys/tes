@@ -15,6 +15,7 @@ async function kirimTele(teks) {
 
 (async () => {
   let set = {}; try { set = JSON.parse(process.env.SETELAN || '{}'); } catch (e) { /* abaikan */ }
+  if (set.banding) return require('./uji-banding-naskah').jalankan(set); // Tahap 3: uji buta lama vs berstruktur
   const prof = prof0.ambil(set.profil || 'bayang');
   const n = Math.max(1, Math.min(5, Number(set.jumlah || process.env.JUMLAH) || 3));
   const bank = (prof.ide || []).slice();
