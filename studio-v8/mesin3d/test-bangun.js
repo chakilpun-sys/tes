@@ -6,12 +6,12 @@ const katalog = require('./aset.json');
 const renderer = fs.readFileSync(require('path').join(__dirname, 'render.js'), 'utf8');
 assert(renderer.includes('new T.LatheGeometry(torsoPts,28)'), 'Torso karakter harus memiliki bentuk anatomi, bukan kapsul tabung');
 assert(renderer.includes('three.module.js') && renderer.includes("type:'module'"), 'Renderer harus memuat build modul Three.js modern');
-assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
 assert(renderer.includes('const eyes=[],brows=[];'), 'Karakter harus memiliki elemen wajah');
 assert(renderer.includes('const buatLengan='), 'Karakter harus memiliki rig lengan');
 assert(renderer.includes('rig.eyes.forEach'), 'Karakter harus memiliki kedipan mata deterministik');
 assert(renderer.includes("sc.background=new T.Color('#d9e1e4')"), 'Latar bawaan harus terang dan netral, bukan gelap seperti profil horor');
 const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
+assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
 const audioSource = fs.readFileSync(require('path').join(__dirname, '../pipeline/audio.js'), 'utf8');
 for (const nama of Object.keys(katalog.sfx)) {
   assert(audioSource.includes("case '" + nama + "'"), 'SFX katalog belum memiliki implementasi audio: ' + nama);
