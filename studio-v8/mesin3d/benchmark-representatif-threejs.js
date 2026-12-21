@@ -33,10 +33,8 @@ function tungguTutup(proc) {
   });
 
   try {
-    const page = await browser.newPage({
-      viewport: { width, height },
-      deviceScaleFactor: 1
-    });
+    const page = await browser.newPage();
+    await page.setViewport({ width, height, deviceScaleFactor: 1 });
     await page.setContent("<!doctype html><html><head><style>html,body{margin:0;padding:0;overflow:hidden;background:#080b12}</style></head><body></body></html>");
     await page.addScriptTag({ path: path.join(path.dirname(require.resolve("three")), "three.min.js") });
 
