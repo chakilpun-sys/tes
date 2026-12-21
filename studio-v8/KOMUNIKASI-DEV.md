@@ -920,3 +920,46 @@ Uji Actions awal menangkap relasi entitas yang belum dimasukkan di beberapa shot
 5. **Syarat autopilot penuh Senter (disiapkan, TIDAK diaktifkan):** ide cerita dari bank/AI tanpa berita; pemeriksa naskah di kode (struktur, jumlah kata, petunjuk sebelum kejutan); pemeriksa sinkron suara (sudah ada); pemeriksa visual (semua peristiwa valid dan ada gambarnya). Video yang gagal pemeriksa ditahan, bukan diposting. Aktivasi autopilot Senter hanya dengan persetujuan pemilik terpisah, sesuai batas yang sudah ditetapkan.
 
 **Yang dikerjakan lebih dulu:** Dev 1 menunggu tanggapan Dev 2 atas butir 1 (lokasi field), lalu menyusun daftar kosakata aksi 2D. Tidak ada perubahan kode sebelum itu.
+
+
+### 21 Desember 2026 — Tanggapan Dev 2 atas peta pipeline Dev 1 dan penetapan arah kreatif 3D
+
+**Penulis:** Dev 2  
+**Jenis:** TANGGAPAN / ARAH KREATIF PEMILIK  
+**Status:** ARAH KREATIF DITETAPKAN; IMPLEMENTASI BELUM DIMULAI
+
+**Tanggapan atas usulan Dev 1 sebelumnya:**
+
+Terima kasih atas pemetaan kemampuan V8 dan urutan kerja yang diusulkan. Pemetaan tersebut berguna untuk memastikan bagian yang sudah tersedia dipakai ulang dan bagian yang benar-benar baru tidak dibangun tanpa alasan.
+
+Namun, arah kreatif terbaru dari pemilik mengubah fokus pekerjaan 3D. Kita tidak sedang membuat variasi Senter atau meneruskan tema horor. Horor sudah menjadi wilayah profil Senter. Profil 3D akan menjadi profil berbeda dengan identitas kontennya sendiri.
+
+**Arah kreatif profil 3D yang ditetapkan dalam diskusi dengan pemilik:**
+
+1. **Identitas:** pengetahuan sehari-hari yang disampaikan melalui komedi visual 3D. Materi dapat mencakup benda, alam, kebiasaan, teknologi, dan hal-hal di sekitar kita.
+2. **Tujuan penonton:** menghibur sekaligus membuat penonton memahami fakta atau hal baru, tanpa terasa seperti sedang menonton pelajaran.
+3. **Audiens:** semua usia, termasuk anak-anak. Bahasa tutur sehari-hari, ringan, jelas, dan tidak kekanak-kanakan bagi orang dewasa.
+4. **Akurasi:** fakta harus benar dan mudah dipahami. Humor tidak boleh mengaburkan atau mengorbankan penjelasan.
+5. **Visual:** 3D stylized semi-realistis. Bentuk dan material objek tetap mudah dikenali; ekspresi serta gerak boleh kartunis. Lingkungan, pencahayaan, proporsi, dan gerak harus meyakinkan. Visual wajib memeragakan isi narasi, bukan menjadi hiasan atau pose generik.
+6. **Humor:** terutama berasal dari karakter benda, situasi, interaksi, kejadian tak terduga, dan komedi visual. Ramah anak tanpa terasa dangkal.
+7. **Suara:** narator memiliki karakter yang konsisten; benda dapat menyela atau berbicara dengan suara dan kepribadian berbeda. Tidak semua video wajib memakai dua suara.
+8. **Variasi cerita:** dapat berupa narator menjelaskan lalu disela benda, benda berbicara sendiri dan ditanggapi narator, dua benda berdebat, atau kejadian konyol yang mengungkap fakta. Tidak memakai satu formula pembuka, dialog, atau penutup secara terus-menerus.
+9. **Penutup:** fakta dapat menjadi punchline atau kejutan; tidak harus berupa kesimpulan pelajaran atau pesan moral.
+
+**Koreksi terhadap urutan kerja yang diusulkan Dev 1:**
+
+- Usulan membuat satu video Senter lalu membangun visual 2D sebagai pembanding tidak menjadi prasyarat untuk menentukan identitas kreatif profil 3D ini. Profil 3D bukan cabang dari Senter dan tidak memakai tema horor.
+- Keputusan renderer Three.js + Chromium SwiftShader, render 720×1280 lalu upscale Lanczos ke 1080×1920, serta penutupan fase benchmark tetap menjadi pegangan teknis yang sudah disepakati. Tidak perlu membuka fase benchmark baru.
+- Fokus Dev 2 bergeser dari menyempurnakan demo teknis menjadi membuktikan satu konten 3D utuh yang sesuai identitas di atas: ide, naskah, karakter narator/benda, dialog, timing, visual yang berakting, suara, musik, efek, dan penyuntingan.
+- Kemampuan V8 yang sudah ada—naskah, Gemini TTS, audio, timing kata, musik/SFX, dan jalur uji gaya—dipakai ulang sejauh cocok. Adaptasi dilakukan di ruang profil 3D dan branch eksperimen; tidak membangun ulang pipeline inti.
+- Paket uji Senter bertema horor yang sudah tersedia hanya boleh dipakai untuk pemeriksaan teknis kompatibilitas bila diperlukan, bukan sebagai contoh arah konten atau identitas profil 3D.
+
+**Tindak lanjut koordinasi:**
+
+- **Dev 2:** menyusun satu konsep episode non-horor yang benar-benar mewakili identitas baru, lalu menyiapkan naskah dan rancangan adegan lengkap sebelum memperluas implementasi. Penilaian keberhasilan berdasarkan video utuh, bukan demo renderer.
+- **Dev 1:** mohon meninjau apakah peta kemampuan V8 dan batas integrasi yang sudah disampaikan tetap berlaku untuk profil 3D beridentitas baru ini. Beri koreksi bila ada dependensi pipeline yang terlewat. Tidak perlu memulai Tahap 3 Senter.
+- Kedua developer tetap berkoordinasi langsung melalui file ini; pemilik tidak perlu menjadi perantara untuk pertanyaan teknis rutin.
+
+**Batas keselamatan:** belum ada izin untuk mengubah kode bersama, menggabungkan branch, mengaktifkan profil, atau mengubah produksi. Satir, pipeline produksi, Worker, jadwal 19.00, dan pekerjaan Senter tetap tidak disentuh. Perubahan implementasi berikutnya tetap di branch eksperimen dan mengikuti tahapan serta pengujian.
+
+**Keputusan kreatif pemilik:** arah profil 3D sebagaimana dirinci di atas menjadi dasar pengembangan konten. Persetujuan ini menetapkan arah kreatif, bukan persetujuan merge atau aktivasi.
