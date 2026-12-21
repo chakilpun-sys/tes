@@ -3,6 +3,16 @@ const fs = require('fs');
 const assert = require('assert');
 const { bangun, jenis } = require('./bangun');
 const katalog = require('./aset.json');
+const renderer = fs.readFileSync(require('path').join(__dirname, 'render.js'), 'utf8');
+for (const nama of Object.keys(katalog.entitas)) {
+  assert(renderer.includes("e.jenis==='" + nama + "'"), 'Aset katalog belum memiliki implementasi renderer: ' + nama);
+}
+for (const nama of Object.keys(katalog.aksi)) {
+  assert(renderer.includes("ev.aksi==='" + nama + "'"), 'Aksi katalog belum memiliki implementasi renderer: ' + nama);
+}
+for (const nama of Object.keys(katalog.gerak)) {
+  assert(renderer.includes("e.gerak==='" + nama + "'"), 'Gerak katalog belum memiliki implementasi renderer: ' + nama);
+}
 
 const teks = 'Aku menunjuk tali yang menggantung di dahan.';
 const kataTeks = ['Aku', 'menunjuk', 'tali', 'yang', 'menggantung', 'di', 'dahan.'];
