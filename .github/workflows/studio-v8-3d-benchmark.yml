@@ -33,53 +33,58 @@ jobs:
           echo "seconds=$((END-START))" >> "$GITHUB_OUTPUT"
           blender --version | head -n 2
           ffmpeg -version | head -n 1
-      - name: Render sampel CPU 1 detik
-        id: render
+      - name: Ulang dua kali render CPU 3 detik
         run: |
-          mkdir -p /tmp/studio-v8-3d-benchmark
-          START=$(date +%s)
-          /usr/bin/time -v -o /tmp/studio-v8-3d-benchmark/time.txt \
-            blender --background --factory-startup --python studio-v8/mesin3d/benchmark.py -- \
-            --frames 30 --width 180 --height 320 --fps 30 --samples 2 --out /tmp/studio-v8-3d-benchmark
-          END=$(date +%s)
-          echo "wall_seconds=$((END-START))" >> "$GITHUB_OUTPUT"
-      - name: Encode dan susun laporan
+          for TRIAL in 1 2; do
+            OUT="/tmp/studio-v8-3d-benchmark/trial${TRIAL}"
+            mkdir -p "$OUT"
+            START=$(date +%s)
+            /usr/bin/time -v -o "$OUT/time.txt" \
+              blender --background --factory-startup --python studio-v8/mesin3d/benchmark.py -- \
+              --frames 90 --width 360 --height 640 --fps 30 --samples 8 --out "$OUT"
+            END=$(date +%s)
+            echo "$((END-START))" > "$OUT/wall-seconds.txt"
+            ffmpeg -hide_banner -loglevel error -y -framerate 30 -i "$OUT/frames/frame_%04d.png" -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p "$OUT/sample-3s.mp4"
+          done
+      - name: Gabungkan hasil dan ukur RAM
         env:
           INSTALL_SECONDS: ${{ steps.install.outputs.seconds }}
-          RENDER_WALL_SECONDS: ${{ steps.render.outputs.wall_seconds }}
         run: |
-          cd /tmp/studio-v8-3d-benchmark
-          ffmpeg -hide_banner -loglevel error -y -framerate 30 -i frames/frame_%04d.png -c:v libx264 -preset veryfast -crf 26 -pix_fmt yuv420p sample-1s.mp4
           python3 - <<'PY'
           import json, os, pathlib, re
           root=pathlib.Path("/tmp/studio-v8-3d-benchmark")
-          d=json.loads((root/"blender-result.json").read_text())
-          t=(root/"time.txt").read_text(errors="replace")
-          m=re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)",t)
-          d["install_seconds_including_apt_update"]=int(os.environ["INSTALL_SECONDS"])
-          d["render_step_wall_seconds_including_blender_startup"]=int(os.environ["RENDER_WALL_SECONDS"])
-          d["peak_rss_mb"]=round(int(m.group(1))/1024,1) if m else None
-          d["sample_mp4_bytes"]=(root/"sample-1s.mp4").stat().st_size
-          d["blend_file_bytes"]=(root/"benchmark.blend").stat().st_size
-          d["runner"]="GitHub-hosted ubuntu-24.04"
-          d["gpu"]="Not used; Cycles device explicitly CPU"
-          (root/"report.json").write_text(json.dumps(d,indent=2))
-          lines=["# Studio V8 — benchmark awal Blender CPU","",
-          f"- Blender: {d['blender_version']}",f"- Runner: {d['runner']}",
-          f"- Render: {d['frames']} frame / {d['duration_seconds']} detik / {d['resolution']} / {d['fps']} fps / {d['samples']} samples / 2 thread",
-          f"- Instalasi (apt update + Blender + FFmpeg): {d['install_seconds_including_apt_update']} detik",
-          f"- Render inti: {d['render_seconds']} detik ({d['frames_per_second']} frame/detik)",
-          f"- Langkah render termasuk startup: {d['render_step_wall_seconds_including_blender_startup']} detik",
-          f"- Puncak RAM proses: {d['peak_rss_mb']} MB",f"- MP4 sampel: {d['sample_mp4_bytes']} byte",
-          f"- Berkas .blend: {d['blend_file_bytes']} byte",
-          f"- Ekstrapolasi linear 100 detik untuk scene sederhana ini: {d['estimated_100s_render_seconds']} detik","",
-          "**Batas:** scene prosedural sederhana, resolusi 180×320, 2 samples. Angka 100 detik adalah ekstrapolasi, bukan render nyata 100 detik atau beban produksi. Satu run belum membuktikan kestabilan berulang.",""]
-          (root/"report.md").write_text("\n".join(lines))
-          print((root/"report.md").read_text())
+          trials=[]
+          for n in (1,2):
+              p=root/f"trial{n}"
+              d=json.loads((p/"blender-result.json").read_text())
+              t=(p/"time.txt").read_text(errors="replace")
+              m=re.search(r"Maximum resident set size \(kbytes\):\s*(\d+)",t)
+              d["peak_rss_mb"]=round(int(m.group(1))/1024,1) if m else None
+              d["render_step_wall_seconds_including_startup"]=int((p/"wall-seconds.txt").read_text())
+              d["mp4_bytes"]=(p/"sample-3s.mp4").stat().st_size
+              d["blend_bytes"]=(p/"benchmark.blend").stat().st_size
+              trials.append(d)
+          avg=sum(x["render_seconds"] for x in trials)/len(trials)
+          report={"runner":"GitHub-hosted ubuntu-24.04","gpu":"No GPU; Cycles CPU",
+                  "install_seconds_including_apt_update":int(os.environ["INSTALL_SECONDS"]),
+                  "trials":trials,"average_render_seconds_for_3s":round(avg,3),
+                  "estimated_100s_seconds_from_average":round(avg*(100/3),1),
+                  "estimated_100s_minutes_from_average":round(avg*(100/3)/60,2)}
+          (root/"repeat-report.json").write_text(json.dumps(report,indent=2))
+          lines=["# Studio V8 — uji ulang Blender Cycles CPU","",
+          f"- Runner: {report['runner']}",f"- Instalasi Blender + FFmpeg: {report['install_seconds_including_apt_update']} detik",
+          "- Beban tiap percobaan: 90 frame / 3 detik / 360×640 / 30 fps / 8 samples / 2 thread."]
+          for i,d in enumerate(trials,1):
+              lines += [f"- Uji {i}: render inti {d['render_seconds']} detik; {d['frames_per_second']} fps; puncak RAM {d['peak_rss_mb']} MB; langkah total {d['render_step_wall_seconds_including_startup']} detik; MP4 {d['mp4_bytes']} byte."]
+          lines += [f"- Rata-rata render 3 detik: {report['average_render_seconds_for_3s']} detik.",
+                    f"- Ekstrapolasi 100 detik: {report['estimated_100s_seconds_from_average']} detik ({report['estimated_100s_minutes_from_average']} menit).",
+                    "", "**Batas:** scene tetap prosedural sederhana dan resolusi uji 360×640, bukan produksi 1080×1920. Estimasi 100 detik adalah ekstrapolasi linear, bukan render nyata 100 detik.",""]
+          (root/"repeat-report.md").write_text("\n".join(lines))
+          print((root/"repeat-report.md").read_text())
           PY
-      - name: Simpan bukti benchmark
+      - name: Simpan bukti uji ulang
         uses: actions/upload-artifact@v4
         with:
-          name: studio-v8-3d-benchmark
+          name: studio-v8-3d-benchmark-repeat
           path: /tmp/studio-v8-3d-benchmark/
           retention-days: 14
