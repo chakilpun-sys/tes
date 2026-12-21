@@ -188,14 +188,17 @@ function perbaikiJson(t) {
 /** TTS: kembalikan { pcm: Buffer s16le mono, rate } */
 async function suara(teks, opsi = {}) {
   const models = await modelTts(); let galat;
-  const prompt = (opsi.gaya ? opsi.gaya.trim() + '\n\n' : '') + teks;
+  const prompt = (!opsi.penutur && opsi.gaya ? opsi.gaya.trim() + '\n\n' : '') + teks;
+  if (opsi.penutur && (opsi.penutur.length !== 2 || new Set(opsi.penutur.map((p) => p.nama)).size !== 2)) throw new Error('TTS multi-penutur membutuhkan tepat dua nama penutur yang berbeda');
   for (const m of models) {
     // tag suara <whispers> dst. hanya dipahami model 3.8; model lain bisa membacanya, jadi dibuang
     const promptM = /3\.8/.test(m) ? prompt : prompt.replace(/<[a-z -]+>\s*/g, '');
     // dua penutur (sketsa): teks berbaris "Nama: kalimat", tiap nama punya suara sendiri
     const speechConfig = opsi.penutur && opsi.penutur.length === 2
-      ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: opsi.penutur.map((p) => ({ speaker: p.nama, voiceConfig: { prebuiltVoiceConfig: { voiceName: p.suara } } })) } }
-      : { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } };
+      ? { multiSpeakerVoiceConfig: { speakerVoiceConfigs: opsi.penutur.map((p) => ({ speaker: p.nama, voiceConfig: /3\.8/.test(m) ? { voice: p.suara } : { prebuiltVoiceConfig: { voiceName: p.suara } } })) } }
+      : /3\.8/.test(m)
+        ? { voiceConfig: { voice: opsi.suara || 'Puck' } }
+        : { voiceConfig: { prebuiltVoiceConfig: { voiceName: opsi.suara || 'Puck' } } };
     const body = { contents: [{ role: 'user', parts: [{ text: promptM }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig } };
     // model TTS baru meminta penutur per bagian teks (speech_metadata.speaker): satu bagian per baris
     const speakerMap = new Map((opsi.penutur || []).map((p) => [p.nama, p]));
