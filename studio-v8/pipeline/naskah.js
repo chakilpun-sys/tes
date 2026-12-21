@@ -199,7 +199,7 @@ function periksa(n, prof) {
   prof = prof || { akhiranJudul: ' | Satir', tagarWajib: 'satir', nama: 'satir' };
   const satir = prof.nama === 'satir';
   const catatan = [];
-  n.kalimat = n.kalimat.map((k) => (typeof k === 'string' ? { teks: k } : k)).filter((k) => k && typeof k.teks === 'string' && k.teks.trim()).slice(0, 9).map((k) => ({ ...k, teks: k.teks.replace(/\s+/g, ' ').replace(/%/g, ' persen').trim(), tekan: Array.isArray(k.tekan) ? k.tekan : k.tekan ? String(k.tekan).split(/\s*,\s*/) : [] }));
+  n.kalimat = n.kalimat.map((k) => (typeof k === 'string' ? { teks: k } : k)).filter((k) => k && typeof k.teks === 'string' && k.teks.trim()).slice(0, prof.nama === '3d' ? 12 : 9).map((k) => ({ ...k, teks: k.teks.replace(/\s+/g, ' ').replace(/%/g, ' persen').trim(), tekan: Array.isArray(k.tekan) ? k.tekan : k.tekan ? String(k.tekan).split(/\s*,\s*/) : [] }));
   const hookKata = n.kalimat[0].teks.split(' ');
   if (hookKata.length > 10) { catatan.push('hook dipotong'); }
   if (typeof n.hook === 'string') n.hook = { teks: n.hook, sorot: '' };
@@ -446,7 +446,7 @@ Kembalikan catatan riset ringkas dalam bahasa Indonesia.`;
 }
 
 function validasiNaskah3D(n, katalog) {
-  if (!Array.isArray(n.kalimat) || n.kalimat.length < 6 || n.kalimat.length > 9) throw Error('Naskah 3D harus terdiri dari 6-9 kalimat');
+  if (!Array.isArray(n.kalimat) || n.kalimat.length < 8 || n.kalimat.length > 12) throw Error('Naskah 3D harus terdiri dari 8-12 kalimat');
   const jenis = new Set(Object.keys(katalog.entitas || {}));
   const bentuk = new Set(Object.keys(katalog.bentukObjek || {}));
   const ekspresi = new Set(Object.keys(katalog.ekspresiObjek || {}));
@@ -508,7 +508,7 @@ function validasiNaskah3D(n, katalog) {
 
 async function buatNaskah3D(prof, topik, setelan = {}, log = console.log) {
   const katalog = require('../mesin3d/aset.json');
-  const target = Number(setelan.targetKata3D || prof.targetKata || 112);
+  const target = Number(setelan.targetKata3D || prof.targetKata || 130);
   log('riset fakta pengetahuan…');
   const rs = setelan.riset === false
     ? { fakta: 'Riset web dinonaktifkan. Gunakan hanya fakta mapan yang dapat dipastikan; jangan mengarang angka, nama, atau tanggal.', model: '-', cara: 'nonaktif' }
@@ -526,7 +526,7 @@ TOPIK: ${topik.judul || topik}
 FAKTA RISET:
 ${rs.fakta}
 Buat TIGA pendekatan cerita yang benar-benar berbeda. Jangan gunakan pola definisi ensiklopedia, jangan mulai dengan "Tahukah kamu", dan jangan mengubah fakta menjadi mitos.
-Setiap pendekatan 8-9 kalimat, sekitar ${target} kata. Hook harus berupa kejadian/visual yang langsung mengundang rasa ingin tahu. Humor harus lahir dari situasi atau karakter, ramah anak, tidak berupa lelucon tempelan. Narator tetap menjadi pemandu utama; objek boleh menyela pada salah satu pendekatan, tetapi tidak wajib.
+Setiap pendekatan 9-11 kalimat, sekitar ${target} kata. Hook harus berupa kejadian/visual yang langsung mengundang rasa ingin tahu. Humor harus lahir dari situasi atau karakter, ramah anak, tidak berupa lelucon tempelan. Narator tetap menjadi pemandu utama; objek boleh menyela pada salah satu pendekatan, tetapi tidak wajib.
 Akhir boleh berupa punchline, kejutan fakta, atau pembalikan situasi; tidak harus pertanyaan atau pesan moral.
 Kembalikan JSON: {"calon":[{"sudut":"...","kalimat":["..."],"penutur":["narator"],"skor_lucu":8,"alasan":"..."}]}`;
   const cl = await buatTeks(p1, { json: true, suhu: 0.85, maks: 4096 });
@@ -540,7 +540,7 @@ FAKTA YANG WAJIB DIJAGA:
 ${rs.fakta}
 TIGA CALON:
 ${JSON.stringify(cl.json.calon)}
-TARGET: ${target} kata, 6-9 kalimat, durasi sasaran ${prof.durasiMin}-${prof.durasiMax} detik.
+TARGET: ${target} kata, 8-12 kalimat, durasi sasaran ${prof.durasiMin}-${prof.durasiMax} detik.
 Pilih konsep paling kuat dan tulis naskah final. Bahasa Indonesia sehari-hari, kalimat ringkas, jelas, tidak puitis, humor situasional. Jangan memakai format "benda menjelaskan definisinya" sebagai pola wajib. Variasikan cara bercerita. Jangan menambah fakta yang tidak ada di riset.
 Narator selalu membawakan pembuka. Penutur setiap kalimat hanya "narator" atau "objek". Gunakan "objek" hanya bila karakter objek benar-benar menyela; tidak setiap video harus memiliki dialog. Jika penutur "objek", isi objekBicara dengan ID entitas objek berwajah aktif dan buat aksi "berbicara" untuk ID itu.
 SETIAP KALIMAT wajib memiliki arahan.tigaD yang menggambarkan tindakan yang benar-benar sesuai dengan kalimat. Jangan gunakan visual generik yang tidak berhubungan.
