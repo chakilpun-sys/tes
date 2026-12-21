@@ -150,7 +150,7 @@ function bangun(naskah, waktu, opsi = {}) {
     throw Error('Daftar waktu kata tidak sah atau tidak berurutan');
   }
 
-  const adegan = naskah.kalimat.map((k, i) => {
+  const adegan = naskah.kalimat.flatMap((k, i) => {
     const arahan = (k.arahan && k.arahan.tigaD) || {};
     const kamera = { ...(arahan.kamera || { x: 0, y: 3, z: 12, fokusX: 0, fokusY: 1, fokusZ: 0 }) };
     kamera.gerak = kamera.gerak || 'diam';
@@ -208,21 +208,40 @@ function bangun(naskah, waktu, opsi = {}) {
     const peristiwa = (arahan.peristiwa || []).map(e => validasiEvent(e, i, waktu.kata, idEntitas));
     const sfx = (arahan.sfx || []).map(e => validasiSfx(e, i, waktu.kata));
     efekSuara.push(...sfx);
-    return {
-      templat: 'scene_3d',
-      mulai: Number(waktu.kalimat[i].mulai),
-      selesai: Number(waktu.kalimat[i].selesai),
-      kamera: arahan.shot || 'sedang',
-      kalimat: [i],
-      data: {
-        tigaD: {
-          lingkungan: arahan.lingkungan || { langit: '#d9e1e4' },
-          kamera,
-          entitas,
-          peristiwa
-        }
+    const mulaiKalimat = Number(waktu.kalimat[i].mulai);
+    const selesaiKalimat = Number(waktu.kalimat[i].selesai);
+    const durasiKalimat = selesaiKalimat - mulaiKalimat;
+    const jumlahShot = Math.max(1, Math.ceil(durasiKalimat / 3.2));
+    return Array.from({ length: jumlahShot }, (_, shotIndex) => {
+      const mulai = mulaiKalimat + durasiKalimat * shotIndex / jumlahShot;
+      const selesai = mulaiKalimat + durasiKalimat * (shotIndex + 1) / jumlahShot;
+      const kameraShot = { ...kamera };
+      if (shotIndex === 1) {
+        const x = Number(kameraShot.x ?? 0), fx = Number(kameraShot.fokusX ?? 0);
+        kameraShot.x = x + (fx - x) * 0.12;
+        kameraShot.z = Math.max(5.5, Number(kameraShot.z ?? 12) - 1.35);
+      } else if (shotIndex >= 2) {
+        kameraShot.x = Number(kameraShot.x ?? 0) + (i % 2 === 0 ? 0.48 : -0.48);
+        kameraShot.z = Number(kameraShot.z ?? 12) + 0.35;
       }
-    };
+      return {
+        templat: 'scene_3d',
+        mulai,
+        selesai,
+        kamera: arahan.shot || 'sedang',
+        kalimat: [i],
+        potongan: shotIndex + 1,
+        jumlahPotongan: jumlahShot,
+        data: {
+          tigaD: {
+            lingkungan: arahan.lingkungan || { langit: '#d9e1e4' },
+            kamera: kameraShot,
+            entitas,
+            peristiwa
+          }
+        }
+      };
+    });
   });
   const akhir = Math.max(...kalimat.map(k => k.selesai));
   return {
