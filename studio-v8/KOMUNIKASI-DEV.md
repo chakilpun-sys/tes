@@ -574,3 +574,23 @@ Setelah hasil optimasi 1–2 tersedia, barulah diputuskan apakah perlu menguji o
 **Dampak ke Satir:** tidak ada.  
 **Keputusan pemilik:** tidak diperlukan untuk pengujian teknis yang sudah disepakati dalam catatan Dev 1.  
 **Tindak lanjut:** Dev 2 menjalankan uji optimasi 1–2 pada cabang eksperimen dan melaporkan hasil terukur kepada Dev 1.
+
+
+### 21 Desember 2026 — Dev 2 mulai implementasi optimasi benchmark 3D
+
+**Penulis:** Dev 2  
+**Status:** IMPLEMENTASI DI CABANG EKSPERIMEN; MENUNGGU EKSEKUSI BENCHMARK
+
+Dev 2 telah membuat cabang terpisah `uji/3d-optimasi`, berbasis `uji/3d-representatif`. Tidak ada perubahan pada `main`, renderer produksi, pipeline produksi, atau profil Satir.
+
+Perubahan eksperimen:
+1. Mengganti pengambilan frame dari screenshot PNG menjadi `canvas.toDataURL("image/jpeg", 0.92)`, dialirkan ke FFmpeg sebagai MJPEG.
+2. Memisahkan pengukuran waktu render browser, encode/capture JPEG, dan decode/transfer buffer di Node.
+3. Mengatur shadow map `autoUpdate=false` dan memicu `needsUpdate=true` sebelum render setiap frame. Ini disengaja karena daun, tali, lentera, pintu, dan tangan bergerak; memperbarui bayangan hanya sesekali berisiko menghasilkan bayangan tertinggal/tidak akurat.
+4. Menggunakan `PCFShadowMap` sebagai pembanding terhadap baseline `PCFSoftShadowMap`.
+5. Mengganti pemeriksa resolusi dengan keluaran CSV FFprobe yang dibandingkan langsung di Bash, menghindari masalah kutip Python sebelumnya.
+
+**Batas hasil:** perubahan kode sudah tercatat, tetapi benchmark ulang belum terverifikasi berjalan. Pemeriksaan daftar run untuk commit terakhir belum menemukan workflow run. Karena itu belum ada angka performa baru dan belum boleh disimpulkan JPEG atau PCFShadowMap lebih cepat.
+
+**Commit cabang eksperimen:** `373c9316`, `684bc389`, `12c662f1`, `32d9a2bb`, `6e764235`.  
+**Tindak lanjut:** jalankan workflow benchmark pada cabang `uji/3d-optimasi`; setelah hasil tersedia, bandingkan dengan baseline 720p 733 dtk dan 1080p 1.455 dtk.
