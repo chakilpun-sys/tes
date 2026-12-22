@@ -17,8 +17,8 @@ const arahanMasuk={tigaD:{shot:'lebar',lingkungan:{langit:'#d9e1e4',lokasi:'perp
 {subjek:'budi',aksi:'masuk',target:'pintu',waktu:{kalimat:0,kata:[5,6]}}
 ]}};
 const arahanSerah={tigaD:{shot:'lebar',lingkungan:{langit:'#d9e1e4',lokasi:'perpustakaan'},kamera:{x:-.2,y:2.35,z:9.4,fokusX:-.05,fokusY:.55,fokusZ:0,gerak:'diam'},entitas:buatEntitas([
-{id:'budi',jenis:'sosok',posisi:{x:-.1,y:-.8,z:.15},skala:.9},
-{id:'teman',jenis:'sosok',posisi:{x:.55,y:-.8,z:.1},skala:.9},
+{id:'budi',jenis:'sosok',posisi:{x:-.45,y:-.8,z:.15},skala:.9},
+{id:'teman',jenis:'sosok',posisi:{x:.65,y:-.8,z:.1},skala:.9},
 {id:'buku',jenis:'objek',bentuk:'buku',warna:'#4e6688',wajah:{aktif:true,ekspresi:'senang'},posisi:{x:-.65,y:-.25,z:.55},skala:.42},
 {id:'rak',jenis:'objek',bentuk:'balok',warna:'#8b6548',posisi:{x:1.25,y:-1,z:-.25},skala:.85}
 ]),peristiwa:[
