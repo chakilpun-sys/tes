@@ -323,7 +323,6 @@ riwayatProperti.forEach((status,id)=>{
  if(status.pemilik){const pemegang=objs.get(status.pemilik);if(pemegang)benda.position.set(pemegang.position.x+.42,pemegang.position.y+.05,pemegang.position.z+.55)}
  else if(status.lokasi){const alas=objs.get(status.lokasi);if(alas)benda.position.set(alas.position.x,alas.position.y+.55,alas.position.z+.4)}
 });
-});
 const riwayatKarakter=new Map(),statusPintu=new Map();
 allEvents.filter(ev=>Number(ev.selesai)<=t).sort((a,b)=>a.selesai-b.selesai).forEach(ev=>{
  if(ev.aksi==='masuk'||ev.aksi==='mundur')riwayatKarakter.set(ev.subjek,{aksi:ev.aksi,target:ev.target});
