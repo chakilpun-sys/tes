@@ -542,3 +542,11 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - `mesin3d/test-bangun.js`: tes diperbarui untuk memastikan blok halaman lebih tebal dan rotasi buku diterapkan.
 - Perubahan hanya pada branch `fitur/gaya-3d-cerita-utuh`. Hasil tes Actions dan MP4 tahap ketiga masih menunggu verifikasi; kualitas visual belum dinyatakan lulus.
 - Tidak ada perubahan ke `main`, Satir, Senter, Worker, jadwal, atau jalur produksi. Tidak ada merge/aktivasi.
+
+ 
+## Studio V8 — Pengembangan profil 3D, tahap keragaman objek (22 Desember 2026)
+- Melanjutkan pengembangan mesin 3D di cabang `fitur/gaya-3d-cerita-utuh`; tidak mengubah `main`, Satir, Senter, Worker, atau jadwal produksi.
+- Arah kerja: mesin harus mendukung berbagai topik pengetahuan, bukan berpusat pada buku yang hanya dipakai sebagai fixture pengujian.
+- Ditambahkan tiga bentuk objek prosedural: apel (badan, tangkai, daun), pensil (badan, ujung grafit, cincin logam, penghapus), dan sendok (mangkuk dan gagang). Katalog menjadi 15 bentuk objek.
+- Tes kontrak ditambah untuk memeriksa implementasi ketiga bentuk dan posisi wajah sendok.
+- Status: perubahan menunggu tes Actions dan inspeksi hasil render; belum dinyatakan lulus secara visual.

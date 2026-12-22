@@ -174,10 +174,28 @@ else if(e.jenis==='objek'){
  else if(bentuk==='gelas'){tambah(new T.CylinderGeometry(.4,.32,.88,32,1,true),bahan);tambah(new T.CylinderGeometry(.32,.32,.07,32),bahan,[0,-.44,0]);const rim=tambah(new T.TorusGeometry(.4,.035,8,32),detail,[0,.44,0]);rim.rotation.x=Math.PI/2;depan=.4}
  else if(bentuk==='piring'){tambah(new T.CylinderGeometry(.62,.58,.09,40),bahan);const rim=tambah(new T.TorusGeometry(.54,.045,8,40),detail,[0,.06,0]);rim.rotation.x=Math.PI/2;depan=.62}
  else if(bentuk==='telur'){tambah(new T.SphereGeometry(.55,28,22),bahan,[0,0,0],[.43,.68,.43]);depan=.43}
+ else if(bentuk==='apel'){
+  const profil=[new T.Vector2(0,-.48),new T.Vector2(.2,-.5),new T.Vector2(.4,-.36),new T.Vector2(.5,-.08),new T.Vector2(.45,.2),new T.Vector2(.28,.4),new T.Vector2(.1,.43),new T.Vector2(0,.36)];
+  tambah(new T.LatheGeometry(profil,36),bahan);
+  const tangkai=new T.Mesh(new T.CylinderGeometry(.025,.04,.2,10),gelap);tangkai.position.set(0,.48,0);tangkai.rotation.z=-.16;g.add(tangkai);
+  const daun=tambah(new T.SphereGeometry(.18,16,12),new T.MeshStandardMaterial({color:0x477a3d,roughness:.9}),[.15,.51,0],[1.35,.32,.55]);daun.rotation.z=.42;depan=.43;
+ }else if(bentuk==='pensil'){
+  const kayu=new T.MeshStandardMaterial({color:0xe8b94e,roughness:.75}),grafit=new T.MeshStandardMaterial({color:0x37312b,roughness:.9}),logam=new T.MeshStandardMaterial({color:0xb7bfc3,metalness:.65,roughness:.35}),karet=new T.MeshStandardMaterial({color:0xd66e70,roughness:.8});
+  tambah(new T.CylinderGeometry(.105,.105,1.55,8),kayu,[0,0,0]);
+  tambah(new T.ConeGeometry(.105,.27,8),kayu,[0,-.91,0]);
+  tambah(new T.ConeGeometry(.018,.09,8),grafit,[0,-1.09,0]);
+  tambah(new T.CylinderGeometry(.11,.11,.13,12),logam,[0,.83,0]);
+  tambah(new T.CylinderGeometry(.105,.105,.17,12),karet,[0,.98,0]);depan=.12;
+ }else if(bentuk==='sendok'){
+  const logamSendok=new T.MeshStandardMaterial({color:warna,metalness:.72,roughness:.28});
+  tambah(new T.SphereGeometry(.32,28,20),logamSendok,[0,.48,0],[1,.34,.82]);
+  const gagang=tambah(new T.CapsuleGeometry(.075,.92,6,12),logamSendok,[0,-.35,0]);gagang.rotation.z=.02;
+  tambah(new T.CylinderGeometry(.085,.12,.2,16),logamSendok,[0,.12,0]);depan=.27;
+ }
  else if(bentuk==='roda'){tambah(new T.TorusGeometry(.5,.16,16,36),bahan);const hub=tambah(new T.CylinderGeometry(.22,.22,.2,24),detail);hub.rotation.x=Math.PI/2;depan=.2}
  else throw new Error('Bentuk objek tidak didukung renderer: '+String(bentuk));
  if(e.wajah&&e.wajah.aktif!==false){
-  const face=new T.Group();face.position.set(0,e.bentuk==='buku'?.48:.06,depan+.012);if(e.bentuk==='buku')face.scale.set(.68,.68,.68);g.add(face);
+  const face=new T.Group();face.position.set(0,e.bentuk==='buku'?.48:e.bentuk==='sendok'?.45:.06,depan+.012);if(e.bentuk==='buku')face.scale.set(.68,.68,.68);else if(e.bentuk==='sendok')face.scale.set(.78,.78,.78);g.add(face);
   const putih=new T.MeshStandardMaterial({color:0xf8f3e9,roughness:.55}),pupil=new T.MeshStandardMaterial({color:0x25221f,roughness:.65}),alis=new T.MeshStandardMaterial({color:0x3b2b22,roughness:.9}),mulutMat=new T.MeshStandardMaterial({color:0x542b29,roughness:.8});
   const eyes=[],brows=[];
   for(const x of [-1,1]){

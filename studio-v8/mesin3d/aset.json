@@ -4,67 +4,250 @@
   "model": "prosedural",
   "lisensi": "Geometri dan material dibuat dalam kode; tidak memakai aset eksternal.",
   "entitas": {
-    "pohon": { "jenis": "pohon", "deskripsi": "Batang, cabang, dan tajuk daun prosedural." },
-    "tali": { "jenis": "tali", "deskripsi": "Kurva tali dengan simpul yang dapat menjadi bagian peristiwa." },
-    "rumah": { "jenis": "rumah", "deskripsi": "Dinding, daun pintu, dan gagang." },
-    "pintu": { "jenis": "pintu", "deskripsi": "Alias aset rumah dan pintu." },
-    "lampu": { "jenis": "lampu", "deskripsi": "Badan lentera, sumber cahaya, dan material bercahaya." },
-    "sosok": { "jenis": "sosok", "deskripsi": "Karakter manusia prosedural dengan rig dasar." },
-    "jam": { "jenis": "jam", "deskripsi": "Muka jam, angka penanda, dan jarum." },
-    "dipan": { "jenis": "dipan", "deskripsi": "Rangka, kasur, dan kaki dipan." },
-    "lorong": { "jenis": "lorong", "deskripsi": "Dinding dan lantai lorong." },
-    "tangan": { "jenis": "tangan", "deskripsi": "Tangan prosedural untuk adegan sudut pandang." },
-    "bayangan": { "jenis": "bayangan", "deskripsi": "Karakter siluet dengan rig dasar." },
-    "objek": { "jenis": "objek", "deskripsi": "Objek prosedural dengan bentuk wajib dan wajah opsional." }
+    "pohon": {
+      "jenis": "pohon",
+      "deskripsi": "Batang, cabang, dan tajuk daun prosedural."
+    },
+    "tali": {
+      "jenis": "tali",
+      "deskripsi": "Kurva tali dengan simpul yang dapat menjadi bagian peristiwa."
+    },
+    "rumah": {
+      "jenis": "rumah",
+      "deskripsi": "Dinding, daun pintu, dan gagang."
+    },
+    "pintu": {
+      "jenis": "pintu",
+      "deskripsi": "Alias aset rumah dan pintu."
+    },
+    "lampu": {
+      "jenis": "lampu",
+      "deskripsi": "Badan lentera, sumber cahaya, dan material bercahaya."
+    },
+    "sosok": {
+      "jenis": "sosok",
+      "deskripsi": "Karakter manusia prosedural dengan rig dasar."
+    },
+    "jam": {
+      "jenis": "jam",
+      "deskripsi": "Muka jam, angka penanda, dan jarum."
+    },
+    "dipan": {
+      "jenis": "dipan",
+      "deskripsi": "Rangka, kasur, dan kaki dipan."
+    },
+    "lorong": {
+      "jenis": "lorong",
+      "deskripsi": "Dinding dan lantai lorong."
+    },
+    "tangan": {
+      "jenis": "tangan",
+      "deskripsi": "Tangan prosedural untuk adegan sudut pandang."
+    },
+    "bayangan": {
+      "jenis": "bayangan",
+      "deskripsi": "Karakter siluet dengan rig dasar."
+    },
+    "objek": {
+      "jenis": "objek",
+      "deskripsi": "Objek prosedural dengan bentuk wajib dan wajah opsional."
+    }
   },
   "gerak": {
-    "naik-turun": { "deskripsi": "Gerak vertikal berulang yang halus." }
+    "naik-turun": {
+      "deskripsi": "Gerak vertikal berulang yang halus."
+    }
   },
   "bentukObjek": {
-    "bola": { "deskripsi": "Bentuk bulat." },
-    "kubus": { "deskripsi": "Bentuk kubus." },
-    "balok": { "deskripsi": "Bentuk balok." },
-    "tabung": { "deskripsi": "Bentuk tabung." },
-    "kerucut": { "deskripsi": "Bentuk kerucut." },
-    "cincin": { "deskripsi": "Bentuk cincin." },
-    "buku": { "deskripsi": "Buku dengan sampul dan halaman." },
-    "botol": { "deskripsi": "Botol dengan leher dan tutup." },
-    "gelas": { "deskripsi": "Gelas terbuka dengan dasar dan bibir." },
-    "piring": { "deskripsi": "Piring dengan bibir." },
-    "telur": { "deskripsi": "Bentuk telur." },
-    "roda": { "deskripsi": "Roda dengan pusat." }
+    "bola": {
+      "deskripsi": "Bentuk bulat."
+    },
+    "kubus": {
+      "deskripsi": "Bentuk kubus."
+    },
+    "balok": {
+      "deskripsi": "Bentuk balok."
+    },
+    "tabung": {
+      "deskripsi": "Bentuk tabung."
+    },
+    "kerucut": {
+      "deskripsi": "Bentuk kerucut."
+    },
+    "cincin": {
+      "deskripsi": "Bentuk cincin."
+    },
+    "buku": {
+      "deskripsi": "Buku dengan sampul dan halaman."
+    },
+    "botol": {
+      "deskripsi": "Botol dengan leher dan tutup."
+    },
+    "gelas": {
+      "deskripsi": "Gelas terbuka dengan dasar dan bibir."
+    },
+    "piring": {
+      "deskripsi": "Piring dengan bibir."
+    },
+    "telur": {
+      "deskripsi": "Bentuk telur."
+    },
+    "roda": {
+      "deskripsi": "Roda dengan pusat."
+    },
+    "apel": {
+      "deskripsi": "Buah apel dengan lekuk, tangkai, dan daun."
+    },
+    "pensil": {
+      "deskripsi": "Pensil bersegi dengan ujung grafit, cincin logam, dan penghapus."
+    },
+    "sendok": {
+      "deskripsi": "Sendok logam dengan mangkuk dan gagang."
+    }
   },
   "ekspresiObjek": {
-    "netral": {}, "senang": {}, "marah": {}, "bingung": {}, "kaget": {}, "sedih": {}
+    "netral": {},
+    "senang": {},
+    "marah": {},
+    "bingung": {},
+    "kaget": {},
+    "sedih": {}
   },
   "sfx": {
-    "whoosh": {}, "pop": {}, "ding": {}, "stempel": {}, "boing": {},
-    "notif": {}, "jatuh": {}, "glitch": {}, "tekan": {}, "hook": {},
-    "langkah": {}, "ketuk": {}, "derit": {}, "teguk": {}, "tetes": {},
-    "hentak": {}, "dentang": {}, "gemuruh": {}, "seret": {}, "getar": {},
-    "klik": {}, "ayam": {}
+    "whoosh": {},
+    "pop": {},
+    "ding": {},
+    "stempel": {},
+    "boing": {},
+    "notif": {},
+    "jatuh": {},
+    "glitch": {},
+    "tekan": {},
+    "hook": {},
+    "langkah": {},
+    "ketuk": {},
+    "derit": {},
+    "teguk": {},
+    "tetes": {},
+    "hentak": {},
+    "dentang": {},
+    "gemuruh": {},
+    "seret": {},
+    "getar": {},
+    "klik": {},
+    "ayam": {}
   },
   "gerakKamera": {
-    "diam": { "deskripsi": "Kamera tetap." },
-    "dorong": { "deskripsi": "Kamera bergerak mendekati subjek." },
-    "tarik": { "deskripsi": "Kamera bergerak menjauhi subjek." },
-    "geser_kiri": { "deskripsi": "Kamera bergeser ke kiri." },
-    "geser_kanan": { "deskripsi": "Kamera bergeser ke kanan." },
-    "orbit": { "deskripsi": "Kamera mengitari fokus secara halus." },
-    "goyang": { "deskripsi": "Getaran kecil untuk momen yang memang memerlukannya." }
+    "diam": {
+      "deskripsi": "Kamera tetap."
+    },
+    "dorong": {
+      "deskripsi": "Kamera bergerak mendekati subjek."
+    },
+    "tarik": {
+      "deskripsi": "Kamera bergerak menjauhi subjek."
+    },
+    "geser_kiri": {
+      "deskripsi": "Kamera bergeser ke kiri."
+    },
+    "geser_kanan": {
+      "deskripsi": "Kamera bergeser ke kanan."
+    },
+    "orbit": {
+      "deskripsi": "Kamera mengitari fokus secara halus."
+    },
+    "goyang": {
+      "deskripsi": "Getaran kecil untuk momen yang memang memerlukannya."
+    }
   },
   "aksi": {
-    "menunjuk": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
-    "menghitung": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
-    "berbicara": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan", "objek"] },
-    "menoleh": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan", "objek"] },
-    "mengangguk": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan", "objek"] },
-    "menggeleng": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan", "objek"] },
-    "terkejut": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan", "objek"] },
-    "berjalan": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] },
-    "melompat": { "targetWajib": false, "subjekJenis": ["sosok", "bayangan", "objek"] },
-    "tali_mendekat": { "targetWajib": true, "subjekJenis": ["tali"] },
-    "melilit": { "targetWajib": true, "subjekJenis": ["tali"] },
-    "menarik": { "targetWajib": true, "subjekJenis": ["sosok", "bayangan"] }
+    "menunjuk": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "menghitung": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "berbicara": {
+      "targetWajib": false,
+      "subjekJenis": [
+        "sosok",
+        "bayangan",
+        "objek"
+      ]
+    },
+    "menoleh": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan",
+        "objek"
+      ]
+    },
+    "mengangguk": {
+      "targetWajib": false,
+      "subjekJenis": [
+        "sosok",
+        "bayangan",
+        "objek"
+      ]
+    },
+    "menggeleng": {
+      "targetWajib": false,
+      "subjekJenis": [
+        "sosok",
+        "bayangan",
+        "objek"
+      ]
+    },
+    "terkejut": {
+      "targetWajib": false,
+      "subjekJenis": [
+        "sosok",
+        "bayangan",
+        "objek"
+      ]
+    },
+    "berjalan": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "melompat": {
+      "targetWajib": false,
+      "subjekJenis": [
+        "sosok",
+        "bayangan",
+        "objek"
+      ]
+    },
+    "tali_mendekat": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "tali"
+      ]
+    },
+    "melilit": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "tali"
+      ]
+    },
+    "menarik": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    }
   }
 }

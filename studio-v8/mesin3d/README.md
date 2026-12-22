@@ -43,7 +43,7 @@ ID entitas yang sama harus mempertahankan jenis yang sama di semua adegan. Entit
 ## Kemampuan yang sudah dikodekan
 
 - 12 jenis entitas, termasuk karakter manusia dan objek generik.
-- 12 bentuk objek: bola, kubus, balok, tabung, kerucut, cincin, buku, botol, gelas, piring, telur, dan roda.
+- 15 bentuk objek: bola, kubus, balok, tabung, kerucut, cincin, buku, botol, gelas, piring, telur, roda, apel, pensil, dan sendok.
 - 6 ekspresi objek.
 - 12 aksi yang tercatat di katalog, termasuk bicara, menoleh, mengangguk, menggeleng, terkejut, berjalan, dan melompat.
 - 7 gerak kamera.
@@ -120,3 +120,10 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Sampul depan dan belakang digeser mengikuti blok halaman baru; bingkai, panel judul, ornamen, dan wajah tetap berada di atas permukaan sampul.
 - Buku diberi sudut putar kecil saat dirender agar kamera dapat menangkap ketebalan halaman, bukan hanya bidang sampul dari depan.
 - Tes memeriksa ketebalan blok halaman, garis halaman, dan sudut putar. Hasil render visual tetap menjadi gerbang verifikasi berikutnya.
+
+## Tahap keempat — keragaman objek sehari-hari (22 Desember 2026)
+
+- Fokus pengembangan digeser dari penyempurnaan satu model contoh ke kemampuan mesin menggambarkan beragam benda.
+- Ditambahkan model apel dengan bentuk buah, tangkai, dan daun; pensil dengan ujung grafit, cincin logam, dan penghapus; serta sendok dengan mangkuk dan gagang.
+- Katalog dan tes renderer diperbarui agar setiap bentuk baru wajib memiliki implementasi.
+- Status: kode sudah disiapkan pada cabang eksperimen; menunggu tes otomatis dan pemeriksaan render. Belum menjadi standar kualitas visual sampai hasil video diperiksa.
