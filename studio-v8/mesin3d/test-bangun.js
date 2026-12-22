@@ -183,6 +183,7 @@ harusMenolak(n => { n.kalimat[0].arahan.tigaD.entitas[1].id = n.kalimat[0].araha
 const waktuTumpangTindih = { ...waktu, kalimat: [{ mulai: 0, selesai: 5.8 }, { mulai: 5, selesai: 7 }] };
 assert.throws(() => bangun({ kalimat: [{ teks: 'Satu.' }, { teks: 'Dua.' }] }, waktuTumpangTindih, { profil: '3d' }), /tumpang tindih/);
 
+assert(story.adegan.every(a => ['lebar', 'sedang', 'dekat'].includes(a.data.tigaD.shot)), 'Jenis shot harus diteruskan ke data renderer pada setiap adegan');
 fs.writeFileSync('/tmp/story-3d-generated.json', JSON.stringify(story, null, 2));
 console.log('BUILDER_OK', JSON.stringify({
   entitas: story.adegan[0].data.tigaD.entitas.length,
