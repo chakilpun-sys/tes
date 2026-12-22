@@ -20,7 +20,7 @@ assert(renderer.includes("bentukBuku(1.08,1.48,.065)"), 'Sampul buku harus lebih
 assert(renderer.includes("face.scale.set(.68,.68,.68)"), 'Wajah buku harus lebih kecil agar detail sampul tetap terlihat');
 assert(renderer.includes("for(const [x,y,w,h] of [[0,.61,.82,.018]"), 'Sampul buku harus memiliki bingkai dekoratif yang terbaca');
 assert(renderer.includes("for(let i=0;i<13;i++){"), 'Tepi halaman buku harus memiliki garis halaman berlapis');
-assert(renderer.includes("e.bentuk==='buku'?.48:.06"), 'Wajah buku harus ditempatkan di bagian atas sampul agar tidak menutupi detail');
+assert(renderer.includes("e.bentuk==='buku'?.48:e.bentuk==='sendok'?.45:.06"), 'Wajah buku dan sendok harus ditempatkan pada bidang yang tepat');
 assert(renderer.includes("bentuk==='apel'"), 'Apel harus memiliki badan, tangkai, dan daun khusus');
 assert(renderer.includes("bentuk==='pensil'"), 'Pensil harus memiliki badan, ujung grafit, dan penghapus');
 assert(renderer.includes("bentuk==='sendok'"), 'Sendok harus memiliki mangkuk dan gagang');
