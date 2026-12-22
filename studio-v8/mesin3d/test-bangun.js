@@ -35,7 +35,8 @@ assert(renderer.includes("e.bentuk==='sendok'?.45:.06"), 'Wajah sendok harus ber
 assert(renderer.includes("bentukBuku(.94,1.34,.045),.38,false"), 'Blok halaman harus cukup tebal agar sisi kertas terbaca');
 assert(renderer.includes("blok.position.set(.045,0,-.19)"), 'Blok halaman harus sedikit menonjol dari sampul agar sisi kertas terlihat');
 assert(renderer.includes("const pitaPenanda="), 'Buku harus memiliki pita penanda halaman yang khas');
-assert(renderer.includes("e.jenis==='objek'&&e.bentuk==='buku'?-0.52:0"), 'Buku harus sedikit diputar agar ketebalan halaman terlihat dari kamera');
+assert(renderer.includes("e.jenis==='objek'&&e.bentuk==='buku'?-0.72:0"), 'Buku harus sedikit diputar agar ketebalan halaman terlihat dari kamera');
+assert(renderer.includes("cam.fov=shot==='dekat'?29:shot==='lebar'?36:32"), 'Shot lebar, sedang, dan dekat harus mengubah framing kamera');
 const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
 assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
 assert(builderSource.includes('const peristiwaShot = peristiwa.filter(ev => ev.mulai < selesai && ev.selesai > mulai)'), 'Peristiwa harus dibatasi pada shot yang melintasi waktunya');
