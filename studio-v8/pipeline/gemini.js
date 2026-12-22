@@ -213,7 +213,8 @@ async function suara(teks, opsi = {}) {
     try {
       let j;
       try { j = await panggil(m, body, 'tts', 2, 150000); }
-      catch (e) { if (!(bodyPerBaris && /speech_metadata|speaker/i.test(e.message || ''))) throw e; console.warn('[gemini] tts ' + m + ': coba format penutur per baris'); j = await panggil(m, bodyPerBaris, 'tts', 1, 150000); }
+        catch (e) { if (!(bodyPerBaris && /speech_metadata|speaker/i.test(e.message || ''))) throw e; console.warn('[gemini] tts ' + m + ': coba format penutur per baris'); j = await panggil(m, bodyPerBaris, 'tts', 1, 150000); }
+      }
       const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
       const p = parts.find((x) => x.inlineData && x.inlineData.data);
       if (!p) throw new Error(`tts ${m}: tidak ada audio`);
