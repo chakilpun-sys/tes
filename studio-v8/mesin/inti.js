@@ -347,19 +347,21 @@
     ctx.stroke(); ctx.restore();
   }
   /** Cap stempel Senter: bingkai coretan ganda, label kecil di atas, nama besar di bawah. */
-  M.gambarStempel = function (ctx, label, nama, x, y, o = {}) {
-    const k = o.skala || 1; const a = o.alpha == null ? 0.9 : o.alpha;
+  // cap: nama dua baris di dalam kotak; kata pemanis merah miring memotong sudut kanan bawah (garis kotak terputus di situ)
+  M.gambarStempel = function (ctx, nama, pemanis, x, y, o = {}) {
+    const k = o.skala || 1; const a = o.alpha == null ? 0.9 : o.alpha; const c = o.warna || KERTAS;
+    const jarak = (v) => { try { ctx.letterSpacing = v + 'px'; } catch (e) { /* abaikan */ } };
+    const kata = String(nama).trim().split(/\s+/); const tgh = Math.ceil(kata.length / 2); const baris = kata.length > 1 ? [kata.slice(0, tgh).join(' '), kata.slice(tgh).join(' ')] : kata;
     ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(o.rot == null ? -0.035 : o.rot); ctx.scale(k, k);
-    ctx.font = T.font(22, 'mesin'); const wl = ctx.measureText(label).width;
-    ctx.font = T.font(40, 'mesin'); const wn = ctx.measureText(nama).width;
-    const w = Math.max(wl + 4 * label.length, wn + 2 * nama.length) + 44, h = 98; const c = o.warna || KERTAS; // lebar ikut jarak huruf
+    jarak(0); ctx.font = T.font(56, 'mesin'); const wn = Math.max(...baris.map((b) => ctx.measureText(b).width + 3 * b.length));
+    const w = wn + 26 + (pemanis ? 80 : 26), h = 54 + baris.length * 58, p = pemanis ? 100 : 0; // p = panjang sudut yang dipotong
     if (o.tengah) ctx.translate(-w / 2, 0); // x = titik tengah cap
-    coret(ctx, 0, 0, w, 0, 3.5, c, 1); coret(ctx, w, 0, w, h, 3.5, c, 5); coret(ctx, w, h, 0, h, 3.5, c, 9); coret(ctx, 0, h, 0, 0, 3.5, c, 13);
-    coret(ctx, 7, 7, w - 7, 6, 1.6, c, 21); coret(ctx, w - 6, 8, w - 7, h - 7, 1.6, c, 25); coret(ctx, w - 7, h - 6, 6, h - 7, 1.6, c, 29); coret(ctx, 7, h - 7, 6, 8, 1.6, c, 33);
-    ctx.fillStyle = o.warnaTeks || c; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = T.font(22, 'mesin'); try { ctx.letterSpacing = '4px'; } catch (e) { /* abaikan */ } ctx.fillText(label, w / 2, 29);
-    ctx.font = T.font(40, 'mesin'); try { ctx.letterSpacing = '2px'; } catch (e) { /* abaikan */ } ctx.fillText(nama, w / 2, 67);
-    ctx.restore();
+    coret(ctx, 0, 0, w, 0, 3.5, c, 1); coret(ctx, w, 0, w, h - p, 3.5, c, 5); coret(ctx, w - p, h, 0, h, 3.5, c, 9); coret(ctx, 0, h, 0, 0, 3.5, c, 13);
+    coret(ctx, 7, 7, w - 7, 6, 1.6, c, 21); coret(ctx, w - 6, 8, w - 7, h - p - 3, 1.6, c, 25); coret(ctx, w - p - 3, h - 6, 6, h - 7, 1.6, c, 29); coret(ctx, 7, h - 7, 6, 8, 1.6, c, 33);
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillStyle = o.warnaTeks || c; ctx.font = T.font(56, 'mesin'); jarak(3);
+    baris.forEach((b, i) => ctx.fillText(b, 26, 46 + i * 58));
+    if (pemanis) { ctx.save(); ctx.translate(w - p / 2, h - p / 2); ctx.rotate(-Math.PI / 4); ctx.textAlign = 'center'; ctx.font = T.font(32, 'mesin'); jarak(2); ctx.fillStyle = '#E4483A'; ctx.globalAlpha = Math.min(1, a * 1.1); ctx.fillText(pemanis, 1, 2); ctx.restore(); }
+    jarak(0); ctx.restore();
   };
   function hookJudulSenter(ctx, h, t, akhir) {
     const a = E.inOutS(clamp(t / 1.2, 0, 1)) * (1 - E.inOutS(clamp((t - akhir + 0.9) / 0.9, 0, 1)));
@@ -383,7 +385,7 @@
   M.gambarMerek = function (ctx, env) {
     if (env.story.profil === 'senter') { // Senter punya cap sendiri, bukan pil Satir
       const a0 = clamp(env.t / 0.5, 0, 1); const thump = 1 + 0.18 * (1 - E.outC(clamp(env.t / 0.3, 0, 1)));
-      M.gambarStempel(ctx, (env.story.labelKonten || 'HOROR PENDEK').toUpperCase(), (env.story.channel || 'Sorot Misteri').toUpperCase(), 64, 290, { alpha: 0.86 * a0, skala: 0.8 * thump });
+      M.gambarStempel(ctx, (env.story.channel || 'Sorot Misteri').toUpperCase(), 'SENTER', 64, 270, { alpha: 0.86 * a0, skala: 0.8 * thump });
       return;
     }
     // filosofi merek: [KABAR SATIR] = jenis konten, SETENGAH SADAR = nama akun

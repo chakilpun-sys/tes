@@ -16,17 +16,18 @@ const BENDA = [ // urutan = prioritas (yang spesifik dulu)
   [/tidak (memiliki|punya|ada) kamar|\bdenah\b/i, 'denah'],
   [/\bkamar belakang\b/i, 'pintu'],
   [/\b(kaset\w*|tape|rekaman)\b/i, 'kaset'],
-  [/\b(pintu|ketuk\w*|gagang|kunci)\b/i, 'pintu'], [/\bteras\b/i, 'teras'], [/\b(rumah|penginapan|losmen|vila|gubuk)\b/i, 'rumah'], [/\b(kamar|ranjang|kasur)\b/i, 'dipan'],
-  [/\b(ponsel|telepon|menelepon|hp)\b/i, 'ponsel'], [/\blampu\b/i, 'lampu'], [/\bcermin\b/i, 'cermin'], [/\bjendela\b/i, 'jendela'],
-  [/\btangga\b/i, 'tangga'], [/\blorong\b/i, 'lorong'], [/\bjam\b/i, 'jam'], [/\btangan\b/i, 'tangan'], [/\bmata\b/i, 'mata'],
-  [/\bsumur\b/i, 'sumur'], [/\bkursi\b/i, 'kursi'], [/\btali\b/i, 'tali'], [/\bpohon\b/i, 'pohon'], [/\bbayangan\b/i, 'bayangan']
+  [/\bkabel\b/i, 'kabel'], [/\b(ponsel|hp|menelepon)\b/i, 'ponsel'], [/\btele?pon\b/i, 'telepon'], [/\blift\b/i, 'lift'], [/\b(gedung|kantor)\b/i, 'gedung'],
+  [/\b(pintu(?! lift)|ketuk\w*|gagang(?! tele?pon)|kunci)\b/i, 'pintu'], [/\bteras\b/i, 'teras'], [/\b(rumah|penginapan|losmen|vila|gubuk)\b/i, 'rumah'], [/\b(kamar|ranjang|kasur)\b/i, 'dipan'],
+  [/\blampu\b/i, 'lampu'], [/\bcermin\b/i, 'cermin'], [/\bjendela\b/i, 'jendela'],
+  [/\btangga\b/i, 'tangga'], [/\blorong\b/i, 'lorong'], [/\bjam\b/i, 'jam'], [/\b(langkah|sepatu|jejak)\b/i, 'jejak'], [/\btangan(ku|nya)?\b/i, 'tangan'], [/\bmata\b/i, 'mata'],
+  [/\bsumur\b/i, 'sumur'], [/\bkursi\b/i, 'kursi'], [/\btali\b/i, 'tali'], [/\bpohon\b/i, 'pohon'], [/\bbayangan\b|belakang (leher|punggung|tubuh)\w*/i, 'bayangan']
 ];
 // tindakan orang di kalimat -> pose sosok bersiluet
 const POSE = [
-  [/\b(mendekat\w*|menghampiri|melangkah)\b/i, 'mendekat'], [/\b(mundur|berlari)\b/i, 'mundur'], [/\b(membeku|terpaku|terdiam)\b/i, 'beku'],
+  [/\b(mendekat\w*|menghampiri|melangkah)\b/i, 'mendekat'], [/\b(mundur|berlari)\b/i, 'mundur'], [/\b(membeku|terpaku|terdiam)\b|menahan napas/i, 'beku'],
   [/\bduduk\b/i, 'duduk'], [/\b(menggeleng|menoleh|bertanya|menunjukkan|menemukan)\b/i, 'menoleh']
 ];
-const ORANG = /\b(pak \w+|beliau|penjaga|laki-laki|seseorang|saya)\b/i;
+const ORANG = /\b(pak \w+|beliau|penjaga|laki-laki|seseorang|saya|aku|satpam|komandan)\b/i;
 // puncak cerita: cahaya merah (maks 3 adegan)
 const PUNCAK = /tiba-tiba|menyebut nama saya|suara saya sendiri|belum pernah merekam|tidak memiliki kamar/i;
 const SFX = [
@@ -54,17 +55,20 @@ function susunBagian(teks) {
   return { judul, kelompok };
 }
 
-function arahanBagian(kal, i, total, prev, riwayat = [], punc = { n: 0 }) {
+function arahanBagian(kal, i, total, prev, riwayat = [], punc = { n: 0 }, ops = {}) {
   const teks = kal.join(' '); const ada = [];
   BENDA.forEach(([re, j]) => { const m = teks.search(re); if (m >= 0 && !ada.find((a) => a.j === j)) ada.push({ j, m }); });
   let jenis = ada.sort((a, b) => a.m - b.m).map((a) => a.j);
+  if (jenis.includes('telepon') || jenis.includes('lift')) jenis = jenis.filter((j) => j !== 'lampu'); // lampu indikator telepon/lift, bukan lampu minyak
+  if (jenis.includes('kabel')) jenis = ['kabel'];
   // benda khusus (tulisan, denah) tampil sendirian supaya jelas
   const khusus = jenis.find((j) => j === 'tulisan' || j === 'denah'); if (khusus) jenis = [khusus];
   const pose = (POSE.find(([re]) => re.test(teks)) || [])[1];
   const orang = !!pose || (ORANG.test(teks) && jenis.length < 2 && !riwayat.slice(-2).some((r) => r.orang));
   // variasi: benda yang sudah tampil >= 3 kali dalam 5 adegan terakhir diganti agar tidak membosankan
-  const baru = riwayat.slice(-5).flatMap((r) => r.jenis);
-  jenis = jenis.filter((j) => baru.filter((x) => x === j).length < 4);
+  const baru = riwayat.slice(-(ops.jendela || 5)).flatMap((r) => r.jenis);
+  jenis = jenis.filter((j) => baru.filter((x) => x === j).length < (ops.batas || 4));
+  if (!jenis.length && !orang && ops.usul) jenis = ops.usul.filter((j) => j && !['penjaga', 'bayangan', 'gagang', 'tali'].includes(j) && !baru.includes(j)).slice(0, 1); // usulan AI yang belum tampil
   let orangFinal = orang;
   if (!jenis.length && !orang) { if (prev && prev.length && riwayat.length < 2) jenis = prev.map((b) => b.jenis).filter((j) => j !== 'penjaga').slice(0, 1); else if (!riwayat.slice(-2).some((r) => r.orang)) orangFinal = true; else jenis = [netral(riwayat)]; }
   if (!jenis.length && !orangFinal) jenis = [netral(riwayat)];
@@ -101,4 +105,25 @@ function dariTeks(teks, prof) {
   return { ...p, fakta: 'Naskah manual dari pemilik', calon: [], versiPrompt: 'manual-' + prof.nama, sensitif: false, profil: prof.nama, model: { penulis: 'pemilik' } };
 }
 
-module.exports = { dariTeks, susunBagian, arahanBagian };
+/**
+ * Jalur Gemini: sutradara AI memberi satu gambar untuk 2-3 kalimat (10-17 detik diam) dan kadang salah benda ("gagang telepon" -> gagang pintu).
+ * Di sini tiap kalimat mendapat gambarnya sendiri: benda yang DISEBUT kalimat didahulukan, lalu usulan AI, lalu sosok/benda penetral.
+ * Cahaya mengikuti AI; merah hanya dua kalimat terakhir di tiap bagian merah supaya puncaknya terasa.
+ */
+function perkaya(kalimat) {
+  const bagianAda = new Set(kalimat.map((k) => k.bagian)); if (bagianAda.size === kalimat.length) return kalimat;
+  const riwayat = []; let ai = null, prev = null; const total = kalimat.length; const baru = [];
+  kalimat.forEach((k, i) => {
+    if (k.arahan) ai = k.arahan;
+    const h = arahanBagian([k.teks], i, total, prev, riwayat, { set: null }, { batas: 2, jendela: 3, usul: ((ai && ai.benda) || []).map((b) => b && b.jenis) });
+    riwayat.push({ jenis: h._jenis, orang: h._orang, sig: h._sig, shot: h._shot }); prev = h.benda;
+    const { _jenis, _orang, _sig, _shot, ...d } = h;
+    if (ai) { const sisa = kalimat.slice(i + 1).filter((x) => x.bagian === k.bagian).length; d.cahaya = ai.cahaya === 'merah' && sisa > 1 ? 'dingin' : (ai.cahaya || d.cahaya); d.kedip = !!ai.kedip && d.cahaya === 'merah'; d.bunyiLatar = ai.bunyiLatar; }
+    if (!(k.sfx || []).length && !/\b(tidak|tak|tanpa) (ada )?(suara|bunyi)/i.test(k.teks)) { const s = SFX.find(([re]) => re.test(k.teks)); if (s) k.sfx = [s[1]]; }
+    baru.push(d);
+  });
+  kalimat.forEach((k, i) => { k.arahan = baru[i]; k.bagian = i; });
+  return kalimat;
+}
+
+module.exports = { perkaya, dariTeks, susunBagian, arahanBagian };

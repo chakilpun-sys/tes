@@ -175,9 +175,41 @@
     daun(P, t) {
       for (let i = 0; i < 5; i++) { const a = (-0.9 + i * 0.45) + 0.04 * Math.sin(t * 0.8 + i); const l = putar([[0, 260], [-48, 80], [-36, -140], [0, -280], [36, -140], [48, 80]], a, 0, 260); isi(P, l, '#5f7e4c'); arsir(P, l, { gap: 13, a: 0.3, sudut: a + 1.57 }); gar(P, l, { tutup: true, w: 6 }); gar(P, putar([[0, 260], [0, -270]], a, 0, 260), { w: 4 }); }
     },
+    // anak tangga dengan pegangan, naik ke kanan menuju gelap
     tangga(P) {
-      gar(P, [[-110, 330], [-60, -330]], { w: 12 }); gar(P, [[110, 330], [60, -330]], { w: 12 });
-      for (let i = 0; i < 7; i++) { const y = 270 - i * 90; const k = (330 - y) / 660; gar(P, [[lerp(-110, -60, k), y], [lerp(110, 60, k), y]], { w: 10 }); }
+      const n = 6, lx = 88, ty = 82; const x0 = -270, y0 = 250; const pr = [[x0, y0]];
+      for (let k = 0; k < n; k++) { pr.push([x0 + k * lx, y0 - (k + 1) * ty]); pr.push([x0 + (k + 1) * lx, y0 - (k + 1) * ty]); } pr.push([x0 + n * lx, y0]);
+      isi(P, pr, '#a08a68'); arsir(P, pr, { gap: 16, a: 0.3 }); gar(P, pr, { tutup: true, w: 8 });
+      for (let k = 0; k < n; k++) { const x = x0 + k * lx + 44, y = y0 - (k + 1) * ty; gar(P, [[x, y], [x, y - 150]], { w: 5 }); }
+      gar(P, [[x0 + 20, y0 - ty - 126], [x0 + n * lx - 20, y0 - n * ty - 172]], { w: 12 });
+    },
+    // telepon dinding: badan kotak, tombol, lampu merah kecil, gagang tergantung di samping dengan kabel ikal
+    telepon(P, t) {
+      const b = kotak(-150, -230, 300, 460); isi(P, b, '#8c7a5e'); arsir(P, b, { gap: 15, a: 0.28 }); gar(P, b, { tutup: true, w: 9 });
+      isi(P, kotak(20, -190, 96, 50), '#2a2420'); gar(P, kotak(20, -190, 96, 50), { tutup: true, w: 5 }); isi(P, bulat(68, -165, 13, 13, 10), Math.sin(t * 5) > -0.2 ? '#e0402f' : '#5a1f18');
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { const q = kotak(14 + k * 38, -100 + r * 58, 28, 38); isi(P, q, '#efe3c2'); gar(P, q, { tutup: true, w: 4 }); }
+      const g = [[-128, -190], [-62, -196], [-54, -112], [-82, -92], [-82, 52], [-54, 72], [-62, 156], [-128, 150], [-140, 90], [-140, -130]]; isi(P, g, '#2b2622'); gar(P, g, { tutup: true, w: 7 });
+      const kb = []; for (let k = 0; k < 34; k++) kb.push([-96 + k * 3.4 + 15 * Math.cos(k * 1.5), 156 + 118 * Math.sin((k / 33) * Math.PI) + 11 * Math.sin(k * 1.5)]); gar(P, kb, { w: 5 });
+    },
+    // kabel telepon putus: ujung serabut tergeletak
+    kabel(P, t) {
+      const a = []; for (let k = 0; k < 40; k++) a.push([-290 + k * 7.2 + 17 * Math.cos(k * 1.4), -210 + k * 9.4 + 13 * Math.sin(k * 1.4)]); gar(P, a, { w: 11, warna: '#241f1b' });
+      const u = a[a.length - 1]; for (let k = 0; k < 6; k++) gar(P, [u, [u[0] + 44 + 9 * (k % 3), u[1] - 34 + k * 14]], { w: 4, warna: '#b06a2a' });
+      const c = [[290, 190], [214, 172], [150, 196], [108, 178]]; gar(P, c, { w: 11, warna: '#241f1b' }); for (let k = 0; k < 6; k++) gar(P, [[108, 178], [66 - 7 * (k % 3), 146 + k * 13]], { w: 4, warna: '#b06a2a' });
+    },
+    // pintu lift dua daun, panel angka di atas, tombol di samping
+    lift(P, t) {
+      const r = kotak(-215, -270, 430, 560); isi(P, r, '#7d7462'); gar(P, r, { tutup: true, w: 10 });
+      for (const x of [-180, 4]) { const d = kotak(x, -190, 176, 470); isi(P, d, '#b9ad92'); arsir(P, d, { gap: 20, a: 0.22, sudut: 1.57 }); gar(P, d, { tutup: true, w: 7 }); }
+      isi(P, kotak(-70, -256, 140, 52), '#241d18'); gar(P, kotak(-70, -256, 140, 52), { tutup: true, w: 5 });
+      for (let k = 0; k < 3; k++) isi(P, bulat(-40 + k * 40, -230, 10, 10, 9), Math.floor(t * 1.2) % 3 === k ? '#ff6a4a' : '#5a3a2c');
+      gar(P, bulat(246, 30, 16, 16, 10), { w: 6 }); isi(P, bulat(246, 30, 9, 9, 8), '#e0a43a');
+    },
+    // gedung bertingkat, satu jendela paling atas menyala
+    gedung(P, t) {
+      const r = kotak(-190, -300, 380, 590); isi(P, r, '#8b8069'); arsir(P, r, { gap: 18, a: 0.25 }); gar(P, r, { tutup: true, w: 9 });
+      for (let b = 0; b < 3; b++) for (let k = 0; k < 3; k++) { const q = kotak(-150 + k * 110, -255 + b * 148, 80, 92); isi(P, q, b === 0 && k === 2 && Math.sin(t * 3) > -0.6 ? '#ffd76a' : '#2c2823'); gar(P, q, { tutup: true, w: 5 }); }
+      isi(P, kotak(-45, 196, 90, 94), '#3a2c20'); gar(P, kotak(-45, 196, 90, 94), { tutup: true, w: 6 });
     },
     sapu(P, t) {
       gar(P, [[0, -320], [0, 100]], { w: 12, warna: '#6a5232' }); const bulu = [[-18, 100], [18, 100], [70, 300], [-70, 300]]; isi(P, bulu, '#a08a52'); arsir(P, bulu, { gap: 9, a: 0.5, sudut: 1.5 }); gar(P, bulu, { tutup: true, w: 6 });
@@ -255,8 +287,8 @@
   const ALIAS = {
     kunci: 'gagang', handle: 'gagang', pintu_belakang: 'pintu', pagar: 'pintu', celah: 'pintu', jam_dinding: 'jam', ranjang: 'dipan', kasur: 'dipan', tempat_tidur: 'dipan', kamar: 'dipan',
     korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal',
-    mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', telepon: 'ponsel', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk',
-    rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga',
+    mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk',
+    rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga', anak_tangga: 'tangga', telepon_dinding: 'telepon', telepon_rumah: 'telepon', gagang_telepon: 'telepon', kabel_telepon: 'kabel', elevator: 'lift', pintu_lift: 'lift', kantor: 'gedung', bangunan: 'gedung',
     tape: 'kaset', tape_recorder: 'kaset', perekam: 'kaset', radio: 'kaset', kaset_tua: 'kaset', penyapu: 'sapu', hantu: 'bayangan', sosok: 'bayangan', orang: 'penjaga', manusia: 'penjaga', tokoh: 'penjaga', pria: 'penjaga', surat: 'tulisan', catatan: 'tulisan', label: 'tulisan', denah_rumah: 'denah', peta: 'denah', undakan: 'teras', beranda: 'teras', siluet: 'bayangan', sendok: 'mangkuk', kendi_tanah: 'kendi', guci: 'kendi'
   };
   const nama = (j) => { const k = String(j || '').toLowerCase().trim().replace(/[\s-]+/g, '_'); if (OBJ[k] && k !== 'mulut') return k; return ALIAS[k] || null; };
@@ -311,7 +343,7 @@
         const b = e.b; const p = pos[i] || { x: 540, y: 900 }; const sk = Number.isFinite(+b.skala) ? clamp(+b.skala, 0.4, 2.2) : (banyak > 1 ? 0.8 : 1.15);
         const P = { c: tg, seed: seedAd * 3.1 + i * 17.7 + denyut * 1.37, amp: 2.4 / Math.max(0.6, sk * 0.9) };
         const mine = (d.aksi || []).filter((a) => nama(a.benda) === e.n); let dx = 0, dy = 0; const hn = mine.find((a) => a.jenis === 'berhenti'); const o2 = hn ? Object.assign({}, b, { henti: hn.t }) : b;
-        mine.forEach((a) => { const dt = t - a.t; if (dt < 0) return; if (a.jenis === 'ketuk') { for (let k = 0; k < 3; k++) { const q = dt - k * 0.34; if (q >= 0 && q < 0.35) { dx += 16 * Math.exp(-q * 13) * Math.sin(q * 70); dy -= 5 * Math.exp(-q * 13); } } } else if (a.jenis === 'getar' && dt < 1.4) { dx += 9 * Math.sin(dt * 75) * (1 - dt / 1.4); } });
+        mine.forEach((a) => { const dt = t - a.t; if (dt < 0) return; if (a.jenis === 'ketuk') { for (let k = 0; k < 3; k++) { const q = dt - k * 0.34; if (q >= 0 && q < 0.35) { dx += 16 * Math.exp(-q * 13) * Math.sin(q * 70); dy -= 5 * Math.exp(-q * 13); } } } else if (a.jenis === 'getar' && dt < 1.4) { dx += 9 * Math.sin(dt * 75) * (1 - dt / 1.4); } else if (a.jenis === 'dering' && dt < 1.9) { const n = dt < 0.8 || dt > 1.05 ? 1 : 0; dx += 8 * n * Math.sin(dt * 95); dy += 3 * n * Math.sin(dt * 80); } });
         tg.save(); tg.translate(p.x + dx, p.y + dy); tg.scale(sk, sk); // bayangan tipis di bawah benda
         tg.fillStyle = 'rgba(30,20,10,0.12)'; tg.beginPath(); tg.ellipse(0, 250, 190, 26, 0, 0, Math.PI * 2); tg.fill();
         OBJ[e.n](P, t, o2); tg.restore();
