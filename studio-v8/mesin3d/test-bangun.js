@@ -42,6 +42,7 @@ assert(renderer.includes('riwayatKarakter.forEach'), 'Urutan gerak karakter haru
 assert(renderer.includes('statusPintu.forEach'), 'Status pintu terbuka/tertutup harus dipertahankan antarscene');
 assert(renderer.includes('new Map(s.adegan.flatMap') && renderer.includes('ev.properti||[]'), 'Event yang melintasi batas shot harus dideduplikasi agar riwayat gerak dan properti tidak diterapkan dua kali');
 assert(renderer.includes("target.userData.doorLeaf.rotation.y=-1.35*ease"), 'Aksi membuka harus benar-benar mengayunkan daun pintu');
+assert(renderer.includes("new T.BoxGeometry(.16,3.05,.3)") && renderer.includes("new T.BoxGeometry(1.72,.22,.3)"), 'Pintu harus berupa kusen dengan bukaan yang bisa dilewati, bukan panel dinding solid');
 assert(renderer.includes("subject.position.lerpVectors(base,tujuan,ease)"), 'Aksi masuk harus memindahkan karakter melewati pintu');
 assert(renderer.includes("benda.position.lerpVectors(tangan,tanganTujuan,ease)"), 'Aksi menyerahkan harus memindahkan benda ke karakter penerima');
 assert(renderer.indexOf('riwayatKarakter.forEach') < renderer.indexOf('const riwayatProperti=new Map()'), 'Posisi karakter harus dihitung sebelum posisi benda mengikuti pemiliknya');
