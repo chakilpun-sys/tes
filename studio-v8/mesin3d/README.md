@@ -127,3 +127,9 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Ditambahkan model apel dengan bentuk buah, tangkai, dan daun; pensil dengan ujung grafit, cincin logam, dan penghapus; serta sendok dengan mangkuk dan gagang.
 - Katalog dan tes renderer diperbarui agar setiap bentuk baru wajib memiliki implementasi.
 - Status: kode telah dikomit ke cabang eksperimen; tes otomatis dan pemeriksaan render masih harus dijalankan. Belum menjadi standar kualitas visual sampai hasil video diperiksa.
+
+
+## Uji variasi aset dalam fixture (22 Desember 2026)
+
+- Fixture render tidak lagi hanya menampilkan buku: apel, pensil, dan sendok ikut dimasukkan pada adegan akhir untuk memeriksa bentuk dan keterbacaan aset baru dalam render MP4 nyata.
+- Ini masih uji visual internal, bukan episode siap tayang. Hasilnya harus diperiksa sebelum aset dinyatakan layak.
