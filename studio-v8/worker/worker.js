@@ -384,7 +384,7 @@ async function terimaLapor(env, d) {
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
   if (d.tahap === 'selesai' && d.video) {
     j.video = d.video.id;
-    await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' });
+    await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' && d.video.ujiGaya !== false ? 'uji_gaya' : 'menunggu' });
     const st = await setelan(env);
     if (st.autopilot && (!d.video.profil || d.video.profil === 'satir')) {
       const cek = lolosMutu(d.video);
@@ -449,6 +449,7 @@ async function terimaTelegram(req, env, p) {
     else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah('🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ' + (r.job || '-')); }
     else if (aksi === 'terima') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
+      if (!v.profil || v.profil === 'satir' || v.ujiGaya === false) throw new Error('Penerimaan hanya berlaku untuk video uji gaya');
       v.status = 'gaya_diterima'; v.diterima = new Date().toISOString(); await simpanVideo(env, v);
       await kvPut(env, 'gayaDiterima:' + (v.profil || '-'), { id, judul: v.judul, waktu: v.diterima });
       await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Gaya diterima' });
