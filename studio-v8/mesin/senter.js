@@ -372,11 +372,34 @@
     if (aktif && t - aktif.t < 5) { const ix = (d.benda || []).findIndex((b) => nama(b.jenis) === nama(aktif.benda)); if (ix >= 0 && wp[ix]) { kA = E.outC(clamp((t - (aktif.t - 0.3)) / 0.5, 0, 1)); x = lerp(x, wp[ix].x, kA); y = lerp(y, wp[ix].y, kA); } }
     const seed = (env.ad && env.ad.seed) || 1;
     x += 15 * Math.sin(t * 2.1 + seed) + 8 * Math.sin(t * 5.3 + seed * 2); y += 12 * Math.sin(t * 1.7 + seed * 3) + 7 * Math.sin(t * 4.7);
-    const shot = d.shot || 'sedang'; let r = shot === 'dekat' ? 285 : shot === 'lebar' ? 420 : 350; if (mode === 'mendekat') r *= lerp(1.0, 0.78, E.inOutS(u));
+    const shot = d.shot || 'sedang'; let r = shot === 'dekat' ? 385 : shot === 'lebar' ? 490 : 440; if (mode === 'mendekat') r *= lerp(1.0, 0.78, E.inOutS(u));
     r *= 1 - 0.12 * kA; r *= 1 + 0.022 * Math.sin(t * 23) + 0.015 * Math.sin(t * 37);
     let nyala = 1; if (env.ad && env.ad._i === 0 && lt < 0.55) nyala = lt < 0.12 ? 1 : lt < 0.2 ? 0.35 : lt < 0.36 ? 1 : lt < 0.44 ? 0.45 : 1; // pembuka: senter dinyalakan, gambar terbaca sejak bingkai pertama
     if (d.kedip) nyala = Math.sin(t * 9.7) * Math.sin(t * 4.1) > 0.8 ? 0.12 : 1;
     return { x, y, r, nyala };
+  }
+
+  // ---------------------------------------------------------------- senter di bawah layar + sorot tipis menuju lingkaran
+  function gambarSenter(ctx, so, warna, s) {
+    const g = GLOW[warna]; const rgba = (a) => `rgba(${g[0]},${g[1]},${g[2]},${a})`; const k = 1 / s; // k: lawan zoom kamera supaya senter diam di tempat
+    const px = 540, py = 960 + 900 * k; const sud = Math.atan2(so.x - px, py - so.y) * 0.8; const L = 205 * k; // poros di bawah layar; badan condong ke arah sorot
+    const lx = px + Math.sin(sud) * L, ly = py - Math.cos(sud) * L; const dx = so.x - lx, dy = so.y - ly, D = Math.hypot(dx, dy); if (D < so.r + 20) return;
+    const ux = dx / D, uy = dy / D, nx = -uy, ny = ux; const lw = 84 * k;
+    // sorot: kerucut lembut dari kaca ke garis singgung lingkaran lalu habis perlahan di dalam lingkaran (tanpa garis sambungan)
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    const gr = ctx.createLinearGradient(lx, ly, so.x - ux * so.r * 0.25, so.y - uy * so.r * 0.25); gr.addColorStop(0, rgba(0.2)); gr.addColorStop(0.3, rgba(0.1)); gr.addColorStop(0.62, rgba(0.055)); gr.addColorStop(1, rgba(0)); ctx.fillStyle = gr;
+    for (const [f, a] of [[1, 0.5], [0.93, 0.5], [0.82, 0.55], [0.62, 0.5]]) { const R = so.r * f, w = lw * f; ctx.globalAlpha = a * so.nyala; ctx.beginPath(); ctx.moveTo(lx + nx * w, ly + ny * w); ctx.lineTo(so.x + nx * R, so.y + ny * R); ctx.lineTo(so.x - nx * R, so.y - ny * R); ctx.lineTo(lx - nx * w, ly - ny * w); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+    // badan senter bergaya tinta
+    ctx.save(); ctx.translate(px, py); ctx.rotate(sud); ctx.scale(k, k); const P = { c: ctx, seed: 5.3, amp: 1.6 };
+    const leher = [[-58, -70], [58, -70], [54, 240], [-54, 240]], kepala = [[-94, -196], [94, -196], [90, -150], [60, -66], [-60, -66], [-90, -150]];
+    isi(P, leher, '#2b2a2c'); arsir(P, leher, { gap: 15, sudut: 0, a: 0.55, warna: '#0d0c0d' }); gar(P, leher, { tutup: true, w: 7, warna: '#0a0908' });
+    isi(P, kepala, '#3a383a'); arsir(P, kepala, { gap: 14, sudut: 1.57, a: 0.4, warna: '#0d0c0d' }); gar(P, kepala, { tutup: true, w: 8, warna: '#0a0908' });
+    isi(P, kotak(-64, -72, 128, 20), '#8f2b24'); gar(P, kotak(-64, -72, 128, 20), { tutup: true, w: 5, warna: '#0a0908' }); // gelang merah, senada cap
+    isi(P, bulat(0, -8, 15, 21, 12), '#8f2b24'); gar(P, bulat(0, -8, 15, 21, 12), { tutup: true, w: 5, warna: '#0a0908' });
+    gar(P, [[-50, -44], [-47, 230]], { w: 3, warna: '#8d877c' }); gar(P, [[-84, -184], [-82, -152], [-55, -76]], { w: 3, warna: '#8d877c' }); // kilau tepi
+    ctx.globalAlpha = 0.25 + 0.75 * so.nyala; isi(P, bulat(0, -198, 92, 19, 20), TINT[warna]); isi(P, bulat(0, -198, 60, 11, 16), '#ffffff'); ctx.globalAlpha = 1; gar(P, bulat(0, -198, 92, 19, 20), { tutup: true, w: 6, warna: '#0a0908' });
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = so.nyala; ctx.fillStyle = G.gradRadial(ctx, 0, -205, 8, 190, [[0, rgba(0.5)], [0.4, rgba(0.14)], [1, rgba(0)]]); ctx.fillRect(-200, -405, 400, 400); ctx.restore();
   }
 
   A.senter = {
@@ -413,6 +436,7 @@
       ctx.fillStyle = G.gradRadial(ctx, so.x, so.y, 10, so.r * 1.15, [[0, `rgba(${g[0]},${g[1]},${g[2]},0.14)`], [1, `rgba(${g[0]},${g[1]},${g[2]},0)`]]); ctx.fillRect(so.x - so.r * 1.2, so.y - so.r * 1.2, so.r * 2.4, so.r * 2.4);
       const rr = M.acak(4242); for (let i = 0; i < 46; i++) { const a0 = rr() * 6.28, d0 = Math.sqrt(rr()) * so.r * 0.95, sp = 0.15 + rr() * 0.35; const dx = so.x + Math.cos(a0 + t * sp * 0.4) * d0, dy = so.y + Math.sin(a0 * 1.3 + t * sp * 0.5) * d0 - ((t * 14 * sp) % 40); ctx.fillStyle = `rgba(255,250,235,${0.1 + rr() * 0.22})`; ctx.fillRect(dx, dy, 2.2 + rr() * 2, 2.2 + rr() * 2); }
       ctx.restore();
+      const fk = A.senter.fokus(env, d); gambarSenter(ctx, so, warna, (fk && fk.s) || 1);
       // lebur masuk dari hitam (adegan pertama) dan keluar ke hitam (adegan terakhir)
       const ads = env.story.adegan; const i = env.ad._i; const lt = env.lt;
       if (i === ads.length - 1) { const k = inv(env.dur - 1.9, env.dur, lt); if (k > 0) { ctx.save(); ctx.fillStyle = `rgba(0,0,0,${k})`; ctx.fillRect(-300, -300, 1680, 2520); ctx.restore(); } }

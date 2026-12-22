@@ -103,8 +103,8 @@ function sutradarai(kalimat) {
     const balik = berdua && (sig === sebelum.sig ? !sebelum.balik : false); const pos = berdua ? (balik ? [0.7, 0.3] : [0.3, 0.7]) : [0.5];
     const gambar = daftar.map((b, q) => {
       const o = { jenis: b.jenis, x: pos[q], y: 0.5 };
-      if (b.jenis === 'penjaga') { o.bentuk = b.bentuk || 'lelaki'; o.pose = q === 0 || !berdua || daftar[0].jenis !== 'penjaga' ? (pose || ['berdiri', 'menoleh', 'beku'][i % 3]) : 'berdiri'; o.skala = berdua ? 0.88 : shot === 'dekat' ? 1.45 : 1.1; if (o.x > 0.5) o.balik = true; }
-      else o.skala = berdua ? 0.82 : shot === 'dekat' ? 1.35 : shot === 'lebar' ? 1.0 : 1.15;
+      if (b.jenis === 'penjaga') { o.bentuk = b.bentuk || 'lelaki'; o.pose = q === 0 || !berdua || daftar[0].jenis !== 'penjaga' ? (pose || ['berdiri', 'menoleh', 'beku'][i % 3]) : 'berdiri'; o.skala = berdua ? 0.98 : shot === 'dekat' ? 1.6 : 1.3; if (o.x > 0.5) o.balik = true; }
+      else o.skala = berdua ? 0.9 : shot === 'dekat' ? 1.45 : shot === 'lebar' ? 1.2 : 1.32;
       ['jam', 'pasang', 'n', 'bayang'].forEach((f) => { if (b[f] != null) o[f] = b[f]; });
       return o;
     });

@@ -41,7 +41,7 @@ function renderSampul(M, story, keluar) {
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = M.teks.font(fit.u, 'mesin'); ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(4,3,2,.9)'; ctx.fillStyle = '#F3E6C8';
     fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(540, yt + (i - (n - 1) / 2) * lh); ctx.rotate(i % 2 ? 0.008 : -0.008); ctx.strokeText(b, 0, 0); ctx.fillText(b, 0, 0); ctx.restore(); });
     ctx.restore();
-    M.gambarStempel(ctx, (story.channel || 'Sorot Misteri').toUpperCase(), 'SENTER', 540, 1430, { alpha: 0.95, skala: 1.1, tengah: true });
+    M.gambarStempel(ctx, (story.channel || 'Sorot Misteri').toUpperCase(), 'SENTER', 46, 1500, { alpha: 0.95, skala: 1 });
     fs.writeFileSync(keluar, c.toBuffer('image/jpeg', 90)); return;
   }
   // gelapkan & tulis judul sampul

@@ -235,6 +235,7 @@ ATURAN SUTRADARA:
 // Gaya "Senter": cerita seram yang disorot senter di ruang gelap (visual goresan tinta). Naskah, suara, dan SFX sama dengan Bayang.
 PROFIL.senter = Object.assign({}, PROFIL.bayang, {
   nama: 'senter', label: 'HOROR PENDEK', channel: 'Sorot Misteri', akhiranJudul: ' | Sorot Misteri', tagarWajib: 'sorotmisteri', visual: 'senter', warnaLabel: '#8A1C1C',
+  targetKata: 150, durasiMaks: 88, // detik; keputusan pemilik 22 Des 2026 (di atas 90 dtk bisa ditolak Facebook)
   persona: `Kamu pencerita horor untuk akun video pendek "Sorot Misteri". Satu narator membacakan ceritamu dengan suara tenang. Ini BUKAN komedi.
 PENONTON memutuskan lanjut atau menggeser layar dalam tiga detik. Kalimat pertama harus langsung aneh. Sesudah itu tiap dua atau tiga kalimat harus muncul hal baru yang membuat orang ingin tahu lanjutannya; tidak boleh ada kalimat pengisi.
 Gaya bahasa: BAHASA TUTUR SEHARI-HARI, seperti orang bercerita ke temannya di warung kopi. DILARANG kata sastra atau berat (misalnya mencekam, membekukan, pekat, merayap, menyelimuti, kelam, hampa, temaram, anyir, lirih, bergema), DILARANG perumpamaan berbunga-bunga. Satu kalimat satu kejadian atau satu fakta. Campur kalimat sangat pendek (3-5 kata) dengan yang sedang; maksimal 15 kata.

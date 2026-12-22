@@ -301,7 +301,7 @@ function ratakanCerita(n, prof) {
   n.judulSampul = String(n.judulSampul).split(/\s+/).slice(0, 6).join(' ');
   if (!n.caption) n.caption = n.judul;
   const totalKata = kalimat.reduce((a, k) => a + k.teks.split(' ').length, 0);
-  if (totalKata < 150) catatan.push('cerita pendek: ' + totalKata + ' kata');
+  if (totalKata < (prof.targetKata ? prof.targetKata * 0.85 : 150)) catatan.push('cerita pendek: ' + totalKata + ' kata');
   if (totalKata > 270) catatan.push('cerita panjang: ' + totalKata + ' kata (perkiraan > 135 dtk)');
   return { naskah: n, catatan, totalKata };
 }
@@ -475,7 +475,7 @@ function periksaStruktur(j, kata) {
   // dialog panjang: ucapan tokoh (sesudah kata ucap) maksimal 12 kata
   kalimat.forEach((k, i) => { const p = k.split(KATA_UCAP); if (p.length >= 3) { const n = katakan(p.slice(2).join(' ')).length; if (n > 12) m.push(`kalimat ${i + 1}: ucapan tokoh ${n} kata, maksimal 12`); } });
   // perkiraan durasi narator cerita (±1,8 kata/dtk termasuk jeda, terukur 19 Des): 85-130 dtk
-  const dtk = total / 2.03; if (dtk > 135) m.push(`perkiraan durasi ${Math.round(dtk)} dtk, terlalu panjang`); // terukur 22 Des: 2,03 kata/dtk
+  if (total > kata * 1.1) m.push(`cerita ${total} kata, paling banyak ${Math.round(kata * 1.08)} kata supaya video di bawah 90 detik`); // terukur 22 Des: ±1,87 kata/dtk termasuk jeda
   return Array.from(new Set(m));
 }
 
@@ -493,7 +493,7 @@ POLA CERITA KALI INI (wajib diikuti, supaya tiap video terasa berbeda): ${pola.n
 ` : ''}
 Kerjakan dalam SATU jawaban, urut:
 1. "kerangka" (rencana internal, tidak dibacakan): tokoh_utama (aku, satu kalimat siapa), tokoh_lain (maksimal dua), lokasi (satu atau dua tempat saja), konflik (satu), aturan (inti kejanggalan atau larangannya, satu kalimat), sebab_akibat (5-8 kejadian; tiap kejadian SEBAB kejadian berikutnya, bukan sekadar urutan), twist (apa yang sebenarnya terjadi), penjelasan_ulang (dua kalimat: bagaimana twist menjelaskan ulang kejadian sebelumnya), petunjuk (minimal dua; tiap petunjuk: nomor "kalimat" di cerita akhir tempat petunjuk ditanam, "benda" satu atau dua kata yang tertulis persis di kalimat itu; minimal satu benda petunjuk disebut lagi saat pembalikan, "arti" maknanya setelah twist).
-2. "fase": cerita ±${kata} kata (${kata - 20} sampai ${kata + 20}), dibagi enam fase berurutan dengan anggaran kata:
+2. "fase": cerita ±${kata} kata (${kata - 10} sampai ${kata + 10}, jangan lebih), dibagi enam fase berurutan dengan anggaran kata:
 ${anggaran}
    Tiap fase berisi "kalimat" (tiap kalimat maksimal 15 kata). Petunjuk harus terasa biasa saat pertama muncul, bukan diberi tanda.
 3. "judul": dua sampai empat kata dari benda atau aturan inti, muncul minimal dua kali di cerita. "hookLayar": 3 sampai 8 kata untuk tulisan besar di layar pada detik pertama, isinya larangan atau kejanggalan paling aneh (contoh bentuk: Jangan hitung orang di pos ronda), jangan membocorkan akhir. "caption": satu kalimat yang membuat orang ingin berkomentar, tanpa membocorkan akhir.
@@ -515,7 +515,7 @@ async function tulisCeritaStruktur(prof, ide, kata, log, setelan = {}) {
   let masalah = periksaStruktur(j, kata);
   riwayat.push({ tahap: 'tulis', masalah: masalah.length, periksa: j.periksa || null });
   log(`validator kode: ${masalah.length ? masalah.length + ' masalah' : 'lolos'}`);
-  const ringan = masalah.length === 1 && /^jumlah (kata|kalimat)/.test(masalah[0]) && ratakanFase(j).kalimat.join(' ').split(' ').length >= 150; // satu catatan ringan tidak sepadan dengan satu panggilan kuota
+  const ringan = masalah.length === 1 && /^jumlah (kata|kalimat)/.test(masalah[0]) && ratakanFase(j).kalimat.join(' ').split(' ').length >= kata * 0.85; // satu catatan ringan tidak sepadan dengan satu panggilan kuota
   if (masalah.length && !ringan) {
     const lama = ratakanFase(j);
     const pf = `Perbaiki cerita horor lisan Indonesia ini. Pertahankan ide, aturan, twist, dan bentuk JSON yang sama persis (kerangka, fase, judul, hookLayar, caption, periksa). Ubah HANYA yang bermasalah; perbarui nomor kalimat petunjuk bila urutan berubah (nomor dihitung dari kalimat pertama cerita).

@@ -39,7 +39,7 @@ function aksiKalimat(teks) {
 }
 
 /** Isi aksi tiap kalimat dari teks bila Gemini/penulis tidak menyebutkannya. Mengubah array di tempat. */
-function lengkapiAksi(kalimat, anggaran = 11) {
+function lengkapiAksi(kalimat, anggaran = 7) {
   kalimat.forEach((k) => { const dariTeks = aksiKalimat(k.teks); if (dariTeks.length || !Array.isArray(k.aksi)) k.aksi = dariTeks; });
   return batasiKejadian(kalimat, anggaran);
 }
@@ -49,7 +49,7 @@ const PRIORITAS = { berhenti: 3, ketuk: 3, dering: 3, denting: 2, getar: 1 };
  * Anggaran jeda: tiap kejadian menambah jeda hening di video. Terlalu banyak membuat video melewati batas durasi dan
  * membosankan. Yang dipertahankan: prioritas tertinggi dulu (kaset berhenti, ketukan), sisanya sampai anggaran (detik) habis.
  */
-function batasiKejadian(kalimat, anggaran = 11, dasar = 0.8) {
+function batasiKejadian(kalimat, anggaran = 7, dasar = 0.8) {
   const biaya = (k) => Math.max(0, butuhCelah(k.aksi) + 0.2 - dasar);
   const calon = kalimat.map((k, i) => ({ i, p: Math.max(0, ...(k.aksi || []).map((e) => PRIORITAS[e.jenis] || 0)), c: biaya(k) })).filter((x) => x.c > 0);
   calon.sort((a, b) => b.p - a.p || a.i - b.i);
