@@ -40,7 +40,7 @@ function renderSampul(M, story, keluar) {
     ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = M.teks.font(fit.u, 'mesin'); ctx.fillStyle = '#E6D8BC'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 16;
     fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(540, 880 + (i - (fit.baris.length - 1) / 2) * fit.u * 1.22); ctx.rotate(i % 2 ? 0.008 : -0.008); ctx.fillText(b, 0, 0); ctx.restore(); });
     ctx.restore();
-    M.gambarStempel(ctx, (story.labelKonten || 'HOROR PENDEK').toUpperCase(), (story.channel || 'Tersorot').toUpperCase(), 431, 1330, { alpha: 0.92, skala: 1 });
+    M.gambarStempel(ctx, (story.labelKonten || 'HOROR PENDEK').toUpperCase(), (story.channel || 'Sorot Misteri').toUpperCase(), 540, 1330, { alpha: 0.92, skala: 1, tengah: true });
     fs.writeFileSync(keluar, c.toBuffer('image/jpeg', 90)); return;
   }
   // gelapkan & tulis judul sampul

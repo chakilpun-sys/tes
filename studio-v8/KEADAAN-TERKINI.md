@@ -15,7 +15,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran: `RIWAYAT.md` (riwayat), 
 ## Senter (Dev 1)
 - Selesai di main: SFX dan suara narator (v8.14.2), waktu kata lewat Whisper.
 - Dinilai pemilik: suara, jeda, intonasi "lumayan" (TTS gratis tidak bisa berbisik/tertawa).
-- Di main sejak 22 Des 2026 (digabung atas izin pemilik): jalur naskah manual (`setelan.naskahFile`), nama/label "Tersorot" / "HOROR PENDEK", sosok penjaga + benda baru (tulisan, denah, teras), suara dari kejadian layar (ketukan, kaset berhenti, ponsel bergetar) yang dibunyikan di celah hening narasi (`pipeline/kejadian.js`), latar bertingkat, stempel dan font mesin tik. Pemilik menilai suara dan video uji "sudah bagus, lebih layak".
+- Di main sejak 22 Des 2026 (digabung atas izin pemilik): jalur naskah manual (`setelan.naskahFile`), nama "Sorot Misteri" (akun FB, YouTube, TikTok sudah dibuat pemilik, nick @sorotmisterisenter), label "HOROR PENDEK", sosok penjaga + benda baru (tulisan, denah, teras), suara dari kejadian layar (ketukan, kaset berhenti, ponsel bergetar) yang dibunyikan di celah hening narasi (`pipeline/kejadian.js`), latar bertingkat, stempel dan font mesin tik. Pemilik menilai suara dan video uji "sudah bagus, lebih layak".
 - Berlaku untuk naskah apa pun: kejadian dikenali dari teks kalimat; anggaran jeda maks ~11 dtk per video.
 - Belum: jalur Gemini-direktur dengan prompt baru belum diuji (kuota reset ~15.00 WIB), naskah tahap 3 (cabang `fitur/gaya-senter`, belum diuji video nyata), autopilot Senter (butuh izin pemilik terpisah, belum diaktifkan). Menunggu: ketajaman naskah (alur, cerita, pilihan kata).
 

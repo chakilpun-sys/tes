@@ -234,7 +234,7 @@ ATURAN SUTRADARA:
 
 // Gaya "Senter": cerita seram yang disorot senter di ruang gelap (visual goresan tinta). Naskah, suara, dan SFX sama dengan Bayang.
 PROFIL.senter = Object.assign({}, PROFIL.bayang, {
-  nama: 'senter', label: 'HOROR PENDEK', channel: 'Tersorot', akhiranJudul: ' | Tersorot', tagarWajib: 'tersorot', visual: 'senter', warnaLabel: '#8A1C1C',
+  nama: 'senter', label: 'HOROR PENDEK', channel: 'Sorot Misteri', akhiranJudul: ' | Sorot Misteri', tagarWajib: 'sorotmisteri', visual: 'senter', warnaLabel: '#8A1C1C',
   panduan: `PANDUAN ADEGAN (tiap "bagian" = satu adegan 8-14 detik, tampil sambil narasi bagian itu dibacakan). Penonton memegang senter di ruang gelap: lingkaran cahaya menyingkap gambar goresan tinta di atas kertas. Tidak ada tokoh bermuka; hanya benda dan tanda.
 BENDA (jenis): pintu (pintu kayu, ada celah terang di bawah), gagang (gagang pintu close-up, turun sendiri), kendi, tali (opsi simpul 1-12), jam (jam dinding), dipan, jendela, lorong, pohon (beringin dengan akar menjuntai), kursi, sandal (opsi pasang 1-7, yang terakhir kecil dan basah), tangan (menjulur), mata (mata menyala), lampu (teplok), jejak (jejak kaki basah), ponsel (layar menyala dan bergetar), mangkuk (berasap, sendok bergerak), sumur, rumah (rumah kampung, jendela menyala), cermin, daun (kebun pisang), tangga, sapu, bayangan (sosok tinggi hitam bermata putih, hanya untuk puncak teror), penjaga (sosok manusia bersiluet tanpa wajah; opsi pose: berdiri, mendekat, mundur, beku, duduk, menoleh), tulisan (catatan atau label bertulisan coretan), denah (denah rumah, satu ruang yang hilang bertanda tanya merah), teras (undakan teras dengan lampu mati).
 Tiap benda: {"jenis","x" (0.2-0.8),"y" (0.35-0.65),"skala" (0.6-1.5; benda tunggal 1.0-1.4)}. Maksimal 3 benda per adegan. Benda yang disebut narasi harus tampil.
@@ -256,7 +256,7 @@ ATURAN SUTRADARA:
   "judul": "judul pendek 2-4 kata (pakai judul cerita final)",
   "judulSampul": "sama dengan judul",
   "caption": "caption 1-2 kalimat misterius + 4-6 tagar",
-  "tagar": ["tersorot", "horor", "..."],
+  "tagar": ["sorotmisteri", "horor", "..."],
   "bagian": [
     { "adegan": { "cahaya": "hangat", "shot": "lebar", "sorot": "menyapu",
         "benda": [{ "jenis": "pohon", "x": 0.5, "y": 0.5, "skala": 1.1 }, { "jenis": "tali", "x": 0.3, "y": 0.5, "skala": 0.9, "simpul": 7 }],
