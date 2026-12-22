@@ -8,7 +8,10 @@
 'use strict';
 const { buatTeks } = require('./gemini');
 
-const VERSI_PROMPT = 'v8.2';
+const VERSI_PROMPT = 'v8.3';
+/** Tanggal hari ini (WIB) untuk penulis: tanpa ini model menebak tahun dan salah menghitung jarak waktu (kasus BBM 20 Des 2026: "dua tahun ke depan"). */
+const hariIni = (t = Date.now()) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(t));
+const infoWaktu = () => `HARI INI: ${hariIni()}. Semua jarak waktu (berapa hari/bulan/tahun lagi, sudah lewat atau belum) WAJIB dihitung dari tanggal ini. Kalau tidak yakin, sebut tanggalnya saja, jangan sebut jaraknya.`;
 // Durasi gaya cerita panjang: target 90-120 dtk (±2,0 kata/dtk termasuk jeda), batas keras 170 dtk (Shorts maks 3 menit). Satir tidak memakai ini.
 const KATA_CERITA = 215;
 
@@ -41,14 +44,19 @@ const PANDUAN_ADEGAN = `DAFTAR TEMPLAT ADEGAN (pilih satu per kalimat di "adegan
 - banding: atas vs bawah (mis. HARAPAN vs KENYATAAN). arahan: kiri{judul, teks, kostum, benda, pose, ekspresi}, kanan{...}.
 - kutipan: kartu kutipan besar. arahan: kutipan (rekaan, maks 18 kata), sumber (WAJIB generik, mis. "pejabat fiktif"), tokoh[1].
 - reaksi: wajah close-up kaget/marah + teks besar. HANYA untuk punchline. arahan: tokoh[1] dengan ekspresi kuat, teksLayar (1-2 kata, mis. "HAH?!").
-- teks: tipografi kinetik besar. arahan: teksLayar (maks 5 kata). Bagus untuk penegasan atau penutup.
+- teks: tulisan besar + tokoh utama menatap penonton. arahan: teksLayar (maks 5 kata), benda[1]. Bagus untuk penutup.
+- chat: grup obrolan keluarga/teman/kantor. arahan: judul (nama grup), komentar[3-5 pesan pendek yang saling menyahut, maks 7 kata]. Cocok untuk rencana, alasan, janji, drama keluarga.
+- kalender: lembar tanggal berganti. arahan: kalender{bulan:"DESEMBER 2026", dari:23, ke:31, keterangan}. HANYA untuk tanggal yang benar menurut FAKTA dan HARI INI.
+- timbangan: dua hal ditimbang, satu lebih berat. arahan: judul, kiri{judul, benda}, kanan{judul, benda}, berat:"kiri"|"kanan". Cocok untuk perbandingan lucu, bukan data.
 KOSTUM: pejabat, pejabat_batik, pengusaha, crazy_rich, warga, emak, netizen, ojol, pedagang, karyawan, mahasiswa, petani, guru, presenter, presenter_hijab
-LATAR: jalan_kota, pasar, warung_kopi, kantor_pemerintah, gedung_dpr (HANYA bila topik soal DPR), ruang_rapat, ruang_tamu, dapur, spbu, bank_atm, sekolah, bursa (saham/kripto), desa_sawah, rumah_mewah
+LATAR: jalan_kota, pasar, warung_kopi, kantor_pemerintah, gedung_dpr (HANYA bila topik soal DPR), ruang_rapat, ruang_tamu, dapur, spbu, bank_atm, sekolah, bursa (saham/kripto), desa_sawah, rumah_mewah, kamar, minimarket, stadion, kantor, stasiun
 WAKTU: siang, sore, malam, hujan
 POSE: diam, bicara, tunjuk, tunjuk_atas, tunjuk_penonton, angkat_bahu, pinggang, panik, dada, tepuk_jidat, dadah, pegang_hp, pegang_mic, sedekap, sorak, hitung_uang, tangan_terbuka, pegang_kertas, mikir
 EKSPRESI: netral, senang, sombong, kaget, sedih, marah, bingung, panik, licik, lelah
-BENDA: uang, lembar_uang, koin, hp, dokumen, tabung_gas, galon, karung_beras, cabai, tv_berita, palu, koper, kalkulator, jam_dinding, megafon, label_harga, layar_harga_merah, kardus, mobil, motor, bendera, piala, kursi_empuk, gelas_kopi, ember, grafik_turun, toga, rumah, dompet, laptop, roket, api
+BENDA: uang, lembar_uang, koin, hp, dokumen, tabung_gas, galon, karung_beras, cabai, tv_berita, palu, koper, kalkulator, jam_dinding, megafon, label_harga, layar_harga_merah, kardus, mobil, motor, bendera, piala, kursi_empuk, gelas_kopi, ember, grafik_turun, toga, rumah, dompet, laptop, roket, api, ${require('../mesin/satir-benda').NAMA.join(', ')}
 ATURAN SUTRADARA:
+- Gambar harus menunjukkan yang DIUCAPKAN: bila kalimat menyebut benda atau tempat, pilih benda/latar itu. Jangan pakai latar yang sama dua kali dalam satu video.
+- Penonton hanya menonton sekali: tulisan di layar pendek, satu lelucon per adegan.
 - Variasi: minimal 5 templat berbeda per video, jangan pakai templat yang sama lebih dari 2 kalimat berturut-turut.
 - Kalimat 1 (hook) paling sering cocok: studio_berita, headline, angka, atau reaksi.
 - Pose dan ekspresi harus berganti tiap kalimat supaya gambar hidup. Tokoh yang "bicara": tandai bicara:true (mulutnya bergerak mengikuti narasi).
@@ -70,7 +78,7 @@ const CONTOH_JSON = `{
 /** Langkah 1: riset fakta. */
 async function riset(topik) {
   const dasar = [topik.judul, topik.ringkas, ...(topik.cuplikan || [])].filter(Boolean).join('\n- ');
-  const prompt = `Topik berita Indonesia yang sedang ramai:\n- ${dasar}\n\nCari dan rangkum FAKTA TERBARU tentang topik ini dalam 5-8 poin singkat (bahasa Indonesia):\n- apa yang terjadi, kapan, siapa pihak yang terlibat (sebut jabatan/lembaga),\n- angka-angka penting,\n- kenapa publik ramai membicarakannya / reaksi warganet,\n- hal yang ironis atau kontradiktif dari situasinya.\nJangan beropini. Jika ragu sebuah fakta benar, jangan tulis. Akhiri dengan baris "SENSITIF: ya/tidak" (ya bila menyangkut korban, anak, bencana, kekerasan, SARA).`;
+  const prompt = `${infoWaktu()}\nTopik berita Indonesia yang sedang ramai:\n- ${dasar}\n\nCari dan rangkum FAKTA TERBARU tentang topik ini dalam 5-8 poin singkat (bahasa Indonesia):\n- apa yang terjadi, kapan, siapa pihak yang terlibat (sebut jabatan/lembaga),\n- angka-angka penting,\n- kenapa publik ramai membicarakannya / reaksi warganet,\n- hal yang ironis atau kontradiktif dari situasinya.\nJangan beropini. Jika ragu sebuah fakta benar, jangan tulis. Akhiri dengan baris "SENSITIF: ya/tidak" (ya bila menyangkut korban, anak, bencana, kekerasan, SARA).`;
   try {
     const r = await buatTeks(prompt, { cari: true, suhu: 0.2, maks: 2048 });
     return { fakta: r.teks, model: r.model, cara: 'pencarian' };
@@ -96,6 +104,8 @@ const bentukAcak = () => BENTUK_CERITA[Math.floor(Math.random() * BENTUK_CERITA.
 async function tulisCalon(topik, fakta, setelan = {}) {
   const kata = setelan.targetKata || 80;
   const prompt = `${PERSONA}
+
+${infoWaktu()}
 
 TOPIK: ${topik.judul}
 FAKTA (sumber kebenaran, jangan menambah fakta baru):
@@ -148,6 +158,8 @@ ${PANDUAN_ADEGAN}
 
 ${aturanVisual(topik, setelan)}
 
+${infoWaktu()}
+
 TOPIK: ${topik.judul}
 FAKTA:
 ${fakta}
@@ -177,10 +189,12 @@ function periksaBahasa(n) {
   return KATA_BERAT_SATIR.filter((w) => new RegExp('(^|[^a-z])' + w + '(?![a-z])', 'i').test(teks));
 }
 /** Satu perbaikan: tulis ulang kalimat saja (adegan tetap) bila masih ada kata berat. Gagal = naskah dipakai apa adanya. */
-async function ringankanBahasa(n, berat, log) {
+/** Ungkapan jarak waktu dalam tahun yang rawan salah hitung ("dua tahun ke depan", "lima tahun lebih awal"). */
+function waktuRawan(n) { const t = (n.kalimat || []).map((k) => (typeof k === 'string' ? k : k.teks)).join(' '); return Array.from(new Set((t.match(/(?<![a-z])(se|satu |dua |tiga |empat |lima |enam |tujuh |delapan |sembilan |sepuluh )tahun (ke depan|lagi|lebih awal|lebih cepat|mendatang|yang lalu|lalu)/gi) || []).map((x) => x.toLowerCase()))); }
+async function ringankanBahasa(n, berat, log, waktu = []) {
   const kal = n.kalimat.map((k) => k.teks);
   const prompt = `Tulis ulang kalimat-kalimat ini dengan bahasa Indonesia SANGAT RINGAN, seperti ngobrol di warung. Jumlah kalimat HARUS sama (${kal.length}), urutan sama, lelucon dan maknanya sama, tiap kalimat maksimal 14 kata, kalimat pertama maksimal 8 kata, kalimat terakhir tetap pertanyaan.
-Ganti kata atau kiasan berat ini dengan kata sehari-hari: ${berat.join(', ')}. Jangan pakai kiasan berbunga, jangan pakai kata yang butuh dibaca dua kali.
+${berat.length ? `Ganti kata atau kiasan berat ini dengan kata sehari-hari: ${berat.join(', ')}. ` : ''}${waktu.length ? `${infoWaktu()} Periksa hitungan waktu ini: ${waktu.join('; ')}. Kalau salah, betulkan; kalau ragu, hilangkan jaraknya. ` : ''}Jangan pakai kiasan berbunga, jangan pakai kata yang butuh dibaca dua kali.
 KALIMAT:
 ${kal.map((t, i) => `${i + 1}. ${t}`).join('\n')}
 Jawab JSON: {"kalimat":["...","..."]}`;
@@ -596,8 +610,9 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   const sd = await sutradarai(topik, rs.fakta, cl.calon, setelan);
   let p = periksa(sd.naskah);
   let berat = periksaBahasa(p.naskah);
-  if (berat.length) { log('bahasa masih berat (' + berat.join(', ') + '), ditulis ulang sekali…'); p.naskah = await ringankanBahasa(p.naskah, berat, log); p = periksa(p.naskah); berat = periksaBahasa(p.naskah); p.catatan.push(berat.length ? 'bahasa masih berat: ' + berat.join(', ') : 'bahasa diringankan otomatis'); }
+  const waktu = waktuRawan(p.naskah);
+  if (berat.length || waktu.length) { log((berat.length ? 'bahasa masih berat (' + berat.join(', ') + ') ' : '') + (waktu.length ? 'hitungan waktu diperiksa (' + waktu.join(', ') + ') ' : '') + 'ditulis ulang sekali…'); p.naskah = await ringankanBahasa(p.naskah, berat, log, waktu); p = periksa(p.naskah); berat = periksaBahasa(p.naskah); p.catatan.push(berat.length ? 'bahasa masih berat: ' + berat.join(', ') : 'bahasa diringankan otomatis'); }
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { hariIni, waktuRawan, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };

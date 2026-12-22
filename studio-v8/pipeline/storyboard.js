@@ -8,14 +8,15 @@
 
 const { KEJADIAN, ANTAR, BATAS_GESER } = require('./kejadian');
 
-const TEMPLAT = ['benda_bicara', 'studio_berita', 'dialog', 'podium', 'grafik', 'angka', 'hp_komentar', 'headline', 'reaksi', 'banding', 'kerumunan', 'daftar', 'lokasi', 'kutipan', 'teks'];
+const TEMPLAT = ['benda_bicara', 'studio_berita', 'dialog', 'podium', 'grafik', 'angka', 'hp_komentar', 'headline', 'reaksi', 'banding', 'kerumunan', 'daftar', 'lokasi', 'kutipan', 'teks', 'chat', 'kalender', 'timbangan'];
 const KOSTUM = ['pejabat', 'pejabat_batik', 'warga', 'netizen', 'emak', 'pedagang', 'karyawan', 'mahasiswa', 'ojol', 'presenter', 'presenter_hijab', 'crazy_rich', 'petani', 'guru', 'pengusaha'];
-const LATAR = ['studio_berita', 'jalan_kota', 'pasar', 'warung_kopi', 'kantor_pemerintah', 'gedung_dpr', 'ruang_rapat', 'ruang_tamu', 'dapur', 'spbu', 'bank_atm', 'sekolah', 'bursa', 'desa_sawah', 'rumah_mewah', 'kuburan', 'polos', 'sinar'];
+const LATAR = ['studio_berita', 'jalan_kota', 'pasar', 'warung_kopi', 'kantor_pemerintah', 'gedung_dpr', 'ruang_rapat', 'ruang_tamu', 'dapur', 'spbu', 'bank_atm', 'sekolah', 'bursa', 'desa_sawah', 'rumah_mewah', 'kamar', 'minimarket', 'stadion', 'kantor', 'stasiun', 'kuburan', 'polos', 'sinar'];
+const SATIR = require('../mesin/satir-benda');
 const POSE = ['diam', 'bicara', 'tunjuk', 'tunjuk_atas', 'tunjuk_penonton', 'angkat_bahu', 'pinggang', 'panik', 'dada', 'tepuk_jidat', 'dadah', 'pegang_hp', 'pegang_mic', 'sedekap', 'sorak', 'hitung_uang', 'tangan_terbuka', 'pegang_kertas', 'mikir'];
 const EKSPRESI = ['netral', 'senang', 'sombong', 'kaget', 'sedih', 'marah', 'bingung', 'panik', 'licik', 'lelah'];
 const BENDA = ['uang', 'lembar_uang', 'koin', 'hp', 'mikrofon', 'dokumen', 'tabung_gas', 'galon', 'karung_beras', 'cabai', 'tv_berita', 'palu', 'koper', 'kalkulator', 'jam_dinding', 'megafon', 'label_harga', 'layar_harga_merah', 'kardus', 'mobil', 'motor', 'bendera', 'piala', 'kursi_empuk', 'gelas_kopi', 'ember', 'papan_tanda', 'grafik_turun', 'toga', 'rumah', 'dompet', 'laptop', 'roket', 'api'];
 const BENDA_BARU = ['kasur', 'bantal', 'sikat_gigi', 'panci', 'sandal', 'kipas_angin', 'kulkas', 'rice_cooker', 'remote_tv', 'jam_weker', 'charger', 'dispenser', 'pocong', 'kuntilanak'];
-const BENDA_SEMUA = BENDA.concat(BENDA_BARU);
+const BENDA_SEMUA = BENDA.concat(BENDA_BARU, SATIR.NAMA);
 /** Templat yang boleh dipakai profil Benda Bicara (sisanya diubah ke benda_bicara). */
 const TEMPLAT_BENDA = ['benda_bicara', 'hp_komentar', 'daftar', 'angka', 'teks', 'headline', 'grafik'];
 const KAMERA = ['dorong', 'geser_kiri', 'tarik_dekat', 'geser_kanan', 'statis'];
@@ -79,8 +80,10 @@ function rapikanData(templat, a) {
   }
   if (a.grafik && typeof a.grafik === 'object') d.grafik = { arah: a.grafik.arah === 'naik' ? 'naik' : 'turun', label: potongKata(a.grafik.label, 4), nilai: potongKata(a.grafik.nilai, 1) };
   for (const sisi of ['kiri', 'kanan']) if (a[sisi] && typeof a[sisi] === 'object') {
-    const s = a[sisi]; d[sisi] = { judul: potongKata(s.judul, 3), teks: potongKata(s.teks, 8), kostum: s.kostum ? pilih(s.kostum, KOSTUM, ALIAS.kostum, 'warga') : undefined, benda: s.benda ? pilih(s.benda, BENDA, ALIAS.benda, undefined) : undefined, pose: pilih(s.pose, POSE, null, undefined), ekspresi: pilih(s.ekspresi, EKSPRESI, null, undefined) };
+    const s = a[sisi]; d[sisi] = { judul: potongKata(s.judul, 3), teks: potongKata(s.teks, 8), kostum: s.kostum ? pilih(s.kostum, KOSTUM, ALIAS.kostum, 'warga') : undefined, benda: s.benda ? pilih(s.benda, BENDA.concat(SATIR.NAMA), ALIAS.benda, undefined) : undefined, pose: pilih(s.pose, POSE, null, undefined), ekspresi: pilih(s.ekspresi, EKSPRESI, null, undefined) };
   }
+  if (templat === 'kalender') { const k = (a.kalender && typeof a.kalender === 'object') ? a.kalender : {}; const n = (v, b) => { const x = parseInt(v, 10); return x >= 1 && x <= 31 ? x : b; }; d.kalender = { bulan: potongKata(k.bulan || a.judul || 'BULAN INI', 3), dari: n(k.dari, 1), ke: n(k.ke, 31), keterangan: potongKata(k.keterangan, 6) }; }
+  if (templat === 'timbangan') { d.berat = a.berat === 'kiri' ? 'kiri' : 'kanan'; d.kiri = d.kiri || { judul: 'INI' }; d.kanan = d.kanan || { judul: 'ITU' }; }
   if (a.balon && a.balon.teks) d.balon = { i: Math.min(2, Math.max(0, Number(a.balon.tokoh) || 0)), teks: potongKata(a.balon.teks, 6) };
   // pengaman per templat
   if (templat === 'dialog' && d.tokoh.length < 2) { while (d.tokoh.length < 2) d.tokoh.push(rapikanTokoh({ kostum: d.tokoh.length ? 'warga' : 'pejabat' }, d.tokoh.length)); }
@@ -338,12 +341,32 @@ function bangun(naskah, waktu, opsi = {}) {
     if (boleh && !boleh.includes(templat)) templat = 'benda_bicara';
     const ar = (k.arahan && typeof k.arahan === 'object') ? k.arahan : {};
     const akhir = grup[grup.length - 1];
-    const maks = ['dialog', 'daftar', 'hp_komentar', 'kerumunan', 'banding'].includes(templat) ? 3 : 2;
+    const maks = ['dialog', 'daftar', 'hp_komentar', 'chat', 'kerumunan', 'banding'].includes(templat) ? 3 : 2;
     const durGabung = akhir && waktu.kalimat[i] && waktu.kalimat[akhir.kalimat[0]] ? waktu.kalimat[i].selesai - waktu.kalimat[akhir.kalimat[0]].mulai : 0;
     const batasDetik = ['dialog', 'daftar', 'hp_komentar', 'banding'].includes(templat) ? 7.5 : 5.2;
     const lanjut = !opsi.dialog && akhir && akhir.templat === templat && ar.baru !== true && akhir.kalimat.length < maks && i !== 1 && durGabung <= batasDetik;
     if (lanjut) akhir.kalimat.push(i); else grup.push({ templat, kalimat: [i] });
   });
+
+  // Satir: benda yang DISEBUT narasi harus terlihat. Benda pilihan sutradara dipertahankan bila memang disebut; kalau tidak, diganti yang disebut.
+  const satir = (opsi.profil || 'satir') === 'satir'; const barusan = [];
+  const sebut = (teks) => (globalThis.MESIN.bendaDariTeks(teks) || []).filter((b) => BENDA_SEMUA.includes(b) || SATIR.NAMA.includes(b));
+  const lengkapiBenda = (templat, d, teks) => {
+    if (!satir) return;
+    if (templat === 'banding' || templat === 'timbangan') { for (const s of ['kiri', 'kanan']) if (d[s]) { const b = sebut((d[s].teks || '') + ' ' + (d[s].judul || ''))[0]; if (b) d[s].benda = b; } if (d.kiri && d.kanan && d.kiri.benda && d.kiri.benda === d.kanan.benda) { const lain = sebut(teks).find((b) => b !== d.kiri.benda); if (lain) d.kiri.benda = lain; else delete d.kiri.benda; } return; }
+    if (!['lokasi', 'headline', 'reaksi', 'teks', 'angka', 'studio_berita'].includes(templat)) return;
+    const s = sebut(teks + ' ' + (d.teksLayar || '')), ada = d.benda.filter((b) => s.includes(b)); const pilihan = ada[0] || s.find((b) => !barusan.includes(b)) || (s.length ? s[0] : templat === 'angka' ? null : d.benda.find((b) => !barusan.slice(-2).includes(b)));
+    d.benda = pilihan ? [pilihan] : []; if (pilihan) barusan.push(pilihan);
+  };
+
+  // latar: ikut tempat yang disebut; bila sutradara mengulang latar yang sama di satu video, pakai tetangganya
+  const TEMPAT = [['stadion', /stadion|futsal|pertandingan|konser|suporter/i], ['stasiun', /stasiun|kereta|krl|mrt|peron/i], ['minimarket', /minimarket|swalayan|kasir|checkout|belanja/i], ['kamar', /kamar|kos(an)?\b|rebahan|kasur|tidur/i], ['kantor', /lembur|bos\b|atasan|rapat|kantor(?! pemerintah)/i]];
+  const TETANGGA = { ruang_tamu: 'kamar', kamar: 'ruang_tamu', warung_kopi: 'minimarket', jalan_kota: 'stasiun', kantor_pemerintah: 'kantor', ruang_rapat: 'kantor', sekolah: 'kamar', pasar: 'minimarket' }; const latarPakai = [];
+  const aturLatar = (templat, d, teks) => {
+    if (!satir || !['lokasi', 'dialog', 'kerumunan'].includes(templat)) return; const kata = String(d.latar || 'jalan_kota').split('_')[0];
+    const t = TEMPAT.find(([n, re]) => re.test(teks) && !latarPakai.includes(n)); if (!d.latar && t) d.latar = t[0]; else if (latarPakai.includes(d.latar || 'jalan_kota') && !new RegExp(kata, 'i').test(teks)) { const g = (t && t[0]) || TETANGGA[d.latar || 'jalan_kota']; if (g && !latarPakai.includes(g)) d.latar = g; }
+    latarPakai.push(d.latar || 'jalan_kota');
+  };
 
   // variasi antarvideo: urutan kamera & sudut pandang tidak selalu mulai dari yang sama
   const geser = Math.floor(rng() * KAMERA.length);
@@ -366,6 +389,7 @@ function bangun(naskah, waktu, opsi = {}) {
       const tAsli = (k0.arahan && Array.isArray(k0.arahan.tokoh)) ? k0.arahan.tokoh : [];
       d.tokoh = d.tokoh.map((t, i) => (tAsli[i] && (tAsli[i].kostum || tAsli[i].benda || typeof tAsli[i] === 'string')) || !p.tokoh[i] ? t : { ...t, kostum: p.tokoh[i].kostum, benih: p.tokoh[i].benih });
     }
+    aturLatar(g.templat, d, g.kalimat.map((ki) => ks[ki].teks).join(' ')); lengkapiBenda(g.templat, d, g.kalimat.map((ki) => ks[ki].teks).join(' '));
     g._d = d;
     const mulai = gi === 0 ? 0 : waktu.kalimat[g.kalimat[0]].mulai - 0.06;
     // ketukan: satu per kalimat
@@ -381,7 +405,7 @@ function bangun(naskah, waktu, opsi = {}) {
     let kamera = KAMERA[(gi + geser) % KAMERA.length];
     if (gi > 0 && grup[gi - 1].templat === g.templat) kamera = 'tarik_dekat'; // potongan ke sudut lebih dekat
     if (g.templat === 'reaksi' || (g.templat === 'benda_bicara' && d.dekat)) kamera = 'goyang';
-    if (['grafik', 'daftar', 'banding', 'kutipan', 'teks'].includes(g.templat)) kamera = 'dorong';
+    if (['grafik', 'daftar', 'banding', 'kutipan', 'teks', 'chat', 'kalender', 'timbangan'].includes(g.templat)) kamera = 'dorong';
     if (ks[g.kalimat[0]].arahan && KAMERA.concat(['goyang']).includes(ks[g.kalimat[0]].arahan.kamera)) kamera = ks[g.kalimat[0]].arahan.kamera;
     if (opsi.dialog && g.templat === 'benda_bicara') {
       d.pov = true;
@@ -406,7 +430,7 @@ function bangun(naskah, waktu, opsi = {}) {
     a.transisi = TRANSISI[Math.floor(rng() * TRANSISI.length)];
     if (i > 0 && adegan[i - 1].transisi === a.transisi) a.transisi = TRANSISI[(TRANSISI.indexOf(a.transisi) + 1) % TRANSISI.length];
     if (b.templat === 'reaksi' || (b.templat === 'benda_bicara' && b.data.dekat)) a.transisi = 'zoom';
-    if (b.templat === 'teks' || b.templat === a.templat) a.transisi = 'potong'; // potong keras = ganti sudut kamera
+    if ((b.templat === 'teks' && !satir) || b.templat === a.templat) a.transisi = 'potong'; // potong keras = ganti sudut kamera
   });
   // tandai kata tekanan & guncangan
   const kata = (waktu.kata || []).map((w) => {

@@ -472,7 +472,8 @@
       const masuk = d.masuk !== false;
       const benda = d.benda || [];
       // benda di belakang
-      benda.slice(0, 2).forEach((b, i) => bendaMelayang(ctx, b, n === 1 ? (i ? 230 : 860) : 540, n === 1 ? 1500 : 1250 - i * 300, n === 1 ? 0.8 : 0.6, env, 0.25 + i * 0.15, d.opsiBenda));
+      const satB = M.satir && M.satir(env); // Satir: benda setinggi dada supaya terlihat jelas, bukan di dekat kaki
+      benda.slice(0, 2).forEach((b, i) => bendaMelayang(ctx, b, n === 1 ? (i ? 200 : 880) : 540, n === 1 ? (satB ? 1240 : 1500) : 1250 - i * 300, n === 1 ? 0.8 : 0.6, env, (satB ? 0.1 : 0.25) + i * 0.15, d.opsiBenda));
       for (let i = 0; i < n; i++) {
         let x = posX[i]; let jalan = false;
         if (masuk && i === 0) { const p = clamp(env.lt / 0.6, 0, 1); x = lerp(n === 1 ? -200 : -260, posX[i], E.outC(p)); jalan = p < 1; }
@@ -483,7 +484,8 @@
       balonAktif(ctx, d, env, kepala);
       const { k } = ketukanAktif(d, env.lt);
       const teks = k.teksLayar || d.teksLayar;
-      if (teks) stikerTeks(ctx, teks, 540, 560, env.lt - (k.teksLayar ? k.t : 0.3), { ukuran: 120, maxH: 260 });
+      const sat = M.satir && M.satir(env), adaBalon = sat && ketukanAktif(d, env.lt).k.balon; // Satir: stiker naik bila ada balon percakapan
+      if (teks) stikerTeks(ctx, teks, 540, adaBalon ? 455 : sat ? 520 : 560, env.lt - (k.teksLayar ? k.t : sat ? 0.1 : 0.3), { ukuran: adaBalon ? 100 : 120, maxH: adaBalon ? 200 : 260 });
     }
   };
 
@@ -538,6 +540,6 @@
   };
 
   M.DAFTAR_ADEGAN = Object.keys(A);
-  M._bantuAdegan = { stTokoh, balon, balonAktif, stikerTeks, ketukanAktif, ambilTokoh, latar, bendaMelayang, garisAksi, LANTAI };
+  M._bantuAdegan = { gambarTokohDi, bendaDi, stTokoh, balon, balonAktif, stikerTeks, ketukanAktif, ambilTokoh, latar, bendaMelayang, garisAksi, LANTAI };
   if (typeof module === 'object' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -303,8 +303,8 @@
     if (t > akhir + 0.25) return;
     if (h.gaya === 'pov' || h.gaya === 'cctv') { hookPov(ctx, h, t, akhir, env.story); return; }
     if (h.gaya === 'judul') { (env.story.profil === 'senter' ? hookJudulSenter : hookJudul)(ctx, h, t, akhir, env.story); return; }
-    const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
-    const sc = lerp(1.6, 1, E.outBack(pIn)) * lerp(1, 0.6, E.inQ(pOut));
+    const sat = (env.story.profil || 'satir') === 'satir'; const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
+    const sc = (sat ? 1 + 0.035 * Math.sin(Math.PI * clamp(t / 0.45, 0, 1)) : lerp(1.6, 1, E.outBack(pIn))) * lerp(1, 0.6, E.inQ(pOut));
     ctx.save();
     ctx.globalAlpha = (1 - pOut);
     ctx.translate(M.W / 2, 520);
@@ -329,7 +329,7 @@
           const kiri = ctx.measureText(b).width / 2;
           const x0 = -kiri + ctx.measureText(b.slice(0, idx)).width;
           const lw = ctx.measureText(sorot).width;
-          const pk = E.outC(clamp((t - 0.35) / 0.3, 0, 1));
+          const pk = sat ? 1 : E.outC(clamp((t - 0.35) / 0.3, 0, 1));
           G.isiRR(ctx, x0 - 10, yy - fit.u * 0.55, (lw + 20) * pk, fit.u * 1.05, 10, M.TEMA.warna.kuning);
         }
       }
@@ -387,7 +387,7 @@
     // filosofi merek: [KABAR SATIR] = jenis konten, SETENGAH SADAR = nama akun
     const nama = (env.story.channel || 'Setengah Sadar').toUpperCase();
     const label = (env.story.labelKonten || 'KABAR SATIR').toUpperCase();
-    const t = env.t; const a = clamp(t / 0.5, 0, 1);
+    const t = env.t; const a = (env.story.profil || 'satir') === 'satir' ? 1 : clamp(t / 0.5, 0, 1);
     ctx.save(); ctx.globalAlpha = 0.92 * a;
     ctx.font = T.font(20, 'tebal'); const wl = ctx.measureText(label).width + 28;
     ctx.font = T.font(26, 'tebal'); const wn = ctx.measureText(nama).width;
@@ -482,6 +482,7 @@
     story.kata = story.kata || [];
     story.potongan = M.potongTakarir(story.kata);
     story.tekananGlobal = story.kata.filter((k) => k.tekan).map((k) => k.mulai);
+    const ke = {}; story.adegan.forEach((a) => { a._ke = ke[a.templat] || 0; ke[a.templat] = a._ke + 1; }); // templat yang muncul dua kali memakai tata letak berbeda
     story.adegan.forEach((a, i) => { a._i = i; a.seed = a.seed || M.hashStr((story.id || 'x') + i); });
     story._siap = true;
     return story;
@@ -510,7 +511,9 @@
 
   // ---------------------------------------------------------------- render satu adegan
   function gambarAdegan(ctx, story, ad, t, frame, extra) {
-    const lt = t - ad.mulai;
+    let lt = t - ad.mulai; const sat = (story.profil || 'satir') === 'satir';
+    // Satir: bingkai pertama = gambar sampul di Facebook/YouTube, jadi adegan pertama mulai saat isinya sudah lengkap di layar
+    const dA = ad.selesai - ad.mulai; if (sat && ad._i === 0 && dA > 1.4) lt = 0.62 + lt * (dA - 0.62) / dA;
     const fn = M.ADEGAN[ad.templat] || M.ADEGAN.lokasi;
     const env = {
       t, lt, frame, story, ad, dur: ad.selesai - ad.mulai,
@@ -521,6 +524,7 @@
     // templat boleh menyiapkan fokus kamera lebih dulu
     if (fn.fokus) env.fokus = fn.fokus(env, ad.data || {});
     const k = M.kamera(ad, lt, env);
+    if (sat && fn.atas) { k.s = Math.min(k.s, Math.max(1, (960 - 278) / (960 - fn.atas))); k.y = Math.max(k.y, -12); } // tulisan atas tidak masuk ke area merek
     ctx.save();
     M.pasangKamera(ctx, k);
     (fn.gambar || fn)(ctx, ad.data || {}, env);
@@ -565,7 +569,7 @@
     }
     const adSkrg = ads[Math.max(0, ads.findIndex((a) => t >= a.mulai && t < a.selesai))] || ad;
     if (story.filter === 'cctv' && M.filterCctv) M.filterCctv(ctx, { t, story });
-    const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY, sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && story.hook.gaya !== 'judul' && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
+    const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY || (M.SUBTITLE_SATIR && (story.profil || 'satir') === 'satir' ? M.SUBTITLE_SATIR(adSkrg, story) : null), sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && story.hook.gaya !== 'judul' && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
     if (!opsi.tanpaEfek) M.gambarEfek(ctx, envL);
     if (!opsi.tanpaMerek) M.gambarMerek(ctx, envL);
     if (!opsi.tanpaHook) M.gambarHook(ctx, envL);
