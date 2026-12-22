@@ -125,8 +125,21 @@ const naskah = {
   ]
 };
 const waktu = { durasi: 8, kalimat: [{ mulai: 0, selesai: 5.8 }, { mulai: 5.8, selesai: 8 }], kata };
+const aksiInteraksi = [
+  { subjek: 'entitas-sosok', aksi: 'membuka', target: 'entitas-pintu', waktu: { kalimat: 0, kata: [0, 1] } },
+  { subjek: 'entitas-sosok', aksi: 'masuk', target: 'entitas-pintu', waktu: { kalimat: 0, kata: [1, 2] } },
+  { subjek: 'entitas-sosok', aksi: 'mendengar', target: 'entitas-objek', waktu: { kalimat: 0, kata: [2, 3] } },
+  { subjek: 'entitas-sosok', aksi: 'mundur', target: 'entitas-objek', waktu: { kalimat: 0, kata: [3, 4] } },
+  { subjek: 'entitas-sosok', aksi: 'mengambil', target: 'entitas-objek', properti: ['entitas-objek'], waktu: { kalimat: 0, kata: [4, 5] } },
+  { subjek: 'entitas-sosok', aksi: 'menyerahkan', target: 'entitas-bayangan', properti: ['entitas-objek'], waktu: { kalimat: 0, kata: [5, 6] } },
+  { subjek: 'entitas-bayangan', aksi: 'meletakkan', target: 'entitas-jam', properti: ['entitas-objek'], waktu: { kalimat: 0, kata: [5, 6] } },
+  { subjek: 'entitas-sosok', aksi: 'menutup', target: 'entitas-pintu', waktu: { kalimat: 0, kata: [5, 6] } }
+];
+naskah.kalimat[0].arahan.tigaD.peristiwa.push(...aksiInteraksi);
 const story = bangun(naskah, waktu, { profil: '3d', id: 'uji-kontrak-3d' });
 
+const aksiTerbangun = story.adegan.flatMap(a => a.data.tigaD.peristiwa).map(e => e.aksi);
+for (const aksi of ['membuka','masuk','mendengar','mundur','mengambil','menyerahkan','meletakkan','menutup']) assert(aksiTerbangun.includes(aksi), 'Aksi interaksi harus lolos builder: ' + aksi);
 assert.strictEqual(story.adegan.length, 3, 'Kalimat 5.8 detik harus dipotong menjadi dua shot, kalimat 2.2 detik tetap satu shot');
 assert.strictEqual(story.adegan[0].jumlahPotongan, 2);
 assert.strictEqual(story.adegan[1].potongan, 2);
