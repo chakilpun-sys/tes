@@ -562,3 +562,5 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Tambah pemeriksaan regresi di `test-bangun.js` untuk urutan rekonstruksi posisi dan larangan cache `basePosition` yang basi.
 - Commit perbaikan: `0695d6d` (renderer), `5878da9` (uji regresi).
 - **Status:** perbaikan kode sudah dikirim ke cabang `fitur/pengetahuan-3d-mainline`; CI ulang dan audit MP4 hasil baru masih menunggu. Belum dinyatakan selesai. PR #4 tetap draft; tidak ada merge atau deploy.
+
+- Saat meninjau ulang kontrak tes, ditemukan bahwa renderer memang masih memakai `basePosition` untuk aksi lain (`berjalan`/tali). Tes diperketat agar hanya memeriksa cabang `masuk` dan `mundur` yang diperbaiki, tanpa melarang cache yang masih dibutuhkan aksi lain. Commit `331e3ac`.
