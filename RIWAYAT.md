@@ -566,3 +566,4 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Uji akhir: 39 tampilan + 41 benda 0 gagal, 8 cerita x 10 id acak tanpa bingkai kosong, produksi lokal mode uji selesai, profil lain identik.
 - 23 Des 02.00 `fitur/satir-poles` digabung ke `main` (`9e347734`), dicek dari `main`: render dan kirim Telegram sukses, Worker terpasang. Cara batal: `git revert -m 1 9e347734`. Pantau: produksi 06.00 (video pertama tampilan baru), posting, dan gambar di kisi Facebook/YouTube.
 - 23 Des 02.04 Keputusan pemilik: variasi nada suara Satir antar video dibiarkan, tidak diseragamkan ("jadi lebih menghidupkan sesuai suasana").
+- 23 Des 02.08 Pemilik: video "Iran" di stok dibiarkan tampil lama. Keterangan pemilik: aplikasi Meta tadinya masih mode developer, jadi posting Facebook sebelum itu tidak tersebar ke publik; video pertama setelah mode aktif dapat 200 tayangan. Kelalaian panduan: langkah ini tidak disebut saat menyambungkan Facebook.

@@ -82,3 +82,6 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 - Bingkai pertama video = gambar yang dipakai Facebook/YouTube. Jangan beri animasi masuk yang membuat isinya belum lengkap di bingkai 0.
 - Uji: `node pipeline/uji-satir.js <folder>` (harus 0 gagal, lalu lihat `ragam.jpg` dan `benda.jpg`). Pratinjau ke Telegram tanpa kuota: workflow Produksi, mode `naskah`, setelan `{"profil":"satir","pratinjauSatir":["konser","ngetik"]}`. Uji penulis (teks saja): `{"profil":"satir","ujiNaskahSatir":"topik"}`.
 - Kembali ke tampilan lama: hapus `'satir.js'` dari daftar di `pipeline/render.js`.
+
+## Facebook: aplikasi Meta harus mode LIVE
+Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Development, posting lewat API tampak sukses tetapi tidak tersebar ke publik (tayangan 0-3). Setelah menyambungkan halaman baru, selalu pastikan sakelar App Mode = Live. Satu aplikasi dipakai semua halaman (Setengah Sadar dan Sorot Misteri).
