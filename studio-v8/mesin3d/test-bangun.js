@@ -39,6 +39,7 @@ assert(renderer.includes("e.jenis==='objek'&&e.bentuk==='buku'?-0.72:0"), 'Buku 
 assert(renderer.includes("cam.fov=shot==='dekat'?29:shot==='lebar'?36:32"), 'Shot lebar, sedang, dan dekat harus mengubah framing kamera');
 assert(renderer.includes('riwayatProperti.forEach'), 'Kepemilikan properti harus dipertahankan antarscene');
 assert(renderer.includes("function titikTangan(pelaku,sisi='kanan')") && renderer.includes("lengan.localToWorld(new T.Vector3(0,-.94,.08))"), 'Posisi buku harus mengikuti titik telapak tangan pada rig karakter');
+assert(renderer.includes("lengan.rotation.x=-.95"), 'Karakter harus mempertahankan pose tangan saat masih memegang properti');
 assert(renderer.includes("benda.position.copy(titikTangan(pemegang,status.sisi||'kanan'))") && renderer.includes("{pemilik:ev.target,sisi:'kiri'}"), 'Setelah serah-terima, benda harus tetap berada di tangan kiri penerima');
 assert(renderer.includes("if(subject.userData.rig)subject.userData.rig.armR.rotation.x=-.95*ease;const tangan=titikTangan(subject,'kanan')") && renderer.includes("if(target.userData.rig)target.userData.rig.armL.rotation.x=-.95*ease;const tangan=titikTangan(subject,'kanan')"), 'Lengan kedua karakter harus menjangkau ke depan saat serah-terima');
 assert(renderer.includes('riwayatKarakter.forEach'), 'Urutan gerak karakter harus dipertahankan antarscene');
