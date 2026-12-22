@@ -176,7 +176,7 @@ ${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalima
 
 TUGASMU sebagai editor kepala dan sutradara:
 1. Pilih calon TERLUCU yang tetap akurat (boleh ambil kalimat terbaik dari calon lain).
-2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, 6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
+2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, 6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Adegan kalimat 2 memperlihatkan ORANG yang mengalaminya (lokasi, dialog, chat, banding, reaksi), jangan headline, podium, atau grafik. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
 3. Pastikan tidak ada kutipan rekaan atas nama orang nyata, dan tidak ada lelucon tentang korban.
 4. Untuk tiap kalimat tentukan adegan + arahan visual yang memperkuat leluconnya (ikuti daftar templat dan aturan sutradara).
 5. Pilih "suasana" musik yang paling cocok.
