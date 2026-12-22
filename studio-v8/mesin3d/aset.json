@@ -248,6 +248,63 @@
         "sosok",
         "bayangan"
       ]
+    },
+    "membuka": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "menutup": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "masuk": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "mendengar": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan",
+        "objek"
+      ]
+    },
+    "mundur": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "mengambil": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "menyerahkan": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
+    },
+    "meletakkan": {
+      "targetWajib": true,
+      "subjekJenis": [
+        "sosok",
+        "bayangan"
+      ]
     }
   }
 }
