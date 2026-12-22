@@ -25,7 +25,7 @@ async function main() {
   const jobId = process.env.JOB_ID || 'lokal-' + Date.now().toString(36);
   const topikMentah = (process.env.TOPIK || '').trim();
   const topik = json(topikMentah, null) || (topikMentah ? { judul: topikMentah } : { judul: 'Bitcoin anjlok, pejabat minta rakyat sabar', ringkas: 'Contoh uji' });
-  const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
+  const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 65, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
   const prof = require('./profil').ambil(setelan.profil);
   if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('[akun] memakai kunci Gemini milik ' + prof.channel);
   if (prof.nama !== 'satir' && (!topikMentah || !topik.judul || topik.judul === 'manual')) topik.judul = require('./profil').ideAcak(prof, Math.random() * 1e9);

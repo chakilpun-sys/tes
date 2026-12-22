@@ -24,7 +24,7 @@ async function kirimTele(teks) {
     return;
   }
   if (set.ujiNaskahSatir) { // satu naskah Satir sungguhan (teks saja, tanpa suara/render): hasilnya disimpan di artefak untuk diperiksa
-    const fs = require('fs'), path = require('path'); const r = await require('./naskah').buatNaskah({ judul: String(set.ujiNaskahSatir), cuplikan: set.cuplikan || [] }, { targetKata: 80 }, (m) => console.log('[uji]', m)); const dir = path.join(__dirname, '..', 'keluaran', 'uji-naskah'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(r, null, 1)); console.log('[uji] SELESAI', JSON.stringify(r.model), r.totalKata, 'kata'); return;
+    const fs = require('fs'), path = require('path'); const r = await require('./naskah').buatNaskah({ judul: String(set.ujiNaskahSatir), cuplikan: set.cuplikan || [] }, {}, (m) => console.log('[uji]', m)); const dir = path.join(__dirname, '..', 'keluaran', 'uji-naskah'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(r, null, 1)); console.log('[uji] SELESAI', JSON.stringify(r.model), r.totalKata, 'kata'); return;
   }
   const prof = prof0.ambil(set.profil || 'bayang');
   const n = Math.max(1, Math.min(5, Number(set.jumlah || process.env.JUMLAH) || 3));

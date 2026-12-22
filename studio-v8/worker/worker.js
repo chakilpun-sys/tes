@@ -17,12 +17,12 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.15.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.15.2'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
 const SETELAN_BAWAAN = {
-  suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 80, volBgm: 0.3, bgm: 'auto',
+  suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 65, volBgm: 0.3, bgm: 'auto',
   jamPosting: 19, postingAktif: true, platform: { youtube: true, facebook: true, tiktok: true },
   otomatis: false, jamOtomatis: 6, porsiKeseharian: 50, autopilot: false, targetStok: 5, channel: 'Setengah Sadar', channelPendek: 'KSS', privasiYoutube: 'public'
 };
@@ -69,7 +69,7 @@ async function sudahMasuk(req, env) {
 function sama(a, b) { a = String(a); b = String(b); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 const kunciBenar = (req, env) => env.HOOK_SECRET && req.headers.get('x-kunci') === env.HOOK_SECRET;
 
-async function setelan(env) { const s = await kvGet(env, 'setelan', {}); return { ...SETELAN_BAWAAN, ...s, platform: { ...SETELAN_BAWAAN.platform, ...(s.platform || {}) } }; }
+async function setelan(env) { const s = await kvGet(env, 'setelan', {}); if (!s.kata2 && s.targetKata === 80) s.targetKata = 65; /* bawaan lama -> 22-25 dtk (retensi 23 Des); pilihan yang disimpan sesudahnya dihormati */ return { ...SETELAN_BAWAAN, ...s, platform: { ...SETELAN_BAWAAN.platform, ...(s.platform || {}) } }; }
 
 // ====================================================================== GitHub
 async function gh(env, jalur, opsi = {}) {
@@ -604,7 +604,7 @@ async function api(req, env, ctx, url) {
   if (mm) { const v = await kvGet(env, 'video:' + mm[1]); const a = v && v.aset && v.aset[mm[2]]; if (!a) return json({ galat: 'tidak ada' }, 404); const loc = await urlAset(env, a.id); return loc ? Response.redirect(loc, 302) : json({ galat: 'aset tidak bisa diambil' }, 502); }
   mm = p.match(/^\/api\/video\/([\w-]+)\/aksi$/);
   if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
-  if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const s = { ...(await setelan(env)), ...b }; await kvPut(env, 'setelan', s); return json(s); }
+  if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const s = { ...(await setelan(env)), ...b, kata2: 1 }; await kvPut(env, 'setelan', s); return json(s); }
   if (p === '/api/uji-telegram' && m === 'POST') { await env.KV.delete('botSatuArah2'); await rapikanBot(env); await pasangWebhook(env, url.origin); const r = await kirimPesan(env, '👋 Uji notifikasi Studio v8. Bot hanya mengirim kabar (plus tombol penilaian video uji gaya).'); return json({ ok: !!(r && r.ok), hasil: r }); }
   mm = p.match(/^\/api\/akun\/([a-z]+)$/);
   if (mm && m === 'POST') {
