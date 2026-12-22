@@ -152,6 +152,8 @@ function bangun(naskah, waktu, opsi = {}) {
 
   const adegan = naskah.kalimat.flatMap((k, i) => {
     const arahan = (k.arahan && k.arahan.tigaD) || {};
+    const shot = String(arahan.shot || 'sedang');
+    if (!['lebar', 'sedang', 'dekat'].includes(shot)) throw Error('Shot 3D harus lebar, sedang, atau dekat');
     const kamera = { ...(arahan.kamera || { x: 0, y: 3, z: 12, fokusX: 0, fokusY: 1, fokusZ: 0 }) };
     kamera.gerak = kamera.gerak || 'diam';
     if (!GERAK_KAMERA.has(kamera.gerak)) throw Error('Gerak kamera belum didukung: ' + kamera.gerak);
@@ -240,12 +242,13 @@ function bangun(naskah, waktu, opsi = {}) {
         templat: 'scene_3d',
         mulai,
         selesai,
-        kamera: arahan.shot || 'sedang',
+        kamera: shot,
         kalimat: [i],
         potongan: shotIndex + 1,
         jumlahPotongan: jumlahShot,
         data: {
           tigaD: {
+            shot,
             lingkungan: arahan.lingkungan || { langit: '#d9e1e4' },
             kamera: kameraShot,
             entitas,
