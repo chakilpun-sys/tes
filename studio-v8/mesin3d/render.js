@@ -63,7 +63,7 @@ server=http.createServer((req,res)=>{
   res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','access-control-allow-origin':'*'});
   fs.createReadStream(file).pipe(res);return;
  }
- res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end('<html><head><style>body{margin:0;background:#d9e1e4;font-family:Arial}#cap{position:absolute;bottom:7%;left:5%;right:5%;text-align:center;color:white;font-size:38px;font-weight:bold;text-shadow:0 3px 5px black,2px 2px black,-2px -2px black}#ttl{position:absolute;top:5%;width:100%;text-align:center;color:#b86b1c;font-size:28px;font-weight:bold;text-shadow:0 2px 5px black}</style></head><body><div id="ttl"></div><div id="cap"></div></body></html>');
+ res.writeHead(200,{'content-type':'text/html; charset=utf-8'});res.end('<html><head><style>*{box-sizing:border-box}body{margin:0;background:#d9e1e4;font-family:Arial,sans-serif}#cap{position:absolute;bottom:4.5%;left:4%;right:4%;padding:15px 19px;border-radius:17px;background:rgba(20,29,39,.82);text-align:center;color:#fff;font-size:30px;line-height:1.22;font-weight:700;text-shadow:0 2px 3px rgba(0,0,0,.65);box-shadow:0 5px 18px rgba(0,0,0,.22)}#ttl{position:absolute;top:3.5%;left:8%;right:8%;width:84%;padding:10px 16px;border-radius:13px;background:rgba(32,42,53,.76);text-align:center;color:#fff1cf;font-size:27px;line-height:1.15;font-weight:800;letter-spacing:.4px;text-shadow:0 2px 3px rgba(0,0,0,.55);box-shadow:0 4px 14px rgba(0,0,0,.18)}</style></head><body><div id="ttl"></div><div id="cap"></div></body></html>');
 });
 await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
 const base='http://127.0.0.1:'+server.address().port;
@@ -73,7 +73,7 @@ if(!await page.evaluate(()=>!!window.THREE?.WebGLRenderer))throw Error('Three.js
 await page.evaluate(s=>{
 const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(720,1280);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.outputColorSpace=T.SRGBColorSpace;document.body.appendChild(r.domElement);
 const sc=new T.Scene();sc.background=new T.Color('#d9e1e4');sc.fog=new T.Fog('#d9e1e4',18,42);
-const cam=new T.PerspectiveCamera(36,720/1280,.1,100);cam.position.set(0,4,11);
+const cam=new T.PerspectiveCamera(32,720/1280,.1,100);cam.position.set(0,4,11);
 sc.add(new T.HemisphereLight(0xe8f3ff,0x746453,2.1));const sun=new T.DirectionalLight(0xffe6c9,2.7);sun.position.set(-4,8,6);sun.castShadow=true;sc.add(sun);const fill=new T.PointLight(0x9acfff,11,20);fill.position.set(4,3,3);sc.add(fill);
 const floor=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:0xb9c2bf,roughness:1}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.2;floor.receiveShadow=true;sc.add(floor);
 const ruang=new T.Group();sc.add(ruang);
@@ -315,7 +315,7 @@ else if(k.gerak==='geser_kiri'){cx-=jarak*p;fx-=jarak*p*.45}
 else if(k.gerak==='geser_kanan'){cx+=jarak*p;fx+=jarak*p*.45}
 else if(k.gerak==='orbit'){const dx=cx-fx,dz=cz-fz,a=(p-.5)*sudut;cx=fx+dx*Math.cos(a)-dz*Math.sin(a);cz=fz+dx*Math.sin(a)+dz*Math.cos(a)}
 else if(k.gerak==='goyang'){const amp=k.amplitudo??.025;cx+=Math.sin(t*30)*amp;cy+=Math.cos(t*25)*amp}
-cam.position.set(cx,cy,cz);cam.lookAt(fx,fy,fz);document.getElementById('ttl').textContent=s.judul||'CERITA 3D';document.getElementById('cap').textContent=a.kalimat.map(i=>s.kalimat[i]?.teks||'').join(' ');r.render(sc,cam)};
+cam.position.set(cx,cy,cz);cam.lookAt(fx,fy-.12,fz);document.getElementById('ttl').textContent=s.judul||'CERITA 3D';document.getElementById('cap').textContent=a.kalimat.map(i=>s.kalimat[i]?.teks||'').join(' ');r.render(sc,cam)};
 },story);
 const dir='/tmp/frames-3d';fs.rmSync(dir,{recursive:true,force:true});fs.mkdirSync(dir,{recursive:true});const total=Math.ceil(story.durasi*FPS);
 for(let i=0;i<total;i++){await page.evaluate(t=>window.draw(t),i/FPS);const frameFile=path.join(dir,'f'+String(i).padStart(5,'0')+'.jpg');await page.screenshot({path:frameFile,type:'jpeg',quality:88});if(i===0&&sampul){fs.mkdirSync(path.dirname(path.resolve(sampul)),{recursive:true});fs.copyFileSync(frameFile,path.resolve(sampul))}if(i%150===0)console.log('FRAME',i,'/',total)}
