@@ -109,3 +109,15 @@ Video berikutnya harus disertai pemeriksaan audio terpisah. Keberhasilan render/
 - Pengujian fondasi, kontrak storyboard, TTS multi-penutur, audio, profil, dan naskah lulus pada run yang sama.
 
 **Penilaian:** komposisi dan keterbacaan membaik, tetapi belum memenuhi seluruh gerbang audit. Interaksi berjalan–membuka–masuk, mendengar–mundur, mengambil–menyerahkan, serta kesinambungan properti belum diuji. Kontrak aksi 3D sedang diajukan ke Dev 1 melalui `KOMUNIKASI-DEV.md`; implementasi interaksi menunggu tinjauan tersebut.
+
+
+## 9. Implementasi aksi interaksi — 22 Desember 2026
+
+- Katalog aksi ditambah: `membuka`, `menutup`, `masuk`, `mendengar`, `mundur`, `mengambil`, `menyerahkan`, dan `meletakkan`.
+- Renderer: daun pintu memakai pivot sehingga dapat berayun; karakter bergerak melewati pintu, menoleh/condong saat mendengar, mundur, menjangkau benda, menyerahkan, dan meletakkan.
+- Status kepemilikan benda dihitung dari riwayat peristiwa selesai dan diterapkan kembali pada adegan berikutnya.
+- Tes builder memeriksa kontrak aksi baru serta implementasi gerak dan kesinambungan properti.
+- Fixture terpisah `mesin3d/test-interaksi.js` membuat cerita dua kalimat untuk memperlihatkan urutan buka pintu → masuk → mendengar → mundur → mengambil → menyerahkan → meletakkan.
+- Workflow CI diperluas agar merender fixture interaksi dan menyimpan MP4-nya sebagai artefak.
+
+**Status uji:** commit workflow `cc1fe78`, run `51043262849` masih berstatus pending ketika catatan ini dibuat. Belum ada bukti render interaksi lulus atau pemeriksaan visualnya. Kesinambungan status benda sudah ditambahkan pada kode, tetapi hasil visual lintas adegan tetap harus diperiksa dari MP4.
