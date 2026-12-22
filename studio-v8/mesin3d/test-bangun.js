@@ -153,8 +153,8 @@ assert.strictEqual(story.adegan[0].selesai, story.adegan[1].mulai, 'Potongan vis
 assert.notStrictEqual(story.adegan[0].data.tigaD.kamera.z, story.adegan[1].data.tigaD.kamera.z, 'Potongan kedua harus memiliki framing kamera berbeda');
 assert(story.adegan[1].mulai < story.adegan[1].selesai);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.length, Object.keys(katalog.entitas).length);
-assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 14, 'Shot pertama memuat event yang waktunya bersinggungan');
-assert.strictEqual(story.adegan[1].data.tigaD.peristiwa.length, 12, 'Event yang sudah selesai tidak boleh diulang pada shot kedua');
+assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 19, 'Shot pertama memuat semua event yang waktunya bersinggungan, termasuk lima aksi interaksi tambahan');
+assert.strictEqual(story.adegan[1].data.tigaD.peristiwa.length, 17, 'Shot kedua memuat event yang masih bersinggungan tanpa mengulang event yang sudah selesai');
 assert.notStrictEqual(story.adegan[1].data.tigaD.kamera.fokusX, story.adegan[0].data.tigaD.kamera.fokusX, 'Shot lanjutan harus memfokuskan aksi, bukan mengulang framing awal');
 assert.strictEqual(story.adegan[2].data.tigaD.peristiwa.length, 1);
 assert.deepStrictEqual(story.adegan[2].data.tigaD.peristiwa[0].kata, [7, 9]);
