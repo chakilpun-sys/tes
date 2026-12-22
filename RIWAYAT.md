@@ -577,3 +577,13 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Status: perubahan sudah tercatat di cabang `fitur/pengetahuan-3d-mainline`. **Belum terverifikasi lewat CI/render visual setelah perbaikan ini.** Pekerjaan berikutnya: jalankan ulang workflow render, periksa MP4 interaksi, lalu lanjutkan koreksi titik tangan/serah-terima jika masih belum terbaca. PR #4 tetap draft; tidak ada merge atau deploy.
 
 - Audit lanjutan menemukan penyebab buku tampak melayang: renderer menempelkan benda pada offset tetap di samping badan (`x +0,42; y +0,05; z +0,55`), bukan pada rig telapak tangan. Ditambahkan helper `titikTangan()` yang mengambil transformasi telapak tangan kanan/kiri dari rig karakter; riwayat kepemilikan dan aksi ambil/serah/letak kini memakai titik tersebut. Tes regresi posisi tangan ditambahkan. Commit renderer `3c627f2`, tes `99265ff`.
+
+
+## 22 Des 2026 — Koreksi lanjutan uji serah-terima buku
+
+- Audit MP4 render #92 (commit `1b2527f`) menunjukkan kusen pintu sudah terbaca dan blocking lebih terpusat, tetapi buku masih terlalu besar untuk benda genggam dan perpindahan tangan belum konsisten.
+- Akar masalah tambahan: status kepemilikan setelah serah-terima selalu menempelkan buku ke tangan kanan penerima, padahal animasi serah-terima diarahkan ke tangan kiri; posisi telapak juga dihitung sebelum pose lengan pada frame aktif diperbarui.
+- Renderer diperbaiki: riwayat kepemilikan kini menyimpan sisi tangan (`kanan` saat diambil, `kiri` setelah diserahkan); pose lengan diperbarui sebelum koordinat telapak dihitung; penempatan di rak dimulai dari posisi buku yang sedang dipegang, bukan dari tangan kanan baru.
+- Fixture uji diperbaiki: skala buku genggam diperkecil dari 0,8 menjadi 0,28; posisi kedua karakter dan rak dipusatkan; jarak kamera diperlebar agar kedua karakter dan jalur serah-terima masuk bingkai.
+- Tes regresi ditambahkan untuk sisi tangan penerima dan urutan pose-lalu-posisi tangan.
+- Commit: renderer `c3f7106`, tes `8a40139`, fixture `eed531e`. CI render terbaru masih menunggu setelah perubahan ini; belum ada klaim visual berhasil.
