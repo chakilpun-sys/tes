@@ -170,3 +170,11 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Pita penanda merah ditambahkan sebagai ciri visual buku fisik.
 - Tes kontrak memastikan offset halaman, pita penanda, dan rotasi buku tetap ada.
 - Kualitas akhir tetap ditentukan lewat inspeksi MP4.
+
+
+## Integrasi profil 3D sebagai gaya yang dapat dipakai berulang
+
+- Studio menyediakan dua jalur: **Uji gaya Pengetahuan 3D** dan **Produksi Pengetahuan 3D**.
+- Uji gaya memakai alur Telegram yang sudah ada. Tombol Terima menyimpan status penerimaan gaya pada KV Worker.
+- Produksi reguler profil non-Satir ditolak Worker sebelum gaya diterima. Setelah diterima, produksi 3D memakai jalur antrean dan persetujuan biasa, bukan jalur uji Telegram.
+- Setelan `ujiGaya` membedakan uji dan produksi tanpa mengubah alur Satir. Versi Worker dinaikkan untuk membatalkan cache UI lama.

@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.14.4'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.14.5'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -183,16 +183,20 @@ async function riwayatVisual(env) {
   const hit = (arr) => arr.reduce((o, k) => ({ ...o, [k]: (o[k] || 0) + 1 }), {});
   return { video: vs.length, templat: hit(vs.flatMap((v) => vis(v).templat || [])), latar: hit(vs.flatMap((v) => vis(v).latar || [])), kostum: hit(vs.flatMap((v) => vis(v).kostum || [])), hook: vs.slice(0, 1).map((v) => (vis(v).templat || [])[0]).filter(Boolean) };
 }
-async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumber = 'berita') {
+async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumber = 'berita', mode = 'uji') {
   const s = await setelan(env);
   const job = 'j' + Date.now().toString(36);
   const t = { judul: String(topik.judul || '').slice(0, 300), ringkas: String(topik.ringkas || '').slice(0, 600), cuplikan: (topik.cuplikan || []).slice(0, 4), link: topik.link || '', kunci: topik.kunci || '' };
   profil = profil || 'satir';
   const keseharian = sumber === 'keseharian' && profil === 'satir';
+  // Profil non-Satir hanya boleh masuk produksi reguler setelah pemilik menerima gaya melalui Telegram.
+  if (profil !== 'satir' && mode === 'produksi' && !(await kvGet(env, 'gayaDiterima:' + profil))) {
+    throw new Error('Gaya ' + profil + ' belum diterima. Jalankan uji gaya dan tekan Terima gaya ini di Telegram terlebih dahulu.');
+  }
   if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
   if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
-  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
+  const setel = { profil, ujiGaya: profil !== 'satir' && mode !== 'produksi', ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
   // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
@@ -554,7 +558,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/contoh') return json(await indeksContoh(env));
   if (p === '/api/contoh/buat' && m === 'POST') { await picuWorkflow(env, 'studio-v8-contoh.yml', { jenis: 'semua', maks: '10' }); return json({ ok: true }); }
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
-  if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir', b.sumber === 'keseharian' ? 'keseharian' : 'berita') }); } catch (e) { return json({ galat: e.message }, 400); } }
+  if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir', b.sumber === 'keseharian' ? 'keseharian' : 'berita', b.mode === 'produksi' ? 'produksi' : 'uji') }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []); return json((await Promise.all(ids.slice(0, 12).map((id) => kvGet(env, 'job:' + id)))).filter(Boolean)); }
   if (p === '/api/runs') { const r = await gh(env, `/repos/${env.GH_REPO}/actions/runs?per_page=8`); const j = await r.json(); return json((j.workflow_runs || []).map((x) => ({ nama: x.name, status: x.status, hasil: x.conclusion, mulai: x.run_started_at, url: x.html_url }))); }
   if (p === '/api/antrean') { const vs = await semuaVideo(env); const urut = urutAntrean(vs).map((v) => v.id); return json({ video: vs.filter((v) => v.status !== 'dihapus'), urutan: urut }); }

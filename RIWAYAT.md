@@ -608,3 +608,14 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Ditambahkan tombol **Pengetahuan 3D** pada bagian Uji gaya baru. Tombol memakai topik eksplisit dari kotak topik, menjalankan profil `3d`, dan mengikuti alur penilaian Telegram yang sudah tersedia; video uji tidak otomatis masuk antrean posting.
 - Perubahan hanya di cabang `fitur/gaya-3d-cerita-utuh`. Tidak mengubah `main`, jadwal, konfigurasi Worker, Satir, Senter, atau file pekerjaan Dev 1.
 - Status: integrasi UI dan catatan disiapkan; verifikasi sintaks dan alur produksi 3D nyata masih wajib sebelum dinyatakan selesai.
+
+
+## 22 Desember 2026 — profil Pengetahuan 3D menjadi jalur produksi yang dapat dipakai berulang
+
+- Selain tombol uji gaya, Studio kini memiliki tombol **Produksi Pengetahuan 3D** untuk membuat konten 3D dari topik yang ditulis pemilik.
+- Worker mengharuskan status `gayaDiterima:3d` sebelum menerima produksi reguler. Status ini hanya dibuat setelah pemilik menekan **Terima gaya ini** pada video uji Telegram.
+- Pipeline membedakan `ujiGaya`: uji tetap dikirim ke Telegram dengan tombol penilaian; produksi reguler masuk alur video siap disetujui dan antrean seperti profil operasional, tanpa mengubah perilaku Satir.
+- Versi Worker dinaikkan dari 8.14.4 ke 8.14.5 agar cache antarmuka diperbarui saat deployment.
+- Tes kontrak menambahkan pemeriksaan jalur UI, profil, pipeline, dan gerbang penerimaan Worker.
+- Semua perubahan tetap di branch `fitur/gaya-3d-cerita-utuh`; belum di-merge atau di-deploy. Satir, jadwal 19.00, dan file pekerjaan Dev 1 tidak diubah.
+- Status: menunggu satu verifikasi integrasi otomatis. Mutu visual fixture tetap belum memenuhi sasaran dan tidak boleh disebut selesai hanya karena tes otomatis lulus.

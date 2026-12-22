@@ -227,7 +227,7 @@ async function main() {
     const aJson = await kirim.unggahAset(repo, rilis, path.join(dir, `${id}.json`), `${id}.json`, 'application/json');
     meta.aset = { mp4: aMp4, jpg: aJpg, json: { id: aJson.id }, rilis: rilis.id };
 
-    if (prof.nama !== 'satir') {
+    if (prof.nama !== 'satir' && setelan.ujiGaya !== false) {
       // uji gaya: lapor dulu (supaya Worker kenal videonya), lalu kirim video + tombol penilaian
       await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video uji gaya terkirim ke Telegram', video: meta });
       const tombol = [[{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '🔁 Revisi', callback_data: 'g:revisi:' + id }], [{ text: '✅ Terima gaya ini', callback_data: 'g:terima:' + id }]];

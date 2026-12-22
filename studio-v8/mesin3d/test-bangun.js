@@ -195,3 +195,13 @@ console.log('BUILDER_OK', JSON.stringify({
 assert(renderer.indexOf('const pohonLuar') < renderer.indexOf('const mat='), 'Set luar ruangan tidak boleh memakai material sebelum deklarasi');
 assert(renderer.includes('color:0x805033,roughness:.9'), 'Batang pohon luar memakai material lokal');
 assert(renderer.includes('color:0x294f37,roughness:1'), 'Daun pohon luar memakai material lokal');
+
+const ui3d = fs.readFileSync(require('path').join(__dirname, '../ui/index.html'), 'utf8');
+const profil3d = fs.readFileSync(require('path').join(__dirname, '../pipeline/profil.js'), 'utf8');
+const produksi3d = fs.readFileSync(require('path').join(__dirname, '../pipeline/produksi.js'), 'utf8');
+const worker3d = fs.readFileSync(require('path').join(__dirname, '../worker/worker.js'), 'utf8');
+assert(ui3d.includes('id="bGaya3D"') && ui3d.includes("produksi({ judul: t }, $('#bGaya3D'), '3d')"), 'Profil 3D harus memiliki jalur uji gaya dari Studio');
+assert(ui3d.includes('id="bManual3D"') && ui3d.includes("'3d', 'produksi'"), 'Profil 3D harus memiliki jalur produksi reguler setelah diterima');
+assert(profil3d.includes("renderer: '3d'"), 'Profil Pengetahuan 3D harus terdaftar pada katalog profil');
+assert(produksi3d.includes("prof.nama !== 'satir' && setelan.ujiGaya !== false"), 'Produksi reguler profil non-Satir harus dapat melewati jalur uji setelah diterima');
+assert(worker3d.includes("gayaDiterima:' + profil") && worker3d.includes("b.mode === 'produksi' ? 'produksi' : 'uji'"), 'Worker harus mengunci produksi reguler sampai gaya diterima');
