@@ -51,7 +51,7 @@ function kenaliBenda(teks, ctx) {
   if (/depan kamar|kamar sebelah|kamarku/i.test(teks)) b.forEach((x) => { if (x.jenis === 'dipan') x.jenis = 'pintu'; });
   b = b.filter((x, i) => b.findIndex((y) => y.jenis === x.jenis) === i);
   const num = new RegExp(NA + ' (pasang|bayangan|gelas)', 'i').exec(teks); const n = num && ANGKA[num[1].toLowerCase()];
-  b.forEach((x) => { if (x.jenis === 'sandal' && n && /pasang/i.test(num[2])) x.pasang = Math.min(7, n); if (x.jenis === 'gelas' && n && /gelas/i.test(num[2])) x.n = Math.min(7, n); });
+  b.forEach((x) => { if (x.jenis === 'sandal' && n > 2 && /pasang/i.test(num[2])) x.pasang = Math.min(7, n); if (x.jenis === 'gelas' && n && /gelas/i.test(num[2])) x.n = Math.min(7, n); });
   if (n > 2 && /bayangan/i.test(num[2])) b = b.map((x) => (x.jenis === 'bayangan' ? { jenis: 'kelompok', n: Math.min(7, n), m: x.m, bayang: true } : x));
   return b;
 }

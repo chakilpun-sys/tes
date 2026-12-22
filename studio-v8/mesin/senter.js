@@ -374,7 +374,7 @@
     x += 15 * Math.sin(t * 2.1 + seed) + 8 * Math.sin(t * 5.3 + seed * 2); y += 12 * Math.sin(t * 1.7 + seed * 3) + 7 * Math.sin(t * 4.7);
     const shot = d.shot || 'sedang'; let r = shot === 'dekat' ? 285 : shot === 'lebar' ? 420 : 350; if (mode === 'mendekat') r *= lerp(1.0, 0.78, E.inOutS(u));
     r *= 1 - 0.12 * kA; r *= 1 + 0.022 * Math.sin(t * 23) + 0.015 * Math.sin(t * 37);
-    let nyala = 1; if (env.ad && env.ad._i === 0 && lt < 0.55) nyala = lt < 0.1 ? 0.85 : lt < 0.2 ? 0.3 : lt < 0.36 ? 1 : lt < 0.44 ? 0.45 : 1; // pembuka: senter dinyalakan, gambar terbaca sejak bingkai pertama
+    let nyala = 1; if (env.ad && env.ad._i === 0 && lt < 0.55) nyala = lt < 0.12 ? 1 : lt < 0.2 ? 0.35 : lt < 0.36 ? 1 : lt < 0.44 ? 0.45 : 1; // pembuka: senter dinyalakan, gambar terbaca sejak bingkai pertama
     if (d.kedip) nyala = Math.sin(t * 9.7) * Math.sin(t * 4.1) > 0.8 ? 0.12 : 1;
     return { x, y, r, nyala };
   }

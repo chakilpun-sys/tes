@@ -365,7 +365,7 @@
   };
   // pembuka Senter: tulisan mesin tik di atas lingkaran cahaya (gambar tetap terang), terbaca sejak bingkai pertama
   function hookJudulSenter(ctx, h, t, akhir) {
-    const a = clamp(0.35 + t / 0.25, 0, 1) * (1 - E.inOutS(clamp((t - akhir + 0.4) / 0.4, 0, 1)));
+    const a = (1 - E.inOutS(clamp((t - akhir + 0.4) / 0.4, 0, 1)));
     if (a <= 0) return;
     const isi = String(h.teks || '').toUpperCase(); const fit = T.pas(ctx, isi, 930, 300, 88, 50, 'mesin', 1.16); const n = fit.baris.length, lh = fit.u * 1.16; const yt = 560;
     ctx.save(); ctx.globalAlpha = a; const g = ctx.createLinearGradient(0, yt - n * lh / 2 - 110, 0, yt + n * lh / 2 + 110); g.addColorStop(0, 'rgba(4,3,2,0)'); g.addColorStop(0.3, 'rgba(4,3,2,.8)'); g.addColorStop(0.7, 'rgba(4,3,2,.8)'); g.addColorStop(1, 'rgba(4,3,2,0)');
