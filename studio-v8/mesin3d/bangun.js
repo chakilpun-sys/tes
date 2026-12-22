@@ -224,10 +224,11 @@ function bangun(naskah, waktu, opsi = {}) {
       let shotVisual = shot;
       if (shotIndex > 0) {
         // Potongan lanjutan berganti skala gambar: dekat untuk detail, lebar untuk konteks.
-        shotVisual = shotIndex % 2 === 1
-          ? (shot === 'dekat' ? 'lebar' : 'dekat')
-          : shot;
         const fokusAksi = peristiwaShot.find(ev => ev.target) || peristiwaShot[0];
+        const aksiInteraksi = fokusAksi && ['membuka', 'masuk', 'mundur', 'mengambil', 'menyerahkan', 'meletakkan'].includes(fokusAksi.aksi);
+        shotVisual = aksiInteraksi ? shot : (shotIndex % 2 === 1
+          ? (shot === 'dekat' ? 'lebar' : 'dekat')
+          : shot);
         if (fokusAksi) {
           const pelaku = idEntitas.get(fokusAksi.subjek);
           const sasaran = fokusAksi.target ? idEntitas.get(fokusAksi.target) : null;
