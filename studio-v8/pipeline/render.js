@@ -17,7 +17,7 @@ function muatMesin() {
   for (const [f, a] of [['ArchivoBlack-Regular.ttf', 'Archivo Black'], ['Anton-Regular.ttf', 'Anton'], ['Poppins-Bold.ttf', 'Poppins'], ['Poppins-Medium.ttf', 'Poppins'], ['SpecialElite-Regular.ttf', 'Special Elite']]) {
     const p = path.join(fontDir, f); if (fs.existsSync(p)) GlobalFonts.registerFromPath(p, a);
   }
-  for (const f of ['inti.js', 'tokoh.js', 'latar.js', 'benda.js', 'adegan.js', 'hidup.js', 'bayang.js', 'senter.js']) require(path.join(AKAR, 'mesin', f));
+  for (const f of ['inti.js', 'tokoh.js', 'latar.js', 'benda.js', 'adegan.js', 'hidup.js', 'bayang.js', 'senter.js', 'satir-benda.js', 'satir.js']) require(path.join(AKAR, 'mesin', f));
   return globalThis.MESIN;
 }
 
@@ -43,6 +43,11 @@ function renderSampul(M, story, keluar) {
     ctx.restore();
     M.gambarStempel(ctx, (story.channel || 'Sorot Misteri').toUpperCase(), 'SENTER', 56, 1530, { alpha: 0.95, skala: 0.75 });
     fs.writeFileSync(keluar, c.toBuffer('image/jpeg', 90)); return;
+  }
+  if ((story.profil || 'satir') === 'satir') { // sampul Satir = bingkai pertama yang rapi, judul sampul menggantikan hook; tokoh tidak tertutup
+    const s2 = JSON.parse(JSON.stringify({ ...story, _siap: undefined, _utama: undefined })); const js = story.judulSampul || (story.hook && story.hook.teks) || story.judul || ''; const a1 = s2.adegan[0];
+    if (['headline', 'teks'].includes(a1.templat)) { if (a1.templat === 'headline') a1.data.judul = js; else a1.data.teksLayar = js; delete a1.data.stempel; } else { s2.hook = { ...(s2.hook || {}), teks: js, sorot: js.trim().split(/\s+/).pop(), selesai: 2, tampil: true, gaya: 'kartu', label: story.labelKonten || 'KABAR SATIR' }; delete a1.data.teksLayar; }
+    M.renderFrame(ctx, s2, 1, { buatKanvas, tanpaTakarir: true }); fs.writeFileSync(keluar, c.toBuffer('image/jpeg', 90)); return;
   }
   // gelapkan & tulis judul sampul
   ctx.fillStyle = 'rgba(10,12,24,0.45)'; ctx.fillRect(0, 0, M.W, M.H);

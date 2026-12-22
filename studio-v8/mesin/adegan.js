@@ -231,7 +231,7 @@
       ctx.beginPath(); pts.slice(0, m).forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.lineWidth = 14; ctx.strokeStyle = warna; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
       G.lingkaran(ctx, ujung[0], ujung[1], 20, '#fff'); G.lingkaran(ctx, ujung[0], ujung[1], 12, warna);
       // angka besar
-      const nilai = g.nilai || (turun ? '-15%' : '+15%');
+      const nilai = g.nilai || (M.satir && M.satir(env) ? (turun ? 'TURUN' : 'NAIK') : turun ? '-15%' : '+15%'); // Satir: tidak pernah menampilkan persen karangan
       const pa = clamp((lt - dur * 0.45) / 0.3, 0, 1);
       if (pa > 0) { ctx.save(); ctx.translate(x0 + w * 0.62, y0 + (turun ? 220 : h - 200)); const s = lerp(2, 1, E.outBack(pa)); ctx.scale(s, s); ctx.rotate(-0.06); T.tulis(ctx, nilai, 0, 0, { font: '400 220px "Anton"', warna, tepi: '#0B1020', tepiLebar: 18 }); ctx.restore(); }
       // tokoh kecil bereaksi
@@ -472,7 +472,8 @@
       const masuk = d.masuk !== false;
       const benda = d.benda || [];
       // benda di belakang
-      benda.slice(0, 2).forEach((b, i) => bendaMelayang(ctx, b, n === 1 ? (i ? 230 : 860) : 540, n === 1 ? 1500 : 1250 - i * 300, n === 1 ? 0.8 : 0.6, env, 0.25 + i * 0.15, d.opsiBenda));
+      const satB = M.satir && M.satir(env); // Satir: benda setinggi dada supaya terlihat jelas, bukan di dekat kaki
+      benda.slice(0, 2).forEach((b, i) => bendaMelayang(ctx, b, n === 1 ? (i ? 200 : 880) : 540, n === 1 ? (satB ? 1240 : 1500) : 1250 - i * 300, n === 1 ? 0.8 : 0.6, env, (satB ? 0.1 : 0.25) + i * 0.15, d.opsiBenda));
       for (let i = 0; i < n; i++) {
         let x = posX[i]; let jalan = false;
         if (masuk && i === 0) { const p = clamp(env.lt / 0.6, 0, 1); x = lerp(n === 1 ? -200 : -260, posX[i], E.outC(p)); jalan = p < 1; }
@@ -483,7 +484,8 @@
       balonAktif(ctx, d, env, kepala);
       const { k } = ketukanAktif(d, env.lt);
       const teks = k.teksLayar || d.teksLayar;
-      if (teks) stikerTeks(ctx, teks, 540, 560, env.lt - (k.teksLayar ? k.t : 0.3), { ukuran: 120, maxH: 260 });
+      const sat = M.satir && M.satir(env), adaBalon = sat && ketukanAktif(d, env.lt).k.balon; // Satir: stiker naik bila ada balon percakapan
+      if (teks) stikerTeks(ctx, teks, 540, adaBalon ? 455 : sat ? 520 : 560, env.lt - (k.teksLayar ? k.t : sat ? 0.1 : 0.3), { ukuran: adaBalon ? 100 : 120, maxH: adaBalon ? 200 : 260 });
     }
   };
 
@@ -538,6 +540,6 @@
   };
 
   M.DAFTAR_ADEGAN = Object.keys(A);
-  M._bantuAdegan = { stTokoh, balon, balonAktif, stikerTeks, ketukanAktif, ambilTokoh, latar, bendaMelayang, garisAksi, LANTAI };
+  M._bantuAdegan = { gambarTokohDi, bendaDi, stTokoh, balon, balonAktif, stikerTeks, ketukanAktif, ambilTokoh, latar, bendaMelayang, garisAksi, LANTAI };
   if (typeof module === 'object' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

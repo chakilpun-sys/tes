@@ -15,6 +15,17 @@ async function kirimTele(teks) {
 
 (async () => {
   let set = {}; try { set = JSON.parse(process.env.SETELAN || '{}'); } catch (e) { /* abaikan */ }
+  if (Array.isArray(set.pratinjauSatir)) { // gambar ulang video Satir yang sudah tayang (suara asli dari gudang) dengan tampilan baru; hanya dikirim ke Telegram
+    const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), kirim = require('./kirim'), R = require('./render'), SB = require('./storyboard'); const M = R.muatMesin(), h = kirim.ghHeader(); const repo = process.env.GITHUB_REPOSITORY; const rl = await (await fetch(`${kirim.GH}/repos/${repo}/releases/tags/gudang-video`, { headers: h })).json(); let aset = []; for (let q = 1; q < 6; q++) { const x = await (await fetch(`${kirim.GH}/repos/${repo}/releases/${rl.id}/assets?per_page=100&page=${q}`, { headers: h })).json(); aset = aset.concat(x); if (x.length < 100) break; }
+    const dir = path.join(__dirname, '..', 'keluaran', 'pratinjau'); fs.mkdirSync(dir, { recursive: true });
+    for (const n of set.pratinjauSatir) { const d = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'contoh', 'pratinjau', String(n).replace(/[^a-z]/g, '') + '.json'), 'utf8')); const as = aset.find((x) => x.name === d.id + '.mp4'); if (!as) throw new Error('video asli tidak ada: ' + d.id); const asli = path.join(dir, 'asli.mp4'), wav = path.join(dir, 'asli.wav'), out = path.join(dir, n + '.mp4'), jpg = path.join(dir, n + '.jpg');
+      fs.writeFileSync(asli, Buffer.from(await (await fetch(as.url, { headers: { ...h, accept: 'application/octet-stream' } })).arrayBuffer())); execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', asli, '-vn', wav]); const story = SB.bangun(d.naskah, d.waktu, { id: d.id, profil: 'satir' }); const t0 = Date.now(); await R.renderVideo(M, story, out, wav); R.renderSampul(M, story, jpg); fs.unlinkSync(asli); let r = null; for (let q = 0; q < 3 && !r; q++) try { r = await kirim.kirimTelegram({ video: out, sampul: jpg, teks: `🎨 <b>Pratinjau Satir tampilan baru</b>\n${kirim.esc(d.naskah.judul)}\nNaskah dan suara sama dengan yang sudah tayang.` }); } catch (e) { console.warn('telegram', e.message); }
+      console.log(`PRATINJAU ${n}: render ${((Date.now() - t0) / 1000).toFixed(0)} dtk, telegram ${r ? 'terkirim' : 'GAGAL'}`); }
+    return;
+  }
+  if (set.ujiNaskahSatir) { // satu naskah Satir sungguhan (teks saja, tanpa suara/render): hasilnya disimpan di artefak untuk diperiksa
+    const fs = require('fs'), path = require('path'); const r = await require('./naskah').buatNaskah({ judul: String(set.ujiNaskahSatir), cuplikan: set.cuplikan || [] }, { targetKata: 80 }, (m) => console.log('[uji]', m)); const dir = path.join(__dirname, '..', 'keluaran', 'uji-naskah'); fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(r, null, 1)); console.log('[uji] SELESAI', JSON.stringify(r.model), r.totalKata, 'kata'); return;
+  }
   const prof = prof0.ambil(set.profil || 'bayang');
   const n = Math.max(1, Math.min(5, Number(set.jumlah || process.env.JUMLAH) || 3));
   const bank = (prof.ide || []).slice();
