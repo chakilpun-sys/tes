@@ -628,3 +628,40 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Status: fondasi teknis lulus; mutu visual dan durasi belum lulus. Berikutnya fokus pada satu koreksi akar masalah serah-terima (posisi/pose telapak dan jalur perpindahan buku), lalu jadikan fixture video utama representatif terhadap target durasi 60–80 detik dan variasi lingkungan. Setelah kriteria tersebut terpenuhi, hentikan pengujian tambahan yang tidak terkait. Tidak ada merge ke `main`, deployment, atau aktivasi profil.
 
 - 23 Des 2026 (lanjutan) — Audit kode pasca-CI #115 menemukan akar masalah tambahan pada serah-terima: pose lengan di-reset ke posisi netral setiap frame, sementara riwayat kepemilikan menempelkan benda ke tangan setelah pose itu di-reset. Akibatnya benda berpindah ke koordinat tangan yang tidak lagi menjangkau benda. Perbaikan: selama riwayat properti menyatakan karakter masih memegang benda, lengan pemilik dipertahankan pada pose menjangkau ke depan sebelum titik tangan dihitung. Titik tangan juga diselaraskan dengan geometri telapak. Commit titik tangan `2b145c4`, tes `93f6baa`; pose persisten `e873633`, tes `68e9c57`. **Belum diverifikasi CI atau MP4**; pemeriksaan fondasi dan render berikutnya masih diperlukan. Tidak ada merge/deploy.
+
+
+## 23 Desember 2026 — Penghentian sementara pekerjaan Dev 2 / Pengetahuan 3D
+
+**Instruksi pemilik:** hentikan perubahan kode dan render baru. Simpan seluruh pekerjaan yang sudah dibuat ke cabang `fitur/pengetahuan-3d-mainline`, lengkapi catatan status, dan jangan gabungkan apa pun ke `main`.
+
+### Serah terima perubahan
+- Seluruh perubahan yang dapat diverifikasi melalui GitHub sudah berada di cabang `fitur/pengetahuan-3d-mainline`; commit terakhir yang tercatat sebelum penutupan adalah `e97beff` (catatan akar masalah pose tangan). Tidak ada commit kode baru dibuat saat penutupan ini.
+- Perbandingan dengan `main` pada 23 Desember menunjukkan cabang fitur **95 commit di depan dan 9 commit di belakang**; status `diverged`. Perubahan cabang mencakup mesin 3D, fixture, tes, workflow uji, penulis naskah, TTS/audio, pipeline produksi, profil, UI, dan Worker. Berkas bersama memang ikut berubah di cabang fitur; perubahan tersebut belum digabung ke `main`.
+- Batas verifikasi: akses yang tersedia hanya memperlihatkan keadaan GitHub. Tidak ada working tree lokal yang dapat diperiksa, sehingga perubahan lokal yang belum pernah dikirim ke GitHub tidak dapat diverifikasi. Jangan menganggap ada perubahan lokal yang sudah tersimpan bila tidak terlihat sebagai commit di cabang.
+
+### Yang sudah berjalan
+- Fondasi builder storyboard dan renderer Three.js/Puppeteer tersedia; katalog entitas, bentuk objek, aksi, kamera, lingkungan, dan SFX sudah dibuat.
+- Jalur naskah khusus 3D, TTS multi-penutur, penanganan WAV/PCM, pemetaan waktu audio, serta jalur produksi uji sudah diimplementasikan.
+- UI menyediakan tombol uji gaya dan produksi Pengetahuan 3D; Worker memiliki pagar penerimaan profil sebelum produksi reguler non-Satir.
+- Tes kontrak/fondasi dan workflow fixture sudah berjalan. CI #121 (run `51128962324`, commit `e97beff`) selesai dengan status sukses untuk pemeriksaan fondasi dan render kedua MP4 fixture. Ini membuktikan pipeline render fixture berjalan, bukan bahwa mutu visual diterima.
+- Keluaran render sebelumnya terukur 1080×1920, 30 fps; video utama fixture 57,14 detik dan video interaksi 10,57 detik.
+
+### Yang belum selesai / belum terbukti
+- Kualitas visual utama belum memenuhi tujuan: lokasi dan gambar belum cukup beragam serta belum konsisten mengikuti isi narasi; bagian awal/tengah masih didominasi buku biru dan perpustakaan krem dengan komposisi berulang.
+- Durasi fixture utama masih 57,14 detik, di bawah target 60–80 detik. Fixture terakhir yang diaudit berisi 109 kata/9 kalimat, belum mewakili target profil 145 kata.
+- Interaksi serah-terima buku belum terbukti terbaca jelas. Render sebelumnya masih menunjukkan perpindahan yang terkesan melayang/terlepas dari tangan. Perbaikan pose lengan persisten dan titik tangan dibuat setelah audit #115, tetapi CI #121 hanya diperiksa status teknisnya; MP4 #121 belum diaudit secara visual sebelum instruksi berhenti.
+- Produksi end-to-end melalui Telegram, persetujuan gaya, antrean produksi reguler, dan pemakaian nyata profil 3D belum diverifikasi sebagai satu alur lengkap.
+- Profil Pengetahuan 3D belum diterima pemilik, belum diaktifkan, belum dipakai untuk autopilot, dan belum digabung ke `main`.
+
+### Percobaan yang gagal atau belum mencapai hasil
+- Penyempurnaan model buku berulang kali (siluet, sampul, blok halaman, ketebalan, pita, wajah) belum menyelesaikan masalah utama bahwa video terasa monoton dan terlalu berpusat pada satu objek.
+- Penambahan set perpustakaan/meja/luar ruang serta pergantian shot dekat/lebar belum menghasilkan variasi tempat dan komposisi yang cukup bermakna pada video utama.
+- Beberapa revisi fixture, posisi karakter, pintu, rak, kamera, dan gerak lengan belum membuat serah-terima buku terbaca jelas; pada audit terakhir sebelum perbaikan akar masalah, buku masih tampak melayang.
+- Durasi target belum tercapai meskipun target kata profil dinaikkan; fixture uji tetap hanya 109 kata dan video 57,14 detik.
+- Ada kegagalan CI perantara akibat fixture tokenisasi memakai regex yang salah dan akibat tes yang masih mengharapkan nilai pose lama. Penyebab tersebut diperbaiki; bukan bukti bahwa kualitas visual telah lulus.
+- Akar masalah pose tangan ditemukan setelah audit #115: lengan di-reset ke posisi netral sebelum objek yang sedang dipegang ditempatkan. Perbaikannya sudah dikomit (`2b145c4`, `93f6baa`, `e873633`, `68e9c57`). CI #121 sukses secara teknis, tetapi efektivitas perbaikan pada hasil MP4 belum dinilai.
+
+### Status penghentian
+- Mulai instruksi ini: **tidak ada perubahan kode, tes baru, atau render baru oleh Dev 2** sampai pemilik memberi instruksi berikutnya.
+- Tidak ada penggabungan, cherry-pick, rebase, atau deployment ke `main`. Cabang fitur dipertahankan apa adanya.
+- Fokus yang disarankan saat pekerjaan dibuka kembali: evaluasi satu video utuh dengan prioritas variasi lokasi dan visual yang relevan dengan narasi, bukan melanjutkan penyempurnaan serah-terima buku sebagai sasaran utama.
