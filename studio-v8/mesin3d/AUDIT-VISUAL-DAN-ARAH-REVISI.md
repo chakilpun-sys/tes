@@ -1,7 +1,7 @@
 # Audit Visual 3D — Temuan dan Arah Revisi
 
 Tanggal: 21 Desember 2026
-Status: AUDIT SELESAI — REVISI VISUAL BELUM DIIMPLEMENTASIKAN
+Status: FRAMING DIREVISI — GERBANG INTERAKSI MASIH MENUNGGU
 Cabang: revisi/3d-cerita-visual
 Basis: fitur/gaya-3d
 
@@ -97,3 +97,15 @@ Video berikutnya harus disertai pemeriksaan audio terpisah. Keberhasilan render/
 2. Dev 1 meninjau kecocokan rancangan dengan story.json dan kebutuhan Senter.
 3. Setelah kesepakatan batas kontrak, Dev 2 membangun satu adegan demonstrasi lengkap terlebih dahulu.
 4. Uji visual dan audio diperiksa terpisah sebelum perluasan pustaka aksi/aset.
+
+
+## 8. Hasil revisi framing — 22 Desember 2026
+
+- Render run: `51037340839`, artifact `studio-v8-3d-render-59`.
+- MP4: 1080×1920, 30 fps, 57,14 detik.
+- Builder sekarang meneruskan `shot` dari arahan naskah ke `data.tigaD.shot`; validator memberi default lebar/sedang/dekat bila model tidak mengisi.
+- Renderer menerapkan FOV dan zoom berbeda untuk shot dekat, sedang, dan lebar.
+- Siluet buku menampilkan sisi halaman dan pita penanda; set perpustakaan menampilkan rak; garis rambut karakter dinaikkan agar ekspresi wajah terbaca.
+- Pengujian fondasi, kontrak storyboard, TTS multi-penutur, audio, profil, dan naskah lulus pada run yang sama.
+
+**Penilaian:** komposisi dan keterbacaan membaik, tetapi belum memenuhi seluruh gerbang audit. Interaksi berjalan–membuka–masuk, mendengar–mundur, mengambil–menyerahkan, serta kesinambungan properti belum diuji. Kontrak aksi 3D sedang diajukan ke Dev 1 melalui `KOMUNIKASI-DEV.md`; implementasi interaksi menunggu tinjauan tersebut.
