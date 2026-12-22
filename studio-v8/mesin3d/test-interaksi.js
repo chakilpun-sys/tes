@@ -5,11 +5,11 @@ const kalimat=['Budi membuka pintu dan masuk ke rumah.','Budi mendengar suara, m
 const rentang=[],kata=[];let t=0;
 kalimat.forEach((teks,i)=>{const token=teks.split(/\s+/),mulai=t,selesai=t+token.length*.48;rentang.push({mulai,selesai});token.forEach((w,j)=>kata.push({w,kalimat:i,mulai:mulai+j*.48,selesai:mulai+j*.48+.4,penutur:'narator'}));t=selesai});
 const entitas=[
-{id:'budi',jenis:'sosok',posisi:{x:-1.65,y:-.8,z:.3},skala:.9},
-{id:'teman',jenis:'sosok',posisi:{x:1.9,y:-.8,z:.2},skala:.9},
-{id:'pintu',jenis:'pintu',posisi:{x:.8,y:-.1,z:-1.5},skala:1},
-{id:'buku',jenis:'objek',bentuk:'buku',warna:'#4e6688',wajah:{aktif:true,ekspresi:'senang'},posisi:{x:.8,y:-.3,z:.1},skala:.8},
-{id:'rak',jenis:'objek',bentuk:'balok',warna:'#8b6548',posisi:{x:2.4,y:-1,z:-.5},skala:1}
+{id:'budi',jenis:'sosok',posisi:{x:-2.55,y:-.8,z:.3},skala:.9},
+{id:'teman',jenis:'sosok',posisi:{x:2.55,y:-.8,z:.2},skala:.9},
+{id:'pintu',jenis:'pintu',posisi:{x:-.8,y:-.1,z:-1.5},skala:1},
+{id:'buku',jenis:'objek',bentuk:'buku',warna:'#4e6688',wajah:{aktif:true,ekspresi:'senang'},posisi:{x:-1.25,y:-.3,z:.1},skala:.8},
+{id:'rak',jenis:'objek',bentuk:'balok',warna:'#8b6548',posisi:{x:3.35,y:-1,z:-.5},skala:1}
 ];
 const buatArahan=peristiwa=>({tigaD:{shot:'lebar',lingkungan:{langit:'#d9e1e4',lokasi:'perpustakaan'},kamera:{x:0,y:3.2,z:12,fokusX:0,fokusY:.4,fokusZ:0,gerak:'diam'},entitas:entitas.map(e=>({...e,posisi:{...e.posisi},rotasi:{x:0,y:0,z:0}})),peristiwa}});
 const event=(kal,subjek,aksi,target,a,b,properti)=>({subjek,aksi,target,...(properti?{properti}:{}),waktu:{kalimat:kal,kata:[a,b]}});
