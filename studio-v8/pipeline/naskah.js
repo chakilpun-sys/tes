@@ -55,6 +55,7 @@ POSE: diam, bicara, tunjuk, tunjuk_atas, tunjuk_penonton, angkat_bahu, pinggang,
 EKSPRESI: netral, senang, sombong, kaget, sedih, marah, bingung, panik, licik, lelah
 BENDA: uang, lembar_uang, koin, hp, dokumen, tabung_gas, galon, karung_beras, cabai, tv_berita, palu, koper, kalkulator, jam_dinding, megafon, label_harga, layar_harga_merah, kardus, mobil, motor, bendera, piala, kursi_empuk, gelas_kopi, ember, grafik_turun, toga, rumah, dompet, laptop, roket, api, ${require('../mesin/satir-benda').NAMA.join(', ')}
 ATURAN SUTRADARA:
+- ANGKA di layar (grafik.nilai, angka, judul, daftar, komentar) HANYA boleh yang tertulis di FAKTA. Tidak ada angkanya di FAKTA = kosongkan nilai atau pakai templat lain. Jangan mengarang persentase.
 - Gambar harus menunjukkan yang DIUCAPKAN: bila kalimat menyebut benda atau tempat, pilih benda/latar itu. Jangan pakai latar yang sama dua kali dalam satu video.
 - Penonton hanya menonton sekali: tulisan di layar pendek, satu lelucon per adegan.
 - Variasi: minimal 5 templat berbeda per video, jangan pakai templat yang sama lebih dari 2 kalimat berturut-turut.
@@ -191,6 +192,18 @@ function periksaBahasa(n) {
 /** Satu perbaikan: tulis ulang kalimat saja (adegan tetap) bila masih ada kata berat. Gagal = naskah dipakai apa adanya. */
 /** Ungkapan jarak waktu dalam tahun yang rawan salah hitung ("dua tahun ke depan", "lima tahun lebih awal"). */
 function waktuRawan(n) { const t = (n.kalimat || []).map((k) => (typeof k === 'string' ? k : k.teks)).join(' '); return Array.from(new Set((t.match(/(?<![a-z])(se|satu |dua |tiga |empat |lima |enam |tujuh |delapan |sembilan |sepuluh )tahun (ke depan|lagi|lebih awal|lebih cepat|mendatang|yang lalu|lalu)/gi) || []).map((x) => x.toLowerCase()))); }
+/** Angka karangan di gambar dibuang (berita): grafik tanpa nilai tetap tampil sebagai arah saja; templat angka tanpa dasar diganti. */
+const digit = (s) => (String(s || '').match(/\d[\d.,]*/g) || []).map((x) => x.replace(/[.,]+$/, '').replace(/[.,](?=\d{3}(?!\d))/g, ''));
+const ANGKA_LISAN = /(?<![a-z])(satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|ratus|ribu|juta|miliar|triliun|nol|setengah|persen)(?![a-z])/i;
+function buangAngkaKarangan(n, sumber, keseharian) {
+  const ada = new Set(digit(sumber)), buang = []; const sah = (v) => digit(v).every((d) => ada.has(d));
+  (n.kalimat || []).forEach((k, i) => { const a = k.arahan; if (!a || typeof a !== 'object') return; const lisan = ANGKA_LISAN.test(k.teks) || digit(k.teks).length > 0;
+    if (a.grafik && a.grafik.nilai && !sah(a.grafik.nilai)) { buang.push(`kalimat ${i + 1}: grafik ${a.grafik.nilai}`); delete a.grafik.nilai; }
+    if (k.adegan === 'angka' && a.angka && !keseharian && !lisan && !sah(a.angka.ke)) { buang.push(`kalimat ${i + 1}: angka ${a.angka.ke}`); const t = a.angka.label || a.angka.keterangan || ''; k.adegan = 'lokasi'; delete a.angka; if (t && !a.teksLayar) a.teksLayar = t; }
+    for (const f of ['judul', 'teksLayar']) if (a[f] && /\d\s*(%|persen)/i.test(a[f]) && !sah(a[f])) { buang.push(`kalimat ${i + 1}: ${a[f]}`); a[f] = String(a[f]).replace(/[-+]?\d[\d.,]*\s*(%|persen)/gi, '').replace(/\s+/g, ' ').trim(); }
+  });
+  return buang;
+}
 async function ringankanBahasa(n, berat, log, waktu = []) {
   const kal = n.kalimat.map((k) => k.teks);
   const prompt = `Tulis ulang kalimat-kalimat ini dengan bahasa Indonesia SANGAT RINGAN, seperti ngobrol di warung. Jumlah kalimat HARUS sama (${kal.length}), urutan sama, lelucon dan maknanya sama, tiap kalimat maksimal 14 kata, kalimat pertama maksimal 8 kata, kalimat terakhir tetap pertanyaan.
@@ -609,10 +622,11 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   log('editor & sutradara memilih yang terlucu…');
   const sd = await sutradarai(topik, rs.fakta, cl.calon, setelan);
   let p = periksa(sd.naskah);
+  const karangan = buangAngkaKarangan(p.naskah, `${rs.fakta} ${topik.judul || ''} ${p.naskah.kalimat.map((k) => k.teks).join(' ')}`, !!topik.keseharian); if (karangan.length) { log('angka karangan dibuang: ' + karangan.join('; ')); p.catatan.push('angka karangan dibuang: ' + karangan.join('; ')); }
   let berat = periksaBahasa(p.naskah);
   const waktu = waktuRawan(p.naskah);
   if (berat.length || waktu.length) { log((berat.length ? 'bahasa masih berat (' + berat.join(', ') + ') ' : '') + (waktu.length ? 'hitungan waktu diperiksa (' + waktu.join(', ') + ') ' : '') + 'ditulis ulang sekali…'); p.naskah = await ringankanBahasa(p.naskah, berat, log, waktu); p = periksa(p.naskah); berat = periksaBahasa(p.naskah); p.catatan.push(berat.length ? 'bahasa masih berat: ' + berat.join(', ') : 'bahasa diringankan otomatis'); }
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { hariIni, waktuRawan, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { buangAngkaKarangan, hariIni, waktuRawan, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };

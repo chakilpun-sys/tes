@@ -52,12 +52,13 @@
     ctx.save(); ctx.translate(x, y); ctx.scale(s * (o.cermin ? -1 : 1), s);
     M.gambarTokoh(ctx, tk, { t: env.t + (o.fase || 0), pose: o.pose || 'diam', poseLama: o.pose || 'diam', poseSejak: env.lt, ekspresi: o.ekspresi || 'netral', mulut, visem: o.bicara ? env.visem : null, bicaraAktif: !!o.bicara, hadap: o.hadap || 0, kejut: 0 }); ctx.restore();
   }
-  const benda = (ctx, n, x, y, s, env, o) => { const f = M.BENDA[n]; if (f) f(ctx, x, y, s, env, o || {}); };
+  const PUSAT = /^(cabai|koin|lembar_uang|megafon|label_harga|palu)$/; // benda bertitik asal tengah: digeser supaya sejajar dengan benda lain
+  const benda = (ctx, n, x, y, s, env, o) => { const f = M.BENDA[n]; if (f) f(ctx, x, PUSAT.test(n) ? y - (n === 'palu' ? 165 : 135) * s : y, n === 'cabai' ? s * 1.4 : s, env, o || {}); };
   /** Benda di atas lingkaran terang supaya jelas terbaca di latar apa pun. */
   function bendaSorot(ctx, n, x, y, s, env, tunda = 0.1, o = {}) {
     if (!M.BENDA[n]) return; const p = E.outBack(clamp((env.lt - tunda) / 0.35, 0, 1)); if (p <= 0) return; const ap = Math.sin(env.t * 2 + x) * 8;
     ctx.save(); ctx.translate(x, y + ap); ctx.scale(p, p); if (o.alas !== false) { G.lingkaran(ctx, 8, -130 * s + 12, 205 * s, 'rgba(0,0,0,.22)'); G.lingkaran(ctx, 0, -130 * s, 205 * s, o.alas || '#FFF7E6'); }
-    const pusat = /^(cabai|koin|lembar_uang|megafon|label_harga|palu)$/.test(n); ctx.rotate(Math.sin(env.t * 1.4) * 0.04); benda(ctx, n, 0, pusat ? -(n === 'palu' ? 155 : 125) * s : 0, s * (n === 'cabai' ? 1.35 : 0.92), env, o.opsi); ctx.restore(); // benda bertitik asal tengah digeser ke tengah lingkaran
+    ctx.rotate(Math.sin(env.t * 1.4) * 0.04); benda(ctx, n, 0, 0, s * 0.92, env, o.opsi); ctx.restore();
   }
   function blok(ctx, teks, x, y, maxW, maxH, uk, o = {}) {
     if (!teks) return 0; const fit = T.pas(ctx, o.asli ? teks : String(teks).toUpperCase(), maxW, maxH, uk, o.min || 28, o.jenis || 'tebal', o.jarak || 1.1); const lh = fit.u * (o.jarak || 1.1);
@@ -80,7 +81,7 @@
     null,
     (ctx, d, env, lama) => { lama(); ctx.save(); ctx.globalCompositeOperation = 'hue'; ctx.globalAlpha = 0.9; ctx.fillStyle = ['#B3261E', '#1E8E5A', '#7B3FB3', '#C77700'][benih(env, 'studio') % 4]; ctx.fillRect(X0, Y0, X1 - X0, 1576); ctx.restore(); V._pembawa(ctx, d, env); },
     (ctx, d, env) => { // laporan lapangan
-      const nama = ['jalan_kota', 'kantor_pemerintah', 'pasar', 'stasiun'][benih(env, 'lapangan') % 4]; L[d.latar && L[d.latar] && d.latar !== 'studio_berita' ? d.latar : nama](ctx, d, env);
+      const cerita = env.story.adegan.map((a) => (a.data || {}).latar).find((x) => x && L[x] && !/studio|polos|sinar/.test(x)); const nama = cerita || ['jalan_kota', 'kantor_pemerintah', 'pasar', 'stasiun'][benih(env, 'lapangan') % 4]; /* tempat yang sama dengan ceritanya */ L[d.latar && L[d.latar] && d.latar !== 'studio_berita' ? d.latar : nama](ctx, d, env);
       ctx.fillStyle = 'rgba(10,18,40,.18)'; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0);
       const sp = (d.tokoh && d.tokoh[0]) || { kostum: 'presenter' }; const k = ketukan(d, env); const e = ((k.tokoh || [])[0] || {}).ekspresi || sp.ekspresi || 'netral';
       if (d.benda && d.benda[0]) bendaSorot(ctx, d.benda[0], 850, 1250, 0.9, env);
@@ -221,7 +222,7 @@
   // 11) dialog: berhadapan di tempat yang sama, atau panggilan video layar terbelah
   V.dialog = [null, (ctx, d, env, lama) => {
     if ((d.tokoh || []).length < 2) return lama(); const k = ketukan(d, env), Y = 930; [0, 1].forEach((i) => { const sp = d.tokoh[i], tk = (k.tokoh || [])[i] || sp, bal = k.balon && (k.balon.i || 0) === i, aktif = bal || k.bicara === i; ctx.save(); ctx.beginPath(); ctx.rect(X0, i ? Y : Y0, X1 - X0, i ? Y1 : Y - Y0); ctx.clip(); if (i === 0 && d.latar && L[d.latar]) { ctx.save(); ctx.translate(0, -620); L[d.latar](ctx, d, env); ctx.restore(); ctx.fillStyle = 'rgba(15,20,40,.2)'; ctx.fillRect(X0, Y0, X1 - X0, Y1); } else dasar(ctx, env, warnaKe(env, i), { motif: (benih(env, 'motif') + i * 3) % 6 }); const s = (aktif ? 1.06 : 1) * (i ? 1.26 : 1.04); orang(ctx, env, sp, i ? 740 : 330, (i ? 1930 : 1290) + (aktif ? Math.sin(env.t * 5) * 5 : 0), s, { pose: tk.pose || 'bicara', ekspresi: tk.ekspresi, bicara: k.bicara === i, cermin: i === 1, fase: i * 2 });
-      if (k.balon && bal) H.balon(ctx, i ? 330 : 700, i ? 1170 : 640, k.balon.teks, env.lt - (k.t || 0), i ? 1 : -1, { maxW: i ? 360 : 430 }); ctx.restore(); });
+      if (k.balon && bal) H.balon(ctx, i ? 330 : 770, i ? 1170 : 620, k.balon.teks, env.lt - (k.t || 0), i ? 1 : -1, { maxW: 350 }); ctx.restore(); });
     ctx.fillStyle = '#fff'; ctx.fillRect(X0, Y - 8, X1 - X0, 16); [[540, C.merah]].forEach(([x, w]) => { G.lingkaran(ctx, x, Y, 62, '#fff'); G.lingkaran(ctx, x, Y, 50, w); ctx.save(); ctx.translate(x, Y); ctx.rotate(2.36); G.isiRR(ctx, -30, -9, 60, 18, 9, '#fff'); G.isiRR(ctx, -32, -9, 20, 28, 7, '#fff'); G.isiRR(ctx, 12, -9, 20, 28, 7, '#fff'); ctx.restore(); });
   }];
 
@@ -229,7 +230,7 @@
   V.grafik = [null, (ctx, d, env) => {
     const g = d.grafik || {}, turun = g.arah !== 'naik', w = turun ? C.merah : C.hijau; dasar(ctx, env, W.gelap(warnaKe(env), 0.35)); kartu(ctx, 80, 340, 920, 830, 34, '#FFFDF6'); blok(ctx, g.label || d.judul || 'HARGA', 540, 415, 800, 90, 58, { warna: C.hitam }); const n = 6, r = M.acak(env.ad.seed);
     for (let i = 0; i < n; i++) { const f = i / (n - 1), t = (turun ? lerp(1, 0.16, f * f * 0.4 + f * 0.6) : lerp(0.16, 1, f * f * 0.4 + f * 0.6)) + (i && i < n - 1 ? (r() - 0.5) * 0.12 : 0); const p = E.outBack(clamp((env.lt - i * env.dur * 0.09) / 0.35, 0, 1)), h = 560 * t * p; G.isiRR(ctx, 140 + i * 136, 1110 - h, 104, Math.max(4, h), 14, i === n - 1 ? w : W.campur(w, '#FFFFFF', 0.55)); } G.garis(ctx, [120, 1112, 960, 1112], 8, C.hitam);
-    if (g.nilai) { const pa = clamp((env.lt - env.dur * 0.42) / 0.3, 0, 1); if (pa > 0) { ctx.save(); ctx.translate(turun ? 720 : 340, 610); const s = lerp(1.7, 1, E.outBack(pa)); ctx.scale(s, s); ctx.rotate(-0.06); T.tulis(ctx, g.nilai, 0, 0, { font: '400 190px "Anton"', warna: w, tepi: '#fff', tepiLebar: 26 }); ctx.restore(); } } orang(ctx, env, (d.tokoh || [])[0] || tokohUtama(env.story), turun ? 780 : 300, 2230, 1.02, { pose: turun ? 'panik' : 'sorak', ekspresi: turun ? 'panik' : 'senang' });
+    { const nl = g.nilai || (turun ? 'TURUN' : 'NAIK'); const pa = clamp((env.lt - env.dur * 0.42) / 0.3, 0, 1); if (pa > 0) { ctx.save(); ctx.translate(turun ? 720 : 340, 610); const s = lerp(1.7, 1, E.outBack(pa)); ctx.scale(s, s); ctx.rotate(-0.06); T.tulis(ctx, nl, 0, 0, { font: '400 160px "Anton"', warna: w, tepi: '#fff', tepiLebar: 26 }); ctx.restore(); } } orang(ctx, env, (d.tokoh || [])[0] || tokohUtama(env.story), turun ? 780 : 300, 2230, 1.02, { pose: turun ? 'panik' : 'sorak', ekspresi: turun ? 'panik' : 'senang' });
   }];
 
   // 13) angka: penghitung raksasa, atau layar kalkulator

@@ -231,7 +231,7 @@
       ctx.beginPath(); pts.slice(0, m).forEach(([a, b], i) => (i ? ctx.lineTo(a, b) : ctx.moveTo(a, b))); ctx.lineWidth = 14; ctx.strokeStyle = warna; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
       G.lingkaran(ctx, ujung[0], ujung[1], 20, '#fff'); G.lingkaran(ctx, ujung[0], ujung[1], 12, warna);
       // angka besar
-      const nilai = g.nilai || (turun ? '-15%' : '+15%');
+      const nilai = g.nilai || (M.satir && M.satir(env) ? (turun ? 'TURUN' : 'NAIK') : turun ? '-15%' : '+15%'); // Satir: tidak pernah menampilkan persen karangan
       const pa = clamp((lt - dur * 0.45) / 0.3, 0, 1);
       if (pa > 0) { ctx.save(); ctx.translate(x0 + w * 0.62, y0 + (turun ? 220 : h - 200)); const s = lerp(2, 1, E.outBack(pa)); ctx.scale(s, s); ctx.rotate(-0.06); T.tulis(ctx, nilai, 0, 0, { font: '400 220px "Anton"', warna, tepi: '#0B1020', tepiLebar: 18 }); ctx.restore(); }
       // tokoh kecil bereaksi

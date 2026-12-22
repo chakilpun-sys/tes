@@ -11,7 +11,9 @@ const DATA = {
 };
 function gambar(templat, data, id, f = 0.8, teks = 'Uji tampilan saja.') {
   const s = SB.bangun({ judul: 'Uji', hook: { teks: 'Kabar ini bikin dompet kaget' }, kalimat: [{ teks: 'Pembuka.', adegan: 'dialog', arahan: { tokoh: T3 } }, { teks, adegan: templat, arahan: data }, { teks: 'Penutup.', adegan: 'reaksi', arahan: {} }] }, { kalimat: [{ mulai: 0, selesai: 1.5 }, { mulai: 1.6, selesai: 6 }, { mulai: 6.1, selesai: 8 }], kata: [{ w: 'uji', kalimat: 1, mulai: 1.6, selesai: 6 }], durasi: 8, amplop: [], amplopFps: 30 }, { id, profil: 'satir' });
-  const a = s.adegan[1]; if (a.templat !== templat) gagal(templat, 'menjadi', a.templat); const c = createCanvas(M.W, M.H); M.renderFrame(c.getContext('2d'), s, Math.floor((a.mulai + (a.selesai - a.mulai) * f) * M.FPS), { buatKanvas: R.buatKanvas }); return { c, s, a };
+  const a = s.adegan[1]; if (a.templat !== templat) gagal(templat, 'menjadi', a.templat); const c = createCanvas(M.W, M.H); M.renderFrame(c.getContext('2d'), s, Math.floor((a.mulai + (a.selesai - a.mulai) * f) * M.FPS), { buatKanvas: R.buatKanvas });
+  const px = c.getContext('2d'); const gelap = [[30, 700], [1050, 700], [30, 1150], [1050, 1150], [540, 60]].filter(([x, y]) => { const q = px.getImageData(x, y, 1, 1).data; return q[0] + q[1] + q[2] < 12; }).length; if (gelap >= 3) gagal(templat, id, 'latar kosong/hitam');
+  return { c, s, a };
 }
 Object.assign(DATA, { lokasi: { latar: 'pasar', tokoh: [T3[1]], benda: ['cabai'], teksLayar: 'Kaget lihat harga', balon: { tokoh: 0, teks: 'Ini cabai apa emas?' } }, dialog: { latar: 'warung_kopi', tokoh: T3, balon: { tokoh: 1, teks: 'Bayar dulu yang kemarin!' } }, grafik: { grafik: { arah: 'turun', label: 'Isi Dompet', nilai: '-90%' }, tokoh: [T3[0]] }, angka: { angka: { dari: 0, ke: 1500000, awalan: 'Rp', label: 'Total belanja', keterangan: 'Padahal cuma beli kopi' } }, kerumunan: { latar: 'jalan_kota', teksPapan: ['Kami capek', 'Tolong ya'], tokoh: [T3[0]] } });
 const kotak = [];

@@ -75,3 +75,10 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 - Akun baru mati sampai "Akun aktif" dinyalakan. Selama mati, tombol Terima hanya mencatat gaya diterima.
 - Menambah gaya: entri di `AKUN` (worker/worker.js), entri di `pipeline/akun.js`, secret di `studio-v8-posting.yml` dan `studio-v8-produksi.yml`, kartu di `ui/index.html`.
 - TikTok Sorot Misteri sengaja mati (PR: unggah manual dua akun rawan tertukar).
+
+## Tampilan Satir (sejak 23 Des 2026)
+- `mesin/satir.js`: tema warna, motif, tata letak tiap templat (tambah fungsi di `V.<templat>`), templat dan latar baru. Hanya berlaku bila `story.profil` = satir.
+- `mesin/satir-benda.js`: benda + kata pemicunya. Tambah satu entri, sutradara AI dan pemasang benda otomatis mengenalinya.
+- Bingkai pertama video = gambar yang dipakai Facebook/YouTube. Jangan beri animasi masuk yang membuat isinya belum lengkap di bingkai 0.
+- Uji: `node pipeline/uji-satir.js <folder>` (harus 0 gagal, lalu lihat `ragam.jpg` dan `benda.jpg`). Pratinjau ke Telegram tanpa kuota: workflow Produksi, mode `naskah`, setelan `{"profil":"satir","pratinjauSatir":["konser","ngetik"]}`. Uji penulis (teks saja): `{"profil":"satir","ujiNaskahSatir":"topik"}`.
+- Kembali ke tampilan lama: hapus `'satir.js'` dari daftar di `pipeline/render.js`.
