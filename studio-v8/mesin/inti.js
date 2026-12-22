@@ -352,7 +352,8 @@
     ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.rotate(o.rot == null ? -0.035 : o.rot); ctx.scale(k, k);
     ctx.font = T.font(22, 'mesin'); const wl = ctx.measureText(label).width;
     ctx.font = T.font(40, 'mesin'); const wn = ctx.measureText(nama).width;
-    const w = Math.max(wl + 20, wn) + 44, h = 98; const c = o.warna || KERTAS;
+    const w = Math.max(wl + 4 * label.length, wn + 2 * nama.length) + 44, h = 98; const c = o.warna || KERTAS; // lebar ikut jarak huruf
+    if (o.tengah) ctx.translate(-w / 2, 0); // x = titik tengah cap
     coret(ctx, 0, 0, w, 0, 3.5, c, 1); coret(ctx, w, 0, w, h, 3.5, c, 5); coret(ctx, w, h, 0, h, 3.5, c, 9); coret(ctx, 0, h, 0, 0, 3.5, c, 13);
     coret(ctx, 7, 7, w - 7, 6, 1.6, c, 21); coret(ctx, w - 6, 8, w - 7, h - 7, 1.6, c, 25); coret(ctx, w - 7, h - 6, 6, h - 7, 1.6, c, 29); coret(ctx, 7, h - 7, 6, 8, 1.6, c, 33);
     ctx.fillStyle = o.warnaTeks || c; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -382,7 +383,7 @@
   M.gambarMerek = function (ctx, env) {
     if (env.story.profil === 'senter') { // Senter punya cap sendiri, bukan pil Satir
       const a0 = clamp(env.t / 0.5, 0, 1); const thump = 1 + 0.18 * (1 - E.outC(clamp(env.t / 0.3, 0, 1)));
-      M.gambarStempel(ctx, (env.story.labelKonten || 'HOROR PENDEK').toUpperCase(), (env.story.channel || 'Tersorot').toUpperCase(), 64, 290, { alpha: 0.86 * a0, skala: 0.8 * thump });
+      M.gambarStempel(ctx, (env.story.labelKonten || 'HOROR PENDEK').toUpperCase(), (env.story.channel || 'Sorot Misteri').toUpperCase(), 64, 290, { alpha: 0.86 * a0, skala: 0.8 * thump });
       return;
     }
     // filosofi merek: [KABAR SATIR] = jenis konten, SETENGAH SADAR = nama akun
