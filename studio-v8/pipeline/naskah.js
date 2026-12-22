@@ -461,6 +461,8 @@ function validasiNaskah3D(n, katalog) {
     if (!['narator', 'objek'].includes(k.penutur)) throw Error('Penutur 3D harus narator atau objek pada kalimat ' + i);
     const d = k.arahan && k.arahan.tigaD;
     if (!d || !Array.isArray(d.entitas) || !d.entitas.length) throw Error('Arahan 3D atau daftar entitas kosong pada kalimat ' + i);
+    if (!d.shot) d.shot = i % 4 === 0 ? 'lebar' : i % 3 === 0 ? 'dekat' : 'sedang';
+    if (!['lebar', 'sedang', 'dekat'].includes(d.shot)) throw Error('Shot 3D harus lebar, sedang, atau dekat pada kalimat ' + i);
     const lokal = new Map();
     d.entitas.forEach((e) => {
       if (!e.id || !jenis.has(e.jenis)) throw Error('Jenis entitas 3D tidak terdaftar pada kalimat ' + i);
@@ -561,6 +563,7 @@ Aturan kontrak:
 8. Untuk kalimat penutur objek, objekBicara wajib menunjuk entitas objek berwajah aktif dan ada peristiwa berbicara untuk ID tersebut.
 9. Gunakan pencahayaan/latar terang-netral, bukan suasana horor. Pilih suasana musik dari: santai_ironis, upbeat_usil, tegang_lucu, sitkom, datar_dramatis.
 10. Jangan mengulang komposisi kamera atau pola cerita pada setiap kalimat.
+11. Setiap arahan.tigaD wajib memiliki shot lebar/sedang/dekat. Variasikan jarak shot; jangan memakai jenis yang sama terus-menerus.
 14. Pilih lingkungan.lokasi sesuai tempat aksi berlangsung: perpustakaan, meja, atau luar_ruangan. Pertahankan lokasi bila adegan masih di tempat yang sama; ubah hanya saat cerita benar-benar berpindah tempat. Jangan biarkan semua adegan memakai satu latar tanpa alasan.
 11. Setiap kalimat harus punya perubahan visual bermakna: aksi karakter/objek yang relevan atau gerak kamera yang jelas; hindari semua tokoh berdiri diam.
 12. Perlihatkan proses atau hubungan sebab-akibat yang sedang dijelaskan, bukan sekadar menaruh benda yang disebut di layar.
