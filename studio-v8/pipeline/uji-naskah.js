@@ -15,6 +15,7 @@ async function kirimTele(teks) {
 
 (async () => {
   let set = {}; try { set = JSON.parse(process.env.SETELAN || '{}'); } catch (e) { /* abaikan */ }
+  if (Array.isArray(set.ujiSuara)) return require('./uji-suara')(set); // bandingkan suara narator saja
   const prof = prof0.ambil(set.profil || 'bayang');
   const n = Math.max(1, Math.min(5, Number(set.jumlah || process.env.JUMLAH) || 3));
   const bank = (prof.ide || []).slice();
