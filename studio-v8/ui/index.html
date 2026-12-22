@@ -133,6 +133,7 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
       <textarea id="topikManual" placeholder="Tulis topik atau tempel judul berita… mis. Harga beras naik lagi menjelang akhir tahun"></textarea>
       <div class="baris" style="margin-top:10px">
         <button class="tombol utama" id="bManual">🎬 Produksi</button>
+        <button class="tombol" id="bManual3D">🧠 Produksi Pengetahuan 3D</button>
         <button class="tombol" id="bAuto" title="Pilih berita teratas yang belum dipakai">🤖 Otomatis</button>
       </div>
     </div>
@@ -141,6 +142,7 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
       <div class="redup" style="font-size:13px;margin-bottom:10px">Video uji dikirim ke Telegram dengan tombol 👎 Jelek • 🔁 Revisi • ✅ Terima. Tidak masuk antrean posting. Kotak topik di atas boleh diisi ide sendiri, kosongkan untuk ide acak.</div>
       <div class="baris" style="align-items:center"><button class="tombol" id="bGayaSenter">🔦 Senter</button><span class="redup" style="font-size:12px">baru • cerita seram ±100 dtk • pakai 3-4 panggilan teks Gemini</span></div>
       <div class="baris" style="align-items:center;margin-top:8px"><button class="tombol" id="bGayaBenda">🫖 Sketsa POV Benda</button><span class="redup" style="font-size:12px">diterima • visual adegan masih perlu dipoles</span></div>
+      <div class="baris" style="align-items:center;margin-top:8px"><button class="tombol utama" id="bGaya3D">🧠 Pengetahuan 3D</button><span class="redup" style="font-size:12px">pengetahuan + komedi visual 3D • isi topik di kotak atas</span></div>
       <div class="baris" style="display:none"><button class="tombol" id="bGayaHantu">👻 Hantu Apes</button><span class="redup" style="font-size:12px">diparkir (suara belum sinkron)</span></div>
     </div>
     <h2 id="hTren"><span class="isi">🔥 Tren Google hari ini</span></h2>
@@ -299,9 +301,11 @@ $('#berita').onclick = async (ev) => {
 $('#tren').onclick = (ev) => { const c = ev.target.closest('[data-q]'); if (c) { $('#topikManual').value = c.dataset.q; $('#topikManual').focus(); toast('Topik diisi dari tren'); } };
 $('#bSegar').onclick = () => muatBerita(true);
 
-async function produksi(topik, tombol, profil) {
+async function produksi(topik, tombol, profil, mode) {
   const asli = tombol && tombol.innerHTML; if (tombol) { tombol.disabled = true; tombol.innerHTML = '<span class="muat"></span>'; }
-  try { const r = await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik, profil: profil || 'satir' }) }); toast(profil && profil !== 'satir' ? '🧪 Uji gaya dimulai, hasil dikirim ke Telegram (±5 menit)' : '🎬 Produksi dimulai (±5 menit)'); buka('proses'); mulaiPoll(); return r; }
+  const profilAkhir = profil || 'satir';
+  const modeAkhir = mode || (profilAkhir === 'satir' ? 'produksi' : 'uji');
+  try { const r = await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik, profil: profilAkhir, mode: modeAkhir }) }); toast(modeAkhir === 'uji' && profilAkhir !== 'satir' ? '🧪 Uji gaya dimulai, hasil dikirim ke Telegram (±5 menit)' : '🎬 Produksi ' + (profilAkhir === '3d' ? 'Pengetahuan 3D' : 'video') + ' dimulai (±5 menit)'); buka('proses'); mulaiPoll(); return r; }
   catch (e) { toast('❌ ' + e.message, 4000); }
   finally { if (tombol) { tombol.disabled = false; tombol.innerHTML = asli; } }
 }
@@ -321,8 +325,10 @@ $('#bKeseharian').onclick = async () => {
   finally { tombol.disabled = false; tombol.innerHTML = asli; }
 };
 $('#bManual').onclick = () => { const t = $('#topikManual').value.trim(); if (t.length < 8) return toast('Tulis topik minimal 8 huruf'); produksi({ judul: t }, $('#bManual')).then((r) => r && ($('#topikManual').value = '')); };
+$('#bManual3D').onclick = () => { const t = $('#topikManual').value.trim(); if (t.length < 8) return toast('Tulis topik pengetahuan minimal 8 huruf'); produksi({ judul: t }, $('#bManual3D'), '3d', 'produksi').then((r) => r && ($('#topikManual').value = '')); };
 $('#bGayaSenter').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaSenter'), 'senter').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bGayaBenda').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaBenda'), 'benda').then((r) => r && t && ($('#topikManual').value = '')); };
+$('#bGaya3D').onclick = () => { const t = $('#topikManual').value.trim(); if (t.length < 8) return toast('Tulis topik pengetahuan minimal 8 huruf'); produksi({ judul: t }, $('#bGaya3D'), '3d').then((r) => r && ($('#topikManual').value = '')); };
 $('#bGayaHantu').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaHantu'), 'hantu').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bAuto').onclick = async () => { if (!BERITA) await muatBerita(); const b = BERITA.daftar.find((x) => !x.dipakai); if (!b) return toast('Tidak ada berita baru'); if (await tanya('Produksi otomatis', `Pakai berita teratas: "${b.judul}"?`, 'Produksi')) produksi(b, $('#bAuto')); };
 
