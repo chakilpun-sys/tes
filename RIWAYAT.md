@@ -531,6 +531,14 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - 2026-12-22 17.0x — Atas izin pemilik ("boleh, sekalian perbaiki stempel"): cap diubah menjadi dua baris "SOROT / MISTERI" tanpa label HOROR PENDEK di dalam kotak, "SENTER" merah miring memotong sudut kanan bawah; perbaikan gambar dan bunyi jalur Gemini digabung ke `main`. Satir 6 frame + sampul identik. Cap baru dicek pada gambar diam, belum lewat video penuh. Autopilot Senter tetap mati.
 
 
+## 22 Des 2026 (sore) — Reels Facebook tidak terlihat umum: SELESAI
+
+- Gejala: semua Reels Setengah Sadar mentok 0-3 tayangan. Dicek dari luar tanpa login: "This content isn't available right now", tab Reels kosong.
+- Sebab: aplikasi Meta "Studio AutoPost" masih mode Pengembangan, jadi postingan lewat API hanya terlihat oleh admin aplikasi. Bukan bug kode.
+- Perbaikan (oleh pemilik): isi URL Kebijakan Privasi dengan https://studio-v8.chakil-pun.workers.dev/privasi, lalu Mode Aplikasi diubah ke Live. Kode tidak diubah.
+- Hasil: dicek ulang dari luar, Reels lama langsung terlihat umum. Posting baru setelah Live belum dicek.
+- Untuk wadah baru (mis. Sorot Misteri): pastikan aplikasi Meta yang dipakai berstatus Live, lalu cek satu Reels dari luar tanpa login. Halaman /privasi harus tetap bisa dibuka.
+
 - 2026-12-22 17.xx — Dev 2 memindahkan pekerjaan Pengetahuan 3D ke cabang baru `fitur/pengetahuan-3d-mainline`, dibuat dari `main` terbaru (pada saat port: ahead 31, behind 0). Cabang lama `fitur/gaya-3d-cerita-utuh` dipertahankan sebagai cadangan; tidak digabung atau dihapus. Port selektif mempertahankan perubahan Senter terbaru pada berkas bersama.
   - Profil Pengetahuan 3D, riset/naskah khusus, builder dan renderer 3D, TTS multi-penutur, penyimpanan WAV, tombol UI, mode uji/produksi Worker, dan gerbang penerimaan gaya berada di cabang terpisah.
   - Ditemukan dan diperbaiki bug Worker: video produksi reguler non-Satir sebelumnya ikut diberi status `uji_gaya`; sekarang statusnya `menunggu`. Tombol penerimaan menolak video produksi reguler.
