@@ -83,6 +83,19 @@ const lisDinding=new T.Mesh(new T.BoxGeometry(22,.16,.12),new T.MeshStandardMate
 lisDinding.position.set(0,-1.82,-4.48);ruang.add(lisDinding);
 const lisAtas=new T.Mesh(new T.BoxGeometry(22,.09,.1),new T.MeshStandardMaterial({color:0xf5eee2,roughness:.8}));
 lisAtas.position.set(0,2.4,-4.48);ruang.add(lisAtas);
+// Set perpustakaan diberi kedalaman dan petunjuk visual yang jelas, bukan dinding kosong.
+const rakLatar=new T.Group();rakLatar.position.set(-4.35,-.45,-4.05);ruang.add(rakLatar);
+const rakKayu=new T.MeshStandardMaterial({color:0x67432f,roughness:.78});
+for(const x of [-1.15,1.15]){const tiang=new T.Mesh(new T.BoxGeometry(.16,3.45,.48),rakKayu);tiang.position.set(x,0,0);rakLatar.add(tiang)}
+for(const y of [-1.62,-.78,.06,.9,1.68]){const ambalan=new T.Mesh(new T.BoxGeometry(2.45,.13,.62),rakKayu);ambalan.position.set(0,y,.02);rakLatar.add(ambalan)}
+const warnaBukuLatar=[0x9b5144,0x456b78,0xc29a53,0x647b58,0x79618b,0xb7a18a];
+for(let baris=0;baris<4;baris++){let x=-.98;for(let n=0;n<8;n++){const lebar=.16+(n%3)*.025,tinggi=.48+(n%4)*.11;const punggungBuku=new T.Mesh(new T.BoxGeometry(lebar,tinggi,.34),new T.MeshStandardMaterial({color:warnaBukuLatar[(n+baris*2)%warnaBukuLatar.length],roughness:.84}));punggungBuku.position.set(x+lebar/2,-1.18+baris*.84+tinggi/2,.08);rakLatar.add(punggungBuku);x+=lebar+.055}}
+const karpetMat=new T.MeshStandardMaterial({color:0x8c7561,roughness:1});
+const karpet=new T.Mesh(new T.BoxGeometry(7.2,.035,3.7),karpetMat);karpet.position.set(-.2,-2.16,-.15);ruang.add(karpet);
+const vasMat=new T.MeshStandardMaterial({color:0x9a6c55,roughness:.55});
+const vas=new T.Mesh(new T.CylinderGeometry(.24,.32,.55,24),vasMat);vas.position.set(4.1,-1.83,-3.9);ruang.add(vas);
+const tanamanMat=new T.MeshStandardMaterial({color:0x477a4a,roughness:.95});
+for(let n=0;n<7;n++){const daun=new T.Mesh(new T.SphereGeometry(.28,14,12),tanamanMat);daun.position.set(4.1+Math.sin(n*2.4)*.38,-1.12+(n%3)*.12,-3.9+Math.cos(n*2.4)*.28);daun.scale.set(.55,1.5,.5);ruang.add(daun)}
 const bingkaiJendela=new T.Group();bingkaiJendela.position.set(2.25,1.1,-4.35);ruang.add(bingkaiJendela);
 const kusenMat=new T.MeshStandardMaterial({color:0x79563b,roughness:.72});
 const kacaMat=new T.MeshPhysicalMaterial({color:0xaed8e8,roughness:.18,metalness:.05,transparent:true,opacity:.72});
