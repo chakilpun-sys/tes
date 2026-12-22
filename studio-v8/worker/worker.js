@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.15.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.15.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -423,7 +423,7 @@ async function terimaLapor(env, d) {
 }
 
 // ====================================================================== YouTube OAuth (refresh token di KV)
-const SCOPE_YT = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly';
+const SCOPE_YT = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly'; // analytics = baca retensi saja, posting tetap jalan tanpa izin ini
 async function tokenYoutube(env, profil = 'satir') {
   const rt = await env.KV.get(kunciYt(profil)); if (!rt && profil !== 'satir') throw new Error('YouTube ' + ((AKUN[profil] || {}).nama || profil) + ' belum dihubungkan'); if (!rt) throw new Error('YouTube belum dihubungkan (buka Setelan > Hubungkan YouTube)');
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, refresh_token: rt, grant_type: 'refresh_token' }) });
@@ -632,7 +632,7 @@ export default {
         if (!(await sudahMasuk(req, env))) return Response.redirect(url.origin + '/', 302);
         if (!env.GOOGLE_CLIENT_ID) return teks('GOOGLE_CLIENT_ID belum diisi di Worker', 500);
         const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return teks('akun tidak dikenal', 404);
-        const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + '/oauth/youtube/callback', response_type: 'code', scope: SCOPE_YT, access_type: 'offline', prompt: pf === 'satir' ? 'consent' : 'consent select_account', state: (await tokenSesi(env)).slice(0, 16) + (pf === 'satir' ? '' : '.' + pf) });
+        const q = new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, redirect_uri: url.origin + '/oauth/youtube/callback', response_type: 'code', scope: SCOPE_YT, access_type: 'offline', prompt: 'consent select_account', state: (await tokenSesi(env)).slice(0, 16) + (pf === 'satir' ? '' : '.' + pf) });
         return Response.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + q, 302);
       }
       if (p === '/oauth/youtube/callback') {
@@ -641,16 +641,24 @@ export default {
         const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ code: url.searchParams.get('code') || '', client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, redirect_uri: url.origin + '/oauth/youtube/callback', grant_type: 'authorization_code' }) });
         const j = await r.json();
         if (!j.refresh_token) return teks('Gagal: ' + JSON.stringify(j), 400);
+        // sambungan lama tidak ditimpa bila izin unggah/lihat tidak dicentang, atau (Satir) kanalnya bukan kanal yang selama ini dipakai
+        const izin = String(j.scope || ''), kurang = ['youtube.upload', 'youtube.readonly'].filter((x) => !izin.includes(x)), analitik = izin.includes('yt-analytics.readonly') ? '✅ Izin baca analitik aktif' : '⚠️ Izin analitik belum dicentang (posting tetap jalan)';
+        const gagal = (t) => teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>❌ Tidak diubah</h2><p>${esc(t)}</p><p>Sambungan yang lama tetap dipakai.</p><p><a style="color:#ffc93c" href="/oauth/youtube?profil=${pf}">Ulangi</a> &nbsp; <a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 400, 'text/html');
+        if (j.scope && kurang.length) return gagal('Izin untuk mengunggah atau melihat YouTube belum dicentang. Centang semua izin.');
+        if (pf === 'satir' && (await env.KV.get('yt_refresh'))) {
+          const lama = await tokenYoutube(env).then(kanalYoutube).catch(() => null), baru = await kanalYoutube(j.access_token).catch(() => null);
+          if (lama && (!baru || baru.id !== lama.id)) return gagal(`Yang dipilih ${baru ? 'kanal "' + baru.judul + '"' : 'akun tanpa kanal YouTube'}, padahal Satir memakai kanal "${lama.judul}". Pilih akun yang benar.`);
+        }
         if (pf !== 'satir') { // pastikan kanalnya benar: bukan kanal Setengah Sadar atau akun lain yang sudah tersambung
           const k = await kanalYoutube(j.access_token); const tolak = (t) => teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>❌ Belum tersambung</h2><p>${esc(t)}</p><p><a style="color:#ffc93c" href="/oauth/youtube?profil=${pf}">Ulangi dan pilih akun yang benar</a></p>`, 400, 'text/html');
           if (!k) return tolak('Akun Google ini tidak punya kanal YouTube, atau kanalnya tidak bisa dibaca.');
           const utama = await tokenYoutube(env).then(kanalYoutube).catch(() => null);
           if (utama && utama.id === k.id) return tolak(`Yang dipilih kanal "${k.judul}", itu kanal Satir. Pilih akun ${AKUN[pf].nama}.`);
           await env.KV.put(kunciYt(pf), j.refresh_token); await kvPut(env, 'yt_kanal:' + pf, k);
-          return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ ${esc(AKUN[pf].nama)} terhubung</h2><p>Kanal: <b>${esc(k.judul)}</b></p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
+          return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ ${esc(AKUN[pf].nama)} terhubung</h2><p>Kanal: <b>${esc(k.judul)}</b></p><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
         }
         await env.KV.put('yt_refresh', j.refresh_token);
-        return teks('<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ YouTube terhubung</h2><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>', 200, 'text/html');
+        return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ YouTube terhubung</h2><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
       }
       if (p === '/' || p === '/index.html') return (await sudahMasuk(req, env)) ? halamanStudio(env, ctx) : teks(HALAMAN_MASUK, 200, 'text/html');
       if (p === '/keluar') return new Response('', { status: 302, headers: { location: '/', 'set-cookie': 'sesi=; Path=/; Max-Age=0' } });

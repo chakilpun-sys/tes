@@ -91,6 +91,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
 }
 
 (async () => {
+  if (id === 'cek-akun') { process.exitCode = (await require('./cek-akun').cekAkun()) ? 0 : 1; return; } // hanya memeriksa sambungan, tidak memposting
+  if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const repo = env('GITHUB_REPOSITORY'); const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
   const klaim = await kirim.klaimPosting(id);
