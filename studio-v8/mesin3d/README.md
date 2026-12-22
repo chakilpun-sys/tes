@@ -141,3 +141,5 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Prompt sutradara meminta lokasi yang sesuai dengan aksi serta kesinambungan lokasi antarkalimat. Lokasi tidak boleh berubah hanya demi variasi visual.
 - Fixture memindahkan dua adegan akhir ke set meja agar transisi lokasi dapat diuji. Ini tetap fixture internal, bukan episode siap tayang.
 - Lokasi yang tidak terdaftar ditolak oleh renderer.
+
+- Verifikasi tahap kelima dijalankan melalui workflow cabang setelah perubahan lingkungan diterapkan.
