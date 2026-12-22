@@ -65,3 +65,13 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 - Uji lokal tanpa kunci: `cd studio-v8 && npm ci && node pipeline/produksi.js --uji` (butuh ffmpeg + espeak-ng).
 - Uji di GitHub tanpa Gemini: Actions → *Studio v8 - Produksi video* → Run workflow → `mode` = `uji`.
 - Catatan perubahan & keputusan: `RIWAYAT.md` di akar repo.
+
+## Akun per gaya (sejak v8.15.0)
+| Gaya | Akun | Jam | Secret GitHub | Token YouTube |
+|---|---|---|---|---|
+| satir | Setengah Sadar | Setelan utama (19.00) | `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `GEMINI_API_KEY` | Setelan > Sambungan |
+| senter | Sorot Misteri | 21.00, Setelan > Sorot Misteri | `FB_PAGE_ID_SENTER`, `FB_PAGE_TOKEN_SENTER`, `GEMINI_API_KEY_SENTER` | Setelan > Sorot Misteri |
+
+- Akun baru mati sampai "Akun aktif" dinyalakan. Selama mati, tombol Terima hanya mencatat gaya diterima.
+- Menambah gaya: entri di `AKUN` (worker/worker.js), entri di `pipeline/akun.js`, secret di `studio-v8-posting.yml` dan `studio-v8-produksi.yml`, kartu di `ui/index.html`.
+- TikTok Sorot Misteri sengaja mati (PR: unggah manual dua akun rawan tertukar).

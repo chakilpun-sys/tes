@@ -10,6 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const kirim = require('./kirim');
+const { ambilAkun } = require('./akun');
 
 const env = (k) => process.env[k] || '';
 const id = env('VIDEO_ID');
@@ -35,7 +36,7 @@ function deskripsi(meta) {
 
 async function keYoutube(file, meta) {
   const w = env('WORKER_URL').replace(/\/$/, '');
-  const t = await (await fetch(w + '/api/token/youtube', { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
+  const t = await (await fetch(w + '/api/token/youtube' + (ambilAkun(meta.profil).akhiran ? '?profil=' + meta.profil : ''), { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
   if (!t.token) throw new Error(t.galat || 'token YouTube tidak didapat');
   const judul = (meta.judul || (meta.profil === 'senter' ? 'Sorot Misteri' : 'Setengah Sadar')).replace(/[<>]/g, '').slice(0, 95);
   const body = { snippet: { title: judul, description: deskripsi(meta).slice(0, 4900), tags: (meta.tagar || []).slice(0, 15), categoryId: meta.profil === 'senter' || meta.profil === 'bayang' ? '24' : '23', defaultLanguage: 'id', defaultAudioLanguage: 'id' }, status: { privacyStatus: env('PRIVASI') || 'public', selfDeclaredMadeForKids: false } };
@@ -50,8 +51,8 @@ async function keYoutube(file, meta) {
 }
 
 async function keFacebook(file, meta) {
-  const page = env('FB_PAGE_ID'), tok = env('FB_PAGE_TOKEN');
-  if (!page || !tok) return { ok: false, lewati: true, pesan: 'FB_PAGE_ID / FB_PAGE_TOKEN belum diisi' };
+  const ak = ambilAkun(meta.profil).akhiran; const page = env('FB_PAGE_ID' + ak), tok = env('FB_PAGE_TOKEN' + ak);
+  if (!page || !tok) return { ok: false, lewati: true, pesan: `FB_PAGE_ID${ak} / FB_PAGE_TOKEN${ak} belum diisi` };
   const G = 'https://graph.facebook.com/v21.0';
   const r1 = await (await fetch(`${G}/${page}/video_reels`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ upload_phase: 'start', access_token: tok }) })).json();
   if (!r1.video_id) throw new Error('FB start: ' + JSON.stringify(r1).slice(0, 300));
@@ -71,7 +72,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
   const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 100)) + ')' : ''}`);
-  const kepala = `📤 <b>Tayang:</b> ${esc(meta.judul)}\n${baris.join('\n')}`;
+  const ak = ambilAkun(meta.profil); const kepala = `📤 <b>Tayang${ak.akhiran ? ' di ' + ak.nama : ''}:</b> ${esc(meta.judul)}\n${baris.join('\n')}`;
   if (!kirimVideo) {
     const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, parse_mode: 'HTML', disable_web_page_preview: true }) })).json();
     return { ok: !!j.ok };
@@ -105,6 +106,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
       meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
     }
+    if (!ambilAkun(meta.profil)) throw new Error(`Gaya "${meta.profil}" belum punya akun tujuan, video tidak diunggah`);
     // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)
     if (meta.uji) { process.env.PRIVASI = 'private'; console.log('[uji] YouTube=Pribadi, Facebook=Draf, TikTok tidak dikirim'); }
     const tugas = [['youtube', keYoutube], ['facebook', keFacebook]];
