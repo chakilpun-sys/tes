@@ -581,3 +581,12 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Kamera pada shot lanjutan kini mengambil fokus dari posisi pelaku dan sasaran event; shot tanpa event bertarget memakai pergeseran framing bergantian.
 - Tes kontrak ditambah untuk memastikan event yang selesai tidak diulang dan fokus kamera berubah pada shot lanjutan.
 - Status: menunggu uji fondasi, render MP4, dan pemeriksaan visual. Belum dinyatakan lulus. Semua perubahan tetap di cabang fitur/gaya-3d-cerita-utuh; main, Satir, Worker, jadwal, dan pekerjaan Dev 1 tidak disentuh.
+
+
+## 22 Desember 2026 — tahap enam visual 3D: kedalaman lingkungan perpustakaan
+
+- Audit render 38 menunjukkan set perpustakaan masih berupa dinding kosong dengan jendela, sementara rak utama tampak seperti properti tunggal di tengah panggung.
+- Ditambahkan rak buku latar berisi buku dengan variasi warna/tinggi, karpet lantai, dan tanaman pot. Seluruh elemen berada di grup lingkungan perpustakaan agar tidak mencemari set lain.
+- Tes kontrak ditambahkan untuk memastikan elemen lingkungan tersebut tetap tersedia.
+- Perubahan hanya pada cabang `fitur/gaya-3d-cerita-utuh`; belum menyentuh `main`, produksi Satir, maupun pekerjaan Dev 1.
+- Status: kode dan catatan sudah dikirim; menunggu uji fondasi, render, dan audit visual.
