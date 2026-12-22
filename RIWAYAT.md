@@ -565,3 +565,4 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Suara: pengaturan Satir selalu "Puck"; perbedaan yang didengar pemilik antar video berasal dari model suara Gemini (nada tengah 113-135 Hz antar rekaman), bukan pergantian suara. Belum ditangani.
 - Uji akhir: 39 tampilan + 41 benda 0 gagal, 8 cerita x 10 id acak tanpa bingkai kosong, produksi lokal mode uji selesai, profil lain identik.
 - 23 Des 02.00 `fitur/satir-poles` digabung ke `main` (`9e347734`), dicek dari `main`: render dan kirim Telegram sukses, Worker terpasang. Cara batal: `git revert -m 1 9e347734`. Pantau: produksi 06.00 (video pertama tampilan baru), posting, dan gambar di kisi Facebook/YouTube.
+- 23 Des 02.04 Keputusan pemilik: variasi nada suara Satir antar video dibiarkan, tidak diseragamkan ("jadi lebih menghidupkan sesuai suasana").
