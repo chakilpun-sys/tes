@@ -410,10 +410,10 @@ Jawab JSON: {"pilih":1,"alasan":"satu kalimat","akhir_kuat":true/false,"judul":"
 // Validator HANYA memeriksa hal yang bisa diukur (kata, kalimat, fase, petunjuk, lokasi, dialog, durasi); twist TIDAK dideteksi dari kata seperti "ternyata".
 const FASE = [
   { id: 'hook', nama: 'pembuka', porsi: 0.08, isi: 'KALIMAT PERTAMA maksimal 11 kata dan langsung berisi kejanggalan atau larangan yang paling aneh dari cerita ini. DILARANG membuka dengan perkenalan diri, pekerjaan, tempat, atau waktu' },
-  { id: 'setup', nama: 'dunia normal', porsi: 0.17, isi: 'baru di sini siapa aku dan di mana, seperlunya saja, lalu keadaan normal; tanam PETUNJUK pertama' },
+  { id: 'setup', nama: 'dunia normal', porsi: 0.17, isi: 'baru di sini siapa aku dan di mana, seperlunya saja; sebutkan dengan terang apa yang seharusnya normal, supaya keanehannya langsung terasa; tanam PETUNJUK pertama' },
   { id: 'eskalasi', nama: 'eskalasi', porsi: 0.25, isi: 'keanehan pertama lalu keanehan kedua yang lebih besar dan lebih dekat ke aku; tiap keanehan akibat dari yang sebelumnya; tanam PETUNJUK kedua' },
   { id: 'klimaks', nama: 'klimaks', porsi: 0.25, isi: 'pilihan yang salah atau terlambat; kejadian paling menakutkan; tidak bisa lari' },
-  { id: 'twist', nama: 'pembalikan', porsi: 0.2, isi: 'pengungkapan yang MENJELASKAN ULANG kejadian sebelumnya dengan petunjuk yang sudah ditanam; bukan mimpi, bukan kebetulan, bukan penjelasan panjang' },
+  { id: 'twist', nama: 'pembalikan', porsi: 0.2, isi: 'pengungkapan yang MENJELASKAN ULANG kejadian sebelumnya dengan petunjuk yang sudah ditanam; satu kalimat pendek mengatakan kenyataannya dengan terang; bukan mimpi, bukan kebetulan, bukan penjelasan panjang' },
   { id: 'aftershock', nama: 'gambar penutup', porsi: 0.05, isi: 'satu kalimat pendek yang menyambung kembali ke kalimat pertama, sehingga kalimat pertama terdengar punya arti baru saat video berputar ulang' }
 ];
 const KRITERIA = ['hook', 'koherensi', 'eskalasi', 'klimaks', 'twist'];
@@ -438,6 +438,28 @@ const KAKU = [
   [/\blangkah[^,.]{0,20} terdengar\b|\bterdengar berjalan/i, 'langsung bunyinya (Ada yang berjalan di dalam)'],
   [/\bmulai ter\w+/i, 'kejadian langsung, tanpa "mulai ter-"']
 ];
+/** Waktu berbeda yang disebut cerita (jam sekian, sekian menit): makin banyak makin sulit dicerna. */
+const ANGKA_KATA = '(?:se|dua |tiga |empat |lima |enam |tujuh |delapan |sembilan |sepuluh |sebelas |dua belas |lima belas |dua puluh |tiga puluh |setengah )';
+function waktuDisebut(teks) {
+  const a = String(teks || '').toLowerCase().match(new RegExp('(?:jam|pukul) (?:setengah )?(?:satu|dua belas|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)(?: (?:kurang|lewat) \\w+)?|' + ANGKA_KATA + '(?:menit|jam)(?![a-z])', 'g')) || [];
+  return Array.from(new Set(a.map((x) => x.trim())));
+}
+
+/** Pembaca buta: model lain membaca naskah saja (tanpa kerangka), seperti penonton yang mendengar sekali. Gagal = dilewati. */
+async function ujiPembaca(kalimat, inti) {
+  const p = `Kamu penonton biasa, lulusan SMP, mendengar cerita ini SEKALI sambil rebahan, tidak bisa mengulang.
+
+${kalimat.map((k, i) => `${i + 1}. ${k}`).join('\n')}
+
+Isi dengan jujur. Jangan menebak maksud penulis: kalau harus dipikir dulu, itu berarti membingungkan. Akhir yang menggantung soal nasib tokoh boleh; yang tidak boleh adalah tidak tahu apa yang sebenarnya terjadi.
+Jawab HANYA JSON: {"ulang":"ceritakan ulang dalam dua kalimat biasa","siapa_atau_apa":"siapa atau apa yang aneh itu, menurut yang dikatakan cerita","bingung":[{"kalimat":1,"sebab":"apa yang membingungkan"}],"paham":0}
+"paham" 0-10: 10 = langsung mengerti semua, 7 = perlu mikir sebentar, 4 = bingung. "bingung" kosong bila tidak ada.`;
+  const r = await buatTeks(p, { json: true, suhu: 0.2, maks: 4000 }); const j = r.json || {}; const n = Number(j.paham);
+  const b = (Array.isArray(j.bingung) ? j.bingung : []).filter((x) => x && x.sebab).slice(0, 5);
+  if (!Number.isFinite(n)) return null;
+  return { paham: n, ulang: String(j.ulang || ''), bingung: b, masalah: n >= 9 ? [] : b.map((x) => `penonton bingung di kalimat ${x.kalimat}: ${String(x.sebab).slice(0, 160)}`).concat(n < 8 ? [`penonton perlu berpikir (paham ${n} dari 10). Yang dia tangkap: "${String(j.ulang || '').slice(0, 240)}". Seharusnya: "${inti || ''}". Sederhanakan: buang keanehan tambahan dan katakan kenyataannya dengan terang`] : []) };
+}
+
 const cekKaku = (kalimat) => kalimat.map((k, i) => { const x = KAKU.find(([re]) => re.test(k)); return x ? `kalimat ${i + 1} kaku seperti laporan ("${k}"): ${x[1]}` : null; }).filter(Boolean);
 
 function periksaStruktur(j, kata) {
@@ -483,6 +505,10 @@ function periksaStruktur(j, kata) {
   if (!String(kr.tokoh_utama || '').trim()) m.push('kerangka.tokoh_utama kosong');
   if (Array.isArray(kr.tokoh_lain) && kr.tokoh_lain.length > 2) m.push(`tokoh lain maksimal dua (sekarang ${kr.tokoh_lain.length})`);
   if (!String(kr.konflik || '').trim()) m.push('kerangka.konflik kosong');
+  // mudah dicerna sekali dengar (masukan pemilik 22 Des 2026)
+  const inti = katakan(kr.inti).length; if (!inti || inti > 24) m.push('kerangka.inti harus satu kalimat, maksimal 20 kata: ' + (inti ? 'sekarang ' + inti + ' kata, ceritanya terlalu rumit' : 'masih kosong'));
+  const jam = waktuDisebut(kalimat.join(' ')); if (jam.length > 2) m.push(`terlalu banyak waktu disebut (${jam.join('; ')}): sisakan paling banyak dua, jangan membuat penonton menghitung`);
+  const tr = Number(kr.terang) - 1; if (!(fase[tr] === 'twist')) m.push('kerangka.terang harus nomor kalimat di fase twist yang mengatakan kenyataannya dengan terang');
   const kaku = cekKaku(kalimat); if (kaku.length >= 2) kaku.slice(0, 6).forEach((x) => m.push(x)); // satu masih wajar
   // dialog panjang: ucapan tokoh (sesudah kata ucap) maksimal 12 kata
   kalimat.forEach((k, i) => { const p = k.split(KATA_UCAP); if (p.length >= 3) { const n = katakan(p.slice(2).join(' ')).length; if (n > 12) m.push(`kalimat ${i + 1}: ucapan tokoh ${n} kata, maksimal 12`); } });
@@ -504,7 +530,7 @@ ${pola ? `
 POLA CERITA KALI INI (wajib diikuti, supaya tiap video terasa berbeda): ${pola.nama}. ${pola.isi}
 ` : ''}
 Kerjakan dalam SATU jawaban, urut:
-1. "kerangka" (rencana internal, tidak dibacakan): tokoh_utama (aku, satu kalimat siapa), tokoh_lain (maksimal dua), lokasi (satu atau dua tempat saja), konflik (satu), aturan (inti kejanggalan atau larangannya, satu kalimat), sebab_akibat (5-8 kejadian; tiap kejadian SEBAB kejadian berikutnya, bukan sekadar urutan), twist (apa yang sebenarnya terjadi), penjelasan_ulang (dua kalimat: bagaimana twist menjelaskan ulang kejadian sebelumnya), petunjuk (minimal dua; tiap petunjuk: nomor "kalimat" di cerita akhir tempat petunjuk ditanam, "benda" satu atau dua kata yang tertulis persis di kalimat itu; minimal satu benda petunjuk disebut lagi saat pembalikan, "arti" maknanya setelah twist).
+1. "kerangka" (rencana internal, tidak dibacakan): inti (seluruh cerita dalam SATU kalimat biasa maksimal 20 kata yang langsung dimengerti anak SMP; kalau tidak bisa, sederhanakan ceritanya dulu), terang (nomor kalimat di fase twist yang mengatakan kenyataannya dengan terang), tokoh_utama (aku, satu kalimat siapa), tokoh_lain (maksimal dua), lokasi (satu atau dua tempat saja), konflik (satu), aturan (inti kejanggalan atau larangannya, satu kalimat), sebab_akibat (5-8 kejadian; tiap kejadian SEBAB kejadian berikutnya, bukan sekadar urutan), twist (apa yang sebenarnya terjadi), penjelasan_ulang (dua kalimat: bagaimana twist menjelaskan ulang kejadian sebelumnya), petunjuk (minimal dua; tiap petunjuk: nomor "kalimat" di cerita akhir tempat petunjuk ditanam, "benda" satu atau dua kata yang tertulis persis di kalimat itu; minimal satu benda petunjuk disebut lagi saat pembalikan, "arti" maknanya setelah twist).
 2. "fase": cerita ±${kata} kata (${kata - 10} sampai ${kata + 10}, jangan lebih), dibagi enam fase berurutan dengan anggaran kata:
 ${anggaran}
    Tiap fase berisi "kalimat" (tiap kalimat maksimal 15 kata). Petunjuk harus terasa biasa saat pertama muncul, bukan diberi tanda.
@@ -517,7 +543,7 @@ ${anggaran}
    hook (kalimat pertama memancing), koherensi (sebab-akibat rapi, tidak ada yang tiba-tiba atau hilang), eskalasi (makin dekat dan makin besar), klimaks (puncak jelas dan menakutkan), twist (menjelaskan ulang kejadian dengan petunjuk yang sudah ditanam).
    Kalau ada nilai di bawah 2, PERBAIKI fase yang lemah SEBELUM menulis jawaban akhir; nilai yang ditulis adalah nilai cerita akhir.
 Jawab HANYA JSON:
-{"kerangka":{"tokoh_utama":"","tokoh_lain":[""],"lokasi":[""],"konflik":"","aturan":"","sebab_akibat":["",""],"twist":"","penjelasan_ulang":"","petunjuk":[{"kalimat":3,"benda":"","arti":""},{"kalimat":9,"benda":"","arti":""}]},"fase":[{"id":"hook","kalimat":["",""]},{"id":"setup","kalimat":[""]},{"id":"eskalasi","kalimat":[""]},{"id":"klimaks","kalimat":[""]},{"id":"twist","kalimat":[""]},{"id":"aftershock","kalimat":[""]}],"judul":"","hookLayar":"","caption":"","periksa":{"hook":{"nilai":2,"alasan":""},"koherensi":{"nilai":2,"alasan":""},"eskalasi":{"nilai":2,"alasan":""},"klimaks":{"nilai":2,"alasan":""},"twist":{"nilai":2,"alasan":""}}}`;
+{"kerangka":{"inti":"","terang":14,"tokoh_utama":"","tokoh_lain":[""],"lokasi":[""],"konflik":"","aturan":"","sebab_akibat":["",""],"twist":"","penjelasan_ulang":"","petunjuk":[{"kalimat":3,"benda":"","arti":""},{"kalimat":9,"benda":"","arti":""}]},"fase":[{"id":"hook","kalimat":["",""]},{"id":"setup","kalimat":[""]},{"id":"eskalasi","kalimat":[""]},{"id":"klimaks","kalimat":[""]},{"id":"twist","kalimat":[""]},{"id":"aftershock","kalimat":[""]}],"judul":"","hookLayar":"","caption":"","periksa":{"hook":{"nilai":2,"alasan":""},"koherensi":{"nilai":2,"alasan":""},"eskalasi":{"nilai":2,"alasan":""},"klimaks":{"nilai":2,"alasan":""},"twist":{"nilai":2,"alasan":""}}}`;
 }
 
 /** Penulis cerita berstruktur: 1 panggilan tulis (+1 perbaikan bila validator kode menemukan masalah). */
@@ -531,8 +557,12 @@ async function tulisCeritaStruktur(prof, ide, kata, log, setelan = {}) {
   let masalah = periksaStruktur(j, kata);
   riwayat.push({ tahap: 'tulis', masalah: masalah.length, periksa: j.periksa || null });
   log(`validator kode: ${masalah.length ? masalah.length + ' masalah' : 'lolos'}`);
-  const ringan = masalah.length === 1 && /^jumlah (kata|kalimat)/.test(masalah[0]) && ratakanFase(j).kalimat.join(' ').split(' ').length >= kata * 0.85; // satu catatan ringan tidak sepadan dengan satu panggilan kuota
-  if (masalah.length && !ringan) {
+  const baca = async (x) => { try { const h = await ujiPembaca(ratakanFase(x).kalimat, (x.kerangka || {}).inti); if (h) log(`pembaca buta: paham ${h.paham}/10, ${h.bingung.length} bagian membingungkan. Yang ditangkap: ${h.ulang.slice(0, 200)}`); return h; } catch (e) { log('pembaca buta dilewati: ' + String(e.message).slice(0, 70)); return null; } };
+  let pembaca = ratakanFase(j).kalimat.length >= 10 ? await baca(j) : null;
+  for (let putaran = 0; putaran < 2; putaran++) { // paling banyak dua perbaikan; naskah baru dipakai hanya bila tidak lebih buruk
+    const semuaMasalah = masalah.concat(pembaca ? pembaca.masalah : []);
+    const ringan = !(pembaca && pembaca.masalah.length) && masalah.length === 1 && /^jumlah (kata|kalimat)/.test(masalah[0]) && ratakanFase(j).kalimat.join(' ').split(' ').length >= kata * 0.85; // satu catatan ringan tidak sepadan dengan satu panggilan kuota
+    if (!semuaMasalah.length || ringan) break;
     const lama = ratakanFase(j);
     const pf = `Perbaiki cerita horor lisan Indonesia ini. Pertahankan ide, aturan, twist, dan bentuk JSON yang sama persis (kerangka, fase, judul, hookLayar, caption, periksa). Ubah HANYA yang bermasalah; perbarui nomor kalimat petunjuk bila urutan berubah (nomor dihitung dari kalimat pertama cerita).
 
@@ -543,17 +573,18 @@ NOMOR KALIMAT SEKARANG:
 ${lama.kalimat.map((k, i) => `${i + 1}. [${lama.fase[i]}] ${k}`).join('\n')}
 
 MASALAH DARI PEMERIKSA:
-${masalah.map((x) => '- ' + x).join('\n')}
+${semuaMasalah.map((x) => '- ' + x).join('\n')}
 
-Aturan tetap: orang pertama, bahasa sehari-hari, kalimat maksimal 15 kata, tanpa kata perasaan, tanpa kekerasan, tanpa tanda seru dan kutip.
+Aturan tetap: mudah dimengerti sekali dengar (satu keanehan saja, paling banyak dua waktu, siapa dan di mana selalu jelas, satu kalimat twist mengatakan kenyataannya dengan terang), orang pertama, bahasa sehari-hari, kalimat maksimal 15 kata, tanpa kata perasaan, tanpa kekerasan, tanpa tanda seru dan kutip.
 Jawab HANYA JSON dengan bentuk yang sama.`;
     try {
       const rf = await buatTeks(pf, { json: true, suhu: 0.3, maks: 12000, pro: true });
-      const jf = rf.json || {}; const mf = periksaStruktur(jf, kata);
-      if (ratakanFase(jf).kalimat.length >= 10 && mf.length < masalah.length) { if (!jf.periksa) jf.periksa = j.periksa; j = jf; masalah = mf; model = rf.model; }
-      riwayat.push({ tahap: 'perbaiki', masalah: mf.length });
+      const jf = rf.json || {}; const mf = periksaStruktur(jf, kata); const cukup = ratakanFase(jf).kalimat.length >= 10; const pb = cukup ? await baca(jf) : null;
+      const nilai = (m, p) => m.length + (p ? (10 - p.paham) * 1.5 : 3); // makin kecil makin baik
+      riwayat.push({ tahap: 'perbaiki', masalah: mf.length, paham: pb ? pb.paham : null });
       log(`setelah perbaikan: ${mf.length ? mf.length + ' masalah' : 'lolos'}`);
-    } catch (e) { log('perbaikan dilewati: ' + String(e.message).slice(0, 70)); }
+      if (cukup && nilai(mf, pb) < nilai(masalah, pembaca)) { if (!jf.periksa) jf.periksa = j.periksa; j = jf; masalah = mf; pembaca = pb; model = rf.model; }
+    } catch (e) { log('perbaikan dilewati: ' + String(e.message).slice(0, 70)); break; }
   }
   const { kalimat, fase } = ratakanFase(j);
   if (kalimat.length < 10) throw new Error('Cerita berstruktur tidak terbentuk');
@@ -616,4 +647,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { cekKaku, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { cekKaku, waktuDisebut, ujiPembaca, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };

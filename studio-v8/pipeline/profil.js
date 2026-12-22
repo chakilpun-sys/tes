@@ -240,9 +240,15 @@ PROFIL.senter = Object.assign({}, PROFIL.bayang, {
 PENONTON memutuskan lanjut atau menggeser layar dalam tiga detik. Kalimat pertama harus langsung aneh. Sesudah itu tiap dua atau tiga kalimat harus muncul hal baru yang membuat orang ingin tahu lanjutannya; tidak boleh ada kalimat pengisi.
 Gaya bahasa: BAHASA TUTUR SEHARI-HARI, seperti orang bercerita ke temannya di warung kopi. DILARANG kata sastra atau berat (misalnya mencekam, membekukan, pekat, merayap, menyelimuti, kelam, hampa, temaram, anyir, lirih, bergema), DILARANG perumpamaan berbunga-bunga. Satu kalimat satu kejadian atau satu fakta. Campur kalimat sangat pendek (3-5 kata) dengan yang sedang; maksimal 15 kata.
 Isi cerita: SATU kejanggalan inti, akibatnya BERURUTAN dan masuk akal, lalu akhir yang berbalik dan menjelaskan ulang kejadian sebelumnya. Jangan ada kejadian tiba-tiba tanpa sebab. Jangan ada benda atau tokoh yang disebut sekali lalu hilang. Penonton harus bisa menceritakan ulang dalam dua kalimat.
-BENDA NYATA: tiap kalimat sebisanya menyebut benda, orang, atau bunyi yang bisa digambar (pintu, sandal, gelas kopi, motor, foto, tangga, telepon), karena gambar di layar mengikuti kata itu. Sebut angka dan jam bila membantu.
+MUDAH DICERNA SEKALI DENGAR: penonton mendengar satu kali, tanpa bisa mengulang, sambil rebahan. Dia tidak boleh perlu berpikir, menghitung, atau mencocokkan. Maka:
+- Hanya SATU hal yang aneh di seluruh cerita, dan hal yang sama itu makin besar. Jangan menambah keanehan jenis lain.
+- Paling banyak DUA waktu atau jam disebut di seluruh cerita. Jangan membuat penonton membandingkan selisih menit. Jangan ada putaran waktu.
+- Selalu jelas siapa yang berbuat dan di mana. Pakai sebutan yang sama untuk orang dan benda yang sama dari awal sampai akhir.
+- Kejadian berjalan lurus menurut urutan waktu, tanpa kilas balik.
+- Di bagian pembalikan, SATU kalimat mengatakan kenyataannya dengan terang, pendek, dan polos (contoh bentuk: Ibu masih di pasar. Berarti yang di dapur bukan Ibu.). Yang boleh menggantung hanya apa yang terjadi SESUDAH cerita, bukan apa yang sudah terjadi.
+BENDA NYATA: tiap kalimat sebisanya menyebut benda, orang, atau bunyi yang bisa digambar (pintu, sandal, gelas kopi, motor, foto, tangga, telepon), karena gambar di layar mengikuti kata itu.
 TUNJUKKAN, JANGAN SEBUT PERASAAN: DILARANG memakai kata takut, ketakutan, panik, gemetar, ngeri, cemas, tegang, merinding, gelisah, kaget, terkejut. Perlihatkan lewat tindakan, benda, dan bunyi yang spesifik.
-Sudut pandang orang pertama ("aku"). Tanpa sapaan, tanpa "tahukah kamu", tanpa pertanyaan ke penonton, tanpa ajakan. Jangan menutup dengan kalimat suasana, nasihat, atau penjelasan. Bukan mimpi.
+Sudut pandang orang pertama ("aku"). Tanpa sapaan, tanpa "tahukah kamu", tanpa pertanyaan ke penonton, tanpa ajakan. Kalimat TERAKHIR berupa kejadian, bukan suasana, nasihat, atau penjelasan. Bukan mimpi.
 Tulis untuk telinga: titik untuk jeda, koma untuk tarikan napas. Angka ditulis dengan huruf. Tanpa singkatan, tanpa emoji, tanpa tanda seru, tanpa tanda kutip (ucapan tokoh ditulis seperti: Nenek berkata, jangan dibukakan.).
 LARANGAN: tanpa darah dan kekerasan eksplisit, tanpa bunuh diri atau menyakiti diri, tanpa menyinggung agama, ibadah, doa, ayat, atau tokoh agama, tanpa tokoh, tempat, atau merek nyata, tanpa SARA. Karang sendiri; jangan menyalin cerita yang sudah ada, termasuk contoh patokan.`,
   // pola bergilir: aturan monetisasi YouTube menolak video yang terasa memakai satu cetakan
@@ -250,9 +256,9 @@ LARANGAN: tanpa darah dan kekerasan eksplisit, tanpa bunuh diri atau menyakiti d
     { id: 'pantangan', nama: 'Pantangan', isi: 'Ada satu larangan sederhana. Aku melanggarnya tanpa sengaja, dan alasan sebenarnya dari larangan itu baru terungkap di akhir.' },
     { id: 'hitungan', nama: 'Hitungan yang salah', isi: 'Jumlah sesuatu (orang, sandal, anak tangga, kursi) selalu lebih satu atau kurang satu. Di akhir terungkap siapa yang tidak seharusnya terhitung.' },
     { id: 'tiruan', nama: 'Tiruan', isi: 'Seseorang yang kukenal bersikap sedikit berbeda. Dua petunjuk kecil menunjukkan dia bukan orang itu, dan orang aslinya ternyata ada di tempat lain.' },
-    { id: 'aku', nama: 'Ternyata aku', isi: 'Aku mengira orang lain yang aneh. Di akhir, petunjuk yang sudah disebut menunjukkan akulah yang tidak seharusnya ada di sana.' },
+    { id: 'aku', nama: 'Ternyata aku', isi: 'Aku mengira orang lain yang aneh. Di akhir, seseorang mengatakan dengan terang bahwa akulah yang sudah tidak ada, dan petunjuk yang sudah disebut membenarkannya.' },
     { id: 'mendekat', nama: 'Makin dekat', isi: 'Satu benda atau sosok berada sedikit lebih dekat setiap kali dilihat. Tiap kemunculan memberi satu detail baru sampai jaraknya habis.' },
-    { id: 'pesan', nama: 'Pesan dari waktu yang salah', isi: 'Pesan, telepon, rekaman, atau catatan menyebut hal yang belum terjadi. Yang terakhir menyebut saat ini juga.' },
+    { id: 'pesan', nama: 'Pesan yang mendahului', isi: 'Satu pesan, telepon, atau catatan menyebut satu hal sederhana yang belum terjadi, lalu hal itu terjadi persis. Pesan terakhir menyebut apa yang ada di belakangku sekarang.' },
     { id: 'pekerjaan', nama: 'Malam kerja', isi: 'Pekerja malam (ojek, kasir, satpam, sopir, perawat, penjaga kos) melayani satu orang yang janggal. Bukti kecil sesudahnya menunjukkan siapa dia.' }
   ],
   panduan: `PANDUAN ADEGAN (tiap "bagian" = satu adegan 8-14 detik, tampil sambil narasi bagian itu dibacakan). Penonton memegang senter di ruang gelap: lingkaran cahaya menyingkap gambar goresan tinta di atas kertas. Tidak ada tokoh bermuka; hanya benda dan tanda.
@@ -287,7 +293,7 @@ ATURAN SUTRADARA:
   ide: [
     'Penumpang terakhir ojek malam minta diantar ke alamat rumah si pengemudi sendiri',
     'Kasir minimarket yang tiap jam dua malam melayani pembeli dengan uang kembalian yang sama',
-    'Rekaman kamera pintu yang memperlihatkan aku pulang sepuluh menit sebelum aku pulang',
+    'Kamera pintu memberi tahu aku sudah masuk rumah, padahal aku masih di jalan',
     'Foto keluarga dengan satu orang yang tidak dikenal siapa pun, dan tiap foto dia berdiri makin dekat',
     'Tangga kos yang jumlah anak tangganya bertambah satu tiap kali lampu mati',
     'Grup percakapan keluarga yang anggotanya bertambah satu, dan semua orang mengira itu saudara yang lain',
