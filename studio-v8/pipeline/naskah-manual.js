@@ -100,30 +100,10 @@ function dariTeks(teks, prof) {
       kalimat: kal.map((t) => { const s = SFX.find(([re]) => re.test(t)); return { teks: t, sfx: s ? [s[1]] : [], aksi: aksiKalimat(t) }; })
     }))
   };
+  if (prof.visual === 'senter' && !punc.set.size) n.bagian.forEach((b) => { delete b.adegan; }); // tak ada kata puncak: cahaya merah ditentukan letak kalimat
   const p = ratakanCerita(n, prof);
   p.catatan.push('naskah manual dari pemilik (tanpa Gemini teks); arahan adegan sederhana dari kode');
   return { ...p, fakta: 'Naskah manual dari pemilik', calon: [], versiPrompt: 'manual-' + prof.nama, sensitif: false, profil: prof.nama, model: { penulis: 'pemilik' } };
 }
 
-/**
- * Jalur Gemini: sutradara AI memberi satu gambar untuk 2-3 kalimat (10-17 detik diam) dan kadang salah benda ("gagang telepon" -> gagang pintu).
- * Di sini tiap kalimat mendapat gambarnya sendiri: benda yang DISEBUT kalimat didahulukan, lalu usulan AI, lalu sosok/benda penetral.
- * Cahaya mengikuti AI; merah hanya dua kalimat terakhir di tiap bagian merah supaya puncaknya terasa.
- */
-function perkaya(kalimat) {
-  const bagianAda = new Set(kalimat.map((k) => k.bagian)); if (bagianAda.size === kalimat.length) return kalimat;
-  const riwayat = []; let ai = null, prev = null; const total = kalimat.length; const baru = [];
-  kalimat.forEach((k, i) => {
-    if (k.arahan) ai = k.arahan;
-    const h = arahanBagian([k.teks], i, total, prev, riwayat, { set: null }, { batas: 2, jendela: 3, usul: ((ai && ai.benda) || []).map((b) => b && b.jenis) });
-    riwayat.push({ jenis: h._jenis, orang: h._orang, sig: h._sig, shot: h._shot }); prev = h.benda;
-    const { _jenis, _orang, _sig, _shot, ...d } = h;
-    if (ai) { const sisa = kalimat.slice(i + 1).filter((x) => x.bagian === k.bagian).length; d.cahaya = ai.cahaya === 'merah' && sisa > 1 ? 'dingin' : (ai.cahaya || d.cahaya); d.kedip = !!ai.kedip && d.cahaya === 'merah'; d.bunyiLatar = ai.bunyiLatar; }
-    if (!(k.sfx || []).length && !/\b(tidak|tak|tanpa) (ada )?(suara|bunyi)/i.test(k.teks)) { const s = SFX.find(([re]) => re.test(k.teks)); if (s) k.sfx = [s[1]]; }
-    baru.push(d);
-  });
-  kalimat.forEach((k, i) => { k.arahan = baru[i]; k.bagian = i; });
-  return kalimat;
-}
-
-module.exports = { perkaya, dariTeks, susunBagian, arahanBagian };
+module.exports = { SFX, dariTeks, susunBagian, arahanBagian };

@@ -37,8 +37,8 @@ async function keYoutube(file, meta) {
   const w = env('WORKER_URL').replace(/\/$/, '');
   const t = await (await fetch(w + '/api/token/youtube', { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
   if (!t.token) throw new Error(t.galat || 'token YouTube tidak didapat');
-  const judul = (meta.judul || 'Setengah Sadar').replace(/[<>]/g, '').slice(0, 95);
-  const body = { snippet: { title: judul, description: deskripsi(meta).slice(0, 4900), tags: (meta.tagar || []).slice(0, 15), categoryId: '23', defaultLanguage: 'id', defaultAudioLanguage: 'id' }, status: { privacyStatus: env('PRIVASI') || 'public', selfDeclaredMadeForKids: false } };
+  const judul = (meta.judul || (meta.profil === 'senter' ? 'Sorot Misteri' : 'Setengah Sadar')).replace(/[<>]/g, '').slice(0, 95);
+  const body = { snippet: { title: judul, description: deskripsi(meta).slice(0, 4900), tags: (meta.tagar || []).slice(0, 15), categoryId: meta.profil === 'senter' || meta.profil === 'bayang' ? '24' : '23', defaultLanguage: 'id', defaultAudioLanguage: 'id' }, status: { privacyStatus: env('PRIVASI') || 'public', selfDeclaredMadeForKids: false } };
   const data = fs.readFileSync(file);
   const r1 = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.token, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': 'video/mp4', 'x-upload-content-length': String(data.length) }, body: JSON.stringify(body) });
   if (!r1.ok) throw new Error('YouTube mulai unggah HTTP ' + r1.status + ' ' + (await r1.text()).slice(0, 300));

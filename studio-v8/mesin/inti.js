@@ -363,21 +363,17 @@
     if (pemanis) { ctx.save(); ctx.translate(w - p / 2, h - p / 2); ctx.rotate(-Math.PI / 4); ctx.textAlign = 'center'; ctx.font = T.font(32, 'mesin'); jarak(2); ctx.fillStyle = '#E4483A'; ctx.globalAlpha = Math.min(1, a * 1.1); ctx.fillText(pemanis, 1, 2); ctx.restore(); }
     jarak(0); ctx.restore();
   };
+  // pembuka Senter: tulisan mesin tik di atas lingkaran cahaya (gambar tetap terang), terbaca sejak bingkai pertama
   function hookJudulSenter(ctx, h, t, akhir) {
-    const a = E.inOutS(clamp(t / 1.2, 0, 1)) * (1 - E.inOutS(clamp((t - akhir + 0.9) / 0.9, 0, 1)));
+    const a = clamp(0.35 + t / 0.25, 0, 1) * (1 - E.inOutS(clamp((t - akhir + 0.4) / 0.4, 0, 1)));
     if (a <= 0) return;
-    ctx.save(); ctx.globalAlpha = a * 0.72; ctx.fillStyle = '#050403'; ctx.fillRect(0, 0, M.W, M.H); ctx.restore(); // gelapkan gambar di belakang judul
-    ctx.save(); ctx.globalAlpha = a; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    const label = String(h.label || '').toUpperCase(); ctx.font = T.font(30, 'mesin'); try { ctx.letterSpacing = '10px'; } catch (e) { /* abaikan */ }
-    ctx.fillStyle = '#C9594E'; ctx.fillText(label, M.W / 2 + 5, 690);
-    try { ctx.letterSpacing = '0px'; } catch (e) { /* abaikan */ }
-    const isi = String(h.teks || '').toUpperCase(); const fit = T.pas(ctx, isi, 880, 440, 92, 48, 'mesin', 1.22);
-    ctx.font = T.font(fit.u, 'mesin'); ctx.fillStyle = KERTAS; ctx.shadowColor = 'rgba(0,0,0,.85)'; ctx.shadowBlur = 14;
-    const n = fit.baris.length;
-    fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(M.W / 2, 870 + (i - (n - 1) / 2) * fit.u * 1.22); ctx.rotate((i % 2 ? 0.008 : -0.008)); ctx.fillText(b, 0, 0); ctx.restore(); });
-    ctx.shadowBlur = 0;
-    const yb = 870 + (n / 2) * fit.u * 1.22 + 26; const lw = Math.min(520, 120 + fit.u * 4);
-    coret(ctx, M.W / 2 - lw / 2, yb, M.W / 2 + lw / 2, yb + 4, 5, '#8F2B24', 41);
+    const isi = String(h.teks || '').toUpperCase(); const fit = T.pas(ctx, isi, 930, 300, 88, 50, 'mesin', 1.16); const n = fit.baris.length, lh = fit.u * 1.16; const yt = 560;
+    ctx.save(); ctx.globalAlpha = a; const g = ctx.createLinearGradient(0, yt - n * lh / 2 - 110, 0, yt + n * lh / 2 + 110); g.addColorStop(0, 'rgba(4,3,2,0)'); g.addColorStop(0.3, 'rgba(4,3,2,.8)'); g.addColorStop(0.7, 'rgba(4,3,2,.8)'); g.addColorStop(1, 'rgba(4,3,2,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, yt - n * lh / 2 - 110, M.W, n * lh + 220);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; try { ctx.letterSpacing = '0px'; } catch (e) { /* abaikan */ }
+    ctx.font = T.font(fit.u, 'mesin'); ctx.lineJoin = 'round'; ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(4,3,2,.9)'; ctx.fillStyle = '#F3E6C8';
+    fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(M.W / 2, yt + (i - (n - 1) / 2) * lh); ctx.rotate(i % 2 ? 0.006 : -0.006); ctx.strokeText(b, 0, 0); ctx.fillText(b, 0, 0); ctx.restore(); });
+    const lw = 620 * E.outC(clamp((t - 0.2) / 0.6, 0, 1)); const yb = yt + n * lh / 2 + 18; if (lw > 20) coret(ctx, M.W / 2 - lw / 2, yb, M.W / 2 + lw / 2, yb + 4, 7, '#B5362B', 41);
     ctx.restore();
   }
 

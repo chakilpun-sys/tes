@@ -8,8 +8,8 @@ module.exports = [
   {
     judul: 'Panggilan Ketiga',
     kalimat: [
-      'Di kampungku ada pantangan yang aneh.',
-      'Kalau malam ada yang memanggil namamu dari luar rumah, jangan langsung menjawab.',
+      'Jangan menjawab kalau namamu baru dipanggil dua kali.',
+      'Itu pantangan di kampungku kalau malam ada suara dari luar rumah.',
       'Jawablah hanya kalau kamu dipanggil tiga kali.',
       'Kata Bapak, makhluk itu cuma bisa meniru suara orang dua kali.',
       'Panggilan ketiga baru manusia sungguhan.',
@@ -34,8 +34,8 @@ module.exports = [
   {
     judul: 'Sandal Keenam',
     kalimat: [
-      'Aku baru seminggu ngekos di rumah Bu Wati.',
-      'Kosnya cuma lima kamar, dan di depannya ada rak sandal.',
+      'Rak sandal di kosku selalu kelebihan satu pasang.',
+      'Aku baru seminggu tinggal di rumah Bu Wati, kosnya cuma lima kamar.',
       'Hari pertama, Bu Wati berpesan satu hal.',
       'Kalau isi rak sandal enam pasang, berarti ada yang pulang. Jangan keluar kamar.',
       'Aku kira itu bercanda.',
@@ -59,8 +59,8 @@ module.exports = [
   {
     judul: 'Tujuh Gelas Kopi',
     kalimat: [
-      'Di pos ronda kampungku, aturannya cuma satu.',
-      'Setiap malam kami harus berenam, tidak boleh lebih.',
+      'Jangan pernah menghitung orang di pos ronda kampungku.',
+      'Setiap malam kami jaga berenam, tidak boleh lebih.',
       'Kata Pak RT, kalau kamu menghitung dan jumlahnya tujuh, jangan bilang siapa pun.',
       'Pura-pura saja tidak tahu.',
       'Aku baru dua bulan ikut ronda.',
@@ -85,8 +85,8 @@ module.exports = [
   {
     judul: 'Telepon Dari Ibu',
     kalimat: [
-      'Ibu punya satu pesan sebelum aku merantau.',
-      'Kalau ada telepon dari nomor Ibu lewat jam sepuluh malam, jangan diangkat.',
+      'Kalau Ibu menelepon lewat jam sepuluh malam, jangan diangkat.',
+      'Itu pesan Ibu sendiri sebelum aku merantau.',
       'Ibu tidak pernah menelepon malam. Ibu tidur jam delapan.',
       'Aku tertawa waktu itu.',
       'Tiga bulan kemudian, ponselku bergetar jam sebelas malam.',
@@ -129,6 +129,55 @@ module.exports = [
       'Kursi plastik biru itu sekarang berdiri tepat di sampingku.',
       'Tidak ada yang menggesernya. Kakinya masih basah oleh kuah.',
       'Pak Mul berbisik, kamu sudah menjawabnya. Mulai malam ini, dia ikut kamu pulang.'
+    ]
+  },
+  {
+    judul: 'Alamat Terakhir',
+    kalimat: [
+      'Penumpang terakhirku malam itu minta diantar ke rumahku sendiri.',
+      'Dia menyebut nama gangku, warna pagarku, sampai nomor rumahnya.',
+      'Aku narik ojek sampai jam satu, dan malam itu hujan.',
+      'Dia naik tanpa suara, dan motorku tidak terasa lebih berat.',
+      'Helmnya dia pegang saja, tidak dipakai.',
+      'Sepanjang jalan dia cuma menyebut belokan, selalu sebelum aku berbelok.',
+      'Kiri. Lalu kanan. Lalu lurus sampai pohon mangga.',
+      'Di spion, joknya kelihatan kosong.',
+      'Tapi tangannya masih memegang jaketku dari belakang.',
+      'Aku berhenti di depan pagar rumahku.',
+      'Lampu teras menyala, padahal aku tinggal sendirian.',
+      'Dia turun dan menyodorkan uang yang basah.',
+      'Lalu dia membuka pagar dengan kunci yang sama persis dengan punyaku.',
+      'Aku meraba kantong. Kunciku masih ada.',
+      'Dari dalam rumah, terdengar suara orang bertanya, sudah pulang.',
+      'Yang menjawab suaraku sendiri.',
+      'Pintu rumah menutup pelan, lalu lampu teras mati.',
+      'Ponselku berbunyi, ada pesanan baru masuk.',
+      'Titik jemputnya di depan rumahku.',
+      'Nama pemesannya, namaku.'
+    ]
+  },
+  {
+    judul: 'Foto Keluarga',
+    kalimat: [
+      'Di foto keluargaku ada satu orang yang tidak dikenal siapa pun.',
+      'Perempuan itu berdiri paling belakang, di sebelah lemari.',
+      'Ibu bilang mungkin saudara jauh, lalu menyimpan fotonya di laci.',
+      'Aku mengambil album yang lebih lama.',
+      'Dia ada di foto ulang tahunku yang kelima.',
+      'Dia juga ada di foto pernikahan Ibu.',
+      'Bajunya selalu sama, dan wajahnya tidak pernah bertambah tua.',
+      'Yang berubah cuma satu, tempat dia berdiri.',
+      'Di foto paling lama, dia berdiri jauh di dekat jendela.',
+      'Di tiap foto berikutnya, dia maju satu langkah.',
+      'Di foto terakhir, tangannya sudah di bahuku.',
+      'Malam itu aku memotret kamar yang kosong dengan ponsel.',
+      'Lampu kilatnya menyala, lalu gambarnya muncul pelan.',
+      'Di layar, cuma ada ranjang, cermin, dan meja.',
+      'Aku lega, lalu meletakkan ponsel di meja.',
+      'Ponsel itu berbunyi sendiri, satu foto baru tersimpan.',
+      'Fotonya diambil dari dekat, wajahku memenuhi layar.',
+      'Aku tidak sedang memegang ponsel.',
+      'Di laci, foto keluarga itu sekarang kosong di bagian belakang.'
     ]
   }
 ];

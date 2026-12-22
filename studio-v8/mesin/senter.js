@@ -175,6 +175,53 @@
     daun(P, t) {
       for (let i = 0; i < 5; i++) { const a = (-0.9 + i * 0.45) + 0.04 * Math.sin(t * 0.8 + i); const l = putar([[0, 260], [-48, 80], [-36, -140], [0, -280], [36, -140], [48, 80]], a, 0, 260); isi(P, l, '#5f7e4c'); arsir(P, l, { gap: 13, a: 0.3, sudut: a + 1.57 }); gar(P, l, { tutup: true, w: 6 }); gar(P, putar([[0, 260], [0, -270]], a, 0, 260), { w: 4 }); }
     },
+    // sekelompok orang (atau bayangannya); yang paling ujung bergerak terlambat
+    kelompok(P, t, o) {
+      const n = Math.max(3, Math.min(7, Number(o.n) || 4)); const w = 560 / n;
+      for (let i = 0; i < n; i++) { const x = -280 + (i + 0.5) * w, ujung = i === n - 1; const g = Math.sin(t * 1.6 - (ujung ? 0.9 : 0)) * 7, h = 210 + ((i * 37) % 3) * 22, s = Math.min(1, w / 105); const wr = o.bayang ? (ujung ? '#050505' : '#4a4238') : (ujung ? '#17110c' : '#33271c');
+        const b = [[x - 40 * s, 230], [x - 44 * s + g, 230 - h * 0.7], [x - 22 * s + g, 230 - h], [x + 22 * s + g, 230 - h], [x + 44 * s + g, 230 - h * 0.7], [x + 40 * s, 230]]; isi(P, b, wr); if (!o.bayang) arsir(P, b, { gap: 13, a: 0.2, warna: '#d8c9a8' }); gar(P, b, { tutup: true, w: 5 });
+        const k = bulat(x + g * 1.2, 230 - h - 38 * s, 32 * s, 38 * s, 14); isi(P, k, wr); gar(P, k, { tutup: true, w: 5 }); }
+    },
+    motor(P, t) {
+      const y = 130 + Math.sin(t * 9) * 1.5; for (const x of [-185, 185]) { isi(P, bulat(x, y, 92, 92, 20), '#2a241e'); gar(P, bulat(x, y, 92, 92, 20), { tutup: true, w: 11 }); isi(P, bulat(x, y, 50, 50, 16), '#b9a98a'); gar(P, bulat(x, y, 50, 50, 16), { tutup: true, w: 5 }); }
+      const b = [[-210, 30], [-60, -40], [-20, 40], [70, 46], [110, -70], [160, -84], [196, 40], [120, 110], [-90, 116]]; isi(P, b, '#7d3a2c'); arsir(P, b, { gap: 13, a: 0.3 }); gar(P, b, { tutup: true, w: 8 });
+      const j = [[-230, -14], [-216, -62], [-40, -62], [10, -16], [-20, 8]]; isi(P, j, '#2a241e'); gar(P, j, { tutup: true, w: 7 });
+      gar(P, [[140, -80], [112, -176], [66, -188]], { w: 11 }); gar(P, [[116, -170], [140, -238]], { w: 6 }); isi(P, bulat(144, -252, 30, 20, 12), '#cfd8dc'); gar(P, bulat(144, -252, 30, 20, 12), { tutup: true, w: 5 }); isi(P, bulat(186, -60, 26, 28, 12), '#ffe08a'); gar(P, bulat(186, -60, 26, 28, 12), { tutup: true, w: 5 });
+    },
+    mobil(P, t) {
+      const b = [[-300, 110], [-296, 0], [-170, -20], [-110, -140], [110, -140], [180, -20], [296, 6], [300, 110]]; isi(P, b, '#5b6470'); arsir(P, b, { gap: 15, a: 0.28 }); gar(P, b, { tutup: true, w: 9 });
+      for (const q of [[[-140, -26], [-94, -118], [-10, -118], [-10, -26]], [[12, -26], [12, -118], [96, -118], [144, -26]]]) { isi(P, q, '#1c1a18'); gar(P, q, { tutup: true, w: 5 }); }
+      for (const x of [-180, 180]) { isi(P, bulat(x, 114, 58, 58, 18), '#2a241e'); gar(P, bulat(x, 114, 58, 58, 18), { tutup: true, w: 9 }); } isi(P, bulat(284, 30, 16, 20, 10), Math.sin(t * 6) > -0.7 ? '#ffe08a' : '#8a7a4a');
+    },
+    pagar(P, t) {
+      const a = 0.03 * Math.sin(t * 0.9); for (let i = 0; i < 8; i++) { const x = -290 + i * 83; const q = putar([[x - 24, 220], [x - 24, -110], [x, -160], [x + 24, -110], [x + 24, 220]], i === 4 ? a : 0, x, 220); isi(P, q, '#8a7452'); arsir(P, q, { gap: 15, a: 0.25, sudut: 1.5 }); gar(P, q, { tutup: true, w: 6 }); }
+      for (const y of [-50, 130]) { isi(P, kotak(-320, y, 650, 26), '#6e5a3c'); gar(P, kotak(-320, y, 650, 26), { tutup: true, w: 6 }); }
+    },
+    foto(P, t) {
+      const r = kotak(-240, -190, 480, 380); isi(P, r, '#6a4a2c'); gar(P, r, { tutup: true, w: 9 }); isi(P, kotak(-206, -156, 412, 312), '#d9c8a0'); gar(P, kotak(-206, -156, 412, 312), { tutup: true, w: 5 });
+      [[-120, 1], [-30, 0.86], [56, 0.95]].forEach(([x, s]) => { isi(P, [[x - 40 * s, 154], [x - 36 * s, 154 - 120 * s], [x + 36 * s, 154 - 120 * s], [x + 40 * s, 154]], '#5a4630'); isi(P, bulat(x, 154 - 154 * s, 28 * s, 34 * s, 12), '#8a6e4c'); gar(P, bulat(x, 154 - 154 * s, 28 * s, 34 * s, 12), { tutup: true, w: 4 }); });
+      const g = Math.sin(t * 0.8) * 3; isi(P, [[128 + g, 154], [132 + g, -40], [178 + g, -40], [184 + g, 154]], '#0d0a08'); isi(P, bulat(154 + g, -76, 28, 40, 12), '#0d0a08');
+    },
+    gelas(P, t, o) {
+      const n = Math.max(1, Math.min(7, Number(o.n) || 1)); const s = n === 1 ? 1.5 : Math.min(1, 3.4 / n); const w = n === 1 ? 0 : 560 / n;
+      for (let i = 0; i < n; i++) { const x = n === 1 ? 0 : -280 + (i + 0.5) * w; const g = [[-62, -70], [62, -70], [50, 90], [-50, 90]].map(([a, b]) => [x + a * s, b * s + 20]); isi(P, g, '#cdbf9f'); isi(P, [[-58, -30], [58, -30], [49, 86], [-49, 86]].map(([a, b]) => [x + a * s, b * s + 20]), '#3a2415'); gar(P, g, { tutup: true, w: 7 * Math.max(0.6, s) });
+        const u = []; for (let k = 0; k < 8; k++) u.push([x + 12 * s * Math.sin(t * 1.7 + k * 0.8 + i), (-84 - k * 20) * s + 20]); gar(P, u, { w: 4, warna: '#8a8274' }); }
+      gar(P, [[-300, 20 + 96 * s], [300, 22 + 96 * s]], { w: 8 });
+    },
+    boneka(P, t) {
+      const k = Math.sin(t * 0.9) * 0.14; isi(P, [[-92, 210], [-60, -20], [60, -20], [92, 210]], '#a8574a'); arsir(P, [[-92, 210], [-60, -20], [60, -20], [92, 210]], { gap: 13, a: 0.3 }); gar(P, [[-92, 210], [-60, -20], [60, -20], [92, 210]], { tutup: true, w: 7 });
+      for (const s of [-1, 1]) { gar(P, [[s * 58, 6], [s * 118, 90]], { w: 22, warna: '#d8c0a0' }); gar(P, [[s * 36, 210], [s * 40, 262]], { w: 22, warna: '#d8c0a0' }); }
+      P.c.save(); P.c.translate(0, -110); P.c.rotate(k); isi(P, bulat(0, 0, 88, 92, 20), '#e0cba8'); gar(P, bulat(0, 0, 88, 92, 20), { tutup: true, w: 7 }); isi(P, [[-92, 0], [-84, -80], [0, -112], [84, -80], [92, 0], [58, -46], [-58, -46]], '#2a1a10');
+      isi(P, bulat(-32, 4, 17, 19, 12), INK); isi(P, bulat(32, 4, 17, 19, 12), INK); isi(P, bulat(-28, -2, 5, 5, 8), '#fff'); isi(P, bulat(36, -2, 5, 5, 8), '#fff'); gar(P, [[-24, 46], [0, 54], [24, 46]], { w: 5 }); P.c.restore();
+    },
+    uang(P) {
+      for (const [a, x, y] of [[-0.22, -30, 40], [0.05, 0, 0], [0.26, 34, -36]]) { const r = putar(kotak(x - 190, y - 88, 380, 176), a, x, y); isi(P, r, '#a9b58c'); arsir(P, r, { gap: 17, a: 0.2 }); gar(P, r, { tutup: true, w: 6 }); gar(P, putar(bulat(x, y, 48, 54, 16), a, x, y), { tutup: true, w: 5 }); }
+      for (const [x, y] of [[-130, 170], [40, 190], [150, 140]]) gar(P, [[x, y], [x, y + 34]], { w: 6, warna: '#4f6f8c' });
+    },
+    meja(P) {
+      isi(P, kotak(-300, -60, 600, 44), '#8a6a44'); gar(P, kotak(-300, -60, 600, 44), { tutup: true, w: 8 }); for (const x of [-276, 240]) { isi(P, kotak(x, -16, 36, 246), '#6e5232'); gar(P, kotak(x, -16, 36, 246), { tutup: true, w: 7 }); }
+      isi(P, kotak(-120, -16, 240, 84), '#7a5c3a'); gar(P, kotak(-120, -16, 240, 84), { tutup: true, w: 7 }); isi(P, kotak(-120, 40, 240, 14), '#0d0a08'); gar(P, bulat(0, 18, 11, 11, 10), { w: 6 });
+    },
     // anak tangga dengan pegangan, naik ke kanan menuju gelap
     tangga(P) {
       const n = 6, lx = 88, ty = 82; const x0 = -270, y0 = 250; const pr = [[x0, y0]];
@@ -240,26 +287,30 @@
       if (pose === 'mendekat') { const ph = t * 3.4; gx = Math.sin(ph) * 10; rot = 0.07; kaki = Math.sin(ph) * 38; lenganA = 0.15 + Math.sin(ph) * 0.5; lenganB = 0.15 - Math.sin(ph) * 0.5; kepala = 0.05; }
       else if (pose === 'mundur') { rot = -0.17 + Math.sin(t * 7) * 0.012; lenganA = 2.3; lenganB = 2.1; kaki = 30; kepala = -0.12; }
       else if (pose === 'beku') { gx = Math.sin(t * 17) * 1.6; lenganA = 0.05; lenganB = 0.05; kepala = 0.16; rot = 0.02; }
+      else if (pose === 'mengulur') { lenganB = 1.35 + Math.sin(t * 1.6) * 0.05; lenganA = 0.1; rot = 0.04; }
+      else if (pose === 'menunduk') { rot = 0.16; kepala = 0.5; lenganA = -0.1; lenganB = 0.35; }
       else if (pose === 'menoleh') { kepala = Math.sin(t * 1.1) * 0.35 + 0.2; lenganB = 0.6; }
       const warna = '#2a1f16';
-      c.save(); c.translate(gx, 0); c.rotate(rot);
+      const bt = o.bentuk || 'lelaki'; c.save(); c.translate(gx, 0); if (o.balik) c.scale(-1, 1); if (bt === 'anak') { c.translate(0, 95); c.scale(0.62, 0.62); } c.rotate(rot);
+      const rambut = (x, y) => { if (bt === 'perempuan') { const r = [[x - 54, y - 20], [x - 40, y - 60], [x, y - 72], [x + 40, y - 60], [x + 54, y - 20], [x + 62, y + 96], [x + 34, y + 112], [x + 30, y + 30], [x - 30, y + 30], [x - 34, y + 112], [x - 62, y + 96]]; isi(P, r, '#120c08'); gar(P, r, { tutup: true, w: 5 }); } };
       if (pose === 'duduk') {
         const badan = [[-70, 250], [-80, 60], [-60, -90], [-26, -150], [26, -150], [60, -90], [80, 60], [70, 250]];
         isi(P, badan, warna); arsir(P, badan, { gap: 12, a: 0.3, warna: '#d8c9a8' }); gar(P, badan, { tutup: true, w: 6 });
         const lutut = [[-80, 250], [-20, 120], [150, 140], [200, 250]]; isi(P, lutut, warna); gar(P, lutut, { tutup: true, w: 6 });
-        const kpl = bulat(10, -215 + napas * 0.5, 50, 58, 16, 0.25); isi(P, kpl, warna); gar(P, kpl, { tutup: true, w: 6 });
+        const kpl = bulat(10, -215 + napas * 0.5, 50, 58, 16, 0.25); isi(P, kpl, warna); gar(P, kpl, { tutup: true, w: 6 }); rambut(10, -215);
         c.restore(); return;
       }
       isi(P, [[-48, 110], [-40, 250 + kaki * 0.3], [-4, 250 + kaki * 0.3], [0, 110]], warna); isi(P, [[48, 110], [40, 250 - kaki * 0.3], [4, 250 - kaki * 0.3], [0, 110]], warna);
       gar(P, [[-40, 250 + kaki * 0.3], [-4, 250 + kaki * 0.3]], { w: 6 }); gar(P, [[40, 250 - kaki * 0.3], [4, 250 - kaki * 0.3]], { w: 6 });
       const badan = [[-58, 120 + napas * 0.4], [-66, -60], [-52, -150], [-24, -178], [24, -178], [52, -150], [66, -60], [58, 120 + napas * 0.4]];
+      if (bt === 'perempuan') { badan.splice(0, 1, [-104, 214 + napas * 0.4], [-50, 40]); badan.splice(-1, 1, [50, 40], [104, 214 + napas * 0.4]); }
       isi(P, badan, warna); arsir(P, badan, { gap: 12, a: 0.28, warna: '#d8c9a8' }); gar(P, badan, { tutup: true, w: 6 });
       for (const [sx, ao] of [[-1, lenganA], [1, lenganB]]) {
         const L = 150, bx = sx * 62, by = -140; const ux = bx + sx * Math.sin(ao) * L, uy = by + Math.cos(ao) * L;
-        isi(P, [[bx - 14, by], [bx + 14, by], [ux + 11, uy], [ux - 11, uy]], warna); gar(P, [[bx, by], [ux, uy]], { w: 4 });
+        const nx = Math.cos(ao), ny = -sx * Math.sin(ao); isi(P, [[bx - 14 * nx, by - 14 * ny], [bx + 14 * nx, by + 14 * ny], [ux + 11 * nx, uy + 11 * ny], [ux - 11 * nx, uy - 11 * ny]], warna); gar(P, [[bx, by], [ux, uy]], { w: 4 });
       }
       c.save(); c.translate(0, -214); c.rotate(kepala); const kpl = bulat(0, napas * 0.4, 50, 58, 16); isi(P, kpl, warna); gar(P, kpl, { tutup: true, w: 6 });
-      if (pose === 'menoleh' || pose === 'mundur') isi(P, [[44, -6], [62, 6], [44, 14]], warna); c.restore();
+      if (pose === 'menoleh' || pose === 'mundur') isi(P, [[44, -6], [62, 6], [44, 14]], warna); rambut(0, 0); c.restore();
       c.restore();
     },
     // secarik tulisan tangan (mis. label di punggung kaset)
@@ -323,7 +374,8 @@
     x += 15 * Math.sin(t * 2.1 + seed) + 8 * Math.sin(t * 5.3 + seed * 2); y += 12 * Math.sin(t * 1.7 + seed * 3) + 7 * Math.sin(t * 4.7);
     const shot = d.shot || 'sedang'; let r = shot === 'dekat' ? 285 : shot === 'lebar' ? 420 : 350; if (mode === 'mendekat') r *= lerp(1.0, 0.78, E.inOutS(u));
     r *= 1 - 0.12 * kA; r *= 1 + 0.022 * Math.sin(t * 23) + 0.015 * Math.sin(t * 37);
-    let nyala = 1; if (d.kedip) nyala = Math.sin(t * 9.7) * Math.sin(t * 4.1) > 0.8 ? 0.12 : 1;
+    let nyala = 1; if (env.ad && env.ad._i === 0 && lt < 0.55) nyala = lt < 0.1 ? 0.85 : lt < 0.2 ? 0.3 : lt < 0.36 ? 1 : lt < 0.44 ? 0.45 : 1; // pembuka: senter dinyalakan, gambar terbaca sejak bingkai pertama
+    if (d.kedip) nyala = Math.sin(t * 9.7) * Math.sin(t * 4.1) > 0.8 ? 0.12 : 1;
     return { x, y, r, nyala };
   }
 
@@ -363,7 +415,6 @@
       ctx.restore();
       // lebur masuk dari hitam (adegan pertama) dan keluar ke hitam (adegan terakhir)
       const ads = env.story.adegan; const i = env.ad._i; const lt = env.lt;
-      if (i === 0 && lt < 1.8) { ctx.save(); ctx.fillStyle = `rgba(0,0,0,${1 - E.outC(lt / 1.8)})`; ctx.fillRect(-300, -300, 1680, 2520); ctx.restore(); }
       if (i === ads.length - 1) { const k = inv(env.dur - 1.9, env.dur, lt); if (k > 0) { ctx.save(); ctx.fillStyle = `rgba(0,0,0,${k})`; ctx.fillRect(-300, -300, 1680, 2520); ctx.restore(); } }
     }
   };

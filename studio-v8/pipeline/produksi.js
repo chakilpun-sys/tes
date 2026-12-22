@@ -57,7 +57,7 @@ async function main() {
         hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof);
       } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache;
-        if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./naskah-manual').perkaya(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru
+        if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./sutradara-senter').sutradarai(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru
       } else {
         await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
         const { buatNaskah } = require('./naskah');

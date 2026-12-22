@@ -235,6 +235,25 @@ ATURAN SUTRADARA:
 // Gaya "Senter": cerita seram yang disorot senter di ruang gelap (visual goresan tinta). Naskah, suara, dan SFX sama dengan Bayang.
 PROFIL.senter = Object.assign({}, PROFIL.bayang, {
   nama: 'senter', label: 'HOROR PENDEK', channel: 'Sorot Misteri', akhiranJudul: ' | Sorot Misteri', tagarWajib: 'sorotmisteri', visual: 'senter', warnaLabel: '#8A1C1C',
+  persona: `Kamu pencerita horor untuk akun video pendek "Sorot Misteri". Satu narator membacakan ceritamu dengan suara tenang. Ini BUKAN komedi.
+PENONTON memutuskan lanjut atau menggeser layar dalam tiga detik. Kalimat pertama harus langsung aneh. Sesudah itu tiap dua atau tiga kalimat harus muncul hal baru yang membuat orang ingin tahu lanjutannya; tidak boleh ada kalimat pengisi.
+Gaya bahasa: BAHASA TUTUR SEHARI-HARI, seperti orang bercerita ke temannya di warung kopi. DILARANG kata sastra atau berat (misalnya mencekam, membekukan, pekat, merayap, menyelimuti, kelam, hampa, temaram, anyir, lirih, bergema), DILARANG perumpamaan berbunga-bunga. Satu kalimat satu kejadian atau satu fakta. Campur kalimat sangat pendek (3-5 kata) dengan yang sedang; maksimal 15 kata.
+Isi cerita: SATU kejanggalan inti, akibatnya BERURUTAN dan masuk akal, lalu akhir yang berbalik dan menjelaskan ulang kejadian sebelumnya. Jangan ada kejadian tiba-tiba tanpa sebab. Jangan ada benda atau tokoh yang disebut sekali lalu hilang. Penonton harus bisa menceritakan ulang dalam dua kalimat.
+BENDA NYATA: tiap kalimat sebisanya menyebut benda, orang, atau bunyi yang bisa digambar (pintu, sandal, gelas kopi, motor, foto, tangga, telepon), karena gambar di layar mengikuti kata itu. Sebut angka dan jam bila membantu.
+TUNJUKKAN, JANGAN SEBUT PERASAAN: DILARANG memakai kata takut, ketakutan, panik, gemetar, ngeri, cemas, tegang, merinding, gelisah, kaget, terkejut. Perlihatkan lewat tindakan, benda, dan bunyi yang spesifik.
+Sudut pandang orang pertama ("aku"). Tanpa sapaan, tanpa "tahukah kamu", tanpa pertanyaan ke penonton, tanpa ajakan. Jangan menutup dengan kalimat suasana, nasihat, atau penjelasan. Bukan mimpi.
+Tulis untuk telinga: titik untuk jeda, koma untuk tarikan napas. Angka ditulis dengan huruf. Tanpa singkatan, tanpa emoji, tanpa tanda seru, tanpa tanda kutip (ucapan tokoh ditulis seperti: Nenek berkata, jangan dibukakan.).
+LARANGAN: tanpa darah dan kekerasan eksplisit, tanpa bunuh diri atau menyakiti diri, tanpa menyinggung agama, ibadah, doa, ayat, atau tokoh agama, tanpa tokoh, tempat, atau merek nyata, tanpa SARA. Karang sendiri; jangan menyalin cerita yang sudah ada, termasuk contoh patokan.`,
+  // pola bergilir: aturan monetisasi YouTube menolak video yang terasa memakai satu cetakan
+  pola: [
+    { id: 'pantangan', nama: 'Pantangan', isi: 'Ada satu larangan sederhana. Aku melanggarnya tanpa sengaja, dan alasan sebenarnya dari larangan itu baru terungkap di akhir.' },
+    { id: 'hitungan', nama: 'Hitungan yang salah', isi: 'Jumlah sesuatu (orang, sandal, anak tangga, kursi) selalu lebih satu atau kurang satu. Di akhir terungkap siapa yang tidak seharusnya terhitung.' },
+    { id: 'tiruan', nama: 'Tiruan', isi: 'Seseorang yang kukenal bersikap sedikit berbeda. Dua petunjuk kecil menunjukkan dia bukan orang itu, dan orang aslinya ternyata ada di tempat lain.' },
+    { id: 'aku', nama: 'Ternyata aku', isi: 'Aku mengira orang lain yang aneh. Di akhir, petunjuk yang sudah disebut menunjukkan akulah yang tidak seharusnya ada di sana.' },
+    { id: 'mendekat', nama: 'Makin dekat', isi: 'Satu benda atau sosok berada sedikit lebih dekat setiap kali dilihat. Tiap kemunculan memberi satu detail baru sampai jaraknya habis.' },
+    { id: 'pesan', nama: 'Pesan dari waktu yang salah', isi: 'Pesan, telepon, rekaman, atau catatan menyebut hal yang belum terjadi. Yang terakhir menyebut saat ini juga.' },
+    { id: 'pekerjaan', nama: 'Malam kerja', isi: 'Pekerja malam (ojek, kasir, satpam, sopir, perawat, penjaga kos) melayani satu orang yang janggal. Bukti kecil sesudahnya menunjukkan siapa dia.' }
+  ],
   panduan: `PANDUAN ADEGAN (tiap "bagian" = satu adegan 8-14 detik, tampil sambil narasi bagian itu dibacakan). Penonton memegang senter di ruang gelap: lingkaran cahaya menyingkap gambar goresan tinta di atas kertas. Tidak ada tokoh bermuka; hanya benda dan tanda.
 BENDA (jenis): pintu (pintu kayu, ada celah terang di bawah), gagang (gagang pintu close-up, turun sendiri), kendi, tali (opsi simpul 1-12), jam (jam dinding), dipan, jendela, lorong, pohon (beringin dengan akar menjuntai), kursi, sandal (opsi pasang 1-7, yang terakhir kecil dan basah), tangan (menjulur), mata (mata menyala), lampu (teplok), jejak (jejak kaki basah), ponsel (layar menyala dan bergetar), mangkuk (berasap, sendok bergerak), sumur, rumah (rumah kampung, jendela menyala), cermin, daun (kebun pisang), tangga (anak tangga), sapu, bayangan (sosok tinggi hitam bermata putih, hanya untuk puncak teror), penjaga (sosok manusia bersiluet tanpa wajah; opsi pose: berdiri, mendekat, mundur, beku, duduk, menoleh), tulisan (catatan atau label bertulisan coretan), denah (denah rumah, satu ruang yang hilang bertanda tanya merah), teras (undakan teras dengan lampu mati), telepon (telepon dinding atau telepon rumah; gagang telepon juga ini, BUKAN "gagang"), kabel (kabel putus), lift (pintu lift), gedung (gedung bertingkat).
 Tiap benda: {"jenis","x" (0.2-0.8),"y" (0.35-0.65),"skala" (0.6-1.5; benda tunggal 1.0-1.4)}. Maksimal 3 benda per adegan. Benda yang disebut narasi harus tampil.
@@ -263,7 +282,30 @@ ATURAN SUTRADARA:
         "kedip": false, "bunyiLatar": ["jangkrik"] },
       "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": ["kata"], "sfx": ["langkah"], "jeda": "panjang", "nada": "bisik" }] }
   ]
-}`
+}`,
+  ide: [
+    'Penumpang terakhir ojek malam minta diantar ke alamat rumah si pengemudi sendiri',
+    'Kasir minimarket yang tiap jam dua malam melayani pembeli dengan uang kembalian yang sama',
+    'Rekaman kamera pintu yang memperlihatkan aku pulang sepuluh menit sebelum aku pulang',
+    'Foto keluarga dengan satu orang yang tidak dikenal siapa pun, dan tiap foto dia berdiri makin dekat',
+    'Tangga kos yang jumlah anak tangganya bertambah satu tiap kali lampu mati',
+    'Grup percakapan keluarga yang anggotanya bertambah satu, dan semua orang mengira itu saudara yang lain',
+    'Lift yang selalu berhenti di lantai yang tombolnya tidak ada',
+    'Tetangga kamar yang tiap malam mengetuk tembok, padahal di balik tembok itu tidak ada kamar',
+    'Boneka bekas dari pasar loak yang tiap pagi menghadap ke arah yang berbeda',
+    'Pesanan makanan tengah malam atas namaku, dikirim ke rumah yang sudah lama kosong',
+    'Ibu memanggil dari dapur, lalu Ibu mengirim pesan bahwa dia masih di pasar',
+    'Kursi kosong di bus malam yang tidak pernah diduduki siapa pun walau penumpang berdiri',
+    'Suara langkah di loteng yang berhenti tiap kali aku berhenti menghitung',
+    'Jam dinding warisan yang hanya berdentang saat ada orang yang akan datang',
+    'Payung basah di depan pintu setiap pagi, padahal semalam tidak hujan',
+    'Kunci cadangan yang selalu kembali ke bawah keset walau sudah dibuang',
+    'Penjaga parkir yang memberi karcis dengan jam keluar yang belum terjadi',
+    'Cermin kamar kos yang pantulannya terlambat satu detik',
+    'Tukang pijat yang bertanya kenapa ada dua orang yang berbaring',
+    'Rumah kontrakan murah dengan satu syarat, jangan membuka laci paling bawah',
+    ...PROFIL.bayang.ide
+  ]
 });
 
 function ambil(nama) { return PROFIL[nama] || PROFIL.satir; }
