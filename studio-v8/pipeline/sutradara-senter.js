@@ -10,14 +10,15 @@ const K = (s) => new RegExp('(?<![a-z])(' + s + ')(ku|mu|nya)?(?![a-z])', 'gi');
 const BENDA = [
   ['denah', K('denah')], ['tulisan', K('tulisan|label|catatan|surat|kertas')], ['foto', K('foto|album|potret')], ['kaset', K('kaset|tape|perekam')], ['kabel', K('kabel')],
   ['ponsel', K('ponsel|hp|handphone|menelepon|layar|memotret')], ['telepon', K('telepon|telpon')], ['lift', K('lift')], ['tangga', K('tangga')], ['gedung', K('gedung|kantor|apartemen')],
-  ['helm', K('helm')], ['jaket', K('jaket|jas hujan|mantel')], ['motor', K('motor|ojek|jok|spion')], ['mobil', K('mobil|taksi|truk|bus|angkot')], ['pagar', K('pagar|gerbang')],
-  ['pintu', /(?<![a-z])(pintu(?! lift)|gagang(?! tele?pon)|kunci|diketuk|mengetuk|ketukan)(ku|mu|nya)?(?![a-z])/gi], ['teras', K('teras|beranda')], ['rumah', K('rumah|kos|kosan|penginapan|losmen|vila|gubuk')],
-  ['sandal', K('sandal')], ['jejak', K('langkah|jejak|sepatu')], ['lampu', K('lampu|teplok|lilin|senter')], ['cermin', K('cermin|kaca')], ['jendela', K('jendela|gorden')],
+  ['helm', K('helm')], ['jaket', K('jaket|jas hujan|mantel')], ['motor', K('motor|ojek|jok|spion')], ['mobil', K('mobil|taksi|truk')], ['pagar', K('pagar|gerbang')],
+  ['pintu', /(?<![a-z])(pintu(?! lift)|gagang(?! tele?pon)|mengunci|terkunci|diketuk|mengetuk|ketukan)(ku|mu|nya)?(?![a-z])/gi], ['teras', K('teras|beranda')], ['rumah', K('rumah|kos|kosan|penginapan|losmen|vila|gubuk')],
+  ['sandal', K('sandal')], ['jejak', K('langkah|jejak|sepatu')], ['lampu', K('lampu|teplok|senter')], ['cermin', K('cermin|kaca')], ['jendela', K('jendela|gorden')],
   ['lorong', K('lorong|koridor|gang|jalan pulang|di jalan')], ['tangan', K('tangan|jari|telapak')], ['mata', /(?<![a-z])mata (merah|menyala|itu)(?![a-z])/gi], ['sumur', K('sumur|timba|menimba')],
   ['kursi', K('kursi|bangku')], ['tali', K('tali|simpul')], ['pohon', K('pohon|beringin')], ['daun', K('kebun|pisang')], ['sapu', K('sapu|menyapu')], ['kendi', K('kendi')],
-  ['mangkuk', K('mangkuk|semangkuk|bakso|sendok|kuah|nasi|piring')], ['gelas', K('gelas|kopi|teh')], ['boneka', K('boneka')], ['uang', K('uang|kembalian')], ['meja', K('meja|laci|lemari')],
+  ['mangkuk', K('mangkuk|semangkuk|bakso|sendok|kuah|nasi|piring')], ['gelas', K('gelas|kopi|teh')], ['boneka', K('boneka')], ['uang', K('uang|kembalian')], ['meja', K('meja')],
   ['dipan', K('kamar|ranjang|kasur|dipan|bantal|selimut|terbangun|tertidur')],
-  ['bayangan', /(?<![a-z])(makhluk|sosok|hantu|bayangan|belakang (leher|punggung|tubuh)\w*)(?![a-z])/gi]
+  ['bayangan', /(?<![a-z])(makhluk|sosok|hantu|bayangan|belakang (leher|punggung|tubuh)\w*)(?![a-z])/gi],
+  ...Object.entries(require('../mesin/senter-benda').BENDA_TAMBAHAN).map(([j, d]) => [j, K(d.kata)]) // perpustakaan benda tambahan
 ];
 const ANGKA = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11, 'dua belas': 12 };
 const NA = '(dua belas|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)';
@@ -41,11 +42,15 @@ const TIDAK_BUNYI = /(?<![a-z])(tidak|tak|tanpa) (ada )?(suara|bunyi|langkah|ket
 function kenaliBenda(teks, ctx) {
   const a = [];
   BENDA.forEach(([j, re]) => { re.lastIndex = 0; const m = re.exec(teks); if (m && !a.some((x) => x.jenis === j)) a.push({ jenis: j, m: m.index }); });
+  if (/(?<![a-z])(jam (dinding|tangan|weker|warisan|tua|itu)|arloji|jarum jam|jamku)(?![a-z])/i.test(teks) && !JAM.test(teks)) a.push({ jenis: 'jam', m: teks.search(/(?<![a-z])(jam|arloji|jarum)/i) });
   const jm = JAM.exec(teks); if (jm) a.push({ jenis: 'jam', m: jm.index, jam: ANGKA[jm[jm.length - 1].toLowerCase()] });
   let b = a.sort((x, y) => x.m - y.m);
   if (ctx.adaPonsel && !ctx.teleponRumah) b.forEach((x) => { if (x.jenis === 'telepon') x.jenis = 'ponsel'; }); // cerita ponsel: "telepon" = ponsel
   const ada = (j) => b.some((x) => x.jenis === j);
   if (ada('telepon') || ada('lift') || ada('ponsel')) b = b.filter((x) => x.jenis !== 'lampu' && !(x.jenis === 'cermin' && /kaca/i.test(teks)));
+  if (ada('ranjang_rs')) b = b.filter((x) => !['rumah', 'dipan'].includes(x.jenis)); // rumah sakit bukan rumah
+  if (ada('keran') && /kamar mandi/i.test(teks)) b = b.filter((x) => x.jenis !== 'dipan');
+  if (ada('foto') || (ada('ponsel') && /(?<![a-z])kamera(?! pintu)/i.test(teks))) b = b.filter((x) => x.jenis !== 'kamera');
   if (ada('kabel')) b = b.filter((x) => x.jenis === 'kabel');
   if (ada('sandal') || ada('foto')) b = b.filter((x) => !['dipan', 'jejak'].includes(x.jenis));
   if (/pintu kamar/i.test(teks) && ada('pintu')) b = b.filter((x) => x.jenis !== 'dipan');
@@ -140,4 +145,7 @@ function hookLayar(naskah) {
 }
 const PERKENALAN = /^(aku (baru|sudah|bekerja|kerja|tinggal|punya|adalah)|namaku|perkenalkan|ini cerita|cerita ini|waktu itu|suatu (hari|malam))(?![a-z])/i;
 
-module.exports = { sutradarai, hookLayar, kenaliBenda, kenaliOrang, PERKENALAN };
+/** Nama benda yang punya gambar (kata pemicu pertamanya), untuk disarankan ke penulis. Bertambah sendiri saat perpustakaan bertambah. */
+const KATA_TERGAMBAR = ['pintu', 'sandal', 'jam dinding', 'ponsel', 'telepon', 'motor', 'mobil', 'helm', 'jaket', 'pagar', 'tangga', 'lift', 'lorong', 'jendela', 'cermin', 'kursi', 'meja', 'ranjang', 'lampu', 'foto', 'surat', 'gelas', 'mangkuk', 'boneka', 'uang', 'sumur', 'pohon', 'sapu', 'tali', 'kendi', 'jejak kaki', ...Object.values(require('../mesin/senter-benda').BENDA_TAMBAHAN).map((d) => d.kata.split('|')[0])];
+
+module.exports = { KATA_TERGAMBAR, sutradarai, hookLayar, kenaliBenda, kenaliOrang, PERKENALAN };

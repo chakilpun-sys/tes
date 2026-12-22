@@ -366,6 +366,7 @@ const b = bulat(-6, -20, 178, 164, 22, 0.02).concat();
     },
     mulut() {} // cadangan kosong
   };
+  require('./senter-benda').pasang(OBJ, { gar, isi, arsir, bulat, kotak, putar, G }); // perpustakaan benda tambahan
   const ALIAS = {
     kunci: 'gagang', handle: 'gagang', pintu_belakang: 'pintu', pagar: 'pintu', celah: 'pintu', jam_dinding: 'jam', ranjang: 'dipan', kasur: 'dipan', tempat_tidur: 'dipan', kamar: 'dipan',
     korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal',

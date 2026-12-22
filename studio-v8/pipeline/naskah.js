@@ -534,6 +534,7 @@ Kerjakan dalam SATU jawaban, urut:
 2. "fase": cerita ±${kata} kata (${kata - 10} sampai ${kata + 10}, jangan lebih), dibagi enam fase berurutan dengan anggaran kata:
 ${anggaran}
    Tiap fase berisi "kalimat" (tiap kalimat maksimal 15 kata). Petunjuk harus terasa biasa saat pertama muncul, bukan diberi tanda.
+   Benda yang punya gambar: ${require('./sutradara-senter').KATA_TERGAMBAR.join(', ')}. Bila cerita butuh benda, utamakan dari daftar ini; jangan menambah benda hanya demi daftar.
    Tulis seperti orang bercerita ke temannya di warung, bukan seperti laporan. Selipkan kata sambung lisan seperlunya (padahal, tapi, terus, pas, waktu itu). Bandingkan:
    SALAH: Rekaman layar menunjukkan keterangan waktu jam sebelas malam tepat. BENAR: Di videonya tertulis jam sebelas. Padahal sekarang jam sebelas kurang.
    SALAH: Sandal karet milikku di depan pintu sudah hilang. BENAR: Sandalku tidak ada di depan pintu.
