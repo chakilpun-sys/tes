@@ -38,6 +38,8 @@ assert(renderer.includes("const pitaPenanda="), 'Buku harus memiliki pita penand
 assert(renderer.includes("e.jenis==='objek'&&e.bentuk==='buku'?-0.72:0"), 'Buku harus sedikit diputar agar ketebalan halaman terlihat dari kamera');
 assert(renderer.includes("cam.fov=shot==='dekat'?29:shot==='lebar'?36:32"), 'Shot lebar, sedang, dan dekat harus mengubah framing kamera');
 assert(renderer.includes('riwayatProperti.forEach'), 'Kepemilikan properti harus dipertahankan antarscene');
+assert(renderer.includes('riwayatKarakter.forEach'), 'Urutan gerak karakter harus dipertahankan antarscene');
+assert(renderer.includes('statusPintu.forEach'), 'Status pintu terbuka/tertutup harus dipertahankan antarscene');
 assert(renderer.includes("target.userData.doorLeaf.rotation.y=-1.35*ease"), 'Aksi membuka harus benar-benar mengayunkan daun pintu');
 assert(renderer.includes("subject.position.lerpVectors(base,tujuan,ease)"), 'Aksi masuk harus memindahkan karakter melewati pintu');
 assert(renderer.includes("benda.position.lerpVectors(tangan,tanganTujuan,ease)"), 'Aksi menyerahkan harus memindahkan benda ke karakter penerima');
