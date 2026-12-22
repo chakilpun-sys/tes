@@ -575,3 +575,5 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Blocking fixture `mesin3d/test-interaksi.js` diperbaiki: jarak Budi-teman diperlebar, posisi pintu dipindah, buku didekatkan ke posisi awal Budi, dan rak dipindah ke sisi teman.
 - Commit: `8523f3f` (model pintu), `2602ad8` (tes kusen), `79a46b8` (blocking fixture).
 - Status: perubahan sudah tercatat di cabang `fitur/pengetahuan-3d-mainline`. **Belum terverifikasi lewat CI/render visual setelah perbaikan ini.** Pekerjaan berikutnya: jalankan ulang workflow render, periksa MP4 interaksi, lalu lanjutkan koreksi titik tangan/serah-terima jika masih belum terbaca. PR #4 tetap draft; tidak ada merge atau deploy.
+
+- Audit lanjutan menemukan penyebab buku tampak melayang: renderer menempelkan benda pada offset tetap di samping badan (`x +0,42; y +0,05; z +0,55`), bukan pada rig telapak tangan. Ditambahkan helper `titikTangan()` yang mengambil transformasi telapak tangan kanan/kiri dari rig karakter; riwayat kepemilikan dan aksi ambil/serah/letak kini memakai titik tersebut. Tes regresi posisi tangan ditambahkan. Commit renderer `3c627f2`, tes `99265ff`.
