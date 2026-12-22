@@ -44,6 +44,7 @@ function kenaliBenda(teks, ctx) {
   BENDA.forEach(([j, re]) => { re.lastIndex = 0; const m = re.exec(teks); if (m && !a.some((x) => x.jenis === j)) a.push({ jenis: j, m: m.index }); });
   if (/(?<![a-z])(jam (dinding|tangan|weker|warisan|tua|itu)|arloji|jarum jam|jamku)(?![a-z])/i.test(teks) && !JAM.test(teks)) a.push({ jenis: 'jam', m: teks.search(/(?<![a-z])(jam|arloji|jarum)/i) });
   const jm = JAM.exec(teks); if (jm) a.push({ jenis: 'jam', m: jm.index, jam: ANGKA[jm[jm.length - 1].toLowerCase()] });
+  if (ctx.adaPonsel && !a.some((x) => x.jenis === 'ponsel') && /(?<![a-z])di (dalam )?(video|rekaman|foto)(nya)?(?![a-z])/i.test(teks) && !/foto/i.test(teks)) a.push({ jenis: 'ponsel', m: -1 }); // isi video dilihat di layar ponsel
   let b = a.sort((x, y) => x.m - y.m);
   if (ctx.adaPonsel && !ctx.teleponRumah) b.forEach((x) => { if (x.jenis === 'telepon') x.jenis = 'ponsel'; }); // cerita ponsel: "telepon" = ponsel
   const ada = (j) => b.some((x) => x.jenis === j);
