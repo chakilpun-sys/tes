@@ -126,4 +126,4 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Fokus pengembangan digeser dari penyempurnaan satu model contoh ke kemampuan mesin menggambarkan beragam benda.
 - Ditambahkan model apel dengan bentuk buah, tangkai, dan daun; pensil dengan ujung grafit, cincin logam, dan penghapus; serta sendok dengan mangkuk dan gagang.
 - Katalog dan tes renderer diperbarui agar setiap bentuk baru wajib memiliki implementasi.
-- Status: kode sudah disiapkan pada cabang eksperimen; menunggu tes otomatis dan pemeriksaan render. Belum menjadi standar kualitas visual sampai hasil video diperiksa.
+- Status: kode telah dikomit ke cabang eksperimen; tes otomatis dan pemeriksaan render masih harus dijalankan. Belum menjadi standar kualitas visual sampai hasil video diperiksa.
