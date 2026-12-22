@@ -567,3 +567,9 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Fixture uji mengatur tujuh adegan di perpustakaan dan dua adegan terakhir di meja untuk memeriksa pergantian set.
 - Renderer menolak nilai lokasi yang tidak dikenal. Tes kontrak ditambah untuk ketiga set dan validasi lokasi.
 - Semua perubahan hanya pada `fitur/gaya-3d-cerita-utuh`; belum ada klaim render visual lulus sampai Actions dan MP4 diperiksa. Tidak ada perubahan ke `main`, Satir, Senter, Worker, jadwal, atau pekerjaan Dev 1.
+
+
+## 22 Desember 2026 — Perbaikan tahap kelima: urutan inisialisasi material
+- Render lingkungan tahap kelima gagal saat membangun pohon luar ruangan karena memakai `mat.wood` dan `mat.leaf` sebelum objek `mat` dideklarasikan.
+- Perbaikan memakai material lokal untuk batang dan daun pada set luar ruangan, sehingga tidak bergantung pada deklarasi material objek utama yang berada setelahnya.
+- Ditambahkan pemeriksaan kontrak untuk mencegah penggunaan material sebelum deklarasi. Render ulang diperlukan sebelum hasil visual dinilai.
