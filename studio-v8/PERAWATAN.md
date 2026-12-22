@@ -85,3 +85,12 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 
 ## Facebook: aplikasi Meta harus mode LIVE
 Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Development, posting lewat API tampak sukses tetapi tidak tersebar ke publik (tayangan 0-3). Setelah menyambungkan halaman baru, selalu pastikan sakelar App Mode = Live. Satu aplikasi dipakai semua halaman (Setengah Sadar dan Sorot Misteri).
+
+## Gaya 3D "Benda Bercerita" (sejak 23 Des 2026)
+
+- Mesin terpisah total di `mesin3d/`: `benda.js` (81 tokoh), `tokoh.js` (muka, tangan, kaki, emosi, pose), `latar.js` (11 latar), `pentas.js` (13 jenis adegan, kamera, subtitle), `bangun.js` (naskah + waktu suara -> story, sekaligus pemeriksa arahan), `render3d.js` (Chrome tanpa layar). Gaya lain tidak memuat satu pun berkas ini.
+- Naskah: `pipeline/naskah-3d.js` (riset fakta lewat pencarian, 3 calon, arahan adegan, pemeriksa, maksimal satu perbaikan). Angka yang tidak ada di FAKTA membatalkan video. Bank ide + fakta dasar: `pipeline/ide-3d.js` (30 topik).
+- Modul `three` dan `puppeteer-core` dipasang sendiri ke folder sementara saat gaya ini dipakai (versi dikunci di `render3d.js`), sengaja tidak ditaruh di `package.json` bersama.
+- Menambah benda/latar/adegan: tambahkan di berkasnya, lalu `node mesin3d/uji-3d.js /tmp/uji3d`. Penguji memperbarui `kosakata.json` (daftar yang dibaca penulis naskah), menggambar semuanya, dan gagal bila ada yang rusak. Lihat lembar gambarnya sebelum commit.
+- Uji: workflow produksi, setelan `{"profil":"3d"}`; naskah tetap: tambah `"naskahFile":"contoh/contoh-naskah-3d.json"` (tanpa Gemini teks, tetap 1 jatah suara).
+- Akun: BELUM terdaftar di `akun.js`, jadi tidak bisa terposting ke mana pun. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.

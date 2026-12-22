@@ -574,3 +574,15 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 
 - 23 Des 02.27 Pemilik setuju tiga perubahan dari data retensi. Naskah v8.4: (1) kalimat 2 = kejutan maks 11 kata dengan fakta terselip, adegannya orang bukan koran, kalimat 3 langsung ke hidup penonton; (2) target 65 kata (22-25 dtk), bawaan studio ikut berubah (Worker v8.15.2; pilihan yang disimpan pemilik sesudahnya dihormati); (3) satu "kalimat kirim" yang mengingatkan pada teman, tanpa menyuruh membagikan. Kode: `masalahRetensi` memicu satu tulis ulang. Uji Gemini sungguhan (run 51149340290): 70 kata, 7 kalimat, sesuai pola.
 - PEMBANDING: video lama = versiNaskah v8.2/v8.3, pola baru = v8.4 (tersimpan di metadata). Patokan lama: 38% lanjut menonton, 46-68% durasi, 0 dibagikan, 0 pelanggan. Nilai setelah 7 video pola baru tayang (data YouTube terlambat ±3 hari): naik dipertahankan, turun dikembalikan. Perlu diingat tampilan juga berubah pada hari yang sama, jadi pengaruh naskah dan tampilan tidak bisa dipisahkan sepenuhnya.
+
+## 23 Des 2026 dini hari: gaya 3D diambil alih dan dibangun ulang ("Benda Bercerita")
+
+Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nanti tinggal buat wadahnya, semua kupercayakan padamu."
+
+- Cabang `fitur/3d-benda`, dibuat dari `main` terbaru (bukan dari cabang Dev 2; cabang lama tidak disentuh dan tidak dihapus). Belum digabung.
+- Arah: benda sehari-hari hidup dan membongkar fakta tentang dirinya (satu suara, "aku" ke "kamu"). Gambar memperagakan kalimat: dikerumuni kuman, podium perbandingan, angka raksasa, jam siang-malam, berubah kotor, dikejar, hujan benda, dan lain-lain.
+- Isi: 81 tokoh, 11 latar (siang/malam), 13 jenis adegan, 11 emosi, 13 pose, 8 kondisi, huruf 3D, subtitle per kata, sampul = bingkai pertama. Penulis naskah sendiri dengan riset fakta dan larangan angka karangan. 30 topik awal.
+- Yang berubah di berkas bersama hanya `pipeline/produksi.js` (cabang khusus renderer 3d) dan `pipeline/profil.js` (satu profil baru).
+- Teruji: penguji mesin 0 gagal; video penuh 41,8 dtk (suara pengganti) jadi di mesin lokal; Satir lama vs baru dengan benih sama: storyboard, audio, sampul identik, 835 bingkai; Senter: storyboard dan audio identik.
+- Belum teruji: naskah dan suara Gemini, render di GitHub Actions, kiriman Telegram. Dijadwalkan setelah produksi Satir 06.00.
+
