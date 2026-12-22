@@ -55,3 +55,9 @@ Sumber: balasan auditor atas 3 pertanyaan (suara, naskah, visual). Belum diverif
 - ATURAN PEMILIK: tidak memakai nama atau karya orang lain di proyek ini. Maka TIDAK ada teks, kode, atau berkas dari repo itu yang disalin ke Studio v8. Yang dicatat hanya gagasan umum.
 - Gagasan umum yang dicatat (untuk tahap "verifikasi fakta" yang ditunda): pemeriksa fakta berbentuk tabel per klaim: kutipan klaim persis, status (cocok / salah / tidak bersumber / perlu konteks), sumber, catatan; pemeriksa hanya melapor, tidak memperbaiki naskah. Kita tulis sendiri dengan kata-kata dan aturan kita.
 - earshot (alat efek suara): tidak dipasang; efek suara kita sudah dibuat dari kode sendiri.
+
+## Riset 2 — bersaing di video pendek (22 Des 2026, untuk Senter)
+- Pembuka: beberapa sumber (vidIQ, quso.ai, Shortimize) sepakat kehilangan penonton terbesar ada di ±3 detik pertama; bingkai pertama, kalimat pertama, dan tulisan layar harus langsung jelas. Kartu judul dan logo pembuka merugikan.
+- Terukur pada video kita ("Telepon Dinding"): 3,5 detik pertama hampir gelap, tulisan hanya nama benda, kalimat pertama perkenalan. Diperbaiki.
+- Durasi: sumber menyebut 15-35 dtk paling aman, cerita bisa 60-90 dtk bila pembuka kuat; tidak ada satu angka resmi. Keputusan durasi Senter (sekarang target 90-120 dtk) ada pada pemilik; di bawah 90 dtk juga lolos batas Reels lewat API.
+- YouTube (kebijakan "inauthentic content", diperjelas Juli 2026): video yang terasa memakai satu cetakan atau mudah diganti-ganti bisa membuat SELURUH kanal tidak dimonetisasi; alat AI sendiri tidak dilarang. Karena itu cerita memakai 7 pola bergilir dan contoh bergilir. Risiko tetap ada; peninjauan manusia sebelum tayang membantu.

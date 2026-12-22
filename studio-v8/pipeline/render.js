@@ -31,16 +31,17 @@ const buatKanvas = (w, h) => createCanvas(w, h);
 /** Gambar sampul: adegan pertama + teks hook besar. */
 function renderSampul(M, story, keluar) {
   const c = createCanvas(M.W, M.H); const ctx = c.getContext('2d');
-  const t = Math.min((story.hook && story.hook.selesai) || 1.5, M.durasi(story) - 0.1);
+  const a0 = story.adegan && story.adegan[0]; // Senter: saat sorot berada di tengah kedua gambar
+  const t = Math.min(story.profil === 'senter' && a0 ? (a0.mulai + a0.selesai) / 2 : (story.hook && story.hook.selesai) || 1.5, M.durasi(story) - 0.1);
   M.renderFrame(ctx, story, Math.floor(t * M.FPS), { buatKanvas, tanpaTakarir: true, tanpaHook: true, tanpaMerek: story.profil === 'senter' });
-  if (story.profil === 'senter') { // sampul Senter: kertas dan tinta, bukan gaya berita Satir
-    ctx.fillStyle = 'rgba(4,4,8,0.64)'; ctx.fillRect(0, 0, M.W, M.H);
-    const teks = (story.judulSampul || (story.hook && story.hook.teks) || story.judul || '').toUpperCase();
-    const fit = M.teks.pas(ctx, teks, 900, 640, 92, 48, 'mesin', 1.22);
-    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = M.teks.font(fit.u, 'mesin'); ctx.fillStyle = '#E6D8BC'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 16;
-    fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(540, 880 + (i - (fit.baris.length - 1) / 2) * fit.u * 1.22); ctx.rotate(i % 2 ? 0.008 : -0.008); ctx.fillText(b, 0, 0); ctx.restore(); });
+  if (story.profil === 'senter') { // sampul Senter: gambar tetap terang, tulisan pembuka besar di atas, cap di bawah
+    const teks = ((story.hook && story.hook.teks) || story.judulSampul || story.judul || '').toUpperCase();
+    const fit = M.teks.pas(ctx, teks, 960, 470, 124, 62, 'mesin', 1.14); const lh = fit.u * 1.14, n = fit.baris.length, yt = 470;
+    const g = ctx.createLinearGradient(0, 0, 0, yt + n * lh / 2 + 150); g.addColorStop(0, 'rgba(4,3,2,.92)'); g.addColorStop(0.72, 'rgba(4,3,2,.86)'); g.addColorStop(1, 'rgba(4,3,2,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, M.W, yt + n * lh / 2 + 150);
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = M.teks.font(fit.u, 'mesin'); ctx.lineJoin = 'round'; ctx.lineWidth = 14; ctx.strokeStyle = 'rgba(4,3,2,.9)'; ctx.fillStyle = '#F3E6C8';
+    fit.baris.forEach((b, i) => { ctx.save(); ctx.translate(540, yt + (i - (n - 1) / 2) * lh); ctx.rotate(i % 2 ? 0.008 : -0.008); ctx.strokeText(b, 0, 0); ctx.fillText(b, 0, 0); ctx.restore(); });
     ctx.restore();
-    M.gambarStempel(ctx, (story.channel || 'Sorot Misteri').toUpperCase(), 'SENTER', 540, 1310, { alpha: 0.92, skala: 1, tengah: true });
+    M.gambarStempel(ctx, (story.channel || 'Sorot Misteri').toUpperCase(), 'SENTER', 46, 1500, { alpha: 0.95, skala: 1 });
     fs.writeFileSync(keluar, c.toBuffer('image/jpeg', 90)); return;
   }
   // gelapkan & tulis judul sampul
