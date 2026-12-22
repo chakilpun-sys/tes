@@ -599,3 +599,12 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Tes kontrak diperbarui untuk mengunci tiga detail tersebut.
 - Perubahan hanya di cabang eksperimen 3D; belum ada penggabungan ke produksi.
 - Status: menunggu tes fondasi dan render ulang pada commit terbaru.
+
+
+## 22 Desember 2026 — integrasi akses profil Pengetahuan 3D di Studio
+
+- Audit render terbaru (run 51026264473, commit ab4c736) memastikan mesin dapat menghasilkan MP4 1080×1920, 30 fps, durasi fixture 57,14 detik. Audit visual menunjukkan kualitas belum memenuhi sasaran: buku masih terbaca seperti kotak berwajah, karakter manusia kaku, dan komposisi/latar berulang. Kelulusan teknis tidak dianggap sebagai kelulusan mutu.
+- Temuan integrasi: profil `3d` sudah dikenali oleh pipeline produksi dan renderer 3D, tetapi belum tersedia sebagai pilihan pada antarmuka Studio.
+- Ditambahkan tombol **Pengetahuan 3D** pada bagian Uji gaya baru. Tombol memakai topik eksplisit dari kotak topik, menjalankan profil `3d`, dan mengikuti alur penilaian Telegram yang sudah tersedia; video uji tidak otomatis masuk antrean posting.
+- Perubahan hanya di cabang `fitur/gaya-3d-cerita-utuh`. Tidak mengubah `main`, jadwal, konfigurasi Worker, Satir, Senter, atau file pekerjaan Dev 1.
+- Status: integrasi UI dan catatan disiapkan; verifikasi sintaks dan alur produksi 3D nyata masih wajib sebelum dinyatakan selesai.
