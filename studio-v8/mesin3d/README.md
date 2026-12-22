@@ -143,3 +143,12 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Lokasi yang tidak terdaftar ditolak oleh renderer.
 
 - Verifikasi tahap kelima dijalankan melalui workflow cabang setelah perubahan lingkungan diterapkan.
+
+
+## Tahap keenam — penyutradaraan shot berbasis peristiwa (22 Desember 2026)
+
+- Audit MP4 tahap kelima menunjukkan shot panjang mengulang komposisi dan aksi yang sama; potongan kalimat belum benar-benar mengikuti peristiwa yang sedang berlangsung.
+- Builder kini hanya memasukkan peristiwa ke shot yang rentang waktunya beririsan dengan aksi tersebut. Aksi yang sudah selesai tidak diulang pada potongan berikutnya.
+- Shot lanjutan memusatkan kamera pada pelaku dan sasaran peristiwa, bukan sekadar menggeser kamera dengan offset tetap. Bila tidak ada peristiwa bertarget, framing bergeser secara bergantian agar tidak identik.
+- Tes kontrak memeriksa pembatasan peristiwa per-shot dan perubahan fokus kamera.
+- Ini perbaikan fondasi penyutradaraan, belum menyelesaikan mutu episode. Render baru dan audit video tetap wajib.

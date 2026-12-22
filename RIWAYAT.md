@@ -573,3 +573,11 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Render lingkungan tahap kelima gagal saat membangun pohon luar ruangan karena memakai `mat.wood` dan `mat.leaf` sebelum objek `mat` dideklarasikan.
 - Perbaikan memakai material lokal untuk batang dan daun pada set luar ruangan, sehingga tidak bergantung pada deklarasi material objek utama yang berada setelahnya.
 - Ditambahkan pemeriksaan kontrak untuk mencegah penggunaan material sebelum deklarasi. Render ulang diperlukan sebelum hasil visual dinilai.
+
+
+## 22 Desember 2026 — Tahap keenam 3D: shot mengikuti peristiwa
+- Audit MP4 tahap kelima membuktikan komposisi berulang karena potongan kalimat panjang memakai susunan entitas dan peristiwa yang sama, sedangkan framing kamera hanya berubah sedikit.
+- Builder diperbaiki agar setiap shot hanya memuat peristiwa yang rentang waktunya beririsan dengan shot tersebut. Event yang sudah selesai tidak lagi muncul pada potongan berikutnya.
+- Kamera pada shot lanjutan kini mengambil fokus dari posisi pelaku dan sasaran event; shot tanpa event bertarget memakai pergeseran framing bergantian.
+- Tes kontrak ditambah untuk memastikan event yang selesai tidak diulang dan fokus kamera berubah pada shot lanjutan.
+- Status: menunggu uji fondasi, render MP4, dan pemeriksaan visual. Belum dinyatakan lulus. Semua perubahan tetap di cabang fitur/gaya-3d-cerita-utuh; main, Satir, Worker, jadwal, dan pekerjaan Dev 1 tidak disentuh.

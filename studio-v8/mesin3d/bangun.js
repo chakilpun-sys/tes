@@ -216,13 +216,25 @@ function bangun(naskah, waktu, opsi = {}) {
       const mulai = mulaiKalimat + durasiKalimat * shotIndex / jumlahShot;
       const selesai = mulaiKalimat + durasiKalimat * (shotIndex + 1) / jumlahShot;
       const kameraShot = { ...kamera };
-      if (shotIndex === 1) {
-        const x = Number(kameraShot.x ?? 0), fx = Number(kameraShot.fokusX ?? 0);
-        kameraShot.x = x + (fx - x) * 0.12;
-        kameraShot.z = Math.max(5.5, Number(kameraShot.z ?? 12) - 1.35);
-      } else if (shotIndex >= 2) {
-        kameraShot.x = Number(kameraShot.x ?? 0) + (i % 2 === 0 ? 0.48 : -0.48);
-        kameraShot.z = Number(kameraShot.z ?? 12) + 0.35;
+      // Peristiwa hanya ditempel pada shot yang benar-benar melintasi waktunya.
+      // Ini mencegah aksi seolah dimulai ulang pada setiap potongan kalimat.
+      const peristiwaShot = peristiwa.filter(ev => ev.mulai < selesai && ev.selesai > mulai);
+      if (shotIndex > 0) {
+        const fokusAksi = peristiwaShot.find(ev => ev.target) || peristiwaShot[0];
+        if (fokusAksi) {
+          const pelaku = idEntitas.get(fokusAksi.subjek);
+          const sasaran = fokusAksi.target ? idEntitas.get(fokusAksi.target) : null;
+          const px = Number(pelaku?.posisi?.x || 0), py = Number(pelaku?.posisi?.y || 0);
+          const tx = Number(sasaran?.posisi?.x ?? px), ty = Number(sasaran?.posisi?.y ?? py);
+          const fx = (px + tx) / 2, fy = (py + ty) / 2 + 0.35;
+          kameraShot.fokusX = fx;
+          kameraShot.fokusY = fy;
+          kameraShot.x = fx + (shotIndex % 2 ? -1.15 : 1.15);
+          kameraShot.z = Math.max(6, Number(kameraShot.z ?? 12) - 1.6);
+        } else {
+          kameraShot.x = Number(kameraShot.x ?? 0) + (i % 2 === 0 ? 0.72 : -0.72);
+          kameraShot.z = Math.max(6, Number(kameraShot.z ?? 12) - 0.8);
+        }
       }
       return {
         templat: 'scene_3d',
@@ -237,7 +249,7 @@ function bangun(naskah, waktu, opsi = {}) {
             lingkungan: arahan.lingkungan || { langit: '#d9e1e4' },
             kamera: kameraShot,
             entitas,
-            peristiwa
+            peristiwa: peristiwaShot
           }
         }
       };

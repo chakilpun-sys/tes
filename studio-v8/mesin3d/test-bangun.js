@@ -32,6 +32,8 @@ assert(renderer.includes("bentukBuku(.94,1.34,.045),.38,false"), 'Blok halaman h
 assert(renderer.includes("e.jenis==='objek'&&e.bentuk==='buku'?-0.24:0"), 'Buku harus sedikit diputar agar ketebalan halaman terlihat dari kamera');
 const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
 assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
+assert(builderSource.includes('const peristiwaShot = peristiwa.filter(ev => ev.mulai < selesai && ev.selesai > mulai)'), 'Peristiwa harus dibatasi pada shot yang melintasi waktunya');
+assert(builderSource.includes('const fokusAksi = peristiwaShot.find(ev => ev.target) || peristiwaShot[0]'), 'Framing shot lanjutan harus mengikuti pelaku dan sasaran aksi');
 const audioSource = fs.readFileSync(require('path').join(__dirname, '../pipeline/audio.js'), 'utf8');
 for (const nama of Object.keys(katalog.sfx)) {
   assert(audioSource.includes("case '" + nama + "'"), 'SFX katalog belum memiliki implementasi audio: ' + nama);
@@ -125,7 +127,9 @@ assert.strictEqual(story.adegan[0].selesai, story.adegan[1].mulai, 'Potongan vis
 assert.notStrictEqual(story.adegan[0].data.tigaD.kamera.z, story.adegan[1].data.tigaD.kamera.z, 'Potongan kedua harus memiliki framing kamera berbeda');
 assert(story.adegan[1].mulai < story.adegan[1].selesai);
 assert.strictEqual(story.adegan[0].data.tigaD.entitas.length, Object.keys(katalog.entitas).length);
-assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 14);
+assert.strictEqual(story.adegan[0].data.tigaD.peristiwa.length, 14, 'Shot pertama memuat event yang waktunya bersinggungan');
+assert.strictEqual(story.adegan[1].data.tigaD.peristiwa.length, 12, 'Event yang sudah selesai tidak boleh diulang pada shot kedua');
+assert.notStrictEqual(story.adegan[1].data.tigaD.kamera.fokusX, story.adegan[0].data.tigaD.kamera.fokusX, 'Shot lanjutan harus memfokuskan aksi, bukan mengulang framing awal');
 assert.strictEqual(story.adegan[2].data.tigaD.peristiwa.length, 1);
 assert.deepStrictEqual(story.adegan[2].data.tigaD.peristiwa[0].kata, [7, 9]);
 assert.deepStrictEqual(story.adegan[2].data.tigaD.peristiwa[0].kataLokal, [0, 2]);
