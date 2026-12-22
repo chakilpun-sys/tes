@@ -93,7 +93,16 @@ Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Developm
 - Modul `three` dan `puppeteer-core` dipasang sendiri ke folder sementara saat gaya ini dipakai (versi dikunci di `render3d.js`), sengaja tidak ditaruh di `package.json` bersama.
 - Menambah benda/latar/adegan: tambahkan di berkasnya, lalu `node mesin3d/uji-3d.js /tmp/uji3d`. Penguji memperbarui `kosakata.json` (daftar yang dibaca penulis naskah), menggambar semuanya, dan gagal bila ada yang rusak. Lihat lembar gambarnya sebelum commit.
 - Uji: workflow produksi, setelan `{"profil":"3d"}`; naskah tetap: tambah `"naskahFile":"contoh/contoh-naskah-3d.json"` (tanpa Gemini teks, tetap 1 jatah suara).
-- Akun: BELUM terdaftar di `akun.js`, jadi tidak bisa terposting ke mana pun. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
+- Akun: terdaftar sebagai `3d` (akhiran rahasia `_3D`), tetapi mati sampai pemilik menghubungkan YouTube dan menyalakan Akun aktif. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
 
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
+
+## Autopilot akun selain Satir (Worker v8.16.0)
+- Setelan > kartu akun: Akun aktif, Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Autopilot butuh akun aktif.
+- Alur: jam produksi (Senter 16.00, 3D 17.00) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.
+- Jam produksi tiap akun harus berjarak: GitHub hanya menjalankan satu produksi dan menyimpan satu yang menunggu; yang ketiga dibatalkan.
+- Ide: `pipeline/pilih-ide.js`. Bank dihabiskan dulu tanpa ulang, lalu Gemini diminta 12 ide baru dan yang mirip dibuang. Catatan ide ada di KV `ideDipakai:<profil>` (400 terakhir).
+- `keadaanJob` dihitung per gaya: kegagalan satu akun tidak menghentikan pengisian stok akun lain.
+- Rahasia akun 3D di GitHub: `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`. Sebelum `GEMINI_API_KEY_3D` diisi, 3D memakai kunci bersama milik Satir: jangan nyalakan autopilotnya.
+- Uji: folder `uji-worker/`.

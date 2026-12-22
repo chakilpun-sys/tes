@@ -28,7 +28,8 @@ async function main() {
   const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 65, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
   const prof = require('./profil').ambil(setelan.profil);
   if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('[akun] memakai kunci Gemini milik ' + prof.channel);
-  if (prof.nama !== 'satir' && (!topikMentah || !topik.judul || topik.judul === 'manual')) topik.judul = require('./profil').ideAcak(prof, Math.random() * 1e9);
+  const cariIde = !UJI && ['senter', '3d'].includes(prof.nama) && (!topikMentah || !topik.judul || topik.judul === 'manual'); if (cariIde) topik.judul = ''; // ide dipilih di dalam tahap naskah: yang belum dipakai, atau ide baru
+  if (!cariIde && prof.nama !== 'satir' && (!topikMentah || !topik.judul || topik.judul === 'manual')) topik.judul = require('./profil').ideAcak(prof, Math.random() * 1e9);
   // MODE KESEHARIAN (satir "berita kebiasaan"): tanpa berita; ide dari bank (yang belum dipakai) atau ketikan pemilik
   if (prof.nama === 'satir' && (setelan.sumber === 'keseharian' || topik.keseharian)) {
     const kh = require('./ide-keseharian');
@@ -60,12 +61,15 @@ async function main() {
         await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
         hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof);
       } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
-        log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache;
+        log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache; if (!topik.judul && hasil.topik) Object.assign(topik, hasil.topik);
         if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./sutradara-senter').sutradarai(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru
       } else {
+        if (cariIde) { Object.assign(topik, await require('./pilih-ide').pilihIde(prof, setelan.ideDipakai || [], log)); }
+        else if (['senter', '3d'].includes(prof.nama) && !topik.ideId) topik.ideId = require('./pilih-ide').idDari(prof, topik.judul); // topik ketikan pemilik ikut dicatat supaya tidak terulang
         await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
         const { buatNaskah } = require('./naskah');
         hasil = await (prof.renderer === '3d' ? require('./naskah-3d').buatNaskah3D.bind(null, prof) : buatNaskah)(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
+        if (prof.nama !== 'satir') hasil.topik = { judul: topik.judul, ideId: topik.ideId };
         try { fs.mkdirSync(path.dirname(fCache), { recursive: true }); fs.writeFileSync(fCache, JSON.stringify(hasil)); } catch (e) { /* abaikan */ }
       }
     }

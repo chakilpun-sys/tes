@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.15.2'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.16.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -29,12 +29,16 @@ const SETELAN_BAWAAN = {
 
 // ====================================================================== akun per gaya
 // Satir = akun utama: memakai setelan, kunci KV, dan token lama tanpa akhiran (jangan diubah). Gaya lain punya setelan, jadwal, stok, dan token sendiri.
-const AKUN = { senter: { nama: 'Sorot Misteri', ikon: '🔦' } };
-const AKUN_BAWAAN = { aktif: false, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
+// bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi sesudah kuota Gemini penuh (±15.00 WIB)
+const AKUN = {
+  senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 16 }, durasi: [45, 90] },
+  '3d': { nama: 'Benda Bercerita', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 17 }, durasi: [25, 62] }
+};
+const AKUN_BAWAAN = { aktif: false, autopilot: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
 const profilDari = (v) => (v && v.profil) || 'satir';
 const kunciHari = (nama, profil) => nama + ':' + (profil === 'satir' ? '' : profil + ':') + tanggalWib();
 const kunciYt = (profil) => (profil === 'satir' ? 'yt_refresh' : 'yt_refresh:' + profil);
-async function setelanAkun(env, profil) { const s = await kvGet(env, 'setelanAkun:' + profil, {}); return { ...AKUN_BAWAAN, ...s, platform: { ...AKUN_BAWAAN.platform, ...(s.platform || {}) } }; }
+async function setelanAkun(env, profil) { const s = await kvGet(env, 'setelanAkun:' + profil, {}); return { ...AKUN_BAWAAN, ...((AKUN[profil] || {}).bawaan || {}), ...s, platform: { ...AKUN_BAWAAN.platform, ...(s.platform || {}) } }; }
 /** Video hanya boleh masuk antrean/diposting bila gayanya punya akun sendiri yang sudah diaktifkan. */
 async function wajibPunyaAkun(env, v) {
   const p = profilDari(v); if (p === 'satir') return;
@@ -207,7 +211,7 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
   if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
-  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
+  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), ...(AKUN[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
   // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
@@ -330,18 +334,37 @@ function lolosMutu(v) {
   if ((v.catatan || []).some((c) => /bahasa masih berat|gagal/i.test(String(c)))) a.push('catatan naskah: ' + (v.catatan || []).filter((c) => /bahasa masih berat|gagal/i.test(String(c))).join('; ').slice(0, 120));
   return { ok: a.length === 0, alasan: a.join('; ') };
 }
-/** Job produksi yang masih jalan (dalam 40 menit terakhir) dan apakah job terbaru gagal. */
-async function keadaanJob(env) {
-  const ids = (await kvGet(env, 'jobs', [])).slice(0, 8); let jalan = 0, gagalTerbaru = false, pesanGagal = '';
+/** Job produksi SATU gaya yang masih jalan (dalam 40 menit terakhir) dan apakah job terbarunya gagal. Gaya lain tidak ikut dihitung: kuncinya berbeda. */
+async function keadaanJob(env, profil = 'satir') {
+  const ids = (await kvGet(env, 'jobs', [])).slice(0, 8); let jalan = 0, gagalTerbaru = false, pesanGagal = '', pertama = true;
   for (let i = 0; i < ids.length; i++) {
-    const j = await kvGet(env, 'job:' + ids[i]); if (!j) continue;
+    const j = await kvGet(env, 'job:' + ids[i]); if (!j || (j.profil || 'satir') !== profil) continue;
     const baru = Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3;
     if (j.tahap !== 'selesai' && j.tahap !== 'gagal' && baru) jalan++;
-    if (i === 0 && j.tahap === 'gagal') { gagalTerbaru = true; pesanGagal = j.pesan || ''; }
+    if (pertama && j.tahap === 'gagal') { gagalTerbaru = true; pesanGagal = j.pesan || ''; }
+    pertama = false;
   }
   return { jalan, gagalTerbaru, pesanGagal };
 }
 const hitungStok = (vs, profil = 'satir') => vs.filter((v) => v.status === 'antre' && profilDari(v) === profil).length;
+
+/** Pemeriksa mutu akun selain Satir. Longgar pada irama suara (cerita memang naik turun), ketat pada durasi, waktu subtitle, dan sisa masalah naskah. */
+function lolosMutuAkun(v) {
+  const p = profilDari(v), a = [], [d0, d1] = (AKUN[p] || {}).durasi || [15, 90], m = v.mutu;
+  if (v.sensitif) a.push('topik sensitif');
+  if (!(v.durasi >= d0 && v.durasi <= d1)) a.push(`durasi ${v.durasi} dtk di luar ${d0}-${d1}`);
+  if (!m) a.push('tanpa data mutu'); else { if (m.jumlahKalimat < 6) a.push('kalimat terlalu sedikit'); if (!m.sinkron || !m.sinkron.ok) a.push('waktu subtitle meragukan: ' + String((m.sinkron || {}).alasan || 'belum terperiksa').slice(0, 140)); }
+  const sisa = (v.catatan || []).map(String).filter((c) => /^sisa:|gagal|belum lolos|melenceng|bocor|pembaca/i.test(c)); if (sisa.length) a.push('naskah: ' + sisa.join('; ').slice(0, 160));
+  return { ok: a.length === 0, alasan: a.join('; ') };
+}
+/** Produksi harian akun selain Satir: satu video per hari, berhenti sendiri bila stok sudah mencapai target. */
+async function produksiAkun(env, profil, jam) {
+  const s = await setelanAkun(env, profil); if (!s.aktif || !s.autopilot || jam !== Number(s.jamProduksi)) return;
+  const tanda = kunciHari('otomatis', profil); if (await kvGet(env, tanda)) return; await kvPut(env, tanda, true, 2 * 86400);
+  const a = AKUN[profil], stok = hitungStok(await semuaVideo(env), profil), kj = await keadaanJob(env, profil), target = Math.min(30, Math.max(1, Number(s.targetStok) || 3));
+  if (stok + kj.jalan >= target) { await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b>: stok ${stok}/${target}, cukup. Hari ini tidak membuat video.`); return; }
+  await mulaiProduksi(env, { judul: '' }, 'autopilot', profil); await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> membuat video baru. Stok ${stok}/${target}.`);
+}
 
 /** Posting harian akun selain Satir: jam, antrean, dan tanda harinya sendiri. Tidak ada cadangan otomatis. */
 async function cronAkun(env, profil, jam) {
@@ -374,6 +397,7 @@ async function cronJam(env) {
     }
   }
   for (const p of Object.keys(AKUN)) await cronAkun(env, p, jam).catch((e) => kirimPesan(env, `❌ ${AKUN[p].nama}: ${esc(e.message)}`)); // galat satu akun tidak menghentikan Satir
+  for (const p of Object.keys(AKUN)) await produksiAkun(env, p, jam).catch((e) => kirimPesan(env, `❌ Produksi ${AKUN[p].nama}: ${esc(e.message)}`));
   // produksi otomatis harian
   if ((s.otomatis || s.autopilot) && jam === Number(s.jamOtomatis)) {
     const tanda = 'otomatis:' + hari;
@@ -417,7 +441,16 @@ async function terimaLapor(env, d) {
       if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kirimPesan(env, `🤖 <b>Diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk • ${d.video.sumber === 'keseharian' ? '🏠 keseharian' : '📰 berita'}\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
       else await kirimPesan(env, `⚠️ <b>Tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nPeriksa di studio → Menunggu.`);
     }
-    if (d.video.ideId) { const kh = await kvGet(env, 'khDipakai', []); if (!kh.includes(d.video.ideId)) { kh.push(d.video.ideId); await kvPut(env, 'khDipakai', kh.slice(-200)); } }
+    const ak = AKUN[d.video.profil];
+    if (ak) {
+      if (d.video.ideId) { const k = 'ideDipakai:' + d.video.profil, di = await kvGet(env, k, []); if (!di.includes(d.video.ideId)) { di.push(d.video.ideId); await kvPut(env, k, di.slice(-400)); } }
+      const sa = await setelanAkun(env, d.video.profil);
+      if (sa.aktif && sa.autopilot) {
+        const cek = lolosMutuAkun(d.video);
+        if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kirimPesan(env, `🤖 ${ak.ikon} <b>${ak.nama}: diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
+        else await kirimPesan(env, `⚠️ ${ak.ikon} <b>${ak.nama}: tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nTonton videonya, lalu tekan Terima kalau menurutmu layak.`);
+      }
+    } else if (d.video.ideId) { const kh = await kvGet(env, 'khDipakai', []); if (!kh.includes(d.video.ideId)) { kh.push(d.video.ideId); await kvPut(env, 'khDipakai', kh.slice(-200)); } }
   }
   await kvPut(env, 'job:' + d.job, j, 7 * 86400);
 }
@@ -606,11 +639,11 @@ async function api(req, env, ctx, url) {
   if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const s = { ...(await setelan(env)), ...b, kata2: 1 }; await kvPut(env, 'setelan', s); return json(s); }
   if (p === '/api/uji-telegram' && m === 'POST') { await env.KV.delete('botSatuArah2'); await rapikanBot(env); await pasangWebhook(env, url.origin); const r = await kirimPesan(env, '👋 Uji notifikasi Studio v8. Bot hanya mengirim kabar (plus tombol penilaian video uji gaya).'); return json({ ok: !!(r && r.ok), hasil: r }); }
-  mm = p.match(/^\/api\/akun\/([a-z]+)$/);
+  mm = p.match(/^\/api\/akun\/([a-z0-9]+)$/);
   if (mm && m === 'POST') {
     if (!AKUN[mm[1]]) return json({ galat: 'akun tidak dikenal' }, 404);
-    const b = await req.json(); const lama = await setelanAkun(env, mm[1]); const jam = Number(b.jamPosting);
-    const s = { aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
+    const b = await req.json(); const lama = await setelanAkun(env, mm[1]); const jam = Number(b.jamPosting), jp = b.jamProduksi === undefined ? NaN : Number(b.jamProduksi), ts = Math.round(Number(b.targetStok));
+    const s = { aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, autopilot: b.autopilot === undefined ? !!lama.autopilot : !!b.autopilot, jamProduksi: Number.isInteger(jp) && jp >= 0 && jp <= 23 ? jp : lama.jamProduksi, targetStok: ts >= 1 && ts <= 30 ? ts : lama.targetStok, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
     await kvPut(env, 'setelanAkun:' + mm[1], s); return json(s);
   }
   if (p === '/api/putus-youtube' && m === 'POST') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); await env.KV.delete(kunciYt(pf)); if (pf !== 'satir') await env.KV.delete('yt_kanal:' + pf); return json({ ok: true }); }
