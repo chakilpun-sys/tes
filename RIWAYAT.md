@@ -619,3 +619,5 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Tes kontrak menambahkan pemeriksaan jalur UI, profil, pipeline, dan gerbang penerimaan Worker.
 - Semua perubahan tetap di branch `fitur/gaya-3d-cerita-utuh`; belum di-merge atau di-deploy. Satir, jadwal 19.00, dan file pekerjaan Dev 1 tidak diubah.
 - Status: menunggu satu verifikasi integrasi otomatis. Mutu visual fixture tetap belum memenuhi sasaran dan tidak boleh disebut selesai hanya karena tes otomatis lulus.
+
+- Koreksi integrasi: metadata video kini menyimpan mode uji/produksi. Tombol Revisi mempertahankan mode asal, sehingga revisi konten 3D reguler tetap masuk antrean dan tidak kembali menjadi video uji.

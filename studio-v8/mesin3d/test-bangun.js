@@ -205,3 +205,6 @@ assert(ui3d.includes('id="bManual3D"') && ui3d.includes("'3d', 'produksi'"), 'Pr
 assert(profil3d.includes("renderer: '3d'"), 'Profil Pengetahuan 3D harus terdaftar pada katalog profil');
 assert(produksi3d.includes("prof.nama !== 'satir' && setelan.ujiGaya !== false"), 'Produksi reguler profil non-Satir harus dapat melewati jalur uji setelah diterima');
 assert(worker3d.includes("gayaDiterima:' + profil") && worker3d.includes("b.mode === 'produksi' ? 'produksi' : 'uji'"), 'Worker harus mengunci produksi reguler sampai gaya diterima');
+
+assert(produksi3d.includes("ujiGaya: prof.nama !== 'satir' && setelan.ujiGaya !== false"), 'Metadata video harus menyimpan mode uji/produksi agar revisi mempertahankan jalur yang benar');
+assert(worker3d.includes("v.ujiGaya === false ? 'produksi' : 'uji'"), 'Revisi video 3D harus mempertahankan mode produksi atau uji semula');
