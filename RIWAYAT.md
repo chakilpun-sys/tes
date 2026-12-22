@@ -564,3 +564,14 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - **Status:** perbaikan kode sudah dikirim ke cabang `fitur/pengetahuan-3d-mainline`; CI ulang dan audit MP4 hasil baru masih menunggu. Belum dinyatakan selesai. PR #4 tetap draft; tidak ada merge atau deploy.
 
 - Saat meninjau ulang kontrak tes, ditemukan bahwa renderer memang masih memakai `basePosition` untuk aksi lain (`berjalan`/tali). Tes diperketat agar hanya memeriksa cabang `masuk` dan `mundur` yang diperbaiki, tanpa melarang cache yang masih dibutuhkan aksi lain. Commit `331e3ac`.
+
+
+## 22 Des 2026 — Audit dan perbaikan interaksi visual Pengetahuan 3D
+
+- Audit render #85 menunjukkan interaksi belum terbaca: pintu tampak seperti panel dinding, karakter bertumpuk, dan buku tidak tampak berpindah tangan secara alami.
+- Akar masalah yang ditemukan: model entitas `pintu` sebelumnya memakai bidang dinding solid selebar 4,5 unit sehingga karakter yang masuk tertutup dinding; blocking fixture menempatkan Budi terlalu dekat dengan teman setelah gerak masuk/mundur; buku berada terlalu jauh dari posisi awal tangan.
+- Perbaikan pertama pada `mesin3d/render.js`: pintu diubah menjadi kusen dua tiang + palang atas + ambang, dengan daun pintu berengsel dan panel terpisah. Bukaan kini benar-benar kosong dan dapat dilewati.
+- Regresi ditambahkan pada `mesin3d/test-bangun.js` untuk memastikan model pintu memakai kusen dan bukan dinding solid.
+- Blocking fixture `mesin3d/test-interaksi.js` diperbaiki: jarak Budi-teman diperlebar, posisi pintu dipindah, buku didekatkan ke posisi awal Budi, dan rak dipindah ke sisi teman.
+- Commit: `8523f3f` (model pintu), `2602ad8` (tes kusen), `79a46b8` (blocking fixture).
+- Status: perubahan sudah tercatat di cabang `fitur/pengetahuan-3d-mainline`. **Belum terverifikasi lewat CI/render visual setelah perbaikan ini.** Pekerjaan berikutnya: jalankan ulang workflow render, periksa MP4 interaksi, lalu lanjutkan koreksi titik tangan/serah-terima jika masih belum terbaca. PR #4 tetap draft; tidak ada merge atau deploy.
