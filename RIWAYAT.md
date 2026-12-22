@@ -587,3 +587,5 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Fixture uji diperbaiki: skala buku genggam diperkecil dari 0,8 menjadi 0,28; posisi kedua karakter dan rak dipusatkan; jarak kamera diperlebar agar kedua karakter dan jalur serah-terima masuk bingkai.
 - Tes regresi ditambahkan untuk sisi tangan penerima dan urutan pose-lalu-posisi tangan.
 - Commit: renderer `c3f7106`, tes `8a40139`, fixture `eed531e`. CI render terbaru masih menunggu setelah perubahan ini; belum ada klaim visual berhasil.
+
+- Audit tambahan video utama dari artefak #92: durasi masih 57,14 detik (target 60–80 detik), 22 potongan adegan, tetapi 18 potongan tetap memakai lokasi perpustakaan dan banyak potongan dalam satu kalimat mengulang entitas serta komposisi yang sama. Kamera memang bergeser sedikit, namun variasi visual belum cukup terasa. Tahap berikut setelah uji interaksi: benahi pemecahan adegan di `mesin3d/bangun.js` agar tiap potongan memiliki perubahan aksi/komposisi yang bermakna, bukan hanya offset kamera; kemudian sesuaikan target durasi dan audit ulang MP4 utama.
