@@ -45,8 +45,14 @@
 
   // ---------------------------------------------------------------- daftar benda (koordinat lokal, tinggi sekitar 500)
   const OBJ = {
-    pintu(P, t) {
+    pintu(P, t, o) {
       const w = 360, h = 640; const d = kotak(-w / 2, -h / 2, w, h);
+      if (o && o.buka) { // terbuka sedikit: celah gelap di kanan, daun pintu menyempit ke dalam
+        const c = 86 + 10 * Math.sin(t * 0.7); isi(P, d, '#0b0908'); gar(P, d, { tutup: true, w: 11 }); const xr = w / 2 - c;
+        const q = [[-w / 2, -h / 2], [xr, -h / 2 + 34], [xr, h / 2 - 34], [-w / 2, h / 2]]; isi(P, q, '#a98456'); arsir(P, q, { gap: 13, sudut: 1.57, a: 0.35 }); gar(P, q, { tutup: true, w: 9 });
+        for (const f of [0.36, 0.68]) { const x = -w / 2 + (xr + w / 2) * f; gar(P, [[x, -h / 2 + 34 * f], [x, h / 2 - 34 * f]], { w: 4 }); }
+        for (const y of [-190, 190]) gar(P, [[-w / 2, y], [xr, y * 0.9]], { w: 10 }); gar(P, bulat(xr - 34, 28, 15, 17, 12), { w: 6 }); return;
+      }
       isi(P, d, '#a98456'); arsir(P, d, { gap: 13, sudut: 1.57, a: 0.35 });
       gar(P, d, { tutup: true, w: 9 }); for (const x of [-60, 60]) gar(P, [[x, -h / 2], [x, h / 2]], { w: 4 });
       gar(P, [[-w / 2, -190], [w / 2, -190]], { w: 11 }); gar(P, [[-w / 2, 190], [w / 2, 190]], { w: 11 });
@@ -110,7 +116,7 @@
       for (const x of [-100, 90]) gar(P, [[x, 24], [x + (x < 0 ? -14 : 14), 230]], { w: 9 });
     },
     sandal(P, t, o) {
-      const n = Math.max(1, Math.min(7, Number(o.pasang) || 5)); gar(P, kotak(-280, 50, 560, 22), { tutup: true, w: 8 }); gar(P, [[-270, 72], [-270, 190]], { w: 8 }); gar(P, [[270, 72], [270, 190]], { w: 8 });
+      const n = o.kosong ? 0 : Math.max(1, Math.min(7, Number(o.pasang) || 5)); gar(P, kotak(-280, 50, 560, 22), { tutup: true, w: 8 }); gar(P, [[-270, 72], [-270, 190]], { w: 8 }); gar(P, [[270, 72], [270, 190]], { w: 8 });
       for (let i = 0; i < n; i++) { const kecil = o.kecil !== false && i === n - 1 && n > 1; const x = -250 + (i + 0.5) * (500 / n); const r = (kecil ? 0.62 : 1) * Math.min(1, 5 / n + 0.25);
         for (const dx of [-21, 21]) { const cx = x + dx * r; const s = bulat(cx, 14, 17 * r, 38 * r, 12, 0.1); isi(P, s, kecil ? '#4f6f8c' : '#8a7458'); gar(P, s, { tutup: true, w: 4 });
           gar(P, [[cx - 11 * r, -8 * r], [cx, 22 * r], [cx + 11 * r, -8 * r]], { w: 4, warna: kecil ? '#1d2c3a' : '#3b2c1c' }); }
@@ -136,6 +142,12 @@
       P.c.save(); P.c.globalCompositeOperation = 'lighter'; P.c.fillStyle = G.gradRadial(P.c, 0, -50, 5, 260, [[0, 'rgba(255,200,100,0.55)'], [1, 'rgba(255,200,100,0)']]); P.c.fillRect(-300, -300, 600, 500); P.c.restore();
     },
     jejak(P, t, o) {
+      if (o && o.sepatu) { // cetakan sol sepatu
+        for (let i = 0; i < 5; i++) { const y = 230 - i * 112; const x = (i % 2 ? 56 : -56) + i * 6; const sol = bulat(x, y - 16, 31, 44, 14), hak = bulat(x, y + 46, 23, 19, 10);
+          [sol, hak].forEach((k) => { isi(P, k, '#4f6f8c', 0.85); gar(P, k, { tutup: true, w: 5, warna: '#243646' }); });
+          for (let g = 0; g < 4; g++) gar(P, [[x - 20, y - 42 + g * 17], [x + 20, y - 42 + g * 17]], { w: 5, warna: '#243646' }); gar(P, [[x - 14, y + 46], [x + 14, y + 46]], { w: 5, warna: '#243646' }); }
+        return;
+      }
       for (let i = 0; i < 5; i++) { const y = 240 - i * 108; const x = (i % 2 ? 50 : -50) + i * 6;
         const tumit = bulat(x, y + 38, 21, 24, 12); const depan = bulat(x, y - 8, 31, 46, 14);
         [tumit, depan].forEach((k) => { isi(P, k, '#4f6f8c', 0.8); arsir(P, k, { gap: 9, a: 0.4, warna: '#243646' }); gar(P, k, { tutup: true, w: 4, warna: '#243646' }); });
@@ -145,7 +157,11 @@
     ponsel(P, t, o) {
       const g = o.getar === false ? 0 : (Math.sin(t * 55) * 3 * (Math.sin(t * 5) > 0 ? 1 : 0)); P.c.save(); P.c.translate(g, 0);
       const b = [[-100, -200], [100, -200], [100, 200], [-100, 200]]; isi(P, b, '#2a2a2e'); gar(P, b, { tutup: true, w: 10 }); isi(P, kotak(-86, -176, 172, 340), '#bfe4ff');
-      for (let i = 0; i < 4; i++) gar(P, [[-60, -110 + i * 50], [60 - (i % 2) * 40, -110 + i * 50]], { w: 10, warna: '#6a8aa6' });
+      if (o.isi === 'sosok' || o.isi === 'pintu') { // layar menampilkan rekaman: pintu, dan sosok bila ada orangnya
+        isi(P, kotak(-86, -176, 172, 340), '#33495c'); const px = o.isi === 'sosok' ? -34 : 0; isi(P, kotak(px - 40, -96, 80, 196), '#7d94a8'); gar(P, kotak(px - 40, -96, 80, 196), { tutup: true, w: 5 });
+        if (o.isi === 'sosok') { const s = [[20, -28], [54, -28], [66, 104], [8, 104]]; isi(P, s, '#0d0f12'); gar(P, s, { tutup: true, w: 4 }); isi(P, bulat(37, -50, 21, 25, 14), '#0d0f12'); }
+        if (Math.sin(t * 5) > -0.3) isi(P, bulat(-62, -150, 9, 9, 10), '#e0392b'); gar(P, [[-40, -150], [6, -150]], { w: 7, warna: '#dfe9f2' });
+      } else for (let i = 0; i < 4; i++) gar(P, [[-60, -110 + i * 50], [60 - (i % 2) * 40, -110 + i * 50]], { w: 10, warna: '#6a8aa6' });
       gar(P, [[-30, 190], [30, 190]], { w: 5, warna: '#aaa' });
       P.c.globalCompositeOperation = 'lighter'; P.c.fillStyle = G.gradRadial(P.c, 0, -10, 20, 380, [[0, 'rgba(150,210,255,0.5)'], [1, 'rgba(150,210,255,0)']]); P.c.fillRect(-400, -400, 800, 800); P.c.restore();
     },
@@ -181,6 +197,21 @@
       for (let i = 0; i < n; i++) { const x = -280 + (i + 0.5) * w, ujung = i === n - 1; const g = Math.sin(t * 1.6 - (ujung ? 0.9 : 0)) * 7, h = 210 + ((i * 37) % 3) * 22, s = Math.min(1, w / 105); const wr = o.bayang ? (ujung ? '#050505' : '#4a4238') : (ujung ? '#17110c' : '#33271c');
         const b = [[x - 40 * s, 230], [x - 44 * s + g, 230 - h * 0.7], [x - 22 * s + g, 230 - h], [x + 22 * s + g, 230 - h], [x + 44 * s + g, 230 - h * 0.7], [x + 40 * s, 230]]; isi(P, b, wr); if (!o.bayang) arsir(P, b, { gap: 13, a: 0.2, warna: '#d8c9a8' }); gar(P, b, { tutup: true, w: 5 });
         const k = bulat(x + g * 1.2, 230 - h - 38 * s, 32 * s, 38 * s, 14); isi(P, k, wr); gar(P, k, { tutup: true, w: 5 }); }
+    },
+    jaket(P, t) { // jaket tergantung
+      const a = 0.025 * Math.sin(t * 1.1); const R = (k) => putar(k, a, 0, -250);
+      gar(P, R([[0, -196], [0, -232], [22, -250], [4, -268], [-14, -256]]), { w: 8 }); gar(P, R([[-150, -140], [0, -198], [150, -140]]), { w: 9 });
+      const l1 = R([[-96, -150], [-168, -118], [-206, 120], [-146, 136], [-104, -10]]), l2 = R([[96, -150], [168, -118], [206, 120], [146, 136], [104, -10]]);
+      const b = R([[-62, -172], [-118, -146], [-124, 210], [124, 210], [118, -146], [62, -172], [0, -126]]);
+      for (const k of [l1, l2, b]) { isi(P, k, '#3d4650'); arsir(P, k, { gap: 14, a: 0.35 }); gar(P, k, { tutup: true, w: 9 }); }
+      gar(P, R([[0, -126], [0, 210]]), { w: 6 }); for (const s of [-1, 1]) gar(P, R([[s * 46, 70], [s * 92, 96]]), { w: 7 }); gar(P, R([[-62, -172], [-34, -96], [0, -126], [34, -96], [62, -172]]), { w: 7 });
+      for (const x of [-92, 24, 104]) { const y = 226 + ((t * 90 + x * 3 + 400) % 90); isi(P, bulat(x, y, 6, 11, 8), '#7fa3bf', 0.8); }
+    },
+    helm(P) {
+const b = bulat(-6, -20, 178, 164, 22, 0.02).concat();
+      isi(P, b, '#7d3a2c'); arsir(P, b, { gap: 13, a: 0.3 }); gar(P, b, { tutup: true, w: 10 });
+      const k = [[-10, -86], [120, -96], [168, -30], [166, 34], [16, 46], [-22, -10]]; isi(P, k, '#15181c'); gar(P, k, { tutup: true, w: 8 }); gar(P, [[30, -52], [96, -58]], { w: 7, warna: '#8fa3b5' });
+      isi(P, bulat(-52, -6, 20, 20, 12), '#cfd8dc'); gar(P, bulat(-52, -6, 20, 20, 12), { tutup: true, w: 6 }); gar(P, [[-160, 20], [-60, 80], [30, 108]], { w: 5 }); gar(P, [[-110, 140], [-60, 196], [10, 140]], { w: 7 });
     },
     motor(P, t) {
       const y = 130 + Math.sin(t * 9) * 1.5; for (const x of [-185, 185]) { isi(P, bulat(x, y, 92, 92, 20), '#2a241e'); gar(P, bulat(x, y, 92, 92, 20), { tutup: true, w: 11 }); isi(P, bulat(x, y, 50, 50, 16), '#b9a98a'); gar(P, bulat(x, y, 50, 50, 16), { tutup: true, w: 5 }); }
@@ -335,6 +366,7 @@
     },
     mulut() {} // cadangan kosong
   };
+  require('./senter-benda').pasang(OBJ, { gar, isi, arsir, bulat, kotak, putar, G }); // perpustakaan benda tambahan
   const ALIAS = {
     kunci: 'gagang', handle: 'gagang', pintu_belakang: 'pintu', pagar: 'pintu', celah: 'pintu', jam_dinding: 'jam', ranjang: 'dipan', kasur: 'dipan', tempat_tidur: 'dipan', kamar: 'dipan',
     korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal',

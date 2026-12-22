@@ -106,7 +106,8 @@ async function main() {
         const narator = setelan.suaraNarator || prof.suaraNarator;
         teksSuara = require('./nada').teksBernada(naskah.kalimat);
         if (teksSuara.jumlahTag || teksSuara.jumlahTekan) console.log(`[suara] arahan narator: ${teksSuara.jumlahTag} tag, ${teksSuara.jumlahTekan} kata ditekan`);
-        tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gayaMeta: require('./nada').GAYA_META, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
+        if (prof.arahanBabak && !setelan.gayaSuara) { try { tts = await require('./suara-senter').rekam(naskah.kalimat, { suara: narator }); console.log(`[suara] arahan per babak dipakai (${tts.bagian} bagian)`); } catch (e) { console.warn('[suara] ' + e.message + ' -> cara lama'); } }
+        if (!tts) tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gayaMeta: require('./nada').GAYA_META, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
         // pengaman: kalau terlalu cepat (<1,4 kata/dtk tidak mungkin) atau terlalu lambat, arahan kemungkinan ikut terbaca: rekam ulang tanpa arahan
         const kt = teksKalimat.join(' ').split(/\s+/).length, dt = tts.pcm.length / 2 / tts.rate;
@@ -221,7 +222,7 @@ async function main() {
       await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video uji gaya terkirim ke Telegram', video: meta });
       const tombol = [[{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '🔁 Revisi', callback_data: 'g:revisi:' + id }], [{ text: '✅ Terima gaya ini', callback_data: 'g:terima:' + id }]];
       const teks = `🧪 <b>Uji gaya: ${kirim.esc(prof.label)}</b>\n${kirim.esc(meta.judul)}\n💡 ${kirim.esc(topik.judul)}\n⏱ ${meta.durasi} dtk\n\n👎 hapus • 🔁 buat ulang dengan naskah baru • ✅ terima`;
-      let r = null; try { r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol }); } catch (e) { console.warn('[telegram] kirim video gagal:', e.message); } // video sudah aman di gudang: jangan gagalkan job
+      let r = null; for (let q = 0; q < 3 && !r; q++) { if (q) await new Promise((s) => setTimeout(s, 15000 * q)); try { r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol }); } catch (e) { console.warn(`[telegram] kirim video gagal (percobaan ${q + 1}):`, e.message); } } // video sudah aman di gudang: jangan gagalkan job
       if (!r) await kirim.pesanTelegram(teks + '\n(video gagal dikirim ke Telegram, tonton di studio)', tombol);
       log('SELESAI (uji gaya)');
       return;
