@@ -181,3 +181,7 @@ console.log('BUILDER_OK', JSON.stringify({
   gerak: story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-lampu').gerak,
   putar: story.adegan[0].data.tigaD.entitas.find(e => e.id === 'entitas-tali').putar
 }));
+
+assert(renderer.indexOf('const pohonLuar') < renderer.indexOf('const mat='), 'Set luar ruangan tidak boleh memakai material sebelum deklarasi');
+assert(renderer.includes('color:0x805033,roughness:.9'), 'Batang pohon luar memakai material lokal');
+assert(renderer.includes('color:0x294f37,roughness:1'), 'Daun pohon luar memakai material lokal');
