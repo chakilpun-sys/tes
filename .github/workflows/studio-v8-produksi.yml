@@ -72,6 +72,7 @@ jobs:
           SETELAN: ${{ inputs.setelan }}
           MODE: ${{ inputs.mode }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SENTER: ${{ secrets.GEMINI_API_KEY_SENTER }}
           GEMINI_API_KEY_CADANGAN: ${{ secrets.GEMINI_API_KEY_CONTOH }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
