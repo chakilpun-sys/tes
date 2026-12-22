@@ -9,14 +9,26 @@
 <link rel="icon" type="image/png" href="/ikon-192.png">
 <link rel="apple-touch-icon" href="/ikon-180.png">
 <style>
-:root{--bg:#0b1020;--kartu:#141a30;--kartu2:#1b2340;--garis:#26304f;--teks:#eef1fb;--redup:#8e9abf;--kuning:#ffc93c;--merah:#ff5a5f;--hijau:#2bc48a;--tosca:#21b8c4;--ungu:#8b6cff;--r:16px}
+:root{--bg:#0b1020;--kartu:#141a30;--kartu2:#1b2340;--garis:#26304f;--teks:#eef1fb;--redup:#8e9abf;--kuning:#ffc93c;--merah:#ff5a5f;--hijau:#2bc48a;--tosca:#21b8c4;--ungu:#8b6cff;--r:16px;--aksen:#ffc93c}
+body[data-akun=senter]{--aksen:#a99bff}
+body[data-akun="3d"]{--aksen:#4fd8c4}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--teks);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 button,select,input,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.92);backdrop-filter:blur(8px);padding:12px 16px 10px;border-bottom:1px solid var(--garis);display:flex;align-items:center;gap:10px}
-header h1{font-size:18px;margin:0;font-weight:900;letter-spacing:.2px;flex:1}
-header h1 b{color:var(--kuning)}
+header h1{font-size:17px;margin:0;font-weight:900;letter-spacing:.2px;flex:1;min-width:0;line-height:1.15}
+header h1 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header h1 small{display:block;font-size:11px;font-weight:700;color:var(--aksen)}
+#bAkun{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--aksen);background:var(--kartu2);font-size:22px;line-height:1;display:grid;place-items:center;position:relative;cursor:pointer;padding:0}
+#bAkun .lencana{position:absolute;top:-4px;right:-5px}
+.lencana{background:var(--merah);color:#fff;font-size:10.5px;font-weight:800;min-width:17px;height:17px;border-radius:9px;display:none;place-items:center;padding:0 4px}
+.lencana.ada{display:grid}
+.akun{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;text-align:left;padding:11px 8px;border-radius:14px;min-height:64px;cursor:pointer}
+.akun.on{background:var(--kartu2)}
+.akun .bulat{flex:none;width:44px;height:44px;border-radius:50%;background:var(--bg);border:2px solid var(--garis);display:grid;place-items:center;font-size:22px}
+.akun .isi{flex:1;min-width:0}
+.akun .isi b{display:block}
 .chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 8px;border-radius:99px;background:var(--kartu2);color:var(--redup);white-space:nowrap}
 .chip.ok{color:var(--hijau)}.chip.no{color:var(--merah)}
 main{padding:14px 14px 20px;max-width:640px;margin:0 auto}
@@ -28,10 +40,12 @@ h2 .isi{flex:1}
 #t-setelan h2 .panah{font-size:16px;transition:transform .15s}
 #t-setelan h2.tutup .panah{transform:rotate(-90deg)}
 #t-setelan h2.tutup+.kartu{display:none}
+.hanya{display:none}body[data-akun=satir] .hanya.satir,body:not([data-akun=satir]) .hanya.lain{display:block}
+.catatan{background:rgba(255,201,60,.1);border:1px solid rgba(255,201,60,.35);border-radius:12px;padding:10px 12px;font-size:13px;margin:0 0 12px}
 .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:var(--r);padding:14px}
 a.tombol{text-decoration:none;color:inherit}
 .tombol{border:0;border-radius:12px;padding:11px 14px;background:var(--kartu2);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px}
-.tombol.utama{background:var(--kuning);color:#141414}
+.tombol.utama{background:var(--aksen);color:#141414}
 .tombol.bahaya{background:rgba(255,90,95,.14);color:var(--merah)}
 .tombol.hijau{background:rgba(43,196,138,.16);color:var(--hijau)}
 .tombol.kecil{min-height:36px;padding:7px 11px;font-size:13.5px;border-radius:10px}
@@ -39,7 +53,7 @@ a.tombol{text-decoration:none;color:inherit}
 .baris{display:flex;gap:8px;flex-wrap:wrap}
 .baris>.tombol{flex:1}
 textarea{width:100%;min-height:78px;resize:vertical;background:var(--bg);border:1px solid var(--garis);border-radius:12px;padding:12px;outline:none}
-textarea:focus,select:focus,input:focus{border-color:var(--kuning)}
+textarea:focus,select:focus,input:focus{border-color:var(--aksen)}
 .berita{display:block;padding:13px 14px;margin-bottom:10px;cursor:pointer}
 .berita .atas{display:flex;gap:11px;align-items:flex-start}
 .peringkat{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:900;background:var(--kartu2);color:var(--redup);font-size:14px}
@@ -64,15 +78,17 @@ textarea:focus,select:focus,input:focus{border-color:var(--kuning)}
 .langkah span.on{background:var(--kuning)}.langkah span.ok{background:var(--hijau)}.langkah span.no{background:var(--merah)}
 .redup{color:var(--redup);font-size:13px}
 .seg{display:flex;background:var(--kartu);border:1px solid var(--garis);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
-.seg button{flex:1;border:0;background:none;padding:9px 4px;border-radius:9px;font-weight:700;color:var(--redup);font-size:13.5px}
+.seg button{flex:1 1 auto;border:0;background:none;padding:9px 3px;min-height:42px;border-radius:9px;font-weight:700;color:var(--redup);font-size:12.8px;white-space:nowrap}
+.seg button em{font-style:normal;font-size:11px;opacity:.85;margin-left:3px}
+.seg button em.hidup{color:var(--aksen)}.seg button em.awas{color:var(--merah)}
 .seg button.on{background:var(--kartu2);color:var(--teks)}
 .video{display:flex;gap:12px;margin-bottom:10px;padding:10px}
 .sampul{flex:none;width:86px;aspect-ratio:9/16;border-radius:10px;background:var(--kartu2) center/cover;position:relative;cursor:pointer;overflow:hidden}
 .sampul::after{content:"▶";position:absolute;inset:auto 6px 6px auto;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);display:grid;place-items:center;font-size:11px}
 .video .isi{flex:1;min-width:0}
 .video .jdl{font-weight:700;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.video .baris{margin-top:9px}
-.nomor{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;background:var(--kuning);color:#141414;font-weight:900;font-size:12.5px;margin-right:6px}
+.video .baris{margin-top:9px;gap:6px}.video .baris>.tombol{flex:1 1 44px;padding:7px 8px;white-space:nowrap}.video .baris>.tombol:first-child:not(:last-child){flex:2.2 1 auto}
+.nomor{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;background:var(--aksen);color:#141414;font-weight:900;font-size:12.5px;margin-right:6px}
 .kosong{text-align:center;color:var(--redup);padding:34px 16px}
 .kosong b{display:block;font-size:34px;margin-bottom:6px}
 label.f{display:block;margin:0 0 14px}
@@ -92,11 +108,11 @@ nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:rgb
 nav button{flex:1;border:0;background:none;color:var(--redup);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11.5px;font-weight:700;padding:6px 0;border-radius:12px;position:relative}
 nav button i{font-style:normal;font-size:21px;line-height:1.1;filter:grayscale(1);opacity:.75}
 nav button.on{color:var(--teks)}nav button.on i{filter:none;opacity:1}
-nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--merah);color:#fff;font-size:10.5px;min-width:17px;height:17px;border-radius:9px;display:none;place-items:center;padding:0 4px}
+nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
 #putar{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:16px}
 #putar.buka{display:flex}
 #putar video{max-height:78vh;max-width:100%;border-radius:14px;background:#000}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#fff;color:#141414;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:30;max-width:88vw;text-align:center;box-shadow:0 8px 30px #0008}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%) translateY(20px);background:#fff;color:#141414;padding:11px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;z-index:30;width:max-content;max-width:88vw;pointer-events:none;text-align:center;box-shadow:0 8px 30px #0008}
 #toast.on{opacity:1;transform:translateX(-50%)}
 .muat{display:inline-block;width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:putar .7s linear infinite;vertical-align:-3px}
 @keyframes putar{to{transform:rotate(360deg)}}
@@ -109,15 +125,24 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
 </head>
 <body>
 <header>
-  <h1>🎬 Studio <b>v8</b></h1>
+  <h1><b id="cNama">Studio v8</b><small id="cSub">Studio v8</small></h1>
   <span class="chip" id="cJam">--:--</span>
-  <span class="chip" id="cYt">YT</span>
-  <span class="chip" id="cTg">TG</span>
+  <button id="bAkun" aria-label="Ganti akun"><span id="cIkon">🎬</span><span class="lencana" id="lAkun"></span></button>
 </header>
 
 <main>
   <!-- ======================= BUAT ======================= -->
   <section class="tab aktif" id="t-buat">
+    <div class="hanya lain">
+      <div class="kartu">
+        <div style="font-weight:800;margin-bottom:6px" id="jIde">✍️ Ide sendiri</div>
+        <div class="redup" style="margin-bottom:10px" id="kIde"></div>
+        <textarea id="ideAkun" maxlength="300"></textarea>
+        <div class="baris" style="margin-top:10px"><button class="tombol utama" id="bIdeAkun">🎬 Buat video</button></div>
+        <div class="redup" style="margin-top:10px" id="iIde"></div>
+      </div>
+    </div>
+    <div class="hanya satir">
     <div class="baris" id="segSumber" style="margin-bottom:10px"><button class="tombol utama" data-p="berita">📰 Berita</button><button class="tombol" data-p="keseharian">🏠 Keseharian</button></div>
     <div id="paneKeseharian" style="display:none">
       <div class="kartu">
@@ -136,42 +161,40 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
         <button class="tombol" id="bAuto" title="Pilih berita teratas yang belum dipakai">🤖 Otomatis</button>
       </div>
     </div>
-    <div class="kartu">
-      <div style="font-weight:800;margin-bottom:6px">🧪 Uji gaya baru</div>
-      <div class="redup" style="font-size:13px;margin-bottom:10px">Video uji dikirim ke Telegram dengan tombol 👎 Jelek • 🔁 Revisi • ✅ Terima. Tidak masuk antrean posting. Kotak topik di atas boleh diisi ide sendiri, kosongkan untuk ide acak.</div>
-      <div class="baris" style="align-items:center"><button class="tombol" id="bGayaSenter">🔦 Senter</button><span class="redup" style="font-size:12px">baru • cerita seram ±100 dtk • pakai 3-4 panggilan teks Gemini</span></div>
-      <div class="baris" style="align-items:center;margin-top:8px"><button class="tombol" id="bGaya3d">🧽 Benda Bercerita (3D)</button><span class="redup" style="font-size:12px">fakta unik ±40 dtk • pakai 3-4 panggilan teks Gemini</span></div>
-      <div class="baris" style="align-items:center;margin-top:8px"><button class="tombol" id="bGayaBenda">🫖 Sketsa POV Benda</button><span class="redup" style="font-size:12px">diterima • visual adegan masih perlu dipoles</span></div>
-      <div class="baris" style="display:none"><button class="tombol" id="bGayaHantu">👻 Hantu Apes</button><span class="redup" style="font-size:12px">diparkir (suara belum sinkron)</span></div>
-    </div>
     <h2 id="hTren"><span class="isi">🔥 Tren Google hari ini</span></h2>
     <div class="tren-wadah" id="tren"><span class="redup">memuat…</span></div>
     <h2><span class="isi">📰 Berita terkini (urut viral & urgensi)</span><button class="tombol kecil" id="bSegar">↻</button></h2>
     <div id="berita"><div class="kosong"><span class="muat"></span></div></div>
+    <div class="kartu" style="margin-top:18px">
+      <div style="font-weight:800;margin-bottom:6px">🧪 Uji gaya lain</div>
+      <div class="redup" style="margin-bottom:10px">Gaya yang belum punya akun. Hasilnya hanya dikirim ke Telegram, tidak bisa diposting. Boleh memakai topik di kotak atas.</div>
+      <div class="baris"><button class="tombol" id="bGayaBenda">🫖 Sketsa POV Benda</button></div>
     </div>
-  </section>
-
-  <!-- ======================= PROSES ======================= -->
-  <section class="tab" id="t-proses">
-    <h2><span class="isi">⚙️ Produksi berjalan</span></h2>
-    <div id="jobs"></div>
-    <h2><span class="isi">🖥 Mesin GitHub</span><button class="tombol kecil" id="bRuns">↻</button></h2>
-    <div id="runs" class="kartu"><span class="redup">ketuk ↻ untuk melihat</span></div>
+    </div>
+    </div>
   </section>
 
   <!-- ======================= ANTREAN ======================= -->
   <section class="tab" id="t-antrean">
     <div class="seg" id="segAntrean">
-      <button data-s="menunggu" class="on">Menunggu</button>
-      <button data-s="antre">Antrean</button>
-      <button data-s="terposting">Terposting</button>
+      <button data-s="proses">Proses<em></em></button>
+      <button data-s="menunggu" class="on">Menunggu<em></em></button>
+      <button data-s="antre">Siap tayang<em></em></button>
+      <button data-s="terposting">Terposting<em></em></button>
     </div>
     <div id="infoPosting" class="redup" style="margin:0 4px 12px"></div>
+    <div id="paneProses" style="display:none">
+      <div id="jobs"></div>
+      <h2><span class="isi">🖥 Mesin GitHub (semua akun)</span><button class="tombol kecil" id="bRuns">↻</button></h2>
+      <div id="runs" class="kartu"><span class="redup">ketuk ↻ untuk melihat</span></div>
+    </div>
     <div id="daftarVideo"></div>
   </section>
 
   <!-- ======================= SETELAN ======================= -->
   <section class="tab" id="t-setelan">
+    <div class="hanya lain" id="setelanAkun"></div>
+    <div class="hanya satir">
     <h2><span class="isi">🎙 Suara & naskah</span></h2>
     <div class="kartu">
       <label class="f"><span>Suara narator</span><select id="sSuara"></select></label>
@@ -212,10 +235,10 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
       <label class="f" style="margin:0"><span>Singkatan (logo meja berita)</span><input type="text" id="sChannelPendek" maxlength="6"></label>
     </div>
     <div class="baris" style="margin-top:14px"><button class="tombol utama" id="bSimpan">💾 Simpan setelan</button></div>
-    <div id="daftarAkun"></div>
+    </div>
     <h2><span class="isi">🔌 Sambungan</span></h2>
     <div class="kartu">
-      <div class="sambung"><div class="isi"><b>YouTube</b><div class="redup" id="iYt">-</div></div><a class="tombol kecil" id="bYt" href="/oauth/youtube">Hubungkan</a></div>
+      <div class="sambung"><div class="isi"><b>YouTube <span id="iYtNama"></span></b><div class="redup" id="iYt">-</div></div><a class="tombol kecil" id="bYt" href="/oauth/youtube">Hubungkan</a></div>
       <div class="sambung"><div class="isi"><b>Bot Telegram</b><div class="redup" id="iTg">-</div></div><button class="tombol kecil" id="bTgUji">Uji notifikasi</button></div>
       <div class="sambung"><div class="isi"><b>GitHub</b><div class="redup" id="iGh">-</div></div></div>
     </div>
@@ -225,19 +248,37 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 24px);background:var(--m
 
 <nav>
   <button data-t="buat" class="on"><i>📰</i>Buat</button>
-  <button data-t="proses"><i>⚙️</i>Proses<span class="lencana" id="lJob"></span></button>
   <button data-t="antrean"><i>📋</i>Antrean<span class="lencana" id="lAntre"></span></button>
   <button data-t="setelan"><i>🛠</i>Setelan</button>
 </nav>
 
 <div id="putar"><video id="vid" controls playsinline></video><div class="baris" id="putarAksi" style="width:100%;max-width:420px"></div><button class="tombol" onclick="tutupPutar()">Tutup</button></div>
 <div class="lembar" id="lembar"><div class="panel"><h3 id="lJudul"></h3><p class="redup" id="lIsi"></p><div class="baris"><button class="tombol" id="lBatal">Batal</button><button class="tombol utama" id="lYa">Ya</button></div></div></div>
+<div class="lembar" id="lembarAkun"><div class="panel" role="dialog" aria-label="Ganti akun"><h3>Ganti akun</h3><div id="daftarAkun" style="margin:10px -6px 12px"></div><div class="baris"><button class="tombol" id="bTutupAkun">Tutup</button></div></div></div>
 <div id="toast"></div>
 
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-let STATUS = null, BERITA = null, ANTREAN = null, segAktif = 'menunggu', pollJob = null;
+let STATUS = null, BERITA = null, ANTREAN = null, JOBS = null, segAktif = 'menunggu', pollJob = null, KOTOR = false;
+const simpanLokal = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, bacaLokal = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+// ---------- wadah: satu akun aktif, semua layar mengikuti akun ini
+let AKTIF = bacaLokal('akun') || 'satir';
+const IDE = { senter: { judul: '✍️ Ide cerita horor', ket: 'Kosongkan untuk ide yang belum pernah dipakai, atau tulis satu kejanggalan. Cerita sekitar 80 detik.', contoh: 'mis. Kasir minimarket yang tiap jam dua malam melayani pembeli yang sama' }, '3d': { judul: '✍️ Topik benda', ket: 'Kosongkan untuk topik yang belum pernah dipakai, atau tulis fakta tentang satu benda, hewan, atau bagian tubuh. Sekitar 40 detik.', contoh: 'mis. Kenapa es batu bunyi retak saat dituangi air' } };
+const profilVideo = (v) => (v && v.profil) || 'satir';
+/** gaya yang belum punya akun ikut ditampilkan di Setengah Sadar supaya tidak hilang dari pandangan */
+const milik = (p) => { p = p || 'satir'; return p === AKTIF || (AKTIF === 'satir' && !((STATUS || {}).akun || {})[p]); };
+/** data satu akun dengan bentuk yang sama untuk semua akun */
+function akunDari(p) {
+  if (!STATUS) return null; const s = STATUS.setelan || {};
+  if (p === 'satir') return { p, nama: s.channel || 'Setengah Sadar', ikon: '😵', aktif: !!s.postingAktif, jam: s.jamPosting, otomatis: !!s.autopilot, youtube: STATUS.youtube, kanal: null, hitung: STATUS.hitung, cek: STATUS.hitung.menunggu, tiktok: STATUS.hitung.tiktokMenunggu || 0, hariIni: STATUS.postingHariIni, lewati: STATUS.lewatiHariIni };
+  const a = (STATUS.akun || {})[p]; if (!a) return null;
+  return { p, nama: a.nama, ikon: a.ikon, aktif: a.setelan.aktif, jam: a.setelan.jamPosting, otomatis: !!a.setelan.autopilot, youtube: a.youtube, kanal: a.kanal, hitung: a.hitung, cek: a.hitung.perluCek ?? a.hitung.menunggu, tiktok: a.hitung.tiktokMenunggu || 0, hariIni: a.postingHariIni, lewati: a.lewatiHariIni };
+}
+const semuaAkun = () => ['satir', ...Object.keys((STATUS || {}).akun || {})].map(akunDari).filter(Boolean);
+const jobAktif = (j) => !['selesai', 'gagal'].includes(j.tahap) && Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3;
+const jam00 = (j) => String(j).padStart(2, '0') + '.00';
+const lencana = (id, n) => { const e = $(id); e.textContent = n > 99 ? '99+' : n || ''; e.classList.toggle('ada', n > 0); };
 
 async function api(p, opsi = {}) {
   const r = await fetch(p, { ...opsi, headers: { 'content-type': 'application/json', ...(opsi.headers || {}) } });
@@ -248,14 +289,48 @@ async function api(p, opsi = {}) {
 }
 function toast(t, ms = 2600) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); }
 function tanya(judul, isi, ya = 'Ya') { return new Promise((res) => { $('#lJudul').textContent = judul; $('#lIsi').textContent = isi; $('#lYa').textContent = ya; $('#lembar').classList.add('buka'); $('#lYa').onclick = () => { $('#lembar').classList.remove('buka'); res(true); }; $('#lBatal').onclick = () => { $('#lembar').classList.remove('buka'); res(false); }; }); }
-const lalu = (ms) => { const d = (Date.now() - ms) / 1000; return d < 60 ? Math.floor(d) + ' dtk' : d < 3600 ? Math.floor(d / 60) + ' mnt' : Math.floor(d / 3600) + ' jam'; };
+const lalu = (ms) => { const d = (Date.now() - ms) / 1000; return d < 60 ? Math.floor(d) + ' dtk' : d < 3600 ? Math.floor(d / 60) + ' mnt' : d < 172800 ? Math.floor(d / 3600) + ' jam' : Math.floor(d / 86400) + ' hari'; };
 
 // ---------- navigasi
-function buka(t) {
+async function buka(t) {
+  if (t === 'proses') { t = 'antrean'; segAktif = 'proses'; } // alamat dan pintasan lama
+  if (!document.getElementById('t-' + t)) t = 'buat';
+  if (KOTOR && !$('#t-setelan').classList.contains('aktif')) KOTOR = false;
+  if (KOTOR && t === 'setelan') return; // sudah di Setelan dengan perubahan yang belum disimpan: jangan ditimpa
+  if (KOTOR && t !== 'setelan' && !(await bolehTinggalkan())) return;
   document.querySelectorAll('.tab').forEach((e) => e.classList.toggle('aktif', e.id === 't-' + t));
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
-  if (t === 'proses') muatJobs(); if (t === 'antrean') muatAntrean(); if (t === 'setelan') isiSetelan();
-  scrollTo(0, 0); try { localStorage.setItem('tab', t); } catch (e) {}
+  if (t === 'antrean') muatAntrean(); if (t === 'setelan') isiSetelan(); if (t === 'buat') isiBuat();
+  scrollTo(0, 0); simpanLokal('tab', t);
+}
+async function bolehTinggalkan() { if (!(await tanya('Setelan belum disimpan', 'Perubahan di Setelan akan hilang.', 'Buang'))) return false; KOTOR = false; return true; }
+// ---------- ganti akun
+function pakaiAkun() { // warnai dan beri nama sesuai akun aktif; akun yang sudah tidak ada kembali ke Setengah Sadar
+  if (STATUS && !akunDari(AKTIF)) { AKTIF = 'satir'; simpanLokal('akun', AKTIF); }
+  document.body.dataset.akun = AKTIF; const a = akunDari(AKTIF); if (!a) return;
+  $('#cNama').textContent = a.nama; $('#cIkon').textContent = a.ikon; document.title = a.nama + ' • Studio v8';
+  $('#cSub').textContent = !a.youtube ? '⚠️ YouTube belum terhubung' : !a.aktif ? 'Belum aktif' : (a.hariIni ? 'Hari ini sudah tayang' : a.lewati ? 'Hari ini dilewati' : 'Tayang ' + jam00(a.jam)) + (a.otomatis ? ' • 🤖' : '');
+  lencana('#lAntre', a.cek + a.tiktok); lencana('#lAkun', semuaAkun().filter((x) => x.p !== AKTIF).reduce((n, x) => n + x.cek + x.tiktok, 0));
+  if ($('#lembarAkun').classList.contains('buka')) gambarDaftarAkun();
+}
+function gambarDaftarAkun() {
+  $('#daftarAkun').innerHTML = semuaAkun().map((a) => { const n = (JOBS || []).filter((j) => jobAktif(j) && (j.profil || 'satir') === a.p).length; return `<button class="akun${a.p === AKTIF ? ' on' : ''}" data-pilih="${esc(a.p)}"><span class="bulat">${a.ikon}</span><span class="isi"><b>${esc(a.nama)}</b><span class="redup">${a.aktif ? 'Siap tayang ' + a.hitung.antre + ' • jam ' + jam00(a.jam) : 'Belum aktif'}${n ? ' • ⚙️ ' + n + ' dibuat' : ''}</span></span><span class="lencana${a.cek + a.tiktok ? ' ada' : ''}">${a.cek + a.tiktok || ''}</span>${a.p === AKTIF ? '<b style="color:var(--aksen)">✓</b>' : ''}</button>`; }).join('') || '<div class="redup" style="padding:10px">Data akun belum termuat. Periksa internet, lalu coba lagi.</div>';
+}
+async function gantiAkun(p) {
+  $('#lembarAkun').classList.remove('buka'); if (p === AKTIF || !akunDari(p)) return;
+  if (KOTOR && $('#t-setelan').classList.contains('aktif') && !(await bolehTinggalkan())) return;
+  KOTOR = false; AKTIF = p; simpanLokal('akun', p); tutupPutar(); henti(); $('#ideAkun').value = ''; segAktif = 'menunggu'; pakaiAkun();
+  const t = (document.querySelector('.tab.aktif') || {}).id; if (t === 't-antrean') { if (ANTREAN) tampilAntrean(); muatAntrean(); } else if (t === 't-setelan') isiSetelan(); else isiBuat();
+  scrollTo(0, 0); toast(akunDari(p).ikon + ' ' + akunDari(p).nama, 1300);
+}
+$('#bAkun').onclick = () => { gambarDaftarAkun(); $('#lembarAkun').classList.add('buka'); muatStatus(); ambilJobs().then(gambarDaftarAkun).catch(() => {}); };
+$('#bTutupAkun').onclick = () => $('#lembarAkun').classList.remove('buka');
+$('#lembarAkun').onclick = (ev) => { const b = ev.target.closest('[data-pilih]'); if (b) gantiAkun(b.dataset.pilih); else if (ev.target === $('#lembarAkun')) $('#lembarAkun').classList.remove('buka'); };
+function isiBuat() {
+  if (AKTIF === 'satir') { if (!BERITA) muatBerita(); return; }
+  const a = akunDari(AKTIF), k = IDE[AKTIF] || { judul: '✍️ Ide sendiri', ket: 'Kosongkan untuk ide otomatis.', contoh: '' }, d = ((STATUS || {}).akun || {})[AKTIF] || {};
+  $('#jIde').textContent = k.judul; $('#kIde').textContent = k.ket; $('#ideAkun').placeholder = k.contoh;
+  $('#iIde').textContent = (d.ideDipakai ? `${d.ideDipakai} ide sudah dipakai dan tidak akan diulang. ` : '') + (a && a.aktif ? (a.otomatis ? 'Video yang lolos pemeriksaan masuk Siap tayang sendiri.' : 'Hasilnya masuk Menunggu dan dikirim ke Telegram.') : 'Hasilnya masuk Menunggu dan dikirim ke Telegram. Akun ini belum aktif, jadi belum bisa diposting.');
 }
 document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => buka(b.dataset.t)));
 
@@ -264,9 +339,7 @@ async function muatStatus() {
   try {
     STATUS = await api('/api/status');
     $('#cJam').textContent = STATUS.jamWib + ' WIB';
-    $('#cYt').className = 'chip ' + (STATUS.youtube ? 'ok' : 'no'); $('#cYt').textContent = (STATUS.youtube ? '●' : '○') + ' YT';
-    $('#cTg').className = 'chip ' + (STATUS.telegram ? 'ok' : 'no'); $('#cTg').textContent = (STATUS.telegram ? '●' : '○') + ' TG';
-    const n = STATUS.hitung.menunggu + (STATUS.hitung.tiktokMenunggu || 0); const l = $('#lAntre'); l.textContent = n; l.style.display = n ? 'grid' : 'none';
+    pakaiAkun();
   } catch (e) { $('#cJam').textContent = 'offline'; }
 }
 
@@ -303,7 +376,7 @@ $('#bSegar').onclick = () => muatBerita(true);
 
 async function produksi(topik, tombol, profil) {
   const asli = tombol && tombol.innerHTML; if (tombol) { tombol.disabled = true; tombol.innerHTML = '<span class="muat"></span>'; }
-  try { const r = await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik, profil: profil || 'satir' }) }); toast(profil && profil !== 'satir' ? '🧪 Uji gaya dimulai, hasil dikirim ke Telegram (±5 menit)' : '🎬 Produksi dimulai (±5 menit)'); buka('proses'); mulaiPoll(); return r; }
+  try { const r = await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik, profil: profil || 'satir' }) }); toast(profil && profil !== 'satir' ? '🎬 Produksi dimulai (±10-25 menit)' : '🎬 Produksi dimulai (±5 menit)'); segAktif = 'proses'; buka('antrean'); mulaiPoll(); return r; }
   catch (e) { toast('❌ ' + e.message, 4000); }
   finally { if (tombol) { tombol.disabled = false; tombol.innerHTML = asli; } }
 }
@@ -318,36 +391,40 @@ $('#bKeseharian').onclick = async () => {
   const ide = $('#ideKeseharian').value.trim(); const tombol = $('#bKeseharian');
   if (ide && ide.length < 8) return toast('Ide minimal 8 huruf, atau kosongkan untuk ide acak');
   const asli = tombol.innerHTML; tombol.disabled = true; tombol.innerHTML = '<span class="muat"></span>';
-  try { await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik: { judul: ide }, profil: 'satir', sumber: 'keseharian' }) }); $('#ideKeseharian').value = ''; toast('🏠 Produksi keseharian dimulai (±5 menit)'); buka('proses'); mulaiPoll(); }
+  try { await api('/api/produksi', { method: 'POST', body: JSON.stringify({ topik: { judul: ide }, profil: 'satir', sumber: 'keseharian' }) }); $('#ideKeseharian').value = ''; toast('🏠 Produksi keseharian dimulai (±5 menit)'); segAktif = 'proses'; buka('antrean'); mulaiPoll(); }
   catch (e) { toast('❌ ' + e.message, 4000); }
   finally { tombol.disabled = false; tombol.innerHTML = asli; }
 };
 $('#bManual').onclick = () => { const t = $('#topikManual').value.trim(); if (t.length < 8) return toast('Tulis topik minimal 8 huruf'); produksi({ judul: t }, $('#bManual')).then((r) => r && ($('#topikManual').value = '')); };
-$('#bGaya3d').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGaya3d'), '3d').then((r) => r && t && ($('#topikManual').value = '')); };
-$('#bGayaSenter').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaSenter'), 'senter').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bGayaBenda').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaBenda'), 'benda').then((r) => r && t && ($('#topikManual').value = '')); };
-$('#bGayaHantu').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaHantu'), 'hantu').then((r) => r && t && ($('#topikManual').value = '')); };
+$('#bIdeAkun').onclick = () => { const p = AKTIF, t = $('#ideAkun').value.trim(); if (p === 'satir') return; if (t && t.length < 12) return toast('Ide minimal 12 huruf, atau kosongkan untuk ide otomatis'); produksi({ judul: t }, $('#bIdeAkun'), p).then((r) => { if (r) $('#ideAkun').value = ''; }); };
 $('#bAuto').onclick = async () => { if (!BERITA) await muatBerita(); const b = BERITA.daftar.find((x) => !x.dipakai); if (!b) return toast('Tidak ada berita baru'); if (await tanya('Produksi otomatis', `Pakai berita teratas: "${b.judul}"?`, 'Produksi')) produksi(b, $('#bAuto')); };
 
 // ---------- proses
 const TAHAP = ['antri', 'naskah', 'suara', 'musik', 'render', 'unggah', 'selesai'];
 const NAMA_TAHAP = { antri: 'Antri', naskah: 'Naskah', suara: 'Suara', musik: 'Musik', render: 'Render', unggah: 'Unggah', selesai: 'Selesai', gagal: 'Gagal' };
+async function ambilJobs() { JOBS = await api('/api/jobs'); return JOBS; }
+let jobLalu = new Set();
 async function muatJobs() {
   try {
-    const js = await api('/api/jobs');
-    const aktif = js.filter((j) => !['selesai', 'gagal'].includes(j.tahap) && Date.now() - j.diubah < 40 * 60e3);
-    const l = $('#lJob'); l.textContent = aktif.length; l.style.display = aktif.length ? 'grid' : 'none';
-    $('#jobs').innerHTML = js.length ? js.map((j) => {
-      const idx = TAHAP.indexOf(j.tahap); const gagal = j.tahap === 'gagal';
-      return `<div class="kartu job"><div class="jdl">${esc(j.topik && j.topik.judul)}</div>
-        <div class="langkah">${TAHAP.slice(1).map((t, i) => `<span class="${gagal ? (i < Math.max(1, idx) ? 'ok' : 'no') : i + 1 < idx || j.tahap === 'selesai' ? 'ok' : i + 1 === idx ? 'on' : ''}"></span>`).join('')}</div>
-        <div class="redup">${gagal ? '❌' : j.tahap === 'selesai' ? '✅' : '<span class="muat"></span>'} <b>${NAMA_TAHAP[j.tahap] || j.tahap}</b> ${j.persen != null ? '• ' + j.persen + '%' : ''} • ${lalu(j.mulai)} lalu<br>${esc(j.pesan || '')}</div>
-        ${j.tahap === 'selesai' ? `<div class="baris" style="margin-top:10px"><button class="tombol kecil" onclick="buka('antrean')">Lihat video →</button></div>` : ''}</div>`;
-    }).join('') : '<div class="kosong"><b>💤</b>Belum ada produksi.</div>';
-    if (aktif.length) mulaiPoll(); else berhentiPoll();
-    if (js.some((j) => j.tahap === 'selesai' && Date.now() - j.diubah < 15000)) { muatStatus(); }
-  } catch (e) { $('#jobs').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+    const js = await ambilJobs(), hidup = js.filter(jobAktif);
+    if (js.some((j) => jobLalu.has(j.job) && !jobAktif(j))) { muatStatus(); if ($('#t-antrean').classList.contains('aktif')) muatAntrean(true); } // ada yang baru selesai/gagal: angka dan daftar ikut segar
+    jobLalu = new Set(hidup.map((j) => j.job)); gambarJobs(); angkaSeg();
+    if (hidup.length) mulaiPoll(); else berhentiPoll();
+  } catch (e) { if (!JOBS) $('#jobs').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
 }
+function gambarJobs() {
+  const js = (JOBS || []).filter((j) => milik(j.profil));
+  $('#jobs').innerHTML = js.length ? js.map((j) => {
+    const idx = TAHAP.indexOf(j.tahap), selesai = j.tahap === 'selesai', diam = !selesai && j.tahap !== 'gagal' && !jobAktif(j), gagal = j.tahap === 'gagal' || diam; const t = j.topik || {};
+    return `<div class="kartu job"><div class="jdl">${esc(t.judul || (t.keseharian ? '🏠 Ide keseharian dari bank' : '💡 Ide otomatis'))}</div>
+      <div class="langkah">${TAHAP.slice(1).map((_, i) => `<span class="${gagal ? (i < Math.max(1, idx) ? 'ok' : 'no') : i + 1 < idx || selesai ? 'ok' : i + 1 === idx ? 'on' : ''}"></span>`).join('')}</div>
+      <div class="redup">${gagal ? '❌' : selesai ? '✅' : '<span class="muat"></span>'} <b>${diam ? 'Berhenti tanpa kabar' : NAMA_TAHAP[j.tahap] || esc(j.tahap)}</b> ${!gagal && !selesai && j.persen != null ? '• ' + Number(j.persen) + '%' : ''} • ${lalu(j.mulai)} lalu<br>${esc(diam ? 'Lebih dari 40 menit tidak ada kabar dari mesin. Coba buat lagi.' : j.pesan || '')}</div>
+      ${selesai && j.video && milik(j.profil) ? `<div class="baris" style="margin-top:10px"><button class="tombol kecil" data-lihat="${esc(j.video)}">Lihat video →</button></div>` : ''}</div>`;
+  }).join('') : '<div class="kosong"><b>💤</b>Tidak ada video yang sedang dibuat.</div>';
+}
+/** dari kartu proses ke bagian tempat videonya sekarang berada */
+$('#jobs').onclick = async (ev) => { const b = ev.target.closest('[data-lihat]'); if (!b) return; await muatAntrean(true); const v = ((ANTREAN || {}).video || []).find((x) => x.id === b.dataset.lihat); if (!v) return toast('Videonya sudah tidak ada'); const s = segDari(v); if (!s) return toast('Video uji ini hanya ada di Telegram'); segAktif = s; tampilAntrean(); scrollTo(0, 0); };
 function mulaiPoll() { if (!pollJob) pollJob = setInterval(() => { if (!document.hidden) muatJobs(); }, 5000); }
 function berhentiPoll() { clearInterval(pollJob); pollJob = null; }
 $('#bRuns').onclick = async () => {
@@ -357,33 +434,49 @@ $('#bRuns').onclick = async () => {
 };
 
 // ---------- antrean
-async function muatAntrean() {
-  try {
-    ANTREAN = await api('/api/antrean'); tampilAntrean();
-    const p = STATUS && STATUS.postingHariIni; const s = STATUS && STATUS.setelan;
-    $('#infoPosting').innerHTML = s ? (s.postingAktif ? `📅 Posting otomatis tiap ${String(s.jamPosting).padStart(2, '0')}.00 WIB` : '📅 Posting otomatis mati') + (p ? ` • hari ini sudah diposting (${p.cara})` : STATUS.lewatiHariIni ? ' • jadwal hari ini dilewati' : '') + (STATUS.stok ? `<br>📦 Siap tayang: <b>${STATUS.hitung.antre}</b> • menunggu persetujuan: ${STATUS.hitung.menunggu}${STATUS.hitung.tiktokMenunggu ? ` • <b style="color:var(--kuning)">📱 ${STATUS.hitung.tiktokMenunggu} belum diunggah ke TikTok</b>` : ''}<br><span style="font-size:12px">Total video ${STATUS.stok.total}/${STATUS.stok.batas} • file terposting dihapus dari gudang 14 hari setelah tayang</span>` : '') : '';
-    if (s) Object.values(STATUS.akun || {}).filter((x) => x.setelan.aktif).forEach((x) => { $('#infoPosting').innerHTML += `<br>${x.ikon} ${esc(x.nama)}: tiap ${String(x.setelan.jamPosting).padStart(2, '0')}.00 WIB • siap tayang: <b>${x.hitung.antre}</b>`; });
-  } catch (e) { $('#daftarVideo').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+const MENUNGGU = ['menunggu', 'uji_gaya', 'gaya_diterima'];
+/** bagian tempat sebuah video ditampilkan; null = tidak ditampilkan (gaya tanpa akun) */
+function segDari(v) {
+  const p = profilVideo(v); if (p !== 'satir' && !((STATUS || {}).akun || {})[p]) return null;
+  return MENUNGGU.includes(v.status) ? 'menunggu' : v.status === 'antre' ? 'antre' : ['terposting', 'memposting', 'gagal_posting'].includes(v.status) ? 'terposting' : null;
+}
+const videoSeg = (s) => ((ANTREAN || {}).video || []).filter((v) => profilVideo(v) === AKTIF && segDari(v) === s);
+function angkaSeg() {
+  const isi = { proses: (JOBS || []).filter((j) => milik(j.profil) && jobAktif(j)).length, menunggu: videoSeg('menunggu').length, antre: videoSeg('antre').length, terposting: videoSeg('terposting').filter((v) => v.status === 'gagal_posting').length };
+  document.querySelectorAll('#segAntrean button').forEach((b) => { const e = b.querySelector('em'), n = isi[b.dataset.s]; e.textContent = n || ''; e.className = b.dataset.s === 'terposting' ? 'awas' : b.dataset.s === 'proses' ? 'hidup' : ''; });
+}
+let muatKe = 0;
+async function muatAntrean(diam) {
+  const ini = ++muatKe; if (!diam && segAktif === 'proses') muatJobs(); if (ANTREAN) tampilAntrean();
+  try { if (!STATUS) await muatStatus(); const d = await api('/api/antrean'); if (ini !== muatKe) return; ANTREAN = d; tampilAntrean(); }
+  catch (e) { if (!ANTREAN && ini === muatKe) $('#daftarVideo').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; else if (ini === muatKe) toast('Belum bisa memuat yang terbaru'); }
+}
+function infoAntrean() {
+  const a = akunDari(AKTIF); if (!a) return ''; if (segAktif === 'proses') return '';
+  const st = STATUS.stok; const kaki = segAktif === 'terposting' && st ? `File video dihapus dari gudang 14 hari setelah tayang. Total semua akun ${st.total}/${st.batas}.` : '';
+  if (!a.aktif) return `<div class="catatan">${AKTIF === 'satir' ? 'Posting harian sedang mati. Nyalakan di Setelan → Jadwal.' : `Akun ini belum aktif, jadi videonya belum bisa masuk Siap tayang. ${a.youtube ? 'Nyalakan' : 'Hubungkan YouTube, lalu nyalakan'} di Setelan.`}</div>${kaki}`;
+  const h = a.hariIni ? ` • hari ini sudah diposting (${esc(a.hariIni.cara)})` : a.lewati ? ' • jadwal hari ini dilewati' : '';
+  return `📅 Tayang otomatis tiap ${jam00(a.jam)} WIB${h}${a.tiktok ? `<br><b style="color:var(--kuning)">📱 ${a.tiktok} belum diunggah ke TikTok</b>` : ''}${kaki ? '<br>' + kaki : ''}`;
 }
 function tampilAntrean() {
   document.querySelectorAll('#segAntrean button').forEach((b) => b.classList.toggle('on', b.dataset.s === segAktif));
-  let vs = ANTREAN.video.filter((v) => segAktif === 'terposting' ? ['terposting', 'memposting', 'gagal_posting'].includes(v.status) : v.status === segAktif);
-  if (segAktif === 'antre') vs = ANTREAN.urutan.map((id) => vs.find((v) => v.id === id)).filter(Boolean);
-  const ikon = { menunggu: '🕓', antre: '📋', terposting: '📤' };
+  $('#infoPosting').innerHTML = infoAntrean(); angkaSeg(); const pr = segAktif === 'proses'; $('#paneProses').style.display = pr ? '' : 'none'; $('#daftarVideo').style.display = pr ? 'none' : ''; if (pr) return gambarJobs(); if (!ANTREAN) { $('#daftarVideo').innerHTML = '<div class="kosong"><span class="muat"></span></div>'; return; }
+  let vs = videoSeg(segAktif); if (segAktif === 'antre') { const u = new Map(ANTREAN.urutan.map((id, i) => [id, i])); vs = vs.sort((x, y) => (u.get(x.id) ?? 1e9) - (u.get(y.id) ?? 1e9)); }
+  const kosong = { menunggu: ['🕓', 'Tidak ada yang menunggu persetujuanmu.'], antre: ['📋', 'Belum ada video siap tayang.'], terposting: ['📤', 'Belum ada yang tayang.'] }[segAktif];
   $('#daftarVideo').innerHTML = vs.length ? vs.map((v, i) => `
     <div class="kartu video">
-      <div class="sampul" style="background-image:url('/api/video/${v.id}/jpg')" onclick="putar('${v.id}')"></div>
+      <div class="sampul" style="background-image:url('/api/video/${esc(v.id)}/jpg')" onclick="putar('${esc(v.id)}')"></div>
       <div class="isi">
         <div class="jdl">${segAktif === 'antre' ? `<span class="nomor">${i + 1}</span>${v.prioritas ? '⭐ ' : ''}` : ''}${esc(v.judul)}</div>
-        <div class="meta"><span class="chip">⏱ ${v.durasi} dtk</span><span class="chip">🎵 ${esc((v.suasana || '').replace('_', ' '))}</span>${v.profil && v.profil !== 'satir' ? `<span class="chip">${((STATUS && STATUS.akun && STATUS.akun[v.profil]) || {}).ikon || '🧪'} ${esc(((STATUS && STATUS.akun && STATUS.akun[v.profil]) || {}).nama || v.profil)}</span>` : v.sumber === 'keseharian' ? '<span class="chip">🏠 keseharian</span>' : '<span class="chip">📰 berita</span>'}${v.sensitif ? '<span class="label sens">⚠️ sensitif</span>' : ''}${basi(v) ? '<span class="label sens">⚠️ mulai basi</span>' : ''}</div>
+        <div class="meta"><span class="chip">⏱ ${Number(v.durasi) || '-'} dtk</span>${AKTIF === 'satir' ? `<span class="chip">🎵 ${esc((v.suasana || '').replace('_', ' '))}</span>${v.sumber === 'keseharian' ? '<span class="chip">🏠 keseharian</span>' : '<span class="chip">📰 berita</span>'}` : `<span class="chip">🕒 ${lalu(Date.parse(v.dibuat))} lalu</span>`}${v.status === 'gaya_diterima' ? '<span class="label tren">✅ sudah kamu terima</span>' : ''}${v.sensitif ? '<span class="label sens">⚠️ sensitif</span>' : ''}${basi(v) ? '<span class="label sens">⚠️ mulai basi</span>' : ''}</div>
         ${tombolVideo(v)}
       </div>
-    </div>`).join('') : `<div class="kosong"><b>${ikon[segAktif]}</b>Kosong.</div>`;
+    </div>`).join('') : `<div class="kosong"><b>${kosong[0]}</b>${kosong[1]}</div>`;
 }
 /** Video berita yang mengendap lebih dari 3 hari sejak dibuat: beritanya mulai basi. */
 function basi(v) { return (!v.profil || v.profil === 'satir') && v.sumber !== 'keseharian' && (v.status === 'menunggu' || v.status === 'antre') && Date.now() - Date.parse(v.dibuat) > 3 * 86400e3; }
 function tombolVideo(v) {
-  if (v.status === 'menunggu') return `<div class="baris"><button class="tombol kecil hijau" onclick="aksi('${v.id}','setujui',this)">✅ Setujui</button><button class="tombol kecil" onclick="aksi('${v.id}','ulang',this)">🔁</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
+  if (MENUNGGU.includes(v.status)) return `<div class="baris"><button class="tombol kecil hijau" onclick="aksi('${v.id}','setujui',this)">✅ Setujui</button><button class="tombol kecil" onclick="aksi('${v.id}','ulang',this)">🔁</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
   if (v.status === 'antre') return `<div class="baris"><button class="tombol kecil utama" onclick="aksi('${v.id}','post',this)">📤 Post</button><button class="tombol kecil" onclick="aksi('${v.id}','utamakan',this)">⭐</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
   const h = v.hasilPosting || {};
   if (v.status === 'memposting') return '<div class="redup" style="margin-top:8px"><span class="muat"></span> sedang diposting…</div>';
@@ -397,14 +490,15 @@ function tombolVideo(v) {
   const ulang = v.status === 'gagal_posting' ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil" onclick="aksi('${v.id}','post',this)">↻ Coba lagi</button></div>` : '';
   return `<div class="redup" style="margin-top:8px">${baris}</div>${tk}${ulang}`;
 }
-document.querySelectorAll('#segAntrean button').forEach((b) => (b.onclick = () => { segAktif = b.dataset.s; tampilAntrean(); }));
-const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk antrean', hapus: '🗑 Dihapus', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama' };
+document.querySelectorAll('#segAntrean button').forEach((b) => (b.onclick = () => { segAktif = b.dataset.s; tampilAntrean(); if (segAktif === 'proses') muatJobs(); }));
+const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk Siap tayang', hapus: '🗑 Dihapus', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama' };
 async function aksi(id, a, el) {
+  if (a === 'setujui' && AKTIF !== 'satir' && !(akunDari(AKTIF) || {}).aktif) return toast('Akun ini belum aktif. Nyalakan dulu di Setelan.', 3500);
   if (a === 'hapus' && !(await tanya('Hapus video?', 'Video dan filenya di gudang akan dihapus.', 'Hapus'))) return;
-  if (a === 'post' && !(await tanya('Posting sekarang?', 'Video langsung diunggah, dan posting jadwal hari ini dilewati.', 'Posting'))) return;
+  if (a === 'post' && !(await tanya('Posting ke ' + ((akunDari(AKTIF) || {}).nama || 'akun ini') + '?', 'Video langsung diunggah, dan posting jadwal hari ini dilewati.', 'Posting'))) return;
   if (el) { el.disabled = true; el.innerHTML = '<span class="muat"></span>'; }
-  try { await api(`/api/video/${id}/aksi`, { method: 'POST', body: JSON.stringify({ aksi: a }) }); toast(PESAN_AKSI[a]); tutupPutar(); await muatStatus(); muatAntrean(); if (a === 'ulang') mulaiPoll(); }
-  catch (e) { toast('❌ ' + e.message, 4000); if (el) el.disabled = false; }
+  try { await api(`/api/video/${id}/aksi`, { method: 'POST', body: JSON.stringify({ aksi: a }) }); toast(PESAN_AKSI[a]); tutupPutar(); if (a === 'ulang') { segAktif = 'proses'; mulaiPoll(); muatJobs(); } await muatStatus(); muatAntrean(true); }
+  catch (e) { toast('❌ ' + e.message, 4000); tampilAntrean(); tutupPutar(); }
 }
 function putar(id) {
   const v = ANTREAN.video.find((x) => x.id === id); $('#vid').src = `/api/video/${id}/mp4`; $('#putar').classList.add('buka'); $('#vid').play().catch(() => {});
@@ -421,46 +515,52 @@ const ikat = (id, out, fmt) => { const e = $(id); const f = () => ($(out).textCo
 const fTempo0 = ikat('#sTempo', '#vTempo', (v) => '×' + Number(v).toFixed(2)), fKata = ikat('#sKata', '#vKata', (v) => v + ' kata ≈ ' + Math.round(v / (2.55 * +$('#sTempo').value)) + ' dtk'), fBgm = ikat('#sBgm2', '#vBgm', (v) => Math.round(v * 100) + '%');
 const fTempo = () => { fTempo0(); fKata(); }; $('#sTempo').oninput = fTempo; // perkiraan detik ikut kecepatan
 async function isiSetelan() {
-  await muatStatus(); if (!STATUS) return; const s = STATUS.setelan;
+  const p = AKTIF; if ($('#setelanAkun').dataset.p !== p) $('#setelanAkun').innerHTML = '<div class="kosong"><span class="muat"></span></div>'; // jangan sempat menampilkan setelan akun sebelumnya
+  await muatStatus(); if (!STATUS || p !== AKTIF) return; const s = STATUS.setelan, a = akunDari(AKTIF); if (!a) return; KOTOR = false;
+  $('#iYtNama').textContent = a.nama; $('#iYt').textContent = a.youtube ? 'Terhubung ✅ ' + ((a.kanal || {}).judul || '') : STATUS.google ? 'Belum terhubung' : 'Isi GOOGLE_CLIENT_ID dulu di Worker';
+  $('#bYt').textContent = a.youtube ? 'Ulangi' : 'Hubungkan'; $('#bYt').href = '/oauth/youtube' + (AKTIF === 'satir' ? '' : '?profil=' + encodeURIComponent(AKTIF));
+  $('#iTg').textContent = STATUS.telegram ? 'Satu bot untuk semua akun, hanya mengirim kabar. Tiap pesan menyebut nama akunnya.' : 'Isi TELEGRAM_BOT_TOKEN di Worker';
+  $('#iGh').textContent = STATUS.github ? 'Repo ' + STATUS.repo : 'Isi GH_TOKEN & GH_REPO di Worker';
+  $('#iVersi').textContent = 'Studio v' + STATUS.versi;
+  if (AKTIF !== 'satir') return gambarSetelanAkun();
   $('#sSuara').value = s.suara; $('#sTempo').value = s.tempo; $('#sKata').value = s.targetKata; $('#sSuasana').value = s.suasana; $('#sBgm').value = s.bgm || 'auto'; $('#sBgm2').value = s.volBgm;
   $('#sPostAktif').checked = s.postingAktif; $('#sJamPost').value = s.jamPosting; $('#sOto').checked = s.otomatis; $('#sJamOto').value = s.jamOtomatis; $('#sPorsi').value = String(s.porsiKeseharian || 50); $('#sAuto').checked = !!s.autopilot; $('#sStok').value = String(s.targetStok || 5);
   $('#pYt').checked = s.platform.youtube; $('#pFb').checked = s.platform.facebook; $('#pTt').checked = s.platform.tiktok; $('#sPrivasi').value = s.privasiYoutube || 'public';
   $('#sChannel').value = s.channel; $('#sChannelPendek').value = s.channelPendek;
   fTempo(); fKata(); fBgm(); cekBawaan(); muatContoh();
-  $('#iYt').textContent = STATUS.youtube ? 'Terhubung ✅' : STATUS.google ? 'Belum terhubung' : 'Isi GOOGLE_CLIENT_ID dulu di Worker';
-  $('#bYt').textContent = STATUS.youtube ? 'Ulangi' : 'Hubungkan';
-  $('#iTg').textContent = STATUS.telegram ? 'Satu arah: hanya mengirim kabar (video siap, gagal, hasil posting + file TikTok).' : 'Isi TELEGRAM_BOT_TOKEN di Worker';
-  $('#iGh').textContent = STATUS.github ? 'Repo ' + STATUS.repo : 'Isi GH_TOKEN & GH_REPO di Worker';
-  $('#iVersi').textContent = 'Studio v' + STATUS.versi;
-  gambarAkun();
 }
-// kartu setelan tiap akun selain Satir: satu bentuk untuk semua, daftarnya dari Worker
-function gambarAkun() {
-  const jam = (v) => Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === Number(v) ? ' selected' : ''}>${String(i).padStart(2, '0')}.00</option>`).join('');
+/** setelan akun selain Satir: satu bentuk untuk semua akun, isinya dari Worker */
+function gambarSetelanAkun() {
+  const p = AKTIF, x = STATUS.akun[p], s = x.setelan, bagian = (j, isi) => `<h2 class="tutup"><span class="isi">${j}</span><span class="panah">▾</span></h2><div class="kartu">${isi}</div>`, cek = (b) => (b ? ' checked' : '');
+  const jam = (v) => Array.from({ length: 24 }, (_, i) => `<option value="${i}"${i === Number(v) ? ' selected' : ''}>${jam00(i)}</option>`).join('');
   const pil = (v) => [['public', 'Publik'], ['unlisted', 'Tidak publik'], ['private', 'Pribadi (uji)']].map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
-  $('#daftarAkun').innerHTML = Object.entries(STATUS.akun || {}).map(([p, a]) => `<h2><span class="isi">${a.ikon} ${esc(a.nama)}</span></h2>
-    <div class="kartu" data-akun="${esc(p)}">
-      <div class="sakelar"><div><b>Akun aktif</b><div class="redup">Video yang kamu Terima di Telegram masuk antrean akun ini, lalu diposting satu per hari.</div></div><input type="checkbox" data-a="aktif"${a.setelan.aktif ? ' checked' : ''}></div>
-      <label class="f" style="margin:12px 0 0"><span>Jam posting (WIB)</span><select data-a="jamPosting">${jam(a.setelan.jamPosting)}</select></label>
-      <div class="sakelar" style="margin-top:12px"><div><b>Autopilot</b><div class="redup">Membuat satu video per hari sampai stok cukup, memeriksa mutunya, lalu menerimanya sendiri. Yang meragukan menunggu kamu.</div></div><input type="checkbox" data-a="autopilot"${a.setelan.autopilot ? ' checked' : ''}></div>
-      <label class="f" style="margin:12px 0 0"><span>Jam membuat video (WIB, sebaiknya sesudah 15.00)</span><select data-a="jamProduksi">${jam(a.setelan.jamProduksi)}</select></label>
-      <label class="f" style="margin:12px 0 0"><span>Target stok (1-30 video)</span><input type="number" data-a="targetStok" min="1" max="30" step="1" inputmode="numeric" value="${Number(a.setelan.targetStok) || 3}"></label>
-      <label class="f" style="margin:12px 0 0"><span>Privasi YouTube</span><select data-a="privasiYoutube">${pil(a.setelan.privasiYoutube)}</select></label>
-      <div class="sambung"><div class="isi"><b>YouTube</b><div class="redup">${a.youtube ? 'Terhubung ✅ ' + esc((a.kanal || {}).judul || '') : 'Belum terhubung'}</div></div><a class="tombol kecil" href="/oauth/youtube?profil=${esc(p)}">${a.youtube ? 'Ulangi' : 'Hubungkan'}</a></div>
-      <div class="redup" style="margin-top:10px">Siap tayang: ${a.hitung.antre} • terposting: ${a.hitung.terposting}</div>
-      <div class="baris" style="margin-top:12px"><button class="tombol utama" data-simpan="${esc(p)}">💾 Simpan ${esc(a.nama)}</button></div>
-    </div>`).join('');
-  document.querySelectorAll('[data-simpan]').forEach((b) => { b.onclick = () => simpanAkun(b.dataset.simpan); });
+  $('#setelanAkun').dataset.p = p;
+  $('#setelanAkun').innerHTML = bagian('📅 Jadwal', `
+      <div class="sakelar"><div><b>Akun aktif</b><div class="redup">Satu video dari Siap tayang diposting tiap hari.</div></div><input type="checkbox" data-a="aktif"${cek(s.aktif)}></div>
+      <label class="f" style="margin:12px 0"><span>Jam tayang (WIB)</span><select data-a="jamPosting">${jam(s.jamPosting)}</select></label>
+      <div class="sakelar"><div><b>🤖 Autopilot</b><div class="redup">Membuat satu video per hari sampai stok cukup, memeriksa mutunya, lalu menerimanya sendiri. Yang meragukan menunggu kamu.</div></div><input type="checkbox" data-a="autopilot"${cek(s.autopilot)}></div>
+      <label class="f" style="margin:12px 0"><span>Jam membuat video (WIB, sebaiknya sesudah 15.00)</span><select data-a="jamProduksi">${jam(s.jamProduksi)}</select></label>
+      <label class="f" style="margin:0"><span>Target stok (1-30 video)</span><input type="number" data-a="targetStok" min="1" max="30" step="1" inputmode="numeric" value="${Number(s.targetStok) || 3}"></label>`)
+    + bagian('📤 Platform', `
+      <div class="sakelar"><div><b>YouTube Shorts</b><div class="redup">otomatis</div></div><input type="checkbox" data-a="youtube"${cek(s.platform.youtube)}></div>
+      <div class="sakelar"><div><b>Facebook Reels</b><div class="redup">otomatis, selalu tayang publik</div></div><input type="checkbox" data-a="facebook"${cek(s.platform.facebook)}></div>
+      <label class="f" style="margin:12px 0 0"><span>Privasi YouTube</span><select data-a="privasiYoutube">${pil(s.privasiYoutube)}</select></label>
+      <div class="redup" style="margin-top:10px">Untuk uji yang tidak dilihat orang: pilih Pribadi dan matikan Facebook.</div>`)
+    + `<div class="baris" style="margin-top:14px"><button class="tombol utama" id="bSimpanAkun">💾 Simpan setelan</button></div>`;
+  $('#bSimpanAkun').onclick = () => simpanAkun(p);
 }
 async function simpanAkun(p) {
-  const k = document.querySelector(`[data-akun="${p}"]`), n = (x) => k.querySelector(`[data-a="${x}"]`), a = STATUS.akun[p];
-  if (n('aktif').checked && !a.youtube) { toast('Hubungkan YouTube ' + a.nama + ' dulu', 3500); n('aktif').checked = false; return; }
-  if (n('autopilot').checked && !n('aktif').checked) { toast('Autopilot butuh akun yang aktif', 3500); n('autopilot').checked = false; return; }
-  try { await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ aktif: n('aktif').checked, autopilot: n('autopilot').checked, jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value }) }); toast('💾 ' + a.nama + ' tersimpan'); await muatStatus(); gambarAkun(); } catch (e) { toast('❌ ' + e.message); }
+  const k = $('#setelanAkun'), a = (STATUS.akun || {})[p]; if (!a || k.dataset.p !== p) return; const n = (x) => k.querySelector(`[data-a="${x}"]`), b = $('#bSimpanAkun');
+  if (n('aktif').checked && !a.youtube && n('youtube').checked) return toast('Hubungkan YouTube ' + a.nama + ' dulu (bagian Sambungan)', 3500);
+  if (n('aktif').checked && !n('youtube').checked && !n('facebook').checked) return toast('Pilih minimal satu platform', 3500);
+  if (n('autopilot').checked && !n('aktif').checked) return toast('Autopilot butuh akun yang aktif', 3500);
+  b.disabled = true;
+  try { await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ aktif: n('aktif').checked, autopilot: n('autopilot').checked, jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value, platform: { youtube: n('youtube').checked, facebook: n('facebook').checked } }) }); KOTOR = false; toast('💾 ' + a.nama + ' tersimpan'); await muatStatus(); } catch (e) { toast('❌ ' + e.message, 4000); } finally { b.disabled = false; }
 }
+$('#t-setelan').addEventListener('input', () => { KOTOR = true; }); $('#t-setelan').addEventListener('change', () => { KOTOR = true; });
 $('#bSimpan').onclick = async () => {
   const s = { suara: $('#sSuara').value, tempo: +$('#sTempo').value, targetKata: +$('#sKata').value, suasana: $('#sSuasana').value, bgm: $('#sBgm').value, volBgm: +$('#sBgm2').value, postingAktif: $('#sPostAktif').checked, jamPosting: +$('#sJamPost').value, otomatis: $('#sOto').checked, jamOtomatis: +$('#sJamOto').value, porsiKeseharian: +$('#sPorsi').value, autopilot: $('#sAuto').checked, targetStok: Math.min(30, Math.max(1, Math.round(+$('#sStok').value) || 5)), platform: { youtube: $('#pYt').checked, facebook: $('#pFb').checked, tiktok: $('#pTt').checked }, privasiYoutube: $('#sPrivasi').value, channel: $('#sChannel').value.trim() || 'Setengah Sadar', channelPendek: $('#sChannelPendek').value.trim() || 'KSS' };
-  try { await api('/api/setelan', { method: 'POST', body: JSON.stringify(s) }); toast('💾 Setelan tersimpan'); muatStatus(); } catch (e) { toast('❌ ' + e.message); }
+  try { await api('/api/setelan', { method: 'POST', body: JSON.stringify(s) }); KOTOR = false; toast('💾 Setelan tersimpan'); muatStatus(); } catch (e) { toast('❌ ' + e.message); }
 };
 // ---------- ▶ Dengar: narator + musik sesuai setelan, diputar di HP tanpa produksi (contoh dibuat sekali oleh alur GitHub)
 let CONTOH = null, DENGAR = null, KTX = null;
@@ -573,12 +673,12 @@ $('#bContoh').onclick = async () => {
 };
 
 // ---------- tombol ↺ kembali ke nilai bawaan (muncul hanya kalau slider bergeser)
-const BAWAAN = { sTempo: [1.08, (v) => '×' + v.toFixed(2)], sKata: [80, (v) => v + ' kata'], sBgm2: [0.3, (v) => Math.round(v * 100) + '%'] };
+const BAWAAN = { sTempo: [1.08, (v) => '×' + v.toFixed(2)], sKata: [65, (v) => v + ' kata'], sBgm2: [0.3, (v) => Math.round(v * 100) + '%'] };
 for (const [id, [nilai, fmt]] of Object.entries(BAWAAN)) {
   const el = $('#' + id); const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'reset'; tb.textContent = '↺ ' + fmt(nilai); tb.title = 'Kembalikan ke bawaan';
   el.closest('label').querySelector('span').insertBefore(tb, el.closest('label').querySelector('span em'));
   const cek = () => { tb.style.visibility = Math.abs(+el.value - nilai) > 1e-6 ? 'visible' : 'hidden'; };
-  tb.onclick = (e) => { e.preventDefault(); el.value = nilai; el.dispatchEvent(new Event('input')); };
+  tb.onclick = (e) => { e.preventDefault(); el.value = nilai; el.dispatchEvent(new Event('input', { bubbles: true })); };
   el.addEventListener('input', cek); BAWAAN[id].push(cek);
 }
 const cekBawaan = () => Object.values(BAWAAN).forEach((b) => b[2] && b[2]());
@@ -587,17 +687,17 @@ $('#bTgUji').onclick = async () => { try { const r = await api('/api/uji-telegra
 
 // ---------- mulai
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
-muatStatus(); muatBerita(); muatJobs();
-try { const q = new URLSearchParams(location.search).get('tab'); const t = q || localStorage.getItem('tab'); if (t && t !== 'buat') buka(t); } catch (e) {}
+pakaiAkun();
+muatStatus().then(() => { let t = null; try { t = new URLSearchParams(location.search).get('tab'); } catch (e) {} buka(t || bacaLokal('tab') || 'buat'); });
+muatJobs();
 setInterval(() => { if (!document.hidden) muatStatus(); }, 60000);
 
 // Setelan: tiap bagian bisa dilipat (awal tertutup) supaya tidak salah sentuh
-document.querySelectorAll('#t-setelan > h2').forEach((h) => {
-  if (!(h.nextElementSibling && h.nextElementSibling.classList.contains('kartu'))) return;
-  const pn = document.createElement('span'); pn.className = 'panah'; pn.textContent = '▾'; h.appendChild(pn);
-  h.classList.add('tutup');
-  h.addEventListener('click', () => h.classList.toggle('tutup'));
+document.querySelectorAll('#t-setelan h2').forEach((h) => {
+  if (h.querySelector('.panah') || !(h.nextElementSibling && h.nextElementSibling.classList.contains('kartu'))) return;
+  const pn = document.createElement('span'); pn.className = 'panah'; pn.textContent = '▾'; h.appendChild(pn); h.classList.add('tutup');
 });
+$('#t-setelan').addEventListener('click', (ev) => { const h = ev.target.closest('h2'); if (h && h.querySelector('.panah')) h.classList.toggle('tutup'); });
 </script>
 </body>
 </html>

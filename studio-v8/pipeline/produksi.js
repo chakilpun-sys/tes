@@ -225,20 +225,20 @@ async function main() {
       // uji gaya: lapor dulu (supaya Worker kenal videonya), lalu kirim video + tombol penilaian
       await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video uji gaya terkirim ke Telegram', video: meta });
       const tombol = [[{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '🔁 Revisi', callback_data: 'g:revisi:' + id }], [{ text: '✅ Terima gaya ini', callback_data: 'g:terima:' + id }]];
-      const teks = `🧪 <b>Uji gaya: ${kirim.esc(prof.label)}</b>\n${kirim.esc(meta.judul)}\n💡 ${kirim.esc(topik.judul)}\n⏱ ${meta.durasi} dtk\n\n👎 hapus • 🔁 buat ulang dengan naskah baru • ✅ terima`;
+      const teks = `🧪 <b>${kirim.esc(prof.channel)}: ${kirim.esc(prof.label)}</b>\n${kirim.esc(meta.judul)}\n💡 ${kirim.esc(topik.judul)}\n⏱ ${meta.durasi} dtk\n\n👎 hapus • 🔁 buat ulang dengan naskah baru • ✅ terima`;
       let r = null; for (let q = 0; q < 3 && !r; q++) { if (q) await new Promise((s) => setTimeout(s, 15000 * q)); try { r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol }); } catch (e) { console.warn(`[telegram] kirim video gagal (percobaan ${q + 1}):`, e.message); } } // video sudah aman di gudang: jangan gagalkan job
       if (!r) await kirim.pesanTelegram(teks + '\n(video gagal dikirim ke Telegram, tonton di studio)', tombol);
       log('SELESAI (uji gaya)');
       return;
     }
-    await kirim.pesanTelegram(`✅ <b>Video siap disetujui</b>\n${kirim.esc(meta.judul)}\n⏱ ${meta.durasi} dtk • 🎵 ${kirim.esc(suasana.replace('_', ' '))}${meta.sensitif ? '\n⚠️ Topik sensitif: periksa dulu sebelum disetujui' : ''}\n\nBuka studio → Antrean untuk menonton & menyetujui.`);
+    await kirim.pesanTelegram(`✅ <b>${kirim.esc(setelan.channel)}: video siap disetujui</b>\n${kirim.esc(meta.judul)}\n⏱ ${meta.durasi} dtk • 🎵 ${kirim.esc(suasana.replace('_', ' '))}${meta.sensitif ? '\n⚠️ Topik sensitif: periksa dulu sebelum disetujui' : ''}\n\nBuka studio → Antrean untuk menonton & menyetujui.`);
     await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video siap disetujui', video: meta });
     log('SELESAI');
   } catch (e) {
     console.error(e);
     const ramah = require('./gemini').pesanRamah(e);
     await kirim.lapor({ job: jobId, id, tahap: 'gagal', persen: 100, pesan: ramah.slice(0, 400) });
-    await kirim.pesanTelegram(`❌ Produksi gagal\n${kirim.esc(ramah.slice(0, 600))}\n\nTopik: ${kirim.esc(topik.judul)}`);
+    await kirim.pesanTelegram(`❌ <b>${kirim.esc(prof.nama === 'satir' ? setelan.channel : prof.channel)}</b>: produksi gagal\n${kirim.esc(ramah.slice(0, 600))}\n\nTopik: ${kirim.esc(topik.judul)}`);
     process.exit(1);
   }
 }

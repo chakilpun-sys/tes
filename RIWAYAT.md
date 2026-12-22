@@ -615,3 +615,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Teruji tanpa kuota: Satir lama vs baru 3.054 langkah beda 0; 24 uji akun, uji sambungan, 32 uji autopilot, 11 uji ide lolos; layar setelan diuji di ukuran HP; storyboard dan audio Satir sama dengan `main`, Senter sama dengan `fitur/cek-akun`.
 - Belum teruji: pembuatan ide baru oleh Gemini sungguhan (baru dipakai setelah bank habis), autopilot di Worker sungguhan, posting pertama ke akun 3D.
 
+## 23 Des 2026 06.12: tampilan Wadah seperti ganti akun Gmail (persetujuan pemilik: "ya, aku setuju semua usulanmu... jangan tinggalkan celah bug ke masa mendatang")
+
+- Rancangan 17 Des dihidupkan. Keputusan baru pemilik: menu Proses dipindah ke Antrean di samping Menunggu. Token Facebook tetap di GitHub Secrets. Usul "tombol saring akun di antrean" dibatalkan.
+- Cabang `fitur/wadah-tampilan` (berisi juga `fitur/autopilot-akun`, 3D, Senter). BELUM digabung.
+- Celah yang ditutup: produksi ketiga dibatalkan GitHub tanpa kabar; daftar Terposting 40 video berebut antar akun; video uji tidak tampak di studio; tombol ulang menghapus video lama sebelum produksi baru pasti jalan; proses yang mati diam-diam; setelan belum disimpan hilang saat pindah; pesan bot Satir tanpa nama akun.
+- Teruji: 55 uji layar, Satir lama vs baru 3.054 langkah beda isi 0 (urutan berbeda hanya di tombol ulang, disengaja), uji akun/sambungan/autopilot lolos.
+- Belum: angka penonton per video di Terposting (langkah 2, disetujui, dikerjakan sesudah tampilan ini dinilai), ringkasan + satu saran dengan Terapkan/Abaikan (langkah 3, sesudah ±15 video per akun; tidak mengubah naskah tanpa persetujuan).
+
