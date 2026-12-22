@@ -612,3 +612,8 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Target naskah Pengetahuan 3D dinaikkan dari 130 menjadi 145 kata; fallback di pipeline/naskah.js dan panduan profil diselaraskan dengan target 60–80 detik. Tidak menambah jeda kosong untuk mengejar durasi.
 - Commit perubahan: builder ed91723, tes variasi shot 1b18a1f, profil b3c0dfc, fallback naskah 13fd7c2, tes target durasi 04b09d1.
 - Status: CI untuk perubahan variasi shot dan target durasi masih menunggu/berjalan; MP4 setelah perubahan ini belum diaudit. Uji serah-terima buku tetap belum lulus visual. Tidak ada merge ke main, deployment, atau aktivasi profil.
+
+
+- 22 Des 2026 — Audit visual CI #108 (commit `acd1d256`) lulus teknis, tetapi belum lulus mutu visual. Video utama 57,14 detik; shot dekat/lebar berganti, namun framing buku masih mendominasi bagian awal/tengah. Uji interaksi 10,57 detik: pintu masih menutupi karakter dan perpindahan buku belum jelas.
+- Akar masalah fixture interaksi: pintu tetap berada di tengah komposisi pada kalimat serah-terima, padahal tidak lagi relevan; kedua karakter juga terlalu berjauhan setelah aksi mundur. Fixture diperbaiki secara terisolasi: adegan kedua kini hanya memuat Budi, teman, buku, dan rak; jarak karakter dirapatkan dan kamera diarahkan ke area pertukaran buku. Adegan pertama tetap menguji pintu dan gerak masuk.
+- Commit fixture: `0b095f7e`. Menunggu CI dan audit MP4 berikutnya. Video utama masih belum mencapai target durasi dan variasi visual; prompt target 145 kata belum menghasilkan naskah sepanjang target (hasil #108 hanya 109 kata). Tidak ada merge, deployment, atau aktivasi profil.
