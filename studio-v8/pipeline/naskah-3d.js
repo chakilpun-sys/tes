@@ -14,7 +14,9 @@ GAYA BAHASA: obrolan santai Indonesia, akrab, jenaka, gampang dicerna anak SD sa
 - Satu kejutan baru di tengah supaya penonton tidak pergi.
 - Menjelang akhir: satu saran yang bisa dilakukan hari ini.
 - Kalimat terakhir: pertanyaan atau ancaman lucu dari benda yang menyambung ke kalimat 1.
-- Tiap kalimat maksimal 15 kata. Hindari kata kaku (merupakan, sehingga, tersebut, dapat menyebabkan, berfungsi).
+- Tiap kalimat maksimal 15 kata. Hindari kata kaku (merupakan, sehingga, tersebut, dapat menyebabkan, berfungsi, survei membuktikan, kepadatan, kaumku). Nama ilmiah bakteri, zat, atau lembaga tidak perlu disebut; ganti dengan arti sehari-hari ("kuman yang biasanya ada di kotoran").
+- Angka maksimal dua dalam satu video, dan langsung dibandingkan dengan hal yang bisa dibayangkan bila FAKTA memungkinkan.
+- Ada minimal dua kalimat yang benar-benar lucu karena watak bendanya (gengsi, iri pada benda lain, merasa paling berjasa), bukan karena kata gaul.
 FAKTA: hanya dari daftar FAKTA. Jangan menambah angka, penelitian, atau akibat yang tidak tertulis. Jangan menakut-nakuti berlebihan, jangan memberi janji sembuh atau nasihat pengobatan. Tanpa merek, tanpa tokoh nyata, tanpa SARA.`;
 
 const PANDUAN = `ARAHAN GAMBAR (wajib untuk tiap kalimat). Gambar harus MEMPERAGAKAN isi kalimatnya, bukan cuma benda yang berdiri bicara.
@@ -22,8 +24,8 @@ adegan (pilih satu):
 - bicara: tokoh bicara; boleh dengan 1 tamu di sampingnya. - dekat: wajah besar, untuk perasaan atau kalimat penutup.
 - keroyok: tokoh dikerumuni banyak makhluk kecil (tamu + jumlah 8-12), untuk "penuh", "banyak", "menumpuk". - banding: dua benda di podium, isi kiri{benda,label}, kanan{benda,label}, menang "kiri"/"kanan".
 - angka: angka raksasa, isi angka (contoh "54 MILIAR"). - berdua: tokoh berhadapan dengan 1 tamu yang bereaksi (orang, ibu, anak, nenek, atau benda lain).
-- jalan: tokoh berjalan, tamu boleh ikut di belakang. - kejar: tokoh lari dikejar tamu; isi pengejar "aku" bila tokohnya yang mengejar tamu. - jajaran: 2-4 tamu muncul satu per satu di meja, untuk daftar.
-- berubah: tokoh berubah wujud, isi jadi{benda} atau jadi{kondisi}. - waktu: jam berputar siang-malam, untuk lama waktu; boleh label. - hujan_benda: benda berjatuhan dari atas. - raksasa: tokoh jadi raksasa di depan orang-orang kecil.
+- jalan: tokoh berjalan, tamu boleh ikut di belakang. - kejar: tokoh lari dikejar tamu; isi pengejar "aku" bila tokohnya yang mengejar tamu. - jajaran: 2-4 tamu BERBEDA muncul satu per satu di meja, untuk daftar.
+- berubah: perubahan yang terlihat jelas, isi jadi{benda lain} atau jadi{kondisi} ("bersih" = awalnya kotor lalu bersih). - waktu: jam berputar siang-malam, untuk lama waktu; boleh label. - hujan_benda: benda berjatuhan dari atas. - raksasa: tokoh jadi raksasa di depan orang-orang kecil.
 latar: ${K.latar.join(', ')}   (tubuh = bagian dalam tubuh; polos = warna cerah)
 emosi: ${K.emosi.join(', ')}
 pose: ${K.pose.join(', ')}
@@ -39,7 +41,7 @@ function periksa(n, fakta, target) {
   const m = []; const s = (n.kalimat || []).map((k) => String(k.teks || '')); if (s.length < 6) return ['kalimat kurang dari 6'];
   const jml = kt(s.join(' ')).length; if (jml > target + 18) m.push(`terlalu panjang (${jml} kata, batas ${target + 12})`); if (jml < target - 25) m.push(`terlalu pendek (${jml} kata, minimal ${target - 15})`);
   if (kt(s[0]).length > 11) m.push('kalimat 1 terlalu panjang (maks 9 kata)'); if (/^(halo|hai|tahukah|pernahkah|kenalin)/i.test(s[0])) m.push('kalimat 1 tidak boleh salam atau "tahukah"');
-  s.forEach((x, i) => { if (kt(x).length > 18) m.push(`kalimat ${i + 1} terlalu panjang (${kt(x).length} kata)`); if (/\b(merupakan|sehingga|tersebut|menyebabkan|berfungsi|mengandung zat|oleh karena itu)\b/i.test(x)) m.push(`kalimat ${i + 1} kaku: "${x}"`); if (/\b(menyembuhkan|dijamin|pasti sembuh|obat kanker|mematikan)\b/i.test(x)) m.push(`kalimat ${i + 1} klaim berlebihan`); });
+  s.forEach((x, i) => { if (kt(x).length > 18) m.push(`kalimat ${i + 1} terlalu panjang (${kt(x).length} kata)`); if (/\b(merupakan|sehingga|tersebut|menyebabkan|berfungsi|mengandung zat|oleh karena itu|membuktikan|kepadatan|kaumku|coliform)\b/i.test(x)) m.push(`kalimat ${i + 1} kaku: "${x}"`); if (/\b(menyembuhkan|dijamin|pasti sembuh|obat kanker|mematikan)\b/i.test(x)) m.push(`kalimat ${i + 1} klaim berlebihan`); });
   if (!/\b(aku|ku)\b|\w+ku\b/i.test(s.slice(0, 3).join(' '))) m.push('benda harus bicara sebagai "aku" sejak awal');
   // angka: tiap angka di naskah harus ada di fakta (angka atau tulisan katanya)
   const f = ' ' + String(fakta).toLowerCase().replace(/(\d)[.](\d{3})/g, '$1$2') + ' '; const adaF = (v) => { const a = String(v).replace(/[.](?=\d{3})/g, ''); const t = terbilang(Number(a)); return new RegExp('(?<![\\d,.])' + a.replace(',', '[,.]') + '(?![\\d])').test(f) || (t && f.includes(' ' + t + ' ')); };
