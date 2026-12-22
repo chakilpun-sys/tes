@@ -43,6 +43,7 @@ jobs:
           node --check pipeline/produksi.js
           node --check pipeline/test-naskah-3d.js
           node pipeline/test-naskah-3d.js
+          node worker/test-profil-3d.js
 
   render-fixture:
     name: Render MP4 fixture 3D
