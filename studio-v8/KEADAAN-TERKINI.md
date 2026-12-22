@@ -17,7 +17,10 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran: `RIWAYAT.md` (riwayat), 
 - Dinilai pemilik: suara, jeda, intonasi "lumayan" (TTS gratis tidak bisa berbisik/tertawa).
 - Di main sejak 22 Des 2026 (digabung atas izin pemilik): jalur naskah manual (`setelan.naskahFile`), nama "Sorot Misteri" (akun FB, YouTube, TikTok sudah dibuat pemilik, nick @sorotmisterisenter), label "HOROR PENDEK", sosok penjaga + benda baru (tulisan, denah, teras), suara dari kejadian layar (ketukan, kaset berhenti, ponsel bergetar) yang dibunyikan di celah hening narasi (`pipeline/kejadian.js`), latar bertingkat, stempel dan font mesin tik. Pemilik menilai suara dan video uji "sudah bagus, lebih layak".
 - Berlaku untuk naskah apa pun: kejadian dikenali dari teks kalimat; anggaran jeda maks ~11 dtk per video.
-- Belum: jalur Gemini-direktur dengan prompt baru belum diuji (kuota reset ~15.00 WIB), naskah tahap 3 (cabang `fitur/gaya-senter`, belum diuji video nyata), autopilot Senter (butuh izin pemilik terpisah, belum diaktifkan). Menunggu: ketajaman naskah (alur, cerita, pilihan kata).
+- Jalur Gemini Senter (22 Des): tiap kalimat punya gambar sendiri (`perkaya()` di naskah-manual.js), benda telepon/lift/kabel/gedung/anak tangga, bunyi dering dan bel lift. Terbukti pada SATU cerita (run 51024907646); cerita kedua belum (server penuh/kuota).
+- Cap: "SOROT / MISTERI" dua baris dalam kotak, "SENTER" merah miring memotong sudut kanan bawah.
+- Uji Gemini teks Senter memakan jatah yang sama dengan Satir: maksimal satu uji per hari sampai kunci per profil ada.
+- Belum: uji Gemini dengan cerita lain, naskah tahap 3 (cabang `fitur/gaya-senter`, belum diuji video nyata), autopilot Senter (butuh izin pemilik terpisah, belum diaktifkan). Menunggu: ketajaman naskah (alur, cerita, pilihan kata).
 
 ## Keputusan penting dari `KOMUNIKASI-DEV.md`
 - Kontrak data gaya baru lewat `story.json` (`adegan[]`, `kata[]`, dll.). Satir/Worker/jadwal tidak diubah sepihak.
