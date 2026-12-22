@@ -510,7 +510,7 @@ function validasiNaskah3D(n, katalog) {
 
 async function buatNaskah3D(prof, topik, setelan = {}, log = console.log) {
   const katalog = require('../mesin3d/aset.json');
-  const target = Number(setelan.targetKata3D || prof.targetKata || 130);
+  const target = Number(setelan.targetKata3D || prof.targetKata || 145);
   log('riset fakta pengetahuan…');
   const rs = setelan.riset === false
     ? { fakta: 'Riset web dinonaktifkan. Gunakan hanya fakta mapan yang dapat dipastikan; jangan mengarang angka, nama, atau tanggal.', model: '-', cara: 'nonaktif' }
