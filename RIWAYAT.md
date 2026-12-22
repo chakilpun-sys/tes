@@ -551,3 +551,14 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - 2026-12-22 (lanjutan) — Dev 2 menambah kontrak dan renderer aksi interaksi 3D pada cabang sendiri: membuka/menutup pintu, masuk, mendengar, mundur, mengambil, menyerahkan, meletakkan. Daun pintu memakai pivot; status pemilik benda diterapkan ulang dari riwayat peristiwa pada adegan berikutnya. Tes builder ditambah untuk aksi dan kesinambungan properti. Fixture dua kalimat dibuat untuk merender urutan interaksi lengkap; workflow CI ditambah agar MP4 interaksi disimpan sebagai artefak. Run terbaru `51043262849` (commit `cc1fe78`) masih pending; belum boleh diklaim lulus. Pemeriksaan visual dan uji alur Telegram tetap belum selesai. Tidak ada merge/deploy.
 
 - 2026-12-22 (lanjutan Pengetahuan 3D) — CI `51043642187` gagal pada assertion jumlah event karena fixture `test-bangun.js` masih mengharapkan 14/12 setelah delapan aksi interaksi ditambahkan; jumlah aktual yang sesuai rentang waktu adalah 19/17. Ekspektasi tes diperbarui (commit `02795352`). Audit renderer menemukan event yang melintasi batas shot ikut terduplikasi pada `allEvents`, sehingga aksi masuk/mundur dapat diterapkan berulang dalam riwayat karakter. Renderer kini mendeduplikasi event berdasarkan identitas subjek/aksi/target/waktu/kalimat/kata/properti (commit `42d6977a`), dan tes kontrak memeriksa deduplikasi (commit `ee13e4f8`). **Belum terverifikasi oleh CI baru atau MP4**: pembacaan status run untuk commit baru belum menemukan run; jalur render interaksi dan audit visual masih harus dijalankan. Tidak ada merge/deploy.
+
+
+## 22 Des 2026 — Audit render interaksi 3D dan perbaikan riwayat gerak
+
+- CI run #80 (`51046270298`) lulus: pemeriksaan fondasi dan dua render MP4 berhasil. Artefak `studio-v8-3d-render-80` berhasil diunduh dan diperiksa.
+- Audit visual menemukan interaksi belum meyakinkan: karakter tidak mempertahankan posisi setelah masuk lalu mundur; buku tidak mengikuti posisi pemegang secara konsisten.
+- Akar masalah pada renderer: riwayat kepemilikan properti diterapkan sebelum posisi akhir karakter dihitung; aksi mundur memakai `basePosition` lama sehingga gerak sebelumnya diabaikan.
+- Perbaikan pada `studio-v8/mesin3d/render.js`: hitung riwayat gerak karakter secara kronologis terlebih dahulu, terapkan status pintu, baru tempatkan properti mengikuti pemilik/lokasi; aksi masuk dan mundur memakai posisi hasil riwayat yang sedang berlaku, bukan cache posisi awal.
+- Tambah pemeriksaan regresi di `test-bangun.js` untuk urutan rekonstruksi posisi dan larangan cache `basePosition` yang basi.
+- Commit perbaikan: `0695d6d` (renderer), `5878da9` (uji regresi).
+- **Status:** perbaikan kode sudah dikirim ke cabang `fitur/pengetahuan-3d-mainline`; CI ulang dan audit MP4 hasil baru masih menunggu. Belum dinyatakan selesai. PR #4 tetap draft; tidak ada merge atau deploy.
