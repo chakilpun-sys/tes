@@ -550,3 +550,11 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Ditambahkan tiga bentuk objek prosedural: apel (badan, tangkai, daun), pensil (badan, ujung grafit, cincin logam, penghapus), dan sendok (mangkuk dan gagang). Katalog menjadi 15 bentuk objek.
 - Tes kontrak ditambah untuk memeriksa implementasi ketiga bentuk dan posisi wajah sendok.
 - Status: perubahan menunggu tes Actions dan inspeksi hasil render; belum dinyatakan lulus secara visual.
+
+
+## Gaya Pengetahuan 3D — uji keragaman aset (22 Desember 2026)
+
+- Render run `50973963773` selesai sukses; artefak `studio-v8-3d-render-29` berhasil diunduh. MP4 57,14 detik, 1080×1920, 30 fps. Tes fondasi dan render lulus secara teknis.
+- Pemeriksaan visual menunjukkan fixture masih hanya memperlihatkan buku. Karena itu, model apel, pensil, dan sendok yang baru ditambahkan belum benar-benar diuji dalam video.
+- Fixture `contoh-naskah-3d.json` kemudian diperluas agar apel, pensil, dan sendok muncul bersama pada adegan akhir. Perubahan hanya di cabang `fitur/gaya-3d-cerita-utuh`; menunggu render baru dan audit visual.
+- Tidak ada perubahan pada `main`, produksi Satir, atau pekerjaan Dev 1.
