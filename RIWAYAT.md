@@ -601,3 +601,14 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 
 
 - 22 Des 2026 — Audit visual CI #100 (`51080555615`) selesai dan kedua MP4 berhasil dibuat (1080×1920, 30 fps). Uji interaksi 10,57 detik masih gagal secara visual: buku sulit terlihat saat berpindah tangan, gerak masuk/mundur dan blocking karakter membingungkan, serta rak/pintu saling mengganggu. Video utama tetap 57,14 detik (di bawah sasaran 60–80 detik) dan komposisi awal berulang. Perbaikan pertama dibatasi pada fixture uji: kamera didekatkan, posisi pintu dan kedua karakter dirapikan, buku genggam diperbesar moderat dari 0,28 menjadi 0,42, dan rak digeser agar jalur aksi lebih terbaca. Commit fixture: `36e106e`. **Belum diuji ulang**; jangan anggap interaksi lulus. Berikutnya render ulang dan audit. Setelah itu benahi variasi shot video utama dan target durasi secara terpisah. Tidak ada merge/deploy.
+
+
+## 22 Des 2026 — Audit CI #101 dan pembenahan ritme visual Pengetahuan 3D
+
+- CI #101 (51083095758, commit fixture 36e106e) lulus teknis; kedua MP4 berhasil dirender 1080×1920, 30 fps. Video utama 57,14 detik; uji interaksi 10,57 detik.
+- Audit visual #101: perubahan blocking fixture membuat pintu dan jalur masuk lebih terbaca, tetapi buku masih belum terlihat jelas berpindah tangan. Video utama tetap mengulang komposisi pada beberapa rangkaian kalimat; durasi belum mencapai target 60–80 detik.
+- Perbaikan mesin storyboard pada mesin3d/bangun.js: potongan lanjutan kini berganti skala shot (dekat/lebar) dan, saat tidak ada aksi eksplisit, mengalihkan fokus ke entitas lain yang relevan. Aksi yang memiliki target tetap memusatkan framing pada pelaku dan sasaran.
+- Tes regresi ditambah untuk memastikan shot lanjutan benar-benar berganti skala dan fokus.
+- Target naskah Pengetahuan 3D dinaikkan dari 130 menjadi 145 kata; fallback di pipeline/naskah.js dan panduan profil diselaraskan dengan target 60–80 detik. Tidak menambah jeda kosong untuk mengejar durasi.
+- Commit perubahan: builder ed91723, tes variasi shot 1b18a1f, profil b3c0dfc, fallback naskah 13fd7c2, tes target durasi 04b09d1.
+- Status: CI untuk perubahan variasi shot dan target durasi masih menunggu/berjalan; MP4 setelah perubahan ini belum diaudit. Uji serah-terima buku tetap belum lulus visual. Tidak ada merge ke main, deployment, atau aktivasi profil.
