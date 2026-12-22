@@ -133,3 +133,11 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 
 - Fixture render tidak lagi hanya menampilkan buku: apel, pensil, dan sendok ikut dimasukkan pada adegan akhir untuk memeriksa bentuk dan keterbacaan aset baru dalam render MP4 nyata.
 - Ini masih uji visual internal, bukan episode siap tayang. Hasilnya harus diperiksa sebelum aset dinyatakan layak.
+
+
+## Tahap kelima — lingkungan adegan (22 Desember 2026)
+- Renderer kini mendukung tiga set yang dapat dipilih melalui `lingkungan.lokasi`: `perpustakaan`, `meja`, dan `luar_ruangan`.
+- Set perpustakaan mempertahankan interior yang sudah ada; set meja menambahkan bidang meja dan kaki; set luar ruangan menambahkan kontur bukit dan pohon.
+- Prompt sutradara meminta lokasi yang sesuai dengan aksi serta kesinambungan lokasi antarkalimat. Lokasi tidak boleh berubah hanya demi variasi visual.
+- Fixture memindahkan dua adegan akhir ke set meja agar transisi lokasi dapat diuji. Ini tetap fixture internal, bukan episode siap tayang.
+- Lokasi yang tidak terdaftar ditolak oleh renderer.

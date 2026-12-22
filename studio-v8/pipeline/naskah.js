@@ -561,11 +561,12 @@ Aturan kontrak:
 8. Untuk kalimat penutur objek, objekBicara wajib menunjuk entitas objek berwajah aktif dan ada peristiwa berbicara untuk ID tersebut.
 9. Gunakan pencahayaan/latar terang-netral, bukan suasana horor. Pilih suasana musik dari: santai_ironis, upbeat_usil, tegang_lucu, sitkom, datar_dramatis.
 10. Jangan mengulang komposisi kamera atau pola cerita pada setiap kalimat.
+14. Pilih lingkungan.lokasi sesuai tempat aksi berlangsung: perpustakaan, meja, atau luar_ruangan. Pertahankan lokasi bila adegan masih di tempat yang sama; ubah hanya saat cerita benar-benar berpindah tempat. Jangan biarkan semua adegan memakai satu latar tanpa alasan.
 11. Setiap kalimat harus punya perubahan visual bermakna: aksi karakter/objek yang relevan atau gerak kamera yang jelas; hindari semua tokoh berdiri diam.
 12. Perlihatkan proses atau hubungan sebab-akibat yang sedang dijelaskan, bukan sekadar menaruh benda yang disebut di layar.
 13. Storyboard akan memotong kalimat panjang menjadi beberapa shot sekitar 3 detik; siapkan komposisi yang tetap terbaca saat framing kamera berubah.
 Kembalikan HANYA JSON dengan bentuk:
-{"judul":"...","judulSampul":"...","caption":"...","tagar":["..."],"suasana":"santai_ironis","kalimat":[{"teks":"...","penutur":"narator","arahan":{"tigaD":{"shot":"sedang","lingkungan":{"langit":"#d9e1e4"},"kamera":{"x":0,"y":3,"z":12,"fokusX":0,"fokusY":1,"fokusZ":0,"gerak":"dorong","jarak":0.6},"entitas":[{"id":"objek-utama","jenis":"objek","bentuk":"bola","warna":"#d9a441","wajah":{"aktif":true,"ekspresi":"bingung"},"posisi":{"x":0,"y":0,"z":0},"rotasi":{"x":0,"y":0,"z":0},"skala":1}],"peristiwa":[{"subjek":"objek-utama","aksi":"berbicara","waktu":{"kalimat":0,"kata":[0,2]}}],"sfx":[{"jenis":"pop","kata":[0,1],"vol":0.65,"pan":0}]}}}]}
+{"judul":"...","judulSampul":"...","caption":"...","tagar":["..."],"suasana":"santai_ironis","kalimat":[{"teks":"...","penutur":"narator","arahan":{"tigaD":{"shot":"sedang","lingkungan":{"langit":"#d9e1e4","lokasi":"perpustakaan"},"kamera":{"x":0,"y":3,"z":12,"fokusX":0,"fokusY":1,"fokusZ":0,"gerak":"dorong","jarak":0.6},"entitas":[{"id":"objek-utama","jenis":"objek","bentuk":"bola","warna":"#d9a441","wajah":{"aktif":true,"ekspresi":"bingung"},"posisi":{"x":0,"y":0,"z":0},"rotasi":{"x":0,"y":0,"z":0},"skala":1}],"peristiwa":[{"subjek":"objek-utama","aksi":"berbicara","waktu":{"kalimat":0,"kata":[0,2]}}],"sfx":[{"jenis":"pop","kata":[0,1],"vol":0.65,"pan":0}]}}}]}
 Gunakan objek wajah hanya bila cocok dengan cerita; tidak wajib.`;
   const sd = await buatTeks(p2, { json: true, suhu: 0.55, maks: 8192 });
   if (!sd.json || !Array.isArray(sd.json.kalimat)) throw new Error('Sutradara 3D tidak mengembalikan daftar kalimat');

@@ -15,7 +15,8 @@
         "tigaD": {
           "shot": "sedang",
           "lingkungan": {
-            "langit": "#dce8ec"
+            "langit": "#dce8ec",
+            "lokasi": "perpustakaan"
           },
           "kamera": {
             "x": 0,
@@ -116,7 +117,8 @@
         "tigaD": {
           "shot": "lebar",
           "lingkungan": {
-            "langit": "#e4edf0"
+            "langit": "#e4edf0",
+            "lokasi": "perpustakaan"
           },
           "kamera": {
             "x": -0.5,
@@ -236,7 +238,8 @@
         "tigaD": {
           "shot": "dekat",
           "lingkungan": {
-            "langit": "#e7ecec"
+            "langit": "#e7ecec",
+            "lokasi": "perpustakaan"
           },
           "kamera": {
             "x": 0.2,
@@ -331,7 +334,8 @@
         "tigaD": {
           "shot": "dekat",
           "lingkungan": {
-            "langit": "#f0e9d9"
+            "langit": "#f0e9d9",
+            "lokasi": "perpustakaan"
           },
           "kamera": {
             "x": 0,
@@ -417,7 +421,8 @@
         "tigaD": {
           "shot": "sedang",
           "lingkungan": {
-            "langit": "#dbe8e9"
+            "langit": "#dbe8e9",
+            "lokasi": "perpustakaan"
           },
           "kamera": {
             "x": -0.4,
@@ -490,7 +495,8 @@
         "tigaD": {
           "shot": "lebar",
           "lingkungan": {
-            "langit": "#dce9e6"
+            "langit": "#dce9e6",
+            "lokasi": "perpustakaan"
           },
           "kamera": {
             "x": 0.4,
@@ -603,7 +609,8 @@
         "tigaD": {
           "shot": "dekat",
           "lingkungan": {
-            "langit": "#e9e7df"
+            "langit": "#e9e7df",
+            "lokasi": "perpustakaan"
           },
           "kamera": {
             "x": 0,
@@ -682,7 +689,8 @@
         "tigaD": {
           "shot": "sedang",
           "lingkungan": {
-            "langit": "#e4e8e8"
+            "langit": "#e4e8e8",
+            "lokasi": "meja"
           },
           "kamera": {
             "x": -0.3,
@@ -840,7 +848,8 @@
         "tigaD": {
           "shot": "dekat",
           "lingkungan": {
-            "langit": "#dce7e7"
+            "langit": "#dce7e7",
+            "lokasi": "meja"
           },
           "kamera": {
             "x": 0,

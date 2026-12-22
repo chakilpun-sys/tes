@@ -558,3 +558,12 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Pemeriksaan visual menunjukkan fixture masih hanya memperlihatkan buku. Karena itu, model apel, pensil, dan sendok yang baru ditambahkan belum benar-benar diuji dalam video.
 - Fixture `contoh-naskah-3d.json` kemudian diperluas agar apel, pensil, dan sendok muncul bersama pada adegan akhir. Perubahan hanya di cabang `fitur/gaya-3d-cerita-utuh`; menunggu render baru dan audit visual.
 - Tidak ada perubahan pada `main`, produksi Satir, atau pekerjaan Dev 1.
+
+
+## 22 Desember 2026 — Tahap kelima 3D: variasi lingkungan
+- Renderer ditingkatkan dari satu interior tetap menjadi tiga set lingkungan eksplisit: perpustakaan, meja, dan luar ruangan. Pemilihan melalui `lingkungan.lokasi`; lokasi tidak otomatis berubah tanpa arahan sutradara.
+- Set meja berisi permukaan dan kaki meja; set luar ruangan memiliki latar bukit dan pohon. Interior perpustakaan tetap dipertahankan.
+- Prompt sutradara profil 3D diperbarui agar menentukan lokasi sesuai kebutuhan adegan dan menjaga kesinambungan tempat.
+- Fixture uji mengatur tujuh adegan di perpustakaan dan dua adegan terakhir di meja untuk memeriksa pergantian set.
+- Renderer menolak nilai lokasi yang tidak dikenal. Tes kontrak ditambah untuk ketiga set dan validasi lokasi.
+- Semua perubahan hanya pada `fitur/gaya-3d-cerita-utuh`; belum ada klaim render visual lulus sampai Actions dan MP4 diperiksa. Tidak ada perubahan ke `main`, Satir, Senter, Worker, jadwal, atau pekerjaan Dev 1.
