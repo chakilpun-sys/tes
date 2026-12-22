@@ -38,6 +38,8 @@ assert(renderer.includes("const pitaPenanda="), 'Buku harus memiliki pita penand
 assert(renderer.includes("e.jenis==='objek'&&e.bentuk==='buku'?-0.72:0"), 'Buku harus sedikit diputar agar ketebalan halaman terlihat dari kamera');
 assert(renderer.includes("cam.fov=shot==='dekat'?29:shot==='lebar'?36:32"), 'Shot lebar, sedang, dan dekat harus mengubah framing kamera');
 assert(renderer.includes('riwayatProperti.forEach'), 'Kepemilikan properti harus dipertahankan antarscene');
+assert(renderer.includes("function titikTangan(pelaku,sisi='kanan')") && renderer.includes("lengan.localToWorld(new T.Vector3(0,-1,.07))"), 'Posisi buku harus mengikuti titik telapak tangan pada rig karakter');
+assert(renderer.includes("benda.position.copy(titikTangan(pemegang,'kanan'))") && renderer.includes("const tanganTujuan=titikTangan(target,'kiri')"), 'Benda harus berpindah dari tangan pemberi ke tangan penerima');
 assert(renderer.includes('riwayatKarakter.forEach'), 'Urutan gerak karakter harus dipertahankan antarscene');
 assert(renderer.includes('statusPintu.forEach'), 'Status pintu terbuka/tertutup harus dipertahankan antarscene');
 assert(renderer.includes('new Map(s.adegan.flatMap') && renderer.includes('ev.properti||[]'), 'Event yang melintasi batas shot harus dideduplikasi agar riwayat gerak dan properti tidak diterapkan dua kali');
