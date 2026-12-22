@@ -77,6 +77,8 @@ jobs:
         run: npm install --no-save --no-audit --no-fund three puppeteer
       - name: Render fixture lengkap tanpa API dan tanpa Telegram
         run: node pipeline/produksi.js --uji
+      - name: Render demonstrasi interaksi karakter dan properti
+        run: node mesin3d/test-interaksi.js
       - name: Simpan MP4, sampul, dan metadata untuk pemeriksaan
         if: always()
         uses: actions/upload-artifact@v4
@@ -86,5 +88,6 @@ jobs:
             studio-v8/keluaran/**/*.mp4
             studio-v8/keluaran/**/*.jpg
             studio-v8/keluaran/**/*.json
+            studio-v8/keluaran/uji-interaksi-3d.mp4
           if-no-files-found: warn
           retention-days: 7
