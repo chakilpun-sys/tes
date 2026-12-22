@@ -44,6 +44,9 @@ assert(renderer.includes('new Map(s.adegan.flatMap') && renderer.includes('ev.pr
 assert(renderer.includes("target.userData.doorLeaf.rotation.y=-1.35*ease"), 'Aksi membuka harus benar-benar mengayunkan daun pintu');
 assert(renderer.includes("subject.position.lerpVectors(base,tujuan,ease)"), 'Aksi masuk harus memindahkan karakter melewati pintu');
 assert(renderer.includes("benda.position.lerpVectors(tangan,tanganTujuan,ease)"), 'Aksi menyerahkan harus memindahkan benda ke karakter penerima');
+assert(renderer.indexOf('riwayatKarakter.forEach') < renderer.indexOf('const riwayatProperti=new Map()'), 'Posisi karakter harus dihitung sebelum posisi benda mengikuti pemiliknya');
+assert(!renderer.includes('subject.userData.basePosition'), 'Aksi gerak tidak boleh memakai posisi awal yang basi setelah aksi sebelumnya selesai');
+assert((renderer.match(/const base=subject.position.clone\(\)/g)||[]).length >= 2, 'Aksi masuk dan mundur harus dimulai dari posisi hasil riwayat gerak sebelumnya');
 const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js'), 'utf8');
 assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
 assert(builderSource.includes('const peristiwaShot = peristiwa.filter(ev => ev.mulai < selesai && ev.selesai > mulai)'), 'Peristiwa harus dibatasi pada shot yang melintasi waktunya');
