@@ -332,6 +332,7 @@ allEvents.filter(ev=>Number(ev.selesai)<=t&&Array.isArray(ev.properti)).sort((a,
   else if(ev.aksi==='meletakkan')riwayatProperti.set(id,{lokasi:ev.target});
  });
 });
+riwayatProperti.forEach((status,id)=>{if(status.pemilik){const pemegang=objs.get(status.pemilik);if(pemegang?.userData.rig){const lengan=status.sisi==='kiri'?pemegang.userData.rig.armL:pemegang.userData.rig.armR;lengan.rotation.x=-.95}}});
 riwayatProperti.forEach((status,id)=>{
  const benda=objs.get(id);if(!benda)return;
  if(status.pemilik){const pemegang=objs.get(status.pemilik);if(pemegang)benda.position.copy(titikTangan(pemegang,status.sisi||'kanan'))}
