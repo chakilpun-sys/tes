@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - fitur/gaya-3d-cerita-utuh
+      - fitur/pengetahuan-3d-mainline
   workflow_dispatch:
 
 permissions:
