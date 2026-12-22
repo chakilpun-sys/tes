@@ -1,0 +1,992 @@
+{
+  "judul": "Buku Minta Dilayani",
+  "judulSampul": "BUKU JUGA PUNYA MAUNYA",
+  "caption": "Uji internal mesin 3D: humor kecil tentang cara merawat buku.",
+  "tagar": [
+    "Pengetahuan3D",
+    "UjiMesin3D"
+  ],
+  "suasana": "upbeat_usil",
+  "kalimat": [
+    {
+      "teks": "Di rak ini, ada satu buku yang merasa dirinya paling penting.",
+      "penutur": "narator",
+      "arahan": {
+        "tigaD": {
+          "shot": "sedang",
+          "lingkungan": {
+            "langit": "#dce8ec",
+            "lokasi": "perpustakaan"
+          },
+          "kamera": {
+            "x": 0,
+            "y": 3,
+            "z": 12,
+            "fokusX": 0,
+            "fokusY": 0.5,
+            "fokusZ": 0,
+            "gerak": "dorong",
+            "jarak": 0.5
+          },
+          "entitas": [
+            {
+              "id": "narator",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -1.5,
+                "y": -0.8,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0.15,
+                "z": 0
+              },
+              "skala": 0.9
+            },
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "rak",
+              "jenis": "objek",
+              "bentuk": "balok",
+              "warna": "#8b6548",
+              "posisi": {
+                "x": 0.8,
+                "y": -0.8,
+                "z": -0.35
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1.2
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "narator",
+              "aksi": "menunjuk",
+              "target": "buku",
+              "waktu": {
+                "kalimat": 0,
+                "kata": [
+                  3,
+                  5
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "ding",
+              "kata": [
+                5,
+                6
+              ],
+              "vol": 0.45
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Padahal, buku itu sering diletakkan dekat jendela, tepat di tempat matahari paling rajin mampir.",
+      "penutur": "narator",
+      "arahan": {
+        "tigaD": {
+          "shot": "lebar",
+          "lingkungan": {
+            "langit": "#e4edf0",
+            "lokasi": "perpustakaan"
+          },
+          "kamera": {
+            "x": -0.5,
+            "y": 3.2,
+            "z": 12,
+            "fokusX": 0.2,
+            "fokusY": 0.4,
+            "fokusZ": 0,
+            "gerak": "geser_kiri",
+            "jarak": 0.65
+          },
+          "entitas": [
+            {
+              "id": "narator",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -1.5,
+                "y": -0.8,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0.15,
+                "z": 0
+              },
+              "skala": 0.9
+            },
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "bingung"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "jendela",
+              "jenis": "objek",
+              "bentuk": "balok",
+              "warna": "#a9cbe2",
+              "posisi": {
+                "x": 2.1,
+                "y": 0.55,
+                "z": -0.6
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1.3
+            },
+            {
+              "id": "matahari",
+              "jenis": "objek",
+              "bentuk": "bola",
+              "warna": "#f6c65b",
+              "posisi": {
+                "x": 2.3,
+                "y": 1.35,
+                "z": -0.35
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 0.55
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "narator",
+              "aksi": "menoleh",
+              "target": "jendela",
+              "waktu": {
+                "kalimat": 1,
+                "kata": [
+                  5,
+                  8
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "whoosh",
+              "kata": [
+                7,
+                8
+              ],
+              "vol": 0.4,
+              "pan": 0.3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Hei, saya buku, bukan kerupuk yang dijemur setiap pagi!",
+      "penutur": "objek",
+      "objekBicara": "buku",
+      "arahan": {
+        "tigaD": {
+          "shot": "dekat",
+          "lingkungan": {
+            "langit": "#e7ecec",
+            "lokasi": "perpustakaan"
+          },
+          "kamera": {
+            "x": 0.2,
+            "y": 2.8,
+            "z": 10.5,
+            "fokusX": 0.8,
+            "fokusY": 0.35,
+            "fokusZ": 0,
+            "gerak": "goyang",
+            "jarak": 0.25,
+            "amplitudo": 0.035
+          },
+          "entitas": [
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "marah"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1.05
+            },
+            {
+              "id": "narator",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -1.6,
+                "y": -0.8,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0.1,
+                "z": 0
+              },
+              "skala": 0.85
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "buku",
+              "aksi": "berbicara",
+              "waktu": {
+                "kalimat": 2,
+                "kata": [
+                  0,
+                  8
+                ]
+              }
+            },
+            {
+              "subjek": "buku",
+              "aksi": "menggeleng",
+              "waktu": {
+                "kalimat": 2,
+                "kata": [
+                  4,
+                  8
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "boing",
+              "kata": [
+                0,
+                1
+              ],
+              "vol": 0.7
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Cahaya matahari yang terlalu sering mengenai kertas bisa membuat warnanya berubah dan halamannya rapuh.",
+      "penutur": "narator",
+      "arahan": {
+        "tigaD": {
+          "shot": "dekat",
+          "lingkungan": {
+            "langit": "#f0e9d9",
+            "lokasi": "perpustakaan"
+          },
+          "kamera": {
+            "x": 0,
+            "y": 3,
+            "z": 11,
+            "fokusX": 0.5,
+            "fokusY": 0.4,
+            "fokusZ": 0,
+            "gerak": "orbit",
+            "jarak": 0.5,
+            "sudut": 0.08
+          },
+          "entitas": [
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#b7a06c",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "kaget"
+              },
+              "posisi": {
+                "x": 0.7,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "matahari",
+              "jenis": "objek",
+              "bentuk": "bola",
+              "warna": "#f6c65b",
+              "posisi": {
+                "x": 2,
+                "y": 1.5,
+                "z": -0.5
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 0.6
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "buku",
+              "aksi": "terkejut",
+              "waktu": {
+                "kalimat": 3,
+                "kata": [
+                  0,
+                  4
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "glitch",
+              "kata": [
+                7,
+                8
+              ],
+              "vol": 0.35
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Kalau udara terlalu lembap, halaman juga bisa melengkung dan jamur punya kesempatan untuk tumbuh.",
+      "penutur": "narator",
+      "arahan": {
+        "tigaD": {
+          "shot": "sedang",
+          "lingkungan": {
+            "langit": "#dbe8e9",
+            "lokasi": "perpustakaan"
+          },
+          "kamera": {
+            "x": -0.4,
+            "y": 3,
+            "z": 12,
+            "fokusX": 0.3,
+            "fokusY": 0.4,
+            "fokusZ": 0,
+            "gerak": "tarik",
+            "jarak": 0.45
+          },
+          "entitas": [
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "sedih"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "tetes-air",
+              "jenis": "objek",
+              "bentuk": "bola",
+              "warna": "#73c7d9",
+              "posisi": {
+                "x": 1.8,
+                "y": -0.2,
+                "z": 0.25
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 0.35
+            }
+          ],
+          "peristiwa": [],
+          "sfx": [
+            {
+              "jenis": "tetes",
+              "kata": [
+                2,
+                3
+              ],
+              "vol": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Jadi, buku lebih aman disimpan di tempat kering, sejuk, dan jauh dari sinar matahari langsung.",
+      "penutur": "narator",
+      "arahan": {
+        "tigaD": {
+          "shot": "lebar",
+          "lingkungan": {
+            "langit": "#dce9e6",
+            "lokasi": "perpustakaan"
+          },
+          "kamera": {
+            "x": 0.4,
+            "y": 3.1,
+            "z": 12,
+            "fokusX": 0,
+            "fokusY": 0.45,
+            "fokusZ": 0,
+            "gerak": "geser_kanan",
+            "jarak": 0.55
+          },
+          "entitas": [
+            {
+              "id": "narator",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -1.4,
+                "y": -0.8,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0.1,
+                "z": 0
+              },
+              "skala": 0.9
+            },
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "rak",
+              "jenis": "objek",
+              "bentuk": "balok",
+              "warna": "#8b6548",
+              "posisi": {
+                "x": 0.8,
+                "y": -0.8,
+                "z": -0.35
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1.2
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "narator",
+              "aksi": "menunjuk",
+              "target": "rak",
+              "waktu": {
+                "kalimat": 5,
+                "kata": [
+                  4,
+                  7
+                ]
+              }
+            },
+            {
+              "subjek": "buku",
+              "aksi": "mengangguk",
+              "waktu": {
+                "kalimat": 5,
+                "kata": [
+                  0,
+                  3
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "ding",
+              "kata": [
+                7,
+                8
+              ],
+              "vol": 0.45
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Nah, akhirnya ada juga yang mengerti cara merawat saya.",
+      "penutur": "objek",
+      "objekBicara": "buku",
+      "arahan": {
+        "tigaD": {
+          "shot": "dekat",
+          "lingkungan": {
+            "langit": "#e9e7df",
+            "lokasi": "perpustakaan"
+          },
+          "kamera": {
+            "x": 0,
+            "y": 2.8,
+            "z": 10.5,
+            "fokusX": 0.8,
+            "fokusY": 0.35,
+            "fokusZ": 0,
+            "gerak": "dorong",
+            "jarak": 0.35
+          },
+          "entitas": [
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1.05
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "buku",
+              "aksi": "berbicara",
+              "waktu": {
+                "kalimat": 6,
+                "kata": [
+                  0,
+                  8
+                ]
+              }
+            },
+            {
+              "subjek": "buku",
+              "aksi": "mengangguk",
+              "waktu": {
+                "kalimat": 6,
+                "kata": [
+                  5,
+                  8
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "pop",
+              "kata": [
+                0,
+                1
+              ],
+              "vol": 0.55
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Sekarang dia minta rak khusus, lengkap dengan karpet merah dan penjaga pribadi.",
+      "penutur": "narator",
+      "arahan": {
+        "tigaD": {
+          "shot": "sedang",
+          "lingkungan": {
+            "langit": "#e4e8e8",
+            "lokasi": "meja"
+          },
+          "kamera": {
+            "x": -0.3,
+            "y": 3,
+            "z": 12,
+            "fokusX": 0.3,
+            "fokusY": 0.4,
+            "fokusZ": 0,
+            "gerak": "orbit",
+            "jarak": 0.4,
+            "sudut": 0.06
+          },
+          "entitas": [
+            {
+              "id": "narator",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -1.5,
+                "y": -0.8,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0.15,
+                "z": 0
+              },
+              "skala": 0.9
+            },
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "apel",
+              "jenis": "objek",
+              "bentuk": "apel",
+              "warna": "#d94b3d",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": -1.25,
+                "y": -0.35,
+                "z": 0.15
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "pensil",
+              "jenis": "objek",
+              "bentuk": "pensil",
+              "warna": "#e8b94e",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "bingung"
+              },
+              "posisi": {
+                "x": -0.35,
+                "y": -0.15,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "sendok",
+              "jenis": "objek",
+              "bentuk": "sendok",
+              "warna": "#b7bfc3",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": 1.75,
+                "y": -0.25,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "narator",
+              "aksi": "terkejut",
+              "waktu": {
+                "kalimat": 7,
+                "kata": [
+                  4,
+                  7
+                ]
+              }
+            },
+            {
+              "subjek": "buku",
+              "aksi": "melompat",
+              "waktu": {
+                "kalimat": 7,
+                "kata": [
+                  0,
+                  2
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "boing",
+              "kata": [
+                5,
+                6
+              ],
+              "vol": 0.5
+            }
+          ]
+        }
+      }
+    },
+    {
+      "teks": "Buku ini rupanya bukan cuma ingin dibaca, tapi juga ingin dilayani.",
+      "penutur": "narator",
+      "arahan": {
+        "tigaD": {
+          "shot": "dekat",
+          "lingkungan": {
+            "langit": "#dce7e7",
+            "lokasi": "meja"
+          },
+          "kamera": {
+            "x": 0,
+            "y": 3,
+            "z": 12,
+            "fokusX": 0.4,
+            "fokusY": 0.4,
+            "fokusZ": 0,
+            "gerak": "tarik",
+            "jarak": 0.5
+          },
+          "entitas": [
+            {
+              "id": "narator",
+              "jenis": "sosok",
+              "posisi": {
+                "x": -1.5,
+                "y": -0.8,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0.1,
+                "z": 0
+              },
+              "skala": 0.9
+            },
+            {
+              "id": "buku",
+              "jenis": "objek",
+              "bentuk": "buku",
+              "warna": "#4e6688",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "apel",
+              "jenis": "objek",
+              "bentuk": "apel",
+              "warna": "#d94b3d",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": -1.25,
+                "y": -0.35,
+                "z": 0.15
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "pensil",
+              "jenis": "objek",
+              "bentuk": "pensil",
+              "warna": "#e8b94e",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "bingung"
+              },
+              "posisi": {
+                "x": -0.35,
+                "y": -0.15,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            },
+            {
+              "id": "sendok",
+              "jenis": "objek",
+              "bentuk": "sendok",
+              "warna": "#b7bfc3",
+              "wajah": {
+                "aktif": true,
+                "ekspresi": "senang"
+              },
+              "posisi": {
+                "x": 1.75,
+                "y": -0.25,
+                "z": 0.2
+              },
+              "rotasi": {
+                "x": 0,
+                "y": 0,
+                "z": 0
+              },
+              "skala": 1
+            }
+          ],
+          "peristiwa": [
+            {
+              "subjek": "narator",
+              "aksi": "menggeleng",
+              "waktu": {
+                "kalimat": 8,
+                "kata": [
+                  5,
+                  8
+                ]
+              }
+            }
+          ],
+          "sfx": [
+            {
+              "jenis": "stempel",
+              "kata": [
+                6,
+                8
+              ],
+              "vol": 0.4
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
