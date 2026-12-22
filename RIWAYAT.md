@@ -589,3 +589,12 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 - Commit: renderer `c3f7106`, tes `8a40139`, fixture `eed531e`. CI render terbaru masih menunggu setelah perubahan ini; belum ada klaim visual berhasil.
 
 - Audit tambahan video utama dari artefak #92: durasi masih 57,14 detik (target 60–80 detik), 22 potongan adegan, tetapi 18 potongan tetap memakai lokasi perpustakaan dan banyak potongan dalam satu kalimat mengulang entitas serta komposisi yang sama. Kamera memang bergeser sedikit, namun variasi visual belum cukup terasa. Tahap berikut setelah uji interaksi: benahi pemecahan adegan di `mesin3d/bangun.js` agar tiap potongan memiliki perubahan aksi/komposisi yang bermakna, bukan hanya offset kamera; kemudian sesuaikan target durasi dan audit ulang MP4 utama.
+
+
+## 22 Des 2026 — Audit visual render #97 dan perbaikan kedalaman properti
+
+- CI #97 pada commit `7b118d9` lulus secara teknis; MP4 utama 57,14 detik dan uji interaksi 10,57 detik berhasil dirender.
+- Audit visual: video utama mulai menunjukkan variasi lokasi/objek di bagian akhir, tetapi bagian awal masih mengulang komposisi; durasi masih di bawah target 60–80 detik. Uji interaksi belum meyakinkan: buku sulit terlihat saat berpindah tangan, pintu dan karakter saling menutupi.
+- Temuan kode: titik tangan dihitung terlalu dekat dengan badan (offset Z 0,07), sehingga benda kecil yang menempel di tangan mudah tertutup torso dari sudut kamera depan.
+- Perbaikan terisolasi: offset kedalaman titik telapak tangan dan fallback diperbesar menjadi 0,28; assertion regresi diperbarui. Commit renderer `a709cce`, tes `a16769d`.
+- Status: menunggu render visual ulang. Belum menyatakan interaksi lulus. Berikutnya audit ulang buku pada tangan kanan/kiri, perpindahan ke rak, keterbacaan masuk pintu; setelah itu benahi variasi adegan dan durasi video utama. Tidak ada penggabungan/deployment.
