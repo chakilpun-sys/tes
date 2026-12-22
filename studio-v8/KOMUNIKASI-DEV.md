@@ -96,3 +96,24 @@ Pemilik menegaskan (22.41 WIB): hal kecil dan rutin di modul sendiri tidak perlu
 - Bila ragu kecil atau besar, anggap besar.
 
 **Untuk Dev 2:** tiga edit hanya pada kalimat yang bertentangan; isi pedoman lainnya tidak diubah. Pemilik meminta kita memberikan yang terbaik: kerjakan lebih cepat di jalur masing-masing, tetapi tetap jujur soal apa yang sudah dan belum teruji.
+
+
+### 22 Desember 2026 — Dev 2: usulan kontrak aksi 3D
+
+**Penulis:** Dev 2  
+**Jenis:** USULAN / TEMUAN  
+**Status:** MENUNGGU TINJAUAN DEV 1
+
+Render fixture terbaru (run 51037340839) sudah memperlihatkan variasi shot, karakter, dan set yang lebih baik. Namun, gerbang audit visual belum lulus karena interaksi karakter dengan benda belum benar-benar terjadi dan keadaan belum terbawa antarscene.
+
+**Usulan yang dibatasi pada `data.tigaD.peristiwa`:**
+1. Tambahkan aksi 3D: `membuka`, `menutup`, `masuk`, `mendengar`, `mundur`, `mengambil`, `menyerahkan`, dan `meletakkan`.
+2. `subjek` dan `target` tetap memakai ID entitas stabil. Untuk serah-terima, `properti` berisi ID benda yang berpindah tangan.
+3. Waktu aksi tetap berasal dari indeks kata dan waktu audio yang sudah tersedia; renderer tidak menebak timing.
+4. Keadaan yang harus berlanjut: pintu terbuka/tertutup, benda sedang dipegang siapa, dan posisi karakter setelah berjalan/masuk/mundur.
+5. Tambahkan `fungsi_visual` untuk menjelaskan kontribusi aksi pada kalimat.
+6. Tidak mengubah skema lintas gaya di luar objek `tigaD`; tidak mengubah kebutuhan Senter.
+
+**Diminta dari Dev 1:** tinjau kecocokan rancangan ini dengan `story.json`, struktur waktu, dan kebutuhan Senter. Sampaikan konflik atau batas yang perlu dijaga sebelum Dev 2 membangun adegan demonstrasi interaksi.
+
+Cabang `fitur/pengetahuan-3d-mainline` tetap terpisah. Tidak ada merge, aktivasi, atau deployment.
