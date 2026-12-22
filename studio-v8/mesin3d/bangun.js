@@ -221,7 +221,12 @@ function bangun(naskah, waktu, opsi = {}) {
       // Peristiwa hanya ditempel pada shot yang benar-benar melintasi waktunya.
       // Ini mencegah aksi seolah dimulai ulang pada setiap potongan kalimat.
       const peristiwaShot = peristiwa.filter(ev => ev.mulai < selesai && ev.selesai > mulai);
+      let shotVisual = shot;
       if (shotIndex > 0) {
+        // Potongan lanjutan berganti skala gambar: dekat untuk detail, lebar untuk konteks.
+        shotVisual = shotIndex % 2 === 1
+          ? (shot === 'dekat' ? 'lebar' : 'dekat')
+          : shot;
         const fokusAksi = peristiwaShot.find(ev => ev.target) || peristiwaShot[0];
         if (fokusAksi) {
           const pelaku = idEntitas.get(fokusAksi.subjek);
@@ -233,22 +238,26 @@ function bangun(naskah, waktu, opsi = {}) {
           kameraShot.fokusY = fy;
           kameraShot.x = fx + (shotIndex % 2 ? -1.15 : 1.15);
           kameraShot.z = Math.max(6, Number(kameraShot.z ?? 12) - 1.6);
-        } else {
-          kameraShot.x = Number(kameraShot.x ?? 0) + (i % 2 === 0 ? 0.72 : -0.72);
-          kameraShot.z = Math.max(6, Number(kameraShot.z ?? 12) - 0.8);
+        } else if (entitas.length > 1) {
+          // Tanpa aksi eksplisit, pindahkan fokus ke entitas berbeda agar shot bukan salinan.
+          const fokus = entitas[shotIndex % entitas.length];
+          kameraShot.fokusX = Number(fokus.posisi.x || 0);
+          kameraShot.fokusY = Number(fokus.posisi.y || 0) + 0.45;
+          kameraShot.x = kameraShot.fokusX + (shotIndex % 2 ? -0.9 : 0.9);
+          kameraShot.z = Math.max(6, Number(kameraShot.z ?? 12) + (shotVisual === 'dekat' ? -1.8 : 0.8));
         }
       }
       return {
         templat: 'scene_3d',
         mulai,
         selesai,
-        kamera: shot,
+        kamera: shotVisual,
         kalimat: [i],
         potongan: shotIndex + 1,
         jumlahPotongan: jumlahShot,
         data: {
           tigaD: {
-            shot,
+            shot: shotVisual,
             lingkungan: arahan.lingkungan || { langit: '#d9e1e4' },
             kamera: kameraShot,
             entitas,
