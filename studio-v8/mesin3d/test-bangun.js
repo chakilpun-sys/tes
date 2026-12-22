@@ -235,6 +235,7 @@ const worker3d = fs.readFileSync(require('path').join(__dirname, '../worker/work
 assert(ui3d.includes('id="bGaya3D"') && ui3d.includes("produksi({ judul: t }, $('#bGaya3D'), '3d')"), 'Profil 3D harus memiliki jalur uji gaya dari Studio');
 assert(ui3d.includes('id="bManual3D"') && ui3d.includes("'3d', 'produksi'"), 'Profil 3D harus memiliki jalur produksi reguler setelah diterima');
 assert(profil3d.includes("renderer: '3d'"), 'Profil Pengetahuan 3D harus terdaftar pada katalog profil');
+assert(profil3d.includes('targetKata: 145') && profil3d.includes('145 kata untuk durasi 60-80 detik'), 'Target kata profil Pengetahuan 3D harus selaras dengan durasi sasaran');
 assert(produksi3d.includes("prof.nama !== 'satir' && setelan.ujiGaya !== false"), 'Produksi reguler profil non-Satir harus dapat melewati jalur uji setelah diterima');
 assert(worker3d.includes("gayaDiterima:' + profil") && worker3d.includes("b.mode === 'produksi' ? 'produksi' : 'uji'"), 'Worker harus mengunci produksi reguler sampai gaya diterima');
 
