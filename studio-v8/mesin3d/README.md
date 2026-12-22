@@ -161,3 +161,12 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Dekorasi hanya menjadi bagian dari grup perpustakaan, sehingga tidak muncul pada set meja atau luar ruangan.
 - Tes kontrak memeriksa keberadaan rak latar, variasi buku, karpet, dan tanaman.
 - Tujuan tahap ini adalah memperbaiki kesan ruang dan mengurangi tampilan panggung kosong. Hasil visual tetap harus diperiksa melalui render, bukan disimpulkan dari tes kode.
+
+
+## Peningkatan visual tahap tujuh — siluet buku
+
+- Blok halaman sedikit digeser keluar dari sampul agar tepi kertas tidak seluruhnya tertutup.
+- Sudut putar buku diperbesar untuk memperlihatkan ketebalan dan sisi halaman pada kamera frontal.
+- Pita penanda merah ditambahkan sebagai ciri visual buku fisik.
+- Tes kontrak memastikan offset halaman, pita penanda, dan rotasi buku tetap ada.
+- Kualitas akhir tetap ditentukan lewat inspeksi MP4.
