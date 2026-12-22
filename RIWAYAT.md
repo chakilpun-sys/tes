@@ -554,3 +554,9 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
   - Isi: `AKUN` di worker.js dan `pipeline/akun.js` (tambah gaya = satu entri di keduanya + secret di dua workflow). Setelan, jadwal, stok, tanda hari, dan token YouTube per akun (`setelanAkun:senter`, `yt_refresh:senter`). Satir tetap memakai kunci lama tanpa akhiran. Gaya tanpa akun ditolak masuk antrean dan ditolak posting.js. Sambungan YouTube menolak kanal Satir yang salah pilih. Kunci Gemini dan halaman FB: secret berakhiran `_SENTER`; bila kunci Gemini belum diisi, kunci bersama tetap dipakai.
   - Uji: Worker lama vs baru dijalankan berdampingan dengan data tiruan, 10 skenario x 4 hari, 3.094 langkah Satir identik; permintaan posting.js Satir identik; 24 uji pengaman Sorot Misteri lolos; layar studio dicek di ukuran HP. BELUM: Worker sungguhan, sambungan akun sungguhan.
   - Kembali: `git revert -m 1 <commit gabungan>`; data KV Satir tidak diubah bentuknya.
+
+### 22 Des 2026 malam — Langkah 2: akun Sorot Misteri tersambung, uji cerita Gemini
+- Pemilik mengisi secret Facebook dan Gemini Sorot Misteri. Mode baru `cek-akun` (workflow Posting, video_id `cek-akun`) memeriksa semua sambungan TANPA memposting: YouTube dan Facebook kedua akun lolos, token halaman tanpa batas waktu.
+- Uji penuh pertama dengan kunci Gemini sendiri (run 51081475177, "Kamera Pintuku", 88 dtk): sukses, ditulis gemini-3.6-flash setelah model lain 429/503. Temuan: 7 dari 16 kalimat kaku seperti laporan; jaket, helm, sepatu, pintu terbuka, sandal hilang, dan isi rekaman ponsel salah atau tidak tergambar.
+- Perbaikan (cabang `fitur/cek-akun`): pemeriksa bahasa laporan `cekKaku` + contoh salah/benar di perintah penulis; gambar baru jaket, helm, cetakan sepatu, pintu terbuka, rak sandal kosong, rekaman di layar ponsel. 7 cerita patokan lolos pemeriksa, gambar Satir identik.
+- "Akun aktif" masih mati; belum ada posting ke Sorot Misteri.

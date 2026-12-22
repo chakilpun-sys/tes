@@ -429,6 +429,17 @@ function ratakanFase(j) {
 }
 
 /** Validator kode cerita berstruktur. Mengembalikan daftar masalah (kosong = lolos). */
+/** Bahasa laporan: benar secara tata bahasa, tapi tidak ada orang yang bercerita begitu. [pola, cara lisan] */
+const KAKU = [
+  [/\b(menandakan|menunjukkan|memperlihatkan|menampilkan|mengindikasikan)\b/i, 'sebut langsung yang terlihat (bukan "layar menunjukkan keterangan waktu jam sebelas", tapi "Di layar tertulis jam sebelas")'],
+  [/\b(keterangan waktu|notifikasi video|posisiku|keberadaan(ku|nya)?|pergerakan|kondisi|situasi|aktivitas)\b/i, 'kata laporan, ganti dengan kata sehari-hari'],
+  [/\b(tersebut|merupakan|terdapat|melakukan|dikarenakan|sehingga|berada di|adalah)\b/i, 'kata tulisan, bukan kata orang bercerita'],
+  [/\b\w+ (hitam|karet|kayu|semen|merah|putih)? ?milik(ku|nya)\b/i, 'pakai akhiran -ku atau -nya (sandalku, bukan sandal milikku)'],
+  [/\blangkah[^,.]{0,20} terdengar\b|\bterdengar berjalan/i, 'langsung bunyinya (Ada yang berjalan di dalam)'],
+  [/\bmulai ter\w+/i, 'kejadian langsung, tanpa "mulai ter-"']
+];
+const cekKaku = (kalimat) => kalimat.map((k, i) => { const x = KAKU.find(([re]) => re.test(k)); return x ? `kalimat ${i + 1} kaku seperti laporan ("${k}"): ${x[1]}` : null; }).filter(Boolean);
+
 function periksaStruktur(j, kata) {
   const m = []; const { kalimat, fase } = ratakanFase(j); const kr = (j && j.kerangka) || {};
   if (kalimat.length < 10) return ['cerita kosong atau terlalu pendek (' + kalimat.length + ' kalimat)'];
@@ -472,6 +483,7 @@ function periksaStruktur(j, kata) {
   if (!String(kr.tokoh_utama || '').trim()) m.push('kerangka.tokoh_utama kosong');
   if (Array.isArray(kr.tokoh_lain) && kr.tokoh_lain.length > 2) m.push(`tokoh lain maksimal dua (sekarang ${kr.tokoh_lain.length})`);
   if (!String(kr.konflik || '').trim()) m.push('kerangka.konflik kosong');
+  const kaku = cekKaku(kalimat); if (kaku.length >= 2) kaku.slice(0, 6).forEach((x) => m.push(x)); // satu masih wajar
   // dialog panjang: ucapan tokoh (sesudah kata ucap) maksimal 12 kata
   kalimat.forEach((k, i) => { const p = k.split(KATA_UCAP); if (p.length >= 3) { const n = katakan(p.slice(2).join(' ')).length; if (n > 12) m.push(`kalimat ${i + 1}: ucapan tokoh ${n} kata, maksimal 12`); } });
   // perkiraan durasi narator cerita (±1,8 kata/dtk termasuk jeda, terukur 19 Des): 85-130 dtk
@@ -496,6 +508,10 @@ Kerjakan dalam SATU jawaban, urut:
 2. "fase": cerita ±${kata} kata (${kata - 10} sampai ${kata + 10}, jangan lebih), dibagi enam fase berurutan dengan anggaran kata:
 ${anggaran}
    Tiap fase berisi "kalimat" (tiap kalimat maksimal 15 kata). Petunjuk harus terasa biasa saat pertama muncul, bukan diberi tanda.
+   Tulis seperti orang bercerita ke temannya di warung, bukan seperti laporan. Selipkan kata sambung lisan seperlunya (padahal, tapi, terus, pas, waktu itu). Bandingkan:
+   SALAH: Rekaman layar menunjukkan keterangan waktu jam sebelas malam tepat. BENAR: Di videonya tertulis jam sebelas. Padahal sekarang jam sebelas kurang.
+   SALAH: Sandal karet milikku di depan pintu sudah hilang. BENAR: Sandalku tidak ada di depan pintu.
+   SALAH: Langkah sepatu terdengar berjalan dari dalam ruang tamu. BENAR: Dari dalam, ada yang berjalan. Pakai sepatu.
 3. "judul": dua sampai empat kata dari benda atau aturan inti, muncul minimal dua kali di cerita. "hookLayar": 3 sampai 8 kata untuk tulisan besar di layar pada detik pertama, isinya larangan atau kejanggalan paling aneh (contoh bentuk: Jangan hitung orang di pos ronda), jangan membocorkan akhir. "caption": satu kalimat yang membuat orang ingin berkomentar, tanpa membocorkan akhir.
 4. "periksa": nilai ceritamu sendiri dengan jujur, 0-2 per kriteria, beserta alasan satu kalimat:
    hook (kalimat pertama memancing), koherensi (sebab-akibat rapi, tidak ada yang tiba-tiba atau hilang), eskalasi (makin dekat dan makin besar), klimaks (puncak jelas dan menakutkan), twist (menjelaskan ulang kejadian dengan petunjuk yang sudah ditanam).
@@ -600,4 +616,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { cekKaku, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };

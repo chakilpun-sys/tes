@@ -10,7 +10,7 @@ const K = (s) => new RegExp('(?<![a-z])(' + s + ')(ku|mu|nya)?(?![a-z])', 'gi');
 const BENDA = [
   ['denah', K('denah')], ['tulisan', K('tulisan|label|catatan|surat|kertas')], ['foto', K('foto|album|potret')], ['kaset', K('kaset|tape|perekam')], ['kabel', K('kabel')],
   ['ponsel', K('ponsel|hp|handphone|menelepon|layar|memotret')], ['telepon', K('telepon|telpon')], ['lift', K('lift')], ['tangga', K('tangga')], ['gedung', K('gedung|kantor|apartemen')],
-  ['motor', K('motor|ojek|jok|spion|helm')], ['mobil', K('mobil|taksi|truk|bus|angkot')], ['pagar', K('pagar|gerbang')],
+  ['helm', K('helm')], ['jaket', K('jaket|jas hujan|mantel')], ['motor', K('motor|ojek|jok|spion')], ['mobil', K('mobil|taksi|truk|bus|angkot')], ['pagar', K('pagar|gerbang')],
   ['pintu', /(?<![a-z])(pintu(?! lift)|gagang(?! tele?pon)|kunci|diketuk|mengetuk|ketukan)(ku|mu|nya)?(?![a-z])/gi], ['teras', K('teras|beranda')], ['rumah', K('rumah|kos|kosan|penginapan|losmen|vila|gubuk')],
   ['sandal', K('sandal')], ['jejak', K('langkah|jejak|sepatu')], ['lampu', K('lampu|teplok|lilin|senter')], ['cermin', K('cermin|kaca')], ['jendela', K('jendela|gorden')],
   ['lorong', K('lorong|koridor|gang|jalan pulang|di jalan')], ['tangan', K('tangan|jari|telapak')], ['mata', /(?<![a-z])mata (merah|menyala|itu)(?![a-z])/gi], ['sumur', K('sumur|timba|menimba')],
@@ -48,10 +48,18 @@ function kenaliBenda(teks, ctx) {
   if (ada('telepon') || ada('lift') || ada('ponsel')) b = b.filter((x) => x.jenis !== 'lampu' && !(x.jenis === 'cermin' && /kaca/i.test(teks)));
   if (ada('kabel')) b = b.filter((x) => x.jenis === 'kabel');
   if (ada('sandal') || ada('foto')) b = b.filter((x) => !['dipan', 'jejak'].includes(x.jenis));
+  if (/pintu kamar/i.test(teks) && ada('pintu')) b = b.filter((x) => x.jenis !== 'dipan');
   if (/depan kamar|kamar sebelah|kamarku/i.test(teks)) b.forEach((x) => { if (x.jenis === 'dipan') x.jenis = 'pintu'; });
   b = b.filter((x, i) => b.findIndex((y) => y.jenis === x.jenis) === i);
   const num = new RegExp(NA + ' (pasang|bayangan|gelas)', 'i').exec(teks); const n = num && ANGKA[num[1].toLowerCase()];
   b.forEach((x) => { if (x.jenis === 'sandal' && n > 2 && /pasang/i.test(num[2])) x.pasang = Math.min(7, n); if (x.jenis === 'gelas' && n && /gelas/i.test(num[2])) x.n = Math.min(7, n); });
+  // rincian yang disebut kalimat: pintu terbuka, sandal hilang, cetakan sepatu, isi rekaman di layar ponsel
+  b.forEach((x) => {
+    if (x.jenis === 'pintu' && /pintu[^,.]{0,28}(?<!tidak |tak |belum )(?<![a-z])(terbuka|membuka|renggang)|(?<![a-z])(membuka|membukakan|celah) pintu/i.test(teks)) x.buka = true;
+    if (x.jenis === 'sandal' && /sandal[^,.]{0,40}(hilang|tidak ada|lenyap)/i.test(teks)) x.kosong = true;
+    if (x.jenis === 'jejak' && /sepatu|boot/i.test(teks)) x.sepatu = true;
+    if (x.jenis === 'ponsel' && /(?<![a-z])(video(nya)?|rekaman(nya)?|kamera|cctv|layar)/i.test(teks) && !/notifikasi|panggilan|pesan|nomor|nama/i.test(teks)) x.isi = /(?<![a-z])(aku|\w+ku|sosok|orang|dia|seseorang)(?![a-z])/i.test(teks.replace(/(ponsel|pintu|hp|kamera)ku/gi, '')) ? 'sosok' : 'pintu';
+  });
   if (n > 2 && /bayangan/i.test(num[2])) b = b.map((x) => (x.jenis === 'bayangan' ? { jenis: 'kelompok', n: Math.min(7, n), m: x.m, bayang: true } : x));
   return b;
 }
@@ -105,7 +113,7 @@ function sutradarai(kalimat) {
       const o = { jenis: b.jenis, x: pos[q], y: 0.5 };
       if (b.jenis === 'penjaga') { o.bentuk = b.bentuk || 'lelaki'; o.pose = q === 0 || !berdua || daftar[0].jenis !== 'penjaga' ? (pose || ['berdiri', 'menoleh', 'beku'][i % 3]) : 'berdiri'; o.skala = berdua ? 0.98 : shot === 'dekat' ? 1.6 : 1.3; if (o.x > 0.5) o.balik = true; }
       else o.skala = berdua ? 0.9 : shot === 'dekat' ? 1.45 : shot === 'lebar' ? 1.2 : 1.32;
-      ['jam', 'pasang', 'n', 'bayang'].forEach((f) => { if (b[f] != null) o[f] = b[f]; });
+      ['jam', 'pasang', 'n', 'bayang', 'buka', 'kosong', 'sepatu', 'isi'].forEach((f) => { if (b[f] != null) o[f] = b[f]; });
       return o;
     });
     // cahaya: arahan tiap kalimat (naskah manual) > fase cerita > usulan AI per bagian > letak kalimat
