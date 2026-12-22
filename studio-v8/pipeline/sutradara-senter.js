@@ -62,6 +62,7 @@ function kenaliBenda(teks, ctx) {
   // rincian yang disebut kalimat: pintu terbuka, sandal hilang, cetakan sepatu, isi rekaman di layar ponsel
   b.forEach((x) => {
     if (x.jenis === 'pintu' && /pintu[^,.]{0,28}(?<!tidak |tak |belum )(?<![a-z])(terbuka|membuka|renggang)|(?<![a-z])(membuka|membukakan|celah) pintu/i.test(teks)) x.buka = true;
+    if (x.jenis === 'sandal' && x.pasang == null && !/rak sandal/i.test(teks) && (/satu pasang|sepasang/i.test(teks) || /sandal(ku|nya| (hitam|merah|putih|biru|kecil|itu|milik|asing|basah|jepit))/i.test(teks))) x.pasang = 1; // satu pasang tertentu, bukan deretan
     if (x.jenis === 'sandal' && /sandal[^,.]{0,40}(hilang|tidak ada|lenyap)/i.test(teks)) x.kosong = true;
     if (x.jenis === 'jejak' && /sepatu|boot/i.test(teks)) x.sepatu = true;
     if (x.jenis === 'ponsel' && /(?<![a-z])(video(nya)?|rekaman(nya)?|kamera|cctv|layar)/i.test(teks) && !/notifikasi|panggilan|pesan|nomor|nama/i.test(teks)) x.isi = /(?<![a-z])(aku|\w+ku|sosok|orang|dia|seseorang)(?![a-z])/i.test(teks.replace(/(ponsel|pintu|hp|kamera)ku/gi, '')) ? 'sosok' : 'pintu';
