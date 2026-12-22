@@ -291,7 +291,7 @@ function ratakanCerita(n, prof) {
   });
   if (kalimat.length < 8) throw new Error('Cerita terlalu pendek (' + kalimat.length + ' kalimat)');
   if (kalimat.length > 34) { kalimat.length = 34; catatan.push('kalimat dipotong ke 34'); }
-  if (prof.visual === 'senter') require('./kejadian').lengkapiAksi(kalimat); // kejadian dari teks bila penulis tidak menyebutkan (semua jalur naskah)
+  if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(kalimat); require('./naskah-manual').perkaya(kalimat); } // kejadian dari teks bila penulis tidak menyebutkan (semua jalur naskah)
   n.kalimat = kalimat; delete n.bagian;
   n.tagar = Array.from(new Set([prof.tagarWajib, ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
   const akh = prof.akhiranJudul.replace(/^\s*\|\s*/, '');

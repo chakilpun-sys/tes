@@ -11,6 +11,8 @@
 const KEJADIAN = {
   ketuk: { awalan: 0.55, bunyi: 1.15 },
   getar: { awalan: 0.35, bunyi: 1.3 },
+  dering: { awalan: 0.35, bunyi: 2.0 },
+  denting: { awalan: 0.3, bunyi: 1.1 },
   berhenti: { awalan: 0.5, bunyi: 1.45 }
 };
 const CELAH_AKHIR = 0.3; // napas sesudah bunyi sebelum narator lanjut
@@ -30,17 +32,19 @@ function aksiKalimat(teks) {
   const kaset = /(kaset|tape|perekam|rekaman|pita)/i.test(t);
   if (kaset && /(berhenti|mati|padam)/i.test(t) && !TIDAK(/(berhenti|mati)/).test(t)) a.push({ jenis: 'berhenti', benda: 'kaset', kata: idx(/(berhenti|mati|padam)/i) });
   else if (kaset && /(berbunyi|menyala|memutar|berputar)/i.test(t) && !TIDAK(/(berbunyi|menyala)/).test(t)) a.push({ jenis: 'getar', benda: 'kaset', kata: idx(/(berbunyi|menyala|memutar|berputar)/i) });
+  else if (/tele?pon/i.test(t) && !/(ponsel|\bhp\b)/i.test(t) && /(berdering|berbunyi|\bdering)/i.test(t) && !TIDAK(/(berdering|berbunyi)/).test(t)) a.push({ jenis: 'dering', benda: 'telepon', kata: idx(/(berdering|berbunyi|^dering)/i) });
+  else if (/\blift\b/i.test(t) && /(denting|berbunyi|\bbel\b)/i.test(t) && !TIDAK(/(berdenting|berbunyi)/).test(t)) a.push({ jenis: 'denting', benda: 'lift', kata: idx(/(denting|berbunyi|^bel$)/i) });
   else if (/(ponsel|hp|telepon|telpon)/i.test(t) && /(getar|berdering|berbunyi)/i.test(t) && !TIDAK(/(getar|berdering|berbunyi)/).test(t)) a.push({ jenis: 'getar', benda: 'ponsel', kata: idx(/(getar|berdering|berbunyi)/i) });
   return a;
 }
 
 /** Isi aksi tiap kalimat dari teks bila Gemini/penulis tidak menyebutkannya. Mengubah array di tempat. */
 function lengkapiAksi(kalimat, anggaran = 11) {
-  kalimat.forEach((k) => { if (!Array.isArray(k.aksi) || !k.aksi.length) k.aksi = aksiKalimat(k.teks); });
+  kalimat.forEach((k) => { const dariTeks = aksiKalimat(k.teks); if (dariTeks.length || !Array.isArray(k.aksi)) k.aksi = dariTeks; });
   return batasiKejadian(kalimat, anggaran);
 }
 
-const PRIORITAS = { berhenti: 3, ketuk: 3, getar: 1 };
+const PRIORITAS = { berhenti: 3, ketuk: 3, dering: 3, denting: 2, getar: 1 };
 /**
  * Anggaran jeda: tiap kejadian menambah jeda hening di video. Terlalu banyak membuat video melewati batas durasi dan
  * membosankan. Yang dipertahankan: prioritas tertinggi dulu (kaset berhenti, ketukan), sisanya sampai anggaran (detik) habis.

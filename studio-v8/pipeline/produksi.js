@@ -207,7 +207,7 @@ async function main() {
       await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video uji gaya terkirim ke Telegram', video: meta });
       const tombol = [[{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '🔁 Revisi', callback_data: 'g:revisi:' + id }], [{ text: '✅ Terima gaya ini', callback_data: 'g:terima:' + id }]];
       const teks = `🧪 <b>Uji gaya: ${kirim.esc(prof.label)}</b>\n${kirim.esc(meta.judul)}\n💡 ${kirim.esc(topik.judul)}\n⏱ ${meta.durasi} dtk\n\n👎 hapus • 🔁 buat ulang dengan naskah baru • ✅ terima`;
-      const r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol });
+      let r = null; try { r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol }); } catch (e) { console.warn('[telegram] kirim video gagal:', e.message); } // video sudah aman di gudang: jangan gagalkan job
       if (!r) await kirim.pesanTelegram(teks + '\n(video gagal dikirim ke Telegram, tonton di studio)', tombol);
       log('SELESAI (uji gaya)');
       return;
