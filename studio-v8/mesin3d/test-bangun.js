@@ -11,6 +11,10 @@ assert(renderer.includes('const buatLengan='), 'Karakter harus memiliki rig leng
 assert(renderer.includes('rig.eyes.forEach'), 'Karakter harus memiliki kedipan mata deterministik');
 assert(renderer.includes("sc.background=new T.Color('#d9e1e4')"), 'Latar bawaan harus terang dan netral, bukan gelap seperti profil horor');
 assert(renderer.includes("const ruang=new T.Group()"), 'Renderer harus memiliki set interior yang dapat diaktifkan sesuai isi adegan');
+assert(renderer.includes("const rakLatar=new T.Group()"), 'Perpustakaan harus memiliki rak buku latar untuk memberi kedalaman ruang');
+assert(renderer.includes("const warnaBukuLatar="), 'Rak latar harus berisi buku dengan variasi warna dan tinggi');
+assert(renderer.includes("const karpet=new T.Mesh"), 'Set perpustakaan harus memiliki elemen lantai yang memberi skala dan kedalaman');
+assert(renderer.includes("const tanamanMat="), 'Set perpustakaan harus memiliki dekorasi tanaman untuk menghindari latar kosong');
 assert(renderer.includes("ruang.visible=lokasi==='perpustakaan'"), 'Set perpustakaan harus dapat dipilih dari arahan lingkungan');
 assert(renderer.includes("meja.visible=lokasi==='meja'"), 'Set meja harus dapat dipilih dari arahan lingkungan');
 assert(renderer.includes("luar.visible=lokasi==='luar_ruangan'"), 'Set luar ruangan harus dapat dipilih dari arahan lingkungan');
