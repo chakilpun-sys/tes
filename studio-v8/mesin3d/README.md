@@ -152,3 +152,12 @@ Mode `--uji` memakai fixture `contoh/contoh-naskah-3d.json` dan tidak membutuhka
 - Shot lanjutan memusatkan kamera pada pelaku dan sasaran peristiwa, bukan sekadar menggeser kamera dengan offset tetap. Bila tidak ada peristiwa bertarget, framing bergeser secara bergantian agar tidak identik.
 - Tes kontrak memeriksa pembatasan peristiwa per-shot dan perubahan fokus kamera.
 - Ini perbaikan fondasi penyutradaraan, belum menyelesaikan mutu episode. Render baru dan audit video tetap wajib.
+
+
+## Peningkatan visual tahap enam — kedalaman lingkungan perpustakaan
+
+- Set perpustakaan kini memiliki rak latar dengan buku-buku beragam warna dan tinggi, bukan dinding kosong.
+- Karpet memberi bidang dan skala pada lantai; tanaman pot menambah lapisan kedalaman di sisi ruangan.
+- Dekorasi hanya menjadi bagian dari grup perpustakaan, sehingga tidak muncul pada set meja atau luar ruangan.
+- Tes kontrak memeriksa keberadaan rak latar, variasi buku, karpet, dan tanaman.
+- Tujuan tahap ini adalah memperbaiki kesan ruang dan mengurangi tampilan panggung kosong. Hasil visual tetap harus diperiksa melalui render, bukan disimpulkan dari tes kode.
