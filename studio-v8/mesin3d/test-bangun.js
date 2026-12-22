@@ -40,7 +40,7 @@ assert(renderer.includes("cam.fov=shot==='dekat'?29:shot==='lebar'?36:32"), 'Sho
 assert(renderer.includes('riwayatProperti.forEach'), 'Kepemilikan properti harus dipertahankan antarscene');
 assert(renderer.includes("function titikTangan(pelaku,sisi='kanan')") && renderer.includes("lengan.localToWorld(new T.Vector3(0,-1,.28))"), 'Posisi buku harus mengikuti titik telapak tangan pada rig karakter');
 assert(renderer.includes("benda.position.copy(titikTangan(pemegang,status.sisi||'kanan'))") && renderer.includes("{pemilik:ev.target,sisi:'kiri'}"), 'Setelah serah-terima, benda harus tetap berada di tangan kiri penerima');
-assert(renderer.includes("if(subject.userData.rig)subject.userData.rig.armR.rotation.z=-.85*ease;const tangan=titikTangan(subject,'kanan')") && renderer.includes("if(target.userData.rig)target.userData.rig.armL.rotation.z=.75*ease;const tangan=titikTangan(subject,'kanan')"), 'Pose lengan harus diperbarui sebelum posisi telapak tangan dihitung');
+assert(renderer.includes("if(subject.userData.rig)subject.userData.rig.armR.rotation.x=-.95*ease;const tangan=titikTangan(subject,'kanan')") && renderer.includes("if(target.userData.rig)target.userData.rig.armL.rotation.x=-.95*ease;const tangan=titikTangan(subject,'kanan')"), 'Lengan kedua karakter harus menjangkau ke depan saat serah-terima');
 assert(renderer.includes('riwayatKarakter.forEach'), 'Urutan gerak karakter harus dipertahankan antarscene');
 assert(renderer.includes('statusPintu.forEach'), 'Status pintu terbuka/tertutup harus dipertahankan antarscene');
 assert(renderer.includes('new Map(s.adegan.flatMap') && renderer.includes('ev.properti||[]'), 'Event yang melintasi batas shot harus dideduplikasi agar riwayat gerak dan properti tidak diterapkan dua kali');
@@ -55,7 +55,7 @@ const builderSource = fs.readFileSync(require('path').join(__dirname, 'bangun.js
 assert(builderSource.includes('Math.ceil(durasiKalimat / 3.2)'), 'Kalimat panjang harus dipecah menjadi shot visual sekitar tiga detik');
 assert(builderSource.includes('const peristiwaShot = peristiwa.filter(ev => ev.mulai < selesai && ev.selesai > mulai)'), 'Peristiwa harus dibatasi pada shot yang melintasi waktunya');
 assert(builderSource.includes('const fokusAksi = peristiwaShot.find(ev => ev.target) || peristiwaShot[0]'), 'Framing shot lanjutan harus mengikuti pelaku dan sasaran aksi');
-assert(builderSource.includes("shotVisual = shotIndex % 2 === 1") && builderSource.includes("shot: shotVisual"), 'Potongan lanjutan harus mengganti skala shot, bukan hanya menggeser kamera');
+assert(builderSource.includes("shotVisual = aksiInteraksi ? shot") && builderSource.includes("shotIndex % 2 === 1") && builderSource.includes("shot: shotVisual"), 'Shot aksi interaksi harus menjaga framing agar perpindahan properti terlihat');
 assert(builderSource.includes('const fokus = entitas[shotIndex % entitas.length]'), 'Shot tanpa aksi harus memindahkan fokus ke entitas yang berbeda');
 const audioSource = fs.readFileSync(require('path').join(__dirname, '../pipeline/audio.js'), 'utf8');
 for (const nama of Object.keys(katalog.sfx)) {
