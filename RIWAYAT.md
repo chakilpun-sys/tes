@@ -590,3 +590,12 @@ Profil dan jalur produksi 3D sudah dikodekan pada branch eksperimen `fitur/gaya-
 - Tes kontrak ditambahkan untuk memastikan elemen lingkungan tersebut tetap tersedia.
 - Perubahan hanya pada cabang `fitur/gaya-3d-cerita-utuh`; belum menyentuh `main`, produksi Satir, maupun pekerjaan Dev 1.
 - Status: kode dan catatan sudah dikirim; menunggu uji fondasi, render, dan audit visual.
+
+
+## 22 Desember 2026 — tahap tujuh visual 3D: siluet buku
+
+- Audit render 38 memperlihatkan buku masih menyerupai kotak berwajah karena sisi halaman tertutup sampul dari sudut kamera.
+- Blok halaman digeser sedikit keluar, sudut rotasi buku diperbesar, dan pita penanda merah ditambahkan.
+- Tes kontrak diperbarui untuk mengunci tiga detail tersebut.
+- Perubahan hanya di cabang eksperimen 3D; belum ada penggabungan ke produksi.
+- Status: menunggu tes fondasi dan render ulang pada commit terbaru.
