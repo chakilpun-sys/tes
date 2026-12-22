@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process')
 const {bangun}=require('./bangun');
 const kalimat=['Budi membuka pintu dan masuk ke rumah.','Budi mendengar suara, mundur, mengambil buku, menyerahkan kepada teman, lalu teman meletakkan buku di rak.'];
 const rentang=[],kata=[];let t=0;
-kalimat.forEach((teks,i)=>{const token=teks.split(/\\s+/),mulai=t,selesai=t+token.length*.48;rentang.push({mulai,selesai});token.forEach((w,j)=>kata.push({w,kalimat:i,mulai:mulai+j*.48,selesai:mulai+j*.48+.4,penutur:'narator'}));t=selesai});
+kalimat.forEach((teks,i)=>{const token=teks.split(/\s+/),mulai=t,selesai=t+token.length*.48;rentang.push({mulai,selesai});token.forEach((w,j)=>kata.push({w,kalimat:i,mulai:mulai+j*.48,selesai:mulai+j*.48+.4,penutur:'narator'}));t=selesai});
 const entitasAwal=[
 {id:'budi',jenis:'sosok',posisi:{x:-1.25,y:-.8,z:.3},skala:.9},
 {id:'teman',jenis:'sosok',posisi:{x:1.05,y:-.8,z:.25},skala:.9},
