@@ -101,8 +101,8 @@ const luar=new T.Group();sc.add(luar);
 const bukitMat=new T.MeshStandardMaterial({color:0x83a77b,roughness:1});
 for(const [x,y,z,sx,sy,sz] of [[-5,-1.45,-5,5,1.8,1.4],[1,-1.6,-7,6,2.1,1.5],[7,-1.5,-5,4,1.6,1.3]]){const bukit=new T.Mesh(new T.SphereGeometry(1,24,16),bukitMat);bukit.position.set(x,y,z);bukit.scale.set(sx,sy,sz);luar.add(bukit)}
 const pohonLuar=new T.Group();pohonLuar.position.set(-3,-.3,-3);luar.add(pohonLuar);
-const batangLuar=new T.Mesh(new T.CylinderGeometry(.16,.23,2.5,10),mat.wood);batangLuar.position.y=-.35;pohonLuar.add(batangLuar);
-for(const [x,y,z,s] of [[0,1,0,1.05],[-.55,.65,0,.75],[.55,.65,.05,.78]]){const daunLuar=new T.Mesh(new T.SphereGeometry(s,18,14),mat.leaf);daunLuar.position.set(x,y,z);pohonLuar.add(daunLuar)}
+const batangLuar=new T.Mesh(new T.CylinderGeometry(.16,.23,2.5,10),new T.MeshStandardMaterial({color:0x805033,roughness:.9}));batangLuar.position.y=-.35;pohonLuar.add(batangLuar);
+for(const [x,y,z,s] of [[0,1,0,1.05],[-.55,.65,0,.75],[.55,.65,.05,.78]]){const daunLuar=new T.Mesh(new T.SphereGeometry(s,18,14),new T.MeshStandardMaterial({color:0x294f37,roughness:1}));daunLuar.position.set(x,y,z);pohonLuar.add(daunLuar)}
 meja.visible=false;luar.visible=false;
 const mat={wood:new T.MeshStandardMaterial({color:0x805033}),leaf:new T.MeshStandardMaterial({color:0x294f37}),rope:new T.MeshStandardMaterial({color:0xc6a16b}),gold:new T.MeshStandardMaterial({color:0xd9ad55,metalness:.5,roughness:.3}),lamp:new T.MeshStandardMaterial({color:0xffc45b,emissive:0xff8b24,emissiveIntensity:1.4}),shadow:new T.MeshStandardMaterial({color:0x171b29}),door:new T.MeshStandardMaterial({color:0x573522})};
 const objs=new Map();
