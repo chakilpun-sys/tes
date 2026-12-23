@@ -782,3 +782,16 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 
 **Menunggu penilaian pemilik**: video Ayah Sudah Pulang dan Klakson Bapak di Telegram.
 **Belum teruji**: produksi lewat stok otomatis (autopilot) di mesin sungguhan; label "Lanjutan" dan "Tamat" di video jadi (baru di bingkai uji); perapian urutan series dengan video sungguhan.
+
+## 24 Des 2026 04.46–05.00 WIB — sesi baru mengambil alih jadwal; riset 3D Pojok Bersuara (belum ada kode yang diubah)
+
+- **Jadwal diambil alih**: tiga jadwal sesi lama dihapus sesudah penggantinya dibuat. Yang baru: `trig_01G3fuMfNZXfVgpEeMgEaUpB` (cek Satir, 24 Des 06.25), `trig_01J57ptyU13YB5vJNXUJmUgW` (produksi Senter, 24 Des 15.12; ayah-pulang dan klakson tidak diulang), `trig_01BG4UZQuH1y7zVD7iaTeD9X` (retensi Satir, 3 Jan 16.07). Jadwal Petualangan Pintar tidak disentuh.
+- **Riset kanal benda bicara** (angka dilihat langsung 24 Des, bisa berubah):
+  - YouTube Sambatan Benda AI: 7,04 ribu pelanggan, 57 video. Dari 45 Shorts yang tampil, nilai tengah ±25 ribu tayangan pada 37 yang lebih lama, tetapi ±1,35 ribu pada 8 terbaru. Tertinggi 90 ribu (benda kamar mandi). Judulnya kebanyakan kumpulan "7 benda protes".
+  - TikTok bendabicara1 (benda marah, "bagian 2-6"): 2.226 pengikut. TikTok bendabicara.objecttalk (keluarga tetap: anak, Papa, Mama; benda ikut bicara; ada series 21 bagian): 17,6 ribu pengikut. Jumlah tayangan per video tidak terbaca.
+  - Hasil pencarian YouTube Indonesia lain: umumnya di bawah 40 ribu tayangan.
+  - Luar negeri: Fruit Love Island (tokoh buah tetap, drama bersambung) 3 juta pengikut dalam 9 hari, rata-rata 10 juta per episode, tetapi banyak dikritik dan sebagian episodenya dihapus TikTok. Zack D. Films (3D fakta) 27,8 juta pelanggan; video terbesarnya 31 detik, satu pertanyaan, selesai begitu terjawab.
+  - Halaman "format viral" lain berasal dari penjual alat AI dan tidak menyebut kanal; tidak dipakai sebagai bukti.
+- **Belum bisa**: menonton video pesaing (pemutar YouTube menolak, daftar video TikTok tidak termuat). Jadi naskah, tempo, dan suara pesaing BELUM dibedah; yang terbandingkan baru angka, bentuk isi, dan gambar sampul.
+- **Milik kita (Bantal, 32,5 dtk, 12 gambar contoh)**: tokoh berdiri di tengah bicara hampir sepanjang video; ekspresi lembut; seperempat bawah layar lantai kosong; bantal tidak langsung dikenali sebagai bantal; tampilannya terasa untuk balita padahal sasarannya umum; perbuatan salah si manusia tidak pernah diperagakan.
+- **USUL (menunggu setuju pemilik, belum dibangun)**: serumah dengan penghuni tetap, bukan benda baru tiap video. Tiap episode: manusia berbuat salah -> benda bereaksi dan berdebat (dua suara) -> satu fakta diperagakan -> akhir lucu. Dimulai satu episode contoh yang ditulis Claude, seperti cara Senter.
