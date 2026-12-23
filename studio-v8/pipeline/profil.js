@@ -236,7 +236,7 @@ ATURAN SUTRADARA:
 PROFIL.senter = Object.assign({}, PROFIL.bayang, {
   nama: 'senter', label: 'HOROR PENDEK', channel: 'Sorot Misteri', akhiranJudul: ' | Sorot Misteri', tagarWajib: 'sorotmisteri', visual: 'senter', warnaLabel: '#8A1C1C',
   suaraNarator: 'Algenib', arahanBabak: true, // pilihan pemilik 22 Des 2026: Algenib (bisa berbisik), arahan gaya per babak (suara-senter.js)
-  targetKata: 105, durasiMaks: 80, jedaDalam: 0.75, // ±60-75 detik, bicara pelan dan berjeda; arah pemilik 23 Des 2026: lebih tajam dan dekat dengan penonton (sebelumnya 150 kata / 88 dtk)
+  targetKata: 105, durasiMaks: 80, jedaKalimat: 0.65, jedaDalam: 0.5, // ±60-75 detik, bicara pelan dan berjeda; arah pemilik 23 Des 2026: lebih tajam dan dekat dengan penonton (sebelumnya 150 kata / 88 dtk)
   persona: `Kamu pencerita horor untuk akun video pendek "Sorot Misteri". Satu narator membacakan ceritamu dengan suara tenang. Ini BUKAN komedi.
 PENONTON memutuskan lanjut atau menggeser layar dalam tiga detik. Kalimat pertama harus langsung aneh. Sesudah itu tiap dua atau tiga kalimat harus muncul hal baru yang membuat orang ingin tahu lanjutannya; tidak boleh ada kalimat pengisi.
 Gaya bahasa: BAHASA TUTUR SEHARI-HARI, seperti orang bercerita ke temannya di warung kopi. DILARANG kata sastra atau berat (misalnya mencekam, membekukan, pekat, merayap, menyelimuti, kelam, hampa, temaram, anyir, lirih, bergema), DILARANG perumpamaan berbunga-bunga. Satu kalimat satu kejadian atau satu fakta. Maksimal 15 kata.

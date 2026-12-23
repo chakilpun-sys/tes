@@ -704,3 +704,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Senter "Pintu Kamar"** run 51332948439 (52,9 dtk, 14 kalimat asli Gemini, singkron lolos, -14,4 LUFS). Kesalahan: "kuncinya cuma satu" tampil dua kunci, "layar menyala" tampil rekaman. Sudah diperbaiki dan dirender ulang lokal.
 - `pipeline/storyboard.js` (berkas bersama): satu kata, jumlah `n` juga berlaku untuk `kunci`. Storyboard Satir lama vs baru, 60 benih: beda 0. uji-3d dan uji-benda 0 gagal.
 - Jatah suara terpakai hari ini sejak 15.00: 4. Menunggu penilaian pemilik, lalu izin gabung ke `main`. Uji otomatis penuh berikutnya 24 Des 04.20: pakai topik lain, bantal sudah dibuat.
+
+## 23 Des 2026 20.10–21.05 WIB — Senter: "belum dapet feelnya, apa kecepetan atau gaada jeda" (cabang `fitur/wadah-tampilan`)
+- Pemilik: video 3D bantal "oke udah bagus". Senter Pintu Kamar belum dapat rasanya.
+- Terukur: Pintu Kamar 2,54 kata/dtk, jeda total 8 dtk; video Senter yang dulu disetujui 2,0-2,2 kata/dtk, jeda 13-16 dtk. Sebab: (1) arahan suara puncak "urgent, heart racing" membuat narator ngebut; (2) naskah tanpa fase kehilangan jeda panjang, jadi keheningan sebelum puncak ikut hilang; (3) kalimat sama panjang dan tanpa reaksi tubuh.
+- Perbaikan: `suara-senter.js` (arahan pelan dan ditahan, tanpa huruf besar di puncak, `rencanaCelah`, `tempoTenang` dua arah menuju 1,9-2,1 kata/dtk); `sutradara-senter.js` (hening sebelum puncak dan kalimat terakhir, merah saat dia sudah di depanku); penulis: aturan IRAMA dan TAHAN SEBENTAR, pemeriksa irama; patokan ke-4 "Jangan Berisik". Target 105 kata, batas 80 dtk. `storyboard.js`: getar ponsel 1,3 -> 0,4 (tadinya jauh lebih keras dari narator; bagian khusus Senter).
+- Run 51341023304 (73,8 dtk, singkron lolos), lalu dirapikan lokal dari rekaman yang sama: 69,2 dtk, 1,88 kata/dtk, -14,9 LUFS. Suara tetap Algenib. Ceritanya ditulis ulang Claude dari Pintu Kamar.
+- BELUM teruji: penulis Gemini dengan aturan irama, dan penyesuaian tempo dua arah di server. Jatah suara terpakai sejak 15.00: 5. Satir lama vs baru (storyboard, 60 benih): beda 0.
+- Menunggu penilaian pemilik. Bila masih kurang pas: bandingkan suara narator lain dengan naskah yang sama.

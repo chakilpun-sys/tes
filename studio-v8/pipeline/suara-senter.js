@@ -38,11 +38,11 @@ function susun(kalimat) {
 /** Celah hening (detik) sebelum tiap kalimat: jeda normal, lebih lama saat babak berganti, sesudah kalimat pendek yang kena, dan paling lama sebelum kalimat terakhir. */
 function rencanaCelah(kalimat) {
   const b = babak(kalimat), n = kalimat.length, kt = (i) => kalimat[i].teks.split(/\s+/).length;
-  return kalimat.map((k, i) => { if (!i) return 0; let c = { hook: 0.75, setup: 0.7, eskalasi: 0.85, ucapan: 0.85, klimaks: 1.05, twist: 1.2, akhir: 1.9 }[b[i]] || 0.8; if (b[i] !== b[i - 1] && i < n - 1) c += 0.3; if (kt(i - 1) <= 4 && i > 2) c += 0.25; return c; });
+  return kalimat.map((k, i) => { if (!i) return 0; let c = { hook: 0.65, setup: 0.6, eskalasi: 0.7, ucapan: 0.7, klimaks: 0.9, twist: 1.05, akhir: 1.8 }[b[i]] || 0.8; if (b[i] !== b[i - 1] && i < n - 1) c += 0.2; if (kt(i - 1) <= 4 && i > 2) c += 0.2; return c; });
 }
-/** Tempo pengaman: narator yang tetap ngebut diperlambat (nada tidak berubah) sampai mendekati LAJU, paling banyak 12%. */
-const LAJU = 2.1;
-const tempoTenang = (waktu, tempo) => { const s = waktu.kalimat.reduce((a, k) => a + Math.max(0, k.selesai - k.mulai), 0), v = waktu.kata.length / (s || 1); return v > LAJU * 1.04 ? Math.max(0.86, (tempo || 1) * Math.max(0.88, LAJU / v)) : tempo; };
+/** Tempo pengaman (nada tidak berubah): narator yang ngebut diperlambat paling banyak 12%, yang terlalu lamban dipercepat paling banyak 12%. Video yang disetujui pemilik: 2,0-2,2 kata/dtk. */
+const LAJU = 2.1, LAMBAT = 1.9;
+const tempoTenang = (waktu, tempo) => { const s = waktu.kalimat.reduce((a, k) => a + Math.max(0, k.selesai - k.mulai), 0), v = waktu.kata.length / (s || 1); return v > LAJU * 1.04 ? Math.max(0.86, (tempo || 1) * Math.max(0.88, LAJU / v)) : v < LAMBAT * 0.97 ? (tempo || 1) * Math.min(1.12, LAMBAT / v) : tempo; };
 async function rekam(kalimat, opsi = {}) {
   const model = opsi.model || 'gemini-3.8-flash-tts'; const bagian = susun(kalimat);
   const body = { model, input: [{ type: 'user_input', content: bagian.map((x) => ({ type: 'text', text: x.teks, annotations: [{ type: 'speech_metadata', style: GAYA[x.babak] }] })) }], response_format: { type: 'audio', mime_type: 'audio/l16', sample_rate: 24000 }, generation_config: { speech_config: [{ voice: opsi.suara || 'Charon' }] } };

@@ -215,7 +215,7 @@ function rencanaSfxSenter(adegan, ks, waktu) {
       if (ketukPertama == null) ketukPertama = e.t;
       if (e.t - terakhirHening > 6) { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t - 0.02 }); terakhirHening = e.t; }
       [[0, 0.85], [0.37, 0.92], [0.71, 0.78]].forEach(([dt, v], k) => sfx.push({ t: e.t + dt, jenis: 'tok', vol: v, duck: k === 0 ? sp.bunyi : undefined, duckDalam: duck })); // jarak tak rata seperti tangan sungguhan
-    } else if (e.jenis === 'getar') sfx.push({ t: e.t, jenis: 'getar', vol: 1.3, duck: sp.bunyi, duckDalam: duck });
+    } else if (e.jenis === 'getar') sfx.push({ t: e.t, jenis: 'getar', vol: 0.4, duck: sp.bunyi, duckDalam: duck });
     else if (e.jenis === 'dering' || e.jenis === 'denting') sfx.push({ t: e.t, jenis: e.jenis, vol: e.jenis === 'dering' ? 0.9 : 0.8, duck: sp.bunyi, duckDalam: duck });
     else if (e.jenis === 'berhenti') { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t + 1.0 }); sfx.push({ t: e.t, jenis: 'pita', vol: 1.1, duck: sp.bunyi, duckDalam: duck }); }
   });
