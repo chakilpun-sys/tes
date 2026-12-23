@@ -648,3 +648,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Nama diganti di Worker, pipeline (akun, profil, penulis, pemilih ide), contoh, dan penguji. Tagar wajib #pojokbersuara, akhiran judul "| Pojok Bersuara".
 - Uji: auto 55/55, layar 58/58, sorot dan oauth lolos, Satir lama vs baru 3.054 langkah beda 0.
 - Akun 3D tetap TIDAK aktif dan autopilotnya mati. Berikutnya: pemilik menghubungkan YouTube di studio dan mengisi rahasia `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`.
+
+## 23 Des 2026 17.25 WIB — jam produksi autopilot dipindah ke dini hari (Worker v8.18.3, izin pemilik: "ya, boleh, atur aja demi kebaikan bersama")
+- Senter 16.00 -> 04.00, 3D 17.00 -> 05.00; jam tayang tetap 21.00 dan 20.00. Sebab: sore 23 Des tiga dari empat uji 3D kena server Gemini penuh (503).
+- Simpanan lama yang masih memakai jam bawaan lama ikut pindah; jam yang dipilih pemilik sesudah ini dihormati (tanda `v: 2`).
+- Uji: auto 58/58, layar 58/58, sorot lolos, Satir lama vs baru beda 0. Autopilot dan Akun aktif tetap mati.
+- YouTube **Pojok Bersuara** sudah tersambung (dicek lewat `cek-akun`). Sisa wadah 3D: `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`, `GEMINI_API_KEY_3D`.
