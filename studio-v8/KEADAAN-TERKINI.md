@@ -1,4 +1,4 @@
-# Keadaan Terkini Studio v8 (24 Desember 2026, 03.30 WIB)
+# Keadaan Terkini Studio v8 (24 Desember 2026, 04.55 WIB)
 
 Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca bagian paling bawah). Cara merawat: `PERAWATAN.md`. Catatan dua developer (`KOMUNIKASI-DEV.md`, `PENYELARASAN-DEV-VISUAL.md`, `LAPORAN-PEMILIK.md`) hanya arsip sejarah: sejak 23 Des hanya ada satu developer (Claude).
 
@@ -12,7 +12,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 |---|---|---|---|
 | **Setengah Sadar** | Satir | 19.00 harian | jalan otomatis (YouTube, Facebook; TikTok manual lewat bot) |
 | **Sorot Misteri** (@sorotmisterisenter) | Senter (horor, 2D) | 21.00 | YouTube dan Facebook tersambung; **belum aktif**; antrean berisi 5 video final |
-| **Pojok Bersuara** (@pojokbersuara) | 3D (benda bercerita) | 20.00 | YouTube dan Facebook tersambung (cek-akun OK); **belum aktif**, belum ada video |
+| **Pojok Bersuara** (@pojokbersuara) | 3D (benda bercerita) | 20.00 | YouTube dan Facebook tersambung (cek-akun OK); **belum aktif**; antrean berisi Bantal dan Telur; akan diatur ulang (lihat serah terima di RIWAYAT) |
 
 - Autopilot Senter dan 3D sudah dibangun tetapi mati. Dinyalakan pemilik setelah beberapa video berturut-turut bagus, dan untuk 3D setelah `GEMINI_API_KEY_3D` terisi.
 - Nama 3D di kode sudah **Pojok Bersuara** sejak Worker v8.18.2.

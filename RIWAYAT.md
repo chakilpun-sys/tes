@@ -759,3 +759,26 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Pelajaran: kunci utama dipakai bersama Satir dan 3D, sedangkan kuota baru kembali ±15.00 WIB; uji 3D sesudah hari yang padat bisa membuat produksi Satir 06.00 ikut kehabisan. Pertanyaan "dini hari lebih sepi atau tidak" BELUM terjawab.
 - Posting Satir 19.00 tanggal 23 Des (Worker baru): YouTube dan Facebook berhasil (run 51326957660).
 - Pemilik bertanya apakah perlu menghapus video menunggu di Pojok Bersuara: disarankan jangan pakai tombol Hapus (permanen); usul Claude mengeluarkan dari daftar tanpa hapus berkas, menunggu jawaban.
+
+## 24 Des 2026 04.41–04.55 WIB — antrean Pojok Bersuara dirapikan; SERAH TERIMA ke sesi baru
+
+- Izin pemilik ("ya boleh"): antrean Pojok Bersuara dirapikan (run 51444797555): 2 video keluar tanpa hapus berkas, sisa Bantal (v2612231936s6r) dan Telur (v2612231626ie5). Bank ide mencatat bantal dan telur_cuci sudah dipakai.
+- Permintaan pemilik: **Pojok Bersuara diatur ulang seperti Senter**, yaitu belajar dari kanal yang sudah terbukti, bukan menambal sedikit-sedikit.
+- Pemilik menegur: sudah lama tidak diingatkan membuka sesi baru. Aturannya masih ada (skill alur-proyek-panjang bagian A.2); Claude yang lalai. Sesi berikutnya wajib mengingatkan setiap satu pekerjaan besar selesai.
+- Alat bantu lokal dipindah ke `studio-v8/alat/` (lihat `BACA.md`).
+
+### Serah terima (baca ini dulu di sesi baru)
+**Keadaan**: `main` = Worker v8.19.0 (Senter ruangan, penulis 3D, stok cerita). Cabang aktif satu: `fitur/wadah-tampilan`, lebih maju dari `main` dengan 6 cerita Senter baru + gambarnya, klakson, alat bantu, dokumen. Semua sudah di-push. Akun aktif dan autopilot Senter/3D MATI; hanya pemilik yang menyalakan.
+
+**Langkah pertama sesi baru**: jadwal milik sesi lama jangan sampai berjalan ganda. Hapus `trig_01BxE18ebFeZEnzeTLmuFVxH` (cek Satir 06.25), `trig_011jhhhu3ARC7wHpzEuvfDRR` (produksi Senter 15.12), `trig_01BKprf9v7Cshq2nKkbwkusL` (retensi Satir 3 Jan 16.07) bila belum berjalan, lalu buat lagi yang sama di sesi baru. Jangan menyentuh jadwal Petualangan Pintar.
+
+**Pekerjaan berikutnya, berurutan**:
+1. Cek produksi Satir 06.00 (24 Des); mungkin gagal karena kuota kunci utama habis sejak 04.21. Posting 19.00 memakai stok.
+2. Sesudah ±15.00: produksi ulang Senter `sudah-tidur`, `piring-2`, `piring-3`, `dua-ketukan` (versi di antrean belum rapi), lalu `adik-1..3`, `cucu-kelima`. Sesudah bagus, keluarkan versi lama lewat `stok/rapikan-*.json` + workflow posting `video_id=rapikan-...` (daftar `tetap` HARUS memuat semua id yang disimpan, termasuk Ayah Sudah Pulang dan Klakson Bapak).
+3. **3D Pojok Bersuara**: cari dan bedah kanal benda bicara yang terbukti ramai (naskah, tempo, suara, gambar), bandingkan jujur dengan milik kita, periksa pondasi dulu, ajukan rencana singkat, tunggu setuju, baru dibangun. Jangan meniru tokoh/tampilan orang lain.
+4. Ulangi uji 3D "nasi" (`{"judul":"Nasi sisa semalam tidak boleh dibiarkan di meja","ideId":"nasi","benda":"nasi"}`) sesudah kuota kembali, atau sesudah nomor 3 selesai.
+5. Senter: menulis cerita sampai 30 (sekarang 11), gabung cabang ke `main` (perlu izin pemilik; `storyboard.js` dan `kejadian.js` ikut berubah).
+6. `GEMINI_API_KEY_3D` dicoba lagi ±25 Des. Posting percobaan Sorot Misteri: YouTube Pribadi, Facebook mati.
+
+**Menunggu penilaian pemilik**: video Ayah Sudah Pulang dan Klakson Bapak di Telegram.
+**Belum teruji**: produksi lewat stok otomatis (autopilot) di mesin sungguhan; label "Lanjutan" dan "Tamat" di video jadi (baru di bingkai uji); perapian urutan series dengan video sungguhan.
