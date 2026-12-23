@@ -657,3 +657,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 ## 23 Des 2026 11.54 WIB — nama akun 3D dipilih pemilik: "Pojok Bersuara"
 - Nama tampilan **Pojok Bersuara**; username rencana `pojokbendabersuara` (kosong di YouTube dan TikTok saat dicek; Facebook belum bisa dicek), cadangan `pojokbersuarabenda` (juga kosong di keduanya).
 - Nama di kode (Worker, akun.js, teks posting, tagar) BELUM diganti: menunggu pemilik berhasil mendaftarkan username.
+
+## 23 Des 2026 15.13–15.25 WIB — uji 3D ke-2 tertunda (server Gemini penuh) dan sebab riset selalu gagal
+- Run 51283947593 (`uji3d-2`, topik telur) gagal di tahap naskah: 503 di semua model selama 3 putaran. Kendala server, bukan kode. Belum ada suara yang terpakai. Dicoba lagi ±1 jam kemudian, sekali saja.
+- Ditemukan: pencarian Google (grounding) di paket gratis tidak tersedia untuk Gemini 3 ke atas, hanya 2.5 (halaman harga Google). Jadi riset 3D selama ini selalu 429 dan memakai fakta bank; 429 itu juga membuat kunci cadangan dianggap habis sepanjang produksi.
+- Perbaikan di cabang (`pipeline/gemini.js`, berkas bersama; `naskah-3d.js`): opsi `cariGratis` (hanya dipakai 3D) memakai gemini-2.5-flash / flash-lite; 429 pencarian tidak lagi menandai kunci habis. Uji tiruan 5/5. Belum teruji dengan Gemini asli.
+- Untuk Satir: riset berita juga selalu jatuh ke cuplikan berita karena sebab yang sama. TIDAK diubah; perlu keputusan pemilik.

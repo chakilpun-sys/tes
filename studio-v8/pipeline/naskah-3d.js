@@ -53,7 +53,7 @@ function periksa(n, fakta, target) {
 async function riset(topik, ide, log) {
   const dasar = [topik.judul, topik.ringkas, ide && ide.fakta].filter(Boolean).join('\n');
   const p = `Hari ini ${hariIni()}. Topik video pengetahuan: ${topik.judul}\nPegangan awal:\n${dasar}\n\nCari di sumber tepercaya (lembaga kesehatan, universitas, jurnal, badan resmi), lalu tulis 6-9 FAKTA singkat berbahasa Indonesia tentang topik ini: apa, kenapa bisa begitu, angka penting beserta satuannya, dan saran praktis. Kalau pegangan awal ada yang keliru, betulkan dan tulis "KOREKSI:". Buang yang meragukan. Jangan menulis pembuka.`;
-  try { const r = await buatTeks(p, { cari: true, suhu: 0.2, maks: 2048 }); if (kt(r.teks).length > 25) return { fakta: r.teks, cara: 'pencarian', model: r.model }; } catch (e) { log('riset lewat pencarian gagal (' + String(e.message).slice(0, 80) + '), memakai fakta bank'); }
+  try { const r = await buatTeks(p, { cari: true, cariGratis: true, suhu: 0.2, maks: 4096 }); if (kt(r.teks).length > 25) return { fakta: r.teks, cara: 'pencarian', model: r.model }; } catch (e) { log('riset lewat pencarian gagal (' + String(e.message).slice(0, 80) + '), memakai fakta bank'); }
   if (!ide || !ide.fakta) throw new Error('Riset gagal dan topik ini tidak ada di bank fakta. Coba lagi nanti.'); return { fakta: ide.fakta, cara: 'bank' };
 }
 async function buatNaskah3D(prof, topik, setelan = {}, log = console.log) {
