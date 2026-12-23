@@ -654,3 +654,6 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Simpanan lama yang masih memakai jam bawaan lama ikut pindah; jam yang dipilih pemilik sesudah ini dihormati (tanda `v: 2`).
 - Uji: auto 58/58, layar 58/58, sorot lolos, Satir lama vs baru beda 0. Autopilot dan Akun aktif tetap mati.
 - YouTube **Pojok Bersuara** sudah tersambung (dicek lewat `cek-akun`). Sisa wadah 3D: `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`, `GEMINI_API_KEY_3D`.
+
+## 23 Des 2026 21.45 WIB — ide Gaya 4 dicatat (permintaan pemilik, hanya dokumen)
+- Ide video panjang suara alam untuk YouTube dirangkum di `IDE-GILA.md`. Status: ide, BELUM disetujui untuk dibangun; dibahas lagi setelah studio aman. Tidak ada kode yang diubah.
