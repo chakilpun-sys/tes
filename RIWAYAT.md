@@ -673,3 +673,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 ## 23 Des 2026 15.45 WIB — foto profil, banner, sampul Facebook, dan bio dua akun
 - Berkas di `studio-v8/merek/` (foto profil 1000x1000, banner YouTube 2560x1440 dengan isi di area aman 1546x423, sampul Facebook 1640x924). Pojok Bersuara dirender dari tokoh `mesin3d`; Sorot Misteri digambar ulang dengan gaya senter.
 - Bio (maks. 80 huruf TikTok), sama di semua platform. Sorot Misteri: "Cerita horor pendek. Nyalakan sentermu, jangan menoleh ke belakang. 🔦" Pojok Bersuara: "Benda di rumahmu ternyata bisa bicara. Dengarkan rahasia mereka! ⏰"
+
+## 23 Des 2026 16.25–17.20 WIB — uji 3D ke-2 dan uji Senter pertama berhasil, lalu diperbaiki (cabang `fitur/wadah-tampilan`)
+- **3D** run 51297530411 (telur, 34,8 dtk): naskah tertunda 8 menit karena 503, lalu jadi. Singkron lolos, -14,2 LUFS, tidak ada yang terpotong. Kelemahan: dua kalimat tidak nyambung (iri pada pisang/tomat), "baju pelindung" tidak diperagakan, label keluar kotak.
+- **Koreksi catatan 15.25:** gemini-2.5-flash/lite sudah DITUTUP untuk kunci kita (404), jadi `cariGratis` dibuang. Akibat yang lebih penting: topik di luar bank (ide baru setelah 30 topik habis, ketikan pemilik) pasti gagal. Ganti: `pipeline/rujukan.js` mengambil bacaan Wikipedia (id lalu en, gratis tanpa kunci), Gemini menyarikan fakta HANYA dari bacaan itu. Topik bank tetap memakai fakta bank.
+- Penulis 3D v3d-1.1: aturan alur sebab-akibat, larangan membandingkan benda tak berhubungan, kepastian fakta tidak dibesar-besarkan. Adegan baru: perisai muncul (`berpelindung`) dan pecah (`luntur`). Tamu tunggal di `jajaran` jadi `berdua`. uji-3d 0 gagal.
+- **Senter** run 51301846738 ("grup percakapan", 71,9 dtk, 15 kalimat, Algenib per babak): cerita dan suara bagus, singkron lolos. Gambar salah di kalimat 9, 11, 15 (kereta terus) karena kosakata sutradara tidak kenal Kakak, grup, pesan suara, sofa. Ditambah; 10 cerita lama berubah 0; video dirender ulang lokal dan gambarnya sudah cocok.
+- `pipeline/gemini.js` (berkas bersama): hanya satu baris, 429 pencarian Google tidak lagi menandai kunci habis.

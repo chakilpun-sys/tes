@@ -9,12 +9,12 @@
 const K = (s) => new RegExp('(?<![a-z])(' + s + ')(ku|mu|nya)?(?![a-z])', 'gi');
 const BENDA = [
   ['denah', K('denah')], ['tulisan', K('tulisan|label|catatan|surat|kertas')], ['foto', K('foto|album|potret')], ['kaset', K('kaset|tape|perekam')], ['kabel', K('kabel')],
-  ['ponsel', K('ponsel|hp|handphone|menelepon|layar|memotret')], ['telepon', K('telepon|telpon')], ['lift', K('lift')], ['tangga', K('tangga')], ['gedung', K('gedung|kantor|apartemen')],
+  ['ponsel', K('ponsel|hp|handphone|menelepon|layar|memotret|grup|obrolan|notifikasi|mengetik|pesan (?:suara|masuk|singkat|baru|terakhir)|nomor (?:itu|baru|asing|tak dikenal|tidak dikenal)|panggilan (?:video|masuk|tak terjawab)')], ['telepon', K('telepon|telpon')], ['lift', K('lift')], ['tangga', K('tangga')], ['gedung', K('gedung|kantor|apartemen')],
   ['helm', K('helm')], ['jaket', K('jaket|jas hujan|mantel')], ['motor', K('motor|ojek|jok|spion')], ['mobil', K('mobil|taksi|truk')], ['pagar', K('pagar|gerbang')],
   ['pintu', /(?<![a-z])(pintu(?! lift)|gagang(?! tele?pon)|mengunci|terkunci|diketuk|mengetuk|ketukan)(ku|mu|nya)?(?![a-z])/gi], ['teras', K('teras|beranda')], ['rumah', K('rumah|kos|kosan|penginapan|losmen|vila|gubuk')],
   ['sandal', K('sandal')], ['jejak', K('langkah|jejak|sepatu')], ['lampu', K('lampu|teplok|senter')], ['cermin', K('cermin|kaca')], ['jendela', K('jendela|gorden')],
   ['lorong', K('lorong|koridor|gang|jalan pulang|di jalan')], ['tangan', K('tangan|jari|telapak')], ['mata', /(?<![a-z])mata (merah|menyala|itu)(?![a-z])/gi], ['sumur', K('sumur|timba|menimba')],
-  ['kursi', K('kursi|bangku')], ['tali', K('tali|simpul')], ['pohon', K('pohon|beringin')], ['daun', K('kebun|pisang')], ['sapu', K('sapu|menyapu')], ['kendi', K('kendi')],
+  ['kursi', K('kursi|bangku|sofa')], ['tali', K('tali|simpul')], ['pohon', K('pohon|beringin')], ['daun', K('kebun|pisang')], ['sapu', K('sapu|menyapu')], ['kendi', K('kendi')],
   ['mangkuk', K('mangkuk|semangkuk|bakso|sendok|kuah|nasi|piring')], ['gelas', K('gelas|kopi|teh')], ['boneka', K('boneka')], ['uang', K('uang|kembalian')], ['meja', K('meja')],
   ['dipan', K('kamar|ranjang|kasur|dipan|bantal|selimut|terbangun|tertidur')],
   ['bayangan', /(?<![a-z])(makhluk|sosok|hantu|bayangan|belakang (leher|punggung|tubuh)\w*)(?![a-z])/gi],
@@ -24,9 +24,9 @@ const ANGKA = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, 
 const NA = '(dua belas|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)';
 const JAM = new RegExp('(?<!' + NA + ' )(?<![a-z])(?:jam|pukul|lewat jam) ' + NA + '(?![a-z])', 'i');
 const ORANG = [
-  ['perempuan', /(?<![a-z])(ibu|bu [A-Z]\w+|perempuan|nenek|mbak|istri|wanita|bibi)(ku|mu|nya)?(?![a-z])/g],
+  ['perempuan', /(?<![a-z])(ibu|bu [A-Z]\w+|perempuan|nenek|mbak|istri|wanita|bibi|tante|kakak perempuan|adik perempuan)(ku|mu|nya)?(?![a-z])/g],
   ['anak', /(?<![a-z])(anak(?! tangga| kunci| buah| tunggal)( kecil)?|bocah|adik)(ku|mu|nya)?(?![a-z])/g],
-  ['lelaki', /(?<![a-z])(bapak|pak [A-Z]\w+|ayah|kakek|satpam|komandan|penjaga|penumpang|seseorang|tetangga|teman|laki-laki|pria|sopir|pemilik)\w*(?![a-z])/g]
+  ['lelaki', /(?<![a-z])(?<!bukan )(bapak|pak [A-Z]\w+|ayah|kakek|kakak(?! perempuan)|abang|mas [A-Z]\w+|paman|om [A-Z]\w+|suami|sepupu|satpam|komandan|penjaga|penumpang|seseorang|tetangga|teman|laki-laki|pria|sopir|pemilik)\w*(?![a-z])/g]
 ];
 const POSE = [
   ['mendekat', /(?<![a-z])(mendekat\w*|menghampiri|melangkah|masuk|berjalan|pulang|naik|turun)(?![a-z])/i], ['mundur', /(?<![a-z])(mundur|berlari|lari)(?![a-z])/i],
@@ -52,6 +52,8 @@ function kenaliBenda(teks, ctx) {
   if (ada('ranjang_rs')) b = b.filter((x) => !['rumah', 'dipan'].includes(x.jenis)); // rumah sakit bukan rumah
   if (ada('keran') && /kamar mandi/i.test(teks)) b = b.filter((x) => x.jenis !== 'dipan');
   if (ada('foto') || (ada('ponsel') && /(?<![a-z])kamera(?! pintu)/i.test(teks))) b = b.filter((x) => x.jenis !== 'kamera');
+  if (/gerbang stasiun/i.test(teks) && ada('kereta')) b = b.filter((x) => x.jenis !== 'pagar'); // gerbang stasiun bukan pagar rumah
+  if (/sofa/i.test(teks) && ada('ponsel')) b = b.filter((x) => x.jenis !== 'kursi'); // ponsel di tangan lebih penting daripada tempat duduk
   if (ada('kabel')) b = b.filter((x) => x.jenis === 'kabel');
   if (ada('sandal') || ada('foto')) b = b.filter((x) => !['dipan', 'jejak'].includes(x.jenis));
   if (/pintu kamar/i.test(teks) && ada('pintu')) b = b.filter((x) => x.jenis !== 'dipan');
@@ -74,7 +76,7 @@ function kenaliBenda(teks, ctx) {
 function kenaliOrang(teks, ctx) {
   const a = [];
   // awal kalimat ditulis kapital: samakan, tapi biarkan nama sesudah "Pak/Bu" tetap kapital
-  const t = teks.replace(/(?<![A-Za-z])(Ibu|Bapak|Pak|Bu|Perempuan|Nenek|Kakek|Anak|Penumpang|Seseorang|Ayah|Tetangga|Komandan|Penjaga|Mbak|Satpam|Pemilik)/g, (s) => s.toLowerCase());
+  const t = teks.replace(/(?<![A-Za-z])(Ibu|Bapak|Pak|Bu|Perempuan|Nenek|Kakek|Anak|Penumpang|Seseorang|Ayah|Tetangga|Komandan|Penjaga|Mbak|Satpam|Pemilik|Kakak|Abang|Paman|Tante|Suami|Istri|Adik|Sepupu)/g, (s) => s.toLowerCase());
   ORANG.forEach(([bentuk, re]) => { re.lastIndex = 0; const m = re.exec(t); if (m) a.push({ jenis: 'penjaga', bentuk, m: m.index }); });
   const k = /(?<![a-z])(kami|mereka|warga|orang-orang|semua orang|melingkar)(?![a-z])/i.exec(t); const km = new RegExp(NA + ' orang|ber(tiga|empat|lima|enam|tujuh)(?![a-z])', 'i').exec(t);
   if (!/berdua/i.test(t) && (k || (km && !/satu orang/i.test(km[0])))) { const n = km ? ANGKA[(km[1] || km[2] || '').toLowerCase()] || 4 : 4; if (n > 2) a.push({ jenis: 'kelompok', n: Math.min(7, n), m: (k || km).index }); }
