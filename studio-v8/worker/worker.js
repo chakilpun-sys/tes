@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.18.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.18.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -570,18 +570,15 @@ async function halamanStudio(env, ctx) {
   ctx.waitUntil(cache.put(kunci, res.clone()));
   return res;
 }
-const HALAMAN_MASUK = `<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Masuk • Studio v8</title><link rel=manifest href=/manifest.webmanifest><meta name=theme-color content=#0d1224><link rel=apple-touch-icon href=/ikon-180.png>
+const HALAMAN_MASUK = `<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Masuk • Studio v8</title><link rel=manifest href=/manifest.webmanifest><meta name=theme-color content=#0b1020><link rel=apple-touch-icon href=/ikon-180.png?v=2>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1224;color:#eef;font-family:system-ui,sans-serif}form{background:#161d36;padding:28px;border-radius:20px;width:min(88vw,340px);box-shadow:0 10px 40px #0008}h1{margin:0 0 6px;font-size:22px}p{margin:0 0 18px;color:#9aa6c8;font-size:14px}input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2c3863;background:#0d1224;color:#fff;font-size:20px;letter-spacing:6px;text-align:center}button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:12px;background:#ffc93c;color:#141414;font-weight:800;font-size:16px}.e{color:#ff6b6b;font-size:13px;min-height:18px;margin-top:8px}</style>
 <form onsubmit="event.preventDefault();fetch('/api/masuk',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({pin:p.value})}).then(r=>r.ok?location.reload():r.json().then(j=>e.textContent=j.galat||'PIN salah'))"><h1>🎬 Studio v8</h1><p>Masukkan PIN studio</p><input id=p type=password inputmode=numeric autocomplete=current-password autofocus><button>Masuk</button><div class=e id=e></div></form>`;
 
 // ====================================================================== aplikasi terinstal (PWA)
 const MANIFEST = JSON.stringify({
-  name: 'Studio v8 — Setengah Sadar', short_name: 'Studio v8', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
-  background_color: '#0b1020', theme_color: '#0d1224', lang: 'id',
-  icons: [
-    { src: '/ikon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-    { src: '/ikon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-  ]
+  name: 'Studio v8', short_name: 'Studio v8', start_url: '/', scope: '/', display: 'standalone', orientation: 'portrait',
+  background_color: '#0b1020', theme_color: '#0b1020', lang: 'id',
+  icons: ['any', 'maskable'].flatMap((purpose) => [192, 512].map((u) => ({ src: `/ikon-${u}.png?v=2`, sizes: `${u}x${u}`, type: 'image/png', purpose }))) // ?v= dinaikkan tiap gambar ikon diganti, supaya HP mengambil yang baru
 });
 // service worker sederhana: selalu ambil dari jaringan (data studio harus segar), cadangan halaman offline
 const SW = `const HAL='/__offline';self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open('sv8').then(c=>c.put(HAL,new Response('<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;background:#0b1020;color:#fff;padding:30px"><h2>📡 Tidak ada koneksi</h2><p>Studio v8 butuh internet. Coba lagi sebentar.</p>',{headers:{'content-type':'text/html'}}))))});self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(e.request.mode==='navigate')e.respondWith(fetch(e.request).catch(()=>caches.match(HAL)))});`;
