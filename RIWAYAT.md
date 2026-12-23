@@ -623,3 +623,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Teruji: 55 uji layar, Satir lama vs baru 3.054 langkah beda isi 0 (urutan berbeda hanya di tombol ulang, disengaja), uji akun/sambungan/autopilot lolos.
 - Belum: angka penonton per video di Terposting (langkah 2, disetujui, dikerjakan sesudah tampilan ini dinilai), ringkasan + satu saran dengan Terapkan/Abaikan (langkah 3, sesudah ±15 video per akun; tidak mengubah naskah tanpa persetujuan).
 
+## 23 Des 2026 08.41: angka penonton per video (langkah 2, tampilan Wadah dinilai cocok oleh pemilik)
+
+- Antrean > Terposting, per akun: tayangan, suka, komentar, persen lanjut menonton, rata-rata detik ditonton. Worker v8.18.0, cabang `fitur/wadah-tampilan`, BELUM digabung.
+- Teruji di tiruan: 15 uji angka, 58 uji layar, Satir beda isi 0. Belum teruji ke YouTube sungguhan (baru bisa sesudah digabung).
+- Langkah 3 (ringkasan + satu saran Terapkan/Abaikan) belum dibuat, menunggu ±15 video tayang per akun.
+

@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.17.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.18.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -472,6 +472,29 @@ async function tokenYoutube(env, profil = 'satir') {
   return j.access_token;
 }
 
+const idYt = (v) => { const y = (v.hasilPosting || {}).youtube || {}; if (!y.ok) return ''; const m = String(y.id || '').match(/^[\w-]{11}$/) || String(y.url || '').match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); return m ? m[1] || m[0] : ''; };
+/** Angka penonton YouTube per video satu akun (hanya membaca). Diambil saat bagian Terposting dibuka, disimpan 3 jam; bila gagal, angka lama tetap dipakai dan dicoba lagi setelah 10 menit. */
+async function angkaPenonton(env, profil) {
+  const kunci = 'angka:' + profil, lama = await kvGet(env, kunci, { video: {} }), kini = Date.now();
+  const vs = (await semuaVideo(env)).filter((v) => profilDari(v) === profil && v.status === 'terposting').map((v) => ({ id: v.id, yt: idYt(v) })).filter((x) => x.yt);
+  const adaBaru = vs.some((x) => !(x.id in lama.video)), umur = kini - (lama.dicoba || 0);
+  if (!vs.length || (umur < 10 * 60e3) || (umur < 3 * 3600e3 && !lama.galat && !adaBaru)) return lama;
+  const hasil = { diambil: kini, dicoba: kini, video: {} };
+  try {
+    const H = { headers: { authorization: 'Bearer ' + (await tokenYoutube(env, profil)) } };
+    const st = {}; for (let i = 0; i < vs.length; i += 50) { const r = await fetch('https://www.googleapis.com/youtube/v3/videos?part=statistics&maxResults=50&id=' + vs.slice(i, i + 50).map((x) => x.yt).join(','), H), j = await r.json(); if (!r.ok) throw new Error('YouTube ' + r.status + ': ' + String((j.error || {}).message || '').slice(0, 120)); (j.items || []).forEach((x) => { st[x.id] = x.statistics || {}; }); }
+    const an = {}; // retensi terpisah: bila izinnya tidak ada atau belum dihitung, tayangan tetap tampil
+    try {
+      const q = new URLSearchParams({ ids: 'channel==MINE', startDate: '2026-12-01', endDate: tanggalWib(), metrics: 'views,engagedViews,averageViewDuration,averageViewPercentage', dimensions: 'video', filters: 'video==' + vs.map((x) => x.yt).join(','), maxResults: '200', sort: '-views' });
+      const r = await fetch('https://youtubeanalytics.googleapis.com/v2/reports?' + q, H), j = await r.json(); if (!r.ok) { if (r.status === 401 || r.status === 403) hasil.tanpaIzin = true; else hasil.retensiGagal = true; }
+      const kol = (j.columnHeaders || []).map((x) => x.name); (j.rows || []).forEach((b) => { const o = Object.fromEntries(kol.map((n, i) => [n, b[i]])); if (o.views > 0) an[o.video] = { lanjut: Math.min(100, Math.round((o.engagedViews / o.views) * 100)), detik: Math.round(o.averageViewDuration), persen: Math.round(o.averageViewPercentage), dari: o.views }; });
+    } catch (e) { hasil.retensiGagal = true; }
+    const n = (x) => (x == null ? null : Number(x)); // null = YouTube menyembunyikan angkanya
+    for (const x of vs) { const s = st[x.yt]; const dulu = lama.video[x.id] || {}; hasil.video[x.id] = s ? { tayang: n(s.viewCount), suka: n(s.likeCount), komentar: n(s.commentCount), retensi: an[x.yt] || (hasil.retensiGagal || hasil.tanpaIzin ? dulu.retensi : null) || null } : { hilang: true }; }
+    await kvPut(env, kunci, hasil); return hasil;
+  } catch (e) { const g = { ...lama, dicoba: kini, galat: String(e.message).slice(0, 200) }; await kvPut(env, kunci, g); return g; }
+}
+
 /** Kanal milik token ini: { id, judul } atau null. */
 async function kanalYoutube(token) {
   const r = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', { headers: { authorization: 'Bearer ' + token } });
@@ -639,6 +662,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
   if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir', b.sumber === 'keseharian' ? 'keseharian' : 'berita') }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []); return json((await Promise.all(ids.slice(0, 20).map((id) => kvGet(env, 'job:' + id)))).filter(Boolean)); }
+  if (p === '/api/angka') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 404); return json(await angkaPenonton(env, pf)); }
   if (p === '/api/runs') { const r = await gh(env, `/repos/${env.GH_REPO}/actions/runs?per_page=8`); const j = await r.json(); return json((j.workflow_runs || []).map((x) => ({ nama: x.name, status: x.status, hasil: x.conclusion, mulai: x.run_started_at, url: x.html_url }))); }
   if (p === '/api/antrean') { const vs = await semuaVideo(env); const urut = ['satir', ...Object.keys(AKUN)].flatMap((p2) => urutAntrean(vs, p2)).map((v) => v.id); return json({ video: vs.filter((v) => v.status !== 'dihapus'), urutan: urut }); }
   let mm = p.match(/^\/api\/video\/([\w-]+)\/(mp4|jpg)$/);
@@ -695,10 +719,10 @@ export default {
           if (!k) return tolak('Akun Google ini tidak punya kanal YouTube, atau kanalnya tidak bisa dibaca.');
           const utama = await tokenYoutube(env).then(kanalYoutube).catch(() => null);
           if (utama && utama.id === k.id) return tolak(`Yang dipilih kanal "${k.judul}", itu kanal Satir. Pilih akun ${AKUN[pf].nama}.`);
-          await env.KV.put(kunciYt(pf), j.refresh_token); await kvPut(env, 'yt_kanal:' + pf, k);
+          await env.KV.put(kunciYt(pf), j.refresh_token); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */ await kvPut(env, 'yt_kanal:' + pf, k);
           return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ ${esc(AKUN[pf].nama)} terhubung</h2><p>Kanal: <b>${esc(k.judul)}</b></p><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
         }
-        await env.KV.put('yt_refresh', j.refresh_token);
+        await env.KV.put('yt_refresh', j.refresh_token); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */
         return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ YouTube terhubung</h2><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
       }
       if (p === '/' || p === '/index.html') return (await sudahMasuk(req, env)) ? halamanStudio(env, ctx) : teks(HALAMAN_MASUK, 200, 'text/html');
