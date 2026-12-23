@@ -669,3 +669,7 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Nama diganti di Worker, pipeline (akun, profil, penulis, pemilih ide), contoh, dan penguji. Tagar wajib #pojokbersuara, akhiran judul "| Pojok Bersuara".
 - Uji: auto 55/55, layar 58/58, sorot dan oauth lolos, Satir lama vs baru 3.054 langkah beda 0.
 - Akun 3D tetap TIDAK aktif dan autopilotnya mati. Berikutnya: pemilik menghubungkan YouTube di studio dan mengisi rahasia `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`.
+
+## 23 Des 2026 15.45 WIB — foto profil, banner, sampul Facebook, dan bio dua akun
+- Berkas di `studio-v8/merek/` (foto profil 1000x1000, banner YouTube 2560x1440 dengan isi di area aman 1546x423, sampul Facebook 1640x924). Pojok Bersuara dirender dari tokoh `mesin3d`; Sorot Misteri digambar ulang dengan gaya senter.
+- Bio (maks. 80 huruf TikTok), sama di semua platform. Sorot Misteri: "Cerita horor pendek. Nyalakan sentermu, jangan menoleh ke belakang. 🔦" Pojok Bersuara: "Benda di rumahmu ternyata bisa bicara. Dengarkan rahasia mereka! ⏰"
