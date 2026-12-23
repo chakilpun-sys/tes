@@ -86,7 +86,7 @@ async function panggilDenganKunci(kunci, model, body, label, maksCoba = 2, batas
 
 // Kunci cadangan (secret GEMINI_API_KEY_CADANGAN, akun lain): HANYA dipakai bila kunci utama kena kuota (429) untuk model itu.
 const UTAMA_HABIS = new Set(); let CADANGAN_HABIS = false;
-// Pencarian Google punya jatah sendiri: 429-nya tidak berarti kuota teks habis, jadi tidak boleh menandai kunci utama/cadangan habis.
+// Pencarian Google (tools) punya jatah sendiri dan selalu 429 di paket gratis: jangan sampai menandai kunci utama/cadangan habis.
 async function panggil(model, body, label, maksCoba = 2, batasMs = 90000, titik) {
   if (body && body.tools) return panggilDenganKunci(KUNCI(), model, body, label, maksCoba, batasMs, titik);
   const cad = process.env.GEMINI_API_KEY_CADANGAN;
@@ -129,8 +129,6 @@ async function buatTeks1(prompt, opsi = {}) {
   let models = await modelTeks(!!opsi.pro); let galat;
   // pencarian Google (grounding) kuotanya kecil: coba satu model saja, sekali; kalau gagal pemanggil memakai cadangan
   if (opsi.cari) models = models.slice(0, 1);
-  // paket gratis: pencarian Google hanya tersedia untuk Gemini 2.5 (Gemini 3 ke atas selalu 429). Dipakai gaya yang memintanya (3D); Satir tetap seperti semula.
-  if (opsi.cari && opsi.cariGratis) { const d = (await daftarModel()).map((m) => m.nama); const c = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'].filter((n) => !d.length || d.includes(n)); if (!c.length) throw new Error('pencarian Google gratis tidak tersedia: model Gemini 2.5 sudah tidak ada'); models = c; }
   // model yang kuotanya sudah habis (429) dilewati selama proses ini berjalan, supaya tidak menunggu sia-sia
   const sisa = models.filter((m) => !HABIS.has(m)); if (sisa.length) models = sisa;
   for (const m of models) {
