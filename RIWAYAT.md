@@ -752,3 +752,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **6 cerita baru** (di cabang): Ayah Sudah Pulang; series Adik Pulang (Adik Pulang, Jangan Dibuka, Ujung Baju); Klakson Bapak; Cucu Kelima. Gambar baru di `mesin/senter-ruang.js`: jendela, ujung_baju, berjejer, peluk_leher, pagar, hadap, sofa, menggendong, wajah dari depan; tokoh anak dan istri. Bunyi klakson di `suasana-senter.js`.
 - `storyboard.js` (bersama): kalimat sangat pendek pada Senter ruangan tidak lagi menumpang gambar sebelumnya; Satir tetap sama persis.
 - **Diproduksi penuh dan terkirim ke Telegram** (24 Des 03.17-03.31): Ayah Sudah Pulang (run 51428875881, 69,5 dtk) dan Klakson Bapak (run 51428895563, 80,1 dtk); subtitle singkron lolos, tiap gambar dilihat. Belum dinilai pemilik. Sisa produksi dijadwalkan 24 Des 15.12 WIB (`trig_011jhhhu3ARC7wHpzEuvfDRR`).
+
+## 24 Des 2026 04.20–04.40 WIB — uji 3D dini hari gagal karena kuota
+
+- Run 51440889254 (`uji3d-5`, topik nasi sisa semalam; bantal tidak diulang karena sudah jadi dan disetujui): gagal di tahap naskah. Kunci utama DAN cadangan habis kuota teks (429), selingan 503. Tidak diulang. Tidak ada video.
+- Pelajaran: kunci utama dipakai bersama Satir dan 3D, sedangkan kuota baru kembali ±15.00 WIB; uji 3D sesudah hari yang padat bisa membuat produksi Satir 06.00 ikut kehabisan. Pertanyaan "dini hari lebih sepi atau tidak" BELUM terjawab.
+- Posting Satir 19.00 tanggal 23 Des (Worker baru): YouTube dan Facebook berhasil (run 51326957660).
+- Pemilik bertanya apakah perlu menghapus video menunggu di Pojok Bersuara: disarankan jangan pakai tombol Hapus (permanen); usul Claude mengeluarkan dari daftar tanpa hapus berkas, menunggu jawaban.
