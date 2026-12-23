@@ -9,7 +9,7 @@
 const K = (s) => new RegExp('(?<![a-z])(' + s + ')(ku|mu|nya)?(?![a-z])', 'gi');
 const BENDA = [
   ['denah', K('denah')], ['tulisan', K('tulisan|label|catatan|surat|kertas')], ['foto', K('foto|album|potret')], ['kaset', K('kaset|tape|perekam')], ['kabel', K('kabel')],
-  ['ponsel', K('ponsel|hp|handphone|menelepon|layar|memotret|grup|obrolan|notifikasi|mengetik|pesan (?:suara|masuk|singkat|baru|terakhir)|nomor (?:itu|baru|asing|tak dikenal|tidak dikenal)|panggilan (?:video|masuk|tak terjawab)')], ['telepon', K('telepon|telpon')], ['lift', K('lift')], ['tangga', K('tangga')], ['gedung', K('gedung|kantor|apartemen')],
+  ['ponsel', K('ponsel|hp|handphone|menelepon|layar|memotret|grup|obrolan|notifikasi|mengetik|(?:kirim|mengirim|dikirimi|dapat|baca|balas|membalas) pesan|pesan (?:suara|masuk|singkat|baru|terakhir)|nomor (?:itu|baru|asing|tak dikenal|tidak dikenal)|panggilan (?:video|masuk|tak terjawab)')], ['telepon', K('telepon|telpon')], ['lift', K('lift')], ['tangga', K('tangga')], ['gedung', K('gedung|kantor|apartemen')],
   ['helm', K('helm')], ['jaket', K('jaket|jas hujan|mantel')], ['motor', K('motor|ojek|jok|spion')], ['mobil', K('mobil|taksi|truk')], ['pagar', K('pagar|gerbang')],
   ['pintu', /(?<![a-z])(pintu(?! lift)|gagang(?! tele?pon)|mengunci|terkunci|diketuk|mengetuk|ketukan)(ku|mu|nya)?(?![a-z])/gi], ['teras', K('teras|beranda')], ['rumah', K('rumah|kos|kosan|penginapan|losmen|vila|gubuk')],
   ['sandal', K('sandal')], ['jejak', K('langkah|jejak|sepatu')], ['lampu', K('lampu|teplok|senter')], ['cermin', K('cermin|kaca')], ['jendela', K('jendela|gorden')],

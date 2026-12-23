@@ -1,0 +1,14 @@
+{"judul":"Kenapa Bantal Lama Bikin Bersin Terus? | Pojok Bersuara","judulSampul":"Bantal Lama Bikin Bersin?","benda":"bantal","hook":{"teks":"Sering bersin di kasur?"},"caption":"Kapan terakhir kamu cuci sarung bantal? Jujur ya.","tagar":["pojokbersuara","faktaunik","bantal","tungau","tipsrumah"],"suasana":"upbeat_usil",
+"kalimat":[
+{"teks":"Kamu kok makin sering bersin pas nempel di aku?","adegan":"berdua","latar":"kamar","emosi":"bingung","pose":"tunjuk","tamu":[{"benda":"orang","jumlah":1,"emosi":"capek"}]},
+{"teks":"Eits, itu bukan salahku!","adegan":"dekat","latar":"kamar","emosi":"kaget","pose":"tolak"},
+{"teks":"Soalnya, aku ini sudah jadi apartemen gratis.","adegan":"bicara","latar":"kamar","emosi":"capek","pose":"angkat_bahu"},
+{"teks":"Yang tinggal di dalamku hewan super kecil, banyak banget.","adegan":"keroyok","latar":"kamar","emosi":"takut","pose":"lemas","tamu":[{"benda":"kuman","jumlah":10,"emosi":"senang"}]},
+{"teks":"Namanya tungau.","adegan":"dekat","latar":"kamar","emosi":"jijik","pose":"diam"},
+{"teks":"Nah, mereka makan dan buang kotoran di situ juga.","adegan":"hujan_benda","latar":"kamar","emosi":"jijik","pose":"takut","tamu":[{"benda":"kuman","jumlah":8,"emosi":"jahil"}]},
+{"teks":"Lama-lama kotorannya numpuk di badanku.","adegan":"berubah","latar":"kamar","emosi":"sedih","pose":"lemas","jadi":{"kondisi":"kotor"}},
+{"teks":"Terus kamu tidur, kotorannya kehirup, hidungmu protes.","adegan":"berdua","latar":"kamar","emosi":"kaget","pose":"tunjuk","tamu":[{"benda":"orang","jumlah":1,"emosi":"kaget"}]},
+{"teks":"Makanya kamu bersin.","adegan":"dekat","latar":"kamar","emosi":"jahil","pose":"pinggang"},
+{"teks":"Terus gimana dong?","adegan":"bicara","latar":"kamar","emosi":"bingung","pose":"angkat_bahu"},
+{"teks":"Gampang, cuci sarungku pakai air panas.","adegan":"berubah","latar":"kamar_mandi","emosi":"senang","pose":"sorak","jadi":{"kondisi":"bersih"}},
+{"teks":"Jadi, kapan terakhir kali kamu mandiin aku?","adegan":"dekat","latar":"kamar","emosi":"jahil","pose":"pinggang"}]}
