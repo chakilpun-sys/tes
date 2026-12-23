@@ -1,5 +1,5 @@
 [
-{"gambar":"punggung","cahaya":"dingin","o":{"celah":0}},
+{"gambar":"punggung","cahaya":"dingin","o":{"celah":0},"kam":[[540,560,0.92],[540,590,1.0]],"sorot":[[560,760,380],[560,780,390]]},
 {"gambar":"punggung","cahaya":"dingin","o":{"ibu":1,"sisi":"kanan","celah":0},"kam":[[600,840,1.0],[640,800,1.1]],"sorot":[[620,760,390],[720,720,380]]},
 {"gambar":"panggung","cahaya":"dingin","o":{"latar":"kamar","isi":[{"siapa":"aku","x":270,"y":1230,"s":1.33,"pose":"gandeng"},{"siapa":"ibu","x":800,"y":1230,"s":1.33,"pose":"gandeng","kiri":1,"kurus":1}],"opsi":{"pintu":"buka","anak":0}},"sorot":[[540,690,420],[540,690,430]]},
 {"gambar":"panggung","cahaya":"dingin","o":{"latar":"kamar","isi":[{"siapa":"ibu","x":620,"y":2420,"s":3.1,"pose":"kaku","kurus":1,"mata":0,"opsi":{"pintu":0,"anak":0},"kiri":1}]},"kam":[[540,900,1.0],[540,880,1.1]],"sorot":[[540,820,390],[540,810,370]]},

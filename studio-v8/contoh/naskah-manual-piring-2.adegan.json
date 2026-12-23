@@ -1,5 +1,5 @@
 [
-{"gambar":"punggung","cahaya":"dingin","o":{"sisi":"kanan"}},
+{"gambar":"punggung","cahaya":"dingin","o":{"sisi":"kanan"},"kam":[[540,560,0.92],[540,590,1.0]],"sorot":[[560,760,380],[560,780,390]]},
 {"gambar":"panggung","cahaya":"dingin","o":{"latar":"ruang_makan","isi":[]},"kam":[[560,470,1.7],[560,450,2.1]],"sorot":[[560,450,260],[560,445,240]]},
 {"gambar":"tangan_sendok","cahaya":"merah","o":{"sisi":"kanan"},"kam":[[540,880,1.0],[540,840,1.2]]},
 {"gambar":"panggung","cahaya":"hangat","o":{"latar":"kamar","isi":[{"siapa":"aku","x":690,"x2":620,"y":1200,"s":1.33,"pose":"jalan","laju":2.4,"kiri":1}],"opsi":{"pintu":"buka","anak":0}},"sorot":[[540,690,420],[540,690,430]]},

@@ -25,9 +25,9 @@ function aksiKalimat(teks) {
   const t = String(teks || ''); const kata = t.split(/\s+/); const a = [];
   const idx = (re) => Math.max(0, kata.findIndex((w) => re.test(w)));
   if (BATAL.test(t)) return a;
-  if (/ketuk/i.test(t) && !/(pakai|punya|arti|artinya|kode|soal|tentang|bunyi) ketuk/i.test(t) && !TIDAK(/ketuk/).test(t) && !/ketuk\w*\s+(itu\s+)?(berhenti|hilang|lenyap|reda|usai|sirna)/i.test(t)) {
+  if (/ketuk|mengetuk/i.test(t) && !/(pakai|punya|arti|artinya|kode|soal|tentang|bunyi) ketuk/i.test(t) && !TIDAK(/(ketuk|mengetuk)/).test(t) && !/ketuk\w*\s+(itu\s+)?(berhenti|hilang|lenyap|reda|usai|sirna)/i.test(t)) {
     const benda = /jendela/i.test(t) && !/pintu/i.test(t) ? 'jendela' : 'pintu';
-    a.push({ jenis: 'ketuk', benda, kata: idx(/ketuk/i) });
+    a.push({ jenis: 'ketuk', benda, kata: idx(/ketuk|mengetuk/i) });
   }
   const kaset = /(kaset|tape|perekam|rekaman|pita)/i.test(t);
   if (kaset && /(berhenti|mati|padam)/i.test(t) && !TIDAK(/(berhenti|mati)/).test(t)) a.push({ jenis: 'berhenti', benda: 'kaset', kata: idx(/(berhenti|mati|padam)/i) });

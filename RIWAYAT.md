@@ -728,3 +728,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Teruji:** run 51353513007 (penuh, singkron lolos), lalu dirapikan lokal dari rekaman yang sama: 71,3 dtk, -14,7 LUFS. Satir: storyboard 60 benih beda 0, 4 bingkai sama persis.
 - **Belum:** pemilihan gambar otomatis untuk cerita Gemini (cerita dan arahan gambar video ini ditulis Claude); baru satu tempat (kamar). Uji teks Gemini 51350062706: 2 cerita jadi, strukturnya benar, mutunya di bawah patokan.
 - Senter punya kunci Gemini sendiri (terpisah dari Satir). Jatah TEKS Senter habis malam ini karena uji (kembali ±15.00); jatah suara terpakai 4.
+
+## 23 Des 2026 21.50–23.05 WIB — paket pertama Senter: series "Piring Bapak" (3 bagian) dan "Dua Ketukan" (cabang `fitur/wadah-tampilan`)
+- Pemilik: hasil "Sudah Tidur" "diatas ekspektasiku"; rencana diterima (stok awal 30 cerita, termasuk series). Series ditutup tulisan **"Bersambung..."**, tanpa "part 2". Pemilik juga menjelaskan "bagus" untuk 3D bantal = lebih baik dari sebelumnya -> 3D dibedah terhadap video terbaik sejenis SETELAH paket ini.
+- Cerita (`contoh/naskah-manual-*.txt` + `.adegan.json`): `piring-1` Piring Bapak (76,9 dtk), `piring-2` Lubang Kunci (74,3), `piring-3` Sendok Kiri (81,2), `dua-ketukan` (84,9). Urutan series wajib 1-2-3.
+- `senter-ruang.js`: ruang makan, dapur, halaman, lorong, pintu/lubang kunci, tangan mengetuk, tangan bersendok, pelukan, punggung orang makan, kasur kosong, `panggung` bebas dari data; penutup `tutup`.
+- Kesalahan yang ditemukan dan diperbaiki: ketukan selalu berbunyi tiga kali dan "mengetuk" tidak dikenali (kini jumlahnya persis); bunyi kursi diseret tiap kata "kursi"; hentakan jatuh di kilasan merah awal; judul pembuka menutupi tokoh.
+- Uji: keempat rekaman lolos singkron (run 51363962133, 51365161124, 51365208999, 51367159587). Bagian 2, 3, dan Dua Ketukan dirakit ulang lokal dari rekaman yang sama. Satir storyboard 60 benih beda 0. Jatah suara Senter terpakai 8 sejak 15.00.
+- Belum: gabung ke `main` (menunggu izin), stok berurutan di autopilot, pengingat stok tinggal 10, pemilihan gambar otomatis untuk cerita Gemini.

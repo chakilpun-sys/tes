@@ -33,7 +33,7 @@ const PUNCAK = /tiba-tiba|menyebut nama saya|suara saya sendiri|belum pernah mer
 const SFX = [
   [/\bketuk\w*/i, 'ketuk'], [/\b(berlari|melangkah|mendekat\w*|langkah\w*)\b/i, 'langkah'], [/\bdentang\w*|berdentang\b/i, 'dentang'],
   [/\b(berbisik|bisik\w*|menyebut nama)\b/i, 'bisik'], [/\bgetar\w*\b/i, 'getar'], [/\b(membeku|terpaku)\b/i, 'detak'],
-  [/\b(membuka pintu|berderit|terbuka)\b/i, 'derit'], [/\b(menyeret|kursi)\b/i, 'seret'], [/\b(menelan|menelepon)\b/i, 'teguk'],
+  [/\b(membuka pintu|berderit|terbuka)\b/i, 'derit'], [/\b(menyeret|diseret|terseret|bergeser|menggeser|digeser)\b|\bkursi\w*[^,.]{0,14}\b(ditarik|bergerak)\b/i, 'seret'], [/\b(menelan|menelepon)\b/i, 'teguk'],
   [/\b(menetes|keringat)\b/i, 'tetes'], [/\b(padam|mati|mematikan)\b/i, 'klik']
 ];
 // benda penetral bila kalimat tak menyebut benda apa pun: yang paling jarang tampil belakangan dipilih ('bayangan' khusus puncak teror)
