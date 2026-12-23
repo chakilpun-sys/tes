@@ -22,7 +22,7 @@ const BENDA_TAMBAHAN = {
     for (let i = 0; i < 14; i++) { const x = -262 + i * 40; U.g([[x, 112], [x - 4, 138]], 5); } } },
   kunci: { kata: 'kunci|gembok', gambar(P, t, o, U) {
     const a = 0.06 * Math.sin(t * 1.4); const R = (k) => U.putar(k, a, 0, -190); U.g(R(U.o(0, -190, 60, 60, 16)), 11, null, true);
-    for (const [dx, q] of [[-26, 0.24], [30, -0.2]]) { const S = (k) => R(U.putar(k, q, 0, -130)); U.b(S(U.o(dx, -70, 58, 58, 14)), KUNING, { a: 0.25 }); U.b(S(U.o(dx, -78, 20, 20, 10)), HITAM, { a: 0 });
+    for (const [dx, q] of (o.n === 1 ? [[0, 0.04]] : [[-26, 0.24], [30, -0.2]])) { const S = (k) => R(U.putar(k, q, 0, -130)); U.b(S(U.o(dx, -70, 58, 58, 14)), KUNING, { a: 0.25 }); U.b(S(U.o(dx, -78, 20, 20, 10)), HITAM, { a: 0 });
       U.b(S([[dx - 13, -14], [dx + 13, -14], [dx + 13, 90], [dx + 50, 90], [dx + 50, 116], [dx + 13, 116], [dx + 13, 142], [dx + 42, 142], [dx + 42, 168], [dx - 13, 176]]), KUNING, { a: 0.2 }); } } },
   tas: { kata: 'tas|ransel|koper|karung|dompet', gambar(P, t, o, U) {
     U.g([[-70, -120], [-58, -196], [58, -196], [70, -120]], 13); U.b([[-190, -110], [-160, -134], [160, -134], [190, -110], [206, 190], [180, 214], [-180, 214], [-206, 190]], '#6a5138');

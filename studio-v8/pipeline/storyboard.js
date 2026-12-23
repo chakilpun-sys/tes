@@ -179,7 +179,7 @@ function rapikanSenter(a) {
     if (j === 'ponsel' && ['sosok', 'pintu'].includes(b.isi)) o.isi = b.isi;
     if (b.balik) o.balik = true; if (b.bayang) o.bayang = true;
     if (j === 'jam' && b.jam != null) o.jam = Math.round(klem(b.jam, 1, 12, 1));
-    if (['kelompok', 'gelas'].includes(j) && b.n != null) o.n = Math.round(klem(b.n, 1, 7, 4));
+    if (['kelompok', 'gelas', 'kunci'].includes(j) && b.n != null) o.n = Math.round(klem(b.n, 1, 7, 4));
     return o;
   }).filter(Boolean).slice(0, 3);
   for (let i = 1; i < d.benda.length; i++) if (Math.abs(d.benda[i].x - d.benda[i - 1].x) < 0.22 && Math.abs(d.benda[i].y - d.benda[i - 1].y) < 0.12) d.benda[i].x = d.benda[i - 1].x < 0.5 ? Math.min(0.82, d.benda[i - 1].x + 0.34) : Math.max(0.18, d.benda[i - 1].x - 0.34);

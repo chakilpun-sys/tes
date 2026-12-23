@@ -67,7 +67,8 @@ function kenaliBenda(teks, ctx) {
     if (x.jenis === 'sandal' && x.pasang == null && !/rak sandal/i.test(teks) && (/satu pasang|sepasang/i.test(teks) || /sandal(ku|nya| (hitam|merah|putih|biru|kecil|itu|milik|asing|basah|jepit))/i.test(teks))) x.pasang = 1; // satu pasang tertentu, bukan deretan
     if (x.jenis === 'sandal' && /sandal[^,.]{0,40}(hilang|tidak ada|lenyap)/i.test(teks)) x.kosong = true;
     if (x.jenis === 'jejak' && /sepatu|boot/i.test(teks)) x.sepatu = true;
-    if (x.jenis === 'ponsel' && /(?<![a-z])(video(nya)?|rekaman(nya)?|kamera|cctv|layar)/i.test(teks) && !/notifikasi|panggilan|pesan|nomor|nama/i.test(teks)) x.isi = /(?<![a-z])(aku|\w+ku|sosok|orang|dia|seseorang)(?![a-z])/i.test(teks.replace(/(ponsel|pintu|hp|kamera)ku/gi, '')) ? 'sosok' : 'pintu';
+    if (x.jenis === 'kunci' && ctx.kunciSatu) x.n = 1; // "kuncinya cuma satu": di seluruh cerita jangan gambar dua
+    if (x.jenis === 'ponsel' && /(?<![a-z])(video(nya)?|rekaman(nya)?|kamera|cctv|layar)/i.test(teks) && !/notifikasi|panggilan|pesan|nomor|nama|layar[^,.]{0,22}menyala/i.test(teks)) x.isi = /(?<![a-z])(aku|\w+ku|sosok|orang|dia|seseorang)(?![a-z])/i.test(teks.replace(/(ponsel|pintu|hp|kamera)ku/gi, '')) ? 'sosok' : 'pintu';
   });
   if (n > 2 && /bayangan/i.test(num[2])) b = b.map((x) => (x.jenis === 'bayangan' ? { jenis: 'kelompok', n: Math.min(7, n), m: x.m, bayang: true } : x));
   return b;
@@ -93,7 +94,7 @@ const sidik = (a) => a.map((b) => b.jenis + (b.bentuk || '')).sort().join('+');
 /** Isi arahan (gambar), cahaya, jeda, dan sfx tiap kalimat. Mengubah array di tempat; aman dipanggil berulang. */
 function sutradarai(kalimat) {
   const semua = kalimat.map((k) => k.teks).join(' '); const total = kalimat.length;
-  const ctx = { adaPonsel: /(?<![a-z])(ponsel|hp)/i.test(semua), teleponRumah: /telepon (dinding|rumah|kabel)|gagang telepon/i.test(semua), dia: null };
+  const ctx = { adaPonsel: /(?<![a-z])(ponsel|hp)/i.test(semua), kunciSatu: /kunci[^,.]{0,24}(?<![a-z])(satu|sebuah)(?![a-z]| lagi)|(?<![a-z])(satu|sebuah) kunci/i.test(semua), teleponRumah: /telepon (dinding|rumah|kabel)|gagang telepon/i.test(semua), dia: null };
   const punya = (k) => k.arahan && k.arahan.cahaya; const tiapPunya = kalimat.every(punya); const adaFase = kalimat.some((k) => k.fase); let ai = null;
   const bagian0 = kalimat.map((k) => k.bagian);
   const klim = kalimat.map((k, i) => (k.fase === 'klimaks' ? i : -1)).filter((i) => i >= 0);

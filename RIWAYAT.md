@@ -698,3 +698,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Sutradara Senter: "kirim/baca/balas pesan" digambar ponsel. Cerita lama berubah 0.
 - Posting Satir 19.00 dengan Worker baru: YouTube dan Facebook berhasil (run 51326957660).
 - Kesalahan Claude: run 51328251669 memakai mode `uji`, yang selalu merender contoh spons lama dengan suara robot dan terkirim ke Telegram. Abaikan video itu. Untuk naskah jadi pakai mode `penuh` + `naskahFile`.
+
+## 23 Des 2026 19.31–20.10 WIB — dua video uji penulis baru (cabang `fitur/wadah-tampilan`)
+- **3D "bantal"** run 51332919514 (32,5 dtk, 12 kalimat, singkron lolos, -14,1 LUFS). Naskahnya disunting Claude dari hasil Gemini ("kutu" -> "tungau"), jadi video ini BUKAN bukti jalur otomatis penuh. Kesalahan: bantal kotor mendadak bersih di 3 adegan. Perbaikan di `bangun.js`: kotor/gosong/basi/beku bertahan sampai dibersihkan. Render ulang lokal, suara sama.
+- **Senter "Pintu Kamar"** run 51332948439 (52,9 dtk, 14 kalimat asli Gemini, singkron lolos, -14,4 LUFS). Kesalahan: "kuncinya cuma satu" tampil dua kunci, "layar menyala" tampil rekaman. Sudah diperbaiki dan dirender ulang lokal.
+- `pipeline/storyboard.js` (berkas bersama): satu kata, jumlah `n` juga berlaku untuk `kunci`. Storyboard Satir lama vs baru, 60 benih: beda 0. uji-3d dan uji-benda 0 gagal.
+- Jatah suara terpakai hari ini sejak 15.00: 4. Menunggu penilaian pemilik, lalu izin gabung ke `main`. Uji otomatis penuh berikutnya 24 Des 04.20: pakai topik lain, bantal sudah dibuat.
