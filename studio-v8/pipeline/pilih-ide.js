@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Pemilih ide untuk akun autopilot (Sorot Misteri, Benda Bercerita).
+ * Pemilih ide untuk akun autopilot (Sorot Misteri, Pojok Bersuara).
  *   1. ide bank yang belum pernah dipakai (diacak);
  *   2. kalau bank habis: minta 12 ide baru ke Gemini, buang yang mirip dengan yang sudah dipakai, ambil yang pertama lolos.
  * dipakai = daftar id dari Worker (KV ideDipakai:<profil>). Id ide baru = judulnya sendiri dalam bentuk pendek, jadi judul lama tetap bisa dibaca dari id.
@@ -17,7 +17,7 @@ const judulLama = (prof, dipakai) => { const b = bank(prof); return dipakai.map(
 
 function prompt(prof, lama) {
   const terakhir = lama.slice(-80).map((x) => '- ' + x).join('\n');
-  if (prof.nama === '3d') return `Buat 12 TOPIK baru untuk video pendek "Benda Bercerita": benda sehari-hari, organ tubuh, atau hewan membongkar satu fakta tentang dirinya yang membuat orang berkata "lho, ternyata?".
+  if (prof.nama === '3d') return `Buat 12 TOPIK baru untuk video pendek "Pojok Bersuara": benda sehari-hari, organ tubuh, atau hewan membongkar satu fakta tentang dirinya yang membuat orang berkata "lho, ternyata?".
 Syarat: faktanya sudah mapan dan mudah diperiksa di sumber resmi (bukan mitos, bukan klaim kesehatan yang diperdebatkan); dekat dengan kehidupan orang Indonesia; satu topik satu fakta utama; ada saran atau akibat yang terasa di rumah. Tanpa merek, tanpa tokoh nyata, tanpa SARA, tanpa obat atau pengobatan.
 Tokoh utama harus salah satu dari: ${Object.keys(require('../mesin3d/kosakata.json').benda).filter((b) => !['orang', 'ibu', 'anak', 'nenek'].includes(b)).join(', ')}. Pakai 12 tokoh yang berbeda.
 SUDAH DIPAKAI (jangan diulang dan jangan yang mirip):\n${terakhir}

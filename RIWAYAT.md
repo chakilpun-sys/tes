@@ -663,3 +663,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Ditemukan: pencarian Google (grounding) di paket gratis tidak tersedia untuk Gemini 3 ke atas, hanya 2.5 (halaman harga Google). Jadi riset 3D selama ini selalu 429 dan memakai fakta bank; 429 itu juga membuat kunci cadangan dianggap habis sepanjang produksi.
 - Perbaikan di cabang (`pipeline/gemini.js`, berkas bersama; `naskah-3d.js`): opsi `cariGratis` (hanya dipakai 3D) memakai gemini-2.5-flash / flash-lite; 429 pencarian tidak lagi menandai kunci habis. Uji tiruan 5/5. Belum teruji dengan Gemini asli.
 - Untuk Satir: riset berita juga selalu jatuh ke cuplikan berita karena sebab yang sama. TIDAK diubah; perlu keputusan pemilik.
+
+## 23 Des 2026 15.35 WIB — akun 3D resmi bernama "Pojok Bersuara" (Worker v8.18.2)
+- Pemilik sudah membuat: YouTube @pojokbersuara, TikTok @pojokbersuara, halaman Facebook "Pojok Bersuara" (username halaman menyusul/opsional). Memakai akun Google lama milik pemilik, bukan akun baru.
+- Nama diganti di Worker, pipeline (akun, profil, penulis, pemilih ide), contoh, dan penguji. Tagar wajib #pojokbersuara, akhiran judul "| Pojok Bersuara".
+- Uji: auto 55/55, layar 58/58, sorot dan oauth lolos, Satir lama vs baru 3.054 langkah beda 0.
+- Akun 3D tetap TIDAK aktif dan autopilotnya mati. Berikutnya: pemilik menghubungkan YouTube di studio dan mengisi rahasia `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`.

@@ -1,12 +1,12 @@
 'use strict';
 /**
- * Penulis naskah gaya 3D "Benda Bercerita": riset fakta -> 3 calon -> pilih + arahkan adegan -> pemeriksa (maksimal satu perbaikan).
+ * Penulis naskah gaya 3D "Pojok Bersuara": riset fakta -> 3 calon -> pilih + arahkan adegan -> pemeriksa (maksimal satu perbaikan).
  * Pemakaian Gemini teks: 3 panggilan, 4 bila ada perbaikan.
  */
 const { buatTeks } = require('./gemini'); const { hariIni } = require('./naskah'); const { rapikan, benda, KOSAKATA: K, terbilang } = require('../mesin3d/bangun');
 const VERSI = '3d-1.0'; const kt = (s) => String(s || '').trim().split(/\s+/).filter(Boolean);
 
-const GAYA = `Kamu penulis video pendek "Benda Bercerita": benda sehari-hari (atau organ tubuh, hewan) hidup dan membongkar rahasia tentang dirinya kepada pemiliknya ("kamu").
+const GAYA = `Kamu penulis video pendek "Pojok Bersuara": benda sehari-hari (atau organ tubuh, hewan) hidup dan membongkar rahasia tentang dirinya kepada pemiliknya ("kamu").
 GAYA BAHASA: obrolan santai Indonesia, akrab, jenaka, gampang dicerna anak SD sampai orang tua. Benda bicara sebagai "aku" dan punya perasaan (sombong, capek, tersinggung, usil).
 - Kalimat 1: pengakuan atau tuduhan yang langsung bikin kaget, maksimal 9 kata. Tanpa salam, tanpa "tahukah kamu", tanpa perkenalan.
 - Kalimat 2: siapa aku + kenapa itu menyangkut kamu.
