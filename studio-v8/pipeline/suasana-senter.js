@@ -7,13 +7,13 @@
  */
 const SR = 48000, TAU = Math.PI * 2;
 const acak = (b) => { let s = (b * 2654435761) >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
-// nada dasar A; [frekuensi, kuat]
+// nada dasar D (146,8 Hz ke atas) supaya tidak menutupi narator lelaki (85-130 Hz); [frekuensi, kuat]
 const AKOR = {
-  hangat: [[[110, 1], [164.8, 0.55], [220, 0.5], [329.6, 0.2]], [[110, 1], [146.8, 0.55], [220, 0.5], [293.7, 0.22]]],
-  dingin: [[[110, 1], [174.6, 0.6], [220, 0.4], [349.2, 0.2]], [[103.8, 1], [155.6, 0.5], [220, 0.35], [311.1, 0.2]]],
-  merah: [[[110, 1], [116.5, 0.75], [233.1, 0.5], [329.6, 0.28], [349.2, 0.24]]]
+  hangat: [[[73.4, 0.3], [146.8, 0.8], [220, 0.55], [293.7, 0.4], [440, 0.12]], [[73.4, 0.3], [146.8, 0.8], [196, 0.5], [293.7, 0.4], [392, 0.14]]],
+  dingin: [[[73.4, 0.35], [146.8, 0.8], [233.1, 0.55], [293.7, 0.3], [466.2, 0.12]], [[69.3, 0.35], [138.6, 0.8], [207.7, 0.45], [293.7, 0.3], [415.3, 0.12]]],
+  merah: [[[73.4, 0.4], [146.8, 0.8], [155.6, 0.65], [311.1, 0.45], [440, 0.2], [466.2, 0.18]]]
 };
-const DENTING = { hangat: [329.6, 440, 293.7], dingin: [349.2, 233.1, 440, 311.1], merah: [233.1, 466.2] };
+const DENTING = { hangat: [440, 293.7, 392], dingin: [466.2, 311.1, 293.7, 415.3], merah: [311.1, 622.3] };
 
 /** Gema ruangan (4 sisir + 2 penyebar per sisi). */
 function gema(L, R, campur, lama) {
@@ -63,8 +63,16 @@ function buat(story, benih = 7) {
   for (let i = 0; i < n; i++) { const t = i / SR; let g = Math.min(1, 0.35 + t / 2.5, (story.durasi - t) / 1.2); for (const [a, b] of kembang) { if (t > a - 3.5 && t < a) g *= 1 + 0.7 * Math.pow((t - a + 3.5) / 3.5, 2); else if (t >= a && t < b) g *= Math.max(0.03, 1 - (t - a) / 0.12); else if (t >= b && t < b + 0.8) g *= 0.03 + 0.97 * (t - b) / 0.8; } L[i] *= g; R[i] *= g; }
   return [L, R];
 }
-/** Ucapan tokoh terdengar dari ruangan lain: sedikit redup dan bergema. Mengubah narasi di tempat. */
-function ruangkan(y, kalimat) {
-  kalimat.forEach((k) => { const a = Math.max(0, Math.floor((k.mulai - 0.05) * SR)), b = Math.min(y.length, Math.floor((k.selesai + 0.9) * SR)), c = Math.min(y.length, Math.floor((k.selesai + 0.05) * SR)), n = b - a; if (n <= 0) return; const L = new Float32Array(n), R = new Float32Array(n); let lp = 0, hp = 0; const kl = 1 - Math.exp(-TAU * 3400 / SR), kh = 1 - Math.exp(-TAU * 170 / SR); for (let i = 0; i < c - a; i++) { lp += (y[a + i] - lp) * kl; hp += (lp - hp) * kh; L[i] = R[i] = lp - hp; } gema(L, R, 0.42, 1.1); for (let i = 0; i < n; i++) { const v = (L[i] + R[i]) * 0.62; if (i < c - a) y[a + i] = v; else y[a + i] += v; } });
+const ANAK = /^(adik|anak|cucu|bocah)/i;
+/** Ucapan tokoh: suara anak dinaikkan (nada dan ukuran mulut bersama-sama, panjangnya tetap), lalu diberi gema kamar. Mengubah narasi di tempat. */
+function ruangkan(y, kalimat, dir = '.') {
+  const { tulisWav, bacaWav } = require('./audio'), { execFileSync } = require('child_process'), path = require('path');
+  kalimat.forEach((k) => {
+    const a = Math.max(0, Math.floor((k.mulai - 0.12) * SR)), c = Math.min(y.length, Math.floor((k.selesai + 0.12) * SR)), b = Math.min(y.length, c + Math.floor(0.9 * SR)), n = b - a; if (c - a < 100) return;
+    let x = y.slice(a, c);
+    if (ANAK.test(k.tokoh || '')) try { const f1 = path.join(dir, 'tokoh-a.wav'), f2 = path.join(dir, 'tokoh-b.wav'), q = 1.22; tulisWav(f1, [x, x]); execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f1, '-af', `asetrate=${Math.round(SR * q)},aresample=${SR},atempo=${(1 / q).toFixed(5)}`, '-ar', String(SR), f2]); const h = bacaWav(f2).kanal[0]; const v = new Float32Array(c - a); v.set(h.subarray(0, Math.min(h.length, v.length))); x = v; } catch (e) { console.warn('[suara] suara anak dilewati: ' + String(e.message).slice(0, 80)); }
+    const L = new Float32Array(n), R = new Float32Array(n), f = Math.floor(0.03 * SR), hp = 1 - Math.exp(-TAU * 160 / SR); let lp = 0; for (let i = 0; i < x.length; i++) { lp += (x[i] - lp) * hp; L[i] = R[i] = (x[i] - lp) * Math.min(1, i / f, (x.length - i) / f); }
+    gema(L, R, 0.3, 0.9); for (let i = 0; i < n; i++) { const v = (L[i] + R[i]) * 0.58; if (i < c - a) y[a + i] = v; else y[a + i] += v; }
+  });
 }
 module.exports = { buat, ruangkan };

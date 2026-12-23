@@ -719,3 +719,12 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Punya kita: satu suara, tanpa musik, "jangkrik" lama ternyata tiga nada elektronik; gambar berupa benda satu-satu.
 - Dibuat `pipeline/suasana-senter.js` (musik latar gubahan sendiri, sintetis, ikut cahaya adegan, putus sebelum puncak; jangkrik tidak beraturan). BELUM dipasang ke jalur produksi; baru contoh yang dirakit lokal dari rekaman "Jangan Berisik".
 - USUL ke pemilik (belum disetujui): musik, penulis (orang yang disayang + satu aturan + akhir yang bergema), suara kedua untuk dialog, lalu adegan satu layar penuh di dalam cahaya senter. Tidak meniru gaya wayang, warna lampu minyak, atau ceritanya.
+
+## 23 Des 2026 20.55–21.55 WIB — Senter versi "Sudah Tidur" (izin pemilik: "kerjakanlah dan beri yang terbaik"), cabang `fitur/wadah-tampilan`
+- **Cerita:** penulis berpusat pada orang yang disayang + satu kebiasaan + akhir yang mengulang kebiasaan itu. Patokan baru: Sudah Tidur, Dua Ketukan, Jemput Kakak. Pemeriksa: gema di akhir, satu tokoh berucap; pembaca buta menilai `peduli`.
+- **Suara kedua:** baris `ADIK: ...` dibaca suara lain (`suara-senter.js`, dua penutur dalam SATU permintaan TTS, jadi jatah tetap satu). Suara anak dinaikkan (`ruangkan` di `suasana-senter.js`).
+- **Musik:** `suasana-senter.js` terpasang di produksi Senter (nada dasar di atas suara narator). Jangkrik lama dibuang.
+- **Gambar:** mesin baru `mesin/senter-ruang.js` (kamar utuh, orang bersendi, bayangan di dinding, senter tetap jadi ciri). 7 gambar: dua_kasur, di_kasur, aku_rebah, ponsel_pesan, bohlam, kaki_turun, di_samping. Arahan per kalimat di `contoh/naskah-manual-*.adegan.json`.
+- **Teruji:** run 51353513007 (penuh, singkron lolos), lalu dirapikan lokal dari rekaman yang sama: 71,3 dtk, -14,7 LUFS. Satir: storyboard 60 benih beda 0, 4 bingkai sama persis.
+- **Belum:** pemilihan gambar otomatis untuk cerita Gemini (cerita dan arahan gambar video ini ditulis Claude); baru satu tempat (kamar). Uji teks Gemini 51350062706: 2 cerita jadi, strukturnya benar, mutunya di bawah patokan.
+- Senter punya kunci Gemini sendiri (terpisah dari Satir). Jatah TEKS Senter habis malam ini karena uji (kembali ±15.00); jatah suara terpakai 4.
