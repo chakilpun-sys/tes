@@ -687,3 +687,14 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Simpanan lama yang masih memakai jam bawaan lama ikut pindah; jam yang dipilih pemilik sesudah ini dihormati (tanda `v: 2`).
 - Uji: auto 58/58, layar 58/58, sorot lolos, Satir lama vs baru beda 0. Autopilot dan Akun aktif tetap mati.
 - YouTube **Pojok Bersuara** sudah tersambung (dicek lewat `cek-akun`). Sisa wadah 3D: `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`, `GEMINI_API_KEY_3D`.
+
+## 23 Des 2026 17.52–19.45 WIB — wadah 3D lengkap; penulis 3D v1.2 dan Senter ditulis ulang (cabang `fitur/wadah-tampilan`)
+- `cek-akun` 17.52: Facebook dan YouTube ketiga akun OK. `GEMINI_API_KEY_3D` belum ada (Google menolak pembuatan proyek, coba lagi ±25 Des); 3D sementara memakai kunci utama.
+- Masukan pemilik: video Senter "kurang tajam, arah yang dituju kurang relatable"; video telur "masih rada mikir gitu, padahal bahasanya udah enteng". Contoh naskah baru disetujui ("ya itu lebih baik").
+- **3D (`naskah-3d.js` v3d-1.2):** riset -> 3 calon -> didengarkan sebagai penonton -> sutradara dengan kalimat dikunci. Tiap kalimat menyambung kalimat sebelumnya, satu perumpamaan sampai habis, istilah boleh disederhanakan asal faktanya tetap benar. Target 80 kata.
+- **Senter (`naskah.js`, `profil.js`, `cerita-patokan-dekat.js`):** ancaman dari hal sehari-hari (kos, grup keluarga, ojek, paket), satu petunjuk, ditutup satu kejadian tanpa penjelasan. Target 112 kata / ±50-65 dtk (sebelumnya 75-88 dtk). 35 ide baru. Pembaca buta kini juga menilai `dekat` dan `bosan`.
+- **Teruji dengan Gemini asli (teks):** 3D 2/2 (run 51319315223: bantal lewat Wikipedia, bawang lewat bank). Senter 1/2 (run 51323706836: "Pintu Kamar", paham 10/10, dekat 9/10); yang kedua gagal karena 503.
+- Kelemahan yang diperbaiki sesudahnya: naskah bantal menyebut tungau "kutu" (keliru) -> aturan ditambah, belum diuji ulang.
+- Sutradara Senter: "kirim/baca/balas pesan" digambar ponsel. Cerita lama berubah 0.
+- Posting Satir 19.00 dengan Worker baru: YouTube dan Facebook berhasil (run 51326957660).
+- Kesalahan Claude: run 51328251669 memakai mode `uji`, yang selalu merender contoh spons lama dengan suara robot dan terkirim ke Telegram. Abaikan video itu. Untuk naskah jadi pakai mode `penuh` + `naskahFile`.
