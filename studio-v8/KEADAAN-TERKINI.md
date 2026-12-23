@@ -15,7 +15,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 | **Benda Bercerita** (nama sementara) | 3D (benda bercerita) | 20.00 | wadah belum dibuat pemilik; **belum aktif** |
 
 - Autopilot Senter dan 3D sudah dibangun tetapi mati. Dinyalakan pemilik setelah beberapa video berturut-turut bagus, dan untuk 3D setelah `GEMINI_API_KEY_3D` terisi.
-- Nama 3D: "Benda Bercerita" dan "Benda Bawel" sudah dipakai kanal lain dengan konsep serupa. Usul "Benda Buka Suara"; pemilik sedang mengecek username. **Ganti nama di kode setelah ada username final.**
+- Nama 3D dipilih pemilik 23 Des: **Pojok Bersuara**, username rencana `pojokbendabersuara` (cadangan `pojokbersuarabenda`). **Ganti nama di kode setelah pemilik memastikan username-nya terdaftar.**
 
 ## Yang hidup di `main`
 - Worker **v8.18.1**, terpasang otomatis. Tampilan Wadah (ganti akun dari logo kanan atas), menu Buat / Antrean / Setelan, Proses di dalam Antrean, angka penonton di Terposting, layar pembuka.

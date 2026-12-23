@@ -653,3 +653,7 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - `cek-akun`: Setengah Sadar dan Sorot Misteri baik semua; "gagal" hanya karena akun 3D belum disiapkan.
 - `KEADAAN-TERKINI.md` ditulis ulang (satu developer, tiga akun, Worker v8.18.1, daftar cabang).
 - Cabang `fitur/wadah-tampilan`, BELUM digabung ke `main`.
+
+## 23 Des 2026 11.54 WIB — nama akun 3D dipilih pemilik: "Pojok Bersuara"
+- Nama tampilan **Pojok Bersuara**; username rencana `pojokbendabersuara` (kosong di YouTube dan TikTok saat dicek; Facebook belum bisa dicek), cadangan `pojokbersuarabenda` (juga kosong di keduanya).
+- Nama di kode (Worker, akun.js, teks posting, tagar) BELUM diganti: menunggu pemilik berhasil mendaftarkan username.
