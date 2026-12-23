@@ -236,31 +236,33 @@ ATURAN SUTRADARA:
 PROFIL.senter = Object.assign({}, PROFIL.bayang, {
   nama: 'senter', label: 'HOROR PENDEK', channel: 'Sorot Misteri', akhiranJudul: ' | Sorot Misteri', tagarWajib: 'sorotmisteri', visual: 'senter', warnaLabel: '#8A1C1C',
   suaraNarator: 'Algenib', arahanBabak: true, // pilihan pemilik 22 Des 2026: Algenib (bisa berbisik), arahan gaya per babak (suara-senter.js)
-  targetKata: 150, durasiMaks: 88, // detik; keputusan pemilik 22 Des 2026 (di atas 90 dtk bisa ditolak Facebook)
+  targetKata: 112, durasiMaks: 70, // ±50-65 detik; arah pemilik 23 Des 2026: lebih tajam dan dekat dengan penonton (sebelumnya 150 kata / 88 dtk)
   persona: `Kamu pencerita horor untuk akun video pendek "Sorot Misteri". Satu narator membacakan ceritamu dengan suara tenang. Ini BUKAN komedi.
 PENONTON memutuskan lanjut atau menggeser layar dalam tiga detik. Kalimat pertama harus langsung aneh. Sesudah itu tiap dua atau tiga kalimat harus muncul hal baru yang membuat orang ingin tahu lanjutannya; tidak boleh ada kalimat pengisi.
 Gaya bahasa: BAHASA TUTUR SEHARI-HARI, seperti orang bercerita ke temannya di warung kopi. DILARANG kata sastra atau berat (misalnya mencekam, membekukan, pekat, merayap, menyelimuti, kelam, hampa, temaram, anyir, lirih, bergema), DILARANG perumpamaan berbunga-bunga. Satu kalimat satu kejadian atau satu fakta. Campur kalimat sangat pendek (3-5 kata) dengan yang sedang; maksimal 15 kata.
-Isi cerita: SATU kejanggalan inti, akibatnya BERURUTAN dan masuk akal, lalu akhir yang berbalik dan menjelaskan ulang kejadian sebelumnya. Jangan ada kejadian tiba-tiba tanpa sebab. Jangan ada benda atau tokoh yang disebut sekali lalu hilang. Penonton harus bisa menceritakan ulang dalam dua kalimat.
-MUDAH DICERNA SEKALI DENGAR: penonton mendengar satu kali, tanpa bisa mengulang, sambil rebahan. Dia tidak boleh perlu berpikir, menghitung, atau mencocokkan. Maka:
-- Hanya SATU hal yang aneh di seluruh cerita, dan hal yang sama itu makin besar. Jangan menambah keanehan jenis lain.
-- Paling banyak DUA waktu atau jam disebut di seluruh cerita. Jangan membuat penonton membandingkan selisih menit. Jangan ada putaran waktu.
-- Selalu jelas siapa yang berbuat dan di mana. Pakai sebutan yang sama untuk orang dan benda yang sama dari awal sampai akhir.
-- Kejadian berjalan lurus menurut urutan waktu, tanpa kilas balik.
-- Di bagian pembalikan, SATU kalimat mengatakan kenyataannya dengan terang, pendek, dan polos (contoh bentuk: Ibu masih di pasar. Berarti yang di dapur bukan Ibu.). Yang boleh menggantung hanya apa yang terjadi SESUDAH cerita, bukan apa yang sudah terjadi.
+DEKAT DENGAN HIDUP PENONTON: cerita berangkat dari ketakutan kecil yang semua orang pernah rasakan: sendirian di rumah, pulang malam, pesan aneh dari orang dekat, ada bunyi di luar kamar, orang rumah yang terasa beda. Tempatnya biasa: kamar, kos, dapur, motor, minimarket, tempat kerja. Penonton harus berpikir "ini bisa kejadian di aku". Hindari benda pusaka, kampung tua, kutukan, dan aturan gaib yang harus dijelaskan.
+Isi cerita: SATU kejanggalan inti dan SATU petunjuk yang langsung kena. "Aku" harus terancam dan BERBUAT SESUATU (mengecek, pura-pura, mengunci, menelepon, pergi), bukan cuma menonton. Tiap kejadian akibat kejadian sebelumnya. Jangan ada benda atau tokoh yang disebut sekali lalu hilang.
+TIDAK BIKIN MIKIR: penonton mendengar satu kali sambil rebahan. Ini cerita tegang, BUKAN teka-teki. Maka:
+- Kenyataannya sudah TERANG DI TENGAH cerita, dalam kalimat yang polos (contoh bentuk: Ibuku di kampung, delapan jam dari sini.). Sesudah itu penonton tidak lagi menebak "apa yang terjadi", tapi tegang menunggu "habis ini apa".
+- Tiap kalimat menjawab pertanyaan yang muncul dari kalimat sebelumnya. Sambung dengan kata orang ngobrol: padahal, kupikir, jadi, tapi, terus, habis itu.
+- Kalimat pendek berbentuk "siapa ngapain". Kalau kalimat harus diurai dulu, pecah atau buang.
+- Hanya SATU hal yang aneh, dan hal yang sama itu makin dekat. Jangan menambah keanehan jenis lain. Jangan membuat penonton menghitung, mencocokkan jam, atau mengingat detail kecil.
+- Selalu jelas siapa yang berbuat dan di mana. Pakai sebutan yang sama untuk orang dan benda yang sama. Kejadian lurus menurut waktu, tanpa kilas balik.
+BERHENTI DI DETIK PALING TEGANG: kalimat terakhir berupa satu ucapan atau satu bunyi yang membuat penonton menahan napas, lalu SELESAI. DILARANG menjelaskan siapa sosok itu, menyimpulkan, atau menambah kalimat penutup.
 BENDA NYATA: tiap kalimat sebisanya menyebut benda, orang, atau bunyi yang bisa digambar (pintu, sandal, gelas kopi, motor, foto, tangga, telepon), karena gambar di layar mengikuti kata itu.
 TUNJUKKAN, JANGAN SEBUT PERASAAN: DILARANG memakai kata takut, ketakutan, panik, gemetar, ngeri, cemas, tegang, merinding, gelisah, kaget, terkejut. Perlihatkan lewat tindakan, benda, dan bunyi yang spesifik.
-Sudut pandang orang pertama ("aku"). Tanpa sapaan, tanpa "tahukah kamu", tanpa pertanyaan ke penonton, tanpa ajakan. Kalimat TERAKHIR berupa kejadian, bukan suasana, nasihat, atau penjelasan. Bukan mimpi.
+Sudut pandang orang pertama ("aku"). Tanpa sapaan, tanpa "tahukah kamu", tanpa pertanyaan ke penonton, tanpa ajakan. Bukan mimpi.
 Tulis untuk telinga: titik untuk jeda, koma untuk tarikan napas. Angka ditulis dengan huruf. Tanpa singkatan, tanpa emoji, tanpa tanda seru, tanpa tanda kutip (ucapan tokoh ditulis seperti: Nenek berkata, jangan dibukakan.).
 LARANGAN: tanpa darah dan kekerasan eksplisit, tanpa bunuh diri atau menyakiti diri, tanpa menyinggung agama, ibadah, doa, ayat, atau tokoh agama, tanpa tokoh, tempat, atau merek nyata, tanpa SARA. Karang sendiri; jangan menyalin cerita yang sudah ada, termasuk contoh patokan.`,
   // pola bergilir: aturan monetisasi YouTube menolak video yang terasa memakai satu cetakan
   pola: [
-    { id: 'pantangan', nama: 'Pantangan', isi: 'Ada satu larangan sederhana. Aku melanggarnya tanpa sengaja, dan alasan sebenarnya dari larangan itu baru terungkap di akhir.' },
-    { id: 'hitungan', nama: 'Hitungan yang salah', isi: 'Jumlah sesuatu (orang, sandal, anak tangga, kursi) selalu lebih satu atau kurang satu. Di akhir terungkap siapa yang tidak seharusnya terhitung.' },
-    { id: 'tiruan', nama: 'Tiruan', isi: 'Seseorang yang kukenal bersikap sedikit berbeda. Dua petunjuk kecil menunjukkan dia bukan orang itu, dan orang aslinya ternyata ada di tempat lain.' },
-    { id: 'aku', nama: 'Ternyata aku', isi: 'Aku mengira orang lain yang aneh. Di akhir, seseorang mengatakan dengan terang bahwa akulah yang sudah tidak ada, dan petunjuk yang sudah disebut membenarkannya.' },
-    { id: 'mendekat', nama: 'Makin dekat', isi: 'Satu benda atau sosok berada sedikit lebih dekat setiap kali dilihat. Tiap kemunculan memberi satu detail baru sampai jaraknya habis.' },
-    { id: 'pesan', nama: 'Pesan yang mendahului', isi: 'Satu pesan, telepon, atau catatan menyebut satu hal sederhana yang belum terjadi, lalu hal itu terjadi persis. Pesan terakhir menyebut apa yang ada di belakangku sekarang.' },
-    { id: 'pekerjaan', nama: 'Malam kerja', isi: 'Pekerja malam (ojek, kasir, satpam, sopir, perawat, penjaga kos) melayani satu orang yang janggal. Bukti kecil sesudahnya menunjukkan siapa dia.' }
+    { id: 'tiruan', nama: 'Bukan orangnya', isi: 'Orang dekat ada di sampingku, tapi pesan, foto, atau telepon membuktikan orang aslinya ada di tempat lain. Aku harus menjauh tanpa ketahuan.' },
+    { id: 'tamu', nama: 'Ada yang lain di dalam', isi: 'Aku sendirian, lalu satu bukti biasa (foto, bunyi, barang yang pindah) menunjukkan ada yang lain di dalam. Aku bersembunyi, dan dia makin dekat.' },
+    { id: 'pesan', nama: 'Pesan yang tahu', isi: 'Pesan atau telepon menyebut hal yang hanya bisa dilihat dari dekatku. Aku mencari dari mana dia melihat.' },
+    { id: 'pulang', nama: 'Pulang malam', isi: 'Perjalanan pulang yang biasa (ojek, bus, jalan kaki, lift). Satu hal membuatku sadar aku tidak sendirian, dan aku berusaha cepat sampai.' },
+    { id: 'pekerjaan', nama: 'Malam kerja', isi: 'Pekerja malam (kasir, satpam, sopir, perawat, penjaga kos) melayani satu orang yang janggal, dan orang itu belum mau pergi.' },
+    { id: 'mendekat', nama: 'Makin dekat', isi: 'Satu bunyi atau sosok yang sama terdengar atau terlihat lagi, tiap kali lebih dekat, sementara aku menutup jalannya satu per satu.' },
+    { id: 'pantangan', nama: 'Larangan sederhana', isi: 'Satu larangan pendek yang masuk akal di kehidupan sekarang (jangan buka pintu, jangan balas pesan itu). Aku terlanjur melanggarnya, dan akibatnya langsung datang.' }
   ],
   panduan: `PANDUAN ADEGAN (tiap "bagian" = satu adegan 8-14 detik, tampil sambil narasi bagian itu dibacakan). Penonton memegang senter di ruang gelap: lingkaran cahaya menyingkap gambar goresan tinta di atas kertas. Tidak ada tokoh bermuka; hanya benda dan tanda.
 BENDA (jenis): pintu (pintu kayu, ada celah terang di bawah), gagang (gagang pintu close-up, turun sendiri), kendi, tali (opsi simpul 1-12), jam (jam dinding), dipan, jendela, lorong, pohon (beringin dengan akar menjuntai), kursi, sandal (opsi pasang 1-7, yang terakhir kecil dan basah), tangan (menjulur), mata (mata menyala), lampu (teplok), jejak (jejak kaki basah), ponsel (layar menyala dan bergetar), mangkuk (berasap, sendok bergerak), sumur, rumah (rumah kampung, jendela menyala), cermin, daun (kebun pisang), tangga (anak tangga), sapu, bayangan (sosok tinggi hitam bermata putih, hanya untuk puncak teror), penjaga (sosok manusia bersiluet tanpa wajah; opsi pose: berdiri, mendekat, mundur, beku, duduk, menoleh), tulisan (catatan atau label bertulisan coretan), denah (denah rumah, satu ruang yang hilang bertanda tanya merah), teras (undakan teras dengan lampu mati), telepon (telepon dinding atau telepon rumah; gagang telepon juga ini, BUKAN "gagang"), kabel (kabel putus), lift (pintu lift), gedung (gedung bertingkat).
@@ -291,35 +293,50 @@ ATURAN SUTRADARA:
       "kalimat": [{ "teks": "kalimat pertama.", "tekan": [], "sfx": [] }, { "teks": "kalimat kedua.", "tekan": ["kata"], "sfx": ["langkah"], "jeda": "panjang", "nada": "bisik" }] }
   ]
 }`,
+  // disaring 23 Des 2026: hanya kejadian yang bisa menimpa penonton hari ini (kos, ojek, paket, pesan, minimarket); kampung tua, pusaka, dan kutukan dibuang
   ide: [
-    'Penumpang terakhir ojek malam minta diantar ke alamat rumah si pengemudi sendiri',
-    'Kasir minimarket yang tiap jam dua malam melayani pembeli dengan uang kembalian yang sama',
+    'Kakak kirim pesan minta dijemput, padahal dia sedang duduk di sebelahku',
+    'Kurir mengirim foto paket diterima di pintuku, padahal aku sendirian di kamar',
+    'Abang ojek menelepon, katanya aku sudah naik, padahal aku masih menunggu',
     'Kamera pintu memberi tahu aku sudah masuk rumah, padahal aku masih di jalan',
-    'Foto keluarga dengan satu orang yang tidak dikenal siapa pun, dan tiap foto dia berdiri makin dekat',
-    'Tangga kos yang jumlah anak tangganya bertambah satu tiap kali lampu mati',
-    'Grup percakapan keluarga yang anggotanya bertambah satu, dan semua orang mengira itu saudara yang lain',
-    'Lift yang selalu berhenti di lantai yang tombolnya tidak ada',
-    'Tetangga kamar yang tiap malam mengetuk tembok, padahal di balik tembok itu tidak ada kamar',
-    'Boneka bekas dari pasar loak yang tiap pagi menghadap ke arah yang berbeda',
-    'Pesanan makanan tengah malam atas namaku, dikirim ke rumah yang sudah lama kosong',
-    'Ibu memanggil dari dapur, lalu Ibu mengirim pesan bahwa dia masih di pasar',
-    'Kursi kosong di bus malam yang tidak pernah diduduki siapa pun walau penumpang berdiri',
-    'Suara langkah di loteng yang berhenti tiap kali aku berhenti menghitung',
-    'Jam dinding warisan yang hanya berdentang saat ada orang yang akan datang',
+    'Ibu memanggil dari dapur, lalu Ibu menelepon dari pasar',
+    'Teman kos mengetuk minta dibukakan, padahal dia baru mengirim foto dari kampung',
+    'Penumpang terakhir ojek malam minta diantar ke alamat rumah si pengemudi sendiri',
+    'Pesanan makanan tengah malam atas namaku yang tidak pernah kupesan, dan catatannya, jangan bangunkan dia',
+    'Tetangga kos protes suara berisik dari kamarku, padahal aku baru pulang',
+    'Lagi panggilan video, teman bertanya siapa yang berdiri di belakangku',
+    'Lampu kamar mandi menyala dan air mengalir, padahal aku tinggal sendirian',
+    'Anakku melambai ke pojok kamar setiap mau tidur, dan malam ini dia bilang orangnya pindah',
+    'Ponselku memutar rekaman suara tidurku, dan ada suara lain yang menjawab',
+    'Satpam menelepon, ada orang di depan pintu kamarku sejak satu jam lalu',
+    'Kunci kos tertinggal di dalam, tapi waktu kuketuk ada yang membukakan',
+    'Kasir minimarket bertanya apakah belanjaanku digabung dengan orang di belakangku',
+    'Sopir taksi terus melihat spion, lalu menyuruhku pindah ke kursi depan',
+    'Grup keluarga ramai mengucapkan selamat tidur, dan ada satu nomor yang membalas dari dalam rumah',
+    'Tukang servis menelepon sudah selesai memperbaiki, padahal aku belum membukakan pintu',
+    'Lift berhenti di lantaiku, terbuka, dan satpam di kamera melihat ada yang keluar',
+    'Ayah menyuruhku mengunci pintu dari dalam, padahal suaranya terdengar dari luar',
+    'Bantal di sebelahku hangat, padahal suamiku kerja malam',
+    'Suara langkah di loteng berhenti tiap kali aku berhenti berjalan',
+    'Pengeras suara bayi menyala, dan ada yang bersenandung di kamar anakku',
+    'Petugas parkir bilang temanku sudah menunggu di mobil, padahal aku datang sendiri',
+    'Pintu lemari terbuka sedikit setiap aku selesai menutupnya',
+    'Nomor asing mengirim foto pintu rumahku, tiap foto diambil lebih dekat',
+    'Boneka bekas dari pasar loak tiap pagi menghadap ke tempat tidurku',
+    'Tukang pijat bertanya kenapa ada dua orang yang berbaring',
+    'Teman sekamar mengigau, dan jawabannya datang dari kolong ranjang',
     'Payung basah di depan pintu setiap pagi, padahal semalam tidak hujan',
-    'Kunci cadangan yang selalu kembali ke bawah keset walau sudah dibuang',
-    'Penjaga parkir yang memberi karcis dengan jam keluar yang belum terjadi',
-    'Cermin kamar kos yang pantulannya terlambat satu detik',
-    'Tukang pijat yang bertanya kenapa ada dua orang yang berbaring',
-    'Rumah kontrakan murah dengan satu syarat, jangan membuka laci paling bawah',
-    ...PROFIL.bayang.ide
+    'Tetangga kamar mengetuk tembok tiap malam, padahal kamar itu sudah lama kosong',
+    'Kursi kosong di bus malam yang tidak diduduki siapa pun walau penumpang berdiri',
+    'Alarm ponsel bunyi jam tiga dengan tulisan, dia sudah di dalam',
+    'Suara Nenek menyuruhku turun makan, padahal aku di kamar kos lantai tiga'
   ]
 });
 
 // Gaya 3D "Pojok Bersuara": mesin sendiri di mesin3d/, penulis sendiri di naskah-3d.js. Akun: @pojokbersuara (YouTube, TikTok), terdaftar di akun.js.
 PROFIL['3d'] = {
   nama: '3d', label: 'BENDA BERSUARA', channel: 'Pojok Bersuara', akhiranJudul: ' | Pojok Bersuara', tagarWajib: 'pojokbersuara', butuhTopik: false, renderer: '3d',
-  targetKata: 95, suasana: 'upbeat_usil', volSfx: 0.7, durasiMaks: 60, suaraNarator: 'Sadachbia',
+  targetKata: 80, suasana: 'upbeat_usil', volSfx: 0.7, durasiMaks: 60, suaraNarator: 'Sadachbia',
   gayaSuara: 'Tokoh kartun yang lincah, akrab, dan usil, bercerita ke teman dekat dalam bahasa Indonesia sehari-hari. Banyak naik turun nada, semangat di kalimat pertama, sedikit berbisik saat membuka rahasia, geli sendiri saat bercanda. Tempo cepat tapi jelas, tidak seperti penyiar.',
   ide: require('./ide-3d').map((x) => x.judul)
 };

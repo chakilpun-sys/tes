@@ -4,7 +4,7 @@
  * Env: GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SETELAN (JSON, {profil:'bayang'}), JUMLAH (bawaan 3).
  */
 const prof0 = require('./profil');
-const { tulisCerita } = require('./naskah');
+const { tulisCerita, tulisCeritaStruktur } = require('./naskah');
 
 async function kirimTele(teks) {
   const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
@@ -36,17 +36,21 @@ async function kirimTele(teks) {
   if (Array.isArray(set.ujiSuara)) return require('./uji-suara')(set); // bandingkan suara narator saja
   const prof = prof0.ambil(set.profil || 'bayang');
   const n = Math.max(1, Math.min(5, Number(set.jumlah || process.env.JUMLAH) || 3));
-  const bank = (prof.ide || []).slice();
-  for (let i = bank.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
+  const bank = prof.renderer === '3d' ? (set.topik ? [].concat(set.topik) : require('./ide-3d').map((x) => ({ judul: x.judul, ideId: x.id }))) : set.topik ? [].concat(set.topik) : (prof.ide || []).slice(); if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('kunci milik', prof.channel);
+  if (!set.topik) for (let i = bank.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
   const kata = prof.targetKata || 190;
   let ok = 0;
   for (const ide of bank.slice(0, n)) {
     try {
-      const t = await tulisCerita(prof, ide, kata, (m) => console.log(m));
+      if (prof.renderer === '3d') { // naskah 3D: topik dari setelan.topik (JSON {judul, ideId|benda}) atau bank
+        const N = await require('./naskah-3d').buatNaskah3D(prof, ide, set, (m) => console.log(m)); const isi = `🧪 NASKAH 3D: ${N.naskah.judul}\n(${N.caraFakta}${N.sumber ? ': ' + N.sumber.join(', ') : ''} | ${N.naskah.kalimat.map((k) => k.teks).join(' ').split(/\s+/).length} kata)\n\n${N.naskah.kalimat.map((k) => `${k.teks}   [${k.adegan}/${k.arahan.emosi}${k.arahan.tamu.length ? ' + ' + k.arahan.tamu.map((q) => q.benda).join(',') : ''}${k.arahan.jadi ? ' -> ' + JSON.stringify(k.arahan.jadi) : ''}]`).join('\n')}\n\nCerita ulang penonton: ${N.dengar.ceritaUlang}\nYang bikin mikir: ${JSON.stringify(N.dengar.mikir)}\nCatatan: ${N.catatan.join('; ') || '-'}\nFAKTA: ${N.fakta}`;
+        console.log('\n' + isi + '\n'); if (!set.diam) await kirimTele(isi); ok++; continue;
+      }
+      const t = await (prof.visual === 'senter' ? tulisCeritaStruktur : tulisCerita)(prof, ide, kata, (m) => console.log(m));
       const jml = t.cerita.kalimat.join(' ').split(/\s+/).length;
       const pesan = `📖 ${t.cerita.judul}\n(ide: ${ide} | ${jml} kata | model ${t.model})\n\n${t.cerita.kalimat.join(' ')}\n\n${t.sisaMasalah.length ? '⚠️ catatan: ' + t.sisaMasalah.join('; ') : '✅ lolos pemeriksa'}`;
-      console.log('\n' + pesan + '\n'); await kirimTele(pesan); ok++;
-    } catch (e) { console.warn('gagal untuk ide:', ide, '-', e.message); await kirimTele('❌ Gagal menulis cerita untuk ide: ' + ide + '\n' + e.message.slice(0, 200)); }
+      console.log('\n' + pesan.replace(t.cerita.kalimat.join(' '), t.cerita.kalimat.map((x, i) => `${i + 1}. ${x}`).join('\n')) + '\n'); if (!set.diam) await kirimTele(pesan); ok++;
+    } catch (e) { console.warn('gagal untuk ide:', ide, '-', e.message); if (!set.diam) await kirimTele('❌ Gagal menulis cerita untuk ide: ' + (ide.judul || ide) + '\n' + e.message.slice(0, 200)); }
   }
   if (!ok) process.exit(1);
 })();
