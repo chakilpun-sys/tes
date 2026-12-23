@@ -642,3 +642,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Nama aplikasi terinstal "Studio v8 — Setengah Sadar" menjadi "Studio v8" (sekarang tiga akun).
 - Uji: `uji-worker/awal.js` 15/15, layar 58/58, auto 55/55, sorot & oauth lolos, Satir lama vs baru 3.054 langkah beda 0. Belum dilihat di HP pemilik.
 - Nama akun 3D: "Benda Bercerita" dan "Benda Bawel" sudah dipakai kanal YouTube lain dengan konsep serupa. Usul: "Benda Buka Suara" (@bendabukasuara, cadangan @bendabukasuara3d). Pemilik mengecek ketersediaan dulu; nama di studio BELUM diganti, menunggu username final.
+
+## 23 Des 2026 15.35 WIB — akun 3D resmi bernama "Pojok Bersuara" (Worker v8.18.2)
+- Pemilik sudah membuat: YouTube @pojokbersuara, TikTok @pojokbersuara, halaman Facebook "Pojok Bersuara" (username halaman menyusul/opsional). Memakai akun Google lama milik pemilik, bukan akun baru.
+- Nama diganti di Worker, pipeline (akun, profil, penulis, pemilih ide), contoh, dan penguji. Tagar wajib #pojokbersuara, akhiran judul "| Pojok Bersuara".
+- Uji: auto 55/55, layar 58/58, sorot dan oauth lolos, Satir lama vs baru 3.054 langkah beda 0.
+- Akun 3D tetap TIDAK aktif dan autopilotnya mati. Berikutnya: pemilik menghubungkan YouTube di studio dan mengisi rahasia `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`.

@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Bank ide gaya 3D "Benda Bercerita": benda sehari-hari membongkar fakta tentang dirinya.
+ * Bank ide gaya 3D "Pojok Bersuara": benda sehari-hari membongkar fakta tentang dirinya.
  * fakta = pegangan dasar yang sudah umum diketahui dan aman; tahap riset memeriksa dan menambahnya lewat pencarian Google.
  * Tambah ide: satu baris { id, benda, judul, fakta }. "benda" harus ada di mesin3d/kosakata.json.
  */

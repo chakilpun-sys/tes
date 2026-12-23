@@ -316,9 +316,9 @@ ATURAN SUTRADARA:
   ]
 });
 
-// Gaya 3D "Benda Bercerita": mesin sendiri di mesin3d/, penulis sendiri di naskah-3d.js. Belum punya akun: tidak terdaftar di akun.js, jadi tidak bisa terposting.
+// Gaya 3D "Pojok Bersuara": mesin sendiri di mesin3d/, penulis sendiri di naskah-3d.js. Akun: @pojokbersuara (YouTube, TikTok), terdaftar di akun.js.
 PROFIL['3d'] = {
-  nama: '3d', label: 'BENDA BERCERITA', channel: 'Benda Bercerita', akhiranJudul: ' | Benda Bercerita', tagarWajib: 'bendabercerita', butuhTopik: false, renderer: '3d',
+  nama: '3d', label: 'BENDA BERSUARA', channel: 'Pojok Bersuara', akhiranJudul: ' | Pojok Bersuara', tagarWajib: 'pojokbersuara', butuhTopik: false, renderer: '3d',
   targetKata: 95, suasana: 'upbeat_usil', volSfx: 0.7, durasiMaks: 60, suaraNarator: 'Sadachbia',
   gayaSuara: 'Tokoh kartun yang lincah, akrab, dan usil, bercerita ke teman dekat dalam bahasa Indonesia sehari-hari. Banyak naik turun nada, semangat di kalimat pertama, sedikit berbisik saat membuka rahasia, geli sendiri saat bercanda. Tempo cepat tapi jelas, tidak seperti penyiar.',
   ide: require('./ide-3d').map((x) => x.judul)

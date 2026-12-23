@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.18.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.18.2'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -32,7 +32,7 @@ const SETELAN_BAWAAN = {
 // bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi sesudah kuota Gemini penuh (±15.00 WIB)
 const AKUN = {
   senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 16 }, durasi: [45, 90] },
-  '3d': { nama: 'Benda Bercerita', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 17 }, durasi: [25, 62] }
+  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 17 }, durasi: [25, 62] }
 };
 const AKUN_BAWAAN = { aktif: false, autopilot: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
 const labelAkun = (p) => (AKUN[p] ? `${AKUN[p].ikon} <b>${AKUN[p].nama}</b>\n` : p && p !== 'satir' ? '🧪 <b>Uji gaya</b>\n' : '😵 <b>Setengah Sadar</b>\n'); // satu bot untuk semua akun: tiap pesan menyebut akunnya
