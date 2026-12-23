@@ -13,7 +13,7 @@ ENTENG DI TELINGA DAN DI OTAK: penonton mendengar SEKALI sambil rebahan, tidak b
 - Tiap kalimat menjawab pertanyaan yang muncul di kepala penonton dari kalimat sebelumnya (kenapa? terus? emang bisa? jadi aku harus gimana?). Kalau kalimat bisa dipindah tempatnya tanpa terasa, berarti belum nyambung.
 - Sambung dengan kata orang ngobrol: nah, padahal, soalnya, makanya, jadi, terus, ya udah.
 - Kalimat pendek "siapa ngapain", rata-rata 7 kata, paling panjang 12. Jangan memakai kata bentukan panjang (perlindungannya, kebersihanku, menerobos masuk); pakai kata kerja biasa (jaga, bersih, masuk).
-- Istilah ilmiah DILARANG. Ganti dengan benda yang dikenal (kutikula jadi "baju tipis"), lalu pakai sebutan yang sama terus sampai akhir.
+- Istilah ilmiah DILARANG. Ganti dengan benda yang dikenal (kutikula jadi "baju tipis"), lalu pakai sebutan yang sama terus sampai akhir; gantinya tidak boleh membuat faktanya salah (tungau bukan kutu: sebut "hewan super kecil").
 - Yang tidak kelihatan harus dibuat kelihatan lewat perumpamaan benda, cukup SATU perumpamaan sepanjang video.
 SUSUNAN:
 - Kalimat 1: sapaan ke kelakuan penonton atau tuduhan yang bikin nengok, maksimal 9 kata. Boleh pertanyaan. Tanpa salam, tanpa "tahukah kamu".
