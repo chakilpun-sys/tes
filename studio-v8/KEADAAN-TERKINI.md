@@ -1,44 +1,44 @@
-# Keadaan Terkini Studio V8 (dirapikan 21 Desember 2026, 22.10 WIB)
+# Keadaan Terkini Studio v8 (23 Desember 2026, 11.00 WIB)
 
-Ringkasan agar sesi baru cepat paham. Sumber kebenaran: `RIWAYAT.md` (riwayat), `PENYELARASAN-DEV-VISUAL.md` (pedoman kerja aktif) dan `KOMUNIKASI-DEV.md` (koordinasi aktif, dimulai ulang 21 Des). Dokumen lama ada di `studio-v8/arsip/dokumen-lama-2026-12-21/`. Baca ringkasan ini dulu.
+Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca bagian paling bawah). Cara merawat: `PERAWATAN.md`. Catatan dua developer (`KOMUNIKASI-DEV.md`, `PENYELARASAN-DEV-VISUAL.md`, `LAPORAN-PEMILIK.md`) hanya arsip sejarah: sejak 23 Des hanya ada satu developer (Claude).
 
-## Peran
-- **Pemilik:** menentukan arah, menyetujui, aktivasi. Kerja dari HP, proyek harus gratis.
-- **Dev 1:** gaya **Senter** (horor, 2D). **Dev 2:** gaya **3D** (pengetahuan sehari-hari, komedi benda, audiens umum; dasar profil `benda`).
-- Dua gaya terpisah, tidak digabung. Yang dipakai bersama hanya pipeline dasar.
+## Aturan kerja
+- Pemilik bekerja dari HP; proyek harus gratis. Hal besar disepakati dulu; hal kecil diputuskan sendiri lalu dilaporkan ringkas.
+- Selalu butuh izin pemilik: mengubah Satir, jalur produksi/posting, jadwal, Worker, gabung ke `main`, menghapus cabang/berkas/data, menyalakan Akun aktif atau autopilot, layanan berbayar.
+- Kunci, token, sandi, PIN tidak pernah ditulis di chat atau repo.
 
-## Yang berjalan di produksi
-- **Satir** (satu-satunya yang boleh autopilot) posting harian 19.00 WIB. Tidak boleh diubah tanpa izin.
-- Gaya lain berstatus `uji_gaya` (ke Telegram, tidak masuk antrean/autopilot).
-- Worker v8.14.4: batas PIN, sesi kedaluwarsa, penjaga posting ganda. Belum terbukti di posting sungguhan.
+## Tiga akun
+| Akun | Gaya | Posting | Keadaan |
+|---|---|---|---|
+| **Setengah Sadar** | Satir | 19.00 harian | jalan otomatis (YouTube, Facebook; TikTok manual lewat bot) |
+| **Sorot Misteri** (@sorotmisterisenter) | Senter (horor, 2D) | 21.00 | YouTube dan Facebook tersambung; **belum aktif**, belum ada video |
+| **Benda Bercerita** (nama sementara) | 3D (benda bercerita) | 20.00 | wadah belum dibuat pemilik; **belum aktif** |
 
-## Senter (Dev 1)
-- Selesai di main: SFX dan suara narator (v8.14.2), waktu kata lewat Whisper.
-- Dinilai pemilik: suara, jeda, intonasi "lumayan" (TTS gratis tidak bisa berbisik/tertawa).
-- Di main sejak 22 Des 2026 (digabung atas izin pemilik): jalur naskah manual (`setelan.naskahFile`), nama "Sorot Misteri" (akun FB, YouTube, TikTok sudah dibuat pemilik, nick @sorotmisterisenter), label "HOROR PENDEK", sosok penjaga + benda baru (tulisan, denah, teras), suara dari kejadian layar (ketukan, kaset berhenti, ponsel bergetar) yang dibunyikan di celah hening narasi (`pipeline/kejadian.js`), latar bertingkat, stempel dan font mesin tik. Pemilik menilai suara dan video uji "sudah bagus, lebih layak".
-- Berlaku untuk naskah apa pun: kejadian dikenali dari teks kalimat; anggaran jeda maks ~11 dtk per video.
-- Senter: durasi 75-88 dtk (`durasiMaks` di profil.js), senter di bawah layar dengan sorot mengikuti lingkaran.
-- Audit Senter 22 Des sore (di main sejak 22 Des malam): pembuka terang sejak bingkai pertama dengan kalimat paling aneh, `pipeline/sutradara-senter.js` memilih gambar dari teks (menggantikan `perkaya()`), orang lelaki/perempuan/anak/kelompok, 9 benda baru, penulis 1-2 panggilan Gemini dengan 7 pola bergilir, sampul baru, kategori YouTube Hiburan.
-- Jalur Gemini Senter (22 Des): tiap kalimat punya gambar sendiri (`perkaya()` di naskah-manual.js), benda telepon/lift/kabel/gedung/anak tangga, bunyi dering dan bel lift. Terbukti pada SATU cerita (run 51024907646); cerita kedua belum (server penuh/kuota).
-- Cap: "SOROT / MISTERI" dua baris dalam kotak, "SENTER" merah miring memotong sudut kanan bawah.
-- Uji Gemini teks Senter memakan jatah yang sama dengan Satir: maksimal satu uji per hari sampai kunci per profil ada.
-- Belum: uji Gemini dengan cerita lain, naskah tahap 3 (cabang `fitur/gaya-senter`, belum diuji video nyata), autopilot Senter (butuh izin pemilik terpisah, belum diaktifkan). Menunggu: ketajaman naskah (alur, cerita, pilihan kata).
+- Autopilot Senter dan 3D sudah dibangun tetapi mati. Dinyalakan pemilik setelah beberapa video berturut-turut bagus, dan untuk 3D setelah `GEMINI_API_KEY_3D` terisi.
+- Nama 3D: "Benda Bercerita" dan "Benda Bawel" sudah dipakai kanal lain dengan konsep serupa. Usul "Benda Buka Suara"; pemilik sedang mengecek username. **Ganti nama di kode setelah ada username final.**
 
-## Keputusan penting dari `KOMUNIKASI-DEV.md`
-- Kontrak data gaya baru lewat `story.json` (`adegan[]`, `kata[]`, dll.). Satir/Worker/jadwal tidak diubah sepihak.
-- Benchmark 3D ditutup. Renderer: Three.js + Chromium SwiftShader, render 720x1280 lalu upscale ke 1080x1920. Blender Cycles CPU tidak dipakai (±82 menit per 100 dtk). Canvas 2.5D opsi terbatas.
-- Peristiwa 3D: `adegan.data.tigaD.peristiwa[]`, waktu lewat indeks kata. Prototipe 3D awal ditolak pemilik (visual).
-- Arah 3D sekarang: pengetahuan sehari-hari lewat komedi benda, narator + benda (dua suara; tiga suara belum didukung), fakta harus akurat.
+## Yang hidup di `main`
+- Worker **v8.18.1**, terpasang otomatis. Tampilan Wadah (ganti akun dari logo kanan atas), menu Buat / Antrean / Setelan, Proses di dalam Antrean, angka penonton di Terposting, layar pembuka.
+- Gaya 3D: `mesin3d/` (Three.js + Chrome tanpa kartu grafis, 1080x1920, satu video ±25 menit di GitHub). Naskah `pipeline/naskah-3d.js`, bank topik `ide-3d.js`, pemilih ide `pilih-ide.js`.
+- Gaya Senter: durasi 75-88 dtk, sutradara gambar `pipeline/sutradara-senter.js`.
+- Paling banyak dua produksi sekaligus; yang ketiga ditolak Worker dengan pesan.
 
-## Belum ada / risiko
-- Pemeriksa fakta independen, tes otomatis, gambar benda baru di mesin Senter (daftar 24 benda), fase "belajar dari penonton", multi-akun.
-- Kuota Gemini gratis: teks reset ±15.00 WIB, TTS ±10/hari. 429/503 = kendala kuota/server, bukan bug.
+## Kuota (gratis)
+- Gemini per kunci: teks dan suara kembali ±15.00 WIB; suara ±10 per hari. 429/503 = kuota/server, bukan bug; jangan diulang-ulang.
+- Tiap akun memakai kunci sendiri. Repo publik, jadi menit GitHub Actions tidak dibatasi.
 
-## Daftar cabang (per 21 Des 22.45; sembilan cabang lama yang sudah di main telah dihapus)
-| Status | Cabang |
-|---|---|
-| Lama (14-19 Des), riwayat berbeda dari main; kemungkinan sudah masuk lewat squash, BELUM dipastikan; jangan dihapus dulu | `autopilot`, `feature/naskah`, `keseharian`, `perbaiki-selaras`, `uji-mulut-variasi`, `variasi-visual` |
-| Aktif, Dev 1 | `fitur/gaya-senter` (tahap 3, belum merge). `fitur/naskah-manual` dan `fitur/senter-peristiwa` sudah masuk main (belum dihapus; penghapusan menunggu izin pemilik) |
-| Aktif/eksperimen, Dev 2 | `fitur/gaya-3d`, `fitur/gaya-3d-cerita-utuh`, `revisi/3d-cerita-visual`, `uji/3d-optimasi`, `uji/3d-representatif`, `docs/penyelarasan-dev-visual` |
+## Penguji (tanpa kuota)
+`studio-v8/uji-worker/` (lihat `BACA.md`) dan `studio-v8/mesin3d/uji-3d.js`. Jalankan sebelum gabung ke `main`; Satir lama vs baru harus "beda isi 0".
 
-Berkas sementara: `studio-v8/contoh/senter-3d/` (paket pembanding Senter untuk Dev 2; boleh dihapus setelah Dev 2 selesai, atas izin pemilik).
+## Yang masih terbuka
+1. Uji 3D versi kedua dan uji satu cerita Senter dengan Gemini (sesudah 15.00).
+2. Wadah 3D dari pemilik: Gmail, kanal YouTube, halaman Facebook, tiga rahasia GitHub (`GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`).
+3. Posting pertama Sorot Misteri dan 3D yang aman: YouTube Pribadi dan Facebook dimatikan.
+4. Belajar dari penonton langkah 3 (ringkasan + satu saran), sesudah ±15 video tayang per akun.
+5. Bandingkan retensi naskah Satir v8.4 dengan yang lama (tugas terjadwal 3 Jan 2027).
+6. TikTok manual beberapa akun rawan tertukar (dibahas nanti).
+
+## Cabang
+- Seluruh isinya sudah ada di `main` (aman dihapus **setelah izin pemilik**): `autopilot`, `fitur/3d-benda`, `fitur/autopilot-akun`, `fitur/cek-akun`, `fitur/naskah-manual`, `fitur/profil-akun`, `fitur/satir-poles`, `fitur/satir-retensi`, `fitur/senter-audit`, `fitur/senter-peristiwa`, `fitur/senter-sorot-misteri`, `keseharian`, `perbaiki-selaras`, `variasi-visual`.
+- Masih punya isi yang tidak ada di `main` (jangan dihapus tanpa dilihat): `feature/naskah`, `fitur/gaya-senter`, `uji-mulut-variasi`, dan milik Dev 2: `docs/penyelarasan-dev-visual`, `fitur/gaya-3d`, `fitur/gaya-3d-cerita-utuh`, `fitur/pengetahuan-3d-mainline`, `revisi/3d-cerita-visual`, `uji/3d-optimasi`, `uji/3d-representatif`.
+- Cabang kerja sekarang: `fitur/wadah-tampilan`; berisi perbaikan bingkai 3D (23 Des siang) yang belum digabung.

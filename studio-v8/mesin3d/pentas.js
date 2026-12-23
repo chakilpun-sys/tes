@@ -56,6 +56,9 @@ function hias(A, benda, o) { const g = new T.Group(), K = alat(g, { rinci: 0.5 }
 function papan(A, teks, warna, o) { const h = huruf3d(teks, o.tinggi || 0.62, warna, o.lebar || 3.0); A.sc.add(h); A.hiasan.push({ g: h, teks: true, ...o }); return h; }
 const WT = ['#FFD23F', '#FF5D73', '#FFFFFF', '#5BE0B3'];
 
+/** adegan bergerak: latar hanya selebar panggung, jadi kecepatan dan titik mulai disesuaikan dengan lama adegan supaya tidak lari keluar latar */
+const LINTAS = 3.6, laju = (A, v) => { const q = Math.min(v, LINTAS / Math.max(0.5, A.dur)); return [q, -q * A.dur / 2]; };
+
 const JENIS = {
   bicara(A, a) {
     const t = (a.tamu || []).slice(0, 2), s = a.tukar ? -1 : 1; A.rapat = t.length > 0; A.cermin = t.length && s < 0; utama(A, { x: t.length ? -0.62 * s : 0, z: 0.1, ry: t.length ? 0.22 * s : (a.benih % 3 - 1) * 0.16, sk: t.length ? 0.86 : 1 });
@@ -81,8 +84,8 @@ const JENIS = {
     const q = (a.tamu || [{ benda: 'orang' }])[0], s = a.tukar ? -1 : 1; A.rapat = 1; A.cermin = s < 0; utama(A, { x: -0.78 * s, z: 0.25, ry: 0.55 * s, sk: 0.84, lihat: 0.5 * s }); pasang(A, q.benda, { x: 0.82 * s, z: -0.15, ry: -0.55 * s, sk: 0.92, muncul: tampil(A, 0, -9), cara: 'jalan', dariX: 3.4 * s, emosi: q.emosi || 'kaget', pose: q.pose || 'diam', kondisi: q.kondisi, lihat: -0.8 * s, balas: 1 });
     if (a.label) papan(A, a.label, WT[a.benih % 4], { x: 0, y: 3.45, z: -0.7, muncul: a.labelMuncul ?? 0.6, lebar: 2.9, tinggi: 0.42 }); kamera(A, { dari: [0, 1.8, 10.8], ke: [0, 1.7, 9.9], lihat: [0, 1.4, 0] }, { dari: [1.9 * s, 1.75, 9.3], ke: [1.5 * s, 1.7, 8.8], lihat: [-0.2 * s, 1.4, 0] });
   },
-  jalan(A, a) { const s = a.tukar ? -1 : 1, v = 1.15; utama(A, { pose: a.pelaku.pose || 'diam', ry: 0.75 * s, sk: 0.92, jalan: 1, lihat: 0.4 * s, bebas: (t) => ({ x: (-1.0 + t * v) * s, z: 0.3 }) }); (a.tamu || []).slice(0, 1).forEach((q) => { const n = kl(q.jumlah || 1, 1, 4); for (let i = 0; i < n; i++) pasang(A, q.benda, { ry: 0.8 * s, sk: n > 1 ? 0.36 : 0.62, jalan: 1, emosi: q.emosi || 'jahil', pose: 'sorak', bebas: (t) => ({ x: (-2.35 - i * 0.62 + t * v) * s, z: 0.05 - (i % 2) * 0.35 }) }); }); A.ikut = (t) => (-0.55 + t * v * 0.92) * s; kamera(A, { dari: [0.2, 1.5, 10.2], ke: [0, 1.6, 9.7], lihat: [0, 1.35, 0] }); },
-  kejar(A, a) { if (a.pengejar === 'aku' && (a.tamu || []).length) return dikejar(A, a); const s = a.tukar ? -1 : 1, v = 2.1, q = (a.tamu || [{ benda: 'kuman', jumlah: 4 }])[0], n = kl(q.jumlah || 3, 1, 6); utama(A, { ry: 0.85 * s, sk: 0.85, jalan: 1.35, pose: 'sorak', emosi: a.pelaku.emosi || 'takut', lihat: -0.8 * s, bebas: (t) => ({ x: (0.1 + t * v) * s, z: 0.3 }) }); for (let i = 0; i < n; i++) pasang(A, q.benda, { ry: 0.85 * s, sk: n === 1 ? 0.85 : 0.42, jalan: 1.35, pose: 'tolak', emosi: q.emosi || 'marah', bebas: (t) => ({ x: (-1.5 - Math.floor(i / 2) * 0.62 + t * v * 1.02) * s, z: 0.55 - (i % 2) * 0.7 }) }); A.ikut = (t) => (-0.35 + t * v) * s; kamera(A, { dari: [0.6 * s, 1.3, 10.3], ke: [0, 1.5, 9.6], lihat: [0, 1.25, 0] }); },
+  jalan(A, a) { const s = a.tukar ? -1 : 1, [v, g0] = laju(A, 1.15); utama(A, { pose: a.pelaku.pose || 'diam', ry: 0.75 * s, sk: 0.92, jalan: 1, lihat: 0.4 * s, bebas: (t) => ({ x: ((a.tamu || []).length ? 0.1 : -1.0) * s + (g0 + t * v) * s, z: 0.3 }) }); (a.tamu || []).slice(0, 1).forEach((q) => { const n = kl(q.jumlah || 1, 1, 4); for (let i = 0; i < n; i++) pasang(A, q.benda, { ry: 0.8 * s, sk: n > 1 ? 0.36 : 0.62, jalan: 1, emosi: q.emosi || 'jahil', pose: 'sorak', bebas: (t) => ({ x: (-1.15 - i * 0.42 + g0 + t * v) * s, z: 0.25 - (i % 2) * 0.55 }) }); }); A.ikut = (t) => ((a.tamu || []).length ? -0.62 + t * v : -0.55 + t * v * 0.92) * s + g0 * s; kamera(A, { dari: [0.2, 1.5, 10.2], ke: [0, 1.6, 9.7], lihat: [0, 1.35, 0] }); },
+  kejar(A, a) { if (a.pengejar === 'aku' && (a.tamu || []).length) return dikejar(A, a); const s = a.tukar ? -1 : 1, [v, g0] = laju(A, 2.1), q = (a.tamu || [{ benda: 'kuman', jumlah: 4 }])[0], n = kl(q.jumlah || 3, 1, 6); utama(A, { ry: 0.85 * s, sk: 0.85, jalan: 1.35, pose: 'sorak', emosi: a.pelaku.emosi || 'takut', lihat: -0.8 * s, bebas: (t) => ({ x: (0.45 + g0 + t * v) * s, z: 0.3 }) }); for (let i = 0; i < n; i++) pasang(A, q.benda, { ry: 0.85 * s, sk: n === 1 ? 0.85 : 0.42, jalan: 1.35, pose: 'tolak', emosi: q.emosi || 'marah', bebas: (t) => ({ x: ((n === 1 ? -1.25 : -1.0) - Math.floor(i / 2) * 0.5 + g0 + t * v) * s, z: 0.55 - (i % 2) * 0.7 }) }); A.ikut = (t) => (-0.35 + g0 + t * v) * s; kamera(A, { dari: [0.6 * s, 1.3, 10.3], ke: [0, 1.5, 9.6], lihat: [0, 1.25, 0] }); },
   jajaran(A, a) {
     const t = (a.tamu || []).slice(0, 4), n = Math.max(1, t.length); utama(A, { x: 0, z: 1.0, sk: 0.66, pose: a.pelaku.pose || 'jelaskan' }); const K = alat(A.sc); K.kotak(3.5, 0.95, 0.9, 0.08, K.bahan('#FFFFFF', { kasar: 0.5 }), 0, 0.98, -1.35); K.kotak(3.6, 0.1, 1.0, 0.04, K.bahan('#FFC93C'), 0, 1.5, -1.35);
     t.forEach((q, i) => pasang(A, q.benda, { x: n === 1 ? 0 : -1.25 + (2.5 / (n - 1)) * i, y: 1.55, z: -1.35, sk: n > 3 ? 0.46 : 0.56, muncul: tampil(A, i, 0.3 + i * 0.5), cara: 'jatuh', emosi: q.emosi || 'senang', pose: ['lambai', 'pinggang', 'sorak', 'diam'][i % 4], kondisi: q.kondisi })); if (a.label) papan(A, a.label, WT[a.benih % 4], { x: 0, y: 3.6, z: -1.2, muncul: a.labelMuncul ?? 0.3, lebar: 3.0, tinggi: 0.42 }); kamera(A, { dari: [0.5, 2.5, 11.2], ke: [0, 2.3, 10.4], lihat: [0, 1.72, 0] });
@@ -96,7 +99,7 @@ const JENIS = {
   raksasa(A, a) { utama(A, { sk: 1.75, z: -1.7, y: 0, pose: a.pelaku.pose || 'pinggang' }); const q = (a.tamu || [{ benda: 'orang' }])[0], n = kl(q.jumlah || 3, 1, 5); for (let i = 0; i < n; i++) pasang(A, q.benda, { x: n === 1 ? 0.75 : -1.05 + (2.1 / (n - 1)) * i, z: 1.6 + (i % 2) * 0.3, sk: 0.4, ry: Math.PI + (i - n / 2) * 0.2 + (i % 2 ? 0.9 : -0.9), emosi: q.emosi || 'takut', pose: 'takut', muncul: -9, fase: i }); if (a.label) papan(A, a.label, WT[a.benih % 4], { x: 0, y: 0.6, z: 2.3, muncul: a.labelMuncul ?? 0.6, lebar: 2.4, tinggi: 0.36 }); kamera(A, { dari: [0.8, 0.8, 11.0], ke: [0.2, 1.0, 10.4], lihat: [0, 2.05, 0] }); }
 };
 /** kebalikan kejar: tokoh utama yang mengejar tamunya */
-function dikejar(A, a) { const s = a.tukar ? -1 : 1, v = 2.0, q = a.tamu[0], n = kl(q.jumlah || 1, 1, 4); utama(A, { ry: 0.8 * s, sk: 0.86, jalan: 1.3, pose: 'pegang', emosi: a.pelaku.emosi || 'jahil', lihat: 0.6 * s, bebas: (t) => ({ x: (-0.95 + t * v) * s, z: 0.35 }) }); for (let i = 0; i < n; i++) pasang(A, q.benda, { ry: 0.8 * s, sk: n === 1 ? 0.8 : 0.45, jalan: 1.4, pose: 'sorak', emosi: q.emosi || 'takut', lihat: -0.7 * s, bebas: (t) => ({ x: (0.95 + Math.floor(i / 2) * 0.6 + t * v) * s, z: 0.1 - (i % 2) * 0.6 }) }); A.ikut = (t) => (t * v) * s; kamera(A, { dari: [0.4 * s, 1.4, 10.6], ke: [0, 1.5, 9.9], lihat: [0, 1.3, 0] }); }
+function dikejar(A, a) { const s = a.tukar ? -1 : 1, [v, g0] = laju(A, 2.0), q = a.tamu[0], n = kl(q.jumlah || 1, 1, 4); utama(A, { ry: 0.8 * s, sk: 0.86, jalan: 1.3, pose: 'pegang', emosi: a.pelaku.emosi || 'jahil', lihat: 0.6 * s, bebas: (t) => ({ x: (-0.95 + g0 + t * v) * s, z: 0.35 }) }); for (let i = 0; i < n; i++) pasang(A, q.benda, { ry: 0.8 * s, sk: n === 1 ? 0.8 : 0.45, jalan: 1.4, pose: 'sorak', emosi: q.emosi || 'takut', lihat: -0.7 * s, bebas: (t) => ({ x: (0.95 + Math.floor(i / 2) * 0.6 + g0 + t * v) * s, z: 0.1 - (i % 2) * 0.6 }) }); A.ikut = (t) => (g0 + t * v) * s; kamera(A, { dari: [0.4 * s, 1.4, 10.6], ke: [0, 1.5, 9.9], lihat: [0, 1.3, 0] }); }
 export const NAMA_JENIS = Object.keys(JENIS), NAMA_KONDISI = Object.keys(KONDISI);
 /** untuk pengukuran: akses mesin gambar dan adegan aktif */
 export const dalam = () => ({ ren, T, A: daftar.find(Boolean) });
@@ -104,7 +107,7 @@ export const dalam = () => ({ ren, T, A: daftar.find(Boolean) });
 export function ganti(story) { daftar.forEach((a) => a && buang(a)); S = story; daftar = S.adegan.map(() => null); susunSubtitle(); }
 function buang(a) { a.sc.traverse((q) => { if (q.geometry) q.geometry.dispose(); if (q.material) [].concat(q.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); if (q.shadow && q.shadow.map) q.shadow.dispose(); }); a.sc.background.dispose(); }
 
-function gambarAdegan(A, t) {
+function gerakkan(A, t) {
   const u = t - A.mulai, amp = suaraDi(t), pertama = A.i === 0;
   if (A.latar.gerak) A.latar.gerak(t);
   if (A.siang) { const f = (Math.cos(u / A.dur * Math.PI * 4) + 1) / 2; A.key.intensity = cm(1.2, 2.5, f); A.key.color.set('#8EA0FF').lerp(new T.Color('#FFF1DA'), f); A.sek.intensity = cm(1.25, 1.95, f); A.sek.color.set('#8E9BE0').lerp(new T.Color('#FFFFFF'), f); }
@@ -121,10 +124,31 @@ function gambarAdegan(A, t) {
   for (const h of A.hiasan) { const m = u - (h.muncul ?? -9); if (h.bebas) { h.bebas(u); continue; } if (h.jatuh != null) { const k = u - h.jatuh, y0 = 6; if (k < 0) { h.g.visible = false; continue; } h.g.visible = true; const y = y0 - 7 * k * k; const td = Math.sqrt(y0 / 7); h.g.position.set(h.x, y > 0 ? y : Math.abs(Math.sin((k - td) * 11)) * 0.4 * Math.exp(-(k - td) * 4.5), h.z); h.g.rotation.set(k < td ? k * 5 : 0, h.putar, k < td ? k * 4 : (h.x > 0 ? -1 : 1) * 0.25); continue; }
     if (m < 0 && !pertama) { h.g.visible = false; continue; } h.g.visible = true; const s = pertama ? 1 : Math.max(0.01, pegas(m / 0.6)); if (h.teks) { h.g.scale.setScalar(s); h.g.position.set(h.x, h.y + (h.g.userData.tinggi || 0) * 0 + Math.sin(t * 2) * 0.03, h.z); h.g.rotation.set(-0.05, Math.sin(t * 1.3) * 0.09, h.getar && m < 0.5 ? Math.sin(m * 50) * 0.05 * (1 - m * 2) : 0); } else { h.g.position.set(h.x, h.y + Math.sin(t * 1.7 + h.x * 3) * 0.12, h.z); h.g.rotation.set(0.1, t * 0.7 + h.x, 0.12); } }
   if (A.asap != null) { if (!A.kab) { A.kab = []; const mt = new T.MeshStandardMaterial({ color: '#FFFFFF', roughness: 1, transparent: true }); for (let i = 0; i < 16; i++) { const q = new T.Mesh(new T.SphereGeometry(0.42, 20, 14), mt); A.sc.add(q); A.kab.push(q); } } const k = (u - A.asap + 0.12) / 0.75; A.kab.forEach((q, i) => { q.visible = k > 0 && k < 1; if (!q.visible) return; const a = i * 2.4, r = 0.5 + k * 1.2 * (0.6 + acak(i) * 0.5); q.position.set(Math.cos(a) * r, 1.3 + Math.sin(a) * r * 0.95, 0.75); q.scale.setScalar((0.6 + acak(i + 3) * 0.7) * Math.sin(Math.min(1, k * 1.15) * Math.PI) + 0.01); q.material.opacity = 0.95 * (1 - k * k); }); }
-  // kamera: dua sudut bila adegan panjang (potongan di tengah kalimat), dorongan halus, sentakan kecil di awal
-  const c = A.syuting, n = c.length > 1 && A.dur > 3.1 ? 2 : 1, bt = A.a.potong != null ? A.a.potong - A.mulai : A.dur * 0.54, k = n === 2 && u >= bt ? 1 : 0, s = c[k], w = k ? (u - bt) / (A.dur - bt) : u / (n === 2 ? bt : A.dur), e = ha(w) * 0.6 + w * 0.4, uk = k ? u - bt : u; A.cam = A.cam || new T.PerspectiveCamera(29, W / H, 0.1, 60); const sent = pertama && !k ? 0 : Math.exp(-uk * 11) * 0.09; const ix = A.ikut ? A.ikut(u) : 0;
-  A.cam.position.set(cm(s.dari[0], s.ke[0], e) + ix + Math.sin(t * 0.9) * 0.03, cm(s.dari[1], s.ke[1], e) + Math.sin(t * 1.2 + 1) * 0.025, cm(s.dari[2], s.ke[2], e) * (s.pas ? 1 : 1.12) * (1 - sent)); A.cam.lookAt(s.lihat[0] + ix, s.lihat[1] - (s.pas ? 0.1 : 0.38), s.lihat[2]); ren.render(A.sc, A.cam);
 }
+/** kamera: dua sudut bila adegan panjang (potongan di tengah kalimat), dorongan halus, sentakan kecil di awal */
+function arahkan(A, t, bd) {
+  const u = t - A.mulai, pertama = A.i === 0, c = A.syuting, n = c.length > 1 && A.dur > 3.1 ? 2 : 1, bt = A.a.potong != null ? A.a.potong - A.mulai : A.dur * 0.54, k = n === 2 && u >= bt ? 1 : 0, s = c[k], w = k ? (u - bt) / (A.dur - bt) : u / (n === 2 ? bt : A.dur), e = ha(w) * 0.6 + w * 0.4, uk = k ? u - bt : u; A.cam = A.cam || new T.PerspectiveCamera(29, W / H, 0.1, 60); const sent = pertama && !k ? 0 : Math.exp(-uk * 11) * 0.09; const ix = A.ikut ? A.ikut(u) : 0;
+  A.cam.position.set(cm(s.dari[0], s.ke[0], e) + ix + Math.sin(t * 0.9) * 0.03, cm(s.dari[1], s.ke[1], e) + Math.sin(t * 1.2 + 1) * 0.025, cm(s.dari[2], s.ke[2], e) * (s.pas ? 1 : 1.12) * bd[k].jauh * (1 - sent)); A.cam.lookAt(s.lihat[0] + ix, s.lihat[1] - (s.pas ? 0.1 : 0.38) - bd[k].turun, s.lihat[2]); return k;
+}
+/**
+ * Pengukur bingkai: sebelum adegan digambar, tokoh dan tulisan diukur di layar pada beberapa saat. Kalau ada yang terpotong tepi, kamera mundur;
+ * kalau kaki tertutup subtitle, gambar dinaikkan. Berlaku untuk benda apa pun, jadi susunan adegan tidak perlu disetel satu per satu.
+ */
+const TEPI = 0.955, KAKI = -0.5, ATAS = 0.93;
+function ukurBingkai(A) {
+  const n = A.syuting.length > 1 && A.dur > 3.1 ? 2 : 1, bt = A.a.potong != null ? A.a.potong - A.mulai : A.dur * 0.54, bd = A.syuting.map(() => ({ jauh: 1, turun: 0 })), v = new T.Vector3(), kt = new T.Box3();
+  for (let k = 0; k < n; k++) {
+    const dekat = A.syuting[k].pas, a = k ? bt : 0, b = n === 2 && !k ? bt : A.dur, isi = [];
+    for (const f of [0.08, 0.5, 0.97]) { const t = A.mulai + a + (b - a) * f; gerakkan(A, t); A.sc.updateMatrixWorld(true); const titik = [], kaki = [];
+      for (const q of dekat ? [] : A.aktor) { if (!q.w.visible || q.cara === 'lari' || (q.muncul > -5 && t - A.mulai - q.muncul < 0.8)) continue; kt.setFromObject(q.w, true); if (kt.isEmpty()) continue; const zt = (kt.min.z + kt.max.z) / 2; for (const x of [kt.min.x, kt.max.x]) for (const y of [kt.min.y, kt.max.y]) titik.push([x, y, zt]); if (q.utama) kaki.push([(kt.min.x + kt.max.x) / 2, kt.min.y, kt.max.z]); }
+      for (const h of A.hiasan) if (h.teks && h.g.visible && t - A.mulai - (h.muncul ?? -9) > 0.6) { kt.setFromObject(h.g, true); for (const x of [kt.min.x, kt.max.x]) for (const y of [kt.min.y, kt.max.y]) titik.push([x, y, kt.max.z]); }
+      isi.push([t, titik, kaki]); }
+    const muat = () => { let x = 0, bawah = 9, atas = -9; for (const [t, titik, kaki] of isi) { arahkan(A, t, bd); A.cam.updateMatrixWorld(true); for (const p of titik) { v.set(...p).project(A.cam); x = Math.max(x, Math.abs(v.x)); atas = Math.max(atas, v.y); } for (const p of kaki) bawah = Math.min(bawah, v.set(...p).project(A.cam).y); } return { x, bawah, atas }; };
+    for (let r = 0; r < 24; r++) { const m = muat(), naik = m.bawah < KAKI, luber = m.x > TEPI || (m.atas > ATAS && !naik) || (naik && m.atas > ATAS); if (luber && bd[k].jauh < 1.42) bd[k].jauh += 0.03; else if (naik && bd[k].turun < 1.1) bd[k].turun += 0.05; else break; }
+  }
+  return bd;
+}
+function gambarAdegan(A, t) { A.bidik = A.bidik || ukurBingkai(A); gerakkan(A, t); arahkan(A, t, A.bidik); ren.render(A.sc, A.cam); }
 function suaraDi(t) { const f = S.amplopFps || 30, i = t * f, a = Math.floor(i), v = (k) => S.amplop[k] || 0; return kl((cm(v(a), v(a + 1), i - a) - 0.1) * 1.15); }
 
 // ------------------------------------------------------------------ tulisan

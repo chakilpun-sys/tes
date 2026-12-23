@@ -642,3 +642,14 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Nama aplikasi terinstal "Studio v8 — Setengah Sadar" menjadi "Studio v8" (sekarang tiga akun).
 - Uji: `uji-worker/awal.js` 15/15, layar 58/58, auto 55/55, sorot & oauth lolos, Satir lama vs baru 3.054 langkah beda 0. Belum dilihat di HP pemilik.
 - Nama akun 3D: "Benda Bercerita" dan "Benda Bawel" sudah dipakai kanal YouTube lain dengan konsep serupa. Usul: "Benda Buka Suara" (@bendabukasuara, cadangan @bendabukasuara3d). Pemilik mengecek ketersediaan dulu; nama di studio BELUM diganti, menunggu username final.
+
+## 23 Des 2026 10.47–11.20 WIB — 3D: bingkai mengukur sendiri (pemilik: "kalau ada yang bisa dikerjakan sekarang, kamu kerjakan saja")
+- Diuji tanpa kuota: naskah dan suara video 3D pertama dirender ulang utuh (41,8 dtk) dengan mesin terbaru. Temuan dan perbaikan, semuanya di `mesin3d/`:
+  - Tokoh, tamu, atau tulisan terpotong tepi; kaki tertutup subtitle → `ukurBingkai()` di `pentas.js`: kamera mundur/naik otomatis untuk benda dan adegan apa pun.
+  - Adegan `dekat` tidak menampilkan tamu yang disebut → otomatis memakai `bicara` bila ada tamu. Tamu adegan `berdua` datang lebih cepat.
+  - Adegan jalan/kejar keluar dari ujung latar → jarak tempuh disesuaikan dengan lama adegan (`laju()`).
+  - Spons kuning diganti merah muda supaya tidak dikira tokoh kartun terkenal.
+- Teruji: 81 benda, 11 latar, 13 adegan, 8 kondisi 0 gagal; video utuh tanpa bingkai beku/hitam, lonjakan gambar hanya di pergantian adegan, -14,1 LUFS. Belum: naskah dan suara baru dari Gemini (sesudah 15.00).
+- `cek-akun`: Setengah Sadar dan Sorot Misteri baik semua; "gagal" hanya karena akun 3D belum disiapkan.
+- `KEADAAN-TERKINI.md` ditulis ulang (satu developer, tiga akun, Worker v8.18.1, daftar cabang).
+- Cabang `fitur/wadah-tampilan`, BELUM digabung ke `main`.
