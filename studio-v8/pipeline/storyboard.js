@@ -179,7 +179,7 @@ function rapikanSenter(a) {
     if (j === 'ponsel' && ['sosok', 'pintu'].includes(b.isi)) o.isi = b.isi;
     if (b.balik) o.balik = true; if (b.bayang) o.bayang = true;
     if (j === 'jam' && b.jam != null) o.jam = Math.round(klem(b.jam, 1, 12, 1));
-    if (['kelompok', 'gelas'].includes(j) && b.n != null) o.n = Math.round(klem(b.n, 1, 7, 4));
+    if (['kelompok', 'gelas', 'kunci'].includes(j) && b.n != null) o.n = Math.round(klem(b.n, 1, 7, 4));
     return o;
   }).filter(Boolean).slice(0, 3);
   for (let i = 1; i < d.benda.length; i++) if (Math.abs(d.benda[i].x - d.benda[i - 1].x) < 0.22 && Math.abs(d.benda[i].y - d.benda[i - 1].y) < 0.12) d.benda[i].x = d.benda[i - 1].x < 0.5 ? Math.min(0.82, d.benda[i - 1].x + 0.34) : Math.max(0.18, d.benda[i - 1].x - 0.34);
@@ -214,20 +214,19 @@ function rencanaSfxSenter(adegan, ks, waktu) {
     if (e.jenis === 'ketuk') {
       if (ketukPertama == null) ketukPertama = e.t;
       if (e.t - terakhirHening > 6) { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t - 0.02 }); terakhirHening = e.t; }
-      [[0, 0.85], [0.37, 0.92], [0.71, 0.78]].forEach(([dt, v], k) => sfx.push({ t: e.t + dt, jenis: 'tok', vol: v, duck: k === 0 ? sp.bunyi : undefined, duckDalam: duck })); // jarak tak rata seperti tangan sungguhan
-    } else if (e.jenis === 'getar') sfx.push({ t: e.t, jenis: 'getar', vol: 1.3, duck: sp.bunyi, duckDalam: duck });
+      [[0, 0.85], [0.37, 0.92], [0.71, 0.78], [1.05, 0.86]].slice(0, e.n || 3).forEach(([dt, v], k) => sfx.push({ t: e.t + dt, jenis: 'tok', vol: v, duck: k === 0 ? sp.bunyi : undefined, duckDalam: duck })); // jarak tak rata seperti tangan sungguhan
+    } else if (e.jenis === 'getar') sfx.push({ t: e.t, jenis: 'getar', vol: 0.4, duck: sp.bunyi, duckDalam: duck });
     else if (e.jenis === 'dering' || e.jenis === 'denting') sfx.push({ t: e.t, jenis: e.jenis, vol: e.jenis === 'dering' ? 0.9 : 0.8, duck: sp.bunyi, duckDalam: duck });
     else if (e.jenis === 'berhenti') { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t + 1.0 }); sfx.push({ t: e.t, jenis: 'pita', vol: 1.1, duck: sp.bunyi, duckDalam: duck }); }
   });
-  const merah = adegan.find((a) => a.data.cahaya === 'merah');
+  const merah = adegan.find((a) => a.data.cahaya === 'merah' && a.mulai > (adegan[adegan.length - 1].selesai || 0) * 0.4) || adegan.find((a) => a.data.cahaya === 'merah'); // hentakan untuk puncak, bukan untuk kilasan merah di awal
   if (merah) { sfx.push({ jenis: 'hening', t: Math.max(0, merah.mulai - 0.8), t0: Math.max(0, merah.mulai - 0.8), t1: merah.mulai - 0.02 }); sfx.push({ t: Math.max(0, merah.mulai - 0.1), jenis: 'hentak', vol: 1.3 }); }
   const akhir = ks.length - 1; const kal = waktu.kalimat || [];
   if (kal[akhir]) sfx.push({ t: Math.max(kal[akhir].selesai + 0.15, akhirKejadian + 0.25), jenis: 'dentang', vol: 1.0 });
   // latar bertingkat (dalam bagian dari total durasi)
   const U = (f) => total * f; const dur = (a, b) => Math.max(1, Math.min(110, b - a));
   const bed = (jenis, a, b, vol) => { if (b - a > 1.5) sfx.push({ jenis, bed: true, t: Math.max(0, a - 0.2), dur: dur(a, b) + 0.9, vol }); };
-  const stop = ketukPertama != null ? Math.min(ketukPertama, U(0.7)) : U(0.55); // jangkrik mati mendadak saat ketukan pertama
-  bed('jangkrik', 0, stop, 0.9); bed('angin', U(0.12), total, 0.3); bed('dengung', U(0.35), total, 0.2);
+  bed('angin', U(0.12), total, 0.16); // jangkrik dan nada dasar kini dari musik (suasana-senter.js)
   bed('detak', U(0.6), U(0.75), 0.25); bed('detak', U(0.75), U(0.9), 0.4); bed('detak', U(0.9), total, 0.6);
   return sfx.sort((p, q) => p.t - q.t);
 }
@@ -293,7 +292,7 @@ function bangunCerita(naskah, waktu, opsi) {
           awalanE = pertama ? Math.max(0.12, Math.min(sp.awalan, ruang - sp.bunyi - 0.1)) : ANTAR; tk = bebas + awalanE; bebasK[ki] = tk + sp.bunyi;
           tumpang = !!(sesudah && tk + sp.bunyi > sesudah.mulai - 0.02);
         }
-        d.aksi.push({ jenis, benda: bj, t: Math.round(tk * 100) / 100, awalan: Math.round(awalanE * 100) / 100, ...(tumpang ? { tumpang: true } : {}) });
+        d.aksi.push({ jenis, benda: bj, t: Math.round(tk * 100) / 100, awalan: Math.round(awalanE * 100) / 100, ...(tumpang ? { tumpang: true } : {}), ...(a.n ? { n: a.n } : {}) });
         if (!d.benda.some((x) => x.jenis === bj) && d.benda.length < 3) d.benda.push({ jenis: bj, x: d.benda.length ? (d.benda[0].x < 0.5 ? 0.72 : 0.28) : 0.5, y: 0.5 });
       }));
     }
@@ -306,19 +305,20 @@ function bangunCerita(naskah, waktu, opsi) {
     let mulai = gi === 0 ? 0 : Math.max(0, (waktu.kalimat[g.kalimat[0] - 1].selesai + mulaiG(g)) / 2);
     // adegan baru menunggu kejadian adegan sebelumnya selesai (ketukan tidak terpotong pergantian gambar)
     if (senter && p && p.aksi && p.aksi.length) { const akhirKej = Math.max(...p.aksi.map((e) => e.t + (KEJADIAN[e.jenis] || { bunyi: 0 }).bunyi)) + 0.1; if (akhirKej > mulai) mulai = Math.max(mulai, Math.min(akhirKej, mulaiG(g) - 0.05)); }
+    const rg = senter && ks[g.kalimat[0]].ruang; if (rg) return { templat: 'ruang', mulai, selesai: 0, kamera: 'statis', data: { ...JSON.parse(JSON.stringify(rg)), cahaya: rg.cahaya || d.cahaya, aksi: d.aksi, benda: [] }, kalimat: g.kalimat };
     return { templat: senter ? 'senter' : 'bayang', mulai, selesai: 0, kamera: 'statis', data: d, kalimat: g.kalimat };
   });
-  const durasi = Math.max(waktu.durasi + 1.8, 6);
+  const durasi = Math.max(waktu.durasi + 1.8 + (((adegan[adegan.length - 1] || {}).data || {}).tutup ? 2.4 : 0) + ((((adegan[adegan.length - 1] || {}).data || {}).aksi || []).length ? 1.6 : 0), 6); // series: ruang untuk tulisan "Bersambung..."
   adegan.forEach((a, i) => { a.selesai = adegan[i + 1] ? adegan[i + 1].mulai : durasi; });
   adegan.forEach((a, i) => { const b = adegan[i + 1]; if (!b) return; a.transisi = opsi.visual === 'senter' ? 'gelap' : (a.data.cahaya !== b.data.cahaya && ['gelap', 'merah', 'pagi'].includes(b.data.cahaya) ? 'gelap' : 'lebur'); });
-  const kata = (waktu.kata || []).map((w) => Object.assign({}, w, { tekan: false, penutur: 'benda' }));
+  const kata = (waktu.kata || []).map((w) => Object.assign({}, w, { tekan: false, penutur: 'benda' }, (ks[w.kalimat] || {}).tokoh ? { tokoh: ks[w.kalimat].tokoh } : {}));
   return {
     versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
     channel: opsi.channel || 'Bayang', channelPendek: opsi.channelPendek || 'BYG', labelKonten: opsi.label || 'CERITA SERAM', profil: opsi.profil || 'bayang',
     takarirY: 1330, gayaTakarir: 'tenang', lamaTransisi: opsi.visual === 'senter' ? 0.44 : 0.9, warnaLabel: opsi.warnaLabel,
     hook: opsi.visual === 'senter' ? { teks: require('./sutradara-senter').hookLayar(naskah), sorot: '', selesai: 3.4, tampil: true, gaya: 'judul' } : { teks: naskah.judulSampul || naskah.judul || '', sorot: '', selesai: 4.6, label: opsi.channel || 'Bayang', tampil: true, gaya: 'judul' },
     durasi, adegan, kata, arahPasar: null,
-    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, penutur: 'benda', mulai: w.mulai, selesai: w.selesai })),
+    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, ...((ks[i] || {}).tokoh ? { tokoh: ks[i].tokoh } : {}), penutur: 'benda', mulai: w.mulai, selesai: w.selesai })),
     amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30,
     efekSuara: opsi.visual === 'senter' ? rencanaSfxSenter(adegan, ks, waktu) : rencanaSfxCerita(adegan, ks, waktu),
     encode: { crf: 24, maxrate: '3500k', bufsize: '7000k' }

@@ -92,6 +92,10 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
 
 (async () => {
   if (id === 'cek-akun') { process.exitCode = (await require('./cek-akun').cekAkun()) ? 0 : 1; return; } // hanya memeriksa sambungan, tidak memposting
+  if (/^rapikan-[\w-]+$/.test(id)) { // merapikan antrean menurut rencana di stok/<id>.json; tidak memposting apa pun
+    const r = await fetch(process.env.WORKER_URL.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': process.env.HOOK_SECRET || '' }, body: JSON.stringify({ ...JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'stok', id + '.json'), 'utf8')), jenis: 'rapikan' }) });
+    const j = await r.json().catch(() => ({})); console.log('rapikan:', r.status, JSON.stringify(j)); process.exitCode = r.ok && j.sisa ? 0 : 1; return;
+  }
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const repo = env('GITHUB_REPOSITORY'); const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};

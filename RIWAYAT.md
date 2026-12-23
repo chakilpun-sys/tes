@@ -643,11 +643,44 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Uji: `uji-worker/awal.js` 15/15, layar 58/58, auto 55/55, sorot & oauth lolos, Satir lama vs baru 3.054 langkah beda 0. Belum dilihat di HP pemilik.
 - Nama akun 3D: "Benda Bercerita" dan "Benda Bawel" sudah dipakai kanal YouTube lain dengan konsep serupa. Usul: "Benda Buka Suara" (@bendabukasuara, cadangan @bendabukasuara3d). Pemilik mengecek ketersediaan dulu; nama di studio BELUM diganti, menunggu username final.
 
+## 23 Des 2026 10.47–11.20 WIB — 3D: bingkai mengukur sendiri (pemilik: "kalau ada yang bisa dikerjakan sekarang, kamu kerjakan saja")
+- Diuji tanpa kuota: naskah dan suara video 3D pertama dirender ulang utuh (41,8 dtk) dengan mesin terbaru. Temuan dan perbaikan, semuanya di `mesin3d/`:
+  - Tokoh, tamu, atau tulisan terpotong tepi; kaki tertutup subtitle → `ukurBingkai()` di `pentas.js`: kamera mundur/naik otomatis untuk benda dan adegan apa pun.
+  - Adegan `dekat` tidak menampilkan tamu yang disebut → otomatis memakai `bicara` bila ada tamu. Tamu adegan `berdua` datang lebih cepat.
+  - Adegan jalan/kejar keluar dari ujung latar → jarak tempuh disesuaikan dengan lama adegan (`laju()`).
+  - Spons kuning diganti merah muda supaya tidak dikira tokoh kartun terkenal.
+- Teruji: 81 benda, 11 latar, 13 adegan, 8 kondisi 0 gagal; video utuh tanpa bingkai beku/hitam, lonjakan gambar hanya di pergantian adegan, -14,1 LUFS. Belum: naskah dan suara baru dari Gemini (sesudah 15.00).
+- `cek-akun`: Setengah Sadar dan Sorot Misteri baik semua; "gagal" hanya karena akun 3D belum disiapkan.
+- `KEADAAN-TERKINI.md` ditulis ulang (satu developer, tiga akun, Worker v8.18.1, daftar cabang).
+- Cabang `fitur/wadah-tampilan`, BELUM digabung ke `main`.
+
+## 23 Des 2026 11.54 WIB — nama akun 3D dipilih pemilik: "Pojok Bersuara"
+- Nama tampilan **Pojok Bersuara**; username rencana `pojokbendabersuara` (kosong di YouTube dan TikTok saat dicek; Facebook belum bisa dicek), cadangan `pojokbersuarabenda` (juga kosong di keduanya).
+- Nama di kode (Worker, akun.js, teks posting, tagar) BELUM diganti: menunggu pemilik berhasil mendaftarkan username.
+
+## 23 Des 2026 15.13–15.25 WIB — uji 3D ke-2 tertunda (server Gemini penuh) dan sebab riset selalu gagal
+- Run 51283947593 (`uji3d-2`, topik telur) gagal di tahap naskah: 503 di semua model selama 3 putaran. Kendala server, bukan kode. Belum ada suara yang terpakai. Dicoba lagi ±1 jam kemudian, sekali saja.
+- Ditemukan: pencarian Google (grounding) di paket gratis tidak tersedia untuk Gemini 3 ke atas, hanya 2.5 (halaman harga Google). Jadi riset 3D selama ini selalu 429 dan memakai fakta bank; 429 itu juga membuat kunci cadangan dianggap habis sepanjang produksi.
+- Perbaikan di cabang (`pipeline/gemini.js`, berkas bersama; `naskah-3d.js`): opsi `cariGratis` (hanya dipakai 3D) memakai gemini-2.5-flash / flash-lite; 429 pencarian tidak lagi menandai kunci habis. Uji tiruan 5/5. Belum teruji dengan Gemini asli.
+- Untuk Satir: riset berita juga selalu jatuh ke cuplikan berita karena sebab yang sama. TIDAK diubah; perlu keputusan pemilik.
+
 ## 23 Des 2026 15.35 WIB — akun 3D resmi bernama "Pojok Bersuara" (Worker v8.18.2)
 - Pemilik sudah membuat: YouTube @pojokbersuara, TikTok @pojokbersuara, halaman Facebook "Pojok Bersuara" (username halaman menyusul/opsional). Memakai akun Google lama milik pemilik, bukan akun baru.
 - Nama diganti di Worker, pipeline (akun, profil, penulis, pemilih ide), contoh, dan penguji. Tagar wajib #pojokbersuara, akhiran judul "| Pojok Bersuara".
 - Uji: auto 55/55, layar 58/58, sorot dan oauth lolos, Satir lama vs baru 3.054 langkah beda 0.
 - Akun 3D tetap TIDAK aktif dan autopilotnya mati. Berikutnya: pemilik menghubungkan YouTube di studio dan mengisi rahasia `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`.
+
+## 23 Des 2026 15.45 WIB — foto profil, banner, sampul Facebook, dan bio dua akun
+- Berkas di `studio-v8/merek/` (foto profil 1000x1000, banner YouTube 2560x1440 dengan isi di area aman 1546x423, sampul Facebook 1640x924). Pojok Bersuara dirender dari tokoh `mesin3d`; Sorot Misteri digambar ulang dengan gaya senter.
+- Bio (maks. 80 huruf TikTok), sama di semua platform. Sorot Misteri: "Cerita horor pendek. Nyalakan sentermu, jangan menoleh ke belakang. 🔦" Pojok Bersuara: "Benda di rumahmu ternyata bisa bicara. Dengarkan rahasia mereka! ⏰"
+
+## 23 Des 2026 16.25–17.20 WIB — uji 3D ke-2 dan uji Senter pertama berhasil, lalu diperbaiki (cabang `fitur/wadah-tampilan`)
+- **3D** run 51297530411 (telur, 34,8 dtk): naskah tertunda 8 menit karena 503, lalu jadi. Singkron lolos, -14,2 LUFS, tidak ada yang terpotong. Kelemahan: dua kalimat tidak nyambung (iri pada pisang/tomat), "baju pelindung" tidak diperagakan, label keluar kotak.
+- **Koreksi catatan 15.25:** gemini-2.5-flash/lite sudah DITUTUP untuk kunci kita (404), jadi `cariGratis` dibuang. Akibat yang lebih penting: topik di luar bank (ide baru setelah 30 topik habis, ketikan pemilik) pasti gagal. Ganti: `pipeline/rujukan.js` mengambil bacaan Wikipedia (id lalu en, gratis tanpa kunci), Gemini menyarikan fakta HANYA dari bacaan itu. Topik bank tetap memakai fakta bank.
+- Penulis 3D v3d-1.1: aturan alur sebab-akibat, larangan membandingkan benda tak berhubungan, kepastian fakta tidak dibesar-besarkan. Adegan baru: perisai muncul (`berpelindung`) dan pecah (`luntur`). Tamu tunggal di `jajaran` jadi `berdua`. uji-3d 0 gagal.
+- **Senter** run 51301846738 ("grup percakapan", 71,9 dtk, 15 kalimat, Algenib per babak): cerita dan suara bagus, singkron lolos. Gambar salah di kalimat 9, 11, 15 (kereta terus) karena kosakata sutradara tidak kenal Kakak, grup, pesan suara, sofa. Ditambah; 10 cerita lama berubah 0; video dirender ulang lokal dan gambarnya sudah cocok.
+- `pipeline/gemini.js` (berkas bersama): hanya satu baris, 429 pencarian Google tidak lagi menandai kunci habis.
+- Run 51306069059 (`uji3d-4`, topik "bantal", di luar bank) gagal di riset karena 503 semua model; tidak diulang. Sore 23 Des 15.13-17.17: 3 dari 4 uji 3D kena 503, sedangkan produksi Satir 06.00 lancar. Jadwal autopilot bawaan Senter (16.00) dan 3D (17.00) jatuh tepat di jam ramai: USUL dipindah ke dini hari, menunggu izin pemilik. Uji berikutnya dijadwalkan 24 Des 04.20.
 
 ## 23 Des 2026 17.25 WIB — jam produksi autopilot dipindah ke dini hari (Worker v8.18.3, izin pemilik: "ya, boleh, atur aja demi kebaikan bersama")
 - Senter 16.00 -> 04.00, 3D 17.00 -> 05.00; jam tayang tetap 21.00 dan 20.00. Sebab: sore 23 Des tiga dari empat uji 3D kena server Gemini penuh (503).
@@ -657,3 +690,52 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 
 ## 23 Des 2026 21.45 WIB — ide Gaya 4 dicatat (permintaan pemilik, hanya dokumen)
 - Ide video panjang suara alam untuk YouTube dirangkum di `IDE-GILA.md`. Status: ide, BELUM disetujui untuk dibangun; dibahas lagi setelah studio aman. Tidak ada kode yang diubah.
+
+## 23 Des 2026 17.52–19.45 WIB — wadah 3D lengkap; penulis 3D v1.2 dan Senter ditulis ulang (cabang `fitur/wadah-tampilan`)
+- `cek-akun` 17.52: Facebook dan YouTube ketiga akun OK. `GEMINI_API_KEY_3D` belum ada (Google menolak pembuatan proyek, coba lagi ±25 Des); 3D sementara memakai kunci utama.
+- Masukan pemilik: video Senter "kurang tajam, arah yang dituju kurang relatable"; video telur "masih rada mikir gitu, padahal bahasanya udah enteng". Contoh naskah baru disetujui ("ya itu lebih baik").
+- **3D (`naskah-3d.js` v3d-1.2):** riset -> 3 calon -> didengarkan sebagai penonton -> sutradara dengan kalimat dikunci. Tiap kalimat menyambung kalimat sebelumnya, satu perumpamaan sampai habis, istilah boleh disederhanakan asal faktanya tetap benar. Target 80 kata.
+- **Senter (`naskah.js`, `profil.js`, `cerita-patokan-dekat.js`):** ancaman dari hal sehari-hari (kos, grup keluarga, ojek, paket), satu petunjuk, ditutup satu kejadian tanpa penjelasan. Target 112 kata / ±50-65 dtk (sebelumnya 75-88 dtk). 35 ide baru. Pembaca buta kini juga menilai `dekat` dan `bosan`.
+- **Teruji dengan Gemini asli (teks):** 3D 2/2 (run 51319315223: bantal lewat Wikipedia, bawang lewat bank). Senter 1/2 (run 51323706836: "Pintu Kamar", paham 10/10, dekat 9/10); yang kedua gagal karena 503.
+- Kelemahan yang diperbaiki sesudahnya: naskah bantal menyebut tungau "kutu" (keliru) -> aturan ditambah, belum diuji ulang.
+- Sutradara Senter: "kirim/baca/balas pesan" digambar ponsel. Cerita lama berubah 0.
+- Posting Satir 19.00 dengan Worker baru: YouTube dan Facebook berhasil (run 51326957660).
+- Kesalahan Claude: run 51328251669 memakai mode `uji`, yang selalu merender contoh spons lama dengan suara robot dan terkirim ke Telegram. Abaikan video itu. Untuk naskah jadi pakai mode `penuh` + `naskahFile`.
+
+## 23 Des 2026 19.31–20.10 WIB — dua video uji penulis baru (cabang `fitur/wadah-tampilan`)
+- **3D "bantal"** run 51332919514 (32,5 dtk, 12 kalimat, singkron lolos, -14,1 LUFS). Naskahnya disunting Claude dari hasil Gemini ("kutu" -> "tungau"), jadi video ini BUKAN bukti jalur otomatis penuh. Kesalahan: bantal kotor mendadak bersih di 3 adegan. Perbaikan di `bangun.js`: kotor/gosong/basi/beku bertahan sampai dibersihkan. Render ulang lokal, suara sama.
+- **Senter "Pintu Kamar"** run 51332948439 (52,9 dtk, 14 kalimat asli Gemini, singkron lolos, -14,4 LUFS). Kesalahan: "kuncinya cuma satu" tampil dua kunci, "layar menyala" tampil rekaman. Sudah diperbaiki dan dirender ulang lokal.
+- `pipeline/storyboard.js` (berkas bersama): satu kata, jumlah `n` juga berlaku untuk `kunci`. Storyboard Satir lama vs baru, 60 benih: beda 0. uji-3d dan uji-benda 0 gagal.
+- Jatah suara terpakai hari ini sejak 15.00: 4. Menunggu penilaian pemilik, lalu izin gabung ke `main`. Uji otomatis penuh berikutnya 24 Des 04.20: pakai topik lain, bantal sudah dibuat.
+
+## 23 Des 2026 20.10–21.05 WIB — Senter: "belum dapet feelnya, apa kecepetan atau gaada jeda" (cabang `fitur/wadah-tampilan`)
+- Pemilik: video 3D bantal "oke udah bagus". Senter Pintu Kamar belum dapat rasanya.
+- Terukur: Pintu Kamar 2,54 kata/dtk, jeda total 8 dtk; video Senter yang dulu disetujui 2,0-2,2 kata/dtk, jeda 13-16 dtk. Sebab: (1) arahan suara puncak "urgent, heart racing" membuat narator ngebut; (2) naskah tanpa fase kehilangan jeda panjang, jadi keheningan sebelum puncak ikut hilang; (3) kalimat sama panjang dan tanpa reaksi tubuh.
+- Perbaikan: `suara-senter.js` (arahan pelan dan ditahan, tanpa huruf besar di puncak, `rencanaCelah`, `tempoTenang` dua arah menuju 1,9-2,1 kata/dtk); `sutradara-senter.js` (hening sebelum puncak dan kalimat terakhir, merah saat dia sudah di depanku); penulis: aturan IRAMA dan TAHAN SEBENTAR, pemeriksa irama; patokan ke-4 "Jangan Berisik". Target 105 kata, batas 80 dtk. `storyboard.js`: getar ponsel 1,3 -> 0,4 (tadinya jauh lebih keras dari narator; bagian khusus Senter).
+- Run 51341023304 (73,8 dtk, singkron lolos), lalu dirapikan lokal dari rekaman yang sama: 69,2 dtk, 1,88 kata/dtk, -14,9 LUFS. Suara tetap Algenib. Ceritanya ditulis ulang Claude dari Pintu Kamar.
+- BELUM teruji: penulis Gemini dengan aturan irama, dan penyesuaian tempo dua arah di server. Jatah suara terpakai sejak 15.00: 5. Satir lama vs baru (storyboard, 60 benih): beda 0.
+- Menunggu penilaian pemilik. Bila masih kurang pas: bandingkan suara narator lain dengan naskah yang sama.
+
+## 23 Des 2026 20.39–20.55 WIB — acuan dari pemilik: "Satu Lidi", akun Kelir Malam (pemilik: tembus 24,5 juta tayangan di TikTok)
+- Dibedah: 234 dtk, 359 kata, 1,54 kata/dtk, 67 jeda (25% durasi), jeda SELALU berisi musik dan bunyi (±10 dB di bawah narator); narator perempuan ±205 Hz ditambah suara tokoh lain (lelaki ±115 Hz); gambar satu layar penuh (rumah, tangga, tangan, bayangan) yang bergerak; ada orang yang disayang (cucu menjaga nenek), satu aturan (pukul sekali saja), dan akhir yang mengulang bunyi awal.
+- Akun: TikTok 2,9 juta pengikut, cerita bersambung 3-14 bagian; YouTube 192 ribu, video terlarisnya hanya 85 ribu. Jadi keberhasilannya terutama di TikTok.
+- Punya kita: satu suara, tanpa musik, "jangkrik" lama ternyata tiga nada elektronik; gambar berupa benda satu-satu.
+- Dibuat `pipeline/suasana-senter.js` (musik latar gubahan sendiri, sintetis, ikut cahaya adegan, putus sebelum puncak; jangkrik tidak beraturan). BELUM dipasang ke jalur produksi; baru contoh yang dirakit lokal dari rekaman "Jangan Berisik".
+- USUL ke pemilik (belum disetujui): musik, penulis (orang yang disayang + satu aturan + akhir yang bergema), suara kedua untuk dialog, lalu adegan satu layar penuh di dalam cahaya senter. Tidak meniru gaya wayang, warna lampu minyak, atau ceritanya.
+
+## 23 Des 2026 20.55–21.55 WIB — Senter versi "Sudah Tidur" (izin pemilik: "kerjakanlah dan beri yang terbaik"), cabang `fitur/wadah-tampilan`
+- **Cerita:** penulis berpusat pada orang yang disayang + satu kebiasaan + akhir yang mengulang kebiasaan itu. Patokan baru: Sudah Tidur, Dua Ketukan, Jemput Kakak. Pemeriksa: gema di akhir, satu tokoh berucap; pembaca buta menilai `peduli`.
+- **Suara kedua:** baris `ADIK: ...` dibaca suara lain (`suara-senter.js`, dua penutur dalam SATU permintaan TTS, jadi jatah tetap satu). Suara anak dinaikkan (`ruangkan` di `suasana-senter.js`).
+- **Musik:** `suasana-senter.js` terpasang di produksi Senter (nada dasar di atas suara narator). Jangkrik lama dibuang.
+- **Gambar:** mesin baru `mesin/senter-ruang.js` (kamar utuh, orang bersendi, bayangan di dinding, senter tetap jadi ciri). 7 gambar: dua_kasur, di_kasur, aku_rebah, ponsel_pesan, bohlam, kaki_turun, di_samping. Arahan per kalimat di `contoh/naskah-manual-*.adegan.json`.
+- **Teruji:** run 51353513007 (penuh, singkron lolos), lalu dirapikan lokal dari rekaman yang sama: 71,3 dtk, -14,7 LUFS. Satir: storyboard 60 benih beda 0, 4 bingkai sama persis.
+- **Belum:** pemilihan gambar otomatis untuk cerita Gemini (cerita dan arahan gambar video ini ditulis Claude); baru satu tempat (kamar). Uji teks Gemini 51350062706: 2 cerita jadi, strukturnya benar, mutunya di bawah patokan.
+- Senter punya kunci Gemini sendiri (terpisah dari Satir). Jatah TEKS Senter habis malam ini karena uji (kembali ±15.00); jatah suara terpakai 4.
+
+## 23 Des 2026 21.50–23.05 WIB — paket pertama Senter: series "Piring Bapak" (3 bagian) dan "Dua Ketukan" (cabang `fitur/wadah-tampilan`)
+- Pemilik: hasil "Sudah Tidur" "diatas ekspektasiku"; rencana diterima (stok awal 30 cerita, termasuk series). Series ditutup tulisan **"Bersambung..."**, tanpa "part 2". Pemilik juga menjelaskan "bagus" untuk 3D bantal = lebih baik dari sebelumnya -> 3D dibedah terhadap video terbaik sejenis SETELAH paket ini.
+- Cerita (`contoh/naskah-manual-*.txt` + `.adegan.json`): `piring-1` Piring Bapak (76,9 dtk), `piring-2` Lubang Kunci (74,3), `piring-3` Sendok Kiri (81,2), `dua-ketukan` (84,9). Urutan series wajib 1-2-3.
+- `senter-ruang.js`: ruang makan, dapur, halaman, lorong, pintu/lubang kunci, tangan mengetuk, tangan bersendok, pelukan, punggung orang makan, kasur kosong, `panggung` bebas dari data; penutup `tutup`.
+- Kesalahan yang ditemukan dan diperbaiki: ketukan selalu berbunyi tiga kali dan "mengetuk" tidak dikenali (kini jumlahnya persis); bunyi kursi diseret tiap kata "kursi"; hentakan jatuh di kilasan merah awal; judul pembuka menutupi tokoh.
+- Uji: keempat rekaman lolos singkron (run 51363962133, 51365161124, 51365208999, 51367159587). Bagian 2, 3, dan Dua Ketukan dirakit ulang lokal dari rekaman yang sama. Satir storyboard 60 benih beda 0. Jatah suara Senter terpakai 8 sejak 15.00.
+- Belum: gabung ke `main` (menunggu izin), stok berurutan di autopilot, pengingat stok tinggal 10, pemilihan gambar otomatis untuk cerita Gemini.

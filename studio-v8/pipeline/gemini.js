@@ -86,7 +86,9 @@ async function panggilDenganKunci(kunci, model, body, label, maksCoba = 2, batas
 
 // Kunci cadangan (secret GEMINI_API_KEY_CADANGAN, akun lain): HANYA dipakai bila kunci utama kena kuota (429) untuk model itu.
 const UTAMA_HABIS = new Set(); let CADANGAN_HABIS = false;
+// Pencarian Google (tools) punya jatah sendiri dan selalu 429 di paket gratis: jangan sampai menandai kunci utama/cadangan habis.
 async function panggil(model, body, label, maksCoba = 2, batasMs = 90000, titik) {
+  if (body && body.tools) return panggilDenganKunci(KUNCI(), model, body, label, maksCoba, batasMs, titik);
   const cad = process.env.GEMINI_API_KEY_CADANGAN;
   const adaCad = !!cad && cad !== process.env.GEMINI_API_KEY && !CADANGAN_HABIS;
   if (!(adaCad && UTAMA_HABIS.has(model))) {

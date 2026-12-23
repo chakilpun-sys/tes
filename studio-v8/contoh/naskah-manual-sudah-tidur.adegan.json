@@ -1,0 +1,21 @@
+[
+{"gambar":"di_kasur","cahaya":"hangat","o":{"siapa":"adik","mata":1}},
+{"gambar":"dua_kasur","cahaya":"hangat","o":{"isi":"adik","mata":1,"aku":1}},
+{"gambar":"di_kasur","cahaya":"hangat","o":{"siapa":"adik","mata":2},"kam":[[330,840,1.7],[320,835,1.95]],"sorot":[[330,810,280],[330,810,270]]},
+{"gambar":"aku_rebah","cahaya":"hangat","o":{"mata":1}},
+{"gambar":"di_kasur","cahaya":"hangat","o":{"siapa":"adik","mata":0,"jaga":"aku"},"kam":[[520,860,0.98],[500,850,1.06]]},
+{"gambar":"bohlam","cahaya":"hangat","o":{}},
+{"gambar":"dua_kasur","cahaya":"dingin","o":{"isi":"tutup","aku":1}},
+{"gambar":"di_kasur","cahaya":"dingin","o":{"siapa":"adik","tutup":1},"kam":[[330,840,1.35],[320,835,1.6]],"sorot":[[330,800,320],[320,800,280]]},
+{"gambar":"aku_rebah","cahaya":"dingin","o":{"mata":1}},
+{"gambar":"ponsel_pesan","cahaya":"dingin","o":{"dari":"Ibu","pesan":""}},
+{"gambar":"ponsel_pesan","cahaya":"dingin","o":{"dari":"Ibu","pesan":"Adikmu malam ini tidur di rumah Nenek"},"kam":[[540,800,1.1],[540,720,1.35]]},
+{"gambar":"dua_kasur","cahaya":"dingin","o":{"isi":"duduk","aku":2}},
+{"gambar":"dua_kasur","cahaya":"dingin","o":{"isi":"duduk","aku":2,"toleh":1},"kam":[[590,800,1.7],[590,790,2.0]],"sorot":[[590,800,230],[590,790,210]]},
+{"gambar":"aku_rebah","cahaya":"dingin","o":{"mata":2}},
+{"gambar":"aku_rebah","cahaya":"dingin","o":{"mata":0,"tahan":1},"kam":[[430,960,1.35],[420,960,1.55]],"sorot":[[430,960,330],[425,960,290]]},
+{"gambar":"kaki_turun","cahaya":"dingin","o":{"dia":1}},
+{"gambar":"di_samping","cahaya":"merah","o":{},"kedip":true},
+{"gambar":"aku_rebah","cahaya":"merah","o":{"mata":0,"dia":1,"tahan":1}},
+{"gambar":"aku_rebah","cahaya":"merah","o":{"mata":0,"dia":2,"tahan":1},"kam":[[420,900,1.5],[400,940,1.85]],"sorot":[[410,900,300],[400,940,250]]}
+]

@@ -475,6 +475,7 @@ const b = bulat(-6, -20, 178, 164, 22, 0.02).concat();
     }
   };
 
+  M.gambarSenterTangan = gambarSenter; // dipakai juga oleh senter-ruang.js
   M.SENTER = { BENDA: Object.keys(OBJ).filter((k) => k !== 'mulut'), CAHAYA: Object.keys(TINT), SOROT: ['menyapu', 'tahan', 'mendekat'], SHOT: ['lebar', 'sedang', 'dekat'], ALIAS, nama };
   M.DAFTAR_ADEGAN = Object.keys(A);
   if (typeof module === 'object' && module.exports) module.exports = M;

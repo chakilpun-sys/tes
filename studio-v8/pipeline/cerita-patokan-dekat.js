@@ -1,0 +1,14 @@
+'use strict';
+/**
+ * Cerita patokan Senter (Sorot Misteri), ditulis tangan, asli. Arah pemilik 23 Des 2026: dekat, tidak bikin mikir, dan "dapet feelnya".
+ * Ciri yang ditiru penulis: ADA ORANG YANG DISAYANG, satu kebiasaan kecil di antara mereka, kebiasaan itu dipakai oleh yang bukan dia,
+ * lalu kalimat terakhir memakai kebiasaan yang sama dengan arti terbalik. "ADIK: ..." = ucapan tokoh, dibaca suara kedua.
+ */
+module.exports = [
+  { judul: 'Sudah Tidur', takut: 'orang di kamar yang ternyata bukan orangnya', kalimat: [
+    'Adikku tidak pernah berani tidur duluan.', 'Jadi tiap malam, dari kasurnya, dia selalu tanya.', 'ADIK: Kak, sudah tidur?', 'Aku harus jawab, belum.', 'Selama aku masih bangun, dia baru mau merem.', 'Malam itu mati lampu.', 'Dari kasur sebelah, dia tanya lagi.', 'ADIK: Kak, sudah tidur?', 'Belum, kubilang.', 'Terus ponselku menyala.', 'Ibu kirim pesan, adikmu malam ini tidur di rumah Nenek.', 'Kasur di sebelahku berderit.', 'ADIK: Kak, sudah tidur?', 'Kali ini aku tidak jawab.', 'Mataku kututup, napasku kutahan.', 'Ada yang turun dari kasur itu, pelan.', 'Langkahnya kecil, terus berhenti di sebelahku.', 'Mulutnya dekat sekali ke telingaku.', 'ADIK: Berarti sudah.'] },
+  { judul: 'Dua Ketukan', takut: 'dipanggil oleh yang bukan orangnya', kalimat: [
+    'Ibuku sudah dua tahun tidak bisa bicara.', 'Jadi kami pakai ketukan.', 'Dua kali di dinding, artinya Ibu butuh aku.', 'Jam berapa pun, aku pasti datang.', 'Malam itu, dindingku diketuk.', 'Dua kali.', 'Aku ke kamar Ibu, bawa air minum.', 'Ternyata Ibu lagi tidur, jadi kubetulkan selimutnya.', 'Terus ada yang mengetuk lagi, dari dalam kamarku.', 'Dua kali.', 'Habis itu, ada yang memanggil.', 'IBU: Nak, sini, Ibu haus.', 'Suaranya persis suara Ibu.', 'Padahal Ibu di depanku, dan Ibu tidak bisa bicara.', 'Tangan Ibu pelan-pelan memegang tanganku.', 'Jarinya mengetuk kasur, satu kali.', 'Kami belum pernah punya ketukan itu, tapi aku tahu artinya, jangan.', 'Bulan lalu, Ibu meninggal.', 'Tadi malam, dindingku diketuk dua kali.', 'IBU: Nak, sini.', 'Aku sudah berdiri.', 'Terus dari kasurku, ada satu ketukan.'] },
+  { judul: 'Jemput Kakak', takut: 'orang rumah yang ternyata bukan orangnya', kalimat: [
+    'Dari dulu, kalau Kakak pulang malam, aku yang jemput.', 'Dia tidak pernah minta orang lain.', 'Malam itu Kakak kirim pesan, jemput aku di stasiun.', 'Padahal Kakak lagi duduk di sebelahku, nonton TV.', 'Kupikir ponselnya dicuri orang.', 'Jadi kubalas, coba kirim foto muka kamu.', 'Fotonya masuk.', 'Itu Kakak, kehujanan, jaketnya basah.', 'Kulirik ke sebelah.', 'Jaketnya sama, tapi kering.', 'Aku berdiri, pura-pura mau ambil minum.', 'Kakak menulis lagi, jangan sampai dia tahu kamu sudah tahu.', 'Pintu depan tinggal tiga langkah.', 'Di belakangku, TV-nya mati.', 'KAKAK: Mau jemput siapa, Dik?'] }
+];

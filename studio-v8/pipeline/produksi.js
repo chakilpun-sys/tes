@@ -46,6 +46,11 @@ async function main() {
   try {
     // ---------------------------------------------------------- 1. naskah
     let hasil;
+    // Senter: stok cerita siap pakai didahulukan; habis = penulis Gemini seperti biasa
+    const STK = require('./stok-senter'); let stok = null;
+    if (cariIde && prof.nama === 'senter' && !setelan.naskahFile) { const b = STK.berikutnya(setelan.ideDipakai || []); if (b) { stok = b.cerita; setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; topik.judul = stok.judul.split(' | ')[0]; topik.ideId = stok.id; log(`stok cerita: ${stok.id}, sisa ${b.sisa}`); if (b.sisa === STK.BATAS_INGAT || b.sisa === 3 || b.sisa === 0) await kirim.pesanTelegram(`📚 <b>Sorot Misteri</b>: stok cerita tinggal <b>${b.sisa}</b>. Buka chat Claude dan bilang "tambah stok".`).catch(() => {}); } }
+    else if (prof.nama === 'senter' && !setelan.naskahFile && !UJI && STK.STOK.some((x) => x.id === topik.ideId)) { stok = STK.STOK.find((x) => x.id === topik.ideId); setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; } // tombol Revisi pada cerita stok: naskah yang sama, suara baru
+    else if (prof.nama === 'senter' && setelan.naskahFile) { stok = STK.cari(setelan.naskahFile) || null; if (stok && !topik.ideId) topik.ideId = stok.id; }
     if (UJI) {
       hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', prof.renderer === '3d' ? 'contoh-naskah-3d.json' : prof.nama === 'senter' ? 'contoh-naskah-senter.json' : prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
     } else {
@@ -59,7 +64,7 @@ async function main() {
         const fNas = path.resolve(AKAR, String(setelan.naskahFile));
         if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
         await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
-        hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof);
+        const fRuang = fNas.replace(/\.txt$/, '.adegan.json'); hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof, fRuang !== fNas && fs.existsSync(fRuang) ? JSON.parse(fs.readFileSync(fRuang, 'utf8')) : undefined, stok && stok.seri); if (stok) Object.assign(hasil.naskah, { judul: stok.judul, caption: stok.caption, tagar: stok.tagar });
       } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache; if (!topik.judul && hasil.topik) Object.assign(topik, hasil.topik);
         if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./sutradara-senter').sutradarai(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru
@@ -110,7 +115,7 @@ async function main() {
         const narator = setelan.suaraNarator || prof.suaraNarator;
         teksSuara = require('./nada').teksBernada(naskah.kalimat);
         if (teksSuara.jumlahTag || teksSuara.jumlahTekan) console.log(`[suara] arahan narator: ${teksSuara.jumlahTag} tag, ${teksSuara.jumlahTekan} kata ditekan`);
-        if (prof.arahanBabak && !setelan.gayaSuara) { try { tts = await require('./suara-senter').rekam(naskah.kalimat, { suara: narator }); console.log(`[suara] arahan per babak dipakai (${tts.bagian} bagian)`); } catch (e) { console.warn('[suara] ' + e.message + ' -> cara lama'); } }
+        if (prof.arahanBabak && !setelan.gayaSuara) { try { tts = await require('./suara-senter').rekam(naskah.kalimat, { suara: narator }); console.log(`[suara] arahan per babak dipakai (${tts.bagian} bagian${tts.tokoh ? ', suara tokoh ' + tts.tokoh : ''})`); } catch (e) { console.warn('[suara] ' + e.message + ' -> cara lama'); } }
         if (!tts) tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gayaMeta: require('./nada').GAYA_META, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
         // pengaman: kalau terlalu cepat (<1,4 kata/dtk tidak mungkin) atau terlalu lambat, arahan kemungkinan ikut terbaca: rekam ulang tanpa arahan
@@ -134,9 +139,10 @@ async function main() {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.renderer === '3d' ? prof.suaraNarator : prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
-    const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: require('./kejadian').celahKejadian(naskah.kalimat) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo };
+    const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: ((a, b) => a.map((v, i) => Math.max(v, b[i])))(require('./kejadian').celahKejadian(naskah.kalimat), require('./suara-senter').rencanaCelah(naskah.kalimat)) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo };
     let nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);
-    // batas durasi profil (Senter 88 dtk): pendekkan jeda dulu, lalu percepat tipis (maks 8%) supaya tidak melewati batas Reels
+    if (prof.visual === 'senter' && !UJI) { const tp = require('./suara-senter').tempoTenang(nar.waktu, opsiNar.tempo); if (tp !== opsiNar.tempo) { log(`laju narator disesuaikan: tempo ${opsiNar.tempo} -> ${tp.toFixed(2)}`); opsiNar.tempo = tp; nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar); } }
+    // batas durasi profil (Senter 80 dtk): pendekkan jeda dulu, lalu percepat tipis (maks 8%) supaya tidak melewati batas Reels
     if (prof.durasiMaks) for (let c = 0; c < 3 && nar.waktu.durasi + 1.8 > prof.durasiMaks; c++) {
       const lebih = (nar.waktu.durasi + 1.8) / prof.durasiMaks; if (c === 0) opsiNar.jedaKalimat = Math.max(0.55, opsiNar.jedaKalimat - 0.2); else opsiNar.tempo = Math.min((prof.tempo || 1) * 1.08, opsiNar.tempo * lebih);
       log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk melewati batas ${prof.durasiMaks}: ${c === 0 ? 'jeda dipendekkan' : 'tempo ' + opsiNar.tempo.toFixed(2)}`); nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);
@@ -173,7 +179,8 @@ async function main() {
     const daftarMp3 = fs.existsSync(bgmDir) ? fs.readdirSync(bgmDir).filter((f) => /\.(mp3|m4a|ogg|wav)$/i.test(f)) : [];
     const cocok = daftarMp3.filter((f) => f.toLowerCase().includes(suasana.split('_')[0]));
     let bgm, sumberBgm;
-    if (prof.tanpaBgm) { bgm = null; sumberBgm = 'tanpa musik (hanya efek suara)'; }
+    if (prof.musikSenter) { bgm = require('./suasana-senter').buat(story, Math.floor(Math.random() * 1e5)); require('./suasana-senter').ruangkan(nar.y, story.kalimat.filter((k) => k.tokoh), dir); sumberBgm = 'gubahan sendiri (suasana-senter)'; setelan.volBgm = 0.8; }
+    else if (prof.tanpaBgm) { bgm = null; sumberBgm = 'tanpa musik (hanya efek suara)'; }
     else if (setelan.bgm !== 'sintetis' && (cocok.length || daftarMp3.length)) { const pilih = (cocok.length ? cocok : daftarMp3)[Math.floor(Math.random() * (cocok.length || daftarMp3.length))]; bgm = audio.musikDariFile(path.join(bgmDir, pilih), story.durasi, dir); sumberBgm = pilih; }
     else { bgm = audio.buatMusik(story.durasi, suasana, Math.floor(Math.random() * 1e5)); sumberBgm = 'sintetis:' + suasana; }
     const fileAudio = path.join(dir, 'audio.wav');
@@ -197,7 +204,7 @@ async function main() {
     // ringkasan visual untuk variasi antar video (dipakai Worker menyusun riwayat 5 video terakhir)
     const visual = { templat: story.adegan.map((a) => a.templat), latar: [...new Set(story.adegan.map((a) => (a.data || {}).latar).filter(Boolean))], kostum: [...new Set(story.adegan.flatMap((a) => ((a.data || {}).tokoh || []).map((t) => t.kostum)).filter(Boolean))] };
     const meta = {
-      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
+      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar, ...(stok && stok.seri ? { seri: stok.seri } : {}),
       durasi: Math.round(story.durasi * 10) / 10, adegan: story.adegan.map((a) => a.templat), suasana, bgm: sumberBgm, suara: setelan.suara,
       versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan
     };

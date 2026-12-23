@@ -33,7 +33,7 @@ const PUNCAK = /tiba-tiba|menyebut nama saya|suara saya sendiri|belum pernah mer
 const SFX = [
   [/\bketuk\w*/i, 'ketuk'], [/\b(berlari|melangkah|mendekat\w*|langkah\w*)\b/i, 'langkah'], [/\bdentang\w*|berdentang\b/i, 'dentang'],
   [/\b(berbisik|bisik\w*|menyebut nama)\b/i, 'bisik'], [/\bgetar\w*\b/i, 'getar'], [/\b(membeku|terpaku)\b/i, 'detak'],
-  [/\b(membuka pintu|berderit|terbuka)\b/i, 'derit'], [/\b(menyeret|kursi)\b/i, 'seret'], [/\b(menelan|menelepon)\b/i, 'teguk'],
+  [/\b(membuka pintu|berderit|terbuka)\b/i, 'derit'], [/\b(menyeret|diseret|terseret|bergeser|menggeser|digeser)\b|\bkursi\w*[^,.]{0,14}\b(ditarik|bergerak)\b/i, 'seret'], [/\b(menelan|menelepon)\b/i, 'teguk'],
   [/\b(menetes|keringat)\b/i, 'tetes'], [/\b(padam|mati|mematikan)\b/i, 'klik']
 ];
 // benda penetral bila kalimat tak menyebut benda apa pun: yang paling jarang tampil belakangan dipilih ('bayangan' khusus puncak teror)
@@ -87,7 +87,7 @@ function arahanBagian(kal, i, total, prev, riwayat = [], punc = { n: 0 }, ops = 
 
 const { aksiKalimat } = require('./kejadian');
 
-function dariTeks(teks, prof) {
+function dariTeks(teks, prof, ruang, seri) {
   const { ratakanCerita } = require('./naskah');
   const { judul, kelompok } = susunBagian(teks);
   if (!judul) throw new Error('Naskah manual: baris pertama (judul) kosong');
@@ -102,6 +102,9 @@ function dariTeks(teks, prof) {
   };
   if (prof.visual === 'senter' && !punc.set.size) n.bagian.forEach((b) => { delete b.adegan; }); // tak ada kata puncak: cahaya merah ditentukan letak kalimat
   const p = ratakanCerita(n, prof);
+  if (Array.isArray(ruang)) { if (ruang.length !== p.naskah.kalimat.length) throw new Error(`arahan gambar ${ruang.length} baris, kalimat ${p.naskah.kalimat.length}`); p.naskah.kalimat.forEach((k, i) => { k.ruang = ruang[i]; }); } // gambar ruangan utuh (mesin/senter-ruang.js), satu per kalimat
+  // series (keputusan pemilik 24 Des): bagian lanjutan bertanda sejak awal; semua bagian ditutup "Bersambung...", yang terakhir "Tamat"
+  if (seri && Array.isArray(ruang)) { const ks = p.naskah.kalimat; if (seri.ke > 1) ks.forEach((k) => { k.ruang = { ...k.ruang, lanjutan: seri.nama }; }); ks[ks.length - 1].ruang = { ...ks[ks.length - 1].ruang, tutup: seri.ke < seri.dari ? 'Bersambung...' : 'Tamat' }; }
   p.catatan.push('naskah manual dari pemilik (tanpa Gemini teks); arahan adegan sederhana dari kode');
   return { ...p, fakta: 'Naskah manual dari pemilik', calon: [], versiPrompt: 'manual-' + prof.nama, sensitif: false, profil: prof.nama, model: { penulis: 'pemilik' } };
 }

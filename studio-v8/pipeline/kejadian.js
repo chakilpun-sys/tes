@@ -25,9 +25,9 @@ function aksiKalimat(teks) {
   const t = String(teks || ''); const kata = t.split(/\s+/); const a = [];
   const idx = (re) => Math.max(0, kata.findIndex((w) => re.test(w)));
   if (BATAL.test(t)) return a;
-  if (/ketuk/i.test(t) && !TIDAK(/ketuk/).test(t) && !/ketuk\w*\s+(itu\s+)?(berhenti|hilang|lenyap|reda|usai|sirna)/i.test(t)) {
+  if (/ketuk|mengetuk/i.test(t) && !/(pakai|punya|arti|artinya|kode|soal|tentang|bunyi) ketuk/i.test(t) && !TIDAK(/(ketuk|mengetuk)/).test(t) && !/ketuk\w*\s+(itu\s+)?(berhenti|hilang|lenyap|reda|usai|sirna)/i.test(t)) {
     const benda = /jendela/i.test(t) && !/pintu/i.test(t) ? 'jendela' : 'pintu';
-    a.push({ jenis: 'ketuk', benda, kata: idx(/ketuk/i) });
+    a.push({ jenis: 'ketuk', benda, kata: idx(/ketuk|mengetuk/i) });
   }
   const kaset = /(kaset|tape|perekam|rekaman|pita)/i.test(t);
   if (kaset && /(berhenti|mati|padam)/i.test(t) && !TIDAK(/(berhenti|mati)/).test(t)) a.push({ jenis: 'berhenti', benda: 'kaset', kata: idx(/(berhenti|mati|padam)/i) });
@@ -39,8 +39,10 @@ function aksiKalimat(teks) {
 }
 
 /** Isi aksi tiap kalimat dari teks bila Gemini/penulis tidak menyebutkannya. Mengubah array di tempat. */
-function lengkapiAksi(kalimat, anggaran = 7) {
-  kalimat.forEach((k) => { const dariTeks = aksiKalimat(k.teks); if (dariTeks.length || !Array.isArray(k.aksi)) k.aksi = dariTeks; });
+function lengkapiAksi(kalimat, anggaran = 11) {
+  kalimat.forEach((k) => { if (k.tokoh) { k.aksi = []; return; } const dariTeks = aksiKalimat(k.teks); if (dariTeks.length || !Array.isArray(k.aksi)) k.aksi = dariTeks; });
+  // jumlah ketukan yang disebut (di kalimat itu atau kalimat pendek sesudahnya) dibunyikan persis: "Dua kali." = dua ketukan
+  kalimat.forEach((k, i) => (k.aksi || []).forEach((e) => { if (e.jenis !== 'ketuk') return; const s = kalimat[i + 1] ? kalimat[i + 1].teks : '', cari = (t) => { const m = /(?<![a-z])(sekali|satu|dua|tiga|empat)(?= ketukan| kali|[.,]|$)|(?<![a-z])sekali(?![a-z])/i.exec(t); return m ? { sekali: 1, satu: 1, dua: 2, tiga: 3, empat: 4 }[m[0].toLowerCase()] : 0; }; e.n = cari(k.teks) || (s.split(/\s+/).length <= 4 ? cari(s) : 0) || 3; }));
   return batasiKejadian(kalimat, anggaran);
 }
 
