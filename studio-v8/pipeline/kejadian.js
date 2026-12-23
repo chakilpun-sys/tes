@@ -13,7 +13,8 @@ const KEJADIAN = {
   getar: { awalan: 0.35, bunyi: 1.3 },
   dering: { awalan: 0.35, bunyi: 2.0 },
   denting: { awalan: 0.3, bunyi: 1.1 },
-  berhenti: { awalan: 0.5, bunyi: 1.45 }
+  berhenti: { awalan: 0.5, bunyi: 1.45 },
+  klakson: { awalan: 0.45, bunyi: 1.1 } // bunyinya dibuat di suasana-senter.js
 };
 const CELAH_AKHIR = 0.3; // napas sesudah bunyi sebelum narator lanjut
 
@@ -29,6 +30,7 @@ function aksiKalimat(teks) {
     const benda = /jendela/i.test(t) && !/pintu/i.test(t) ? 'jendela' : 'pintu';
     a.push({ jenis: 'ketuk', benda, kata: idx(/ketuk|mengetuk/i) });
   }
+  if (/klakson\w*\s+(\w+\s+)?bunyi/i.test(t)) a.push({ jenis: 'klakson', benda: 'pintu', kata: idx(/bunyi/i) });
   const kaset = /(kaset|tape|perekam|rekaman|pita)/i.test(t);
   if (kaset && /(berhenti|mati|padam)/i.test(t) && !TIDAK(/(berhenti|mati)/).test(t)) a.push({ jenis: 'berhenti', benda: 'kaset', kata: idx(/(berhenti|mati|padam)/i) });
   else if (kaset && /(berbunyi|menyala|memutar|berputar)/i.test(t) && !TIDAK(/(berbunyi|menyala)/).test(t)) a.push({ jenis: 'getar', benda: 'kaset', kata: idx(/(berbunyi|menyala|memutar|berputar)/i) });
@@ -42,11 +44,11 @@ function aksiKalimat(teks) {
 function lengkapiAksi(kalimat, anggaran = 11) {
   kalimat.forEach((k) => { if (k.tokoh) { k.aksi = []; return; } const dariTeks = aksiKalimat(k.teks); if (dariTeks.length || !Array.isArray(k.aksi)) k.aksi = dariTeks; });
   // jumlah ketukan yang disebut (di kalimat itu atau kalimat pendek sesudahnya) dibunyikan persis: "Dua kali." = dua ketukan
-  kalimat.forEach((k, i) => (k.aksi || []).forEach((e) => { if (e.jenis !== 'ketuk') return; const s = kalimat[i + 1] ? kalimat[i + 1].teks : '', cari = (t) => { const m = /(?<![a-z])(sekali|satu|dua|tiga|empat)(?= ketukan| kali|[.,]|$)|(?<![a-z])sekali(?![a-z])/i.exec(t); return m ? { sekali: 1, satu: 1, dua: 2, tiga: 3, empat: 4 }[m[0].toLowerCase()] : 0; }; e.n = cari(k.teks) || (s.split(/\s+/).length <= 4 ? cari(s) : 0) || 3; }));
+  kalimat.forEach((k, i) => (k.aksi || []).forEach((e) => { if (e.jenis !== 'ketuk' && e.jenis !== 'klakson') return; const s = kalimat[i + 1] ? kalimat[i + 1].teks : '', cari = (t) => { const m = /(?<![a-z])(sekali|satu|dua|tiga|empat)(?= ketukan| kali|[.,]|$)|(?<![a-z])sekali(?![a-z])/i.exec(t); return m ? { sekali: 1, satu: 1, dua: 2, tiga: 3, empat: 4 }[m[0].toLowerCase()] : 0; }; e.n = cari(k.teks) || (s.split(/\s+/).length <= 4 ? cari(s) : 0) || (e.jenis === 'klakson' ? 1 : 3); }));
   return batasiKejadian(kalimat, anggaran);
 }
 
-const PRIORITAS = { berhenti: 3, ketuk: 3, dering: 3, denting: 2, getar: 1 };
+const PRIORITAS = { klakson: 3, berhenti: 3, ketuk: 3, dering: 3, denting: 2, getar: 1 };
 /**
  * Anggaran jeda: tiap kejadian menambah jeda hening di video. Terlalu banyak membuat video melewati batas durasi dan
  * membosankan. Yang dipertahankan: prioritas tertinggi dulu (kaset berhenti, ketukan), sisanya sampai anggaran (detik) habis.

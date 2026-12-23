@@ -271,7 +271,7 @@ function bangunCerita(naskah, waktu, opsi) {
   const grup = [];
   ks.forEach((k, i) => { const b = k.bagian == null ? 0 : k.bagian; const ak = grup[grup.length - 1]; if (ak && ak.bagian === b) ak.kalimat.push(i); else grup.push({ bagian: b, kalimat: [i] }); });
   const mulaiG = (g) => waktu.kalimat[g.kalimat[0]].mulai, akhirG = (g) => waktu.kalimat[g.kalimat[g.kalimat.length - 1]].selesai;
-  for (let i = 1; i < grup.length;) { if (akhirG(grup[i]) - mulaiG(grup[i]) < (opsi.visual === 'senter' ? 1.15 : 3.6)) { grup[i - 1].kalimat.push(...grup[i].kalimat); grup.splice(i, 1); } else i++; }
+  for (let i = 1; i < grup.length;) { if (!ks[grup[i].kalimat[0]].ruang && akhirG(grup[i]) - mulaiG(grup[i]) < (opsi.visual === 'senter' ? 1.15 : 3.6)) { grup[i - 1].kalimat.push(...grup[i].kalimat); grup.splice(i, 1); } else i++; }
   const adegan = grup.map((g, gi) => {
     const senter = opsi.visual === 'senter';
     const d = (senter ? rapikanSenter : rapikanBayang)(ks[g.kalimat[0]].arahan);
