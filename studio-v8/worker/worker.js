@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.18.3'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.19.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -258,7 +258,14 @@ async function simpanVideo(env, v) {
 function urutAntrean(vs, profil = 'satir') {
   // urutan: yang diutamakan, lalu BERITA (cepat basi) sebelum keseharian (stok cadangan), lalu yang paling lama menunggu
   const jenis = (v) => (v.sumber === 'keseharian' ? 1 : 0);
-  return vs.filter((v) => v.status === 'antre' && profilDari(v) === profil).sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || jenis(a) - jenis(b) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
+  const urut = vs.filter((v) => v.status === 'antre' && profilDari(v) === profil).sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || jenis(a) - jenis(b) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
+  if (!urut.some((v) => v.seri)) return urut;
+  // series: bagian berikutnya tepat sesudah bagian sebelumnya; bagian yang pendahulunya belum tayang dan tidak ada di antrean ditahan dulu
+  const sama = (v, w) => v.seri && w.seri && v.seri.nama === w.seri.nama && w.seri.ke === v.seri.ke - 1; const hasil = [], sisa = [];
+  const depan = urut.filter((v) => v.seri && v.seri.ke > 1 && vs.some((w) => sama(v, w) && w.status === 'terposting')); hasil.push(...depan);
+  for (const v of urut) { if (depan.includes(v)) continue; if (v.seri && v.seri.ke > 1) sisa.push(v); else hasil.push(v); }
+  sisa.sort((a, b) => a.seri.ke - b.seri.ke).forEach((v) => { const i = hasil.findIndex((w) => sama(v, w)); if (i >= 0) hasil.splice(i + 1, 0, v); });
+  return hasil;
 }
 
 /**
@@ -438,6 +445,13 @@ async function terimaLapor(env, d) {
     const h = d.hasil || {};
     if (h.umum) await kirimPesan(env, labelAkun(profilDari(v)) + `❌ <b>Posting gagal</b>\n${esc(v.judul)}\n${esc(String(h.umum.pesan || '').slice(0, 300))}`);
     return;
+  }
+  if (d.jenis === 'rapikan') { // perapi antrean akun selain Satir; berkas videonya TIDAK dihapus dari gudang
+    if (!AKUN[d.profil]) return { galat: 'akun tidak dikenal' }; let keluar = 0, ganti = 0; const boleh = async (id) => { const v = await kvGet(env, 'video:' + id); return v && v.profil === d.profil && ['uji_gaya', 'gaya_diterima', 'menunggu', 'antre'].includes(v.status) ? v : null; };
+    if (d.keluarkan === 'selain') { const tetap = new Set(d.tetap || []); for (const e of await indeks(env)) { if (e.profil !== d.profil || tetap.has(e.id)) continue; const v = await boleh(e.id); if (v && Date.parse(v.dibuat) < Date.parse(d.sebelum)) { v.status = 'dihapus'; v.diarsip = new Date().toISOString(); await simpanVideo(env, v); keluar++; } } }
+    for (const g of d.ganti || []) { const v = await boleh(g.id); if (v) { for (const k of ['aset', 'durasi', 'judul', 'caption', 'tagar', 'seri', 'ideId']) if (g[k] !== undefined) v[k] = g[k]; await simpanVideo(env, v); ganti++; } }
+    if ((d.ideDipakai || []).length) { const k = 'ideDipakai:' + d.profil, di = await kvGet(env, k, []); await kvPut(env, k, [...new Set([...di, ...d.ideDipakai])].slice(-400)); }
+    return { keluar, ganti, sisa: (await indeks(env)).filter((e) => e.profil === d.profil && !['dihapus', 'terposting', 'gagal_posting'].includes(e.status)).map((e) => e.id) };
   }
   const j = (await kvGet(env, 'job:' + d.job)) || { job: d.job, mulai: Date.now() };
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
@@ -631,7 +645,7 @@ async function api(req, env, ctx, url) {
     if (!v.klaimWorkflow) { v.klaimWorkflow = String(run); await simpanVideo(env, v); }
     return json({ boleh: true });
   }
-  if (p === '/api/lapor' && m === 'POST') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); ctx.waitUntil(pasangWebhook(env, url.origin).catch(() => {})); await terimaLapor(env, await req.json()); return json({ ok: true }); }
+  if (p === '/api/lapor' && m === 'POST') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); ctx.waitUntil(pasangWebhook(env, url.origin).catch(() => {})); const hl = await terimaLapor(env, await req.json()); return json({ ok: true, ...(hl || {}) }); }
   if (p === '/api/token/youtube') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); try { return json({ token: await tokenYoutube(env, pf) }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/masuk' && m === 'POST') {
     const { pin } = await req.json().catch(() => ({}));

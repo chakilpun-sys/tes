@@ -688,6 +688,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Uji: auto 58/58, layar 58/58, sorot lolos, Satir lama vs baru beda 0. Autopilot dan Akun aktif tetap mati.
 - YouTube **Pojok Bersuara** sudah tersambung (dicek lewat `cek-akun`). Sisa wadah 3D: `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`, `GEMINI_API_KEY_3D`.
 
+## 23 Des 2026 21.45 WIB — ide Gaya 4 dicatat (permintaan pemilik, hanya dokumen)
+- Ide video panjang suara alam untuk YouTube dirangkum di `IDE-GILA.md`. Status: ide, BELUM disetujui untuk dibangun; dibahas lagi setelah studio aman. Tidak ada kode yang diubah.
+
 ## 23 Des 2026 17.52–19.45 WIB — wadah 3D lengkap; penulis 3D v1.2 dan Senter ditulis ulang (cabang `fitur/wadah-tampilan`)
 - `cek-akun` 17.52: Facebook dan YouTube ketiga akun OK. `GEMINI_API_KEY_3D` belum ada (Google menolak pembuatan proyek, coba lagi ±25 Des); 3D sementara memakai kunci utama.
 - Masukan pemilik: video Senter "kurang tajam, arah yang dituju kurang relatable"; video telur "masih rada mikir gitu, padahal bahasanya udah enteng". Contoh naskah baru disetujui ("ya itu lebih baik").

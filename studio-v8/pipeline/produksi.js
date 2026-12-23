@@ -46,6 +46,10 @@ async function main() {
   try {
     // ---------------------------------------------------------- 1. naskah
     let hasil;
+    // Senter: stok cerita siap pakai didahulukan; habis = penulis Gemini seperti biasa
+    const STK = require('./stok-senter'); let stok = null;
+    if (cariIde && prof.nama === 'senter' && !setelan.naskahFile) { const b = STK.berikutnya(setelan.ideDipakai || []); if (b) { stok = b.cerita; setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; topik.judul = stok.judul.split(' | ')[0]; topik.ideId = stok.id; log(`stok cerita: ${stok.id}, sisa ${b.sisa}`); if (b.sisa === STK.BATAS_INGAT || b.sisa === 3 || b.sisa === 0) await kirim.pesanTelegram(`📚 <b>Sorot Misteri</b>: stok cerita tinggal <b>${b.sisa}</b>. Buka chat Claude dan bilang "tambah stok".`).catch(() => {}); } }
+    else if (prof.nama === 'senter' && setelan.naskahFile) { stok = STK.cari(setelan.naskahFile) || null; if (stok && !topik.ideId) topik.ideId = stok.id; }
     if (UJI) {
       hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', prof.renderer === '3d' ? 'contoh-naskah-3d.json' : prof.nama === 'senter' ? 'contoh-naskah-senter.json' : prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
     } else {
@@ -59,7 +63,7 @@ async function main() {
         const fNas = path.resolve(AKAR, String(setelan.naskahFile));
         if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
         await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
-        const fRuang = fNas.replace(/\.txt$/, '.adegan.json'); hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof, fRuang !== fNas && fs.existsSync(fRuang) ? JSON.parse(fs.readFileSync(fRuang, 'utf8')) : undefined);
+        const fRuang = fNas.replace(/\.txt$/, '.adegan.json'); hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof, fRuang !== fNas && fs.existsSync(fRuang) ? JSON.parse(fs.readFileSync(fRuang, 'utf8')) : undefined, stok && stok.seri); if (stok) Object.assign(hasil.naskah, { judul: stok.judul, caption: stok.caption, tagar: stok.tagar });
       } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache; if (!topik.judul && hasil.topik) Object.assign(topik, hasil.topik);
         if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./sutradara-senter').sutradarai(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru
@@ -199,7 +203,7 @@ async function main() {
     // ringkasan visual untuk variasi antar video (dipakai Worker menyusun riwayat 5 video terakhir)
     const visual = { templat: story.adegan.map((a) => a.templat), latar: [...new Set(story.adegan.map((a) => (a.data || {}).latar).filter(Boolean))], kostum: [...new Set(story.adegan.flatMap((a) => ((a.data || {}).tokoh || []).map((t) => t.kostum)).filter(Boolean))] };
     const meta = {
-      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar,
+      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar, ...(stok && stok.seri ? { seri: stok.seri } : {}),
       durasi: Math.round(story.durasi * 10) / 10, adegan: story.adegan.map((a) => a.templat), suasana, bgm: sumberBgm, suara: setelan.suara,
       versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan
     };
