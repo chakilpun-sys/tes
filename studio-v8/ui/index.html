@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d1224">
+<meta name="theme-color" content="#0b1020">
 <title>Studio v8</title>
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/ikon-192.png">
-<link rel="apple-touch-icon" href="/ikon-180.png">
+<link rel="icon" type="image/png" href="/ikon-192.png?v=2">
+<link rel="apple-touch-icon" href="/ikon-180.png?v=2">
 <style>
 :root{--bg:#0b1020;--kartu:#141a30;--kartu2:#1b2340;--garis:#26304f;--teks:#eef1fb;--redup:#8e9abf;--kuning:#ffc93c;--merah:#ff5a5f;--hijau:#2bc48a;--tosca:#21b8c4;--ungu:#8b6cff;--r:16px;--aksen:#ffc93c}
 body[data-akun=senter]{--aksen:#a99bff}
@@ -122,9 +122,26 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
 .lembar .panel{background:var(--kartu);width:100%;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;animation:naik .2s ease}
 @keyframes naik{from{transform:translateY(40px);opacity:.4}}
 .lembar h3{margin:0 0 6px}
+/* layar pembuka: menyambung layar pembuka Android (gambar dan warna sama). Kalau skrip macet, hilang sendiri sesudah 25 detik */
+#awal{position:fixed;inset:0;z-index:50;background:#0b1020;display:grid;place-items:center;animation:awalPergi .3s 25s forwards}
+#awal svg{display:block;width:min(277px,77vw);height:auto}
+#awal .lengan{animation:ketuk 1.5s ease-in-out infinite}
+#awal .bawah{position:absolute;left:0;right:0;top:calc(50% + min(150px,24vh));display:grid;justify-items:center;gap:14px;padding:0 24px;text-align:center;color:var(--redup);font-size:14px}
+#awal .jalur{width:132px;height:4px;border-radius:9px;background:var(--kartu2);overflow:hidden}
+#awal .jalur i{display:block;width:40%;height:100%;border-radius:9px;background:var(--kuning);animation:geser 1.5s ease-in-out infinite}
+#awal .tombol{display:none}
+#awal.lama{animation:none}#awal.lama .tombol{display:inline-flex}
+#awal.gagal .jalur{display:none}#awal.gagal .lengan{animation:none}
+#awal.pergi{animation:none;opacity:0;pointer-events:none;transition:opacity .25s}
+@keyframes ketuk{0%,55%,100%{transform:rotate(-15deg)}70%{transform:rotate(0)}82%{transform:rotate(-17deg)}}
+@keyframes geser{from{transform:translateX(-110%)}to{transform:translateX(270%)}}
+@keyframes awalPergi{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#awal .lengan,#awal .jalur i{animation:none}}
 </style>
 </head>
 <body>
+<!-- gambar di antara penanda IKON ditulis oleh ui/gambar_ikon.py, jangan diedit tangan -->
+<div id="awal" role="status"><!--IKON--><svg xmlns="http://www.w3.org/2000/svg" width="277" height="277" viewBox="0 0 1024 1024" aria-hidden="true"><defs><radialGradient id="ig"><stop offset="0" stop-color="#2c3a78"/><stop offset=".55" stop-color="#18214a"/><stop offset="1" stop-color="#0b1020"/></radialGradient><linearGradient id="ik" x2="0" y2="1"><stop stop-color="#ffd966"/><stop offset="1" stop-color="#ffbe1f"/></linearGradient><linearGradient id="ib" x2="0" y2="1"><stop stop-color="#3a4a8f"/><stop offset="1" stop-color="#26326a"/></linearGradient><clipPath id="ic"><rect width="600" height="104" rx="26"/></clipPath><clipPath id="id"><path d="M26 0H574Q600 0 600 26V104H0V26Q0 0 26 0Z"/></clipPath></defs><circle cx="512" cy="512" r="500" fill="url(#ig)"/><g transform="translate(512 512) scale(.9) translate(-512 -477)"><g transform="translate(212 408)"><path d="M0 60H600V340Q600 392 548 392H52Q0 392 0 340Z" fill="url(#ib)"/><g clip-path="url(#id)"><rect width="600" height="104" fill="url(#ik)"/><path fill="#171a26" d="M-76 0H-9L-124 104H-191ZM57 0H124L9 104H-57ZM191 0H257L143 104H76ZM324 0H391L276 104H209ZM457 0H524L409 104H343ZM591 0H657L543 104H476ZM724 0H791L676 104H609Z"/></g><g fill="#fff"><path transform="translate(187.3 346) scale(0.1152 -0.1152)" d="M263 0 22 1500H381L467 498L564 1500H922L677 0Z"/><path transform="translate(296.1 346) scale(0.1152 -0.1152)" d="M506 -19Q258 -19 152 123Q46 265 46 525V642Q46 776 78 859Q110 942 196 986Q115 1019 81 1096Q47 1174 47 1289V1335Q47 1569 164 1676Q282 1782 506 1782Q736 1782 850 1672Q964 1563 964 1321Q964 1194 934 1108Q904 1022 815 984Q910 935 938 856Q966 776 966 642V525Q966 265 860 123Q754 -19 506 -19ZM506 1134Q599 1134 599 1302Q599 1358 580 1408Q560 1458 506 1458Q452 1458 432 1408Q413 1358 413 1302Q413 1134 506 1134ZM506 329Q602 329 602 484V645Q602 725 580 770Q559 815 506 815Q451 815 431 770Q411 725 411 645V484Q411 329 506 329Z"/></g></g><g transform="translate(236 400)"><g class="lengan" transform="rotate(-15)"><g transform="translate(-24 -104)" clip-path="url(#ic)"><rect width="600" height="104" fill="url(#ik)"/><path fill="#171a26" d="M-191 0H-124L-9 104H-76ZM-57 0H9L124 104H57ZM76 0H143L257 104H191ZM209 0H276L391 104H324ZM343 0H409L524 104H457ZM476 0H543L657 104H591ZM609 0H676L791 104H724Z"/></g></g></g><circle cx="248" cy="392" r="15" fill="#fff"/></g></svg><!--/IKON--><div class="bawah"><div class="jalur"><i></i></div><span id="awalTeks">Menyiapkan studio…</span><button class="tombol utama" id="awalUlang">🔄 Coba lagi</button></div></div>
 <header>
   <h1><b id="cNama">Studio v8</b><small id="cSub">Studio v8</small></h1>
   <span class="chip" id="cJam">--:--</span>
@@ -706,9 +723,19 @@ $('#bTgUji').onclick = async () => { try { const r = await api('/api/uji-telegra
 // ---------- mulai
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
 pakaiAkun();
-muatStatus().then(() => { let t = null; try { t = new URLSearchParams(location.search).get('tab'); } catch (e) {} buka(t || bacaLokal('tab') || 'buat'); });
+// layar pembuka: ditutup begitu data pertama tampil; koneksi lambat atau putus diberi tahu, tidak dibiarkan berputar terus
+const awal = $('#awal'); let awalBuka = true; $('#awalUlang').onclick = () => location.reload();
+const awalLambat = [setTimeout(() => ($('#awalTeks').textContent = 'Koneksi lambat, sebentar lagi…'), 6000), setTimeout(() => awal.classList.add('lama'), 15000)];
+function tampilPertama() {
+  if (!awalBuka) return;
+  if (!STATUS) { awal.classList.add('lama', 'gagal'); $('#awalTeks').textContent = 'Studio belum bisa dihubungi. Periksa internetmu.'; awalLambat.forEach(clearTimeout); return; }
+  awalBuka = false; awalLambat.forEach(clearTimeout); let t = null; try { t = new URLSearchParams(location.search).get('tab'); } catch (e) {}
+  buka(t || bacaLokal('tab') || 'buat').catch(() => {}); awal.classList.add('pergi'); setTimeout(() => awal.remove(), 300);
+}
+muatStatus().then(tampilPertama);
 muatJobs();
-setInterval(() => { if (!document.hidden) muatStatus(); }, 60000);
+setInterval(() => { if (!document.hidden) muatStatus().then(tampilPertama); }, 60000);
+addEventListener('online', () => { if (awalBuka) muatStatus().then(tampilPertama); });
 
 // Setelan: tiap bagian bisa dilipat (awal tertutup) supaya tidak salah sentuh
 document.querySelectorAll('#t-setelan h2').forEach((h) => {

@@ -635,3 +635,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Cara batal: `git revert -m 1 <commit gabungan>` lalu push; Worker terpasang ulang sendiri. Data KV lama tetap terbaca versi sebelumnya.
 - Masih terbuka: uji cerita Senter dan 3D versi kedua dengan Gemini (sesudah 15.00), wadah 3D dari pemilik, posting pertama yang aman (YouTube Pribadi, Facebook dimatikan).
 
+## 23 Des 2026 09.08–09.20 WIB — ikon baru dan layar pembuka (Worker v8.18.1)
+- Permintaan pemilik: layar pertama dibenahi ("kapan waktunya kamu atur sendiri") dan ditambah loading.
+- Ikon digambar ulang (tajam, lebih besar; latar = warna layar pembuka Android sehingga kotaknya hilang). Sumber tunggal `studio-v8/ui/gambar_ikon.py`; tiap gambar diganti, naikkan `?v=` di MANIFEST (worker.js) dan `index.html`.
+- Layar pembuka `#awal` di `ui/index.html`: klaket mengetuk + "Menyiapkan studio…"; 6 dtk = koneksi lambat, 15 dtk = tombol Coba lagi, putus = pesan jelas, internet kembali = masuk sendiri, skrip macet = hilang sendiri sesudah 25 dtk.
+- Nama aplikasi terinstal "Studio v8 — Setengah Sadar" menjadi "Studio v8" (sekarang tiga akun).
+- Uji: `uji-worker/awal.js` 15/15, layar 58/58, auto 55/55, sorot & oauth lolos, Satir lama vs baru 3.054 langkah beda 0. Belum dilihat di HP pemilik.
+- Nama akun 3D: "Benda Bercerita" dan "Benda Bawel" sudah dipakai kanal YouTube lain dengan konsep serupa. Usul: "Benda Buka Suara" (@bendabukasuara, cadangan @bendabukasuara3d). Pemilik mengecek ketersediaan dulu; nama di studio BELUM diganti, menunggu username final.
