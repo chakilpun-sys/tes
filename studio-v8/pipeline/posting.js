@@ -30,7 +30,7 @@ function deskripsi(meta) {
   const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
   // profil cerita (senter/bayang) = fiksi; selain itu (satir, profil lama tanpa nama) tetap kalimat satir yang lama
   const fiksi = meta.profil === 'senter' || meta.profil === 'bayang';
-  const catatan = fiksi ? '⚠️ Cerita fiksi. Tokoh dan kejadian dalam video adalah rekaan.' : '⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.';
+  const catatan = meta.profil === '3d' ? 'ℹ️ Tokoh dalam video adalah rekaan, faktanya dirangkum dari sumber umum. Untuk keluhan kesehatan, tanyakan ke tenaga kesehatan.' : fiksi ? '⚠️ Cerita fiksi. Tokoh dan kejadian dalam video adalah rekaan.' : '⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.';
   return `${meta.caption || meta.judul}\n\n${catatan}\n\n${tag} #shorts`;
 }
 
@@ -38,8 +38,8 @@ async function keYoutube(file, meta) {
   const w = env('WORKER_URL').replace(/\/$/, '');
   const t = await (await fetch(w + '/api/token/youtube' + (ambilAkun(meta.profil).akhiran ? '?profil=' + meta.profil : ''), { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
   if (!t.token) throw new Error(t.galat || 'token YouTube tidak didapat');
-  const judul = (meta.judul || (meta.profil === 'senter' ? 'Sorot Misteri' : 'Setengah Sadar')).replace(/[<>]/g, '').slice(0, 95);
-  const body = { snippet: { title: judul, description: deskripsi(meta).slice(0, 4900), tags: (meta.tagar || []).slice(0, 15), categoryId: meta.profil === 'senter' || meta.profil === 'bayang' ? '24' : '23', defaultLanguage: 'id', defaultAudioLanguage: 'id' }, status: { privacyStatus: env('PRIVASI') || 'public', selfDeclaredMadeForKids: false } };
+  const judul = (meta.judul || (ambilAkun(meta.profil) || { nama: 'Setengah Sadar' }).nama).replace(/[<>]/g, '').slice(0, 95);
+  const body = { snippet: { title: judul, description: deskripsi(meta).slice(0, 4900), tags: (meta.tagar || []).slice(0, 15), categoryId: meta.profil === '3d' ? '27' : meta.profil === 'senter' || meta.profil === 'bayang' ? '24' : '23', defaultLanguage: 'id', defaultAudioLanguage: 'id' }, status: { privacyStatus: env('PRIVASI') || 'public', selfDeclaredMadeForKids: false } };
   const data = fs.readFileSync(file);
   const r1 = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.token, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': 'video/mp4', 'x-upload-content-length': String(data.length) }, body: JSON.stringify(body) });
   if (!r1.ok) throw new Error('YouTube mulai unggah HTTP ' + r1.status + ' ' + (await r1.text()).slice(0, 300));
@@ -72,7 +72,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
   const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 100)) + ')' : ''}`);
-  const ak = ambilAkun(meta.profil); const kepala = `📤 <b>Tayang${ak.akhiran ? ' di ' + ak.nama : ''}:</b> ${esc(meta.judul)}\n${baris.join('\n')}`;
+  const ak = ambilAkun(meta.profil); const kepala = `📤 <b>Tayang di ${ak.nama}:</b> ${esc(meta.judul)}\n${baris.join('\n')}`;
   if (!kirimVideo) {
     const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, parse_mode: 'HTML', disable_web_page_preview: true }) })).json();
     return { ok: !!j.ok };

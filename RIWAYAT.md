@@ -574,3 +574,64 @@ Arah disetujui pemilik: visual Senter harus ikut menceritakan alur narasi. Irisa
 
 - 23 Des 02.27 Pemilik setuju tiga perubahan dari data retensi. Naskah v8.4: (1) kalimat 2 = kejutan maks 11 kata dengan fakta terselip, adegannya orang bukan koran, kalimat 3 langsung ke hidup penonton; (2) target 65 kata (22-25 dtk), bawaan studio ikut berubah (Worker v8.15.2; pilihan yang disimpan pemilik sesudahnya dihormati); (3) satu "kalimat kirim" yang mengingatkan pada teman, tanpa menyuruh membagikan. Kode: `masalahRetensi` memicu satu tulis ulang. Uji Gemini sungguhan (run 51149340290): 70 kata, 7 kalimat, sesuai pola.
 - PEMBANDING: video lama = versiNaskah v8.2/v8.3, pola baru = v8.4 (tersimpan di metadata). Patokan lama: 38% lanjut menonton, 46-68% durasi, 0 dibagikan, 0 pelanggan. Nilai setelah 7 video pola baru tayang (data YouTube terlambat ±3 hari): naik dipertahankan, turun dikembalikan. Perlu diingat tampilan juga berubah pada hari yang sama, jadi pengaruh naskah dan tampilan tidak bisa dipisahkan sepenuhnya.
+
+## 23 Des 2026 dini hari: gaya 3D diambil alih dan dibangun ulang ("Benda Bercerita")
+
+Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nanti tinggal buat wadahnya, semua kupercayakan padamu."
+
+- Cabang `fitur/3d-benda`, dibuat dari `main` terbaru (bukan dari cabang Dev 2; cabang lama tidak disentuh dan tidak dihapus). Belum digabung.
+- Arah: benda sehari-hari hidup dan membongkar fakta tentang dirinya (satu suara, "aku" ke "kamu"). Gambar memperagakan kalimat: dikerumuni kuman, podium perbandingan, angka raksasa, jam siang-malam, berubah kotor, dikejar, hujan benda, dan lain-lain.
+- Isi: 81 tokoh, 11 latar (siang/malam), 13 jenis adegan, 11 emosi, 13 pose, 8 kondisi, huruf 3D, subtitle per kata, sampul = bingkai pertama. Penulis naskah sendiri dengan riset fakta dan larangan angka karangan. 30 topik awal.
+- Yang berubah di berkas bersama hanya `pipeline/produksi.js` (cabang khusus renderer 3d) dan `pipeline/profil.js` (satu profil baru).
+- Teruji: penguji mesin 0 gagal; video penuh 41,8 dtk (suara pengganti) jadi di mesin lokal; Satir lama vs baru dengan benih sama: storyboard, audio, sampul identik, 835 bingkai; Senter: storyboard dan audio identik.
+- Belum teruji: naskah dan suara Gemini, render di GitHub Actions, kiriman Telegram. Dijadwalkan setelah produksi Satir 06.00.
+- **Uji penuh pertama (23 Des, 04.51-05.16, run 51179048458, atas permintaan pemilik "buat sekarang aja"):** naskah + suara Gemini (Sadachbia) + render GitHub (610 dtk) + Telegram berhasil. Kekurangan yang ditemukan dan sudah dibetulkan di cabang (diuji lewat gambar, belum lewat video baru): subtitle meleset sampai 1,3 dtk (kini memakai waktu dari pengenal suara seperti Senter), tamu terlambat muncul, meja jajaran kosong, "berubah bersih" tidak terlihat, jari menutupi muka teman. Aturan naskah diperketat (tanpa istilah ilmiah, maksimal dua angka, minimal dua kalimat lucu), belum diuji Gemini. Riset lewat pencarian gagal karena kuota habis, jadi memakai fakta bank; jalur pencarian belum teruji.
+
+### 22 Des 2026 malam — Langkah 2: akun Sorot Misteri tersambung, uji cerita Gemini
+- Pemilik mengisi secret Facebook dan Gemini Sorot Misteri. Mode baru `cek-akun` (workflow Posting, video_id `cek-akun`) memeriksa semua sambungan TANPA memposting: YouTube dan Facebook kedua akun lolos, token halaman tanpa batas waktu.
+- Uji penuh pertama dengan kunci Gemini sendiri (run 51081475177, "Kamera Pintuku", 88 dtk): sukses, ditulis gemini-3.6-flash setelah model lain 429/503. Temuan: 7 dari 16 kalimat kaku seperti laporan; jaket, helm, sepatu, pintu terbuka, sandal hilang, dan isi rekaman ponsel salah atau tidak tergambar.
+- Perbaikan (cabang `fitur/cek-akun`): pemeriksa bahasa laporan `cekKaku` + contoh salah/benar di perintah penulis; gambar baru jaket, helm, cetakan sepatu, pintu terbuka, rak sandal kosong, rekaman di layar ponsel. 7 cerita patokan lolos pemeriksa, gambar Satir identik.
+- "Akun aktif" masih mati; belum ada posting ke Sorot Misteri.
+- Masukan pemilik (21.37): "perketat alur cerita supaya mudah dicerna". Penyebab di "Kamera Pintuku": empat waktu berbeda, dan siapa sosoknya tidak pernah dikatakan. Aturan baru penulis: satu keanehan saja, paling banyak dua waktu, urutan lurus, satu kalimat pembalikan mengatakan kenyataannya dengan terang, inti cerita muat satu kalimat. Kode memeriksa jumlah waktu, inti, dan letak kalimat terang; "pembaca buta" (panggilan Gemini terpisah, hanya membaca naskah) menilai paham 0-10, lalu maksimal dua perbaikan. Contoh "Telepon Dari Ibu" disederhanakan waktunya.
+- Uji sungguhan aturan baru (run 51084764929) GAGAL karena server Gemini penuh (503, tidak menjawab), bukan galat kode. Alur baru baru terbukti di uji tiruan. Run 51084199369 dihentikan sendiri (masih aturan lama).
+- Permintaan pemilik (21.53): gambar diperluas untuk jangka panjang. Dibuat perpustakaan `mesin/senter-benda.js`: 43 benda baru, satu tempat untuk menambah gambar, uji otomatis `pipeline/uji-benda.js` (0 gagal). Kata bermakna ganda diuji 21 kalimat, 0 salah. Penulis Gemini diberi daftar benda yang punya gambar. Satir identik. Masih di cabang `fitur/cek-akun`, belum digabung.
+- PR (pemilik, 22.09), dikerjakan SETELAH Senter digabung: poles Satir. (1) gambar sampul kurang presisi, (2) adegan kurang banyak, terasa itu-itu saja. Satir sedang tayang harian: rencana dulu, kerja di cabang, setujui contoh sebelum digabung.
+  - Bukti pemilik (tangkapan layar kisi Reels Setengah Sadar, 22 Des): di 5 dari 9 video, judul terpotong kiri-kanan dan label "KABAR SATIR" ikut terpotong; kartu judul menutupi kepala pembawa berita; 5 video itu memakai studio berita yang sama; 3 lainnya kota/SPBU tanpa tokoh jelas. DUGAAN (belum diperiksa): gambar yang dipakai Facebook adalah bingkai video saat judul sedang membesar, bukan sampul buatan studio. Periksa saat PR dikerjakan.
+- Uji Gemini kedua dengan aturan baru (run 51093367450, 22.17) GAGAL lagi: semua model 503. Dibuat naskah manual `contoh/naskah-manual-kamera.txt` (ditulis Claude, aturan mudah dicerna) supaya gambar, suara, dan alur tetap bisa dinilai; penulis Gemini versi baru BELUM terbukti.
+- Video penuh "Kamera Pintu" dari naskah manual (run 51095455725): sukses, 88,3 dtk, 25 adegan, gambar sesuai kalimat (kamera, hujan+warung, isi video di ponsel, jaket, helm, pintu terbuka, kamar mandi). Menunggu nilai pemilik. Sisa: satu cerita yang ditulis Gemini dengan aturan baru.
+- 22.38 Pemilik menilai "Kamera Pintu" lebih baik dari sebelumnya, tapi suara narator datar. Penyebab: satu arahan gaya untuk seluruh cerita yang memang meminta kalimat biasa dibaca datar (`GAYA_META`), dan `tekan`/`nada` kosong sejak sutradara dari kode. Dibuat `pipeline/suara-senter.js` (arahan per babak dalam satu rekaman, kata pembalik ditekan) dan `pipeline/uji-suara.js`. Uji run 51098747549, 3 suara terkirim ke Telegram: variasi nada Charon lama 9,5 semiton; Charon baru 9,5; Algenib 13,6; Enceladus 8,6. BELUM dipakai produksi, menunggu pilihan pemilik.
+- 22.56 Pemilik memilih Algenib dari tiga suara lelaki (Charon "paling parah", Enceladus lumayan) dan meminta contoh perempuan. Run 51102361108: Gacrux, Achernar, Sulafat. Menunggu pilihan akhir.
+- 23.06 Pemilik setuju: Algenib jadi narator utama Sorot Misteri (bisa berbisik), dipasang bersama arahan per babak. Sulafat (paling natural, elegan, muda) disimpan sebagai suara kedua untuk cerita bertokoh "aku" perempuan, dikerjakan SETELAH Senter digabung dan stabil (gambar tokoh ikut perempuan). Gacrux ternyata terdengar laki-laki; Achernar agak cempreng.
+- Video penuh Algenib (run 51104695041): sukses, 88,1 dtk, -14,2 LUFS, arahan per babak terpakai (11 bagian), semua kalimat terbaca pengenal suara, arahan tidak ikut terbaca. Satir identik. Menunggu nilai pemilik. Sisa sebelum gabung: satu cerita Gemini dengan aturan baru, izin gabung.
+- 23.17 Uji Gemini aturan baru (run 51107252475): BERHASIL ditulis gemini-3.6-flash, 60,7 dtk, dua perbaikan, pembaca buta 6 → 8 dari 10, suara Algenib. Lama 26 menit karena server ramai dan kuota teks beberapa model habis. Temuan: (1) cerita melenceng: ide "penjaga parkir dan karcis" menjadi cerita sandal, mirip contoh patokan; (2) kejutan bocor ("Sosok mirip Doni" di awal); (3) satu pasang sandal tergambar sederet; (4) kiriman Telegram gagal (fetch failed).
+- Perbaikan: IDE mengalahkan pola cerita, `periksaIde` dan `periksaBocor` di pemeriksa, sandal tunggal digambar satu pasang, kirim video uji gaya dicoba sampai 3 kali (jalur Satir tidak berubah), alat `kirimUlang` di mode naskah. Belum diuji dengan Gemini sungguhan (kuota teks malam ini habis).
+- 23 Des 01.14 Pemilik menghentikan Dev 2 (gaya 3D) dulu. Keadaan terakhir: cabang `fitur/pengetahuan-3d-mainline` commit `e97beffe` (cabang lama: `fitur/gaya-3d-cerita-utuh`), tidak diubah oleh Dev 1. Penilaian Dev 1 atas render 118: tempat dan komposisi berulang, gambar belum mengikuti narasi (udara lembap = bola biru), tokoh manusia kaku, serah-terima buku melayang; bentrok dengan cabang Senter di RIWAYAT.md, naskah.js, produksi.js, worker.js. Usulan bila Dev 1 melanjutkan (BELUM diputuskan pemilik): fokus benda yang bercerita, hindari adegan sulit dengan potongan kamera, perpustakaan benda dan tempat seperti Senter, cek gambar diam sebelum render penuh. Urutan usulan: Senter, lalu Satir, lalu 3D.
+
+## 23 Des 2026 pagi: autopilot akun (persetujuan pemilik 05.30: "ya, aku setuju itu, yang bisa dikerjakan sekarang kerjakanlah")
+
+- Pemilik menilai video 3D pertama: "ini bagus, suaranya juga bagus". Disepakati: satu suara dulu, gaya bicara mengikuti watak benda; suara kedua menyusul.
+- Cabang `fitur/autopilot-akun` = gabungan percobaan `fitur/3d-benda` + `fitur/cek-akun` (Senter) + autopilot. Bentrokan dengan `main` sudah diselesaikan di sini, jadi nanti cukup menggabung cabang ini saja. BELUM digabung.
+- Isi: Worker v8.16.0 (produksi harian per akun, pemeriksa mutu, terima otomatis + Tahan, catatan ide terpakai), `pilih-ide.js`, pendaftaran akun 3D, kartu setelan per akun di studio, teks dan kategori YouTube untuk 3D.
+- Teruji tanpa kuota: Satir lama vs baru 3.054 langkah beda 0; 24 uji akun, uji sambungan, 32 uji autopilot, 11 uji ide lolos; layar setelan diuji di ukuran HP; storyboard dan audio Satir sama dengan `main`, Senter sama dengan `fitur/cek-akun`.
+- Belum teruji: pembuatan ide baru oleh Gemini sungguhan (baru dipakai setelah bank habis), autopilot di Worker sungguhan, posting pertama ke akun 3D.
+
+## 23 Des 2026 06.12: tampilan Wadah seperti ganti akun Gmail (persetujuan pemilik: "ya, aku setuju semua usulanmu... jangan tinggalkan celah bug ke masa mendatang")
+
+- Rancangan 17 Des dihidupkan. Keputusan baru pemilik: menu Proses dipindah ke Antrean di samping Menunggu. Token Facebook tetap di GitHub Secrets. Usul "tombol saring akun di antrean" dibatalkan.
+- Cabang `fitur/wadah-tampilan` (berisi juga `fitur/autopilot-akun`, 3D, Senter). BELUM digabung.
+- Celah yang ditutup: produksi ketiga dibatalkan GitHub tanpa kabar; daftar Terposting 40 video berebut antar akun; video uji tidak tampak di studio; tombol ulang menghapus video lama sebelum produksi baru pasti jalan; proses yang mati diam-diam; setelan belum disimpan hilang saat pindah; pesan bot Satir tanpa nama akun.
+- Teruji: 55 uji layar, Satir lama vs baru 3.054 langkah beda isi 0 (urutan berbeda hanya di tombol ulang, disengaja), uji akun/sambungan/autopilot lolos.
+- Belum: angka penonton per video di Terposting (langkah 2, disetujui, dikerjakan sesudah tampilan ini dinilai), ringkasan + satu saran dengan Terapkan/Abaikan (langkah 3, sesudah ±15 video per akun; tidak mengubah naskah tanpa persetujuan).
+
+## 23 Des 2026 08.41: angka penonton per video (langkah 2, tampilan Wadah dinilai cocok oleh pemilik)
+
+- Antrean > Terposting, per akun: tayangan, suka, komentar, persen lanjut menonton, rata-rata detik ditonton. Worker v8.18.0, cabang `fitur/wadah-tampilan`, BELUM digabung.
+- Teruji di tiruan: 15 uji angka, 58 uji layar, Satir beda isi 0. Belum teruji ke YouTube sungguhan (baru bisa sesudah digabung).
+- Langkah 3 (ringkasan + satu saran Terapkan/Abaikan) belum dibuat, menunggu ±15 video tayang per akun.
+
+## 23 Des 2026 08.46: digabung ke main (izin pemilik: "ya boleh")
+
+- Digabung sekaligus: tampilan Wadah + angka penonton (Worker v8.18.0), autopilot akun (mati bawaan), gaya Senter, gaya 3D. Akun Sorot Misteri dan Benda Bercerita tetap TIDAK aktif sampai pemilik menyalakannya.
+- Cara batal: `git revert -m 1 <commit gabungan>` lalu push; Worker terpasang ulang sendiri. Data KV lama tetap terbaca versi sebelumnya.
+- Masih terbuka: uji cerita Senter dan 3D versi kedua dengan Gemini (sesudah 15.00), wadah 3D dari pemilik, posting pertama yang aman (YouTube Pribadi, Facebook dimatikan).
+

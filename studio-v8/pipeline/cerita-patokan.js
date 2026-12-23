@@ -87,14 +87,14 @@ module.exports = [
     kalimat: [
       'Kalau Ibu menelepon lewat jam sepuluh malam, jangan diangkat.',
       'Itu pesan Ibu sendiri sebelum aku merantau.',
-      'Ibu tidak pernah menelepon malam. Ibu tidur jam delapan.',
+      'Ibu tidak pernah menelepon malam. Malam begitu Ibu sudah tidur.',
       'Aku tertawa waktu itu.',
       'Tiga bulan kemudian, ponselku bergetar jam sebelas malam.',
       'Di layarnya tertulis, Ibu.',
       'Aku menatapnya sampai getarnya berhenti.',
-      'Lima menit kemudian, bergetar lagi. Ibu lagi.',
+      'Tidak lama, bergetar lagi. Ibu lagi.',
       'Lalu masuk pesan dari nomor yang sama, Nak, Ibu di depan kosmu, buka pintunya.',
-      'Kosku di lantai dua. Ibuku di kampung, delapan jam naik bus.',
+      'Kosku di lantai dua. Ibuku di kampung, sehari naik bus.',
       'Aku mengintip dari jendela.',
       'Ada perempuan berdiri di bawah lampu jalan, memegang ponsel, kepalanya menunduk.',
       'Ponselku bergetar lagi. Ibu lagi.',
@@ -102,7 +102,7 @@ module.exports = [
       'Aku tidak mengangkat. Dia menurunkan ponselnya pelan.',
       'Lalu ponselku berbunyi, dan kali ini layarnya menulis, Bapak.',
       'Aku angkat. Bapak berkata, Nak, jangan angkat telepon dari Ibu malam ini.',
-      'Bapak bilang ponsel Ibu hilang tadi sore, dan sudah dua jam Ibu mencarinya.',
+      'Bapak bilang ponsel Ibu hilang tadi sore, dan sampai sekarang belum ketemu.',
       'Aku menoleh ke jendela. Perempuan itu sudah tidak ada.',
       'Di layar ponselku masuk satu pesan baru, Ibu sudah di depan pintumu.'
     ]

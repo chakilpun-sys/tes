@@ -7,7 +7,8 @@
  */
 const AKUN = {
   satir: { nama: 'Setengah Sadar', akhiran: '' },
-  senter: { nama: 'Sorot Misteri', akhiran: '_SENTER' }
+  senter: { nama: 'Sorot Misteri', akhiran: '_SENTER' },
+  '3d': { nama: 'Benda Bercerita', akhiran: '_3D' }
 };
 const ambilAkun = (profil) => AKUN[profil || 'satir'] || null;
 

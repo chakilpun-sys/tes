@@ -153,7 +153,7 @@ function rapikanBayang(a) {
 
 // ---- Senter: daftar nilai sah dan perapi arahan adegan
 const SN = {
-  benda: ['kaset', 'pintu', 'gagang', 'kendi', 'tali', 'jam', 'dipan', 'jendela', 'lorong', 'pohon', 'kursi', 'sandal', 'tangan', 'mata', 'lampu', 'jejak', 'ponsel', 'mangkuk', 'sumur', 'rumah', 'cermin', 'daun', 'tangga', 'sapu', 'bayangan', 'penjaga', 'tulisan', 'denah', 'teras', 'telepon', 'kabel', 'lift', 'gedung', 'kelompok', 'motor', 'mobil', 'pagar', 'foto', 'gelas', 'boneka', 'uang', 'meja'],
+  benda: ['kaset', 'pintu', 'gagang', 'kendi', 'tali', 'jam', 'dipan', 'jendela', 'lorong', 'pohon', 'kursi', 'sandal', 'tangan', 'mata', 'lampu', 'jejak', 'ponsel', 'mangkuk', 'sumur', 'rumah', 'cermin', 'daun', 'tangga', 'sapu', 'bayangan', 'penjaga', 'tulisan', 'denah', 'teras', 'telepon', 'kabel', 'lift', 'gedung', 'kelompok', 'motor', 'mobil', 'pagar', 'foto', 'gelas', 'boneka', 'uang', 'meja', 'jaket', 'helm', ...require('../mesin/senter-benda').NAMA],
   alias: { tape: 'kaset', tape_recorder: 'kaset', perekam: 'kaset', radio: 'kaset', kaset_tua: 'kaset', kunci: 'gagang', handle: 'gagang', pintu_belakang: 'pintu', pagar: 'pintu', celah: 'pintu', jam_dinding: 'jam', ranjang: 'dipan', kasur: 'dipan', tempat_tidur: 'dipan', kamar: 'dipan', korden: 'jendela', jendela_kaca: 'jendela', koridor: 'lorong', gang: 'lorong', jalan: 'lorong', beringin: 'pohon', hutan: 'pohon', kayu: 'pohon', bangku: 'kursi', rak: 'sandal', rak_sandal: 'sandal', sandal_jepit: 'sandal', mata_merah: 'mata', teplok: 'lampu', lilin: 'lampu', lampu_minyak: 'lampu', telapak: 'tangan', hp: 'ponsel', telepon_dinding: 'telepon', telepon_rumah: 'telepon', gagang_telepon: 'telepon', kabel_telepon: 'kabel', elevator: 'lift', pintu_lift: 'lift', kantor: 'gedung', bangunan: 'gedung', anak_tangga: 'tangga', handphone: 'ponsel', mangkok: 'mangkuk', bakso: 'mangkuk', piring: 'mangkuk', nasi: 'mangkuk', sendok: 'mangkuk', rumah_kampung: 'rumah', gubuk: 'rumah', cermin_retak: 'cermin', kaca: 'cermin', pisang: 'daun', kebun: 'daun', kebun_pisang: 'daun', tali_simpul: 'tali', simpul: 'tali', tambang: 'tali', jejak_kaki: 'jejak', kaki: 'jejak', tangga_rumah: 'tangga', penyapu: 'sapu', sosok: 'bayangan', hantu: 'bayangan', tokoh: 'penjaga', orang: 'penjaga', manusia: 'penjaga', pria: 'penjaga', surat: 'tulisan', catatan: 'tulisan', denah_rumah: 'denah', beranda: 'teras', siluet: 'bayangan', guci: 'kendi', kendi_tanah: 'kendi' },
   cahaya: ['hangat', 'dingin', 'merah'],
   aliasCahaya: { terang: 'hangat', lampu: 'hangat', senja: 'hangat', pagi: 'hangat', rumah: 'hangat', malam: 'dingin', bulan: 'dingin', gelap: 'dingin', biru: 'dingin', darah: 'merah', bahaya: 'merah', puncak: 'merah' },
@@ -175,6 +175,8 @@ function rapikanSenter(a) {
     if (j === 'rumah' && b.terang === false) o.terang = false;
     if (j === 'penjaga' && ['berdiri', 'mendekat', 'mundur', 'beku', 'duduk', 'menoleh', 'mengulur', 'menunduk'].includes(b.pose)) o.pose = b.pose;
     if (j === 'penjaga' && ['lelaki', 'perempuan', 'anak'].includes(b.bentuk)) o.bentuk = b.bentuk;
+    if ((j === 'pintu' && b.buka)) o.buka = true; if (j === 'sandal' && b.kosong) o.kosong = true; if (j === 'jejak' && b.sepatu) o.sepatu = true;
+    if (j === 'ponsel' && ['sosok', 'pintu'].includes(b.isi)) o.isi = b.isi;
     if (b.balik) o.balik = true; if (b.bayang) o.bayang = true;
     if (j === 'jam' && b.jam != null) o.jam = Math.round(klem(b.jam, 1, 12, 1));
     if (['kelompok', 'gelas'].includes(j) && b.n != null) o.n = Math.round(klem(b.n, 1, 7, 4));

@@ -1,0 +1,117 @@
+{
+ "judul": "Spons dapurmu lebih kotor dari toilet? | Benda Bercerita",
+ "judulSampul": "Lebih kotor dari toilet?",
+ "benda": "spons",
+ "hook": {
+  "teks": "Spons dapurmu lebih kotor dari toilet?"
+ },
+ "caption": "Spons dapur kelihatannya bersih karena tiap hari kena sabun. Padahal ceritanya begini. Terakhir ganti kapan?",
+ "tagar": [
+  "bendabercerita",
+  "faktaunik",
+  "dapur",
+  "spons"
+ ],
+ "kalimat": [
+  {
+   "teks": "Aku lebih kotor dari toilet di rumahmu.",
+   "adegan": "bicara",
+   "latar": "dapur",
+   "emosi": "jahil",
+   "pose": "pinggang",
+   "emosi2": "senang",
+   "pose2": "lambai"
+  },
+  {
+   "teks": "Aku spons dapur, benda yang tiap hari kamu pegang. Toilet saja kalah sama aku.",
+   "adegan": "banding",
+   "latar": "kamar_mandi",
+   "emosi": "bangga",
+   "kiri": {
+    "benda": "toilet",
+    "label": "TOILET"
+   },
+   "kanan": {
+    "benda": "spons",
+    "label": "AKU"
+   },
+   "menang": "kanan"
+  },
+  {
+   "teks": "Badanku penuh lubang, hangat, dan selalu basah.",
+   "adegan": "dekat",
+   "latar": "dapur",
+   "emosi": "capek",
+   "pose": "diam"
+  },
+  {
+   "teks": "Buat kuman, aku ini kos-kosan gratis lengkap dengan makan.",
+   "adegan": "keroyok",
+   "latar": "dapur",
+   "emosi": "takut",
+   "pose": "takut",
+   "tamu": [
+    {
+     "benda": "kuman",
+     "jumlah": 12,
+     "emosi": "senang"
+    }
+   ]
+  },
+  {
+   "teks": "Ilmuwan pernah menghitung, sebagian tubuhku yang sebesar dadu bisa dihuni lima puluh empat miliar bakteri.",
+   "adegan": "angka",
+   "latar": "polos",
+   "angka": "54 MILIAR",
+   "emosi": "kaget",
+   "pose": "sorak",
+   "tamu": [
+    {
+     "benda": "kuman"
+    }
+   ]
+  },
+  {
+   "teks": "Lalu aku kamu usapkan ke piring yang katanya sudah bersih.",
+   "adegan": "berubah",
+   "latar": "dapur",
+   "emosi": "senang",
+   "tamu": [],
+   "jadi": {
+    "benda": "piring",
+    "kondisi": "kotor",
+    "emosi": "jijik",
+    "pose": "angkat_bahu"
+   }
+  },
+  {
+   "teks": "Tenang, tidak semua kuman itu jahat, tapi jangan pelihara aku berbulan-bulan.",
+   "adegan": "berdua",
+   "latar": "dapur",
+   "emosi": "marah",
+   "pose": "tunjuk",
+   "tamu": [
+    {
+     "benda": "ibu",
+     "emosi": "kaget",
+     "pose": "takut"
+    }
+   ]
+  },
+  {
+   "teks": "Jadi peras aku sampai kering, dan ganti aku tiap satu atau dua minggu.",
+   "adegan": "waktu",
+   "latar": "dapur",
+   "label": "GANTI RUTIN",
+   "emosi": "senang",
+   "pose": "jelaskan"
+  },
+  {
+   "teks": "Sekarang jujur, aku sudah kerja di dapurmu berapa bulan?",
+   "adegan": "dekat",
+   "latar": "dapur",
+   "emosi": "jahil",
+   "pose": "pinggang"
+  }
+ ]
+}
