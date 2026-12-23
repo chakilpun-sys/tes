@@ -712,3 +712,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Run 51341023304 (73,8 dtk, singkron lolos), lalu dirapikan lokal dari rekaman yang sama: 69,2 dtk, 1,88 kata/dtk, -14,9 LUFS. Suara tetap Algenib. Ceritanya ditulis ulang Claude dari Pintu Kamar.
 - BELUM teruji: penulis Gemini dengan aturan irama, dan penyesuaian tempo dua arah di server. Jatah suara terpakai sejak 15.00: 5. Satir lama vs baru (storyboard, 60 benih): beda 0.
 - Menunggu penilaian pemilik. Bila masih kurang pas: bandingkan suara narator lain dengan naskah yang sama.
+
+## 23 Des 2026 20.39–20.55 WIB — acuan dari pemilik: "Satu Lidi", akun Kelir Malam (pemilik: tembus 24,5 juta tayangan di TikTok)
+- Dibedah: 234 dtk, 359 kata, 1,54 kata/dtk, 67 jeda (25% durasi), jeda SELALU berisi musik dan bunyi (±10 dB di bawah narator); narator perempuan ±205 Hz ditambah suara tokoh lain (lelaki ±115 Hz); gambar satu layar penuh (rumah, tangga, tangan, bayangan) yang bergerak; ada orang yang disayang (cucu menjaga nenek), satu aturan (pukul sekali saja), dan akhir yang mengulang bunyi awal.
+- Akun: TikTok 2,9 juta pengikut, cerita bersambung 3-14 bagian; YouTube 192 ribu, video terlarisnya hanya 85 ribu. Jadi keberhasilannya terutama di TikTok.
+- Punya kita: satu suara, tanpa musik, "jangkrik" lama ternyata tiga nada elektronik; gambar berupa benda satu-satu.
+- Dibuat `pipeline/suasana-senter.js` (musik latar gubahan sendiri, sintetis, ikut cahaya adegan, putus sebelum puncak; jangkrik tidak beraturan). BELUM dipasang ke jalur produksi; baru contoh yang dirakit lokal dari rekaman "Jangan Berisik".
+- USUL ke pemilik (belum disetujui): musik, penulis (orang yang disayang + satu aturan + akhir yang bergema), suara kedua untuk dialog, lalu adegan satu layar penuh di dalam cahaya senter. Tidak meniru gaya wayang, warna lampu minyak, atau ceritanya.
