@@ -629,3 +629,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Teruji di tiruan: 15 uji angka, 58 uji layar, Satir beda isi 0. Belum teruji ke YouTube sungguhan (baru bisa sesudah digabung).
 - Langkah 3 (ringkasan + satu saran Terapkan/Abaikan) belum dibuat, menunggu ±15 video tayang per akun.
 
+## 23 Des 2026 08.46: digabung ke main (izin pemilik: "ya boleh")
+
+- Digabung sekaligus: tampilan Wadah + angka penonton (Worker v8.18.0), autopilot akun (mati bawaan), gaya Senter, gaya 3D. Akun Sorot Misteri dan Benda Bercerita tetap TIDAK aktif sampai pemilik menyalakannya.
+- Cara batal: `git revert -m 1 <commit gabungan>` lalu push; Worker terpasang ulang sendiri. Data KV lama tetap terbaca versi sebelumnya.
+- Masih terbuka: uji cerita Senter dan 3D versi kedua dengan Gemini (sesudah 15.00), wadah 3D dari pemilik, posting pertama yang aman (YouTube Pribadi, Facebook dimatikan).
+
