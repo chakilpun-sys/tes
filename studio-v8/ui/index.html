@@ -574,7 +574,7 @@ function gambarSetelanAkun() {
       <div class="sakelar"><div><b>Akun aktif</b><div class="redup">Satu video dari Siap tayang diposting tiap hari.</div></div><input type="checkbox" data-a="aktif"${cek(s.aktif)}></div>
       <label class="f" style="margin:12px 0"><span>Jam tayang (WIB)</span><select data-a="jamPosting">${jam(s.jamPosting)}</select></label>
       <div class="sakelar"><div><b>🤖 Autopilot</b><div class="redup">Membuat satu video per hari sampai stok cukup, memeriksa mutunya, lalu menerimanya sendiri. Yang meragukan menunggu kamu.</div></div><input type="checkbox" data-a="autopilot"${cek(s.autopilot)}></div>
-      <label class="f" style="margin:12px 0"><span>Jam membuat video (WIB, sebaiknya sesudah 15.00)</span><select data-a="jamProduksi">${jam(s.jamProduksi)}</select></label>
+      <label class="f" style="margin:12px 0"><span>Jam membuat video (WIB, sebaiknya 03.00-05.00, server sepi)</span><select data-a="jamProduksi">${jam(s.jamProduksi)}</select></label>
       <label class="f" style="margin:0"><span>Target stok (1-30 video)</span><input type="number" data-a="targetStok" min="1" max="30" step="1" inputmode="numeric" value="${Number(s.targetStok) || 3}"></label>`)
     + bagian('📤 Platform', `
       <div class="sakelar"><div><b>YouTube Shorts</b><div class="redup">otomatis</div></div><input type="checkbox" data-a="youtube"${cek(s.platform.youtube)}></div>

@@ -681,3 +681,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Senter** run 51301846738 ("grup percakapan", 71,9 dtk, 15 kalimat, Algenib per babak): cerita dan suara bagus, singkron lolos. Gambar salah di kalimat 9, 11, 15 (kereta terus) karena kosakata sutradara tidak kenal Kakak, grup, pesan suara, sofa. Ditambah; 10 cerita lama berubah 0; video dirender ulang lokal dan gambarnya sudah cocok.
 - `pipeline/gemini.js` (berkas bersama): hanya satu baris, 429 pencarian Google tidak lagi menandai kunci habis.
 - Run 51306069059 (`uji3d-4`, topik "bantal", di luar bank) gagal di riset karena 503 semua model; tidak diulang. Sore 23 Des 15.13-17.17: 3 dari 4 uji 3D kena 503, sedangkan produksi Satir 06.00 lancar. Jadwal autopilot bawaan Senter (16.00) dan 3D (17.00) jatuh tepat di jam ramai: USUL dipindah ke dini hari, menunggu izin pemilik. Uji berikutnya dijadwalkan 24 Des 04.20.
+
+## 23 Des 2026 17.25 WIB — jam produksi autopilot dipindah ke dini hari (Worker v8.18.3, izin pemilik: "ya, boleh, atur aja demi kebaikan bersama")
+- Senter 16.00 -> 04.00, 3D 17.00 -> 05.00; jam tayang tetap 21.00 dan 20.00. Sebab: sore 23 Des tiga dari empat uji 3D kena server Gemini penuh (503).
+- Simpanan lama yang masih memakai jam bawaan lama ikut pindah; jam yang dipilih pemilik sesudah ini dihormati (tanda `v: 2`).
+- Uji: auto 58/58, layar 58/58, sorot lolos, Satir lama vs baru beda 0. Autopilot dan Akun aktif tetap mati.
+- YouTube **Pojok Bersuara** sudah tersambung (dicek lewat `cek-akun`). Sisa wadah 3D: `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`, `GEMINI_API_KEY_3D`.

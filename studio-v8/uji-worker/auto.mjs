@@ -5,7 +5,7 @@ const buat=async()=>{const d=dunia(baru);await d.masuk();d.kv.set('yt_refresh','
 const v3=(id,x={})=>vid(id,{profil:'3d',durasi:42,sumber:'pengetahuan',ideId:'ide-'+id,...x});
 // bawaan: semua mati
 setKini('2026-12-24T00:00:00+07:00');let d=await buat();for(let i=0;i<48;i++){await d.cron();maju(1)}ok('bawaan: tidak ada produksi/posting apa pun',!prod(d).length&&!post(d).length);
-let s=await(await d.minta('/api/status')).json();ok('bawaan jam terpisah',s.akun.senter.setelan.jamProduksi===16&&s.akun['3d'].setelan.jamProduksi===17&&s.akun['3d'].setelan.jamPosting===20&&s.akun.senter.setelan.jamPosting===21&&!s.akun['3d'].setelan.autopilot,JSON.stringify(s.akun));
+let s=await(await d.minta('/api/status')).json();ok('bawaan jam terpisah',s.akun.senter.setelan.jamProduksi===4&&s.akun['3d'].setelan.jamProduksi===5&&s.akun['3d'].setelan.jamPosting===20&&s.akun.senter.setelan.jamPosting===21&&!s.akun['3d'].setelan.autopilot,JSON.stringify(s.akun));
 // autopilot tanpa aktif tidak jalan
 await akun(d,'3d',{autopilot:true});for(let i=0;i<24;i++){await d.cron();maju(1)}ok('autopilot tanpa akun aktif: diam',!prod(d).length);
 // aktif + autopilot
@@ -28,7 +28,8 @@ for(const [prof,harap] of [['3d',2],['satir',1]]){setKini('2026-12-30T06:00:00+0
 // akun mati: perilaku lama
 d=await buat();await lapor(d,v3('z'));ok('akun belum aktif: tetap uji gaya',st(d,'z')==='uji_gaya');r=await d.minta('/api/video/z/aksi',{method:'POST',body:'{"aksi":"setujui"}'});ok('akun belum aktif: tidak bisa antre',r.status===400);
 ok('oauth 3d dikenal',/\.3d$/.test(new URL((await d.minta('/oauth/youtube?profil=3d')).headers.get('location')).searchParams.get('state')));ok('akun asing 404',(await akun(d,'xx',{aktif:true})).status===404);
-r=await(await akun(d,'3d',{targetStok:999,jamProduksi:99,jamPosting:-1})).json();ok('nilai ngawur ditolak',r.targetStok===3&&r.jamProduksi===17&&r.jamPosting===20,JSON.stringify(r));r=await(await akun(d,'senter',{jamPosting:0,jamProduksi:0})).json();ok('jam 00 diterima',r.jamPosting===0&&r.jamProduksi===0);
+r=await(await akun(d,'3d',{targetStok:999,jamProduksi:99,jamPosting:-1})).json();ok('nilai ngawur ditolak',r.targetStok===3&&r.jamProduksi===5&&r.jamPosting===20,JSON.stringify(r));r=await(await akun(d,'senter',{jamPosting:0,jamProduksi:0})).json();ok('jam 00 diterima',r.jamPosting===0&&r.jamProduksi===0);
+{const e=await buat();const J=async()=>(await(await e.minta('/api/status')).json()).akun.senter.setelan.jamProduksi;e.kv.set('setelanAkun:senter',JSON.stringify({aktif:false,jamProduksi:16}));ok('simpanan jam lama ikut jam baru',await J()===4,await J());e.kv.set('setelanAkun:senter',JSON.stringify({aktif:false,jamProduksi:9}));ok('jam pilihan pemilik dihormati',await J()===9);await akun(e,'senter',{jamProduksi:16});ok('memilih 16.00 lagi tetap dihormati',await J()===16)}
 // ---- celah banyak akun
 {setKini('2027-01-05T10:00:00+07:00');const e=await buat();const idx=[];const tulis=(id,p,x={})=>{const v=vid(id,{status:'terposting',terposting:new Date().toISOString(),...(p?{profil:p}:{}),...x});e.kv.set('video:'+id,JSON.stringify(v));idx.push({id,status:v.status,dibuat:v.dibuat,prioritas:0,terposting:v.terposting,tiktok:null,...(p?{profil:p}:{})})};
  for(let i=0;i<60;i++)tulis('x'+i,'3d');for(let i=0;i<5;i++)tulis('y'+i,'');for(let i=0;i<4;i++)tulis('z'+i,'senter');e.kv.set('videos',JSON.stringify(idx));const an=(await(await e.minta('/api/antrean')).json()).video;const h=(p)=>an.filter(v=>(v.profil||'')===p).length;ok('Terposting: akun rajin tidak menggusur akun lain',h('3d')===40&&h('')===5&&h('senter')===4,[h('3d'),h(''),h('senter')].join());

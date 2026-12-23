@@ -100,7 +100,7 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 
 ## Autopilot akun selain Satir (Worker v8.16.0)
 - Setelan > kartu akun: Akun aktif, Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Autopilot butuh akun aktif.
-- Alur: jam produksi (Senter 16.00, 3D 17.00) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.
+- Alur: jam produksi (Senter 04.00, 3D 05.00; sore server Gemini gratis sering penuh) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.
 - Jam produksi tiap akun harus berjarak: GitHub hanya menjalankan satu produksi dan menyimpan satu yang menunggu; yang ketiga dibatalkan.
 - Ide: `pipeline/pilih-ide.js`. Bank dihabiskan dulu tanpa ulang, lalu Gemini diminta 12 ide baru dan yang mirip dibuang. Catatan ide ada di KV `ideDipakai:<profil>` (400 terakhir).
 - `keadaanJob` dihitung per gaya: kegagalan satu akun tidak menghentikan pengisian stok akun lain.
