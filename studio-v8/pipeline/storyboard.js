@@ -308,7 +308,7 @@ function bangunCerita(naskah, waktu, opsi) {
     const rg = senter && ks[g.kalimat[0]].ruang; if (rg) return { templat: 'ruang', mulai, selesai: 0, kamera: 'statis', data: { ...JSON.parse(JSON.stringify(rg)), cahaya: rg.cahaya || d.cahaya, aksi: d.aksi, benda: [] }, kalimat: g.kalimat };
     return { templat: senter ? 'senter' : 'bayang', mulai, selesai: 0, kamera: 'statis', data: d, kalimat: g.kalimat };
   });
-  const durasi = Math.max(waktu.durasi + 1.8, 6);
+  const durasi = Math.max(waktu.durasi + 1.8 + (((adegan[adegan.length - 1] || {}).data || {}).tutup ? 2.4 : 0), 6); // series: ruang untuk tulisan "Bersambung..."
   adegan.forEach((a, i) => { a.selesai = adegan[i + 1] ? adegan[i + 1].mulai : durasi; });
   adegan.forEach((a, i) => { const b = adegan[i + 1]; if (!b) return; a.transisi = opsi.visual === 'senter' ? 'gelap' : (a.data.cahaya !== b.data.cahaya && ['gelap', 'merah', 'pagi'].includes(b.data.cahaya) ? 'gelap' : 'lebur'); });
   const kata = (waktu.kata || []).map((w) => Object.assign({}, w, { tekan: false, penutur: 'benda' }, (ks[w.kalimat] || {}).tokoh ? { tokoh: ks[w.kalimat].tokoh } : {}));
