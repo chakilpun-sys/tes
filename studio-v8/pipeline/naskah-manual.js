@@ -87,7 +87,7 @@ function arahanBagian(kal, i, total, prev, riwayat = [], punc = { n: 0 }, ops = 
 
 const { aksiKalimat } = require('./kejadian');
 
-function dariTeks(teks, prof) {
+function dariTeks(teks, prof, ruang) {
   const { ratakanCerita } = require('./naskah');
   const { judul, kelompok } = susunBagian(teks);
   if (!judul) throw new Error('Naskah manual: baris pertama (judul) kosong');
@@ -102,6 +102,7 @@ function dariTeks(teks, prof) {
   };
   if (prof.visual === 'senter' && !punc.set.size) n.bagian.forEach((b) => { delete b.adegan; }); // tak ada kata puncak: cahaya merah ditentukan letak kalimat
   const p = ratakanCerita(n, prof);
+  if (Array.isArray(ruang)) { if (ruang.length !== p.naskah.kalimat.length) throw new Error(`arahan gambar ${ruang.length} baris, kalimat ${p.naskah.kalimat.length}`); p.naskah.kalimat.forEach((k, i) => { k.ruang = ruang[i]; }); } // gambar ruangan utuh (mesin/senter-ruang.js), satu per kalimat
   p.catatan.push('naskah manual dari pemilik (tanpa Gemini teks); arahan adegan sederhana dari kode');
   return { ...p, fakta: 'Naskah manual dari pemilik', calon: [], versiPrompt: 'manual-' + prof.nama, sensitif: false, profil: prof.nama, model: { penulis: 'pemilik' } };
 }

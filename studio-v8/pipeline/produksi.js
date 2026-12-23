@@ -59,7 +59,7 @@ async function main() {
         const fNas = path.resolve(AKAR, String(setelan.naskahFile));
         if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
         await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
-        hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof);
+        const fRuang = fNas.replace(/\.txt$/, '.adegan.json'); hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof, fRuang !== fNas && fs.existsSync(fRuang) ? JSON.parse(fs.readFileSync(fRuang, 'utf8')) : undefined);
       } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache; if (!topik.judul && hasil.topik) Object.assign(topik, hasil.topik);
         if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./sutradara-senter').sutradarai(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru

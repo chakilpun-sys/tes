@@ -305,6 +305,7 @@ function bangunCerita(naskah, waktu, opsi) {
     let mulai = gi === 0 ? 0 : Math.max(0, (waktu.kalimat[g.kalimat[0] - 1].selesai + mulaiG(g)) / 2);
     // adegan baru menunggu kejadian adegan sebelumnya selesai (ketukan tidak terpotong pergantian gambar)
     if (senter && p && p.aksi && p.aksi.length) { const akhirKej = Math.max(...p.aksi.map((e) => e.t + (KEJADIAN[e.jenis] || { bunyi: 0 }).bunyi)) + 0.1; if (akhirKej > mulai) mulai = Math.max(mulai, Math.min(akhirKej, mulaiG(g) - 0.05)); }
+    const rg = senter && ks[g.kalimat[0]].ruang; if (rg) return { templat: 'ruang', mulai, selesai: 0, kamera: 'statis', data: { ...JSON.parse(JSON.stringify(rg)), cahaya: rg.cahaya || d.cahaya, aksi: d.aksi, benda: [] }, kalimat: g.kalimat };
     return { templat: senter ? 'senter' : 'bayang', mulai, selesai: 0, kamera: 'statis', data: d, kalimat: g.kalimat };
   });
   const durasi = Math.max(waktu.durasi + 1.8, 6);
