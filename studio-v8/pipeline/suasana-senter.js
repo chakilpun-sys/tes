@@ -55,12 +55,16 @@ function buat(story, benih = 7) {
     const bagian = [[1, 1, 2.6], [2.02, 0.42, 1.8], [2.74, 0.3, 1.2], [3.93, 0.16, 0.7], [5.31, 0.09, 0.4]]; for (let j = 0, i0 = Math.floor(t0 * SR); j < 5.5 * SR && i0 + j < n; j++) { const t = j / SR; let s = 0; for (const [m, a, l] of bagian) s += Math.sin(TAU * f * m * t) * a * Math.exp(-t / l); s *= 0.075 * Math.min(1, t / 0.012); L[i0 + j] += s * (1 - pan); R[i0 + j] += s * pan; }
   });
   // jangkrik malam: dua ekor, kerikan 3-4 ketuk, jarak dan nadanya tidak pernah persis; hanya di babak awal yang masih terasa biasa
-  const akhirJ = (ad.find((a) => (a.data || {}).cahaya === 'merah') || { mulai: story.durasi }).mulai - 1;
-  [[4350, 0.24, 0.62], [4920, 0.78, 0.83]].forEach(([f0, pan, jarak]) => { for (let t = 0.3 + r(); t < akhirJ; t += jarak * (0.8 + r() * 0.5) + (r() < 0.12 ? 1.5 + r() * 2 : 0)) { const f = f0 * (1 + (r() - 0.5) * 0.02), kuat = (0.006 + r() * 0.006) * Math.min(1, (akhirJ - t) / 6), m = 3 + (r() < 0.4 ? 1 : 0); for (let p = 0; p < m; p++) { const i0 = Math.floor((t + p * 0.034) * SR); for (let j = 0; j < 0.024 * SR && i0 + j < n; j++) { const u = j / (0.024 * SR), s = Math.sin(TAU * f * (j / SR) * (1 - 0.012 * u)) * Math.pow(Math.sin(Math.PI * u), 1.5) * kuat; L[i0 + j] += s * (1 - pan); R[i0 + j] += s * pan; } } } });
+  const akhirJ = Math.min((ad.find((a) => (a.data || {}).cahaya === 'merah') || { mulai: story.durasi }).mulai - 1, ...hening.map((h) => h.t0)); // jangkrik diam begitu ada yang datang
+  [[4350, 0.24, 0.62], [4920, 0.78, 0.83]].forEach(([f0, pan, jarak]) => { for (let t = 0.3 + r(); t < akhirJ; t += jarak * (0.8 + r() * 0.5) + (r() < 0.12 ? 1.5 + r() * 2 : 0)) { const f = f0 * (1 + (r() - 0.5) * 0.02), kuat = (0.006 + r() * 0.006), m = 3 + (r() < 0.4 ? 1 : 0); for (let p = 0; p < m; p++) { const i0 = Math.floor((t + p * 0.034) * SR); for (let j = 0; j < 0.024 * SR && i0 + j < n; j++) { const u = j / (0.024 * SR), s = Math.sin(TAU * f * (j / SR) * (1 - 0.012 * u)) * Math.pow(Math.sin(Math.PI * u), 1.5) * kuat; L[i0 + j] += s * (1 - pan); R[i0 + j] += s * pan; } } } });
   gema(L, R, 0.55, 2.6);
   // mengembang menjelang hening, putus, lalu kembali; awal dan akhir video halus
   const kembang = hening.map((h) => [h.t0, h.t1]);
   for (let i = 0; i < n; i++) { const t = i / SR; let g = Math.min(1, 0.35 + t / 2.5, (story.durasi - t) / 1.2); for (const [a, b] of kembang) { if (t > a - 3.5 && t < a) g *= 1 + 0.7 * Math.pow((t - a + 3.5) / 3.5, 2); else if (t >= a && t < b) g *= Math.max(0.03, 1 - (t - a) / 0.12); else if (t >= b && t < b + 0.8) g *= 0.03 + 0.97 * (t - b) / 0.8; } L[i] *= g; R[i] *= g; }
   return [L, R];
 }
-module.exports = { buat };
+/** Ucapan tokoh terdengar dari ruangan lain: sedikit redup dan bergema. Mengubah narasi di tempat. */
+function ruangkan(y, kalimat) {
+  kalimat.forEach((k) => { const a = Math.max(0, Math.floor((k.mulai - 0.05) * SR)), b = Math.min(y.length, Math.floor((k.selesai + 0.9) * SR)), c = Math.min(y.length, Math.floor((k.selesai + 0.05) * SR)), n = b - a; if (n <= 0) return; const L = new Float32Array(n), R = new Float32Array(n); let lp = 0, hp = 0; const kl = 1 - Math.exp(-TAU * 3400 / SR), kh = 1 - Math.exp(-TAU * 170 / SR); for (let i = 0; i < c - a; i++) { lp += (y[a + i] - lp) * kl; hp += (lp - hp) * kh; L[i] = R[i] = lp - hp; } gema(L, R, 0.42, 1.1); for (let i = 0; i < n; i++) { const v = (L[i] + R[i]) * 0.62; if (i < c - a) y[a + i] = v; else y[a + i] += v; } });
+}
+module.exports = { buat, ruangkan };

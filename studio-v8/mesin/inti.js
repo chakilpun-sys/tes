@@ -252,7 +252,7 @@
       const sudah = t >= k.selesai;
       const pk = clamp((t - k.mulai) / 0.12, 0, 1);
       const angkat = on ? E.outBack(pk) : 0;
-      const warna = sn ? (on ? '#F3D9A4' : '#D9CDB4') : tenang ? (on ? '#FFE0AE' : '#F1EAE0') : k.tekan ? M.TEMA.warna.oranye : on ? (k.penutur === 'manusia' ? '#74C0FC' : M.TEMA.warna.kuning) : '#FFFFFF';
+      const warna = sn ? (k.tokoh ? (on ? '#FFB38A' : '#D98F6C') : on ? '#F3D9A4' : '#D9CDB4') : tenang ? (on ? '#FFE0AE' : '#F1EAE0') : k.tekan ? M.TEMA.warna.oranye : on ? (k.penutur === 'manusia' ? '#74C0FC' : M.TEMA.warna.kuning) : '#FFFFFF';
       ctx.save();
       ctx.translate(x + w / 2, 0);
       const s2 = tenang ? 1 : 1 + 0.12 * angkat * (on ? 1 : 0);

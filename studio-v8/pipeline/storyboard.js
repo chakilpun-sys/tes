@@ -214,7 +214,7 @@ function rencanaSfxSenter(adegan, ks, waktu) {
     if (e.jenis === 'ketuk') {
       if (ketukPertama == null) ketukPertama = e.t;
       if (e.t - terakhirHening > 6) { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t - 0.02 }); terakhirHening = e.t; }
-      [[0, 0.85], [0.37, 0.92], [0.71, 0.78]].forEach(([dt, v], k) => sfx.push({ t: e.t + dt, jenis: 'tok', vol: v, duck: k === 0 ? sp.bunyi : undefined, duckDalam: duck })); // jarak tak rata seperti tangan sungguhan
+      [[0, 0.85], [0.37, 0.92], [0.71, 0.78], [1.05, 0.86]].slice(0, e.n || 3).forEach(([dt, v], k) => sfx.push({ t: e.t + dt, jenis: 'tok', vol: v, duck: k === 0 ? sp.bunyi : undefined, duckDalam: duck })); // jarak tak rata seperti tangan sungguhan
     } else if (e.jenis === 'getar') sfx.push({ t: e.t, jenis: 'getar', vol: 0.4, duck: sp.bunyi, duckDalam: duck });
     else if (e.jenis === 'dering' || e.jenis === 'denting') sfx.push({ t: e.t, jenis: e.jenis, vol: e.jenis === 'dering' ? 0.9 : 0.8, duck: sp.bunyi, duckDalam: duck });
     else if (e.jenis === 'berhenti') { sfx.push({ jenis: 'hening', t: e.t - sp.awalan + 0.05, t0: e.t - sp.awalan + 0.05, t1: e.t + 1.0 }); sfx.push({ t: e.t, jenis: 'pita', vol: 1.1, duck: sp.bunyi, duckDalam: duck }); }
@@ -226,8 +226,7 @@ function rencanaSfxSenter(adegan, ks, waktu) {
   // latar bertingkat (dalam bagian dari total durasi)
   const U = (f) => total * f; const dur = (a, b) => Math.max(1, Math.min(110, b - a));
   const bed = (jenis, a, b, vol) => { if (b - a > 1.5) sfx.push({ jenis, bed: true, t: Math.max(0, a - 0.2), dur: dur(a, b) + 0.9, vol }); };
-  const stop = ketukPertama != null ? Math.min(ketukPertama, U(0.7)) : U(0.55); // jangkrik mati mendadak saat ketukan pertama
-  bed('jangkrik', 0, stop, 0.9); bed('angin', U(0.12), total, 0.3); bed('dengung', U(0.35), total, 0.2);
+  bed('angin', U(0.12), total, 0.16); // jangkrik dan nada dasar kini dari musik (suasana-senter.js)
   bed('detak', U(0.6), U(0.75), 0.25); bed('detak', U(0.75), U(0.9), 0.4); bed('detak', U(0.9), total, 0.6);
   return sfx.sort((p, q) => p.t - q.t);
 }
@@ -311,14 +310,14 @@ function bangunCerita(naskah, waktu, opsi) {
   const durasi = Math.max(waktu.durasi + 1.8, 6);
   adegan.forEach((a, i) => { a.selesai = adegan[i + 1] ? adegan[i + 1].mulai : durasi; });
   adegan.forEach((a, i) => { const b = adegan[i + 1]; if (!b) return; a.transisi = opsi.visual === 'senter' ? 'gelap' : (a.data.cahaya !== b.data.cahaya && ['gelap', 'merah', 'pagi'].includes(b.data.cahaya) ? 'gelap' : 'lebur'); });
-  const kata = (waktu.kata || []).map((w) => Object.assign({}, w, { tekan: false, penutur: 'benda' }));
+  const kata = (waktu.kata || []).map((w) => Object.assign({}, w, { tekan: false, penutur: 'benda' }, (ks[w.kalimat] || {}).tokoh ? { tokoh: ks[w.kalimat].tokoh } : {}));
   return {
     versi: 8, id: opsi.id || 'video', judul: naskah.judul || '', judulSampul: naskah.judulSampul || '',
     channel: opsi.channel || 'Bayang', channelPendek: opsi.channelPendek || 'BYG', labelKonten: opsi.label || 'CERITA SERAM', profil: opsi.profil || 'bayang',
     takarirY: 1330, gayaTakarir: 'tenang', lamaTransisi: opsi.visual === 'senter' ? 0.44 : 0.9, warnaLabel: opsi.warnaLabel,
     hook: opsi.visual === 'senter' ? { teks: require('./sutradara-senter').hookLayar(naskah), sorot: '', selesai: 3.4, tampil: true, gaya: 'judul' } : { teks: naskah.judulSampul || naskah.judul || '', sorot: '', selesai: 4.6, label: opsi.channel || 'Bayang', tampil: true, gaya: 'judul' },
     durasi, adegan, kata, arahPasar: null,
-    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, penutur: 'benda', mulai: w.mulai, selesai: w.selesai })),
+    kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, ...((ks[i] || {}).tokoh ? { tokoh: ks[i].tokoh } : {}), penutur: 'benda', mulai: w.mulai, selesai: w.selesai })),
     amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30,
     efekSuara: opsi.visual === 'senter' ? rencanaSfxSenter(adegan, ks, waktu) : rencanaSfxCerita(adegan, ks, waktu),
     encode: { crf: 24, maxrate: '3500k', bufsize: '7000k' }

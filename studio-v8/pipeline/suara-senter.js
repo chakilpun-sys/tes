@@ -31,8 +31,8 @@ function tekankan(kalimat) { let akhir = -2; const b = babak(kalimat); return ka
 
 function susun(kalimat) {
   const b = babak(kalimat), t = tekankan(kalimat); const a = [];
-  t.forEach((teks, i) => { const z = a[a.length - 1]; if (z && z.babak === b[i]) z.teks += '\n' + teks; else a.push({ babak: b[i], teks }); });
-  const z = a[a.length - 1]; if (z) z.teks = z.teks.replace(/, /g, '... '); // kalimat terakhir: berhenti dulu sebelum ucapan penutup
+  t.forEach((teks, i) => { const z = a[a.length - 1], tk = kalimat[i].tokoh || ''; if (z && z.babak === b[i] && z.tokoh === tk && !tk) z.teks += '\n' + teks; else a.push({ babak: b[i], teks, tokoh: tk }); });
+  const z = a[a.length - 1]; if (z && !z.tokoh) z.teks = z.teks.replace(/, /g, '... '); // kalimat terakhir: berhenti dulu sebelum ucapan penutup
   return a;
 }
 /** Celah hening (detik) sebelum tiap kalimat: jeda normal, lebih lama saat babak berganti, sesudah kalimat pendek yang kena, dan paling lama sebelum kalimat terakhir. */
@@ -43,13 +43,24 @@ function rencanaCelah(kalimat) {
 /** Tempo pengaman (nada tidak berubah): narator yang ngebut diperlambat paling banyak 12%, yang terlalu lamban dipercepat paling banyak 12%. Video yang disetujui pemilik: 2,0-2,2 kata/dtk. */
 const LAJU = 2.1, LAMBAT = 1.9;
 const tempoTenang = (waktu, tempo) => { const s = waktu.kalimat.reduce((a, k) => a + Math.max(0, k.selesai - k.mulai), 0), v = waktu.kata.length / (s || 1); return v > LAJU * 1.04 ? Math.max(0.86, (tempo || 1) * Math.max(0.88, LAJU / v)) : v < LAMBAT * 0.97 ? (tempo || 1) * Math.min(1.12, LAMBAT / v) : tempo; };
+/** Suara untuk ucapan tokoh menurut sebutannya. */
+const TOKOH = [
+  [/^(adik|anak|cucu|bocah)/i, 'Leda', 'a small child whispering in the dark, innocent and quiet'],
+  [/^(ibu|nenek|bibi|bude|tante|mama|emak)/i, 'Gacrux', 'an old mother calling softly from another room, warm, tired'],
+  [/^(kakak|mbak|istri|teman|sepupu|dia|suara)/i, 'Sulafat', 'a young woman speaking softly and close'],
+  [/./, 'Charon', 'a middle-aged man speaking low and calm']
+];
+function suaraTokoh(nama, narator) { const x = TOKOH.find(([re]) => re.test(nama)); return { suara: x[1] === narator ? 'Iapetus' : x[1], gaya: x[2] }; }
 async function rekam(kalimat, opsi = {}) {
   const model = opsi.model || 'gemini-3.8-flash-tts'; const bagian = susun(kalimat);
-  const body = { model, input: [{ type: 'user_input', content: bagian.map((x) => ({ type: 'text', text: x.teks, annotations: [{ type: 'speech_metadata', style: GAYA[x.babak] }] })) }], response_format: { type: 'audio', mime_type: 'audio/l16', sample_rate: 24000 }, generation_config: { speech_config: [{ voice: opsi.suara || 'Charon' }] } };
+  // ucapan tokoh dibaca suara lain dalam permintaan yang sama (dua penutur, dokumen TTS Interactions API); tanpa ucapan tetap satu suara
+  const pakaiDua = bagian.some((x) => x.tokoh), nar = opsi.suara || 'Charon', td = pakaiDua ? suaraTokoh(bagian.find((x) => x.tokoh).tokoh, nar) : null;
+  const isi = bagian.map((x) => ({ type: 'text', text: x.teks, annotations: [{ type: 'speech_metadata', ...(td ? { speaker: x.tokoh ? 'Tokoh' : 'Narator' } : {}), style: x.tokoh ? td.gaya + (['klimaks', 'twist', 'akhir'].includes(x.babak) ? ', slower and strangely calm, slightly wrong' : '') : GAYA[x.babak] }] }));
+  const body = { model, input: [{ type: 'user_input', content: isi }], response_format: { type: 'audio', mime_type: 'audio/l16', sample_rate: 24000 }, generation_config: { speech_config: td ? { speakers: [{ speaker: 'Narator', voice: nar }, { speaker: 'Tokoh', voice: td.suara }] } : [{ voice: nar }] } };
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY }, body: JSON.stringify(body), signal: AbortSignal.timeout(180000) });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`tts per babak HTTP ${r.status}: ${String((j.error || {}).message || '').slice(0, 220)}`);
   const au = (j.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []).filter((c) => c.type === 'audio' && c.data);
   if (!au.length) throw new Error('tts per babak: tidak ada audio');
-  return { pcm: Buffer.concat(au.map((c) => Buffer.from(c.data, 'base64'))), rate: 24000, model, bagian: bagian.length, potong: au.length };
+  return { pcm: Buffer.concat(au.map((c) => Buffer.from(c.data, 'base64'))), rate: 24000, model, bagian: bagian.length, potong: au.length, tokoh: td ? td.suara : '' };
 }
-module.exports = { rekam, susun, babak, GAYA, rencanaCelah, tempoTenang };
+module.exports = { rekam, susun, babak, GAYA, rencanaCelah, tempoTenang, suaraTokoh };

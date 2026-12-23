@@ -110,7 +110,7 @@ async function main() {
         const narator = setelan.suaraNarator || prof.suaraNarator;
         teksSuara = require('./nada').teksBernada(naskah.kalimat);
         if (teksSuara.jumlahTag || teksSuara.jumlahTekan) console.log(`[suara] arahan narator: ${teksSuara.jumlahTag} tag, ${teksSuara.jumlahTekan} kata ditekan`);
-        if (prof.arahanBabak && !setelan.gayaSuara) { try { tts = await require('./suara-senter').rekam(naskah.kalimat, { suara: narator }); console.log(`[suara] arahan per babak dipakai (${tts.bagian} bagian)`); } catch (e) { console.warn('[suara] ' + e.message + ' -> cara lama'); } }
+        if (prof.arahanBabak && !setelan.gayaSuara) { try { tts = await require('./suara-senter').rekam(naskah.kalimat, { suara: narator }); console.log(`[suara] arahan per babak dipakai (${tts.bagian} bagian${tts.tokoh ? ', suara tokoh ' + tts.tokoh : ''})`); } catch (e) { console.warn('[suara] ' + e.message + ' -> cara lama'); } }
         if (!tts) tts = await suara(teksSuara.baris.join('\n'), { suara: narator, gayaMeta: require('./nada').GAYA_META, gaya: setelan.gayaSuara === undefined ? prof.gayaSuara : setelan.gayaSuara });
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
         // pengaman: kalau terlalu cepat (<1,4 kata/dtk tidak mungkin) atau terlalu lambat, arahan kemungkinan ikut terbaca: rekam ulang tanpa arahan
@@ -174,7 +174,8 @@ async function main() {
     const daftarMp3 = fs.existsSync(bgmDir) ? fs.readdirSync(bgmDir).filter((f) => /\.(mp3|m4a|ogg|wav)$/i.test(f)) : [];
     const cocok = daftarMp3.filter((f) => f.toLowerCase().includes(suasana.split('_')[0]));
     let bgm, sumberBgm;
-    if (prof.tanpaBgm) { bgm = null; sumberBgm = 'tanpa musik (hanya efek suara)'; }
+    if (prof.musikSenter) { bgm = require('./suasana-senter').buat(story, Math.floor(Math.random() * 1e5)); require('./suasana-senter').ruangkan(nar.y, story.kalimat.filter((k) => k.tokoh)); sumberBgm = 'gubahan sendiri (suasana-senter)'; setelan.volBgm = 0.8; }
+    else if (prof.tanpaBgm) { bgm = null; sumberBgm = 'tanpa musik (hanya efek suara)'; }
     else if (setelan.bgm !== 'sintetis' && (cocok.length || daftarMp3.length)) { const pilih = (cocok.length ? cocok : daftarMp3)[Math.floor(Math.random() * (cocok.length || daftarMp3.length))]; bgm = audio.musikDariFile(path.join(bgmDir, pilih), story.durasi, dir); sumberBgm = pilih; }
     else { bgm = audio.buatMusik(story.durasi, suasana, Math.floor(Math.random() * 1e5)); sumberBgm = 'sintetis:' + suasana; }
     const fileAudio = path.join(dir, 'audio.wav');
