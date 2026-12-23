@@ -30,7 +30,7 @@ const ORANG = [
 ];
 const POSE = [
   ['mendekat', /(?<![a-z])(mendekat\w*|menghampiri|melangkah|masuk|berjalan|pulang|naik|turun)(?![a-z])/i], ['mundur', /(?<![a-z])(mundur|berlari|lari)(?![a-z])/i],
-  ['beku', /(?<![a-z])(membeku|terpaku|terdiam|diam|bernapas)(?![a-z])|menahan napas/i], ['duduk', /(?<![a-z])(duduk|jongkok)(?![a-z])/i],
+  ['beku', /(?<![a-z])(membeku|terpaku|terdiam|diam|bernapas|(?:aku|dia) berhenti(?! (?:bekerja|kerja))|napasku|kutahan)(?![a-z])|menahan napas/i], ['duduk', /(?<![a-z])(duduk|jongkok)(?![a-z])/i],
   ['menunduk', /(?<![a-z])(menunduk|membungkuk|mengintip)(?![a-z])/i],
   ['mengulur', /(?<![a-z])(menyodorkan|memegang|kupegang|mengambil|mengangkat|menempelkan|meletakkan|menaruh|membuka\w*|menutup|menunjuk|meraba|menggenggam|mengelap|memberi|menyimpan)(?![a-z])/i],
   ['menoleh', /(?<![a-z])(menoleh|melirik|menatap|melihat|bertanya|menggeleng|mengangguk|bilang|berkata|menjawab|berbisik|berpesan|menyebut)(?![a-z])/i]
@@ -84,7 +84,7 @@ function kenaliOrang(teks, ctx) {
   if (/kami berdua/i.test(t)) a.push({ jenis: 'penjaga', bentuk: 'lelaki', aku: true, m: 0 }, { jenis: 'penjaga', bentuk: (ctx.dia || {}).bentuk || 'lelaki', m: 1 });
   if (a.length && a[0].bentuk) ctx.dia = a.slice().sort((x, y) => x.m - y.m).find((x) => x.bentuk) || ctx.dia;
   if (/(?<![a-z])dia(?![a-z])/i.test(t) && !a.length && ctx.dia) a.push({ jenis: 'penjaga', bentuk: ctx.dia.bentuk, m: t.search(/(?<![a-z])dia(?![a-z])/i) });
-  const aku = /(?<![a-z])(aku|saya)(?![a-z])/i.exec(t); if (aku) a.push({ jenis: 'penjaga', bentuk: 'lelaki', aku: true, m: aku.index });
+  const aku = /(?<![a-z])(aku|saya|napasku|jantungku|kakiku|badanku|kutahan)(?![a-z])/i.exec(t); if (aku) a.push({ jenis: 'penjaga', bentuk: 'lelaki', aku: true, m: aku.index });
   return a.sort((x, y) => x.m - y.m);
 }
 
@@ -134,9 +134,13 @@ function sutradarai(kalimat) {
     riwayat.push({ sig, shot, balik });
     if (!(k.sfx || []).length && SFX && !TIDAK_BUNYI.test(teks)) { const s = SFX.find(([re]) => re.test(teks)); if (s) k.sfx = [s[1]]; }
   });
+  for (let i = Math.max(1, total - 3); i < total; i++) if (/(?<![a-z])di (depan|belakang|sebelah|samping)ku(?![a-z])/i.test(kalimat[i].teks) && !tiapPunya) { hasil[i].cahaya = 'merah'; hasil[i].kedip = hasil[i - 1].cahaya !== 'merah'; } // dia sudah sampai: cahaya merah
   kalimat.forEach((k, i) => { k.arahan = hasil[i]; k.bagian = i; });
   // jeda dramatis bila penulis tidak menentukan: sebelum tiap fase baru, dan paling panjang sebelum puncak merah
   if (adaFase && !kalimat.some((k) => k.jeda)) { kalimat.forEach((k, i) => { if (i && k.fase !== kalimat[i - 1].fase && ['eskalasi', 'klimaks', 'twist'].includes(k.fase)) k.jeda = 'panjang'; }); const p = klim.length > 3 ? klim[klim.length - 3] : klim[0]; if (p) kalimat[p].jeda = 'sangat_panjang'; }
+  // naskah jadi tanpa fase: tetap butuh hening dan satu hentakan sebelum puncak (dulu hilang, videonya terasa datar)
+  if (!adaFase && !kalimat.some((k) => k.jeda)) { const b = require('./suara-senter').babak(kalimat), kl = b.indexOf('klimaks'), tw = b.indexOf('twist'); if (kl > 0) kalimat[kl].jeda = 'panjang'; if (tw > 0) kalimat[Math.max(tw, total - 2)].jeda = 'sangat_panjang'; }
+  if (total > 6 && !kalimat[total - 1].jeda) kalimat[total - 1].jeda = 'sangat_panjang'; // hening sebelum kalimat terakhir
   return kalimat;
 }
 

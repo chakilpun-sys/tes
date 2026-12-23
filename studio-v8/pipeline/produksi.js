@@ -134,9 +134,10 @@ async function main() {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.renderer === '3d' ? prof.suaraNarator : prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
-    const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: require('./kejadian').celahKejadian(naskah.kalimat) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo };
+    const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: ((a, b) => a.map((v, i) => Math.max(v, b[i])))(require('./kejadian').celahKejadian(naskah.kalimat), require('./suara-senter').rencanaCelah(naskah.kalimat)) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo };
     let nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);
-    // batas durasi profil (Senter 88 dtk): pendekkan jeda dulu, lalu percepat tipis (maks 8%) supaya tidak melewati batas Reels
+    if (prof.visual === 'senter' && !UJI) { const tp = require('./suara-senter').tempoTenang(nar.waktu, opsiNar.tempo); if (tp !== opsiNar.tempo) { log(`narator terlalu cepat: tempo ${opsiNar.tempo} -> ${tp.toFixed(2)}`); opsiNar.tempo = tp; nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar); } }
+    // batas durasi profil (Senter 80 dtk): pendekkan jeda dulu, lalu percepat tipis (maks 8%) supaya tidak melewati batas Reels
     if (prof.durasiMaks) for (let c = 0; c < 3 && nar.waktu.durasi + 1.8 > prof.durasiMaks; c++) {
       const lebih = (nar.waktu.durasi + 1.8) / prof.durasiMaks; if (c === 0) opsiNar.jedaKalimat = Math.max(0.55, opsiNar.jedaKalimat - 0.2); else opsiNar.tempo = Math.min((prof.tempo || 1) * 1.08, opsiNar.tempo * lebih);
       log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk melewati batas ${prof.durasiMaks}: ${c === 0 ? 'jeda dipendekkan' : 'tempo ' + opsiNar.tempo.toFixed(2)}`); nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);

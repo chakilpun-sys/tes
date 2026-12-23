@@ -512,7 +512,8 @@ const BIASA_AN = /(?<![a-z])(kedengaran|kelihatan|kebetulan|kehujanan|ketinggala
 function periksaAlir(kalimat) {
   const m = [], n = kalimat.map((k) => katakan(k).length), rata = n.reduce((a, b) => a + b, 0) / (n.length || 1); if (rata > 10.5) m.push(`kalimat rata-rata ${rata.toFixed(1)} kata, terlalu padat untuk didengar: buat rata-rata paling banyak 9 kata`);
   const s = kalimat.slice(1).filter((k) => SAMBUNG.test(k)).length; if (s < Math.floor(kalimat.length / 5)) m.push(`kalimat berdiri sendiri-sendiri (baru ${s} yang tersambung): sambung dengan padahal, kupikir, jadi, tapi, terus, habis itu, di tempat yang wajar`);
-  const u = kalimat.filter((k) => BERAT_URAI.test(k.replace(BIASA_AN, ''))); if (u.length) m.push(...u.slice(0, 3).map((k) => `kalimat harus diurai dulu ("${k}"): ubah jadi "siapa ngapain"`)); return m;
+  const u = kalimat.filter((k) => BERAT_URAI.test(k.replace(BIASA_AN, ''))); if (u.length) m.push(...u.slice(0, 3).map((k) => `kalimat harus diurai dulu ("${k}"): ubah jadi "siapa ngapain"`));
+  const p = n.filter((x) => x <= 4).length; if (kalimat.length >= 10 && p < 3) m.push(`iramanya datar (baru ${p} kalimat sangat pendek): buat minimal empat kalimat 2-4 kata tepat di saat yang seram`); return m;
 }
 /** Kalimat terakhir tidak boleh menjelaskan atau menyimpulkan. */
 const periksaPenutup = (kalimat) => { const k = kalimat[kalimat.length - 1] || ''; return /(?<![a-z])(ternyata|berarti|jadi selama ini|sejak saat itu|sampai sekarang|adalah|bukan [A-Z][a-z]+\.?$)(?![a-z])/.test(k) ? [`kalimat terakhir masih menjelaskan ("${k}"): ganti dengan satu ucapan atau bunyi, lalu berhenti`] : []; };
