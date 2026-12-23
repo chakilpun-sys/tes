@@ -1,0 +1,1 @@
+k=$1; j=$2; A=$(gh workflow run studio-v8-produksi.yml -R chakilpun-sys/tes --ref fitur/wadah-tampilan -f job_id=$j -f topik="$3" -f setelan="{\"profil\":\"senter\",\"naskahFile\":\"contoh/naskah-manual-$k.txt\"}" -f mode=penuh 2>&1 | grep -oE "[0-9]+$"); echo $A > /tmp/run-$k; echo "$k $A"

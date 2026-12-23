@@ -1,0 +1,6 @@
+# Alat bantu pengembang (tanpa kuota, kecuali jalan-senter.sh)
+- `node alat/lembar-adegan.js contoh/naskah-manual-X.adegan.json keluar.jpg 7` : lembar semua gambar satu cerita Senter.
+- `node alat/uji-kering.js X 1.5,30,60` : susun cerita dengan waktu perkiraan, tampilkan bunyi dan jumlah gambar; bingkai di `/tmp/kering.jpg`.
+- `node alat/satir-beda.js <folder studio-v8> keluar.txt` : sidik 60 susunan + 16 bingkai Satir. Jalankan pada `main` dan cabang, hasilnya harus sama persis.
+- `bash alat/jalan-senter.sh X job-id "Judul"` : produksi penuh satu cerita dari cabang (memakai 1 jatah suara). `bash alat/periksa-senter.sh X` : tunggu, unduh, lembar gambar di `/tmp/P-X.jpg`.
+- Penguji 3D butuh `MODUL3D` = folder yang berisi node_modules three + puppeteer (lihat langkah pemasangan di workflow produksi).
