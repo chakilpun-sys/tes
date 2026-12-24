@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.20.2'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.20.3'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -308,6 +308,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   if (['setujui', 'utamakan', 'post'].includes(aksi)) await wajibPunyaAkun(env, v);
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
+  else if (aksi === 'tahan') { if (v.status !== 'antre') throw new Error('Video ini sudah tidak ada di Siap tayang.'); v.status = 'menunggu'; delete v.disetujui; delete v.prioritas; } // kembali ke Menunggu, berkas tetap
   else if (aksi === 'hapus') { v.status = 'dihapus'; await hapusBerkas(env, v.aset); }
   else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
@@ -559,7 +560,7 @@ async function terimaTelegram(req, env, p) {
     if (aksi === 'tahan') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
       if (v.status !== 'antre') { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Sudah tidak di antrean' }); await ubah('ℹ️ Video ini sudah tidak ada di antrean (status: ' + v.status + ').'); return teks('ok'); }
-      v.status = 'menunggu'; delete v.disetujui; await simpanVideo(env, v);
+      await aksiVideo(env, id, 'tahan', 'telegram');
       await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ditahan' }); await ubah('✋ Ditahan: kembali ke Menunggu, tidak akan tayang sebelum kamu terima.');
     } else if (aksi === 'jelek') { await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Dihapus' }); await ubah('👎 Dinilai jelek, video dihapus.'); }
     else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah('🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ' + (r.job || '-')); }

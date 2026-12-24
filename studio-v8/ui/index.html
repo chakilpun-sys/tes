@@ -88,6 +88,7 @@ textarea:focus,select:focus,input:focus{border-color:var(--aksen)}
 .video .isi{flex:1;min-width:0}
 .video .jdl{font-weight:700;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .video .baris{margin-top:9px;gap:6px}.video .baris>.tombol{flex:1 1 44px;padding:7px 8px;white-space:nowrap}.video .baris>.tombol:first-child:not(:last-child){flex:2.2 1 auto}
+.video .baris.dua{display:grid;grid-template-columns:1fr 60px}
 .angka{margin-top:7px;font-size:13.5px}.angka+.angka{margin-top:2px;font-size:12.5px}.angka span{margin-left:9px}
 .nomor{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;background:var(--aksen);color:#141414;font-weight:900;font-size:12.5px;margin-right:6px}
 .kosong{text-align:center;color:var(--redup);padding:34px 16px}
@@ -512,7 +513,7 @@ function tampilAntrean() {
 function basi(v) { return (!v.profil || v.profil === 'satir') && v.sumber !== 'keseharian' && (v.status === 'menunggu' || v.status === 'antre') && Date.now() - Date.parse(v.dibuat) > 3 * 86400e3; }
 function tombolVideo(v) {
   if (MENUNGGU.includes(v.status)) return `<div class="baris"><button class="tombol kecil hijau" onclick="aksi('${v.id}','setujui',this)">✅ Setujui</button><button class="tombol kecil" onclick="aksi('${v.id}','ulang',this)">🔁</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
-  if (v.status === 'antre') return `<div class="baris"><button class="tombol kecil utama" onclick="aksi('${v.id}','post',this)">📤 Post</button><button class="tombol kecil" onclick="aksi('${v.id}','utamakan',this)">⭐</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
+  if (v.status === 'antre') return `<div class="baris dua"><button class="tombol kecil utama" onclick="aksi('${v.id}','post',this)">📤 Post</button><button class="tombol kecil" onclick="aksi('${v.id}','utamakan',this)">⭐</button><button class="tombol kecil" onclick="aksi('${v.id}','tahan',this)">✋ Tahan</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
   const h = v.hasilPosting || {};
   if (v.status === 'memposting') return '<div class="redup" style="margin-top:8px"><span class="muat"></span> sedang diposting…</div>';
   const label = { youtube: 'YouTube', facebook: 'Facebook', tiktok: 'TikTok' };
@@ -526,7 +527,7 @@ function tombolVideo(v) {
   return `${barisAngka(v)}<div class="redup" style="margin-top:8px">${baris}</div>${tk}${ulang}`;
 }
 document.querySelectorAll('#segAntrean button').forEach((b) => (b.onclick = () => { segAktif = b.dataset.s; tampilAntrean(); if (segAktif === 'proses') muatJobs(); }));
-const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk Siap tayang', hapus: '🗑 Dihapus', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama' };
+const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk Siap tayang', hapus: '🗑 Dihapus', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama', tahan: '✋ Kembali ke Menunggu' };
 async function aksi(id, a, el) {
   if (a === 'setujui' && AKTIF !== 'satir' && !(akunDari(AKTIF) || {}).aktif) return toast('Akun ini belum aktif. Nyalakan dulu di Setelan.', 3500);
   if (a === 'hapus' && !(await tanya('Hapus video?', 'Video dan filenya di gudang akan dihapus.', 'Hapus'))) return;
@@ -537,7 +538,7 @@ async function aksi(id, a, el) {
 }
 function putar(id) {
   const v = ANTREAN.video.find((x) => x.id === id); $('#vid').src = `/api/video/${id}/mp4`; $('#putar').classList.add('buka'); $('#vid').play().catch(() => {});
-  $('#putarAksi').innerHTML = v ? tombolVideo(v).replace(/^<div class="baris">|<\/div>$/g, '') : '';
+  $('#putarAksi').innerHTML = v ? tombolVideo(v).replace(/^<div class="baris[^"]*">|<\/div>$/g, '') : '';
 }
 function tutupPutar() { $('#vid').pause(); $('#vid').removeAttribute('src'); $('#vid').load(); $('#putar').classList.remove('buka'); }
 

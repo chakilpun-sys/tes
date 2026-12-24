@@ -1066,3 +1066,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Sorot Misteri** tayang mulai 25 Des 21.00 (tadinya 29 Des). Pemilik menyalakan sendiri: Setelan > Sorot Misteri > Akun aktif, 21.00, YouTube Publik, Facebook menyala, Simpan. Autopilot dibiarkan MATI dulu (stok 11).
 - **Jadwal** `trig_01EkZbJaLBHdLZ5Sv5SFuHTv` (25 Des 06.50) diperbarui: memeriksa sambungan loop, mengingatkan Sorot Misteri, lalu lanjut Karin ke-3.
 - **Jadwal kerja yang dimajukan** (usul di bagian sebelumnya) jadi patokan: Karin ke-3 25-26 Des, penulis otomatis cerita dan tombol Revisi 27-28 Des, Satir cerita otomatis 29 Des, beres-beres 30-31 Des, Pojok Bersuara ±1 Jan, mandiri ±5 Jan (batas terakhir tetap 12 Jan).
+
+## 25 Des 2026 00.04 WIB — Worker v8.20.3: tombol ✋ Tahan di Siap tayang
+- **Pemilik**: "bagaimana cara mengembalikan siap tayang ke menunggu?", lalu "kecil langsung main ja" (perubahan kecil langsung digabung ke `main` tanpa minta izin lagi).
+- **Baru**: di Antrean > Siap tayang tiap video punya ✋ Tahan. Video kembali ke Menunggu, berkas tetap, tanda utamakan dilepas, bisa disetujui lagi. Video yang sedang atau sudah diposting ditolak. Tombol Tahan di Telegram memakai jalur yang sama. Berlaku untuk semua akun. 🗑 sekarang kecil di baris kedua supaya tidak salah tekan.
+- **Uji**: layar studio 61 lolos, awal 15, autopilot 58, antrean, sorot, oauth, dan gudang lolos; simulasi Satir 3.054 langkah, beda 0 dengan versi lama. Catatan: penguji yang memakai `banding.mjs` jangan dijalankan bersamaan di folder yang sama (berebut `baru.mjs`).
+- **Sorot Misteri sudah diaktifkan pemilik**. 11 videonya masih di Menunggu karena dibuat saat akun mati; pemilik perlu menekan Setujui satu per satu (ini tadinya tidak saya sebut).
+- Kembali: Worker `main` sebelumnya di aba41da (v8.20.2).
