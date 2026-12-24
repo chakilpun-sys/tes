@@ -914,3 +914,16 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
    - Risiko yang sudah disampaikan: aturan GitHub Actions membatasi mesin gratis untuk keperluan proyek perangkat lunak di repo itu, jadi render video harian termasuk wilayah abu-abu; akibat terburuknya akun dibatasi. Karena itu tempat render dibuat mudah dipindah. Studio tidak boleh dijual sebagai layanan yang berjalan di GitHub Actions.
 
 **Urutan yang disampaikan ke pemilik**: video pertama Karin -> pemisahan mesin/produk/wadah untuk Karin dan Senter + tampilan baru -> Satir paling akhir, pemilik dikabari sebelum digabung ke `main`. Waktu pengerjaan diserahkan ke Claude.
+
+## 24 Des 2026 17.42–18.00 WIB — obrolan lanjutan: batas mandiri, gaya 4, hak cipta Karin, jadwal tayang (DISEPAKATI, belum dikerjakan)
+5. **Studio harus bisa jalan tanpa Claude paling lambat 12 Jan 2027.** Ini patokan utama; kalau waktu mepet, yang dikorbankan pemisahan dan beres-beres repo, bukan kemandirian.
+   - s.d. 28 Des: video pertama Karin, repo privat untuk video dan naskah, cadangan di luar GitHub.
+   - 29 Des - 4 Jan: penulis otomatis Karin, stok cerita, pemisahan mesin/produk/wadah.
+   - 5 - 8 Jan: autopilot Senter dan Karin (dinyalakan pemilik), Satir mulai belajar sendiri.
+   - 9 - 12 Jan: tanpa fitur baru; studio jalan sendiri, Claude hanya mengamati dan menutup yang bocor.
+   - Wajib: jalan cadangan saat gagal + kabar Telegram berbahasa biasa, buku panduan pemilik ("kalau muncul ini, lakukan ini"), panduan teknis untuk AI/programmer lain.
+   - Kalau penulis otomatis Karin belum layak pada 4 Jan: dialihkan ke membuat stok sebanyak mungkin, Karin tayang 2-3 kali seminggu.
+6. **Gaya 4 (suara alam, `IDE-GILA.md`) jadi produk percobaan** untuk membuktikan poin 2, dikecilkan: satu rekaman hujan (suara 5 menit, video 1 menit, direkam pemilik), jadi satu video 1 jam, diunggah Pribadi. Menunggu rekaman pemilik. Mengalah bila Karin molor.
+7. **Hak cipta Karin** (Claude bukan pengacara): bahan di dalamnya buatan sendiri; huruf OFL/Apache. DJKI tidak mencatat karya yang murni buatan AI, tetapi karya dengan kontribusi manusia yang signifikan bisa dilindungi; pencatatan hak cipta Rp0 sejak 30 Nov 2026. Rencana, tidak mendesak: pemilik menggambar tokoh dengan tangan (bertanggal hari menggambar), dicatatkan dengan menyebut jujur AI sebagai alat bantu; Claude menyiapkan lembar tokoh dan deskripsi sebelum 12 Jan; model Karin ikut pindah ke repo privat; merek "Keluarga Karin" belakangan. README diberi kalimat hak cipta. Dari acuan hanya cara bercerita yang ditiru, bukan tokoh atau gambar.
+8. **Target tayang**: Senter 29 Des pukul 21.00 (11 video siap; syarat: repo privat selesai, satu uji posting Pribadi lolos, pemilik yang menyalakan). Karin 5 Jan pukul 20.00, sesudah minimal 5 episode diterima. TikTok manual: Satir dan Karin dulu, Senter bila sempat.
+9. **Jadwal mingguan Senter dan Karin**: Senin-Sabtu satu Shorts, Minggu satu video panjang (rekap minggu itu) dengan pembuka, penghubung, dan penutup, bukan ditempel saja. Senter mulai dari series yang sudah lengkap. Jalur unggah video panjang dipakai bersama gaya 4. Dua Shorts sehari = kemungkinan tahap berikutnya, dibuat sebagai setelan, tetap perlu izin pemilik.
