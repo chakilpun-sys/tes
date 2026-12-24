@@ -1,4 +1,4 @@
-# Keadaan Terkini Studio v8 (24 Desember 2026, 07.45 WIB)
+# Keadaan Terkini Studio v8 (24 Desember 2026, 16.35 WIB)
 
 Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca bagian paling bawah). Cara merawat: `PERAWATAN.md`. Catatan dua developer (`KOMUNIKASI-DEV.md`, `PENYELARASAN-DEV-VISUAL.md`, `LAPORAN-PEMILIK.md`) hanya arsip sejarah: sejak 23 Des hanya ada satu developer (Claude).
 
@@ -11,7 +11,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 | Akun | Gaya | Posting | Keadaan |
 |---|---|---|---|
 | **Setengah Sadar** | Satir | 19.00 harian | jalan otomatis (YouTube, Facebook; TikTok manual lewat bot) |
-| **Sorot Misteri** (@sorotmisterisenter) | Senter (horor, 2D) | 21.00 | YouTube dan Facebook tersambung; **belum aktif**; antrean berisi 5 video final |
+| **Sorot Misteri** (@sorotmisterisenter) | Senter (horor, 2D) | 21.00 | YouTube dan Facebook tersambung; **belum aktif**; antrean berisi 11 video final (24 Des) |
 | **Pojok Bersuara** (@pojokbersuara) | 3D: cerita keluarga lucu yang dituturkan benda (arah baru, disetujui 24 Des; acuan @kacaurus) | 20.00 | YouTube dan Facebook tersambung; **belum aktif**; episode contoh diterima pemilik (musik diturunkan); tokoh utama Karin; gambar lengkap, berikutnya stok cerita; Bantal dan Telur (konsep lama) masih di antrean |
 
 - Autopilot Senter dan 3D sudah dibangun tetapi mati. Dinyalakan pemilik setelah beberapa video berturut-turut bagus, dan untuk 3D setelah `GEMINI_API_KEY_3D` terisi.
@@ -31,7 +31,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 `studio-v8/uji-worker/` (lihat `BACA.md`) dan `studio-v8/mesin3d/uji-3d.js`. Stok cerita: `node pipeline/uji-stok.js`. Jalankan sebelum gabung ke `main`; Satir lama vs baru harus "beda isi 0".
 
 ## Yang masih terbuka
-1. Senter: menulis cerita sampai 30 (sekarang 11), memproduksi ulang 4 video antrean ke versi rapi, menggabungkan cerita baru ke `main`.
+1. Senter: menulis cerita sampai 30 (11 ada dan semuanya sudah jadi video), menggabungkan cerita baru ke `main`.
 2. `GEMINI_API_KEY_3D` (Google menolak membuat proyek; coba lagi ±25 Des). Sementara 3D memakai kunci utama.
 3. Posting pertama Sorot Misteri dan 3D yang aman: YouTube Pribadi dan Facebook dimatikan.
 4. Belajar dari penonton langkah 3 (ringkasan + satu saran), sesudah ±15 video tayang per akun.
@@ -41,5 +41,5 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 ## Cabang
 - Seluruh isinya sudah ada di `main` (aman dihapus **setelah izin pemilik**): `autopilot`, `fitur/3d-benda`, `fitur/autopilot-akun`, `fitur/cek-akun`, `fitur/naskah-manual`, `fitur/profil-akun`, `fitur/satir-poles`, `fitur/satir-retensi`, `fitur/senter-audit`, `fitur/senter-peristiwa`, `fitur/senter-sorot-misteri`, `keseharian`, `perbaiki-selaras`, `variasi-visual`.
 - Masih punya isi yang tidak ada di `main` (jangan dihapus tanpa dilihat): `feature/naskah`, `fitur/gaya-senter`, `uji-mulut-variasi`, dan milik Dev 2: `docs/penyelarasan-dev-visual`, `fitur/gaya-3d`, `fitur/gaya-3d-cerita-utuh`, `fitur/pengetahuan-3d-mainline`, `revisi/3d-cerita-visual`, `uji/3d-optimasi`, `uji/3d-representatif`.
-- **`fitur/pojok-cerita`** (24 Des): lanjutan `fitur/wadah-tampilan` + mesin film Pojok Bersuara (`mesin3d/film/BACA.md`); belum digabung.
+- **`fitur/pojok-cerita`** (24 Des): SATU-SATUNYA cabang aktif. Memuat seluruh `fitur/wadah-tampilan` + mesin film Pojok Bersuara (`mesin3d/film/BACA.md`) + perbaikan Senter; belum digabung ke `main`.
 - Cabang sebelumnya: `fitur/wadah-tampilan`; berisi bingkai 3D, riset Wikipedia, penulis 3D v1.2, penulis Senter baru, kosakata gambar, dan satu baris `gemini.js`; belum digabung.

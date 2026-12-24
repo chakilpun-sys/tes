@@ -847,3 +847,46 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji otomatis baru** `mesin3d/film/uji-film.js`: 218 gambar, 0 gagal. Episode contoh digambar ulang 42 potongan: utuh. `uji-satir` 0 gagal. Waktu render tiap tempat setara dapur (0,6-0,9 dtk per bingkai di sesi ini).
 - **Belum**: belum ada video bergerak yang memakai gambar baru ini (baru dicek per bingkai), suara tamu belum dipilih, penulis otomatis belum ada, tombol Revisi untuk cerita film belum disambungkan.
 - Panduan pemakaian: `mesin3d/film/BACA.md`. Cabang `fitur/pojok-cerita`, belum digabung ke `main`.
+
+## 24 Des 2026 15.12–16.35 WIB — Senter: 8 video diproduksi, antrean Sorot Misteri berisi 11 video final
+- **Produksi (cabang `fitur/wadah-tampilan`, satu per giliran), semua singkron lolos dan tiap gambar dilihat:**
+
+| Cerita | Video | Durasi | Run |
+|---|---|---|---|
+| Kak, Sudah Tidur? | `v2612241513fd3` | 66,7 | 51543166680 |
+| Lubang Kunci (Piring Bapak 2) | `v2612241522wu3` | 73,8 | 51544594025 |
+| Sendok Kiri (Piring Bapak 3) | `v2612241529bsx` | 79,6 | 51545795431 |
+| Dua Ketukan | `v26122415518v9` | 87,8 | 51549315941 |
+| Adik Pulang (1) | `v261224160080s` | 65,7 | 51550725191 |
+| Jangan Dibuka (2) | `v26122416050db` | 64,7 | 51551696383 |
+| Ujung Baju (3) | `v2612241611v9f` | 68,2 | 51552650499 |
+| Cucu Kelima | `v26122416188b6` | 81,0 | 51553822225 |
+
+- **Label "Lanjutan: ..." , "Bersambung...", dan "Tamat" terbukti tampil di video jadi.**
+- **Dua rekaman pertama diulang**: Dua Ketukan (run 51546809898) kena HTTP 503 saat rekaman dua suara, jatuh ke cara cadangan satu suara dan jadi 90,3 dtk; Adik Pulang (run 51548083245) rekaman dua suaranya dibuang karena dianggap terlalu panjang (72,7 dtk untuk 91 kata) dan jadi satu suara.
+- **Perbaikan** (`pipeline/produksi.js`, hanya kena Senter): batas durasi sekarang menghitung penutup 3,6 dtk; rekaman per babak diberi batas panjang yang lebih longgar. Gambar: pose `peluk_anak` (tangan Ibu di Adik Pulang tadinya melayang lewat di atas Adik).
+- **Kesalahan Claude**: komentar `//` di tengah baris sempat membuat `produksi.js` di cabang ini gagal dibaca (kejadian ketiga). Ketahuan sebelum ada produksi yang memakainya. Aturan: komentar sisipan selalu `/* */`, dan simpan hanya bila `node --check` lolos (sambung dengan `&&`, bukan `;`).
+- **Antrean dirapikan** (run 51555755921, `stok/rapikan-senter-24des-b.json`): 6 keluar dari daftar tanpa hapus berkas (4 versi lama + 2 rekaman satu suara), sisa 11: delapan di atas, Piring Bapak 1 (`v2612232205c9k`), Ayah Sudah Pulang (`v2612240318wws`), Klakson Bapak (`v26122403250hk`).
+- Suara belum didengar manusia untuk 8 video ini. Jatah suara Senter terpakai ±11 sejak 15.00; tidak ada 429.
+- Kesebelas cerita stok sudah menjadi video; stok naskah yang belum diproduksi: 0. Berikutnya menulis cerita baru sampai 30.
+- **Cabang**: semua perbaikan ini sudah digabung ke `fitur/pojok-cerita`. Mulai sekarang **satu cabang aktif saja: `fitur/pojok-cerita`** (memuat seluruh isi `fitur/wadah-tampilan`).
+
+### Serah terima (baca ini dulu di sesi baru)
+**Keadaan**: `main` = Worker v8.19.0, tidak berubah kode hari ini. Cabang aktif `fitur/pojok-cerita`, semua sudah di-push. Akun aktif dan autopilot Senter/3D MATI; hanya pemilik yang menyalakan. Satir 06.00 hari ini berhasil.
+
+**Langkah pertama**: jadwal retensi Satir (3 Jan 2027 16.07, `trig_01BG4UZQuH1y7zVD7iaTeD9X`) milik sesi ini. Buat penggantinya di sesi baru, lalu hapus yang lama. Jangan menyentuh jadwal Petualangan Pintar.
+
+**Menunggu jawaban pemilik**:
+1. Musik Pojok Bersuara: pilihan 1, 2, atau 3 (`volBgm` 0,3 / 0,2 / 0,13; terpasang 0,2).
+2. Narator episode pertama Karin: sandal, TV, atau benda lain.
+3. Penilaian 8 video Senter baru di Telegram.
+
+**Pekerjaan berikutnya, berurutan**:
+1. Pojok Bersuara episode pertama Karin: tulis naskah, tunjukkan ke pemilik, sesudah setuju baru dibuat videonya. Format dan daftar gambar: `mesin3d/film/BACA.md`; contoh: `contoh/film-kue.json`. Uji gerak Karin dan pilih suaranya (sementara Leda). Jangan menulis di repo hal pribadi keluarga pemilik.
+2. Diterima: stok cerita keluarga, tombol Revisi untuk cerita film, lalu penulis otomatis.
+3. Senter: cerita baru sampai 30.
+4. Gabung `fitur/pojok-cerita` ke `main` (perlu izin pemilik; `audio.js`, `produksi.js`, `storyboard.js`, `kejadian.js`, dan workflow ikut berubah; uji Satir lama vs baru dulu).
+5. Antrean Pojok Bersuara masih berisi Bantal dan Telur (konsep lama): usul dikeluarkan, perlu izin.
+6. `GEMINI_API_KEY_3D` dicoba lagi ±25 Des. Posting percobaan Sorot Misteri: YouTube Pribadi, Facebook mati.
+
+**Belum teruji**: gambar baru Pojok Bersuara di video bergerak; stok otomatis (autopilot) Senter di mesin sungguhan.
