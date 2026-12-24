@@ -99,6 +99,10 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       file = path.join(dir, 'uji-panjang.mp4');
       require('child_process').execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=720x1280:rate=30:duration=100', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=100', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '32', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-af', 'volume=0.1', '-movflags', '+faststart', file]);
       meta = { id, judul: 'UJI durasi panjang (hapus saja)', caption: 'Video uji teknis, abaikan.', tagar: ['uji'], durasi: 100, uji: true };
+    } else if (/^uji-video-v\w+$/.test(id)) {
+      // uji jalur posting sebuah akun dengan video sungguhan: YouTube selalu Pribadi, catatan antrean tidak disentuh (id-nya tidak dikenal Worker)
+      const asli = id.slice(10); file = await gudang.ambil(`${asli}.mp4`, path.join(dir, `${asli}.mp4`));
+      meta = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(dir, `${asli}.json`)), 'utf8')), uji: true }; meta.judul = '[UJI] ' + meta.judul;
     } else {
       file = await gudang.ambil(`${id}.mp4`, path.join(dir, `${id}.mp4`));
       meta = JSON.parse(fs.readFileSync(await gudang.ambil(`${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
