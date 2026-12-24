@@ -404,8 +404,31 @@ async function cronAkun(env, profil, jam) {
   catch (e) { const k = kabarBatal(s, jam, e); if (k) await kirimPesan(env, `⚠️ ${a.ikon} <b>${a.nama}</b> batal posting: ${esc(e.message)}\n${k}`); }
 }
 
+/**
+ * Penjaga tiap jam: yang macet tanpa kabar dibereskan dan dikabarkan SEKALI (statusnya langsung diganti, jadi jam berikutnya diam).
+ * Posting: batas mesinnya 20 menit, produksi 90 menit; lewat 60 / 150 menit berarti dibatalkan atau mati.
+ */
+async function penjaga(env) {
+  const idx = await indeks(env), lewat = (t, menit) => Date.now() - (Number(t) || Date.parse(t) || 0) > menit * 60e3;
+  for (const e of idx.filter((x) => x.status === 'memposting')) {
+    const v = await kvGet(env, 'video:' + e.id); if (!v) continue;
+    if (v.status !== 'memposting') { await simpanVideo(env, v); continue; } // daftar tertinggal dari catatan videonya
+    if (!lewat(v.mulaiPosting, 60)) continue;
+    v.status = 'gagal_posting'; v.hasilPosting = { umum: { ok: false, pesan: 'mesin posting berhenti tanpa laporan' } }; await simpanVideo(env, v);
+    await kirimPesan(env, labelAkun(profilDari(v)) + `⚠️ <b>Posting berhenti tanpa kabar</b>\n${esc(v.judul)}\nBuka YouTube dan Facebook dulu. Kalau videonya BELUM ada: studio → Antrean → Terposting → ↻ Coba lagi. Kalau sudah ada: biarkan, jangan ditekan (nanti dobel).`);
+  }
+  const ada = new Set(idx.map((e) => e.id));
+  for (const id of (await kvGet(env, 'jobs', [])).slice(0, 12)) {
+    const j = await kvGet(env, 'job:' + id); if (!j) continue;
+    if (j.tahap === 'selesai') { const v = j.video && !ada.has(j.video) && lewat(j.diubah, 5) && (await kvGet(env, 'video:' + j.video)); if (v && v.status !== 'dihapus') await simpanVideo(env, v); continue; } // hilang dari daftar karena dua penulisan KV berdekatan
+    if (j.tahap === 'gagal' || !lewat(j.diubah || j.mulai, 150)) continue;
+    await kvPut(env, 'job:' + id, { ...j, tahap: 'gagal', pesan: 'Mesin GitHub berhenti tanpa laporan', diubah: Date.now() }, 7 * 86400);
+    await kirimPesan(env, labelAkun(j.profil) + `⚠️ <b>Pembuatan video berhenti tanpa kabar</b>${(j.topik || {}).judul ? '\n' + esc(j.topik.judul) : ''}\nTerakhir di tahap: ${esc(j.tahap)}. Tidak perlu apa-apa; jadwal berikutnya tetap jalan. Kalau berulang, lihat studio → Antrean → Proses → Mesin GitHub.`);
+  }
+}
+
 async function cronJam(env) {
-  await rapikanBot(env).catch(() => {});
+  await rapikanBot(env).catch(() => {}); await penjaga(env).catch((e) => console.warn('[penjaga]', e.message));
   const s = await setelan(env); const jam = sekarangWib().getUTCHours(); const hari = tanggalWib();
   // bersih-bersih gudang tiap jam 03.00 WIB
   if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await bersihGudang(env); }
