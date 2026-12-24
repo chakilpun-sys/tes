@@ -102,4 +102,11 @@ async function pindah(langkah) {
   }
   console.log('[pindah]', langkah, JSON.stringify(hasil)); return hasil;
 }
-module.exports = { TAG, periksa, privat, publik, daftar, simpan, ambil, simpanPeriksa, pindah };
+/** Hapus permanen video basi di gudang privat menurut daftar id. Batal seluruhnya bila ada satu saja yang masih di antrean. */
+async function hapusBasi(ids) {
+  const p = privat(); if (!p) throw new Error('GUDANG_TOKEN belum diisi'); if (!Array.isArray(ids) || !ids.length || ids.some((x) => !/^v\w{9,16}$/.test(x))) throw new Error('daftar id tidak sah');
+  const masih = []; for (const profil of ['senter', '3d']) { const r = await fetch(env('WORKER_URL').replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ jenis: 'rapikan', profil }) }); const j = r.ok ? await r.json().catch(() => ({})) : {}; if (!Array.isArray(j.sisa)) throw new Error('isi antrean tidak bisa dibaca, tidak ada yang dihapus'); masih.push(...j.sisa); }
+  const bentrok = ids.filter((x) => masih.includes(x)); if (bentrok.length) throw new Error('masih di antrean, tidak ada yang dihapus: ' + bentrok.join(', '));
+  let n = 0; for (const a of await daftar(p)) if (ids.includes(a.name.split('.')[0]) && (await buang(p, a.id))) n++; const h = { video: ids.length, berkas: n, sisa: (await daftar(p)).length }; console.log('[hapus basi]', JSON.stringify(h)); return h;
+}
+module.exports = { TAG, hapusBasi, periksa, privat, publik, daftar, simpan, ambil, simpanPeriksa, pindah };

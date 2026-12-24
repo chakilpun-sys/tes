@@ -127,3 +127,8 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Memindahkan video lama: setelan `{"pindahGudang":"salin"}`, periksa di studio, lalu `{"pindahGudang":"hapus"}` (hanya menghapus yang salinannya sama persis).
 - Uji: `node uji-worker/gudang.mjs`.
 - Uji posting satu akun tanpa menyentuh antrean: workflow Posting, `video_id` = `uji-video-<id video>`, `platform` = `{"facebook":false,"tiktok":false}`. YouTube selalu Pribadi, judulnya diawali [UJI]; hapus sendiri di YouTube Studio.
+
+## Irama narator Satir (v8.5, sejak 25 Des 2026)
+- Kecepatan bawaan 0,93 (dulu 1,08), jeda antar kalimat ±0,5 dtk, sebelum kalimat terakhir ±0,8 dtk. Diatur di `IRAMA_SATIR` dan `celahSatir` (`pipeline/produksi.js`); kecepatan juga di Setelan studio.
+- Kembali ke cara lama: hapus dua pemakaian itu dan kembalikan `tempo` ke 1,08 di `worker.js`, `produksi.js`, `ui/index.html`.
+- Kolom `versiNaskah` di keterangan video: v8.4 = irama lama, v8.5 = irama baru.
