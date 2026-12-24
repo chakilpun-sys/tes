@@ -1122,3 +1122,21 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Tetap menunggu pemilik**: perubahan besar ke `main`, menghapus, menyalakan akun/autopilot, mengubah tokoh/suara/gaya, layanan baru. Kalau menunggu jawaban, kerjakan yang lain dulu.
 - **Daftar 25 Des**: (a) Satir 06.00 pertama versi loop (prompt v8.6): catatan harus memuat "irama satir: ... tidak ada kata yang terpotong" dan "video berulang: ..." tanpa "PERLU DIDENGAR"; kalimat sebelum terakhir = pertanyaan buatan penulis, bukan cadangan; kalimat sambung + kalimat 1 wajar; lihat bingkai akhir dan awal; ukur kata/dtk dan durasi; bila jelek kabari pemilik sebelum 19.00 (cara kembali: `loop` di `PROFIL.satir`). (b) dua celah tombol bot + sembunyikan Revisi untuk video film. (c) filter Terposting. (d) episode kipas.
 - **Jadwal**: `trig_01NGDHs4mPNkxSEPxYQCSmwf` (tiap hari 06.37, 15.37, 21.37 WIB; dihapus sesudah 12 Jan). Menggantikan `trig_01EkZbJaLBHdLZ5Sv5SFuHTv` (dihapus, isinya pindah ke daftar (a)). Retensi Satir `trig_011bvauNTRvy8pLEDJ5FacHh` tetap 3 Jan 16.07, petunjuknya diperbarui untuk v8.6. Sesi baru yang mengambil alih: buat pengganti dulu, baru hapus yang ini.
+
+## 25 Des 2026 01.00 WIB — pembantu paralel (permintaan pemilik: "jangan sampai nganggur, kerja terus sampai limit, kerjakan semua yang bisa tanpa nunggu kuota yang lain")
+- **Disetujui pemilik**: pekerjaan berat dikerjakan pembantu Opus tingkat ekstra di dalam sesi ini, paralel; sesi utama untuk ngobrol, memeriksa hasil, menggabung, dan perbaikan kecil. Kalau tingkat ekstra tidak bisa dipakai: berhenti dan kabari pemilik, jangan diam-diam memakai yang lebih rendah. Alasannya: jatah Claude sedang dobel dan kedaluwarsa ±26 Des.
+- **Pembantu paralel** (folder `/home/user/kerja/<nama>`, cabang lokal `kerja/<nama>`, aturan di `/home/user/kerja/ATURAN.md`; hilang bila mesin diganti, jadi hasilnya digabung ke cabang kerja sesering mungkin):
+  1. `kipas`: gambar kipas yang bisa dibongkar + naskah film episode 3 (`gudang-kipas/contoh/film-kipas.json`).
+  2. `tempat`: kamar mandi, pos ronda, rumah Nenek, pasar; angkot dan mobil sebagai barang; keadaan (mati lampu, bocor, arisan, dst.); paket benda.
+  3. `perabot`: pemeriksa orang menembus perabot, dinding, orang lain, dan kamera di dalam benda.
+  4. `penulis`: penulis cerita keluarga otomatis + bank topik + pemeriksa naskah + Revisi untuk film.
+  5. `topik`: kalender musim, isi ulang ide keseharian, penulis solo dan series Sorot Misteri, setelan Porsi series.
+  6. `lebaran`: daftar ide hitung mundur Lebaran + naskah video minta maaf (teks saja).
+  7. `audit`: mencari kelemahan sistem yang akan jalan sendiri sesudah 12 Jan (hanya laporan dan uji).
+- **Dikerjakan sesi utama, v8.21.0, SUDAH diuji lokal, BELUM di `main`** (digabung sesudah Satir 06.00 selesai diperiksa):
+  - Bot mengirim SATU pesan per video: videonya + tombol yang cocok. Diterima otomatis = Tahan. Selain itu = Jelek, Revisi, Terima, disertai alasan bila ditolak pemeriksa. Dulu Satir hanya dikabari teks "buka studio".
+  - Terima di bot langsung masuk Siap tayang, juga bila akunnya belum aktif (tidak akan tayang sampai akun dinyalakan). Dulu harus disetujui dua kali.
+  - Salah tekan bisa dibalik di bot: Terima berganti jadi tombol Tahan, Tahan berganti jadi tombol Terima.
+  - Revisi disembunyikan dan ditolak untuk cerita keluarga dan Satir cerita, karena masih memanggil penulis lama.
+  - Terposting bisa diurutkan: Terbaru, Paling ramai, Paling lama ditonton, Paling cepat ditinggal. Yang angkanya belum ada selalu di bawah.
+  - Uji: antrean, auto 59, oauth, sorot 25, layar 66, kirim-tiktok lolos; keputusan antrean sama dengan versi lama di 3.054 langkah. BELUM dicoba dengan bot sungguhan.
