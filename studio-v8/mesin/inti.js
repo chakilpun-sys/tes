@@ -512,10 +512,10 @@
 
   // ---------------------------------------------------------------- render satu adegan
   function gambarAdegan(ctx, story, ad, t, frame, extra) {
-    const tAsli = t; if (ad.ulang) { ad = story.adegan[0]; t -= story.durasi; } // video berulang: adegan pertama diputar mundur dari detik 0, jadi ujungnya bersambung
+    const tAsli = t, ul = ad.ulang ? ad : null; if (ul) { ad = story.adegan[0]; t -= story.durasi; } // video berulang: adegan pertama diputar mundur dari detik 0, jadi ujungnya bersambung
     let lt = t - ad.mulai; const sat = (story.profil || 'satir') === 'satir';
     // Satir: bingkai pertama = gambar sampul di Facebook/YouTube, jadi adegan pertama mulai saat isinya sudah lengkap di layar
-    const dA = ad.selesai - ad.mulai; if (sat && ad._i === 0 && dA > 1.4) lt = 0.62 + lt * (dA - 0.62) / dA; if (t < 0) lt = Math.max(0.02, lt);
+    const dA = ad.selesai - ad.mulai; if (sat && ad._i === 0 && dA > 1.4) lt = 0.62 + lt * (dA - 0.62) / dA; if (ul) { const L0 = story.durasi - ul.mulai, d = Math.min(0.3, L0 * 0.3); lt = t < -d ? Math.max(0.02, 0.602 * (t + L0) / (L0 - d)) : lerp(0.602, 0.62, 1 + t / d); } // tokoh sudah selesai berjalan masuk sebelum sambungan, jadi posenya tidak berganti mendadak
     const fn = M.ADEGAN[ad.templat] || M.ADEGAN.lokasi;
     const env = {
       t, lt, frame, story, ad, dur: ad.selesai - ad.mulai,

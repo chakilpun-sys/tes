@@ -20,11 +20,17 @@ const ATURAN = `DUA kalimat penutup, urutannya tetap:
 
 /** Kalimat sambung yang sah: pendek, menggantung, bukan pertanyaan. */
 function sah(t) { const n = kataDari(t).length; return n >= 1 && n <= 5 && !/[.?!]/.test(String(t)); }
+/** Penulis kadang hanya menulis penutupnya di "sambungan" (24 Des 2026): ambil pertanyaan dan kalimat sambungnya dari sana. */
+function dariSambungan(naskah) {
+  const rapi = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim(), m = /^\s*([^?]{6,110}\?)\s*(.+)$/.exec(String(naskah.sambungan || '')); if (!m) return null;
+  const awal = rapi(naskah.kalimat[0].teks), w = kataDari(m[2]); for (let i = 1; i <= 5 && i < w.length; i++) if (awal.startsWith(rapi(w.slice(i, i + 3).join(' '))) && sah(w.slice(0, i).join(' '))) return { tanya: m[1].trim(), sambung: w.slice(0, i).join(' ').replace(/[,;:-]+$/, '') + ',' };
+  return null;
+}
 /** Pastikan naskah berakhir dengan pertanyaan (pancingan komentar, permintaan pemilik) lalu kalimat sambung. */
 function rapikan(naskah) {
-  const k = naskah.kalimat, z = k[k.length - 1], bersih = String(z.teks).trim().replace(/(\.{2,}|…|[,;:-])+$/, '').trim(), catatan = []; naskah.loop = true;
-  if (sah(bersih)) z.teks = bersih + ','; else { k.push({ teks: CADANGAN, tekan: [], adegan: z.adegan, arahan: {} }); catatan.push('kalimat sambung ditambahkan otomatis'); }
-  const q = k[k.length - 2]; if (!/\?\s*$/.test(q.teks)) { k.splice(k.length - 1, 0, { teks: TANYA, tekan: [], adegan: 'teks', arahan: { teksLayar: 'Siapa orangnya?' } }); catatan.push('PERIKSA: penulis lupa pertanyaan, dipakai pertanyaan cadangan'); }
+  const k = naskah.kalimat, z = k[k.length - 1], bersih = String(z.teks).trim().replace(/(\.{2,}|…|[,;:-])+$/, '').trim(), catatan = [], dr = dariSambungan(naskah); naskah.loop = true;
+  if (sah(bersih)) z.teks = bersih + ','; else { k.push({ teks: dr ? dr.sambung : CADANGAN, tekan: [], adegan: z.adegan, arahan: {} }); catatan.push(dr ? 'kalimat sambung diambil dari rancangan editor' : 'kalimat sambung ditambahkan otomatis'); }
+  const q = k[k.length - 2]; if (!/\?\s*$/.test(q.teks)) { k.splice(k.length - 1, 0, { teks: dr ? dr.tanya : TANYA, tekan: [], adegan: 'teks', arahan: { teksLayar: dr ? 'Jawab di komentar' : 'Siapa orangnya?' } }); catatan.push(dr ? 'pertanyaan diambil dari rancangan editor' : 'PERIKSA: penulis lupa pertanyaan, dipakai pertanyaan cadangan'); }
   return catatan;
 }
 

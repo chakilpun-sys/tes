@@ -185,7 +185,7 @@ TUGASMU sebagai editor kepala dan sutradara:
 6. ${PUTAR.ATURAN}
    Tulis gabungannya (pertanyaan + kalimat sambung + kalimat 1) di "sambungan", baca keras-keras, dan ganti kata sambungnya kalau terdengar janggal. Kalimat sambung tidak perlu adegan baru; adegan pertanyaan mengajak penonton menjawab (tokoh menunjuk atau menatap penonton).` : ''}
 Jawab HANYA JSON dengan bentuk persis seperti ini:
-${pakaiLoop(setelan) ? CONTOH_JSON.replace('"kalimat": [', '"sambungan": "pertanyaan + kalimat sambung + kalimat 1",\n  "kalimat": [') : CONTOH_JSON}`;
+${pakaiLoop(setelan) ? CONTOH_JSON.replace('"kalimat": [', '"sambungan": "pertanyaan + kalimat sambung + kalimat 1",\n  "kalimat": [').replace(/ \} \}\n  \]\n\}$/, ' } },\n    { "teks": "pertanyaan ke penonton?", "tekan": ["satu kata"], "adegan": "teks", "arahan": { "teksLayar": "maks 5 kata" } },\n    { "teks": "kalimat sambung,", "adegan": "teks", "arahan": {} }\n  ]\n}') + '\nDua butir terakhir di "kalimat" WAJIB pertanyaan lalu kalimat sambung, jangan hanya ditulis di "sambungan".' : CONTOH_JSON}`;
   const r = await buatTeks(prompt, { json: true, suhu: 0.7, maks: 8192 });
   const n = r.json || {};
   if (!Array.isArray(n.kalimat) || n.kalimat.length < 4) throw new Error('Sutradara mengembalikan naskah tidak lengkap');
