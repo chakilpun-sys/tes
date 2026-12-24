@@ -8,6 +8,6 @@ if ! command -v ffmpeg >/dev/null; then
 fi
 if ! command -v ffmpeg >/dev/null; then
   pip install --quiet --disable-pip-version-check imageio-ffmpeg==0.8.2 || pip install --quiet --break-system-packages imageio-ffmpeg==0.8.2
-  sudo ln -sf "$(python3 -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
+  sudo ln -sf "$(env -u IMAGEIO_FFMPEG_EXE python3 -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /usr/local/bin/ffmpeg
 fi
 ffmpeg -version | head -1

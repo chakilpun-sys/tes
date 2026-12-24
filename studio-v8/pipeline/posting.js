@@ -87,6 +87,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     const r = await fetch(process.env.WORKER_URL.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': process.env.HOOK_SECRET || '' }, body: JSON.stringify({ ...JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'stok', id + '.json'), 'utf8')), jenis: 'rapikan' }) });
     const j = await r.json().catch(() => ({})); console.log('rapikan:', r.status, JSON.stringify(j)); process.exitCode = r.ok && j.sisa ? 0 : 1; return;
   }
+  if (id === 'pindah-salin') { await gudang.pindah('salin'); return; } // menyalin video lama ke gudang privat; tidak menghapus dan tidak memposting
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
