@@ -998,3 +998,22 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji posting Sorot Misteri** (run 51606433989): BERHASIL ke YouTube sebagai Pribadi, videonya dibaca dari repo privat; Facebook dimatikan. `cek-akun`: ketiga akun YouTube dan Facebook tersambung baik. Kabar bot untuk uji sekarang tertulis UJI (cabang).
 - **Naskah stok** Senter dan film disalin ke `studio-gudang`; yang di repo `tes` belum dihapus.
 - **Draf episode 3** (Bapak, pencerita kipas): `studio-gudang/contoh/film-kipas.draf.md`. Perlu bahan baru di mesin: kipas terbongkar, baut, colokan, kabel, kepala kipas jatuh.
+
+## 24 Des 2026 22.00–22.40 WIB — Kue Ibu versi Karin jadi; irama Satir diperlambat; berkas basi dihapus
+- **Izin pemilik 21.55**: perbaikan digabung ke `main` (4f2b3c8, Worker v8.20.1) dan 16 video uji lama Senter keluar dari daftar. Antrean: Sorot Misteri 11, Pojok Bersuara 3 (sandal `v2612241939j6q`, Kue Ibu lama `v2612240705gdu`, Kue Ibu baru `v2612242140664`).
+- **Izin pemilik 21.59, dihapus PERMANEN**: 147 salinan publik (sidik jarinya sama dengan yang privat) dan 36 video basi (108 berkas) di gudang privat. Sisa: publik 57 berkas (Satir), privat 14 video, semuanya lengkap. Video uji [UJI] Dua Ketukan sudah dihapus pemilik dari YouTube.
+- **Kue Ibu versi Karin** run 51605702729: 88,0 dtk, 43 potongan, -14,0 LUFS, 40/40 batas terkunci, tidak ada kata terpotong, subtitle tengah selisih 0,03 dtk; tiap potongan dilihat. MENUNGGU penilaian. Render 45 menit (dulu 37; batas 90).
+- **Pemilik: narator Satir terlalu ngebut** ("eh, apa tadi"). Terukur: Satir 2,74 kata/dtk, Karin 1,9, Kacaurus 1,85. Sebab: suara dipercepat 8% DAN jeda antar kalimat dipotong dari ±0,5 jadi 0,16 dtk. Pemilik memilih contoh ke-3 (paling pelan). **Satir v8.5**: tempo 0,93, jeda ±0,5, sebelum kalimat terakhir ±0,8, waktu kata dari pengenal suara, jeda hanya di hening asli. Uji 10 rekaman lama: 0 kata terpotong. Digabung (b91fddd, Worker v8.20.2), dipakai mulai produksi 25 Des 06.00.
+- **Pembanding retensi 3 Jan**: bedakan v8.4 (irama lama) dan v8.5 (irama baru).
+- **Satir akan dipoles** (pemilik setuju 22.20): dari daftar sindiran jadi satu cerita yang berjalan; efek perpindahan yang punya arti (pindah waktu/tempat = geser + wus di jeda; tempat sama = kamera mendekat; sebelum punchline = musik berhenti + satu bunyi), bukan acak. Dibuat SATU video contoh dulu, Satir harian tidak berubah sampai diterima. Naskah: `studio-gudang/contoh/satir-sabun.draf.md`.
+
+### Serah terima (baca ini dulu di sesi baru; menggantikan yang 20.55)
+**Keadaan**: `main` = cabang `fitur/pojok-cerita` = Worker v8.20.2. Gudang privat menyala. Autopilot Senter/Karin dan kedua akun MATI. Batas mandiri 12 Jan 2027. Naskah baru ditaruh di repo privat `studio-gudang` (perlu ditambahkan ke sesi).
+**Jadwal**: retensi Satir `trig_01HLTqjnCrTwXQ2yFnSH4eyU` (3 Jan 2027 16.07) milik sesi ini; sesi baru membuat pengganti dulu lalu menghapus yang lama. Jangan menyentuh jadwal Petualangan Pintar.
+**Langkah pertama**: periksa produksi Satir 25 Des 06.00 (yang pertama memakai irama baru): catatannya harus ada "irama satir: ... tidak ada kata yang terpotong", lalu ukur kecepatannya.
+**Menunggu pemilik**: penilaian Kue Ibu baru (bila diterima, `v2612240705gdu` dikeluarkan dari daftar); suara Adik kiriman pertama atau kedua; rekaman hujan (tidak mendesak); verifikasi 2 langkah Google. Tombol Revisi untuk cerita film JANGAN dipakai.
+**Berikutnya, berurutan**:
+1. Contoh Satir gaya baru "Cuma Mau Beli Sabun" (sudah disetujui dibuat; kirim ke Telegram, jangan mengubah Satir harian).
+2. Senter tayang 29 Des 21.00: uji posting Pribadi sudah LOLOS, 11 video siap; pemilik yang menyalakan akunnya.
+3. Episode Karin ke-3 "Gini Doang Mah Gampang" (`studio-gudang/contoh/film-kipas.draf.md`), lalu penulis otomatis cerita film dan tombol Revisi.
+4. Hapus naskah stok dari `tes` (salinannya sudah di `studio-gudang`); pemisahan mesin/produk/wadah; sisanya di serah terima 19.10. Cadangan produksi lama di Actions (publik) hilang sendiri paling lambat 31 Des.
