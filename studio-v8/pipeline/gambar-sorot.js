@@ -36,7 +36,7 @@ const KARTU = {
     buat(k) { const e = [[1, 1.12], [1.1, 1.22], [1.3, 1.5]][k.dekat]; return { gambar: 'hadap', o: { siapa: k.siapa, ...(k.raut === 'senyum' ? { senyum: 1 } : k.raut === 'sedih' ? { sedih: 1 } : k.raut === 'terpejam' ? { mata: 0 } : {}) }, kam: [[540, 850, e[0]], [540, 820, e[1]]] }; } },
   orang: { ket: 'satu orang seluruh badan di suatu tempat: berjalan, berdiri, membungkuk mengambil sesuatu', isi: { siapa: ORANG, tempat: Object.keys(TEMPAT), gerak: ['berdiri', 'jalan', 'membungkuk', 'mengulur'] },
     buat(k) { const T = TEMPAT[k.tempat], s = T.s * (KECIL.includes(k.siapa) ? 1.12 : 1), lr = /^lorong/.test(k.tempat), jl = k.gerak === 'jalan', x = lr ? 540 : jl ? 330 : 520; return pg(k.tempat, [{ siapa: k.siapa, x, y: lr && jl ? 1290 : T.y, s, pose: { jalan: 'jalan', membungkuk: 'menunduk', mengulur: 'mengulur' }[k.gerak] || 'berdiri', ...(jl ? { x2: lr ? 540 : 600, laju: 3.4, ...(lr ? { y2: 1400 } : {}) } : {}) }], {}, { sorot: lr ? [[540, 860, 400], [540, 900, 400]] : k.tempat === 'halaman' ? [[jl ? 440 : 520, 940, 410], [jl ? 600 : 520, 940, 410]] : k.tempat === 'ruang_makan' ? [[jl ? 380 : 520, 800, 410], [jl ? 580 : 520, 800, 410]] : [[jl ? 400 : 520, 720, 410], [jl ? 580 : 520, 720, 420]] }); } },
-  sosok: { ket: 'sosok gelap tanpa wajah berdiri di suatu tempat (yang janggal, belum jelas siapa)', isi: { siapa: ORANG.filter((x) => x !== 'aku'), tempat: Object.keys(TEMPAT) }, kata: /\b(dia|dia itu|sosok|ada yang|berdiri|seseorang|bayangan|yang di)\b/i, dekat: 1,
+  sosok: { ket: 'sosok gelap tanpa wajah berdiri di suatu tempat (yang janggal, belum jelas siapa)', isi: { siapa: ORANG.filter((x) => x !== 'aku'), tempat: Object.keys(TEMPAT).filter((x) => x !== 'lorong_gelap') }, kata: /\b(dia|dia itu|sosok|ada yang|berdiri|seseorang|bayangan|yang di)\b/i, dekat: 1,
     buat(k) { const T = TEMPAT[k.tempat], lr = /^lorong/.test(k.tempat); return pg(k.tempat, [{ siapa: k.siapa, x: 540, y: lr ? 1040 : T.y, s: (lr ? 0.98 : T.s) * (KECIL.includes(k.siapa) ? 1.15 : 1), pose: 'miring', dia: 1, kiri: 1 }], {}, { kam: lr ? [[540, 860, 1.05 + k.dekat * 0.3], [540, 800, 1.45 + k.dekat * 0.3]] : [[540, 880, 1 + k.dekat * 0.2], [540, 800, 1.15 + k.dekat * 0.3]], sorot: lr ? [[540, 800, 300], [540, 780, 260]] : [[540, 780, 400], [540, 740, 360]] }); } },
   berdua: { ket: 'aku dan satu orang lain berdiri berhadapan, bicara atau bergandengan', isi: { siapa: ORANG.filter((x) => x !== 'aku'), tempat: ['kamar', 'ruang_makan', 'dapur', 'halaman'], senyum: [false, true] }, kata: /\b(kami|berdua|kubilang|bilang|katanya|tanya|kutanya|sama|menarik|kutarik|jawab|cerita|kasih|kuantar|antar)\b/i,
     buat(k) { const T = TEMPAT[k.tempat]; return pg(k.tempat, [{ siapa: 'aku', x: 310, y: T.y, s: T.s, pose: 'gandeng' }, { siapa: k.siapa, x: KECIL.includes(k.siapa) ? 740 : 785, y: T.y, s: T.s * (KECIL.includes(k.siapa) ? 1.12 : 1), pose: 'gandeng', kiri: 1, ...(k.senyum ? { senyum: 1 } : {}) }], {}, { sorot: k.tempat === 'halaman' ? [[540, 900, 440], [540, 900, 440]] : [[540, 760, 430], [540, 760, 440]] }); } },
@@ -60,7 +60,7 @@ const KARTU = {
     buat(k) { return { gambar: 'dua_kasur', o: { isi: { tidur: 'adik', kosong: 'kosong', duduk: 'duduk', selimut: 'tutup' }[k.isi], ...(k.siapa !== 'adik' ? { siapa: k.siapa } : {}), aku: k.isi === 'duduk' ? 2 : 1, ...(k.isi === 'duduk' && k.dekat ? { toleh: 1 } : {}) }, ...(k.dekat ? { kam: [[590, 800, 1.5], [590, 790, 1.8]], sorot: [[590, 830, 260], [590, 820, 230]] } : {}) }; } },
   turun_kasur: { ket: 'sepasang kaki gelap turun dari kasur ke lantai', isi: { gelap: [true, false] }, kata: /\b(turun|kaki\w*|langkah\w*|menapak|lantai|berjalan|jalan)\b/i,
     buat(k) { return { gambar: 'kaki_turun', o: k.gelap ? { dia: 1 } : {} }; } },
-  di_samping_kasur: { ket: 'puncak: sosok gelap berdiri tepat di samping kasurku', isi: { siapa: ORANG.filter((x) => x !== 'aku') }, kata: /\b(samping\w*|sebelah\w*|berdiri|berhenti|mendekat|di depanku|menunggu)\b/i, puncak: 1,
+  di_samping_kasur: { ket: 'puncak: sosok gelap berdiri tepat di samping kasurku', isi: { siapa: ['adik', 'ibu', 'kakak', 'bapak', 'istri', 'nenek'] }, kata: /\b(samping\w*|sebelah\w*|berdiri|berhenti|mendekat|di depanku|menunggu)\b/i, puncak: 1,
     buat(k) { return { gambar: 'di_samping', o: k.siapa === 'adik' ? {} : { siapa: k.siapa } }; } },
   sosok_di_pintu: { ket: 'puncak: sosok gelap berdiri di ambang pintu kamar yang terbuka', isi: { siapa: ORANG.filter((x) => x !== 'aku') }, kata: /\b(pintu\w*|kamar\w*|memanggil|panggil|berdiri|ada yang|masuk|datang|suara\w*)\b|^[A-Z]{3,}:/, puncak: 1, dekat: 1,
     buat(k) { return pg('kamar', [{ siapa: k.siapa, x: 900, y: 1010, s: KECIL.includes(k.siapa) ? 1.2 : 1.0, pose: 'miring', dia: 1, kiri: 1 }], { pintu: 'buka' }, { kam: k.dekat ? [[840, 740, 2.0], [890, 700, 2.5]] : [[840, 740, 1.4], [890, 720, 1.9]], sorot: [[880, 720, 300], [892, 710, 250]] }); } },
@@ -121,4 +121,102 @@ const KARTU = {
   kursi_di_halaman: { ket: 'kursi kosong di halaman malam, diam atau bergeser sendiri', isi: { gerak: ['diam', 'bergeser'] }, kata: /\b(kursi\w*|halaman|bergeser|teras)\b/i,
     buat(k) { return pg('halaman', [{ prop: 'kursi', x: 640, y: 1330, s: 1.35, ...(k.gerak === 'bergeser' ? { geser: 80 } : {}) }], {}, { kam: [[600, 1000, 1.15], [660, 1020, 1.45]], sorot: [[640, 1130, 300], [700, 1130, 260]] }); } }
 };
-module.exports = { KARTU, TEMPAT, ORANG, SEBUT, siapaDi, penutur, tempatSah, pg };
+
+// ---------------------------------------------------------------- daftar untuk penulis
+const isiTeks = (k) => Object.entries(k.isi).map(([f, v]) => `${f}: ${Array.isArray(v) ? v.map(String).join('|') : v}`).concat(k.dekat ? [`dekat: 0..${k.dekat}`] : []).join('; ');
+const menu = () => Object.entries(KARTU).map(([n, k]) => `- ${n}: ${k.ket}${isiTeks(k) ? ` {${isiTeks(k)}}` : ''}`).join('\n');
+
+// ---------------------------------------------------------------- pemeriksa dan pengganti
+const ANGKA = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11, 'dua belas': 12 };
+const pukul = (t) => { const m = String(t).toLowerCase().match(/\b(?:jam|pukul)\s+(dua belas|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)\b/); return m ? ANGKA[m[1]] : 0; };
+const polos = (t) => String(t).replace(/^[A-Z]{3,12}\s*:\s*/, '');
+const kataIsi = (t) => new Set(polos(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter((w) => w.length > 2));
+const nama = (o) => ({ aku: 'Aku', adik: 'Adik', ibu: 'Ibu', kakak: 'Kakak', bapak: 'Bapak', anak: 'Anak', istri: 'Istri', nenek: 'Nenek' }[o] || 'Ibu');
+/** Isi pesan di layar ponsel diambil dari kalimatnya sendiri: bagian sesudah koma pertama, tanpa titik. */
+function pesanDari(t) { const s = polos(t).replace(/[.!?…]+$/, ''), i = s.search(/[,:]/), x = (i > 0 && i < s.length - 6 ? s.slice(i + 1) : s).trim(); const p = x.split(/\s+/).slice(0, 11).join(' '); return p.charAt(0).toUpperCase() + p.slice(1); }
+const tanda = (p) => p.kartu + '|' + Object.keys((KARTU[p.kartu] || { isi: {} }).isi).map((f) => p[f]).join(',') + '|' + (p.dekat || 0);
+
+/** Lengkapi dan rapikan satu pilihan: nilai di luar daftar diganti bawaan; orangnya mengikuti kalimat bila pilihannya tidak masuk akal. */
+function rapikan(p, i, kal, ops) {
+  const K = KARTU[p.kartu], h = { kartu: p.kartu, dekat: Math.max(0, Math.min(K.dekat || 0, Math.round(Number(p.dekat) || 0))) }, disebut = siapaDi(kal[i]), ucap = penutur(kal[i]), dekat = [ucap, ...disebut, ...(i ? [penutur(kal[i - 1]), ...siapaDi(kal[i - 1])] : []), ops.tokoh].filter(Boolean);
+  for (const [f, v] of Object.entries(K.isi)) {
+    if (f === 'tempat') h.tempat = v.includes(p.tempat) ? p.tempat : v.includes(ops.tempat) ? ops.tempat : v[0];
+    else if (f === 'siapa') h.siapa = v.includes(p.siapa) ? p.siapa : dekat.find((x) => v.includes(x)) || v[0];
+    else if (f === 'dari') { const d = String(p.dari || '').replace(/[^\p{L} ]/gu, '').trim(); h.dari = d && d.length <= 14 ? d.charAt(0).toUpperCase() + d.slice(1) : nama(dekat.find((x) => x !== 'aku') || 'ibu'); }
+    else if (f === 'pesan') { const d = String(p.pesan || '').replace(/[<>{}\[\]"]/g, '').replace(/[.]+$/, '').trim(), A = kataIsi(d), B = kataIsi(kal.slice(Math.max(0, i - 1), i + 2).join(' ')); let n = 0; A.forEach((w) => { if (B.has(w)) n++; }); h.pesan = d && d.split(/\s+/).length <= 12 && d.length <= 70 && A.size && n / A.size >= 0.5 ? d.charAt(0).toUpperCase() + d.slice(1) : pesanDari(kal[i]); }
+    else if (f === 'pukul') h.pukul = pukul(kal[i]) || (v.includes(Number(p.pukul)) ? Number(p.pukul) : v[0]);
+    else h[f] = v.includes(p[f]) ? p[f] : v[0];
+  }
+  return h;
+}
+/** Kenapa kartu ini tidak cocok dengan kalimatnya ('' = cocok). */
+function janggal(p, i, kal) {
+  const K = KARTU[p.kartu], t = kal[i], lalu = i ? kal[i - 1] : '';
+  if (K.kata && !K.kata.test(t) && !K.kata.test(polos(t)) && !(i && K.kata.test(polos(lalu)))) return `${p.kartu} tidak disebut di kalimatnya`;
+  if (K.puncak && i < kal.length * 0.4) return `${p.kartu} terlalu awal`;
+  if (p.siapa && p.siapa !== 'aku') { // orang di gambar harus orang yang sedang dibicarakan (tiga kalimat terakhir)
+    const S = new Set(); for (let j = i; j >= Math.max(0, i - 3); j--) { siapaDi(kal[j]).forEach((x) => S.add(x)); if (penutur(kal[j])) S.add(penutur(kal[j])); }
+    if (S.size && !S.has(p.siapa)) return `gambar ${p.siapa}, padahal yang dibicarakan ${[...S].join('/')}`;
+  }
+  const kini = siapaDi(t); if (p.siapa === 'aku' && kini.length && !/\b(aku|kami|ku\w+|\w+ku)\b/i.test(polos(t).replace(/\b(adik|ibu|kakak|bapak|ayah|anak|istri|nenek|suami|kakek|teman)ku\b/gi, '')) && !penutur(t)) return `kalimatnya tentang ${kini[0]}, gambarnya aku`;
+  return '';
+}
+
+/** Kartu cadangan dari kata-kata kalimatnya; beberapa calon berurutan, dipakai yang pertama belum sama dengan gambar sebelumnya. */
+function calon(i, kal, ops) {
+  const t = kal[i], s = polos(t), lalu = i ? kal[i - 1] : '', u = penutur(t), S = siapaDi(t), akhir = i >= kal.length * 0.55, dia = u || S.find((x) => x !== 'aku') || '', org = dia || ops.tokoh || 'ibu', ada = (re) => re.test(s), tp = ops.tempat && KARTU.orang.isi.tempat.includes(ops.tempat) ? ops.tempat : 'kamar', C = [], tambah = (kartu, x = {}) => C.push({ kartu, ...x });
+  const telp = /\b(telepon\w*|menelepon|ditelepon|diangkat|kuangkat|ponsel\w*|suaranya)\b/i;
+  if (u) { if (telp.test(polos(lalu)) || (i > 1 && telp.test(polos(kal[i - 2])))) tambah('ponsel_telepon', { keadaan: 'bicara', dari: nama(u), dekat: 1 }); if (/jendela|kaca|gorden|tirai/i.test(lalu)) tambah('jendela', { keadaan: 'terlihat', siapa: u, dekat: 1 }); if (akhir && /pintu|kamar|dalam|luar|belakang|memanggil/i.test(lalu)) { tambah('sosok_di_pintu', { siapa: u }); tambah('lubang_kunci'); } if (KARTU.hadap.isi.siapa.includes(u)) { tambah('hadap', { siapa: u }); tambah('hadap', { siapa: u, dekat: 1 }); tambah('hadap', { siapa: u, dekat: 2 }); } }
+  if (ada(/\b(telepon\w*|menelepon|ditelepon|bergetar|berdering)\b/i)) tambah('ponsel_telepon', { keadaan: 'masuk', dari: nama(org) });
+  if (ada(/\b(pesan\w*|kirim\w*|mengirim|chat)\b/i)) tambah('ponsel_pesan', { dari: nama(org) });
+  if (ada(/\b(klakson\w*|motor\w*|helm\w*)\b/i)) tambah('motor_di_pagar'); if (ada(/\bpagar\w*\b/i)) { tambah('motor_di_pagar', { keadaan: 'membuka' }); tambah('pagar_kosong'); }
+  if (ada(/\b(jendela\w*|kaca|gorden\w*|tirai\w*)\b/i)) { tambah('jendela', { keadaan: akhir ? 'sosok' : 'tirai', siapa: org }); tambah('jendela', { keadaan: 'kosong' }); }
+  if (ada(/\bketuk\w*|mengetuk|diketuk\b/i)) { if (ada(/dinding|tembok/i)) tambah('ketukan_dinding'); if (ada(/pintu/i)) tambah('bawah_pintu'); tambah('mengetuk', { siapa: org }); tambah('ketukan_dinding'); }
+  if (ada(/mati lampu|lampu\w*.*(mati|padam)|padam|kumatikan|dimatikan/i)) tambah('lampu_padam');
+  if (ada(/\bpeluk|memeluk|kupeluk/i) && org === 'ibu') tambah('peluk_ibu'); if (ada(/gendong/i)) tambah('gendong'); if (ada(/\bleher/i)) tambah('tangan_di_leher', { keadaan: akhir ? 'kuat' : 'biasa' });
+  if (ada(/sendok|menyuap/i)) tambah('tangan_makan', { siapa: org }); if (ada(/\bkursi/i)) tambah('kursi', { gerak: ada(/bergeser|bergerak/i) ? 'bergeser' : 'diam' });
+  if (ada(/\b(piring\w*|nasi\w*|lauk\w*|telur\w*)\b/i)) { tambah('piring', { isi: ada(/kosong|habis|bersih/i) ? 'kosong' : 'penuh' }); tambah('meja_makan', { piring: ada(/tiga/i) ? 3 : ada(/satu|sepiring/i) ? 1 : 2 }); }
+  if (ada(/\b(masak\w*|memasak|goreng\w*|menggoreng|kompor|merebus|bikin (teh|kopi|sarapan))\b/i)) tambah('masak', { siapa: S.length ? org : /\baku|ku\w+/i.test(s) ? 'aku' : org });
+  if (ada(/setrika/i)) tambah('setrika', { siapa: org }); if (ada(/\bsofa\b/i)) tambah('sofa', { siapa: org }); if (ada(/berjejer|menghitung/i)) tambah('tidur_berjejer', { keadaan: ada(/hitung/i) ? 'hitung' : 'biasa' });
+  if (ada(/ujung baju|bajuku/i)) tambah('ujung_baju', { keadaan: ada(/tarik/i) ? 'menarik' : 'pegang', siapa: org });
+  if (akhir && ada(/telinga|berbisik|bisik/i)) { tambah('di_telingaku'); tambah('lubang_kunci'); } if (akhir && ada(/samping|sebelahku|di depanku/i)) tambah('di_samping_kasur', { siapa: org });
+  if (ada(/meninggal|almarhum|sudah tidak ada|sudah tiada/i)) { if (dia === 'bapak' || (!dia && ops.tokoh === 'bapak')) tambah('foto'); tambah('kasur_kosong', { keadaan: 'rapi' }); }
+  if (ada(/\b(langkah\w*|kaki\w*)\b/i)) { tambah('bawah_pintu'); tambah('turun_kasur'); } if (ada(/intip|celah|kudengar/i)) tambah('mengintip');
+  if (ada(/\b(tidur\w*|kasur\w*|selimut\w*|merem|kebangun|terbangun|bantal\w*)\b/i)) { if (dia) { tambah('berbaring', { siapa: dia, mata: ada(/bangun|melek|belum/i) ? 'melek' : 'terpejam' }); tambah('kasur_sebelah', { isi: ada(/kosong/i) ? 'kosong' : 'tidur', siapa: dia }); } tambah('aku_berbaring', { mata: ada(/pura|merem|kututup|tidur lagi/i) ? 'terpejam' : 'melek' }); if (ada(/kosong/i)) tambah('kasur_kosong'); }
+  if (ada(/\bpintu\w*|\bkamar\w*/i)) { tambah('pintu', { keadaan: ada(/tutup|kunci/i) ? 'tertutup' : 'terbuka' }); if (/\baku|ku\w+/i.test(s)) tambah('mengintip'); }
+  if (ada(/\b(tangan\w*|pegang\w*|kupegang|genggam\w*|jari\w*)\b/i)) tambah('genggam', { siapa: org }); if (ada(/\bfoto\w*/i)) tambah('foto');
+  if (ada(/\bteras|duduk di depan/i) && dia) tambah('duduk_di_teras', { siapa: dia }); if (pukul(s) || ada(/tengah malam/i)) tambah('jam');
+  if (dia) { if (ada(/\b(kubilang|bilang|katanya|tanya|kami|berdua)\b/i)) tambah('berdua', { siapa: dia, tempat: tp }); if (KARTU.wajah.isi.siapa.includes(dia)) tambah('wajah', { siapa: dia, tempat: tp, senyum: ada(/senyum|ketawa|tertawa/i) }); else tambah('hadap', { siapa: dia, raut: ada(/senyum|ketawa|tertawa/i) ? 'senyum' : ada(/nangis|sedih/i) ? 'sedih' : 'biasa' }); tambah('orang', { siapa: dia, tempat: tp, gerak: ada(/jalan|pergi|datang|pulang|masuk|keluar/i) ? 'jalan' : 'berdiri' }); }
+  if (akhir && !dia && ada(/\b(dia|ada yang|suara\w*)\b/i)) tambah('sosok_di_pintu', { siapa: org });
+  if (ada(/\b(jalan|keluar|masuk|lari|pergi|pulang|turun|mundur|naik|ke )/i)) tambah('orang', { siapa: 'aku', tempat: tp, gerak: 'jalan' });
+  tambah('wajah', { siapa: 'aku', tempat: tp }); tambah('wajah', { siapa: 'aku', tempat: tp, dekat: 1, mata: 'melirik' }); tambah('orang', { siapa: 'aku', tempat: tp, gerak: 'berdiri' }); tambah('wajah', { siapa: 'aku', tempat: tp, dekat: 2 }); tambah('orang', { siapa: 'aku', tempat: 'lorong', gerak: 'jalan' });
+  return C;
+}
+
+/** Cahaya: hangat di awal, dingin sesudahnya, merah hanya di puncak (paling banyak 4, tidak sebelum 45% cerita). Kalimat terakhir selalu merah atau hangat pilihan penulis. */
+function cahaya(pilihan, n) {
+  let m = 0; const h = pilihan.map((p, i) => { let c = ['hangat', 'dingin', 'merah'].includes(p.cahaya) ? p.cahaya : ''; if (c === 'merah' && i < n * 0.45) c = 'dingin'; if (!c) c = i < Math.max(3, Math.round(n * 0.3)) ? 'hangat' : KARTU[p.kartu].puncak && i > n * 0.6 ? 'merah' : 'dingin'; return c; });
+  for (let i = n - 1; i >= 0; i--) if (h[i] === 'merah' && ++m > 4) h[i] = 'dingin';
+  if (!h.includes('merah')) h[n - 1] = 'merah'; if (h.every((c) => c !== 'hangat')) { h[0] = 'hangat'; if (n > 2) h[1] = 'hangat'; }
+  return h;
+}
+
+/**
+ * pilihan = daftar dari penulis (boleh kurang, rusak, atau kosong); kalimat = teks naskah; ops = { tempat, tokoh }.
+ * Kembali { adegan (siap dipakai naskah-manual.dariTeks), pilihan, diganti: ['3: alasan', …] }.
+ */
+function susun(pilihan, kalimat, ops = {}) {
+  const P = Array.isArray(pilihan) ? pilihan : [], hasil = [], diganti = []; let akuWajah = 0;
+  const deret = (k) => { let n = 0; for (let j = hasil.length - 1; j >= 0 && hasil[j].kartu === k; j--) n++; return n; };
+  const boleh = (p, i) => { if (hasil.some((q, j) => j >= i - 1 && tanda(q) === tanda(p))) return 'gambar sama berturut-turut'; if (deret(p.kartu) >= 3) return 'kartu yang sama lebih dari tiga kali berturut-turut'; if (p.kartu === 'wajah' && p.siapa === 'aku' && akuWajah >= 5) return 'wajah aku terlalu sering'; return ''; };
+  kalimat.forEach((t, i) => {
+    let q = P[i] && typeof P[i] === 'object' && KARTU[P[i].kartu] ? { ...P[i] } : null, sebab = q ? '' : 'tidak ada kartu yang sah';
+    if (q) { let r = rapikan(q, i, kalimat, ops); sebab = janggal(r, i, kalimat); if (!sebab) { sebab = boleh(r, i); while (sebab === 'gambar sama berturut-turut' && r.dekat < (KARTU[r.kartu].dekat || 0)) { r = { ...r, dekat: r.dekat + 1 }; sebab = boleh(r, i); } } q = { ...r, cahaya: q.cahaya, kedip: q.kedip === true }; }
+    if (sebab) { const lama = P[i]; diganti.push(`${i + 1}: ${sebab}`); q = calon(i, kalimat, ops).map((c) => ({ ...rapikan(c, i, kalimat, ops) })).find((c) => !janggal(c, i, kalimat) && !boleh(c, i)) || calon(i, kalimat, ops).map((c) => rapikan(c, i, kalimat, ops)).find((c) => !boleh(c, i)) || rapikan({ kartu: 'wajah', siapa: 'aku', dekat: i % 3 }, i, kalimat, ops); q.cahaya = lama && lama.cahaya; }
+    if (q.kartu === 'wajah' && q.siapa === 'aku') akuWajah++; hasil.push(q);
+  });
+  const c = cahaya(hasil, kalimat.length); let kedip = 0;
+  const adegan = hasil.map((p, i) => { const { gambar, o, ...sisa } = KARTU[p.kartu].buat(p), kd = c[i] === 'merah' && (p.kedip || (KARTU[p.kartu].puncak && !kedip)) && kedip < 2; if (kd) kedip++; return { gambar, cahaya: c[i], o, ...sisa, ...(kd ? { kedip: true } : {}) }; });
+  return { adegan, pilihan: hasil, diganti };
+}
+module.exports = { KARTU, TEMPAT, ORANG, menu, susun, calon, siapaDi, penutur, polos, tanda, pukul };
