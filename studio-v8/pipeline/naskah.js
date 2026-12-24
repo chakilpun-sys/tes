@@ -8,7 +8,7 @@
 'use strict';
 const { buatTeks } = require('./gemini');
 
-const VERSI_PROMPT = 'v8.4';
+const VERSI_PROMPT = 'v8.5'; // v8.5 = naskah v8.4 + narator lebih pelan dan berjeda (24 Des 2026); dibedakan supaya retensinya bisa dibandingkan
 // Retensi YouTube 23 Des 2026 (8 video): penonton paling banyak pergi di detik 4-9 (kalimat 2-3 yang dulu wajib fakta), video ±23 dtk ditonton 98%. Maka: kalimat 2 = kejutan, durasi 22-25 dtk (±65 kata).
 const KATA_SATIR = 65;
 const kataSatir = (s = {}) => Number(s.targetKata) || KATA_SATIR;

@@ -216,7 +216,7 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
     <h2><span class="isi">🎙 Suara & naskah</span></h2>
     <div class="kartu">
       <label class="f"><span>Suara narator</span><select id="sSuara"></select></label>
-      <label class="f"><span>Kecepatan bicara <em id="vTempo"></em></span><input type="range" id="sTempo" min="0.95" max="1.25" step="0.01"></label>
+      <label class="f"><span>Kecepatan bicara <em id="vTempo"></em></span><input type="range" id="sTempo" min="0.85" max="1.25" step="0.01"></label>
       <label class="f"><span>Panjang naskah <em id="vKata"></em></span><input type="range" id="sKata" min="55" max="105" step="5"></label>
       <label class="f"><span>Suasana musik</span><select id="sSuasana">
         <option value="auto">Otomatis (dipilih AI sesuai naskah)</option>
@@ -708,7 +708,7 @@ $('#bContoh').onclick = async () => {
 };
 
 // ---------- tombol ↺ kembali ke nilai bawaan (muncul hanya kalau slider bergeser)
-const BAWAAN = { sTempo: [1.08, (v) => '×' + v.toFixed(2)], sKata: [65, (v) => v + ' kata'], sBgm2: [0.3, (v) => Math.round(v * 100) + '%'] };
+const BAWAAN = { sTempo: [0.93, (v) => '×' + v.toFixed(2)], sKata: [65, (v) => v + ' kata'], sBgm2: [0.3, (v) => Math.round(v * 100) + '%'] };
 for (const [id, [nilai, fmt]] of Object.entries(BAWAAN)) {
   const el = $('#' + id); const tb = document.createElement('button'); tb.type = 'button'; tb.className = 'reset'; tb.textContent = '↺ ' + fmt(nilai); tb.title = 'Kembalikan ke bawaan';
   el.closest('label').querySelector('span').insertBefore(tb, el.closest('label').querySelector('span em'));

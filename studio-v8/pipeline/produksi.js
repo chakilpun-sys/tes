@@ -21,11 +21,19 @@ const AKAR = path.join(__dirname, '..');
 const UJI = process.argv.includes('--uji');
 const json = (s, b) => { try { return s ? JSON.parse(s) : b; } catch (e) { return b; } };
 
+/**
+ * Irama narator Satir (pilihan pemilik 24 Des 2026, contoh ke-3): tiap kalimat diberi napas dan ada jeda sebelum kalimat terakhir.
+ * Sebelumnya jeda antar kalimat dipotong jadi 0,16 dtk dan suara dipercepat 8%; penonton merasa "eh, apa tadi".
+ * Jeda asli rekaman dibiarkan (dibatasi 0,8 dtk); tambahannya disisipkan di hening yang benar-benar ada, sesudah waktu kata dari pengenal suara (cara cerita keluarga), supaya tidak memotong kata.
+ */
+const IRAMA_SATIR = { jedaKalimat: 0.8, jedaDalam: 0.8 };
+const celahSatir = (n) => ({ jedaTitik: 0.45, kalimat: Array.from({ length: n }, (_, i) => ({ celah: i === n - 1 ? 0.85 : 0.52 })) });
+
 async function main() {
   const jobId = process.env.JOB_ID || 'lokal-' + Date.now().toString(36);
   const topikMentah = (process.env.TOPIK || '').trim();
   const topik = json(topikMentah, null) || (topikMentah ? { judul: topikMentah } : { judul: 'Bitcoin anjlok, pejabat minta rakyat sabar', ringkas: 'Contoh uji' });
-  const setelan = Object.assign({ suara: 'Puck', tempo: 1.08, suasana: 'auto', targetKata: 65, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
+  const setelan = Object.assign({ suara: 'Puck', tempo: 0.93, suasana: 'auto', targetKata: 65, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
   const prof = require('./profil').ambil(setelan.profil);
   if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('[akun] memakai kunci Gemini milik ' + prof.channel);
   const cariIde = !UJI && ['senter', '3d'].includes(prof.nama) && (!topikMentah || !topik.judul || topik.judul === 'manual'); if (cariIde) topik.judul = ''; // ide dipilih di dalam tahap naskah: yang belum dipakai, atau ide baru
@@ -146,7 +154,7 @@ async function main() {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.renderer === '3d' ? prof.suaraNarator : prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
-    const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: ((a, b) => a.map((v, i) => Math.max(v, b[i])))(require('./kejadian').celahKejadian(naskah.kalimat), require('./suara-senter').rencanaCelah(naskah.kalimat)) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo };
+    const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: ((a, b) => a.map((v, i) => Math.max(v, b[i])))(require('./kejadian').celahKejadian(naskah.kalimat), require('./suara-senter').rencanaCelah(naskah.kalimat)) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo, ...(prof.nama === 'satir' ? IRAMA_SATIR : {}) };
     if (naskah.film) opsiNar.tempo = UJI ? 1.0 : (naskah.tempo || 1.0); // jeda cerita disisipkan nanti, sesudah waktu kata pasti
     let nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);
     if (prof.visual === 'senter' && !UJI) { const tp = require('./suara-senter').tempoTenang(nar.waktu, opsiNar.tempo); if (tp !== opsiNar.tempo) { log(`laju narator disesuaikan: tempo ${opsiNar.tempo} -> ${tp.toFixed(2)}`); opsiNar.tempo = tp; nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar); } }
@@ -165,14 +173,19 @@ async function main() {
         execFileSync('python3', [path.join(__dirname, 'asr.py'), nar.file, keluarAsr], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 300000 });
         const h = require('./cocok-asr.js').bandingkan(nar.waktu.kata, JSON.parse(fs.readFileSync(keluarAsr, 'utf8')));
         // cerita (pendongeng): ucapan lambat & bervariasi -> waktu kata Whisper jadi sumber utama; penyelaras lama = cadangan
-        if (prof.pendongeng || prof.renderer === '3d') {
+        if (prof.pendongeng || prof.renderer === '3d' || prof.nama === 'satir') {
           const t = require('./cocok-asr.js').terapkanAsr(nar.waktu, JSON.parse(fs.readFileSync(keluarAsr, 'utf8')));
-          if (t) { nar.waktu.kata = t.kata; nar.waktu.kalimat = t.kalimat; log(`waktu kata: dari pengenal suara (${t.cocok}/${t.total} kata cocok; selebihnya diinterpolasi)`); h.maks = 0; h.ok = true; h.alasan = ''; }
+          if (t) { nar.waktu.kata = t.kata; nar.waktu.kalimat = t.kalimat; nar.pasti = true; log(`waktu kata: dari pengenal suara (${t.cocok}/${t.total} kata cocok; selebihnya diinterpolasi)`); h.maks = 0; h.ok = true; h.alasan = ''; }
           else log('waktu kata: pengenal suara kurang cocok, pakai penyelaras lama');
         }
         sinkron = { ok: h.ok, diperiksa: h.diperiksa, maks: h.maks, cocok: `${h.cocok}/${h.total}`, alasan: h.alasan };
         log(`pemeriksa singkron: ${h.ok ? 'lolos' : 'TAHAN'} (geser maks ${h.maks} dtk, ${h.cocok}/${h.total} kata cocok)${h.alasan ? ' - ' + h.alasan : ''}`);
       } catch (e) { sinkron = { ok: false, diperiksa: false, alasan: 'pemeriksa tidak jalan: ' + String(e.message || e).split('\n')[0].slice(0, 100) }; log('pemeriksa singkron gagal jalan: ' + sinkron.alasan); }
+    }
+    if (prof.nama === 'satir' && nar.pasti) {
+      const SR3 = require('./suara-rumah'), w = SR3.kunciBatas(nar.y, audio.SR, SR3.rapatkan(nar.y, audio.SR, nar.waktu)), j = SR3.susunJeda(nar.y, audio.SR, w, celahSatir(naskah.kalimat.length), 45);
+      nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } }; audio.tulisWav(path.join(dir, 'narasi.wav'), [j.y]); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, 'narasi.wav'), '-b:a', '96k', path.join(dir, 'narasi-diagnosis.mp3')]);
+      const ptg = SR3.periksaPotong(j.y, audio.SR); log(`irama satir: ${j.jeda} jeda ditambah, batas terkunci ke hening ${w.terkunci}/${w.batas}, narasi jadi ${nar.waktu.durasi.toFixed(1)} dtk; ${ptg.length ? 'PERLU DIDENGAR di detik ' + ptg.join(', ') : 'tidak ada kata yang terpotong'}`);
     }
     if (naskah.film) { // cerita keluarga: waktu kata dirapatkan ke bunyi asli, lalu jeda disisipkan di hening. Batas Reels 90 dtk.
       const SR3 = require('./suara-rumah'), w0 = SR3.rapatkan(nar.y, audio.SR, nar.waktu), w = SR3.kunciBatas(nar.y, audio.SR, w0), nk = SR3.naikkan(nar.y, audio.SR, w, naskah, dir), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
