@@ -897,3 +897,20 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Gerak Karin diuji** di gambar bergerak (8 adegan, 32 bingkai, 0 galat): jalan sambil memakai kaca pembesar, lari, jongkok, angkat kaki, bicara; semuanya wajar dilihat. Suaranya belum diuji.
 - **Temuan**: dengan jas hujan, kuncir Karin tidak kelihatan sehingga ia seperti anak lain. Dibetulkan sebelum videonya dibuat.
 - Masih menunggu pemilik: pilihan musik (0,3 / 0,2 / 0,13), penilaian 8 video Senter, izin mengeluarkan Bantal dan Telur dari antrean.
+
+## 24 Des 2026 16.47–17.40 WIB — obrolan arah studio: empat poin DISEPAKATI pemilik (belum ada yang dikerjakan)
+**Jawaban atas pertanyaan sesi lama**: musik Pojok Bersuara pilihan 2 (`volBgm` 0,2, sudah terpasang); narator dan naskah episode pertama Karin diserahkan ke Claude (jadi sandal, draf `film-sandal.draf.md` boleh dilanjutkan jadi video); 8 video Senter diterima, tidak diubah. Bantal dan Telur dikeluarkan dari antrean (tanpa hapus berkas) supaya kanal penuh karakter baru sejak awal.
+
+**Senter, untuk series BERIKUTNYA saja**: awal bagian 2, 3, dst. menampilkan tulisan "Bagian 2" (judul series kecil di bawahnya), hilang sesudah ±3 detik. Akhirnya tetap "Bersambung...".
+
+1. **Produk dan wadah dipisah.** Yang dipilih di studio adalah produk; nama dalam kurung mengikuti akun yang tersambung: Satir (Setengah Sadar), Senter (Sorot Misteri), Keluarga Karin (Pojok Bersuara). Akun dilepas = "(belum tersambung)": produksi dan stok tetap jalan, hanya posting berhenti. Nama akun, akhiran judul, dan tagar ditempel saat posting. Di dalam video dipakai nama produk; **video Karin polos** (tulisan POJOK BERSUARA di pojok dihilangkan; kertas judul, subtitle, dan label KARIN tetap).
+2. **Mesin dan produk dipisah.** Mesin = pekerjaan umum; tiap produk satu folder (tokoh, gaya, aturan naskah, musik, stok). Tanda selesai: satu produk contoh bisa jadi video tanpa mengubah berkas produk lain, lalu dibuang.
+3. **Mesin belajar sendiri tiap minggu, per produk.** Satu perubahan per minggu, dicek minggu berikutnya, turun = dikembalikan sendiri; satu pesan Telegram, tidak perlu dijawab. Boleh sendiri: jenis hook, panjang video, porsi topik, jam tayang. Harus izin: tokoh, gaya gambar, suara, batas isi aman, jumlah posting per hari. Angka tiap video disimpan permanen (tampilan Terposting tetap 40 per akun). Filter pelajaran: video baru atau penonton sedikit belum dihitung; video yang meledak karena beritanya dinilai terpisah. Filter tampilan Terposting: Terbaru, Paling ramai, Paling lama ditonton, Paling cepat ditinggal. Mulai dari Satir, sesudah hasil 3 Jan 2027.
+4. **Repo dibereskan, tetap PUBLIK** (rencana pindah ke repo utama privat DIBATALKAN karena menit render gratis). Repo v6 dibiarkan apa adanya.
+   - Cabang yang seluruh isinya ada di `main` dihapus; cabang percobaan diberi tag arsip dulu, baru dihapus.
+   - `studio-v7` dan `tes-rig` masuk folder arsip; riwayat lama dipindah ke berkas arsip.
+   - Video, naskah stok, dan resep penulisan tiap produk dipindah ke satu repo privat; hasil cadangan produksi di Actions dimatikan. Selesai SEBELUM akun Senter dan Karin diaktifkan.
+   - Cadangan rutin kode dan naskah di luar GitHub (misalnya Google Drive pemilik).
+   - Risiko yang sudah disampaikan: aturan GitHub Actions membatasi mesin gratis untuk keperluan proyek perangkat lunak di repo itu, jadi render video harian termasuk wilayah abu-abu; akibat terburuknya akun dibatasi. Karena itu tempat render dibuat mudah dipindah. Studio tidak boleh dijual sebagai layanan yang berjalan di GitHub Actions.
+
+**Urutan yang disampaikan ke pemilik**: video pertama Karin -> pemisahan mesin/produk/wadah untuk Karin dan Senter + tampilan baru -> Satir paling akhir, pemilik dikabari sebelum digabung ke `main`. Waktu pengerjaan diserahkan ke Claude.
