@@ -192,7 +192,7 @@ async function main() {
     const cocok = daftarMp3.filter((f) => f.toLowerCase().includes(suasana.split('_')[0]));
     let bgm, sumberBgm;
     if (prof.musikSenter) { bgm = require('./suasana-senter').buat(story, Math.floor(Math.random() * 1e5)); require('./suasana-senter').ruangkan(nar.y, story.kalimat.filter((k) => k.tokoh), dir); sumberBgm = 'gubahan sendiri (suasana-senter)'; setelan.volBgm = 0.8; }
-    else if (naskah.film) { bgm = require('./suasana-rumah').buat(story, Math.floor(Math.random() * 1e5)); sumberBgm = 'gubahan sendiri (suasana-rumah)'; setelan.volBgm = 0.55; }
+    else if (naskah.film) { bgm = require('./suasana-rumah').buat(story, Math.floor(Math.random() * 1e5)); sumberBgm = 'gubahan sendiri (suasana-rumah)'; setelan.volBgm = 0.2; }
     else if (prof.tanpaBgm) { bgm = null; sumberBgm = 'tanpa musik (hanya efek suara)'; }
     else if (setelan.bgm !== 'sintetis' && (cocok.length || daftarMp3.length)) { const pilih = (cocok.length ? cocok : daftarMp3)[Math.floor(Math.random() * (cocok.length || daftarMp3.length))]; bgm = audio.musikDariFile(path.join(bgmDir, pilih), story.durasi, dir); sumberBgm = pilih; }
     else { bgm = audio.buatMusik(story.durasi, suasana, Math.floor(Math.random() * 1e5)); sumberBgm = 'sintetis:' + suasana; }

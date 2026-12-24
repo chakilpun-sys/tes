@@ -23,8 +23,30 @@ Cerita keluarga lucu yang **dituturkan benda di rumah**. Acuan konsep: akun TikT
 | `kakak` (remaja berheadset) | hanya dipakai video contoh pertama | digantikan Karin |
 | Kucing oren | bukan milik mereka | selalu ada, tidak ada yang tahu kenapa |
 
+## Tamu dan baju ganti
+Tamu: `nenek`, `kakek`, `burt` (Bu RT), `buguru`, `warung` (Bu Warung), `kurir`, `teman`. Hewan: `kucing`, `ayam`.
+Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
+
+## Pencerita
+Kulkas (dapur, lewat `kulkas`) dan 12 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari.
+- Tulis `"pencerita": "tv"` di tingkat naskah supaya mukanya selalu ada. Dalam potongan ia ditulis di `lakon` seperti tokoh: `{ "siapa": "tv", "emosi": "kaget", "bicara": true, "lihat": "karin" }`.
+- Benda yang menetap di sebuah tempat tidak perlu `di`: ruangtamu (tv, jam, kipas), kamar (celengan, lemari, tas), kamarbapak (lemari), teras (sandal, motor). Di tempat lain beri `di: [x, z]`.
+- Khusus: tv `acara: dangdut|bola|berita|semut`; jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`.
+- Suara pencerita tetap satu untuk semua benda (penonton mengenali suaranya, bendanya boleh ganti).
+
+## Tempat
+`dapur`, `ruangtamu`, `kamar` (Karin dan Adik), `kamarbapak`, `teras`, `halaman` (jemuran), `jalan`, `warung`, `kelas`. Semua punya siang dan `malam: true`; yang di luar rumah punya `hujan: true`.
+Setiap tempat memberi `titik` (nama yang boleh dipakai di `lihat`) dan `duduk`/`rebah` (posisi yang sudah pas) di `tempat-rumah.js` dan `tempat-luar.js`.
+
+## Gerak tambahan
+duduk, bersila, jongkok (semuanya bisa digabung: `"gerak": "duduk", "sambil": "suap"`), rebah, lari, lompat, joget, lambai, salim + ulur, tangis, peluk, tulis, telepon, suap, setir, tepuk, mikir, bisik, tutup_mulut, bawa, pegang, detektif, jemur, ketuk, baca. Duduk memakai `tinggi` (sofa 0.42, kursi kelas 0.33, boncengan 0.71).
+Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": [0, 0.8], "lambung": 0.3 }]`.
+
+## Uji
+`MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±1 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
+
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `tempat.js` dapur dan jalan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js` tempat lain; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah

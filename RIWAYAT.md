@@ -836,3 +836,14 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Kode** (cabang `fitur/pojok-cerita`): tokoh `karin`, ukuran badan per tokoh (`skala`), emosi `nyengir`, alis `senang` dibuat lebih ramah, chip subtitle KARIN, suara sementara Leda.
 - **Diuji**: 42 potongan episode contoh digambar ulang tanpa galat; Karin dicoba di 7 adegan dapur dan satu foto keluarga. Belum: Karin berjalan, bergerak dalam video, dan suaranya.
 - Video contoh di Telegram masih memakai Kakak remaja dan baju Ibu merah.
+
+## 24 Des 2026 12.22–12.45 WIB — Pojok Bersuara: musik diturunkan, gambar untuk cerita ke depan dilengkapi
+- **Pemilik menilai episode contoh "Siapa yang Makan Kue Ibu?"**: "aku oke, cuma bgm terlalu mendominasi, ... ukuran pasnya juga belum tau", lalu meminta kebutuhan gambar dilengkapi untuk ke depan.
+- **Musik**: terukur di video itu musik hanya 15 dB di bawah suara saat orang bicara dan 10 dB saat jeda. `volBgm` untuk cerita film diturunkan 0,55 ke **0,2** (24 dB dan 19 dB di bawah suara). Contoh tiga tingkat (0,3 / 0,2 / 0,13) dikirim ke pemilik; pilihannya BELUM dijawab. Campuran gaya lain terbukti tidak berubah (berkas hasil sama persis).
+- **Tempat baru (7)**: ruang tamu, kamar Karin dan Adik, kamar Bapak-Ibu, teras, halaman jemuran, warung, kelas; siang dan malam; hujan untuk yang di luar. Bersama dapur dan jalan jadi 9.
+- **Pencerita baru (12)**: TV, jam dinding, kipas, sandal, motor, tas sekolah, celengan, magic com, sapu, bantal, HP, lemari. Bersama kulkas jadi 13.
+- **Tamu (7)**: Nenek, Kakek, Bu RT, Bu Guru, Bu Warung, kurir, teman; ditambah ayam. **Baju ganti (7)**: Karin sekolah/tidur/hujan, Adik tidur, Bapak sarung/kerja, Ibu pergi.
+- **Gerak** jadi 48 (duduk, bersila, tidur, lari, salim, menangis, naik motor, detektif, dll.), **emosi** 24, **barang** 43.
+- **Uji otomatis baru** `mesin3d/film/uji-film.js`: 218 gambar, 0 gagal. Episode contoh digambar ulang 42 potongan: utuh. `uji-satir` 0 gagal. Waktu render tiap tempat setara dapur (0,6-0,9 dtk per bingkai di sesi ini).
+- **Belum**: belum ada video bergerak yang memakai gambar baru ini (baru dicek per bingkai), suara tamu belum dipilih, penulis otomatis belum ada, tombol Revisi untuk cerita film belum disambungkan.
+- Panduan pemakaian: `mesin3d/film/BACA.md`. Cabang `fitur/pojok-cerita`, belum digabung ke `main`.

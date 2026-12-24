@@ -106,3 +106,5 @@ export function jalan(sc, o = {}) {
   K.tabung(0.06, 0.08, 4.4, '#7A716B', -2.75, 0, -0.45); K.kotak(0.9, 0.07, 0.07, 0.01, '#6B4A34', -2.75, 3.9, -0.45); [-0.35, 0.35].forEach((d) => K.selang([[-9, 3.5, -0.45 + d * 0.3], [-2.75, 3.95, -0.45 + d * 0.3], [2, 3.45, -0.45 + d * 0.3], [8, 3.9, -0.45 + d * 0.3]], 0.008, '#3B3B3B', { bayang: false }));
   H.malam = m; H.cahaya = m ? { atas: '#AEBBE8', bawah: '#6F6690', kuatAtas: 1.5, utama: '#C3D0FF', kuat: 1.3, dari: [-3, 4.5, 3], tepi: '#6E8BFF', latar: '#20223F' } : { atas: '#EAF6FF', bawah: '#C9A67C', kuatAtas: 1.7, utama: '#FFE3B5', kuat: 2.6, dari: [-3, 4.6, 3.4], tepi: '#CFE9FF', latar: '#BFE6F0' }; return H;
 }
+export * from './tempat-rumah.js';
+export * from './tempat-luar.js';

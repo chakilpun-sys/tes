@@ -476,7 +476,7 @@ function bpSweep(x, f) { const F = 2 * Math.sin(Math.PI * Math.min(f, 8000) / SR
  * narasi: Float32Array mono; bgm: [L,R] atau null; sfx: [{t, jenis}]; durasi total (detik).
  * BGM merunduk otomatis mengikuti energi narasi. Hasil: file WAV stereo ternormalisasi -14 LUFS.
  */
-function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx = 0.65 }) {
+function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx = 0.65, tundukBgm = 0.62 }) {
   const n = Math.ceil(durasi * SR); const L = new Float32Array(n), R = new Float32Array(n);
   // amplop narasi untuk ducking (serang 15ms, lepas 300ms)
   const env = new Float32Array(n); let e = 0; const aA = Math.exp(-1 / (0.015 * SR)), aR = Math.exp(-1 / (0.3 * SR));
@@ -488,7 +488,7 @@ function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx =
   for (let i = 0; i < n; i++) {
     const v = i < narasi.length ? narasi[i] * gN[i] : 0;
     let l = v, r = v;
-    if (bgm) { const duck = 1 - 0.62 * Math.min(1, env[i] / pk); const g = volBgm * duck; l += (bgm[0][i] || 0) * g; r += (bgm[1][i] || 0) * g; }
+    if (bgm) { const duck = 1 - tundukBgm * Math.min(1, env[i] / pk); const g = volBgm * duck; l += (bgm[0][i] || 0) * g; r += (bgm[1][i] || 0) * g; }
     L[i] = l; R[i] = r;
   }
   const hening = (sfx || []).filter((s) => s.jenis === 'hening');

@@ -11,11 +11,12 @@ export const EMOSI = {
   curiga: { senyum: -0.25, alis: -0.1, miring: -0.18, kelopak: 0.5, beda: 0.22, bawah: 0.4 }, datar: { senyum: -0.02, alis: -0.02, miring: 0, kelopak: 0.46 }, malas: { senyum: -0.12, alis: 0.03, miring: 0.05, kelopak: 0.58 }, takut: { senyum: -0.55, alis: 0.3, miring: 0.45, kelopak: -0.02, bola: 1.12, pupil: 0.66, keringat: 1 },
   panik: { senyum: -0.4, alis: 0.36, miring: 0.38, kelopak: -0.1, bola: 1.2, pupil: 0.58, buka: 0.32, keringat: 1 }, sedih: { senyum: -0.85, alis: 0.16, miring: 0.52, kelopak: 0.34 }, licik: { senyum: 0.8, alis: -0.08, miring: -0.3, kelopak: 0.42, bawah: 0.4 }, bingung: { senyum: -0.2, alis: 0.12, miring: 0.05, kelopak: 0.16, beda: 0.32 },
   nyengir: { senyum: 1, alis: 0.16, miring: 0.34, kelopak: 0.12, pipi: 1, bawah: 0.18, buka: 0.55 },
+  nangis: { senyum: -1, alis: 0.3, miring: 0.75, kelopak: 0.6, bawah: 0.5, buka: 0.62, pipi: 0.7, air: 1 }, malu: { senyum: 0.35, alis: 0.2, miring: 0.45, kelopak: 0.36, pipi: 1, bawah: 0.25 }, ngantuk: { senyum: -0.05, alis: 0.14, miring: 0.2, kelopak: 0.74 }, mikir: { senyum: -0.15, alis: 0.05, miring: -0.12, kelopak: 0.26, beda: 0.16 }, lega: { senyum: 0.6, alis: 0.18, miring: 0.3, kelopak: 0.78, pipi: 0.4 }, menguap: { senyum: -0.1, alis: 0.3, miring: 0.3, kelopak: 0.92, buka: 0.95, bulat: 0.5 },
   tidur: { senyum: 0.25, alis: 0.1, miring: 0.1, kelopak: 1 }, jijik: { senyum: -0.6, alis: -0.05, miring: -0.12, kelopak: 0.45, beda: 0.12, bawah: 0.4 }, bangga: { senyum: 0.7, alis: 0.22, miring: 0.05, kelopak: 0.5, pipi: 0.6 }
 };
 /** tutup bola menghadap +z, disimpan per ukuran: pupil mengecil tetap memeluk bola mata */
 const simpanTutup = new Map(); function tutup(r, a) { const k = r.toFixed(5) + '|' + a.toFixed(4); if (!simpanTutup.has(k)) { const q = new T.SphereGeometry(r, 26, 6, 0, Math.PI * 2, 0, a); q.rotateX(Math.PI / 2); simpanTutup.set(k, q); } return simpanTutup.get(k); }
-const KUNCI = ['senyum', 'alis', 'miring', 'kelopak', 'pipi', 'bawah', 'buka', 'beda', 'gigi', 'bulat', 'keringat'];
+const KUNCI = ['senyum', 'alis', 'miring', 'kelopak', 'pipi', 'bawah', 'buka', 'beda', 'gigi', 'bulat', 'keringat', 'air'];
 export function campur(a, b, u) { const A = EMOSI[a] || EMOSI.netral, B = EMOSI[b] || EMOSI.netral, e = {}; KUNCI.forEach((k) => { e[k] = cm(A[k] || 0, B[k] || 0, u); }); e.bola = cm(A.bola || 1, B.bola || 1, u); e.pupil = cm(A.pupil || 1, B.pupil || 1, u); return e; }
 
 export class Muka {
@@ -57,6 +58,8 @@ export class Muka {
     this.bibir.geometry.dispose(); this.bibir.geometry = new T.TubeGeometry(new T.CatmullRomCurve3(c, bukaan), 40, o.lm * (o.tebalBibir || 0.075), 7, bukaan);
     if (this.kumis) { this.kumis.position.y = bk * o.lm * 0.12 + ky * 0.004; this.kumis.rotation.z = st.kunyah ? Math.sin(t * 6.5) * 0.05 : 0; }
     if (this.pipi) this.pipi.forEach((p) => { p.material.opacity = 0.14 + 0.26 * (e.pipi || 0); });
+    if ((e.air || 0) > 0.4 && !this.tetes) this.tetes = [0, 1, 2, 3].map((i) => { const q = new T.Mesh(new T.SphereGeometry(rm * 0.2, 12, 10), kilap('#9CDCFF', { tembus: 0.9 })); this.g.add(q); q.userData.i = i; return q; });
+    if (this.tetes) this.tetes.forEach((q, i) => { q.visible = (e.air || 0) > 0.4; if (!q.visible) return; const k = i % 2 ? 1 : -1, u = (t * 1.1 + i * 0.27) % 1, x = k * (o.ex + rm * (0.35 + u * 0.35)), y = o.ey - rm * 0.95 - u * rm * 2.4; q.position.set(x, y, surf(x, y) + rm * 0.12); q.scale.set(0.8, 1.35, 0.6).multiplyScalar(u < 0.2 ? u * 5 : 1 - Math.max(0, u - 0.8) * 4); });
     const a = this.air; a.visible = (e.keringat || 0) > 0.5; if (a.visible) { const u = (t * 0.6 + f) % 1, x = o.ex * 1.75, y = o.ey + rm * 2.2 - u * rm * 2.6; a.position.set(x, y, surf(x, y) + rm * 0.16); a.scale.setScalar((u < 0.15 ? u / 0.15 : 1 - Math.max(0, u - 0.8) * 4)); a.scale.y *= 1.3; }
   }
 }
