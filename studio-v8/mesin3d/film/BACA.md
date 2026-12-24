@@ -55,6 +55,17 @@ Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": 
 - Di gambar tidak ada nama kanal (keputusan pemilik), supaya video bisa dipakai di akun mana pun.
 - Suara anak: Karin = Leda naik 16%, Adik = Achernar naik 26% (`NAIK` di `pipeline/suara-rumah.js`), pilihan pemilik.
 
+## Kain (24 Des malam, temuan pemilik: lutut Karin menembus baju saat jongkok)
+- `rok.js`: rok, daster, dan sarung mengikuti arah paha yang sebenarnya, lewat lutut lalu jatuh, dan didorong keluar dari kaki. Berlaku sendiri untuk semua gerak dan semua tokoh berbaju tanpa celana; tidak ada yang perlu ditulis di naskah.
+- `uji-film.js` memeriksa 12 tokoh/baju di semua gerak: kaki menembus kain, kain melar, kain meloncat. Harus 0 gagal sebelum ada produksi.
+- Kakek dan Bapak bersarung: pakai `bersila` atau `duduk`, jangan `jongkok` (warna baju sedikit tertarik ke lutut).
+
+## Aturan kalimat (24 Des malam, temuan pemilik: "tiap adegan berganti tanpa kata penyambung, jadi bikin mikir")
+- Setiap kalimat yang pindah adegan, waktu, atau tersangka WAJIB dibuka atau disambung kata hubung yang menjelaskan hubungannya dengan kalimat sebelumnya: terus, habis itu, nah, padahal, soalnya, makanya, gara-gara itu, ternyata, sementara itu, akhirnya, tapi, eh.
+- Pakai kata yang berbeda-beda dan benar maknanya; jangan "terus" berturut-turut.
+- Kalimat pendek tanpa sambungan hanya untuk bagian lucu (jawaban atau akibat yang sengaja dipatahkan), paling banyak dua berturut-turut.
+- Uji: baca naskah tanpa gambar. Kalau ada kalimat yang membuat orang bertanya "ini siapa, kapan, kenapa?", sambungannya kurang.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±1 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
