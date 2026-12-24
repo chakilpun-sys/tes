@@ -949,3 +949,19 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 2. Uji posting Sorot Misteri dengan privasi Pribadi, target tayang 29 Des pukul 21.00.
 3. Episode Karin berikutnya (yang kedua bertumpu pada Bapak), lalu penulis otomatis cerita film. Tombol Revisi untuk cerita film belum disambungkan.
 4. Pemisahan mesin, produk, wadah; tampilan baru dan filter Terposting; rekap mingguan; mesin belajar sendiri sesudah 3 Jan; cadangan di luar GitHub; beres-beres cabang.
+
+## 24 Des 2026 19.36–19.45 WIB — pemilik menemukan kata tersendat di video sandal; penyebab dibetulkan; SERAH TERIMA
+- **Temuan pemilik**: 1.01 "dica...ri" dan 1.17 "nye...ker". Penyebab: waktu kata dari pengenal suara bergeser sampai ±0,3 dtk menjelang akhir, sehingga jeda cerita disisipkan saat kata belum selesai (±10 tempat).
+- **Perbaikan** `pipeline/suara-rumah.js`: `kunciBatas` memasangkan tiap batas kalimat dengan hening yang benar-benar ada di rekaman, lalu waktu kata digeser mengikuti; `susunJeda` hanya menyisipkan jeda di hening itu; `periksaPotong` mencatat titik yang perlu didengar di catatan produksi. Uji: rekaman episode ini (disusun ulang dari MP3) 46/46 batas terkunci, 0 potongan; 30 cerita acak 0 dari 390 jeda jatuh di tengah kata. Belum diuji di produksi sungguhan sampai run di bawah selesai.
+- **Render ulang** run 51586675006 (job `film-sandal-1`, rekaman suara yang sama, seharusnya tanpa jatah suara), dimulai ±19.39, selesai ±20.20. Belum diperiksa saat sesi ditutup.
+
+### Serah terima (baca ini dulu di sesi baru; menggantikan serah terima 19.10)
+**Keadaan**: `main` = Worker v8.19.0, kode tidak berubah. Cabang aktif `fitur/pojok-cerita`, semua sudah di-push. Autopilot Senter/3D dan kedua akun MATI. Arah yang disepakati ada di dua bagian "obrolan" 24 Des sore (poin 1-9); **batas mandiri 12 Jan 2027**.
+**Jadwal**: retensi Satir `trig_01VxsCqXw7zS2oxPtzwKmfia` (3 Jan 2027 16.07) milik sesi lama; buat penggantinya dulu, lalu hapus yang lama. Jangan menyentuh jadwal Petualangan Pintar.
+
+**Langkah pertama: periksa run 51586675006**
+1. Di catatannya harus ada "rekaman tersimpan", "batas terkunci ke hening", dan "pemeriksa jeda". Unduh hasilnya, ukur jeda di `narasi-diagnosis.mp3` (terutama kata "dicari", "baru", "sandal", "nyeker"), dan lihat beberapa bingkai.
+2. Bila baik: keluarkan versi lama `v2612241822u8v` dari antrean lewat `stok/rapikan-*.json` + workflow posting `video_id=rapikan-...`. Daftar `tetap` HARUS memuat video baru dan `v2612240705gdu` (Kue Ibu). Kabari pemilik.
+
+**Menunggu pemilik**: penilaian versi baru (suara Karin, jeda lucu, musik); suara Adik nomor 2 dari kiriman pertama atau kedua (terpasang yang pertama); "Kue Ibu" dibuat ulang dengan Karin atau dikeluarkan (saran: dibuat ulang); rekaman hujan (tidak mendesak); verifikasi 2 langkah akun Google. Tombol Revisi untuk cerita film JANGAN dipakai, masih memanggil penulis lama.
+**Berikutnya, berurutan**: nomor 1-4 di serah terima 19.10 (repo privat, uji posting Sorot Misteri Pribadi dengan target tayang 29 Des 21.00, episode Karin berikutnya dan penulis otomatis, lalu pemisahan mesin/produk/wadah dan sisanya).
