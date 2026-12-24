@@ -1041,3 +1041,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Antrean Pojok Bersuara** (run 51621035285): `v2612240705gdu` keluar, berkasnya tetap ada di gudang privat. Sisa: Kue Ibu Karin `v2612242140664` dan sandal `v2612241939j6q`.
 - **Pertanyaan pemilik**: apakah contoh Satir sabun lebih baik dibuat berulang mulus (loop)? Saran Claude: ya. Gambar akhir sudah hampir sama dengan gambar awal; yang masih memutus adalah hening ±0,75 dtk dan musik mengecil di ujung, ditambah kalimat "niatnya cuma beli sabun" yang jadi terdengar dua kali. Usul: berhenti di "Jadi besok," lalu langsung menyambung ke kalimat pertama, memakai rekaman yang sama. MENUNGGU jawaban.
 - **Belum digabung**: naskah sabun di `studio-gudang` masih di cabang kerja (menunggu keputusan loop, lalu izin). Baris "BELUM digabung" di serah terima atas sudah tidak berlaku untuk `tes`.
+
+## 24 Des 2026 23.12 WIB — contoh Satir sabun dibuat berulang (loop), usul pemilik
+- **Pemilik**: TikTok mengulang video otomatis, jadi adegan penutupnya sebaiknya menyambung ke awal.
+- **Versi loop**: run 51621727964, video `v2612242310a36`, 29,2 dtk, -14,0 LUFS, 8/8 batas terkunci, tidak ada kata terpotong, TANPA jatah suara (rekaman lama dipotong di hening 0,4 dtk sesudah "Jadi besok,"). Berakhir di "Jadi besok," lalu disambung "Kamu masuk minimarket..." di awal. Dikirim ke Telegram, MENUNGGU penilaian. Versi pertama `v2612242253igf` masih ada sebagai pembanding.
+- **Cara kerja** (`loop:true` di naskah): adegan penutup memakai waktu mundur ke detik 0, jadi langkah, awan, gelembung, dan kamera bersambung; kartu judul turun sebelum bingkai terakhir; musik mulai lagi sesudah bagian hening dan awal video memakai lanjutannya. `rekaman` di naskah = pakai suara yang sudah ada.
+- **Terukur**: selisih gambar akhir ke awal 1,0 (dua gambar berurutan biasa 2,1); bunyi di sambungan tidak meloncat. Pemutar TikTok sendiri bisa memberi jeda sangat singkat saat mengulang; itu di luar kendali kita.
+- **Satir harian**: sama persis dengan `main` sebelum hari ini (59 baris), uji-satir 0 gagal. Mode loop BELUM digabung ke `main`; naskah dan rekamannya di cabang kerja `studio-gudang`.
