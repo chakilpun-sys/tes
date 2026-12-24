@@ -126,7 +126,7 @@ async function main() {
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
         // pengaman: kalau terlalu cepat (<1,4 kata/dtk tidak mungkin) atau terlalu lambat, arahan kemungkinan ikut terbaca: rekam ulang tanpa arahan
         const kt = teksKalimat.join(' ').split(/\s+/).length, dt = tts.pcm.length / 2 / tts.rate;
-        if (dt > kt / 1.35 + 3) { console.warn(`[suara] ${dt.toFixed(1)} dtk untuk ${kt} kata: terlalu panjang, rekam ulang tanpa arahan gaya`); tts = await suara(teksKalimat.join('\n'), { suara: narator }); }
+        if (dt > (tts.bagian ? kt / 1.05 + 6 : kt / 1.35 + 3)) { /* rekaman per babak memang berjeda panjang (24 Des: 72,7 dtk untuk 91 kata sempat dibuang, suara tokoh ikut hilang) */ console.warn(`[suara] ${dt.toFixed(1)} dtk untuk ${kt} kata: terlalu panjang, rekam ulang tanpa arahan gaya`); tts = await suara(teksKalimat.join('\n'), { suara: narator }); }
       } else if (prof.dialog) {
         // sketsa dua suara: benda (suara sesuai jenis benda) vs "kamu"
         const bendaUtama = String(naskah.benda || (((naskah.kalimat[0].arahan || {}).tokoh || [])[0] || {}).benda || 'galon').toLowerCase();
@@ -150,8 +150,9 @@ async function main() {
     let nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);
     if (prof.visual === 'senter' && !UJI) { const tp = require('./suara-senter').tempoTenang(nar.waktu, opsiNar.tempo); if (tp !== opsiNar.tempo) { log(`laju narator disesuaikan: tempo ${opsiNar.tempo} -> ${tp.toFixed(2)}`); opsiNar.tempo = tp; nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar); } }
     // batas durasi profil (Senter 80 dtk): pendekkan jeda dulu, lalu percepat tipis (maks 8%) supaya tidak melewati batas Reels
-    if (prof.durasiMaks && !naskah.film) for (let c = 0; c < 3 && nar.waktu.durasi + 1.8 > prof.durasiMaks; c++) {
-      const lebih = (nar.waktu.durasi + 1.8) / prof.durasiMaks; if (c === 0) opsiNar.jedaKalimat = Math.max(0.55, opsiNar.jedaKalimat - 0.2); else opsiNar.tempo = Math.min((prof.tempo || 1) * 1.08, opsiNar.tempo * lebih);
+    const ekor = prof.visual === 'senter' ? 3.6 : 1.8; // Senter ruangan ditutup lebih lama (24 Des: narasi 86,9 dtk jadi video 90,3 dtk, lewat batas Facebook)
+    if (prof.durasiMaks && !naskah.film) for (let c = 0; c < 3 && nar.waktu.durasi + ekor > prof.durasiMaks; c++) {
+      const lebih = (nar.waktu.durasi + ekor) / prof.durasiMaks; if (c === 0) opsiNar.jedaKalimat = Math.max(0.55, opsiNar.jedaKalimat - 0.2); else opsiNar.tempo = Math.min((prof.tempo || 1) * 1.08, opsiNar.tempo * lebih);
       log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk melewati batas ${prof.durasiMaks}: ${c === 0 ? 'jeda dipendekkan' : 'tempo ' + opsiNar.tempo.toFixed(2)}`); nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);
     }
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
