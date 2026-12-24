@@ -69,6 +69,7 @@ async function hmac(kunci, pesan) {
 }
 async function tokenSesi(env) { return hmac(env.HOOK_SECRET || 'x', 'sesi:' + (env.STUDIO_PIN || '')); } // dipakai juga sebagai state OAuth (tetap)
 const MASA_SESI = 60 * 86400; // detik
+let cobaPin = { n: 0, sampai: 0 }; // semua percobaan masuk di mesin Worker ini, tanpa KV: tebakan beruntun atau serentak dari banyak alamat tidak menghabiskan jatah tulis KV yang juga dipakai posting
 // sesi: "<kedaluwarsa>.<tanda tangan>"; kedaluwarsa ikut ditandatangani, jadi cookie yang dicuri mati sendiri setelah masa habis
 async function buatSesi(env) { const exp = Math.floor(Date.now() / 1000) + MASA_SESI; return exp + '.' + (await hmac(env.HOOK_SECRET || 'x', 'sesi2:' + exp + ':' + (env.STUDIO_PIN || ''))); }
 async function sudahMasuk(req, env) {
@@ -711,8 +712,10 @@ async function api(req, env, ctx, url) {
   if (p === '/api/masuk' && m === 'POST') {
     const { pin } = await req.json().catch(() => ({}));
     if (!env.STUDIO_PIN) return json({ galat: 'STUDIO_PIN belum diisi di Worker' }, 500);
+    if (cobaPin.sampai <= Date.now()) cobaPin = { n: 0, sampai: Date.now() + 15 * 60000 };
+    if (++cobaPin.n > 12) return json({ galat: 'Terlalu banyak percobaan. Coba lagi ' + Math.ceil((cobaPin.sampai - Date.now()) / 60000) + ' menit lagi. HP yang sudah masuk tetap bisa dipakai.' }, 429);
     // batas percobaan: 5 PIN salah dari satu alamat = dikunci 15 menit (hitungan di KV, hanya ditulis saat salah)
-    const ip = req.headers.get('cf-connecting-ip') || 'x'; const kg = 'gagalMasuk:' + ip; const cat = await kvGet(env, kg, { n: 0, sampai: 0 });
+    let ip = req.headers.get('cf-connecting-ip') || 'x'; if (ip.includes(':')) ip = ip.split(':').slice(0, 4).join(':'); /* satu pelanggan IPv6 memegang jutaan alamat /64 */ const kg = 'gagalMasuk:' + ip; const cat = await kvGet(env, kg, { n: 0, sampai: 0 });
     if (cat.sampai > Date.now()) return json({ galat: 'Terlalu banyak percobaan. Coba lagi ' + Math.ceil((cat.sampai - Date.now()) / 60000) + ' menit lagi.' }, 429);
     if (!sama(await hmac('pin', String(pin)), await hmac('pin', String(env.STUDIO_PIN)))) {
       const n = (cat.sampai && cat.sampai <= Date.now() ? 0 : cat.n) + 1;
@@ -720,7 +723,7 @@ async function api(req, env, ctx, url) {
       return json({ galat: 'PIN salah' }, 401);
     }
     if (cat.n) await env.KV.delete(kg);
-    return json({ ok: true }, 200, { 'set-cookie': `sesi=${await buatSesi(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MASA_SESI}` });
+    cobaPin.n--; return json({ ok: true }, 200, { 'set-cookie': `sesi=${await buatSesi(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MASA_SESI}` });
   }
   if (!(await sudahMasuk(req, env))) return json({ galat: 'belum masuk' }, 401);
   // --- dengan login ---
