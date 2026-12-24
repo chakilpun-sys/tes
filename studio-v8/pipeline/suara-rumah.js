@@ -15,7 +15,7 @@ const NADA = {
   igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow'
 };
 /** suara tokoh yang berucap */
-const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', adik: 'Puck', nenek: 'Gacrux', kakek: 'Charon' };
+const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', karin: 'Leda', adik: 'Puck', nenek: 'Gacrux', kakek: 'Charon' };
 function susun(kalimat) { const a = []; kalimat.forEach((k) => { const s = k.siapa || '', n = NADA[k.nada] ? k.nada : s ? 'marah' : 'cerita', z = a[a.length - 1]; if (z && z.siapa === s && z.nada === n && !s) z.teks += '\n' + k.teks; else a.push({ siapa: s, nada: n, teks: k.teks }); }); return a; }
 async function rekam(kalimat, o = {}) {
   const model = o.model || 'gemini-3.8-flash-tts', bagian = susun(kalimat), tokoh = [...new Set(bagian.map((b) => b.siapa).filter(Boolean))]; if (tokoh.length > 1) throw new Error('Paling banyak satu tokoh yang berucap (batas dua penutur): ' + tokoh.join(', '));

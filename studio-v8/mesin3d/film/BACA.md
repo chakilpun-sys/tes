@@ -17,9 +17,10 @@ Cerita keluarga lucu yang **dituturkan benda di rumah**. Acuan konsep: akun TikT
 | Tokoh | Ciri | Watak |
 |---|---|---|
 | Bapak | kumis, rambut tipis, kaos kuning | niatnya baik, hasilnya petaka |
-| Ibu | daster merah bunga; malam pakai rol rambut | tegas, galak, sering jadi sebabnya sendiri |
-| Kakak | headset, selalu pegang HP | malas, datar |
-| Adik | kaos garis, jubah handuk, gigi ompong | polos, gampang panik |
+| Ibu | daster hijau bunga; malam pakai rol rambut | tegas, teliti, sering jadi sebabnya sendiri |
+| **Karin** (`karin`, si Kakak, TOKOH UTAMA) | ±5 tahun, kuncir dua panjang, ikat kuning, baju pink tua gambar hati, dua gigi depan atas ompong (ciri tetap) | serba ingin tahu, suka jadi detektif di rumah, polos tapi teliti |
+| Adik | laki-laki, lebih kecil dari Karin, kaos garis, jubah handuk, gigi utuh | peniru Karin, membocorkan rahasia di saat yang salah |
+| `kakak` (remaja berheadset) | hanya dipakai video contoh pertama | digantikan Karin |
 | Kucing oren | bukan milik mereka | selalu ada, tidak ada yang tahu kenapa |
 
 ## Berkas

@@ -827,3 +827,12 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 2. Antrean Pojok Bersuara masih berisi Bantal dan Telur dari konsep lama: usul dikeluarkan dari daftar, perlu izin pemilik.
 3. Batas henti yang disepakati sebagai usul: tayangkan 10-15 video; bila tetap sepi, gaya ini dihentikan.
 4. Tombol Revisi untuk cerita film harus memakai naskah yang sama (seperti cerita stok Senter).
+
+## 24 Des 2026 11.46–12.35 WIB — Pojok Bersuara: konsep serial dan tokoh utama Karin
+- **Pemilik menilai konsep**: karakternya paling kuat dibanding gaya lain; modelnya serial (tokoh dan lingkungan tetap, masalah berganti) dengan sudut pandang benda sebagai narator. Isi video contohnya belum dikomentari.
+- **Diputuskan bersama**: narator tetap tulang cerita, tokoh hanya nyeletuk pendek; narator TIDAK hanya kulkas, benda berganti menurut tempat (usul Claude: suaranya tetap satu); satu tokoh bernama untuk merek jangka panjang: **Karin**, si Kakak. Yang lain tetap Bapak, Ibu, Adik.
+- **Rupa Karin (pilihan pemilik dari tiga contoh)**: kuncir dua panjang, baju pink tua, motif hati, dua gigi depan atas ompong. Adik laki-laki, lebih kecil, gigi utuh. Baju Ibu jadi hijau supaya tidak berdekatan dengan pink Karin.
+- **Batas**: Karin tokoh boneka; jangan menambahkan foto, suara, atau cerita pribadi orang sungguhan. Ompongnya hal menggemaskan, bukan bahan ejekan.
+- **Kode** (cabang `fitur/pojok-cerita`): tokoh `karin`, ukuran badan per tokoh (`skala`), emosi `nyengir`, alis `senang` dibuat lebih ramah, chip subtitle KARIN, suara sementara Leda.
+- **Diuji**: 42 potongan episode contoh digambar ulang tanpa galat; Karin dicoba di 7 adegan dapur dan satu foto keluarga. Belum: Karin berjalan, bergerak dalam video, dan suaranya.
+- Video contoh di Telegram masih memakai Kakak remaja dan baju Ibu merah.
