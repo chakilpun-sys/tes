@@ -56,7 +56,11 @@ const tanggalWib = () => sekarangWib().toISOString().slice(0, 10);
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 async function kvGet(env, k, b = null) { const v = await env.KV.get(k, 'json'); return v ?? b; }
-async function kvPut(env, k, v, ttl) { await env.KV.put(k, JSON.stringify(v), ttl ? { expirationTtl: ttl } : undefined); }
+/** Menulis KV. Satu kunci hanya boleh ditulis sekali per detik (lebih dari itu ditolak 429), jadi dicoba lagi sampai 3 kali; jatah harian yang habis tidak diulang. */
+async function kvPut(env, k, v, ttl) {
+  for (let q = 0; ; q++) try { return await env.KV.put(k, JSON.stringify(v), ttl ? { expirationTtl: ttl } : undefined); }
+  catch (e) { if (q >= 2 || /for the day/i.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 1100 * (q + 1))); }
+}
 
 async function hmac(kunci, pesan) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(kunci), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -480,7 +484,7 @@ async function terimaLapor(env, d) {
     v.hasilPosting = d.hasil; v.status = d.ok ? 'terposting' : 'gagal_posting'; v.terposting = new Date().toISOString();
     await simpanVideo(env, v); const up = kunciHari('ulangPosting', profilDari(v)); if (await kvGet(env, up)) await env.KV.delete(up); // pemicunya ternyata sampai: jangan diulang
     const h = d.hasil || {};
-    if (h.umum) await kirimPesan(env, labelAkun(profilDari(v)) + `❌ <b>Posting gagal</b>\n${esc(v.judul)}\n${esc(String(h.umum.pesan || '').slice(0, 300))}`);
+    if (h.umum) await kirimPesan(env, labelAkun(profilDari(v)) + `${d.ok ? '⚠️ <b>Tayang sebagian</b>, jangan diposting ulang' : '❌ <b>Posting gagal</b>'}\n${esc(v.judul)}\n${esc(String(h.umum.pesan || '').slice(0, 300))}`);
     return;
   }
   if (d.jenis === 'rapikan') { // perapi antrean akun selain Satir; berkas videonya TIDAK dihapus dari gudang
@@ -496,6 +500,8 @@ async function terimaLapor(env, d) {
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
   if (d.tahap === 'selesai' && d.video) {
     j.video = d.video.id;
+    const ada = await kvGet(env, 'video:' + d.video.id); // laporan yang sama dikirim ulang karena balasannya hilang: tombol yang sudah ditekan tidak dibatalkan
+    if (ada && !['menunggu', 'uji_gaya'].includes(ada.status)) { await simpanVideo(env, ada); await kvPut(env, 'job:' + d.job, j, 7 * 86400); return { status: ada.status, alasan: '', stok: hitungStok(await semuaVideo(env), profilDari(ada)) }; }
     await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' }); let alasan = '';
     const st = await setelan(env); const kabar = d.bot ? async () => {} : (...x) => kirimPesan(env, ...x); // d.bot: produksi sendiri yang mengirim videonya ke bot
     if (st.autopilot && (!d.video.profil || d.video.profil === 'satir')) {
