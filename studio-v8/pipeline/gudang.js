@@ -94,8 +94,10 @@ async function pindah(langkah) {
     mP = nama(await daftar(p)); const url = env('WORKER_URL').replace(/\/$/, '');
     for (const [profil, ids] of Object.entries(ganti)) {
       const isi = ids.filter((id) => mP.has(id + '.mp4')).map((id) => { const a = {}; for (const x of ['mp4', 'jpg', 'json']) { const z = mP.get(`${id}.${x}`); if (z) a[x] = { id: z.id, repo: p.repo, ukuran: z.size }; } return { id, aset: a }; });
-      const r = await fetch(url + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ jenis: 'rapikan', profil, ganti: isi }) }); console.log('[pindah] Worker', profil, r.status, (await r.text()).slice(0, 400));
-      if (!r.ok) throw new Error('Worker menolak alamat baru: HTTP ' + r.status);
+      let ganti2 = 0; const jeda = Number(env('JEDA_KV') || 1600); // Cloudflare KV: satu catatan hanya boleh ditulis sekali per detik (24 Des: 11 video sekaligus = 429)
+      for (const satu of isi) { let j = null; for (let q = 0; q < 5 && !j; q++) { if (q) await new Promise((s) => setTimeout(s, jeda * 2 * q)); const r = await fetch(url + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ jenis: 'rapikan', profil, ganti: [satu] }) }); if (r.ok) j = await r.json().catch(() => ({})); else console.warn('[pindah] Worker', satu.id, r.status, (await r.text()).slice(0, 160)); }
+        if (!j) throw new Error('Worker menolak alamat baru untuk ' + satu.id); if (j.galat) break; /* gaya uji lama tanpa akun */ if (j.ganti) { ganti2 += j.ganti; await new Promise((s) => setTimeout(s, jeda)); } }
+      console.log('[pindah] alamat baru', profil + ':', ganti2, 'dari', isi.length, 'video ada di antrean');
     }
   }
   console.log('[pindah]', langkah, JSON.stringify(hasil)); return hasil;
