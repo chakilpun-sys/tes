@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.20.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.20.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -451,8 +451,9 @@ async function terimaLapor(env, d) {
   }
   if (d.jenis === 'rapikan') { // perapi antrean akun selain Satir; berkas videonya TIDAK dihapus dari gudang
     if (!AKUN[d.profil]) return { galat: 'akun tidak dikenal' }; let keluar = 0, ganti = 0; const boleh = async (id) => { const v = await kvGet(env, 'video:' + id); return v && v.profil === d.profil && ['uji_gaya', 'gaya_diterima', 'menunggu', 'antre'].includes(v.status) ? v : null; };
-    if (d.keluarkan === 'selain') { const tetap = new Set(d.tetap || []); for (const e of await indeks(env)) { if (e.profil !== d.profil || tetap.has(e.id)) continue; const v = await boleh(e.id); if (v && Date.parse(v.dibuat) < Date.parse(d.sebelum)) { v.status = 'dihapus'; v.diarsip = new Date().toISOString(); await simpanVideo(env, v); keluar++; } } }
-    for (const g of d.ganti || []) { const v = await boleh(g.id); if (v) { for (const k of ['aset', 'durasi', 'judul', 'caption', 'tagar', 'seri', 'ideId']) if (g[k] !== undefined) v[k] = g[k]; await simpanVideo(env, v); ganti++; } }
+    // indeks ditulis SEKALI di akhir: KV hanya menerima satu tulisan per detik untuk kunci yang sama, dan mengganti isi video tidak boleh memasukkannya lagi ke antrean (24 Des 2026: 16 video uji lama muncul kembali)
+    if (d.keluarkan === 'selain') { const tetap = new Set(d.tetap || []), idx = await indeks(env); let ubah = false; for (const e of idx) { if (e.profil !== d.profil || tetap.has(e.id) || ['dihapus', 'terposting', 'gagal_posting', 'memposting'].includes(e.status)) continue; const v = await kvGet(env, 'video:' + e.id); if (v && v.status === 'dihapus') { e.status = 'dihapus'; ubah = true; continue; } if (!v || !(await boleh(e.id)) || !(Date.parse(v.dibuat) < Date.parse(d.sebelum))) continue; v.status = 'dihapus'; v.diarsip = new Date().toISOString(); await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); e.status = 'dihapus'; ubah = true; keluar++; } if (ubah) await kvPut(env, 'videos', idx); }
+    for (const g of d.ganti || []) { const v = await boleh(g.id); if (v) { for (const k of ['aset', 'durasi', 'judul', 'caption', 'tagar', 'seri', 'ideId']) if (g[k] !== undefined) v[k] = g[k]; await kvPut(env, 'video:' + v.id, v); ganti++; } }
     if ((d.ideDipakai || []).length) { const k = 'ideDipakai:' + d.profil, di = await kvGet(env, k, []); await kvPut(env, k, [...new Set([...di, ...d.ideDipakai])].slice(-400)); }
     let gudang; if (d.cekGudang) { const rp = repoAset(env, { repo: String(d.cekGudang) }); gudang = rp === d.cekGudang && (await gh(env, `/repos/${rp}/releases/tags/gudang-video`)).status === 200; } // token Worker bisa membaca gudang privat?
     return { keluar, ganti, ...(d.cekGudang ? { gudang } : {}), sisa: (await indeks(env)).filter((e) => e.profil === d.profil && !['dihapus', 'terposting', 'gagal_posting'].includes(e.status)).map((e) => e.id) };
