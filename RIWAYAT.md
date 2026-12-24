@@ -1110,3 +1110,7 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Seri "Hitung mundur Lebaran" ±30 episode yang tetap tamat sendiri, dengan satu lelucon berjalan. Yang dilucukan kebiasaan (sahur, takjil, baju baru, THR), bukan ibadahnya.
   - Hari Lebaran: video khusus, semua tokoh menghadap penonton; benda pencerita ikut minta maaf.
   - Perkiraan 2027: puasa ±8 Feb, Lebaran ±10 Mar (ikut penetapan pemerintah). Itu SESUDAH batas mandiri 12 Jan, jadi gambar, daftar ide, dan video minta maaf disiapkan sebelum 9 Jan; perlu fitur "tayang pada tanggal tertentu".
+- **DISETUJUI pemilik**: hitung mundur Lebaran (±30 episode) dan video minta maaf masuk rencana Karin.
+- **Selesai oleh pemilik**: verifikasi 2 langkah akun Google sudah aktif semua (kata pemilik). Keluar dari daftar tunggu.
+- **Rencana Karin, berurutan**: (1) 25-26 Des episode kipas + paket alat rusak; (2) 27-29 Des penulis otomatis, bank topik keluarga, kalender musim, tombol Revisi, pemeriksa tembus perabot; (3) 26 Des - 4 Jan empat tempat baru, angkot dan mobil sebagai barang, paket benda; (4) ±1 Jan mulai tayang 20.00 bila 5 episode diterima; (5) 5-8 Jan paket puasa-Lebaran, daftar ide 30 episode, fitur tanggal tayang, video minta maaf; (6) 9-12 Jan tanpa fitur baru.
+- **Masih menunggu pemilik**: tekan Setujui video Sorot Misteri (minimal Piring Bapak bagian 1 sebelum 25 Des 21.00); mencoba tombol TikTok di bot; izin hapus naskah stok dari `tes` (30-31 Des); rekaman hujan (tidak mendesak).
