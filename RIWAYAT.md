@@ -803,3 +803,27 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Yang terlihat dari Kacaurus** (24 Des): TikTok 4,4 juta pengikut, 42,7 juta suka. YouTube menurut Playboard: 256 ribu pelanggan, 81,3 juta tayangan, 127 video. Isinya komedi keluarga dengan tokoh tetap (remaja, ayah, ibu, kakak), masalah rumah sehari-hari, kejutan di akhir; satu cerita dibagi tiga bagian di malam yang sama, versi lengkap besok siang. Contoh video 32 detik: 728 ribu suka, 36 ribu dibagikan. Banyak akun tiruannya.
 - **Belum dibedah**: tempo, suara, dan bahasa gambarnya (TikTok meminta tanggal lahir/masuk akun; tidak diteruskan). Perlu berkas video dari pemilik.
 - **Pendapat Claude ke pemilik**: pasar "benda membongkar fakta" sepi karena sudah banyak dicoba dan sedikit yang menonton, jadi jangan diteruskan. Mesin 3D tetap dipakai, isinya diganti cerita keluarga lucu. Pembeda: ceritanya dituturkan benda di rumah yang menyaksikan, sehingga nama Pojok Bersuara tetap cocok dan tidak meniru tokoh Kacaurus. Ini menggantikan usul "penghuni tetap" 24 Des 05.00. MENUNGGU keputusan pemilik; belum ada kode.
+
+## 24 Des 2026 06.06 WIB — produksi Satir 06.00 berhasil
+- Run 51458999309: mode keseharian ("Tanggal muda: makan enak. Tanggal tua: makan mie."), 22,6 dtk, singkron lolos, selesai dalam 4 menit. Kekhawatiran kuota habis sejak 04.21 tidak terjadi. Tidak perlu produksi susulan.
+
+## 24 Des 2026 05.20–07.45 WIB — Pojok Bersuara diatur ulang: cerita keluarga lucu yang dituturkan benda (izin pemilik: "aku setuju perubahan arah", "kerjakanlah perubahannya")
+
+- **Keputusan pemilik**: arah baru disetujui. Nama Pojok Bersuara memang sengaja tanpa kata "benda" supaya temanya bisa umum. Kemiripan Ayah Sudah Pulang dengan hidupnya "gak masalah".
+- **Acuan dibedah** dari video kiriman pemilik (Kacaurus, 2 menit, 23,8 juta tayangan di TikTok menurut pemilik): 39 potongan gambar (±3 detik), ±1,85 kata per detik, 45 jeda pendek total 20 detik, dua suara, masalah di kalimat pertama, bukti konkret disorot dari dekat, tersangka dipersempit, ditutup "BERSAMBUNG". Resep ini dicatat di `studio-v8/mesin3d/film/BACA.md`.
+- **Mesin baru** `studio-v8/mesin3d/film/` (mesin 3D lama tidak diubah): 4 anggota keluarga bersendi dengan muka hidup, kucing, kulkas pencerita yang bisa dibuka, dapur utuh, jalan depan rumah, 18 perbuatan, kamera per kalimat, latar kabur, siang/malam. Ciri sendiri: kamera mengintip dari dalam kulkas; boneka kain bulat tanpa garis tepi.
+- **Suara dan musik**: `suara-rumah.js` (pencerita + satu tokoh dalam satu permintaan), `suasana-rumah.js` (musik gubahan sendiri yang berhenti di jeda lucu), 6 bunyi rumah baru di `audio.js`.
+- **Episode contoh** `contoh/film-kue.json` "Siapa yang Makan Kue Ibu?": 32 kalimat, 154 kata, 42 potongan. Ditulis Claude.
+- **Uji sebelum produksi**: Satir lama vs baru sama persis; 21 bunyi dan 5 musik lama sama persis; uji-satir, uji-stok, uji-3d 0 gagal; jalur produksi lolos dengan suara tiruan.
+- **Produksi berhasil** run 51469351722, video `v2612240705gdu`, terkirim ke Telegram: 82,0 dtk, 42 potongan, 1080x1920, -14,2 LUFS, singkron lolos (130/154 kata), narator ±120 Hz dan Ibu ±230-350 Hz (dua suara jelas berbeda). Semua potongan dilihat dari video jadi. Suara TIDAK bisa didengar Claude: intonasi dan kelucuan ucapannya menunggu telinga pemilik.
+- **Dua masalah yang ditemukan dan dibereskan**: (1) run 51459933447 kehabisan batas 50 menit karena render ±1 bingkai/dtk di server: penghalus tepi diganti cara murah, batas waktu jadi 90 menit, render sekarang 28 menit; (2) jeda komedi sempat jatuh di tempat yang salah karena disisipkan sebelum waktu kata pasti: sekarang `rapatkan` + `susunJeda` di `suara-rumah.js` bekerja sesudah pengenal suara, hanya di hening asli. Rekaman suara disimpan per job, jadi mengulang render tidak memakai jatah suara.
+- **Kesalahan Claude**: run 51469216166 terlanjur dijalankan dengan galat sintaks, dibatalkan dalam satu menit (tidak memakai jatah suara).
+- Jatah suara kunci utama terpakai untuk ini: 2.
+- Cabang `fitur/pojok-cerita` (dari `fitur/wadah-tampilan`, jadi memuat semua isinya), BELUM digabung ke `main`.
+- **Jangan tekan "Revisi"** untuk video ini di Telegram: tombol itu masih memanggil penulis 3D lama (benda membongkar fakta).
+
+### Berikutnya untuk Pojok Bersuara (sesudah pemilik menilai)
+1. Diterima: tulis stok cerita (seperti Senter), tambah tempat (ruang tamu, warung, sekolah), pencerita lain (jam dinding, TV, motor), lalu penulis otomatis yang memilih gerak dan kamera dari daftar yang ada.
+2. Antrean Pojok Bersuara masih berisi Bantal dan Telur dari konsep lama: usul dikeluarkan dari daftar, perlu izin pemilik.
+3. Batas henti yang disepakati sebagai usul: tayangkan 10-15 video; bila tetap sepi, gaya ini dihentikan.
+4. Tombol Revisi untuk cerita film harus memakai naskah yang sama (seperti cerita stok Senter).
