@@ -965,3 +965,23 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 
 **Menunggu pemilik**: penilaian versi baru (suara Karin, jeda lucu, musik); suara Adik nomor 2 dari kiriman pertama atau kedua (terpasang yang pertama); "Kue Ibu" dibuat ulang dengan Karin atau dikeluarkan (saran: dibuat ulang); rekaman hujan (tidak mendesak); verifikasi 2 langkah akun Google. Tombol Revisi untuk cerita film JANGAN dipakai, masih memanggil penulis lama.
 **Berikutnya, berurutan**: nomor 1-4 di serah terima 19.10 (repo privat, uji posting Sorot Misteri Pribadi dengan target tayang 29 Des 21.00, episode Karin berikutnya dan penulis otomatis, lalu pemisahan mesin/produk/wadah dan sisanya).
+
+## 24 Des 2026 20.29–20.55 WIB — video sandal versi jeda rapi lolos; kode gudang privat jadi (belum dinyalakan)
+- **Jadwal diambil alih**: retensi Satir sekarang `trig_01HLTqjnCrTwXQ2yFnSH4eyU` (3 Jan 2027 16.07); `trig_01VxsCqXw7zS2oxPtzwKmfia` dihapus sesudahnya.
+- **Run 51586675006 diperiksa**: video `v2612241939j6q`, 81,5 dtk, -13,8 LUFS, rekaman lama terpakai (tanpa jatah suara), 46/46 batas terkunci, pemeriksa jeda bersih. Diukur ulang TERPISAH dari mesin (`alat/cek-jeda.py`, pengenal suara di sesi Claude): versi lama 15 jeda jatuh di dalam kata, versi baru 1 dan itu jeda koma yang wajar ("Sorenya, | hujan lagi"). "dicari" terbaca utuh di kedua versi, "nyeker" terbaca "nyekir" (di versi lama terputus "nyek"). Gambar dilihat dari 40 bingkai: utuh. Telinga manusia tetap penentu: MENUNGGU pemilik.
+- **Antrean Pojok Bersuara** (run 51595521676): versi lama `v2612241822u8v` keluar tanpa hapus berkas; sisa `v2612241939j6q` dan `v2612240705gdu`.
+- Posting Satir 19.00 berhasil (YouTube dan Facebook).
+- **Gudang privat** (cabang `fitur/pojok-cerita`, Worker di cabang v8.20.0): `pipeline/gudang.js`, `isi.js`, `simpan-periksa.js`. Mati sampai rahasia `GUDANG_TOKEN` diisi; selama kosong semuanya seperti sekarang. Sesudah diisi: video dan sampul ke rilis repo privat `studio-gudang`, naskah stok dibaca dari sana, cadangan produksi di Actions berhenti (diganti berkas pemeriksaan di repo privat), naskah Senter/Karin tidak lagi tercetak di catatan umum. Token rusak: Satir tetap jalan lewat gudang lama + peringatan bot; Senter/Karin gagal dengan pesan jelas. Cara pakai: `PERAWATAN.md` bagian "Gudang privat".
+- **Uji**: gudang 30 lolos (GitHub tiruan); Worker lama vs baru untuk Satir 3.054 langkah beda 0; sorot, auto, antrean, awal, ide, uji-stok lolos; uji-satir 0 gagal; susunan Satir `main` vs cabang sama persis; produksi uji lokal selesai; alur kerja sah di GitHub (run 51596474021). BELUM diuji dengan repo privat sungguhan.
+- **Ukuran masalah sekarang**: 204 berkas (±1 GB) di rilis publik dan 100 cadangan produksi masih bisa diunduh orang.
+- **Batas yang harus diketahui pemilik**: naskah yang sudah pernah ada di repo publik tetap ada di riwayat git walau berkasnya dipindah. Menghapusnya berarti menulis ulang riwayat; belum dibahas.
+
+### Serah terima (baca ini dulu di sesi baru; menggantikan serah terima 19.45)
+**Keadaan**: `main` = Worker v8.19.0, kode tidak berubah. Cabang aktif `fitur/pojok-cerita` siap digabung (gabungan bersih, uji Satir sama persis), MENUNGGU izin pemilik. Autopilot Senter/3D dan kedua akun MATI. Batas mandiri 12 Jan 2027.
+**Jadwal**: `trig_01HLTqjnCrTwXQ2yFnSH4eyU` milik sesi ini; sesi baru membuat pengganti dulu lalu menghapus yang lama. Jangan menyentuh jadwal Petualangan Pintar.
+**Menunggu pemilik**: (1) repo `studio-gudang` privat + README, akses GH_TOKEN ditambah, rahasia `GUDANG_TOKEN`, akses GitHub Claude ke repo itu; (2) izin gabung ke `main`; (3) penilaian video sandal; (4) Kue Ibu dibuat ulang dengan Karin atau dikeluarkan (saran: dibuat ulang); (5) suara Adik kiriman pertama atau kedua; rekaman hujan (tidak mendesak); verifikasi 2 langkah Google.
+**Berikutnya, berurutan**:
+1. Sesudah token dan gabung: `{"cekGudang":true}` harus `tulis:true, worker:true` -> `{"pindahGudang":"salin"}` -> cek pemutaran di studio -> `{"pindahGudang":"hapus"}` -> pindahkan naskah stok Senter dan film ke repo privat.
+2. Uji posting Sorot Misteri Pribadi, target tayang 29 Des 21.00.
+3. Episode Karin kedua (bertumpu pada Bapak), lalu penulis otomatis cerita film; tombol Revisi untuk cerita film belum disambungkan (JANGAN dipakai).
+4. Nomor 4 di serah terima 19.10.
