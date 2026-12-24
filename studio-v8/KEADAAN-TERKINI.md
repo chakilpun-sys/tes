@@ -1,4 +1,4 @@
-# Keadaan Terkini Studio v8 (24 Desember 2026, 16.35 WIB)
+# Keadaan Terkini Studio v8 (24 Desember 2026, 19.10 WIB)
 
 Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca bagian paling bawah). Cara merawat: `PERAWATAN.md`. Catatan dua developer (`KOMUNIKASI-DEV.md`, `PENYELARASAN-DEV-VISUAL.md`, `LAPORAN-PEMILIK.md`) hanya arsip sejarah: sejak 23 Des hanya ada satu developer (Claude).
 
@@ -12,7 +12,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 |---|---|---|---|
 | **Setengah Sadar** | Satir | 19.00 harian | jalan otomatis (YouTube, Facebook; TikTok manual lewat bot) |
 | **Sorot Misteri** (@sorotmisterisenter) | Senter (horor, 2D) | 21.00 | YouTube dan Facebook tersambung; **belum aktif**; antrean berisi 11 video final (24 Des) |
-| **Pojok Bersuara** (@pojokbersuara) | 3D: cerita keluarga lucu yang dituturkan benda (arah baru, disetujui 24 Des; acuan @kacaurus) | 20.00 | YouTube dan Facebook tersambung; **belum aktif**; episode contoh diterima pemilik (musik diturunkan); tokoh utama Karin; gambar lengkap, berikutnya stok cerita; Bantal dan Telur (konsep lama) masih di antrean |
+| **Pojok Bersuara** (@pojokbersuara) | 3D: cerita keluarga lucu yang dituturkan benda (arah baru, disetujui 24 Des; acuan @kacaurus) | 20.00 | YouTube dan Facebook tersambung; **belum aktif**; episode contoh diterima pemilik (musik diturunkan); tokoh utama Karin; gambar lengkap, episode pertama Karin (sandal) menunggu penilaian; Bantal dan Telur sudah keluar dari antrean |
 
 - Autopilot Senter dan 3D sudah dibangun tetapi mati. Dinyalakan pemilik setelah beberapa video berturut-turut bagus, dan untuk 3D setelah `GEMINI_API_KEY_3D` terisi.
 - Nama 3D di kode sudah **Pojok Bersuara** sejak Worker v8.18.2.
@@ -29,6 +29,9 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 
 ## Penguji (tanpa kuota)
 `studio-v8/uji-worker/` (lihat `BACA.md`) dan `studio-v8/mesin3d/uji-3d.js`. Stok cerita: `node pipeline/uji-stok.js`. Jalankan sebelum gabung ke `main`; Satir lama vs baru harus "beda isi 0".
+
+## Arah yang disepakati 24 Des sore (rincian di RIWAYAT)
+Studio harus mandiri paling lambat **12 Jan 2027**. Mesin, produk, dan wadah dipisah; repo tetap publik, video dan naskah pindah ke repo privat; Senter tayang ±29 Des 21.00, Karin ±5 Jan 20.00; Senin-Sabtu Shorts, Minggu rekap panjang; mesin belajar sendiri tiap minggu.
 
 ## Yang masih terbuka
 1. Senter: menulis cerita sampai 30 (11 ada dan semuanya sudah jadi video), menggabungkan cerita baru ke `main`.
