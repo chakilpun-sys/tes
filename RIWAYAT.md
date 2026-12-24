@@ -1080,3 +1080,5 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Pengaman**: bila Telegram menolak tombolnya, video tetap dikirim tanpa tombol; tanda yang ditekan sebelum laporan posting sampai tidak hilang; hanya chat pemilik yang diterima.
 - **Alat**: menjalankan alur posting dengan `video_id` = `kirim-tiktok-<id video>` mengirim ulang pesan TikTok ke bot tanpa memposting apa pun.
 - **Uji**: `uji-worker/kirim-tiktok.js` (baru), antrean, autopilot 58, layar 61, gudang 34, simulasi Satir beda 0.
+- **Pemasangan Worker v8.20.4 pertama GAGAL** di Cloudflare (build 237355d6, 24 Des 17.07 UTC). Log hanya terbaca di dasbor Cloudflare; `wrangler deploy --dry-run` di sini lolos, sintaks benar. Yang jalan tetap 8.20.3. Dipicu ulang lewat commit catatan ini.
+- **Pemilik menanyakan** kapan filter Terposting dan pemisahan mesin/produk/wadah. Keduanya BELUM dikerjakan. Usul: filter (Terbaru, Paling ramai, Paling lama ditonton, Paling cepat ditinggal) 25 Des karena kecil; pemisahan 30-31 Des untuk Karin dan Senter, Satir paling akhir dan pemilik dikabari sebelum digabung.
