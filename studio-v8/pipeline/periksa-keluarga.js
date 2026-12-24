@@ -39,12 +39,18 @@ const KATA_BENDA = [
   [/\bkue\b/, { b: ['potong', 'piring', 'kotak'], s: ['isi_kulkas', 'buka_kulkas'], g: ['suap', 'makan'] }], [/\bdompet/, { b: ['dompet', 'dompet_kosong'], g: ['dompet'] }], [/\bpermen/, { b: ['permen'] }], [/\b(uang|duit)/, { b: ['uang', 'amplop', 'dompet'], g: ['dompet'] }], [/\bamplop/, { b: ['amplop'] }],
   [/\b(surat|kertas|undangan)\b/, { b: ['kertas', 'amplop', 'struk'], g: ['baca', 'tulis'] }], [/\bstruk/, { b: ['struk'] }], [/\b(buku|rapor)/, { b: ['buku', 'buku_buka', 'buku_tabungan'], g: ['baca', 'tulis'] }], [/\bpensil/, { b: ['pensil'], g: ['tulis'] }], [/\bpiring/, { b: ['piring'] }], [/\bmangkuk/, { b: ['mangkuk'] }], [/\bsendok/, { b: ['sendok'], g: ['suap'] }],
   [/\bes krim/, { b: ['es'] }], [/\bgorengan/, { b: ['gorengan'] }], [/\bbalon/, { b: ['balon'] }], [/\bsenter/, { b: ['senter'] }], [/\bkaca pembesar/, { b: ['kaca'], g: ['detektif'] }], [/\bgayung/, { b: ['gayung'] }], [/\bkoran/, { b: ['koran'], g: ['baca'] }], [/\bpaket/, { b: ['paket', 'kotak'], g: ['kotak'] }], [/\bboneka/, { b: ['boneka'] }], [/\bgelas/, { b: ['gelas', 'kopi'], g: ['minum'] }],
-  [/\bkopi\b/, { b: ['kopi', 'gelas'], g: ['minum'] }], [/\bkunci\b/, { b: ['kunci'] }], [/\b(obat|minyak)\b/, { b: ['obat', 'botol'] }], [/\bselimut/, { b: ['selimut'], s: ['rebah'] }], [/\bkardus/, { b: ['kardus', 'kotak'], g: ['kotak'] }], [/\bbantal\b/, { p: 'bantal', s: ['rebah'], t: ['kamar', 'kamarbapak', 'ruangtamu'] }], [/\bbelanjaan/, { b: ['belanja'] }],
+  [/\bkopi\b/, { b: ['kopi', 'gelas'], g: ['minum'] }], [/\bkunci\b/, { b: ['kunci'] }], [/\b(obat|minyak)\b/, { b: ['obat', 'botol'] }], [/\bselimut/, { b: ['selimut'], s: ['rebah'], t: ['kamar', 'kamarbapak'] }], [/\bkardus/, { b: ['kardus', 'kotak'], g: ['kotak'] }], [/\bbantal\b/, { p: 'bantal', s: ['rebah'], t: ['kamar', 'kamarbapak', 'ruangtamu'] }], [/\bbelanjaan/, { b: ['belanja'] }],
   [/\bsandal/, { b: ['sandal_biru', 'sandal_pink'], p: 'sandal', t: ['teras'] }], [/(?<!kunci )\bmotor/, { p: 'motor', t: ['teras'] }], [/\bkulkas/, { p: 'kulkas', t: ['dapur'] }], [/\b(tv|televisi)\b/, { p: 'tv', s: ['layar_tv', 'nonton_tv'], t: ['ruangtamu'] }], [/\bkipas/, { p: 'kipas', t: ['ruangtamu'] }], [/\bsofa\b/, { t: ['ruangtamu'] }], [/\bjemuran/, { t: ['halaman'], b: ['baju'] }], [/\blemari\b/, { p: 'lemari', t: ['kamar', 'kamarbapak'] }],
-  [/\bcelengan/, { p: 'celengan', t: ['kamar'] }], [/\bkucing\b/, { o: 'kucing' }], [/\bayam\b/, { o: 'ayam' }], [/\bkacamata/, { o: 'nenek' }], [/\bbaju\b|\bkaus\b|\bdaster\b/, { b: ['baju', 'selimut'], orang: 1 }]
+  [/\bcelengan/, { p: 'celengan', t: ['kamar'] }], [/\b(magicom|penanak nasi)\b/, { p: 'magicom', t: ['dapur'] }], [/\bkucing\b/, { o: 'kucing' }], [/\bayam\b/, { o: 'ayam' }], [/\bkacamata/, { o: 'nenek' }], [/\bbaju\b|\bkaus\b|\bdaster\b/, { b: ['baju', 'selimut'], orang: 1 }]
 ];
 const SEBUT = [[/\bBapak\b/, 'bapak'], [/\bIbu\b/, 'ibu'], [/\bKarin\b/, 'karin'], [/\bAdik\b/, 'adik'], [/\bNenek\b/, 'nenek'], [/\bKakek\b/, 'kakek'], [/\bBu RT\b/, 'burt'], [/\bBu Guru\b/, 'buguru'], [/\bBu Warung\b/, 'warung'], [/\b[Kk]urir\b/, 'kurir']];
 const NAMA_BENDA = { kulkas: 'kulkas', tv: 'TV', jam: 'jam', kipas: 'kipas', sandal: 'sandal', motor: 'motor', celengan: 'celengan', tas: 'tas', lemari: 'lemari', magicom: 'penanak nasi', sapu: 'sapu', bantal: 'bantal', hp: 'HP' };
+
+/** yang diceritakan justru tidak ada: jangan dipaksa kelihatan, nanti leluconnya bocor */
+const TIDAK_ADA = /\b(siapa yang \w+in|hilang|lenyap|ke mana|di mana|mana|dicari|nyari|mencari|pencari|cari|(nggak|belum|bukan|tanpa) (kelihatan|ada|ketemu|bersuara|muncul|pulang|datang|di situ|ditemukan))\b/i;
+
+/** tokoh yang benar-benar berperan di kalimat ini (bukan "uang dari Kakek", "kasur Bapak") */
+const disebut = (t) => { const u = String(t).replace(/\b(dari|punya|buat|untuk|milik|kamar|kasur|ranjang|dompet|uang|HP|suara|lemari|baju|kaus|sandal|motor|rumah|kue) (Bapak|Ibu|Karin|Adik|Nenek|Kakek|Bu \w+)\b/g, '$1'); return SEBUT.filter(([r]) => r.test(u)).map((x) => x[1]); };
 
 function periksaTeks(kal, info = {}) {
   const M = [], add = (no, m) => M.push({ no, m }); if (!Array.isArray(kal) || kal.length < 12) return [{ no: -1, m: `naskah terpotong: hanya ${(kal || []).length} kalimat` }];
@@ -83,17 +89,19 @@ function kelihatan(q, k, info) {
   if (q.bidikan === 'kucing') o.add('kucing'); if (['belanja_warung', 'penjaga_warung'].includes(q.bidikan)) o.add('warung'); if (['jemur'].includes(q.bidikan)) b.add('baju'); return { o, b, g, t, s: q.bidikan, p: info.pencerita };
 }
 function bendaTampak(c, L) { return L.some((v) => (c.b || []).some((x) => v.b.has(x)) || (c.g || []).some((x) => v.g.has(x)) || (c.s || []).includes(v.s) || (c.t || []).includes(v.t) || (c.o && v.o.has(c.o)) || (c.p && c.p === v.p) || (c.orang && v.o.size)); }
-const kunci = (q) => [q.bidikan, q.tempat, peran(q).map((x) => x.siapa).join('+'), q.barang || ''].join('|');
+const kunci = (q) => [q.bidikan, q.tempat, peran(q).map((x) => x.siapa + (['pegang', 'bawa'].includes(x.gerak) ? ':' + x.barang : '')).join('+'), q.barang || ''].join('|');
+/** benda yang sedang dicari di cerita tidak boleh muncul di gambar sebelum ditemukan: nomor kalimat ditemukannya per kata benda */
+function bendaDicari(kal) { const H = new Map(); KATA_BENDA.forEach(([r]) => { const i = kal.findIndex((k) => TIDAK_ADA.test(k.teks) && r.test(kecil(k.teks))); if (i < 0) return; const j = kal.findIndex((k, n) => n > i && !k.siapa && r.test(kecil(k.teks)) && !TIDAK_ADA.test(k.teks) && /\b(ketemu|ternyata|ada di|muncul|nongol|di dalam|di bawah|di balik|di atas)\b/i.test(k.teks)); H.set(r, j < 0 ? 1e9 : j); }); return H; }
 function periksaFilm(kal, gambar, info = {}) {
   const M = [], add = (no, m, x = {}) => M.push({ no, m, ...x }), S = [];
   kal.forEach((k, i) => (gambar[i] || []).forEach((q, j) => S.push({ i, j, q, k }))); kal.forEach((k, i) => { if (!(gambar[i] || []).length) add(i, 'belum ada gambar'); });
   S.forEach((x, n) => { if (n && kunci({ ...x.q, tempat: x.q.tempat || x.k.tempat }) === kunci({ ...S[n - 1].q, tempat: S[n - 1].q.tempat || S[n - 1].k.tempat })) add(x.i, `bidikan sama berturut-turut (${x.q.bidikan})`, { j: x.j, jenis: 'kembar' }); });
-  const V = kal.map((k, i) => (gambar[i] || []).map((q) => kelihatan(q, k, info)));
+  const dicari = bendaDicari(kal), V = kal.map((k, i) => (gambar[i] || []).map((q) => kelihatan(q, k, info)));
   kal.forEach((k, i) => {
     if (k.siapa && !V[i].some((v) => v.o.has(k.siapa))) add(i, `diucapkan ${k.siapa}, tetapi ${k.siapa} tidak kelihatan`, { jenis: 'orang', apa: k.siapa });
     const dekat = [...(V[i - 1] || []), ...V[i], ...(V[i + 1] || [])];
-    for (const [r, c] of KATA_BENDA) { const w = r.exec(kecil(k.teks)); if (w && !bendaTampak(c, dekat)) add(i, `"${w[0]}" disebut tetapi tidak kelihatan di gambar`, { jenis: 'benda', apa: c, kata: w[0] }); }
-    if (!k.siapa) { const s = SEBUT.filter(([r]) => r.test(k.teks)).map((x) => x[1]); if (s.length && !s.some((o) => dekat.some((v) => v.o.has(o)))) add(i, `${s.join(' dan ')} disebut tetapi tidak kelihatan`, { jenis: 'orang', apa: s[0] }); }
+    if (!TIDAK_ADA.test(k.teks)) for (const [r, c] of KATA_BENDA) { const w = i < (dicari.get(r) ?? 0) ? null : r.exec(kecil(k.teks)); if (w && !bendaTampak(c, dekat)) add(i, `"${w[0]}" disebut tetapi tidak kelihatan di gambar`, { jenis: 'benda', apa: c, kata: w[0] }); }
+    if (!k.siapa && !TIDAK_ADA.test(k.teks)) { const s = disebut(k.teks); if (s.length && !s.some((o) => dekat.some((v) => v.o.has(o)))) add(i, `${s.join(' dan ')} disebut tetapi tidak kelihatan`, { jenis: 'orang', apa: s[0] }); }
   });
   const macam = new Set(S.map((x) => x.q.bidikan)); if (S.length > 20 && macam.size < 8) add(-1, `baru ${macam.size} macam bidikan, seharusnya paling sedikit 9`);
   const hit = {}; S.forEach((x) => { hit[x.q.bidikan] = (hit[x.q.bidikan] || 0) + 1; }); Object.entries(hit).forEach(([b, n]) => { if (S.length > 20 && n / S.length > 0.34) add(-1, `bidikan "${b}" dipakai ${n} dari ${S.length} kali, terlalu sering`); });
@@ -118,4 +126,4 @@ async function periksaRender(naskah, log = () => {}, k0) {
   } finally { if (!k0) await k.tutup(); }
   return hasil;
 }
-module.exports = { periksaTeks, periksaFilm, periksaRender, lamaPotongan, durasi, rapikanTeks, kelihatan, peran, kunci, KATA_BENDA, SEBUT, BATAS, EKOR, LAJU, TAK_BISA, NAMA_BENDA, bilang };
+module.exports = { periksaTeks, periksaFilm, periksaRender, lamaPotongan, durasi, rapikanTeks, kelihatan, peran, kunci, KATA_BENDA, disebut, TIDAK_ADA, BATAS, EKOR, LAJU, TAK_BISA, NAMA_BENDA, bilang };

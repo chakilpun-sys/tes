@@ -20,7 +20,8 @@ const BARANG = {
 };
 Object.assign(BARANG, BARANG_LAGI);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
-export const buatBarang = (nama) => { const g = new T.Group(); BARANG[nama](alat(g)); return g; };
+/** awalan 'rebah_' = berbaring datar, 'taruh_' = tegak; keduanya dasarnya pas menempel di y 0 (tidak tenggelam, tidak melayang) */
+export const buatBarang = (nama) => { const g = new T.Group(), m = /^(rebah|taruh)_(.+)$/.exec(nama); if (!m) { BARANG[nama](alat(g)); return g; } const d = new T.Group(); BARANG[m[2]](alat(d)); if (m[1] === 'rebah') d.rotation.x = -Math.PI / 2; d.updateMatrixWorld(true); d.position.y = -new T.Box3().setFromObject(d, true).min.y; g.add(d); return g; };
 export const NAMA_BARANG = Object.keys(BARANG);
 export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); BARANG[nama](alat(g)); or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
 export const sembunyikan = (or) => Object.values(or.brg || {}).forEach((g) => { g.visible = false; });
