@@ -1,0 +1,2376 @@
+{
+ "film": true,
+ "judul": "Siapa yang Makan Kue Ibu? | Pojok Bersuara",
+ "judulSampul": "KUE IBU HILANG\nTIAP MALAM",
+ "hook": {
+  "teks": "KUE IBU HILANG\nTIAP MALAM"
+ },
+ "benda": "kulkas",
+ "caption": "Di rumahmu, siapa yang paling sering dituduh?",
+ "tagar": [
+  "pojokbersuara",
+  "ceritalucu",
+  "animasi3d",
+  "keluarga",
+  "plottwist"
+ ],
+ "suasana": "tegang_lucu",
+ "kalimat": [
+  {
+   "teks": "Tiga malam berturut-turut, kue di dalamku hilang.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       1.22,
+       0.95,
+       -2.02
+      ],
+      "ke": [
+       1.22,
+       0.95,
+       -1.95
+      ],
+      "lihat": [
+       1.22,
+       0.95,
+       -1.0
+      ],
+      "fov": 52
+     },
+     "kulkas": {
+      "buka": [
+       0.42,
+       1,
+       0,
+       0.45
+      ],
+      "kue": 5
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        1.2,
+        -0.44
+       ],
+       "hadap": 180,
+       "gerak": "intip",
+       "condong": 0.62,
+       "emosi": "senang",
+       "ubah": "@kue",
+       "emosi2": "kaget",
+       "lihat": "kue"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "kulkas_buka",
+       "pada": 0,
+       "vol": 0.8
+      },
+      {
+       "jenis": "hentak",
+       "pada": "@kue",
+       "vol": 0.22
+      }
+     ]
+    }
+   ],
+   "nada": "tegang",
+   "celah": 0
+  },
+  {
+   "teks": "Satu malam, satu potong.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.75,
+       1.42,
+       -0.3
+      ],
+      "ke": [
+       0.8,
+       1.38,
+       -0.38
+      ],
+      "lihat": [
+       1.22,
+       0.75,
+       -1.35
+      ],
+      "fov": 30
+     },
+     "kulkas": {
+      "buka": 1,
+      "hilang": [
+       8,
+       5,
+       0.35,
+       0.5
+      ]
+     },
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "pop",
+       "pada": 0.35,
+       "vol": 0.6
+      },
+      {
+       "jenis": "pop",
+       "pada": 0.85,
+       "vol": 0.6
+      },
+      {
+       "jenis": "pop",
+       "pada": 1.35,
+       "vol": 0.6
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.35
+  },
+  {
+   "teks": "Padahal itu kue arisan Ibu.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.95,
+       1.25,
+       2.75
+      ],
+      "ke": [
+       0.93,
+       1.25,
+       2.55
+      ],
+      "lihat": [
+       0.84,
+       1.05,
+       -1.0
+      ],
+      "fov": 40
+     },
+     "kulkas": {
+      "buka": [
+       0.5,
+       0,
+       0,
+       0.3
+      ],
+      "muka": "takut",
+      "lihat": "ibu",
+      "bicara": true
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        0.36,
+        -0.62
+       ],
+       "hadap": 22,
+       "gerak": "pinggang",
+       "emosi": "marah",
+       "lihat": [
+        1.3,
+        1.3,
+        0.7
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "kulkas_tutup",
+       "pada": 0.2,
+       "vol": 0.8
+      }
+     ]
+    },
+    {
+     "pada": "arisan",
+     "kam": {
+      "dari": [
+       1.24,
+       1.08,
+       0.2
+      ],
+      "ke": [
+       1.22,
+       1.07,
+       0.05
+      ],
+      "lihat": [
+       1.16,
+       1.0,
+       -0.96
+      ],
+      "fov": 34
+     },
+     "kulkas": {
+      "buka": 0
+     },
+     "lakon": []
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.35
+  },
+  {
+   "teks": "Siapa yang makan kue Ibu?!",
+   "siapa": "ibu",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.72,
+       0.62,
+       1.02
+      ],
+      "ke": [
+       0.66,
+       0.66,
+       0.82
+      ],
+      "lihat": [
+       0.5,
+       1.06,
+       -0.6
+      ],
+      "fov": 40,
+      "blur": 3.5,
+      "hentak": 0.1,
+      "goyang": 2.4
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        0.5,
+        -0.6
+       ],
+       "hadap": 6,
+       "gerak": "teriak",
+       "emosi": "murka",
+       "lihat": "kamera",
+       "bicara": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "stempel",
+       "pada": 0.05,
+       "vol": 0.6
+      }
+     ]
+    }
+   ],
+   "nada": "marah",
+   "celah": 0.45
+  },
+  {
+   "teks": "Bapak nunjuk Adik.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.32,
+       1.1,
+       2.4
+      ],
+      "ke": [
+       0.26,
+       1.08,
+       2.2
+      ],
+      "lihat": [
+       0.1,
+       0.84,
+       -0.55
+      ],
+      "fov": 40
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.32,
+        -0.6
+       ],
+       "hadap": 14,
+       "gerak": "tunjuk",
+       "tangan": "kiri",
+       "arahTunjuk": "adik",
+       "mulai": 0.2,
+       "emosi": "panik",
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "adik",
+       "di": [
+        0.42,
+        -0.5
+       ],
+       "hadap": -6,
+       "emosi": "netral",
+       "lihat": "kamera",
+       "ubah": 0.55,
+       "emosi2": "kaget",
+       "lihat2": "bapak"
+      },
+      {
+       "siapa": "kakak",
+       "di": [
+        0.86,
+        -0.72
+       ],
+       "hadap": -12,
+       "gerak": "hp",
+       "emosi": "malas"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "boing",
+       "pada": 0.25,
+       "vol": 0.4
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.55
+  },
+  {
+   "teks": "Adik nunjuk Bapak.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.5700000000000001,
+       0.55,
+       2.0
+      ],
+      "ke": [
+       0.5,
+       0.56,
+       1.85
+      ],
+      "lihat": [
+       0.1,
+       0.88,
+       -0.55
+      ],
+      "fov": 44
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.32,
+        -0.6
+       ],
+       "hadap": 14,
+       "emosi": "licik",
+       "lihat": "adik",
+       "ubah": 0.5,
+       "emosi2": "kaget",
+       "gerak": "diam"
+      },
+      {
+       "siapa": "adik",
+       "di": [
+        0.42,
+        -0.5
+       ],
+       "hadap": -20,
+       "gerak": "tunjuk",
+       "arahTunjuk": "bapak",
+       "mulai": 0.15,
+       "emosi": "marah",
+       "lihat": "bapak"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "boing",
+       "pada": 0.2,
+       "vol": 0.4
+      }
+     ]
+    }
+   ],
+   "nada": "usil",
+   "celah": 0.3
+  },
+  {
+   "teks": "Kakak nunjuk kucing.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       1.0,
+       1.2,
+       1.25
+      ],
+      "ke": [
+       0.97,
+       1.2,
+       1.12
+      ],
+      "lihat": [
+       0.78,
+       1.0,
+       -0.7
+      ],
+      "fov": 36,
+      "blur": 3
+     },
+     "lakon": [
+      {
+       "siapa": "kakak",
+       "di": [
+        0.72,
+        -0.7
+       ],
+       "hadap": 8,
+       "gerak": "hp",
+       "arahTunjuk": [
+        1.5,
+        1.05,
+        0.4
+       ],
+       "mulai": 0.2,
+       "emosi": "malas"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "boing",
+       "pada": 0.25,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "pada": "kucing",
+     "kam": {
+      "dari": [
+       -0.32,
+       1.1,
+       1.65
+      ],
+      "ke": [
+       -0.38,
+       1.08,
+       1.5
+      ],
+      "lihat": [
+       -0.93,
+       0.99,
+       0.42
+      ],
+      "fov": 32,
+      "blur": 3
+     },
+     "lakon": [
+      {
+       "siapa": "kucing",
+       "di": [
+        -0.95,
+        0.42
+       ],
+       "y": 0.755,
+       "hadap": 42,
+       "emosi": "datar",
+       "jilat": true,
+       "ubah": 0.55,
+       "emosi2": "kaget",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "meong",
+       "pada": 0.35,
+       "vol": 0.5
+      }
+     ]
+    }
+   ],
+   "nada": "datar",
+   "celah": 0.4
+  },
+  {
+   "teks": "Kami nggak punya kucing.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       -1.72,
+       1.42,
+       2.35
+      ],
+      "ke": [
+       -1.64,
+       1.4,
+       2.2
+      ],
+      "lihat": [
+       -0.12,
+       0.88,
+       -0.5
+      ],
+      "fov": 42
+     },
+     "lakon": [
+      {
+       "siapa": "kucing",
+       "di": [
+        -0.95,
+        0.5
+       ],
+       "y": 0.755,
+       "hadap": 150,
+       "emosi": "datar",
+       "lihat": "adik"
+      },
+      {
+       "siapa": "ibu",
+       "di": [
+        1.05,
+        -0.35
+       ],
+       "hadap": -62,
+       "gerak": "pinggang",
+       "emosi": "curiga",
+       "lihat": "kucing"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.3,
+        -0.75
+       ],
+       "hadap": -20,
+       "emosi": "bingung",
+       "lihat": "kucing"
+      },
+      {
+       "siapa": "adik",
+       "di": [
+        0.18,
+        -0.42
+       ],
+       "hadap": -40,
+       "emosi": "kaget",
+       "lihat": "kucing"
+      },
+      {
+       "siapa": "kakak",
+       "di": [
+        0.62,
+        -0.75
+       ],
+       "hadap": -40,
+       "gerak": "hp",
+       "emosi": "bingung",
+       "lihat": "kucing"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "jangkrik",
+       "pada": 0.4,
+       "vol": 0.3
+      }
+     ],
+     "hening": true
+    }
+   ],
+   "nada": "heran",
+   "celah": 0.95
+  },
+  {
+   "teks": "Malamnya, Ibu pasang jebakan.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.7,
+       0.6,
+       -1.1
+      ],
+      "ke": [
+       0.72,
+       0.66,
+       -1.02
+      ],
+      "lihat": [
+       1.08,
+       0.84,
+       0.25
+      ],
+      "fov": 56
+     },
+     "tepung": [
+      0,
+      0.45,
+      0.2
+     ],
+     "debu": {
+      "jenis": "jatuh",
+      "ikut": "ibu",
+      "mulai": 0
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        1.12,
+        0.24
+       ],
+       "hadap": 188,
+       "gerak": "tabur",
+       "emosi": "licik",
+       "lihat": [
+        1.0,
+        0,
+        -0.5
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "jangkrik",
+       "pada": 0,
+       "vol": 0.22
+      },
+      {
+       "jenis": "seret",
+       "pada": 0.2,
+       "vol": 0.2
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.7
+  },
+  {
+   "teks": "Tepung, ditabur di depan kakiku.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       1.05,
+       2.2,
+       0.75
+      ],
+      "ke": [
+       1.06,
+       2.05,
+       0.62
+      ],
+      "lihat": [
+       1.05,
+       0.1,
+       -0.42
+      ],
+      "fov": 42
+     },
+     "tepung": [
+      0.4,
+      1,
+      0
+     ],
+     "debu": {
+      "jenis": "jatuh",
+      "ikut": "ibu",
+      "mulai": 0
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        0.62,
+        -0.38
+       ],
+       "hadap": 88,
+       "gerak": "tabur",
+       "emosi": "licik"
+      }
+     ]
+    },
+    {
+     "pada": "depan",
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.98,
+       1.5,
+       0.78
+      ],
+      "ke": [
+       1.02,
+       1.54,
+       0.6
+      ],
+      "lihat": [
+       1.24,
+       1.62,
+       -1.0
+      ],
+      "fov": 34
+     },
+     "tepung": 1,
+     "kulkas": {
+      "muka": "bingung",
+      "lirik": [
+       -0.1,
+       -1
+      ],
+      "bicara": true
+     },
+     "lakon": []
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.35
+  },
+  {
+   "teks": "Siapa pun yang datang, kakinya pasti putih.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.62,
+       1.1,
+       1.45
+      ],
+      "ke": [
+       0.66,
+       1.12,
+       1.25
+      ],
+      "lihat": [
+       0.95,
+       1.08,
+       -0.3
+      ],
+      "fov": 35,
+      "blur": 3.5
+     },
+     "tepung": 1,
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        0.95,
+        -0.3
+       ],
+       "hadap": -12,
+       "gerak": "lipat",
+       "emosi": "licik",
+       "lihat": "kamera",
+       "angguk": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": "@putih",
+       "vol": 0.3
+      }
+     ]
+    }
+   ],
+   "nada": "tegang",
+   "celah": 0.75
+  },
+  {
+   "teks": "Jam dua belas, Bapak datang.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "jam": [
+      12,
+      0
+     ],
+     "kam": {
+      "dari": [
+       1.0,
+       1.9,
+       0.66
+      ],
+      "ke": [
+       1.02,
+       1.9,
+       0.8
+      ],
+      "lihat": [
+       1.12,
+       1.93,
+       1.96
+      ],
+      "fov": 32
+     },
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "tok",
+       "pada": 0.1,
+       "vol": 0.5
+      },
+      {
+       "jenis": "tok",
+       "pada": 0.6,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "pada": "bapak",
+     "malam": true,
+     "kam": {
+      "dari": [
+       1.18,
+       1.0,
+       -1.0
+      ],
+      "ke": [
+       1.12,
+       1.04,
+       -0.9
+      ],
+      "lihat": [
+       0.32,
+       0.9,
+       0.9
+      ],
+      "fov": 46
+     },
+     "tepung": 1,
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "dari": [
+        -0.05,
+        1.62
+       ],
+       "ke": [
+        0.62,
+        0.35
+       ],
+       "jalan": [
+        0,
+        1.6
+       ],
+       "rata": true,
+       "jinjit": true,
+       "langkah": 0.5,
+       "hadap": 152,
+       "emosi": "curiga",
+       "lihat": [
+        1.2,
+        1.0,
+        -0.8
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "langkah",
+       "pada": 0,
+       "vol": 0.35
+      }
+     ]
+    }
+   ],
+   "nada": "tegang",
+   "celah": 0.6
+  },
+  {
+   "teks": "Dia cuma mau minum.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       1.22,
+       0.86,
+       -2.02
+      ],
+      "ke": [
+       1.22,
+       0.87,
+       -1.95
+      ],
+      "lihat": [
+       1.2,
+       1.05,
+       -0.6
+      ],
+      "fov": 56
+     },
+     "tepung": 1,
+     "kulkas": {
+      "buka": 1,
+      "kue": 5,
+      "tanpaBotol": true
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        1.18,
+        0.12
+       ],
+       "hadap": 180,
+       "gerak": "minum",
+       "mulai": 0.05,
+       "emosi": "datar",
+       "ubah": 0.55,
+       "emosi2": "tidur"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "kulkas_buka",
+       "pada": 0,
+       "vol": 0.6
+      },
+      {
+       "jenis": "teguk",
+       "pada": 0.3,
+       "vol": 0.6
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.45
+  },
+  {
+   "teks": "Terus dia lihat lantai. Kotor, katanya.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.72,
+       1.12,
+       -1.0
+      ],
+      "ke": [
+       0.75,
+       1.12,
+       -0.92
+      ],
+      "lihat": [
+       1.14,
+       1.16,
+       0.3
+      ],
+      "fov": 50
+     },
+     "tepung": 1,
+     "kulkas": {
+      "buka": 0.9,
+      "kue": 5
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        1.16,
+        0.32
+       ],
+       "hadap": 184,
+       "emosi": "datar",
+       "lihat": "kulkas",
+       "ubah": "@lihat",
+       "emosi2": "bingung",
+       "lihat2": [
+        1.12,
+        0,
+        -0.25
+       ]
+      }
+     ]
+    },
+    {
+     "pada": "kotor",
+     "malam": true,
+     "kam": {
+      "dari": [
+       1.2,
+       0.78,
+       -1.0
+      ],
+      "ke": [
+       1.18,
+       0.68,
+       -0.93
+      ],
+      "lihat": [
+       1.12,
+       0.02,
+       -0.36
+      ],
+      "fov": 44
+     },
+     "tepung": 1,
+     "kulkas": {
+      "buka": 0.9,
+      "kue": 5
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "kakiPutih": true,
+       "di": [
+        1.12,
+        -0.22
+       ],
+       "hadap": 180,
+       "emosi": "jijik",
+       "kepala": [
+        0.3,
+        0,
+        0
+       ]
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.45
+  },
+  {
+   "teks": "Jadi dia sapu. Sampai bersih.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.7,
+       1.1,
+       2.7
+      ],
+      "ke": [
+       0.8,
+       1.05,
+       2.4
+      ],
+      "lihat": [
+       0.78,
+       0.82,
+       -0.5
+      ],
+      "fov": 41
+     },
+     "tepung": 1,
+     "sapu": [
+      0,
+      1,
+      0.15,
+      2.3
+     ],
+     "debu": {
+      "jenis": "kepul",
+      "ikut": "bapak",
+      "mulai": 0.1
+     },
+     "kulkas": {
+      "muka": "kaget",
+      "lihat": "bapak"
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "kakiPutih": true,
+       "di": [
+        0.42,
+        -0.5
+       ],
+       "hadap": 38,
+       "gerak": "sapu",
+       "emosi": "bangga",
+       "lihat": [
+        1.2,
+        0,
+        -0.5
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "sapu",
+       "pada": 0.05,
+       "vol": 0.75
+      }
+     ]
+    }
+   ],
+   "nada": "datar",
+   "celah": 0.45
+  },
+  {
+   "teks": "Jam dua, pintuku dibuka lagi.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "jam": [
+      2,
+      0
+     ],
+     "kam": {
+      "dari": [
+       1.0,
+       1.9,
+       0.66
+      ],
+      "ke": [
+       1.02,
+       1.9,
+       0.8
+      ],
+      "lihat": [
+       1.12,
+       1.93,
+       1.96
+      ],
+      "fov": 32
+     },
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "tok",
+       "pada": 0.1,
+       "vol": 0.5
+      },
+      {
+       "jenis": "tok",
+       "pada": 0.6,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "pada": "pintuku",
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.95,
+       1.22,
+       1.85
+      ],
+      "ke": [
+       1.0,
+       1.26,
+       1.5
+      ],
+      "lihat": [
+       1.2,
+       1.22,
+       -1.0
+      ],
+      "fov": 38
+     },
+     "kulkas": {
+      "buka": [
+       0,
+       0.75,
+       0.25,
+       1.1
+      ],
+      "kue": 5,
+      "muka": "malas",
+      "ubah": 0.45,
+      "muka2": "kaget",
+      "lirik": [
+       0,
+       0
+      ],
+      "lirik2": [
+       -0.5,
+       -0.8
+      ],
+      "bicara": true
+     },
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "kulkas_buka",
+       "pada": 0.2,
+       "vol": 0.8
+      }
+     ]
+    }
+   ],
+   "nada": "tegang",
+   "celah": 0.6
+  },
+  {
+   "teks": "Paginya, kue tinggal separuh.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       1.22,
+       0.95,
+       -2.02
+      ],
+      "ke": [
+       1.22,
+       0.95,
+       -1.95
+      ],
+      "lihat": [
+       1.22,
+       0.95,
+       -1.0
+      ],
+      "fov": 52
+     },
+     "kulkas": {
+      "buka": 1,
+      "kue": 4
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        1.2,
+        -0.44
+       ],
+       "hadap": 180,
+       "gerak": "intip",
+       "condong": 0.62,
+       "emosi": "kaget",
+       "ubah": "@tinggal",
+       "emosi2": "murka",
+       "lihat": "kue",
+       "lihat2": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "hentak",
+       "pada": "@tinggal",
+       "vol": 0.25
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.7
+  },
+  {
+   "teks": "Angkat kaki semua!",
+   "siapa": "ibu",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.72,
+       1.0,
+       1.15
+      ],
+      "ke": [
+       0.7,
+       1.02,
+       1.0
+      ],
+      "lihat": [
+       1.0,
+       1.0,
+       -0.6
+      ],
+      "fov": 42,
+      "blur": 3,
+      "hentak": 0.08,
+      "goyang": 2
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        1.02,
+        -0.6
+       ],
+       "hadap": -28,
+       "gerak": "suruh",
+       "emosi": "murka",
+       "bicara": true,
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "stempel",
+       "pada": 0.05,
+       "vol": 0.5
+      }
+     ]
+    }
+   ],
+   "nada": "marah",
+   "celah": 0.45
+  },
+  {
+   "teks": "Kaki Adik, bersih. Kaki Kakak, bersih.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.36,
+       0.6,
+       1.85
+      ],
+      "ke": [
+       0.36,
+       0.58,
+       1.7
+      ],
+      "lihat": [
+       0.4,
+       0.36,
+       -0.5
+      ],
+      "fov": 42
+     },
+     "lakon": [
+      {
+       "siapa": "adik",
+       "di": [
+        0.32,
+        -0.5
+       ],
+       "hadap": 0,
+       "gerak": "angkat_kaki",
+       "emosi": "takut",
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "kakak",
+       "di": [
+        0.86,
+        -0.62
+       ],
+       "hadap": 0,
+       "gerak": "angkat_kaki",
+       "tangan": "kiri",
+       "emosi": "malas"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.26,
+        -0.6
+       ],
+       "hadap": 6,
+       "gerak": "diam",
+       "emosi": "takut",
+       "lihat": "adik"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": "@bersih",
+       "vol": 0.35
+      }
+     ]
+    },
+    {
+     "pada": 0.5,
+     "kam": {
+      "dari": [
+       0.84,
+       0.7,
+       2.05
+      ],
+      "ke": [
+       0.84,
+       0.7,
+       1.9
+      ],
+      "lihat": [
+       0.84,
+       0.47,
+       -0.62
+      ],
+      "fov": 42
+     },
+     "lakon": [
+      {
+       "siapa": "adik",
+       "di": [
+        0.32,
+        -0.5
+       ],
+       "hadap": 0,
+       "emosi": "senang",
+       "lihat": "kakak"
+      },
+      {
+       "siapa": "kakak",
+       "di": [
+        0.86,
+        -0.62
+       ],
+       "hadap": 0,
+       "gerak": "angkat_kaki",
+       "mulai": -1,
+       "tangan": "kiri",
+       "emosi": "malas"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": 0.75,
+       "vol": 0.35
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.55
+  },
+  {
+   "teks": "Kaki Bapak, putih semua.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       -0.3,
+       0.42,
+       0.75
+      ],
+      "ke": [
+       -0.22,
+       0.86,
+       2.4
+      ],
+      "lihat": [
+       -0.33,
+       0.34,
+       -0.35
+      ],
+      "lihat2": [
+       -0.22,
+       0.74,
+       -0.6
+      ],
+      "fov": 34,
+      "fov2": 44
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "kakiPutih": true,
+       "di": [
+        -0.24,
+        -0.6
+       ],
+       "hadap": 2,
+       "gerak": "angkat_kaki",
+       "mulai": -1,
+       "emosi": "panik",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "hentak",
+       "pada": "@putih",
+       "vol": 0.35
+      }
+     ]
+    }
+   ],
+   "nada": "usil",
+   "celah": 0.45
+  },
+  {
+   "teks": "Katanya, dia cuma nyapu.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.06,
+       1.2,
+       1.25
+      ],
+      "ke": [
+       0.04,
+       1.2,
+       1.1
+      ],
+      "lihat": [
+       -0.24,
+       1.08,
+       -0.6
+      ],
+      "fov": 39,
+      "blur": 3
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "kakiPutih": true,
+       "di": [
+        -0.24,
+        -0.6
+       ],
+       "hadap": 14,
+       "gerak": "angkat_bahu",
+       "emosi": "panik",
+       "lihat": "kamera",
+       "geleng": false
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.45
+  },
+  {
+   "teks": "Jam dua belas malam. Nyapu.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       0.44,
+       1.08,
+       2.85
+      ],
+      "ke": [
+       0.44,
+       1.08,
+       2.3
+      ],
+      "lihat": [
+       0.44,
+       0.86,
+       -0.55
+      ],
+      "fov": 38,
+      "rata": true
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        0.0,
+        -0.55
+       ],
+       "hadap": 6,
+       "gerak": "lipat",
+       "emosi": "datar",
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "adik",
+       "di": [
+        0.44,
+        -0.42
+       ],
+       "hadap": 0,
+       "gerak": "lipat",
+       "emosi": "datar",
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "kakak",
+       "di": [
+        0.87,
+        -0.58
+       ],
+       "hadap": -6,
+       "gerak": "hp",
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "jangkrik",
+       "pada": "@nyapu",
+       "vol": 0.3
+      }
+     ],
+     "hening": "@nyapu"
+    }
+   ],
+   "nada": "datar",
+   "celah": 0.6
+  },
+  {
+   "teks": "Nggak ada yang percaya.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       -0.36,
+       1.06,
+       1.6
+      ],
+      "ke": [
+       -0.42,
+       1.05,
+       1.42
+      ],
+      "lihat": [
+       -0.94,
+       1.0,
+       0.42
+      ],
+      "fov": 30,
+      "blur": 3.5
+     },
+     "lakon": [
+      {
+       "siapa": "kucing",
+       "di": [
+        -0.95,
+        0.42
+       ],
+       "y": 0.755,
+       "hadap": 38,
+       "emosi": "curiga",
+       "lihat": "kamera"
+      }
+     ],
+     "hening": true,
+     "bunyi": []
+    }
+   ],
+   "nada": "datar",
+   "celah": 0.85
+  },
+  {
+   "teks": "Hukumannya, beli kue baru. Pakai uang jajan sendiri.",
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "kam": {
+      "dari": [
+       0.55,
+       1.15,
+       4.0
+      ],
+      "ke": [
+       -0.7,
+       1.15,
+       3.9
+      ],
+      "lihat": [
+       0.68,
+       0.88,
+       0
+      ],
+      "lihat2": [
+       -0.88,
+       0.88,
+       0
+      ],
+      "fov": 37,
+      "rata": true
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "dari": [
+        0.9,
+        0.2
+       ],
+       "ke": [
+        -0.7,
+        0.2
+       ],
+       "jalan": [
+        0,
+        3.4
+       ],
+       "rata": true,
+       "hadap": -68,
+       "gerak": "kotak",
+       "emosi": "sedih"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "langkah",
+       "pada": 0.1,
+       "vol": 0.25
+      }
+     ]
+    },
+    {
+     "pada": "uang",
+     "tempat": "jalan",
+     "kam": {
+      "dari": [
+       -0.28,
+       1.35,
+       2.15
+      ],
+      "ke": [
+       -0.3,
+       1.34,
+       2.0
+      ],
+      "lihat": [
+       -0.5,
+       1.06,
+       0.2
+      ],
+      "fov": 36,
+      "blur": 2.5
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.5,
+        0.2
+       ],
+       "hadap": 8,
+       "gerak": "dompet",
+       "emosi": "sedih"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "jatuh",
+       "pada": 0.3,
+       "vol": 0.3
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.5
+  },
+  {
+   "teks": "Padahal, aku lihat sendiri siapa yang datang jam dua.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.78,
+       1.5,
+       1.0
+      ],
+      "ke": [
+       1.0,
+       1.58,
+       0.35
+      ],
+      "lihat": [
+       1.24,
+       1.62,
+       -1.0
+      ],
+      "fov": 34
+     },
+     "kulkas": {
+      "muka": "curiga",
+      "lirik": [
+       0.7,
+       0.1
+      ],
+      "ubah": "@siapa",
+      "muka2": "licik",
+      "lirik2": [
+       -0.35,
+       0
+      ],
+      "bicara": true
+     },
+     "lakon": []
+    }
+   ],
+   "nada": "bisik",
+   "celah": 0.75
+  },
+  {
+   "teks": "Rambutnya digulung. Dasternya bunga-bunga.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.55,
+       1.5,
+       1.45
+      ],
+      "ke": [
+       0.6,
+       1.48,
+       1.3
+      ],
+      "lihat": [
+       1.1,
+       1.26,
+       -0.2
+      ],
+      "fov": 31
+     },
+     "kulkas": {
+      "buka": 0.8,
+      "kue": 5
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        1.1,
+        -0.18
+       ],
+       "hadap": 180,
+       "gerak": "diam",
+       "emosi": "tidur",
+       "tidur": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "tekan",
+       "pada": 0.05,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "pada": "dasternya",
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.2,
+       0.62,
+       1.2
+      ],
+      "ke": [
+       0.28,
+       0.58,
+       1.05
+      ],
+      "lihat": [
+       1.1,
+       0.48,
+       -0.2
+      ],
+      "fov": 37
+     },
+     "kulkas": {
+      "buka": 0.8,
+      "kue": 5
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        1.1,
+        -0.18
+       ],
+       "hadap": 180,
+       "gerak": "diam",
+       "emosi": "tidur",
+       "tidur": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "tekan",
+       "pada": 0.05,
+       "vol": 0.4
+      }
+     ]
+    }
+   ],
+   "nada": "bisik",
+   "celah": 0.5
+  },
+  {
+   "teks": "Matanya, merem.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       1.22,
+       0.96,
+       -2.02
+      ],
+      "ke": [
+       1.21,
+       0.99,
+       -1.78
+      ],
+      "lihat": [
+       1.2,
+       1.04,
+       -0.6
+      ],
+      "fov": 50
+     },
+     "kulkas": {
+      "buka": 1,
+      "kue": 4
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        1.18,
+        -0.4
+       ],
+       "hadap": 180,
+       "gerak": "makan",
+       "mulai": -1.2,
+       "condong": 0.34,
+       "emosi": "tidur",
+       "tidur": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "kunyah",
+       "pada": 0.1,
+       "vol": 0.7
+      },
+      {
+       "jenis": "hentak",
+       "pada": 0.02,
+       "vol": 0.25
+      }
+     ],
+     "hening": true
+    }
+   ],
+   "nada": "bisik",
+   "celah": 0.5
+  },
+  {
+   "teks": "Ibu makan kue sambil tidur.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       -0.35,
+       1.32,
+       1.75
+      ],
+      "ke": [
+       -0.25,
+       1.3,
+       1.6
+      ],
+      "lihat": [
+       0.9,
+       1.12,
+       -0.6
+      ],
+      "fov": 45
+     },
+     "kulkas": {
+      "buka": 0.85,
+      "kue": 4,
+      "muka": "panik",
+      "lihat": "ibu"
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        0.66,
+        -0.4
+       ],
+       "hadap": 214,
+       "gerak": "makan",
+       "mulai": -1,
+       "emosi": "tidur",
+       "tidur": true,
+       "lemas": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "kunyah",
+       "pada": 0.2,
+       "vol": 0.6
+      }
+     ]
+    }
+   ],
+   "nada": "usil",
+   "celah": 0.6
+  },
+  {
+   "teks": "Aku mau bilang. Tapi aku cuma kulkas.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       0.8,
+       1.2,
+       1.2
+      ],
+      "ke": [
+       0.4,
+       1.15,
+       3.0
+      ],
+      "lihat": [
+       1.2,
+       1.3,
+       -1.0
+      ],
+      "lihat2": [
+       1.0,
+       1.0,
+       -1.0
+      ],
+      "fov": 38
+     },
+     "kulkas": {
+      "muka": "panik",
+      "lirik": [
+       -0.3,
+       0
+      ],
+      "ubah": "@tapi",
+      "muka2": "sedih",
+      "lirik2": [
+       0,
+       -0.4
+      ],
+      "bicara": true
+     },
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "jangkrik",
+       "pada": "@cuma",
+       "vol": 0.25
+      }
+     ],
+     "hening": "@tapi"
+    }
+   ],
+   "nada": "pasrah",
+   "celah": 0.7
+  },
+  {
+   "teks": "Besoknya, kue baru datang.",
+   "syuting": [
+    {
+     "pada": 0,
+     "kam": {
+      "dari": [
+       1.22,
+       0.95,
+       -2.02
+      ],
+      "ke": [
+       1.22,
+       0.95,
+       -1.95
+      ],
+      "lihat": [
+       1.22,
+       0.95,
+       -1.0
+      ],
+      "fov": 52
+     },
+     "kulkas": {
+      "buka": [
+       1,
+       0,
+       "@datang+0.2",
+       "@datang+0.75"
+      ],
+      "kue": 8
+     },
+     "gelap": [
+      0,
+      1,
+      "@datang+0.45",
+      "@datang+0.8"
+     ],
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        1.2,
+        -0.46
+       ],
+       "hadap": 180,
+       "gerak": "intip",
+       "condong": 0.6,
+       "emosi": "senang",
+       "lihat": "kue"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        0.72,
+        0.12
+       ],
+       "hadap": 170,
+       "emosi": "sedih",
+       "lihat": "kue"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": 0.1,
+       "vol": 0.3
+      },
+      {
+       "jenis": "kulkas_tutup",
+       "pada": "@datang+0.65",
+       "vol": 0.8
+      }
+     ]
+    }
+   ],
+   "nada": "cerita",
+   "celah": 0.7
+  },
+  {
+   "teks": "Jam dua, pintuku dibuka lagi.",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "jam": [
+      2,
+      0
+     ],
+     "kam": {
+      "dari": [
+       1.0,
+       1.9,
+       0.66
+      ],
+      "ke": [
+       1.02,
+       1.9,
+       0.8
+      ],
+      "lihat": [
+       1.12,
+       1.93,
+       1.96
+      ],
+      "fov": 32
+     },
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "tok",
+       "pada": 0.1,
+       "vol": 0.5
+      },
+      {
+       "jenis": "tok",
+       "pada": 0.6,
+       "vol": 0.5
+      }
+     ]
+    },
+    {
+     "pada": "pintuku",
+     "malam": true,
+     "kam": {
+      "dari": [
+       1.22,
+       0.95,
+       -2.02
+      ],
+      "ke": [
+       1.22,
+       0.94,
+       -1.94
+      ],
+      "lihat": [
+       1.2,
+       1.04,
+       -0.6
+      ],
+      "fov": 51
+     },
+     "gelap": [
+      1,
+      0,
+      0,
+      0.5
+     ],
+     "kulkas": {
+      "buka": [
+       0,
+       1,
+       0.1,
+       0.9
+      ],
+      "kue": [
+       8,
+       7,
+       1.1
+      ]
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        1.18,
+        -0.42
+       ],
+       "hadap": 180,
+       "gerak": "intip",
+       "condong": 0.5,
+       "emosi": "tidur",
+       "tidur": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "kulkas_buka",
+       "pada": 0.05,
+       "vol": 0.8
+      },
+      {
+       "jenis": "pop",
+       "pada": 1.1,
+       "vol": 0.4
+      }
+     ]
+    }
+   ],
+   "nada": "tegang",
+   "celah": 0.6
+  },
+  {
+   "teks": "Siapa yang makan kue Ibu?",
+   "siapa": "ibu",
+   "syuting": [
+    {
+     "pada": 0,
+     "malam": true,
+     "kam": {
+      "dari": [
+       1.22,
+       0.96,
+       -1.98
+      ],
+      "ke": [
+       1.2,
+       1.0,
+       -1.72
+      ],
+      "lihat": [
+       1.2,
+       1.04,
+       -0.6
+      ],
+      "fov": 49
+     },
+     "kulkas": {
+      "buka": 1,
+      "kue": 7
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "rol": true,
+       "di": [
+        1.18,
+        -0.4
+       ],
+       "hadap": 180,
+       "gerak": "makan",
+       "mulai": -1.2,
+       "condong": 0.3,
+       "emosi": "tidur",
+       "tidur": true,
+       "bicara": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "kunyah",
+       "pada": "@ibu+0.45",
+       "vol": 0.7
+      },
+      {
+       "jenis": "dengkur",
+       "pada": "@ibu+0.9",
+       "vol": 0.5
+      }
+     ],
+     "hening": true
+    }
+   ],
+   "nada": "igau",
+   "celah": 0.7
+  }
+ ],
+ "ekor": 2.2,
+ "musik": "rumah"
+}

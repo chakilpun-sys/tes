@@ -31,7 +31,10 @@ concurrency:
 jobs:
   produksi:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 90
+    env:
+      ADA_GUDANG: ${{ secrets.GUDANG_TOKEN != '' }}
+      GUDANG_REPO: ${{ vars.GUDANG_REPO || format('{0}/studio-gudang', github.repository_owner) }}
     defaults:
       run:
         working-directory: studio-v8
@@ -39,6 +42,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: studio-v8
+      - name: Ambil naskah privat
+        if: env.ADA_GUDANG == 'true'
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GUDANG_REPO }}
+          token: ${{ secrets.GUDANG_TOKEN }}
+          path: studio-v8/privat
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -80,6 +92,7 @@ jobs:
           WORKER_URL: ${{ secrets.WORKER_URL }}
           HOOK_SECRET: ${{ secrets.HOOK_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
         run: |
           if [ "$MODE" = "uji" ]; then node pipeline/produksi.js --uji --unggah; elif [ "$MODE" = "naskah" ]; then node pipeline/uji-naskah.js; else node pipeline/produksi.js; fi
       - name: Simpan naskah (supaya tidak ditulis ulang bila gagal di tahap lain)
@@ -88,8 +101,14 @@ jobs:
         with:
           path: studio-v8/.cache
           key: naskah-${{ inputs.job_id }}
-      - name: Simpan hasil (cadangan, 7 hari)
-        if: always()
+      - name: Simpan berkas pemeriksaan ke repo privat
+        if: always() && env.ADA_GUDANG == 'true'
+        env:
+          JOB_ID: ${{ inputs.job_id }}
+          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
+        run: node pipeline/simpan-periksa.js
+      - name: Simpan hasil (cadangan, 7 hari; hanya bila gudang privat belum ada, karena bisa diunduh siapa saja)
+        if: always() && env.ADA_GUDANG != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: hasil-${{ inputs.job_id }}

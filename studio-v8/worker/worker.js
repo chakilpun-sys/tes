@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.19.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.20.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -91,11 +91,14 @@ async function ambilFileRepo(env, jalur) {
   return r.text();
 }
 /** URL unduh sementara aset rilis (bertanda tangan), untuk pratinjau video di HP. */
-async function urlAset(env, asetId) {
-  const r = await gh(env, `/repos/${env.GH_REPO}/releases/assets/${asetId}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
+/** Repo tempat aset disimpan: aset dari gudang privat membawa "repo" (hanya diterima bila pemiliknya sama), selain itu repo mesin. */
+const repoAset = (env, a) => (a && a.repo && /^[\w.-]+\/[\w.-]+$/.test(a.repo) && a.repo.split('/')[0] === String(env.GH_REPO).split('/')[0] ? a.repo : env.GH_REPO);
+async function urlAset(env, a) {
+  const r = await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
   return r.headers.get('location');
 }
-async function hapusAset(env, asetId) { try { await gh(env, `/repos/${env.GH_REPO}/releases/assets/${asetId}`, { method: 'DELETE' }); } catch (e) { /* abaikan */ } }
+async function hapusAset(env, a) { if (!a || !a.id) return; try { await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { method: 'DELETE' }); } catch (e) { /* abaikan */ } }
+async function hapusBerkas(env, aset) { for (const k of ['mp4', 'jpg', 'json']) await hapusAset(env, (aset || {})[k]); }
 
 // ====================================================================== Telegram
 async function tg(env, metode, body) {
@@ -292,7 +295,7 @@ async function bersihGudang(env) {
   for (const e of idx) {
     if (e.status !== 'terposting' || e.bersih || !e.terposting || kini - Date.parse(e.terposting) < 14 * 86400e3) continue;
     const v = await kvGet(env, 'video:' + e.id);
-    if (v && v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); hapusFile++; }
+    if (v && v.aset) { await hapusBerkas(env, v.aset); v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); hapusFile++; }
     e.bersih = true;
   }
   const sisa = idx.filter((e) => !(e.status === 'dihapus' && e.dibuat && kini - Date.parse(e.dibuat) > 7 * 86400e3));
@@ -305,8 +308,8 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   if (['setujui', 'utamakan', 'post'].includes(aksi)) await wajibPunyaAkun(env, v);
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
-  else if (aksi === 'hapus') { v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } }
-  else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; if (v.aset) { await hapusAset(env, v.aset.mp4 && v.aset.mp4.id); await hapusAset(env, v.aset.jpg && v.aset.jpg.id); if (v.aset.json) await hapusAset(env, v.aset.json.id); } await simpanVideo(env, v); return { v, job }; }
+  else if (aksi === 'hapus') { v.status = 'dihapus'; await hapusBerkas(env, v.aset); }
+  else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
   else if (aksi === 'post') { await kvPut(env, kunciHari('lewatiCron', profilDari(v)), true, 2 * 86400); return { v: await posting(env, v, 'manual') }; }
   else throw new Error('Aksi tidak dikenal');
@@ -451,7 +454,8 @@ async function terimaLapor(env, d) {
     if (d.keluarkan === 'selain') { const tetap = new Set(d.tetap || []); for (const e of await indeks(env)) { if (e.profil !== d.profil || tetap.has(e.id)) continue; const v = await boleh(e.id); if (v && Date.parse(v.dibuat) < Date.parse(d.sebelum)) { v.status = 'dihapus'; v.diarsip = new Date().toISOString(); await simpanVideo(env, v); keluar++; } } }
     for (const g of d.ganti || []) { const v = await boleh(g.id); if (v) { for (const k of ['aset', 'durasi', 'judul', 'caption', 'tagar', 'seri', 'ideId']) if (g[k] !== undefined) v[k] = g[k]; await simpanVideo(env, v); ganti++; } }
     if ((d.ideDipakai || []).length) { const k = 'ideDipakai:' + d.profil, di = await kvGet(env, k, []); await kvPut(env, k, [...new Set([...di, ...d.ideDipakai])].slice(-400)); }
-    return { keluar, ganti, sisa: (await indeks(env)).filter((e) => e.profil === d.profil && !['dihapus', 'terposting', 'gagal_posting'].includes(e.status)).map((e) => e.id) };
+    let gudang; if (d.cekGudang) { const rp = repoAset(env, { repo: String(d.cekGudang) }); gudang = rp === d.cekGudang && (await gh(env, `/repos/${rp}/releases/tags/gudang-video`)).status === 200; } // token Worker bisa membaca gudang privat?
+    return { keluar, ganti, ...(d.cekGudang ? { gudang } : {}), sisa: (await indeks(env)).filter((e) => e.profil === d.profil && !['dihapus', 'terposting', 'gagal_posting'].includes(e.status)).map((e) => e.id) };
   }
   const j = (await kvGet(env, 'job:' + d.job)) || { job: d.job, mulai: Date.now() };
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
@@ -678,7 +682,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/runs') { const r = await gh(env, `/repos/${env.GH_REPO}/actions/runs?per_page=8`); const j = await r.json(); return json((j.workflow_runs || []).map((x) => ({ nama: x.name, status: x.status, hasil: x.conclusion, mulai: x.run_started_at, url: x.html_url }))); }
   if (p === '/api/antrean') { const vs = await semuaVideo(env); const urut = ['satir', ...Object.keys(AKUN)].flatMap((p2) => urutAntrean(vs, p2)).map((v) => v.id); return json({ video: vs.filter((v) => v.status !== 'dihapus'), urutan: urut }); }
   let mm = p.match(/^\/api\/video\/([\w-]+)\/(mp4|jpg)$/);
-  if (mm) { const v = await kvGet(env, 'video:' + mm[1]); const a = v && v.aset && v.aset[mm[2]]; if (!a) return json({ galat: 'tidak ada' }, 404); const loc = await urlAset(env, a.id); return loc ? Response.redirect(loc, 302) : json({ galat: 'aset tidak bisa diambil' }, 502); }
+  if (mm) { const v = await kvGet(env, 'video:' + mm[1]); const a = v && v.aset && v.aset[mm[2]]; if (!a) return json({ galat: 'tidak ada' }, 404); const loc = await urlAset(env, a); return loc ? Response.redirect(loc, 302) : json({ galat: 'aset tidak bisa diambil' }, 502); }
   mm = p.match(/^\/api\/video\/([\w-]+)\/aksi$/);
   if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const s = { ...(await setelan(env)), ...b, kata2: 1 }; await kvPut(env, 'setelan', s); return json(s); }

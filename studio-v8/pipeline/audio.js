@@ -434,6 +434,7 @@ function buatSfx(jenis, benih = 1, durasi) {
     case 'ketuk': { const bp = biquad('bp', 900, 1.2); const w = [0.05, 0.55, 1.05]; return buat(1.6, (t) => { let s = 0; for (const a of w) { const d = t - a; if (d >= 0 && d < 0.25) s += Math.sin(2 * Math.PI * (210 - 60 * d) * d) * Math.exp(-d * 26) * 0.9 + bp(r() * 2 - 1) * Math.exp(-d * 45) * 0.7; } return s * 0.7; }); }
     case 'derit': { const bp = biquad('bp', 700, 6); let ph = 0; return buat(1.9, (t) => { const p = t / 1.9; const f = 150 + 260 * Math.sin(Math.PI * p) + 30 * Math.sin(t * 31); ph += 2 * Math.PI * f / SR; const saw = ((ph / (2 * Math.PI)) % 1) * 2 - 1; const e = Math.sin(Math.PI * Math.pow(p, 0.8)); return (bp(saw) * 2.2 + bp(r() * 2 - 1) * 0.5) * e * 0.35; }); }
     case 'teguk': { const lp = biquad('lp', 900, 0.8); const w = [0.1, 0.75, 1.35, 2.0]; return buat(2.6, (t) => { let s = 0; for (const a of w) { const d = t - a; if (d >= 0 && d < 0.35) s += Math.sin(2 * Math.PI * (380 - 520 * d) * d) * Math.sin(Math.PI * d / 0.35) * 0.5 + lp(r() * 2 - 1) * Math.sin(Math.PI * d / 0.35) * 0.35; } return s * 0.6; }); }
+    case 'hujan': { const lp = biquad('lp', 5200, 0.6), hp = biquad('hp', 700, 0.6); let tt = 0, fr = 0; return buat(durasi || 6, (t) => { if (r() < 0.0035) { tt = 1; fr = 1400 + r() * 2600; } tt *= 0.9955; return hp(lp(r() * 2 - 1)) * 0.3 + Math.sin(2 * Math.PI * fr * t) * tt * 0.05; }); } /* hujan di atap dan jalan */
     case 'tetes': return buat(1.8, (t) => { let s = 0; for (const a of [0.1, 0.9, 1.5]) { const d = t - a; if (d >= 0) s += Math.sin(2 * Math.PI * (1100 + 700 * Math.exp(-d * 30)) * d) * Math.exp(-d * 30) * 0.45; } return s; });
     case 'bisik': { const bp = biquad('bp', 3200, 0.9), hp = biquad('hp', 1800, 0.7); return buat(2.4, (t) => { const syl = Math.pow(Math.max(0, Math.sin(2 * Math.PI * 3.1 * t)), 2) * (0.5 + 0.5 * Math.sin(2 * Math.PI * 0.7 * t)); const e = Math.sin(Math.PI * t / 2.4); return (bp(r() * 2 - 1) + hp(r() * 2 - 1) * 0.5) * syl * e * 0.5; }); }
     case 'hentak': return buat(3.2, (t) => { const hit = Math.sin(2 * Math.PI * (62 + 40 * Math.exp(-t * 18)) * t) * Math.exp(-t * 3.2); let cl = 0; [311, 329.6, 466, 493.9, 698].forEach((f, k) => { cl += Math.sin(2 * Math.PI * f * t + k) * Math.exp(-t * (7 + k * 2)); }); const thump = Math.sin(2 * Math.PI * (150 - 60 * Math.min(1, t * 6)) * t) * Math.exp(-t * 7); return (hit * 0.6 + thump * 0.55 + cl * 0.05 + (r() * 2 - 1) * Math.exp(-t * 14) * 0.3) * Math.min(1, t / 0.003) * 0.6; });
@@ -457,6 +458,13 @@ function buatSfx(jenis, benih = 1, durasi) {
       }); }
     case 'klik': { const bp = biquad('bp', 2600, 2); return buat(1.0, (t) => { let s = 0; const d1 = t - 0.05; if (d1 >= 0 && d1 < 0.03) s += bp(r() * 2 - 1) * Math.exp(-d1 * 160) * 1.6; const d2 = t - 0.14; if (d2 >= 0 && d2 < 0.35) s += Math.sin(2 * Math.PI * 95 * d2) * Math.exp(-d2 * 18) * 0.8; return s; }); }
     case 'ayam': { let ph = 0; const seg = [[0.0, 0.35, 520, 880], [0.4, 0.85, 700, 980], [0.9, 1.9, 760, 420]]; return buat(2.2, (t) => { let f = 0, e = 0; for (const [a, b, f0, f1] of seg) if (t >= a && t < b) { const p = (t - a) / (b - a); f = f0 + (f1 - f0) * p + 40 * Math.sin(t * 40); e = Math.sin(Math.PI * Math.pow(p, 0.6)); } ph += 2 * Math.PI * f / SR; return (Math.sin(ph) + 0.5 * Math.sin(2 * ph) + 0.3 * Math.sin(3 * ph)) * e * 0.28; }); }
+    // bunyi rumah (gaya Pojok Bersuara)
+    case 'kulkas_buka': { const lp = biquad('lp', 700, 0.8), bp = biquad('bp', 3100, 3); return buat(1.1, (t) => { const isap = lp(r() * 2 - 1) * Math.exp(-Math.pow((t - 0.05) / 0.035, 2)) * 1.5, tuk = Math.sin(2 * Math.PI * (78 + 60 * Math.exp(-t * 40)) * t) * Math.exp(-t * 17) * 0.75; let g = 0; for (const a of [0.24, 0.31, 0.43, 0.52]) { const d = t - a; if (d > 0) g += (Math.sin(2 * Math.PI * 2380 * d) + 0.6 * Math.sin(2 * Math.PI * 3910 * d)) * Math.exp(-d * 46) * 0.09; } return isap + tuk + g + bp(r() * 2 - 1) * Math.exp(-t * 9) * 0.03; }); }
+    case 'kulkas_tutup': { const lp = biquad('lp', 480, 0.8); return buat(0.7, (t) => Math.sin(2 * Math.PI * (64 + 70 * Math.exp(-t * 32)) * t) * Math.exp(-t * 13) * 0.95 + lp(r() * 2 - 1) * Math.exp(-t * 24) * 0.9 + (t > 0.07 ? Math.sin(2 * Math.PI * 2380 * (t - 0.07)) * Math.exp(-(t - 0.07) * 50) * 0.08 : 0)); }
+    case 'sapu': { const bp = biquad('bp', 2700, 0.7), hp = biquad('hp', 900, 0.7); const w = [0.02, 0.7, 1.38, 2.06]; return buat(2.7, (t) => { let e = 0; for (const a of w) { const d = (t - a) / 0.5; if (d > 0 && d < 1) e += Math.pow(Math.sin(Math.PI * Math.pow(d, 0.75)), 1.4); } return hp(bp(r() * 2 - 1)) * e * (0.75 + 0.25 * Math.sin(t * 190)) * 0.85; }); }
+    case 'kunyah': { const lp = biquad('lp', 1500, 1.1), bp = biquad('bp', 620, 1.4); return buat(1.7, (t) => { let e = 0; for (const a of [0.04, 0.42, 0.8, 1.2]) { const d = t - a; if (d > 0 && d < 0.2) e += Math.sin(Math.PI * d / 0.2) * (0.55 + 0.45 * (Math.sin(d * 310) > 0 ? 1 : 0.2)); } const n = r() * 2 - 1; return (lp(n) * 0.55 + bp(n) * 0.9) * e * 0.8; }); }
+    case 'meong': { let ph = 0; const f1 = biquad('bp', 900, 3), f2 = biquad('bp', 2100, 4); return buat(0.85, (t) => { const p = t / 0.85, f = 430 + 330 * Math.sin(Math.PI * Math.pow(p, 0.65)) + 12 * Math.sin(t * 38); ph += f / SR; const g = 2 * (ph % 1) - 1, e = Math.pow(Math.sin(Math.PI * Math.min(1, p * 1.02)), 0.7); return (f1(g) * 0.9 + f2(g) * (0.35 + 0.5 * Math.sin(Math.PI * p)) + g * 0.05) * e * 0.62; }); }
+    case 'dengkur': { const lp = biquad('lp', 520, 1.3), bp = biquad('bp', 1500, 1.5); return buat(2.1, (t) => { const n = r() * 2 - 1; if (t < 1.05) { const e = Math.pow(Math.sin(Math.PI * t / 1.05), 1.3), pl = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (31 + 7 * t) * t)), 2); return lp(n) * e * (0.25 + pl) * 1.1; } const d = (t - 1.15) / 0.9; return d > 0 && d < 1 ? bp(n) * Math.sin(Math.PI * d) * 0.16 : 0; }); }
     default: return new Float32Array(1);
   }
 }
@@ -469,7 +477,7 @@ function bpSweep(x, f) { const F = 2 * Math.sin(Math.PI * Math.min(f, 8000) / SR
  * narasi: Float32Array mono; bgm: [L,R] atau null; sfx: [{t, jenis}]; durasi total (detik).
  * BGM merunduk otomatis mengikuti energi narasi. Hasil: file WAV stereo ternormalisasi -14 LUFS.
  */
-function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx = 0.65 }) {
+function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx = 0.65, tundukBgm = 0.62 }) {
   const n = Math.ceil(durasi * SR); const L = new Float32Array(n), R = new Float32Array(n);
   // amplop narasi untuk ducking (serang 15ms, lepas 300ms)
   const env = new Float32Array(n); let e = 0; const aA = Math.exp(-1 / (0.015 * SR)), aR = Math.exp(-1 / (0.3 * SR));
@@ -481,7 +489,7 @@ function campur({ narasi, bgm, sfx, durasi, keluar, dir, volBgm = 0.32, volSfx =
   for (let i = 0; i < n; i++) {
     const v = i < narasi.length ? narasi[i] * gN[i] : 0;
     let l = v, r = v;
-    if (bgm) { const duck = 1 - 0.62 * Math.min(1, env[i] / pk); const g = volBgm * duck; l += (bgm[0][i] || 0) * g; r += (bgm[1][i] || 0) * g; }
+    if (bgm) { const duck = 1 - tundukBgm * Math.min(1, env[i] / pk); const g = volBgm * duck; l += (bgm[0][i] || 0) * g; r += (bgm[1][i] || 0) * g; }
     L[i] = l; R[i] = r;
   }
   const hening = (sfx || []).filter((s) => s.jenis === 'hening');

@@ -1,0 +1,56 @@
+{
+ "profil": "senter",
+ "keluarkan": "selain",
+ "tetap": [
+  "v2612232116z1j",
+  "v2612232205c9k",
+  "v2612232211p7l",
+  "v2612232220jhw",
+  "v261223223222w"
+ ],
+ "sebelum": "2026-12-23T20:08:42Z",
+ "ganti": [
+  {
+   "id": "v2612232205c9k",
+   "seri": {
+    "nama": "Piring Bapak",
+    "ke": 1,
+    "dari": 3
+   },
+   "ideId": "stok-piring-1"
+  },
+  {
+   "id": "v2612232211p7l",
+   "seri": {
+    "nama": "Piring Bapak",
+    "ke": 2,
+    "dari": 3
+   },
+   "ideId": "stok-piring-2"
+  },
+  {
+   "id": "v2612232220jhw",
+   "seri": {
+    "nama": "Piring Bapak",
+    "ke": 3,
+    "dari": 3
+   },
+   "ideId": "stok-piring-3"
+  },
+  {
+   "id": "v2612232116z1j",
+   "ideId": "stok-sudah-tidur"
+  },
+  {
+   "id": "v261223223222w",
+   "ideId": "stok-dua-ketukan"
+  }
+ ],
+ "ideDipakai": [
+  "stok-sudah-tidur",
+  "stok-piring-1",
+  "stok-piring-2",
+  "stok-piring-3",
+  "stok-dua-ketukan"
+ ]
+}

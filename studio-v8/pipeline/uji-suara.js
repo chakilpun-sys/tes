@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'); const AKAR = path.join(__dirname, '..');
 module.exports = async function (setelan) {
   const prof = require('./profil').ambil(setelan.profil || 'senter'); require('./akun').pakaiKunciGemini(prof.nama);
-  const n = require('./naskah-manual').dariTeks(fs.readFileSync(path.join(AKAR, setelan.naskahFile), 'utf8'), prof).naskah; const dir = path.join(AKAR, 'keluaran', 'uji-suara'); fs.mkdirSync(dir, { recursive: true });
+  const n = require('./naskah-manual').dariTeks(fs.readFileSync(require('./isi').jalur(setelan.naskahFile), 'utf8'), prof).naskah; const dir = path.join(AKAR, 'keluaran', 'uji-suara'); fs.mkdirSync(dir, { recursive: true });
   let baik = 0; for (const [i, v] of setelan.ujiSuara.entries()) {
     try {
       const t = await require('./suara-senter').rekam(n.kalimat, { suara: v }); const raw = path.join(dir, 'a.raw'), mp3 = path.join(dir, `Suara ${i + 1} ${v}.mp3`); fs.writeFileSync(raw, t.pcm);

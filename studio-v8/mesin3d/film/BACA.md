@@ -1,0 +1,67 @@
+# Mesin film "Pojok Bersuara" (sejak 24 Des 2026)
+
+Cerita keluarga lucu yang **dituturkan benda di rumah**. Acuan konsep: akun TikTok @kacaurus (kiriman pemilik, video 23,8 juta tayangan). Yang ditiru hanya resepnya, bukan tokoh, bentuk, atau ceritanya.
+
+## Resep dari acuan (terukur dari satu video 2 menit)
+- 39 potongan gambar, rata-rata 3 detik; hampir tidak ada tokoh yang cuma berdiri bicara.
+- Masalah muncul di kalimat pertama, buktinya konkret (angka, jam, nama), tiap petunjuk mempersempit tersangka, kejutan di akhir.
+- Kira-kira 1,8-1,9 kata per detik, 45 jeda pendek (total 20 detik).
+- Bukti disorot dari dekat; tempat berpindah-pindah; tokoh pendukung punya ciri yang langsung dikenali.
+
+## Ciri kita sendiri
+- Pencerita = benda yang menyaksikan (kulkas, jam dinding, TV, motor...). Ia tahu segalanya tetapi tidak bisa memberi tahu siapa pun.
+- Kamera sering mengintip DARI DALAM benda itu.
+- Boneka kain bulat, cahaya hangat, tanpa garis tepi. Lantai tegel, kaos "JUARA 3 CATUR RT 05", kertas tempel sebagai judul.
+
+## Keluarga tetap
+| Tokoh | Ciri | Watak |
+|---|---|---|
+| Bapak | kumis, rambut tipis, kaos kuning | niatnya baik, hasilnya petaka |
+| Ibu | daster hijau bunga; malam pakai rol rambut | tegas, teliti, sering jadi sebabnya sendiri |
+| **Karin** (`karin`, si Kakak, TOKOH UTAMA) | ±5 tahun, kuncir dua panjang, ikat kuning, baju pink tua gambar hati, dua gigi depan atas ompong (ciri tetap) | serba ingin tahu, suka jadi detektif di rumah, polos tapi teliti |
+| Adik | laki-laki, lebih kecil dari Karin, kaos garis, jubah handuk, gigi utuh | peniru Karin, membocorkan rahasia di saat yang salah |
+| `kakak` (remaja berheadset) | hanya dipakai video contoh pertama | digantikan Karin |
+| Kucing oren | bukan milik mereka | selalu ada, tidak ada yang tahu kenapa |
+
+## Tamu dan baju ganti
+Tamu: `nenek`, `kakek`, `burt` (Bu RT), `buguru`, `warung` (Bu Warung), `kurir`, `teman`. Hewan: `kucing`, `ayam`.
+Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
+
+## Pencerita
+Kulkas (dapur, lewat `kulkas`) dan 12 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari.
+- Tulis `"pencerita": "tv"` di tingkat naskah supaya mukanya selalu ada. Dalam potongan ia ditulis di `lakon` seperti tokoh: `{ "siapa": "tv", "emosi": "kaget", "bicara": true, "lihat": "karin" }`.
+- Benda yang menetap di sebuah tempat tidak perlu `di`: ruangtamu (tv, jam, kipas), kamar (celengan, lemari, tas), kamarbapak (lemari), teras (sandal, motor). Di tempat lain beri `di: [x, z]`.
+- Khusus: tv `acara: dangdut|bola|berita|semut`; jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`.
+- Suara pencerita tetap satu untuk semua benda (penonton mengenali suaranya, bendanya boleh ganti).
+
+## Tempat
+`dapur`, `ruangtamu`, `kamar` (Karin dan Adik), `kamarbapak`, `teras`, `halaman` (jemuran), `jalan`, `warung`, `kelas`. Semua punya siang dan `malam: true`; yang di luar rumah punya `hujan: true`.
+Setiap tempat memberi `titik` (nama yang boleh dipakai di `lihat`) dan `duduk`/`rebah` (posisi yang sudah pas) di `tempat-rumah.js` dan `tempat-luar.js`.
+
+## Gerak tambahan
+duduk, bersila, jongkok (semuanya bisa digabung: `"gerak": "duduk", "sambil": "suap"`), rebah, lari, lompat, joget, lambai, salim + ulur, tangis, peluk, tulis, telepon, suap, setir, tepuk, mikir, bisik, tutup_mulut, bawa, pegang, detektif, jemur, ketuk, baca. Duduk memakai `tinggi` (sofa 0.42, kursi kelas 0.33, boncengan 0.71).
+Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": [0, 0.8], "lambung": 0.3 }]`.
+
+## Aturan kamera untuk tokoh anak (wajib)
+- Kamera tidak pernah lebih rendah daripada pinggang Karin bila roknya masuk gambar, dan tidak pernah mengarah ke atas dari kakinya. Sudut pandang benda di lantai dipakai untuk melihat bendanya, bukan Karin.
+- Karin jongkok atau duduk hanya dari depan dengan kamera lebih tinggi dari lututnya; untuk memeriksa sesuatu pakai `detektif` berdiri.
+- Penulis otomatis harus menolak susunan yang melanggar ini.
+
+## Barang dan pilihan baru (24 Des malam)
+- `"tetapan": { "sandal": { "satu": "kiri" } }` = keadaan benda sepanjang cerita. Sandal: `satu`, `apung`, `cermin`; kembarannya ditulis `"siapa": "sandal", "kembar": 1, "cermin": 1`.
+- Orang: `"alas": [["#EE4C8B", 0.78], ["#2F7FC4", 1]]` = sandal kanan dan kiri; `mataBesar`; gerak `injak` (`jejak`, `mulai`).
+- Jalan: `air: 1` memunculkan selokan berair, `arus` = kecepatannya. Barang: `sandal_biru`, `sandal_pink`, `struk`, `jejak`, `ranting`.
+- `"jalan": "penuh"` atau `"gerak": "penuh"` = sepanjang potongan. Suara hujan mengikuti potongan yang `hujan`.
+- Di gambar tidak ada nama kanal (keputusan pemilik), supaya video bisa dipakai di akun mana pun.
+- Suara anak: Karin = Leda naik 16%, Adik = Achernar naik 26% (`NAIK` di `pipeline/suara-rumah.js`), pilihan pemilik.
+
+## Uji
+`MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±1 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
+
+## Berkas
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js` tempat lain; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story.
+Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
+
+## Naskah
+Contoh lengkap: `contoh/film-kue.json`. Tiap kalimat punya `teks`, `siapa` (kosong = pencerita), `nada`, `celah` (jeda sebelum kalimat), dan `syuting` (potongan gambar). `pada: "kata"` = potongan dimulai saat kata itu diucapkan; `"@kata"` = detik kata itu di dalam potongan; `hening` = musik berhenti untuk jeda lucu.
+Produksi: mode `penuh` + setelan `{"profil":"3d","naskahFile":"contoh/film-kue.json"}`.

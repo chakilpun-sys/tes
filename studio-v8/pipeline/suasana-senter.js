@@ -61,6 +61,8 @@ function buat(story, benih = 7) {
   // mengembang menjelang hening, putus, lalu kembali; awal dan akhir video halus
   const kembang = hening.map((h) => [h.t0, h.t1]);
   for (let i = 0; i < n; i++) { const t = i / SR; let g = Math.min(1, 0.35 + t / 2.5, (story.durasi - t) / 1.2); for (const [a, b] of kembang) { if (t > a - 3.5 && t < a) g *= 1 + 0.7 * Math.pow((t - a + 3.5) / 3.5, 2); else if (t >= a && t < b) g *= Math.max(0.03, 1 - (t - a) / 0.12); else if (t >= b && t < b + 0.8) g *= 0.03 + 0.97 * (t - b) / 0.8; } L[i] *= g; R[i] *= g; }
+  // klakson motor dari luar pagar: dua nada berdekatan, agak teredam jarak, dengan pantulan tembok
+  ad.forEach((x) => ((x.data || {}).aksi || []).forEach((e) => { if (e.jenis !== 'klakson') return; for (let q = 0; q < (e.n || 1); q++) for (const [tunda, kuat, pan] of [[0, 1, 0.5], [0.09, 0.32, 0.25], [0.17, 0.2, 0.75], [0.31, 0.1, 0.4]]) { const i0 = Math.floor((e.t + q * 0.42 + tunda) * SR); let lp = 0; for (let j = 0; j < 0.3 * SR && i0 + j < n; j++) { const t = j / SR, a = Math.min(1, t / 0.012, (0.3 - t) / 0.05), g2 = 1 - 0.03 * Math.exp(-t * 30); let v = 0; for (const f0 of [415, 432]) for (const [m, k] of [[1, 1], [2, 0.7], [3, 0.6], [4, 0.35], [5, 0.3], [7, 0.15]]) v += k * Math.sin(TAU * f0 * g2 * m * t); lp += (v - lp) * 0.32; const s = lp * a * kuat * 0.085; L[i0 + j] += s * (1 - pan) * 1.4; R[i0 + j] += s * pan * 1.4; } } }));
   return [L, R];
 }
 const ANAK = /^(adik|anak|cucu|bocah)/i;

@@ -26,21 +26,21 @@ async function klaimPosting(id) {
 }
 
 const GH = 'https://api.github.com';
-const ghHeader = () => ({ authorization: `Bearer ${env('GITHUB_TOKEN')}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' });
+const ghHeader = (token) => ({ authorization: `Bearer ${token || env('GITHUB_TOKEN')}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28' });
 
-async function rilisGudang(repo, tag = 'gudang-video') {
-  let r = await fetch(`${GH}/repos/${repo}/releases/tags/${tag}`, { headers: ghHeader() });
+async function rilisGudang(repo, tag = 'gudang-video', token) {
+  let r = await fetch(`${GH}/repos/${repo}/releases/tags/${tag}`, { headers: ghHeader(token) });
   if (r.status === 404) {
-    r = await fetch(`${GH}/repos/${repo}/releases`, { method: 'POST', headers: ghHeader(), body: JSON.stringify({ tag_name: tag, name: 'Gudang video Studio v8', body: 'Dibuat otomatis oleh Studio v8. Berisi video, sampul, dan metadata. Jangan dihapus manual.', prerelease: true }) });
+    r = await fetch(`${GH}/repos/${repo}/releases`, { method: 'POST', headers: ghHeader(token), body: JSON.stringify({ tag_name: tag, name: tag === 'gudang-video' ? 'Gudang video Studio v8' : 'Studio v8: ' + tag, body: 'Dibuat otomatis oleh Studio v8. Berisi video, sampul, dan metadata. Jangan dihapus manual.', prerelease: true }) });
   }
   if (!r.ok) throw new Error('Gagal menyiapkan rilis gudang: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200));
   return r.json();
 }
 
-async function unggahAset(repo, rilis, file, nama, tipe) {
+async function unggahAset(repo, rilis, file, nama, tipe, token) {
   const data = fs.readFileSync(file);
   const url = `https://uploads.github.com/repos/${repo}/releases/${rilis.id}/assets?name=${encodeURIComponent(nama)}`;
-  const r = await fetch(url, { method: 'POST', headers: { ...ghHeader(), 'content-type': tipe, 'content-length': String(data.length) }, body: data });
+  const r = await fetch(url, { method: 'POST', headers: { ...ghHeader(token), 'content-type': tipe, 'content-length': String(data.length) }, body: data });
   if (!r.ok) throw new Error(`Gagal unggah ${nama}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
   const j = await r.json();
   return { id: j.id, url: j.browser_download_url, api: j.url, ukuran: j.size };
