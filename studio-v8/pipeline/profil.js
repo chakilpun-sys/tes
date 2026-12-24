@@ -21,7 +21,7 @@ const ATURAN_NASKAH = `ATURAN NASKAH (wajib):
 const BENDA_DAFTAR = BENDA_SEMUA.join(', ');
 
 const PROFIL = {
-  satir: { nama: 'satir', label: 'KABAR SATIR', akhiranJudul: ' | Satir', tagarWajib: 'satir', butuhTopik: true },
+  satir: { nama: 'satir', label: 'KABAR SATIR', akhiranJudul: ' | Satir', tagarWajib: 'satir', butuhTopik: true, loop: true /* akhir menyambung ke awal, permintaan pemilik 24 Des 2026 (pipeline/putar.js) */ },
 
   // Sketsa POV Benda: bukan laporan/narator. Sketsa pendek dua suara (benda vs "kamu"), dilihat dari sudut pandang benda.
   benda: {

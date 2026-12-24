@@ -336,8 +336,9 @@ function bangun(naskah, waktu, opsi = {}) {
   const topikDpr = /\bdpr\b|dewan|parlemen|senayan/i.test((naskah.judul || '') + ' ' + ks.map((k) => k.teks).join(' '));
 
   // kelompokkan kalimat menjadi adegan
-  const grup = [];
+  const grup = [], loop = !!naskah.loop && ks.length > 2; // loop: kalimat terakhir (kalimat sambung) memakai adegan pertama lagi
   ks.forEach((k, i) => {
+    if (loop && i === ks.length - 1) return;
     const boleh = opsi.templatBoleh || (opsi.profil === 'benda' ? TEMPLAT_BENDA : null);
     let templat = pilih(k.adegan, TEMPLAT, null, boleh ? 'benda_bicara' : 'lokasi');
     if (boleh && !boleh.includes(templat)) templat = 'benda_bicara';
@@ -424,7 +425,8 @@ function bangun(naskah, waktu, opsi = {}) {
     }
     return { templat: g.templat, mulai, selesai: 0, kamera, data: d, kalimat: g.kalimat };
   });
-  const durasi = Math.max(waktu.durasi + 0.7, 3);
+  const durasi = loop ? Math.ceil(waktu.durasi * 30 - 0.01) / 30 : Math.max(waktu.durasi + 0.7, 3);
+  if (loop) adegan.push({ templat: adegan[0].templat, mulai: Math.min(waktu.kalimat[ks.length - 1].mulai, durasi - 0.5), selesai: durasi, kamera: adegan[0].kamera, data: {}, kalimat: [ks.length - 1], ulang: true });
   adegan.forEach((a, i) => { a.selesai = adegan[i + 1] ? adegan[i + 1].mulai : durasi; });
   // transisi bervariasi; masuk ke reaksi pakai zoom, kadang potong keras
   adegan.forEach((a, i) => {
@@ -449,7 +451,7 @@ function bangun(naskah, waktu, opsi = {}) {
     channel: opsi.channel || 'Setengah Sadar', channelPendek: opsi.channelPendek || 'KSS', labelKonten: opsi.label || 'KABAR SATIR', profil: opsi.profil || 'satir', takarirY: opsi.dialog || opsi.profil === 'benda' ? 1400 : undefined, filter: opsi.filter, kameraCctv: opsi.kameraCctv,
     hook: { teks: potongKata(hook.teks || (ks[0] && ks[0].teks), opsi.gayaHook === 'pov' || opsi.gayaHook === 'cctv' ? 11 : 8), sorot: hook.sorot || '', selesai: opsi.gayaHook === 'pov' || opsi.gayaHook === 'cctv' ? Math.max(3, (waktu.kalimat[1] || waktu.kalimat[0] || { selesai: 3 }).selesai) : waktu.kalimat[0] ? waktu.kalimat[0].selesai : 2.5, label: opsi.label || 'KABAR SATIR', tampil: opsi.gayaHook === 'pov' || opsi.gayaHook === 'cctv' || !(adegan[0] && ['headline', 'teks'].includes(adegan[0].templat)), gaya: opsi.gayaHook || 'kartu', chip: opsi.chipHook },
     warnaLabel: opsi.warnaLabel, namaPenutur: opsi.dialog ? { benda: String(naskah.benda || ((((ks[0] || {}).arahan || {}).tokoh || [])[0] || {}).benda || 'BENDA').replace(/_/g, ' ').toUpperCase(), manusia: 'KAMU' } : undefined,
-    durasi, adegan, kata, arahPasar: adaGrafik ? adaGrafik.data.grafik.arah : null,
+    durasi, ...(loop ? { loop: true } : {}), adegan, kata, arahPasar: adaGrafik ? adaGrafik.data.grafik.arah : null,
     kalimat: (waktu.kalimat || []).map((w, i) => ({ teks: (ks[i] || {}).teks, penutur: (ks[i] || {}).penutur, mulai: w.mulai, selesai: w.selesai })),
     amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30,
     efekSuara: rencanaSfx(adegan, kata)
@@ -461,6 +463,7 @@ function rencanaSfx(adegan, kata) {
   const sfx = [];
   adegan.forEach((a, i) => {
     if (i > 0) sfx.push({ t: Math.max(0, a.mulai - 0.16), jenis: adegan[i - 1].transisi === 'potong' ? 'pop' : adegan[i - 1].transisi === 'glitch' ? 'glitch' : 'whoosh' });
+    if (a.ulang) return;
     if (a.templat === 'angka') sfx.push({ t: a.mulai + Math.max(0.6, (a.selesai - a.mulai) * 0.55), jenis: 'ding' });
     if (a.templat === 'headline' && a.data.stempel) sfx.push({ t: a.mulai + 0.9, jenis: 'stempel' });
     if (a.templat === 'reaksi' || (a.templat === 'benda_bicara' && a.data.dekat)) sfx.push({ t: a.mulai + 0.05, jenis: 'boing' });

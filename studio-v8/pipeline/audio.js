@@ -341,8 +341,8 @@ const GAYA = {
 const AKOR = { m9: [0, 3, 7, 10, 14], '13': [0, 4, 10, 14, 21], maj9: [0, 4, 7, 11, 14], add9: [0, 4, 7, 14], m7: [0, 3, 7, 10], maj7: [0, 4, 7, 11], '7': [0, 4, 7, 10], sus: [0, 5, 7, 10, 14] };
 
 /** Buat BGM stereo sepanjang `durasi` detik. Kembali Float32Array [L,R]. */
-function buatMusik(durasi, suasana = 'santai_ironis', benih = 1) {
-  const g = GAYA[suasana] || GAYA.santai_ironis; const r = acak(benih * 7919 + 13);
+function buatMusik(durasi, suasana = 'santai_ironis', benih = 1, bpm = 0) {
+  const g = { ...(GAYA[suasana] || GAYA.santai_ironis), ...(bpm ? { bpm } : {}) }; const r = acak(benih * 7919 + 13);
   const n = Math.ceil((durasi + 1) * SR); const L = new Float32Array(n), R = new Float32Array(n);
   const DL = new Float32Array(n), DR = new Float32Array(n); // bus drum (tidak kena sidechain)
   const ketuk = 60 / g.bpm; const birama = ketuk * 4;

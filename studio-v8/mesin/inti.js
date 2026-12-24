@@ -512,14 +512,15 @@
 
   // ---------------------------------------------------------------- render satu adegan
   function gambarAdegan(ctx, story, ad, t, frame, extra) {
+    const tAsli = t; if (ad.ulang) { ad = story.adegan[0]; t -= story.durasi; } // video berulang: adegan pertama diputar mundur dari detik 0, jadi ujungnya bersambung
     let lt = t - ad.mulai; const sat = (story.profil || 'satir') === 'satir';
     // Satir: bingkai pertama = gambar sampul di Facebook/YouTube, jadi adegan pertama mulai saat isinya sudah lengkap di layar
-    const dA = ad.selesai - ad.mulai; if (sat && ad._i === 0 && dA > 1.4) lt = 0.62 + lt * (dA - 0.62) / dA;
+    const dA = ad.selesai - ad.mulai; if (sat && ad._i === 0 && dA > 1.4) lt = 0.62 + lt * (dA - 0.62) / dA; if (t < 0) lt = Math.max(0.02, lt);
     const fn = M.ADEGAN[ad.templat] || M.ADEGAN.lokasi;
     const env = {
       t, lt, frame, story, ad, dur: ad.selesai - ad.mulai,
       tekananGlobal: story.tekananGlobal, fokus: null,
-      kalimat: M.kalimatPada(story, t), amplop: M.amplopPada(story, t), visem: M.visemPada(story, t),
+      kalimat: M.kalimatPada(story, t), amplop: M.amplopPada(story, tAsli), visem: M.visemPada(story, tAsli),
       acak: M.acak(ad.seed), buatKanvas: extra.buatKanvas
     };
     // templat boleh menyiapkan fokus kamera lebih dulu
@@ -568,7 +569,7 @@
     } else {
       gambarAdegan(ctx, story, ad, t, frame, opsi);
     }
-    const adSkrg = ads[Math.max(0, ads.findIndex((a) => t >= a.mulai && t < a.selesai))] || ad;
+    let adSkrg = ads[Math.max(0, ads.findIndex((a) => t >= a.mulai && t < a.selesai))] || ad; if (adSkrg.ulang) adSkrg = ads[0];
     if (story.filter === 'cctv' && M.filterCctv) M.filterCctv(ctx, { t, story });
     const envL = { t, frame, story, potongan: story.potongan, takarirY: story.takarirY || (M.SUBTITLE_SATIR && (story.profil || 'satir') === 'satir' ? M.SUBTITLE_SATIR(adSkrg, story) : null), sembunyiTakarir: (p) => (story.hook && story.hook.tampil !== false && story.hook.gaya !== 'judul' && p.kalimat === 0 && t < (story.hook.selesai || 0)) || adSkrg.templat === 'teks' };
     if (!opsi.tanpaEfek) M.gambarEfek(ctx, envL);

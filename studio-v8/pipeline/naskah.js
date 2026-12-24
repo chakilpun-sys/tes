@@ -8,12 +8,14 @@
 'use strict';
 const { buatTeks } = require('./gemini');
 
-const VERSI_PROMPT = 'v8.5'; // v8.5 = naskah v8.4 + narator lebih pelan dan berjeda (24 Des 2026); dibedakan supaya retensinya bisa dibandingkan
+const PUTAR = require('./putar');
+const VERSI_PROMPT = 'v8.6'; // v8.6 = akhir menyambung ke awal (loop), penutup bukan lagi pertanyaan; v8.5 = naskah v8.4 + narator lebih pelan dan berjeda (24 Des 2026); dibedakan supaya retensinya bisa dibandingkan
 // Retensi YouTube 23 Des 2026 (8 video): penonton paling banyak pergi di detik 4-9 (kalimat 2-3 yang dulu wajib fakta), video ±23 dtk ditonton 98%. Maka: kalimat 2 = kejutan, durasi 22-25 dtk (±65 kata).
 const KATA_SATIR = 65;
 const kataSatir = (s = {}) => Number(s.targetKata) || KATA_SATIR;
 /** Tanggal hari ini (WIB) untuk penulis: tanpa ini model menebak tahun dan salah menghitung jarak waktu (kasus BBM 20 Des 2026: "dua tahun ke depan"). */
 const hariIni = (t = Date.now()) => new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(t));
+const pakaiLoop = (s = {}) => !!require('./profil').ambil('satir').loop && s.loop !== false;
 const infoWaktu = () => `HARI INI: ${hariIni()}. Semua jarak waktu (berapa hari/bulan/tahun lagi, sudah lewat atau belum) WAJIB dihitung dari tanggal ini. Kalau tidak yakin, sebut tanggalnya saja, jangan sebut jaraknya.`;
 // Durasi gaya cerita panjang: target 90-120 dtk (±2,0 kata/dtk termasuk jeda), batas keras 170 dtk (Shorts maks 3 menit). Satir tidak memakai ini.
 const KATA_CERITA = 215;
@@ -115,7 +117,7 @@ TOPIK: ${topik.judul}
 FAKTA (sumber kebenaran, jangan menambah fakta baru):
 ${fakta}
 
-Tulis 3 CALON naskah narasi video pendek (target ${kata - 6}-${kata + 6} kata per naskah, 6-7 kalimat) dengan 3 sudut lucu BERBEDA, misalnya:
+Tulis 3 CALON naskah narasi video pendek (target ${kata - 6}-${kata + 6} kata per naskah, ${pakaiLoop(setelan) ? '7-8' : '6-7'} kalimat) dengan 3 sudut lucu BERBEDA, misalnya:
 (a) logika dibalik / ironi resmi, (b) sudut pandang rakyat kecil yang pasrah tapi tajam, (c) perbandingan absurd atau "kalau ini terjadi di hidupmu".
 BENTUK PENYAMPAIAN video ini (untuk isi di antara hook dan penutup): ${bentukAcak()}.
 STRUKTUR WAJIB tiap naskah:
@@ -125,7 +127,7 @@ STRUKTUR WAJIB tiap naskah:
    SALAH: Persib Bandung dibuat sangat kesulitan menghadapi kekuatan penuh skuad JDT. BENAR: Persib ketemu JDT, pelatihnya malah sibuk memuji lawan.
 3. Kalimat 3 = langsung ke hidup penonton ("kamu", rumah, dompet, tongkrongan). Fakta tambahan hanya bila perlu, tetap diselipkan.
 4. Kalimat 4 sampai sebelum terakhir = eskalasi lelucon, punchline paling kuat tepat sebelum penutup. Salah satunya KALIMAT KIRIM: menggambarkan tipe orang atau kelakuan yang membuat penonton langsung teringat satu temannya (contoh bentuk: Di grup keluarga, yang paling panik malah yang tidak punya mobil.). DILARANG menyuruh membagikan atau menandai.
-5. Kalimat terakhir = PERTANYAAN ke penonton yang menyambung kembali ke hook (supaya video terasa berulang/loop).
+5. ${pakaiLoop(setelan) ? PUTAR.ATURAN : 'Kalimat terakhir = PERTANYAAN ke penonton yang menyambung kembali ke hook (supaya video terasa berulang/loop).'}
 Untuk tiap naskah beri skor_lucu (1-10) jujur dan alasan singkat.
 Jawab JSON: {"calon":[{"sudut":"...","kalimat":["...","..."],"kalimat_kirim":4,"skor_lucu":7,"alasan":"..."}]}`;
   const r = await buatTeks(prompt, { json: true, suhu: 1.0, maks: 4096 });
@@ -176,15 +178,18 @@ ${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalima
 
 TUGASMU sebagai editor kepala dan sutradara:
 1. Pilih calon TERLUCU yang tetap akurat (boleh ambil kalimat terbaik dari calon lain).
-2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, 6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Adegan kalimat 2 memperlihatkan ORANG yang mengalaminya (lokasi, dialog, chat, banding, reaksi), jangan headline, podium, atau grafik. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
+2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, ${pakaiLoop(setelan) ? '7-8 kalimat, kalimat terakhir KALIMAT SAMBUNG (lihat nomor 6)' : '6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook'}. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Adegan kalimat 2 memperlihatkan ORANG yang mengalaminya (lokasi, dialog, chat, banding, reaksi), jangan headline, podium, atau grafik. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
 3. Pastikan tidak ada kutipan rekaan atas nama orang nyata, dan tidak ada lelucon tentang korban.
 4. Untuk tiap kalimat tentukan adegan + arahan visual yang memperkuat leluconnya (ikuti daftar templat dan aturan sutradara).
-5. Pilih "suasana" musik yang paling cocok.
+5. Pilih "suasana" musik yang paling cocok.${pakaiLoop(setelan) ? `
+6. ${PUTAR.ATURAN}
+   Tulis gabungannya (kalimat sambung + kalimat 1) di "sambungan", baca keras-keras, dan ganti kata sambungnya kalau terdengar janggal. Kalimat sambung tidak perlu adegan baru. Karena penutup bukan pertanyaan, akhiri "caption" (sebelum tagar) dengan satu pertanyaan pendek yang memancing komentar.` : ''}
 Jawab HANYA JSON dengan bentuk persis seperti ini:
-${CONTOH_JSON}`;
+${pakaiLoop(setelan) ? CONTOH_JSON.replace('"kalimat": [', '"sambungan": "kalimat sambung + kalimat 1",\n  "kalimat": [') : CONTOH_JSON}`;
   const r = await buatTeks(prompt, { json: true, suhu: 0.7, maks: 8192 });
   const n = r.json || {};
   if (!Array.isArray(n.kalimat) || n.kalimat.length < 4) throw new Error('Sutradara mengembalikan naskah tidak lengkap');
+  if (pakaiLoop(setelan)) n.loop = true;
   return { naskah: n, model: r.model };
 }
 
@@ -220,7 +225,7 @@ function masalahRetensi(n, kata = KATA_SATIR) {
 }
 async function ringankanBahasa(n, berat, log, waktu = [], retensi = []) {
   const kal = n.kalimat.map((k) => k.teks);
-  const prompt = `Tulis ulang kalimat-kalimat ini dengan bahasa Indonesia SANGAT RINGAN, seperti ngobrol di warung. Jumlah kalimat HARUS sama (${kal.length}), urutan sama, lelucon dan maknanya sama, tiap kalimat maksimal 14 kata, kalimat pertama maksimal 8 kata, kalimat terakhir tetap pertanyaan.
+  const prompt = `Tulis ulang kalimat-kalimat ini dengan bahasa Indonesia SANGAT RINGAN, seperti ngobrol di warung. Jumlah kalimat HARUS sama (${kal.length}), urutan sama, lelucon dan maknanya sama, tiap kalimat maksimal 14 kata, kalimat pertama maksimal 8 kata, ${n.loop ? `kalimat terakhir tetap potongan menggantung yang diakhiri koma ("${kal[kal.length - 1]}") dan harus wajar bila disambung kalimat 1` : 'kalimat terakhir tetap pertanyaan'}.
 ${berat.length ? `Ganti kata atau kiasan berat ini dengan kata sehari-hari: ${berat.join(', ')}. ` : ''}${waktu.length ? `${infoWaktu()} Periksa hitungan waktu ini: ${waktu.join('; ')}. Kalau salah, betulkan; kalau ragu, hilangkan jaraknya. ` : ''}${retensi.length ? retensi.join(' ') + ' ' : ''}Jangan pakai kiasan berbunga, jangan pakai kata yang butuh dibaca dua kali.
 KALIMAT:
 ${kal.map((t, i) => `${i + 1}. ${t}`).join('\n')}
@@ -246,7 +251,8 @@ function periksa(n, prof) {
   if (typeof n.hook === 'string') n.hook = { teks: n.hook, sorot: '' };
   if (!n.hook || !n.hook.teks) n.hook = { teks: n.kalimat[0].teks, sorot: '' };
   const akhir = n.kalimat[n.kalimat.length - 1];
-  if (!prof.dialog && !/\?\s*$/.test(akhir.teks)) { akhir.teks = akhir.teks.replace(/[.!]+$/, '') + '?'; catatan.push('penutup dijadikan pertanyaan'); }
+  if (satir && n.loop) catatan.push(...PUTAR.rapikan(n));
+  else if (!prof.dialog && !/\?\s*$/.test(akhir.teks)) { akhir.teks = akhir.teks.replace(/[.!]+$/, '') + '?'; catatan.push('penutup dijadikan pertanyaan'); }
   n.tagar = Array.from(new Set([prof.tagarWajib, ...(Array.isArray(n.tagar) ? n.tagar : String(n.tagar || '').split(/[\s,]+/)).filter(Boolean).map((t) => String(t).replace(/^#/, '').replace(/\s+/g, '').toLowerCase())])).slice(0, 8);
   const akh = prof.akhiranJudul.replace(/^\s*\|\s*/, '');
   if (n.judul && !n.judul.toLowerCase().includes(akh.toLowerCase())) n.judul = (n.judul.slice(0, 95 - prof.akhiranJudul.length) + prof.akhiranJudul);
