@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.20.4'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.21.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -42,10 +42,10 @@ const kunciYt = (profil) => (profil === 'satir' ? 'yt_refresh' : 'yt_refresh:' +
 async function setelanAkun(env, profil) { const s = await kvGet(env, 'setelanAkun:' + profil, {}); if (!s.v && s.jamProduksi === (AKUN[profil] || {}).jamLama) delete s.jamProduksi; // simpanan lama yang masih memakai jam bawaan lama ikut jam baru; pilihan pemilik sesudahnya (v: 2) dihormati
   return { ...AKUN_BAWAAN, ...((AKUN[profil] || {}).bawaan || {}), ...s, platform: { ...AKUN_BAWAAN.platform, ...(s.platform || {}) } }; }
 /** Video hanya boleh masuk antrean/diposting bila gayanya punya akun sendiri yang sudah diaktifkan. */
-async function wajibPunyaAkun(env, v) {
+async function wajibPunyaAkun(env, v, antreSaja) { // antreSaja: menunggu di Siap tayang boleh walau akunnya mati; yang memposting tetap hanya akun aktif
   const p = profilDari(v); if (p === 'satir') return;
   if (!AKUN[p]) throw new Error(`Gaya "${p}" belum punya akun, jadi tidak bisa diantrekan`);
-  if (!(await setelanAkun(env, p)).aktif) throw new Error(`Akun ${AKUN[p].nama} belum diaktifkan (Setelan > ${AKUN[p].nama})`);
+  if (!antreSaja && !(await setelanAkun(env, p)).aktif) throw new Error(`Akun ${AKUN[p].nama} belum diaktifkan (Setelan > ${AKUN[p].nama})`);
 }
 
 // ====================================================================== util
@@ -325,7 +325,8 @@ async function bersihGudang(env) {
 
 async function aksiVideo(env, id, aksi, asal = 'studio') {
   const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan: ' + id);
-  if (['setujui', 'utamakan', 'post'].includes(aksi)) { await wajibPunyaAkun(env, v); if (asal !== 'otomatis' && lewatMusim(v)) v.musimBebas = true; } // pemilik tahu musimnya lewat dan tetap mau
+  if (['setujui', 'utamakan', 'post'].includes(aksi)) { await wajibPunyaAkun(env, v, aksi !== 'post'); if (asal !== 'otomatis' && lewatMusim(v)) v.musimBebas = true; } // pemilik tahu musimnya lewat dan tetap mau
+  if (aksi === 'ulang' && ['3d', 'satir_cerita'].includes(v.profil)) throw new Error('Revisi otomatis untuk cerita ini belum siap. Tulis perbaikannya di chat Claude.'); // penulis lamanya akan membuat video yang sama sekali lain
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
   else if (aksi === 'tahan') { if (v.status !== 'antre') throw new Error('Video ini sudah tidak ada di Siap tayang.'); v.status = 'menunggu'; delete v.disetujui; delete v.prioritas; } // kembali ke Menunggu, berkas tetap
@@ -485,12 +486,12 @@ async function terimaLapor(env, d) {
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
   if (d.tahap === 'selesai' && d.video) {
     j.video = d.video.id;
-    await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' });
-    const st = await setelan(env);
+    await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' }); let alasan = '';
+    const st = await setelan(env); const kabar = d.bot ? async () => {} : (...x) => kirimPesan(env, ...x); // d.bot: produksi sendiri yang mengirim videonya ke bot
     if (st.autopilot && (!d.video.profil || d.video.profil === 'satir')) {
       const cek = lolosMutu(d.video);
-      if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kirimPesan(env, labelAkun('satir') + `🤖 <b>Diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk • ${d.video.sumber === 'keseharian' ? '🏠 keseharian' : '📰 berita'}\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
-      else await kirimPesan(env, labelAkun('satir') + `⚠️ <b>Tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nPeriksa di studio → Menunggu.`);
+      if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kabar(labelAkun('satir') + `🤖 <b>Diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk • ${d.video.sumber === 'keseharian' ? '🏠 keseharian' : '📰 berita'}\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
+      else alasan = cek.alasan, await kabar(labelAkun('satir') + `⚠️ <b>Tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nPeriksa di studio → Menunggu.`);
     }
     const ak = AKUN[d.video.profil];
     if (ak) {
@@ -498,10 +499,11 @@ async function terimaLapor(env, d) {
       const sa = await setelanAkun(env, d.video.profil);
       if (sa.aktif && sa.autopilot) {
         const cek = lolosMutuAkun(d.video);
-        if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kirimPesan(env, `🤖 ${ak.ikon} <b>${ak.nama}: diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
-        else await kirimPesan(env, `⚠️ ${ak.ikon} <b>${ak.nama}: tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nTonton videonya, lalu tekan Terima kalau menurutmu layak.`);
+        if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kabar(`🤖 ${ak.ikon} <b>${ak.nama}: diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
+        else alasan = cek.alasan, await kabar(`⚠️ ${ak.ikon} <b>${ak.nama}: tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nTonton videonya, lalu tekan Terima kalau menurutmu layak.`);
       }
     } else if (d.video.ideId) { const kh = (await kvGet(env, 'khDipakai', [])).filter((x) => x !== d.video.ideId); kh.push(d.video.ideId); await kvPut(env, 'khDipakai', kh.slice(-200)); } // urutan = urutan pemakaian; yang dipakai ulang pindah ke ujung
+    if (d.bot) { await kvPut(env, 'job:' + d.job, j, 7 * 86400); const v = await kvGet(env, 'video:' + d.video.id); return { status: v.status, alasan, stok: hitungStok(await semuaVideo(env), profilDari(v)) }; }
   }
   await kvPut(env, 'job:' + d.job, j, 7 * 86400);
 }
@@ -573,17 +575,18 @@ async function terimaTelegram(req, env, p) {
   const pesan = cq.message || {};
   if (String((pesan.chat || {}).id) !== String(env.TELEGRAM_CHAT_ID)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Bukan untukmu' }); return teks('ok'); }
   const [, aksi, id] = String(cq.data || '').split(':');
-  const ubah = async (tambahan) => {
+  const ubah = async (tambahan, tombol = []) => {
     const isi = (pesan.caption || pesan.text || '') + '\n\n' + tambahan;
-    if (pesan.caption != null || pesan.video) await tg(env, 'editMessageCaption', { chat_id: pesan.chat.id, message_id: pesan.message_id, caption: isi.slice(0, 1000), reply_markup: { inline_keyboard: [] } });
-    else await tg(env, 'editMessageText', { chat_id: pesan.chat.id, message_id: pesan.message_id, text: isi.slice(0, 4000), reply_markup: { inline_keyboard: [] } });
+    if (pesan.caption != null || pesan.video) await tg(env, 'editMessageCaption', { chat_id: pesan.chat.id, message_id: pesan.message_id, caption: isi.slice(0, 1000), reply_markup: { inline_keyboard: tombol } });
+    else await tg(env, 'editMessageText', { chat_id: pesan.chat.id, message_id: pesan.message_id, text: isi.slice(0, 4000), reply_markup: { inline_keyboard: tombol } });
   };
+  const tahan = [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + id }]], nilai = [[{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '✅ Terima', callback_data: 'g:terima:' + id }]]; // salah tekan bisa dibalik tanpa membuka studio
   try {
     if (aksi === 'tahan') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
       if (v.status !== 'antre') { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Sudah tidak di antrean' }); await ubah('ℹ️ Video ini sudah tidak ada di antrean (status: ' + v.status + ').'); return teks('ok'); }
       await aksiVideo(env, id, 'tahan', 'telegram');
-      await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ditahan' }); await ubah('✋ Ditahan: kembali ke Menunggu, tidak akan tayang sebelum kamu terima.');
+      await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ditahan' }); await ubah('✋ Ditahan: kembali ke Menunggu, tidak akan tayang sebelum kamu terima.', nilai);
     } else if (aksi === 'tiktok' || aksi === 'tiktokbatal') { // pesan posting: tandai beres tanpa membuka studio; caption tetap utuh, hanya tombolnya yang berganti
       const beres = aksi === 'tiktok'; await aksiVideo(env, id, beres ? 'tiktok_selesai' : 'tiktok_batal', 'telegram');
       const lain = ((pesan.reply_markup || {}).inline_keyboard || []).map((b) => b.filter((x) => !/^t:/.test(x.callback_data || ''))).filter((b) => b.length);
@@ -593,10 +596,10 @@ async function terimaTelegram(req, env, p) {
     else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah('🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ' + (r.job || '-')); }
     else if (aksi === 'terima') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
-      if (AKUN[v.profil] && (await setelanAkun(env, v.profil)).aktif) { // akun sudah aktif: Terima = masuk antrean akun itu
+      const pv = profilDari(v); if (pv === 'satir' || AKUN[pv]) { // Terima = masuk Siap tayang, juga bila akunnya masih mati (tayangnya menunggu akun dinyalakan)
         if (!['uji_gaya', 'gaya_diterima', 'menunggu'].includes(v.status)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Status video: ' + v.status }); return teks('ok'); }
-        await aksiVideo(env, id, 'setujui', 'telegram'); const n = hitungStok(await semuaVideo(env), v.profil);
-        await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Masuk antrean' }); await ubah(`✅ Diterima, masuk antrean ${AKUN[v.profil].nama} (stok ${n}).`); return teks('ok');
+        await aksiVideo(env, id, 'setujui', 'telegram'); const n = hitungStok(await semuaVideo(env), pv), hidup = pv === 'satir' ? (await setelan(env)).postingAktif : (await setelanAkun(env, pv)).aktif;
+        await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Masuk antrean' }); await ubah(`✅ Diterima, masuk Siap tayang${AKUN[pv] ? ' ' + AKUN[pv].nama : ''} (stok ${n}).${hidup ? '' : '\nAkunnya belum aktif, jadi belum tayang sampai kamu nyalakan di Setelan.'}`, tahan); return teks('ok');
       }
       v.status = 'gaya_diterima'; v.diterima = new Date().toISOString(); await simpanVideo(env, v);
       await kvPut(env, 'gayaDiterima:' + (v.profil || '-'), { id, judul: v.judul, waktu: v.diterima });

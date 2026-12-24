@@ -8,12 +8,12 @@ const path = require('path');
 
 const env = (k) => process.env[k] || '';
 
-/** Lapor progres ke Worker Cloudflare (tidak boleh menggagalkan produksi). */
+/** Lapor progres ke Worker Cloudflare (tidak boleh menggagalkan produksi). Kembali jawaban Worker, atau null. */
 async function lapor(data) {
-  const url = env('WORKER_URL'); if (!url) return;
+  const url = env('WORKER_URL'); if (!url) return null;
   try {
-    await fetch(url.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify(data) });
-  } catch (e) { console.warn('[lapor]', e.message); }
+    const r = await fetch(url.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify(data) }); return r.ok ? await r.json().catch(() => null) : null;
+  } catch (e) { console.warn('[lapor]', e.message); return null; }
 }
 
 /** Klaim posting: true = boleh mengunggah. Gagal menghubungi Worker = tetap boleh (jangan sampai posting terjadwal gagal karena ini). */
