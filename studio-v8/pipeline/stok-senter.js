@@ -3,7 +3,7 @@
  * Stok cerita Senter siap produksi (naskah + arahan gambar), ditulis tangan. Urutan di sini = urutan produksi.
  * Studio mengambil yang pertama belum dipakai (id dicatat Worker di ideDipakai:senter). Habis = kembali ke penulis Gemini.
  * Menambah: taruh contoh/naskah-manual-<berkas>.txt dan .adegan.json, lalu tambah satu baris di sini. Bagian series harus berurutan.
- * seri: { nama: judul bagian pertama, ke, dari } -> tanda "Lanjutan ..." di awal, "Bersambung..." / "Tamat" di akhir, dan urutan tayang dijaga Worker.
+ * seri: { nama: judul bagian pertama, ke, dari } -> tanda "Bagian 2" ±3 detik di awal, "Bersambung..." / "Tamat" di akhir, dan urutan tayang dijaga Worker.
  */
 const T = ['sorotmisteri', 'ceritahoror', 'ceritaseram', 'horor', 'ceritamalam'];
 const STOK = [
