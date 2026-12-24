@@ -436,7 +436,7 @@
     const lompat = st.jalan ? Math.abs(Math.sin(st.faseJalan || 0)) * 10 : 0;
     const kejut = st.kejut ? Math.exp(-6 * st.kejut) * Math.sin(st.kejut * 30) * 12 : 0;
     // kedip berkala
-    const r = M.acak(seed); const per = 2.6 + r() * 1.8; const ph = (t + r() * per) % per;
+    const r = M.acak(seed); const per = 2.6 + r() * 1.8; let ph = (t + r() * per) % per; if (ph < 0) ph += per;
     const kedip = ph < 0.12 ? Math.sin((ph / 0.12) * Math.PI) : 0;
     ctx.save();
     ctx.translate(0, -lompat - Math.abs(kejut));

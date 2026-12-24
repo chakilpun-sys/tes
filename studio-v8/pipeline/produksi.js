@@ -148,6 +148,7 @@ async function main() {
       }
       // tanpa kalimat petunjuk: model TTS kadang ikut membacakannya. Gaya diatur lewat isi naskah & pilihan suara.
       const gaya = setelan.gayaSuara || '';
+      if (prof.ceritaSatir && naskah.rekaman) { const w = audio.bacaWav(require('./isi').jalur(naskah.rekaman)), pcm = Buffer.alloc(w.kanal[0].length * 2); w.kanal[0].forEach((v, i) => pcm.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v * 32767))), i * 2)); tts = { pcm, rate: w.sr }; log('suara: memakai rekaman yang sudah ada (tanpa jatah suara)'); }
       if (!tts) tts = await suara(teksKalimat.join('\n'), { suara: setelan.suara, gaya });
     }
     // pengaman: kalau suara jauh lebih panjang dari perkiraan (petunjuk ikut terbaca), rekam ulang tanpa petunjuk
@@ -213,7 +214,7 @@ async function main() {
     else if (naskah.film) { bgm = require('./suasana-rumah').buat(story, Math.floor(Math.random() * 1e5)); sumberBgm = 'gubahan sendiri (suasana-rumah)'; setelan.volBgm = 0.2; }
     else if (prof.tanpaBgm) { bgm = null; sumberBgm = 'tanpa musik (hanya efek suara)'; }
     else if (setelan.bgm !== 'sintetis' && (cocok.length || daftarMp3.length)) { const pilih = (cocok.length ? cocok : daftarMp3)[Math.floor(Math.random() * (cocok.length || daftarMp3.length))]; bgm = audio.musikDariFile(path.join(bgmDir, pilih), story.durasi, dir); sumberBgm = pilih; }
-    else { bgm = audio.buatMusik(story.durasi, suasana, Math.floor(Math.random() * 1e5)); sumberBgm = 'sintetis:' + suasana; }
+    else { const bnh = Math.floor(Math.random() * 1e5); bgm = story.loop ? require('./cerita-satir').musikLoop((d) => audio.buatMusik(d, suasana, bnh), story, audio.SR) : audio.buatMusik(story.durasi, suasana, bnh); sumberBgm = 'sintetis:' + suasana; }
     if (prof.ceritaSatir) bgm = require('./cerita-satir').hentikanMusik(bgm, story.diam, audio.SR);
     const fileAudio = path.join(dir, 'audio.wav');
     audio.campur({ narasi: nar.y, bgm, sfx: story.efekSuara, durasi: story.durasi, keluar: fileAudio, dir, volBgm: setelan.volBgm ?? 0.3, volSfx: prof.volSfx });

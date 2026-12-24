@@ -179,7 +179,7 @@
     else if (mode === 'goyang') { s = 1.06; }
     else if (mode === 'statis') { s = 1.02; }
     // goyang genggam halus (kamera hidup)
-    const tg = env.t;
+    const tg = ad.data && ad.data.ulang ? env.t - ad.data.ulang : env.t;
     x += M.derau(tg * 0.6, 3) * 5; y += M.derau(tg * 0.5, 7) * 5; r += M.derau(tg * 0.35, 11) * 0.003;
     // punch-in di kata tekanan
     for (const tk of env.tekananGlobal) {
@@ -299,7 +299,8 @@
 
   M.gambarHook = function (ctx, env) {
     const h = env.story.hook; if (!h || !h.teks || h.tampil === false) return;
-    const t = env.t; const akhir = h.selesai || 2.8;
+    let t = env.t, turun = 0; const akhir = h.selesai || 2.8;
+    if (env.story.loop && t > env.story.durasi - 0.4) { t -= env.story.durasi; turun = -900 * (1 - E.outC(clamp((t + 0.4) / 0.36, 0, 1))); } // video berulang: kartu judul sudah turun lagi sebelum bingkai terakhir
     if (t > akhir + 0.25) return;
     if (h.gaya === 'pov' || h.gaya === 'cctv') { hookPov(ctx, h, t, akhir, env.story); return; }
     if (h.gaya === 'judul') { (env.story.profil === 'senter' ? hookJudulSenter : hookJudul)(ctx, h, t, akhir, env.story); return; }
@@ -307,7 +308,7 @@
     const sc = (sat ? 1 + 0.035 * Math.sin(Math.PI * clamp(t / 0.45, 0, 1)) : lerp(1.6, 1, E.outBack(pIn))) * lerp(1, 0.6, E.inQ(pOut));
     ctx.save();
     ctx.globalAlpha = (1 - pOut);
-    ctx.translate(M.W / 2, 520);
+    ctx.translate(M.W / 2, 520 + turun);
     ctx.rotate(-0.035 + M.derau(t * 2, 5) * 0.006);
     ctx.scale(sc, sc);
     // kotak stiker putih

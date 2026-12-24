@@ -61,8 +61,8 @@
     pintu: {
       fokus: (t, d) => ({ x: 540, y: 960, s: d.tutup ? 1 : kunci(t, [[d.w.jalan1 - 0.5, 1], [d.w.akhir, 1.06]]) }),
       gambar(c, d, env) {
-        const t = env.t, w = d.w; c.fillStyle = G.gradLinear(c, 0, 0, 0, 900, [[0, '#8FD0F5'], [1, '#D8F0FB']]); c.fillRect(X0, -300, X1 - X0, 1300);
-        for (const [x, y, s] of [[180, 330, 1], [860, 250, 0.8]]) { const q = x + Math.sin(t * 0.25 + x) * 14; O(c, q, y, 90 * s, 34 * s, '#fff'); O(c, q + 50 * s, y - 24 * s, 56 * s, 34 * s, '#fff'); }
+        const t = env.t, w = d.w, u = d.ulang ? t - d.ulang : t /* video berulang: semua ayunan di adegan penutup bersambung ke detik 0 */; c.fillStyle = G.gradLinear(c, 0, 0, 0, 900, [[0, '#8FD0F5'], [1, '#D8F0FB']]); c.fillRect(X0, -300, X1 - X0, 1300);
+        for (const [x, y, s] of [[180, 330, 1], [860, 250, 0.8]]) { const q = x + Math.sin(u * 0.25 + x) * 14; O(c, q, y, 90 * s, 34 * s, '#fff'); O(c, q + 50 * s, y - 24 * s, 56 * s, 34 * s, '#fff'); }
         R(c, X0, 716, X1 - X0, 804, 0, '#F2F5F7'); R(c, X0, 716, X1 - X0, 116, 0, '#E63946'); R(c, X0, 832, X1 - X0, 20, 0, '#FFC93C'); T.tulis(c, 'MINIMARKET SEBELAH', 540, 780, { ukuran: 60 });
         c.save(); c.beginPath(); c.rect(X0, 860, X1 - X0, 640); c.clip(); c.fillStyle = '#CFE6EF'; c.fillRect(X0, 860, X1 - X0, 640); rak(c, [1050, 1230, 1410]); c.fillStyle = 'rgba(214,236,245,.55)'; c.fillRect(X0, 860, X1 - X0, 640); c.restore();
         for (const x of [-60, 300]) R(c, x - 8, 850, 16, 650, 0, '#7D8B98');
@@ -70,9 +70,9 @@
         c.save(); c.beginPath(); c.rect(520, 860, 520, 640); c.clip(); R(c, 520, 860, 520, 640, 0, '#E7EEF2'); rak(c, [1050, 1230, 1410], 520, 1040); for (const s of [-1, 1]) { const x = s < 0 ? 520 - b : 780 + b; R(c, x, 860, 260, 640, 0, 'rgba(178,220,238,.82)'); G.garis(c, [x + 60, 930, x + 150, 900], 10, 'rgba(255,255,255,.7)'); c.lineWidth = 14; c.strokeStyle = '#5E6C79'; c.strokeRect(x + 7, 867, 246, 640); R(c, s < 0 ? x + 218 : x + 24, 1150, 16, 120, 8, '#3B4652'); } c.restore();
         c.lineWidth = 16; c.strokeStyle = '#4A5763'; c.strokeRect(520, 856, 520, 650); lantai(c, '#C9CED4', '#AEB5BD', 1500);
         R(c, 545, 1508, 470, 46, 10, '#3F7D58'); T.tulis(c, 'SELAMAT DATANG', 780, 1532, { ukuran: 32, warna: '#DDF3E4' });
-        const x = d.tutup ? lerp(-190, 300, E.outQ(inv(w.jalan0, w.jalan1, t))) : lerp(300, 372, inv(w.jalan0, w.jalan1, t)), jln = t < w.jalan1;
-        orang(c, kamu(), x, { pose: 'diam', ekspresi: 'senang', hadap: 0.55, lihatX: 0.6, jalan: jln, faseJalan: t * 8.4 }, env, 0.95);
-        pikiran(c, x + 420, 1010, 0.9 * (d.tutup ? E.outBack(inv(w.niat, w.niat + 0.35, t)) : 1), t);
+        const x = d.tutup ? lerp(-190, 300, E.outQ(inv(w.jalan0, w.jalan1, t))) : lerp(300, 372, inv(w.jalan0, w.jalan1, t)), jln = d.ulang || t < w.jalan1;
+        orang(c, kamu(), x, { pose: 'diam', ekspresi: 'senang', hadap: 0.55, lihatX: 0.6, jalan: jln, faseJalan: u * 8.4 }, { ...env, t: u }, 0.95);
+        pikiran(c, x + 420, 1010, 0.9 * (d.tutup ? E.outBack(inv(w.niat, w.niat + 0.35, t)) : 1), u);
       }
     },
     /** lorong rak: sabunnya ADA di rak sejak awal, tidak pernah dilihat */

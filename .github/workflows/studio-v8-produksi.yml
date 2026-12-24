@@ -49,6 +49,7 @@ jobs:
         with:
           repository: ${{ env.GUDANG_REPO }}
           token: ${{ secrets.GUDANG_TOKEN }}
+          ref: ccr-841e0e66-68hiqd # SEMENTARA untuk contoh Satir loop; hapus sebelum digabung ke main
           path: studio-v8/privat
           persist-credentials: false
       - uses: actions/setup-node@v4
