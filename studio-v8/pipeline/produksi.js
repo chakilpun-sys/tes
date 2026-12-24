@@ -120,7 +120,7 @@ async function main() {
         console.log(`[suara] pendongeng ${narator}, model ${tts.model || '-'}`);
         // pengaman: kalau terlalu cepat (<1,4 kata/dtk tidak mungkin) atau terlalu lambat, arahan kemungkinan ikut terbaca: rekam ulang tanpa arahan
         const kt = teksKalimat.join(' ').split(/\s+/).length, dt = tts.pcm.length / 2 / tts.rate;
-        if (dt > (tts.bagian ? kt / 1.05 + 6 : kt / 1.35 + 3)) { // rekaman per babak memang berjeda panjang (24 Des: 72,7 dtk untuk 91 kata sempat dibuang, suara tokoh ikut hilang) console.warn(`[suara] ${dt.toFixed(1)} dtk untuk ${kt} kata: terlalu panjang, rekam ulang tanpa arahan gaya`); tts = await suara(teksKalimat.join('\n'), { suara: narator }); }
+        if (dt > (tts.bagian ? kt / 1.05 + 6 : kt / 1.35 + 3)) { /* rekaman per babak memang berjeda panjang (24 Des: 72,7 dtk untuk 91 kata sempat dibuang, suara tokoh ikut hilang) */ console.warn(`[suara] ${dt.toFixed(1)} dtk untuk ${kt} kata: terlalu panjang, rekam ulang tanpa arahan gaya`); tts = await suara(teksKalimat.join('\n'), { suara: narator }); }
       } else if (prof.dialog) {
         // sketsa dua suara: benda (suara sesuai jenis benda) vs "kamu"
         const bendaUtama = String(naskah.benda || (((naskah.kalimat[0].arahan || {}).tokoh || [])[0] || {}).benda || 'galon').toLowerCase();
