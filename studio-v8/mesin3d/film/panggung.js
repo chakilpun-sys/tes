@@ -13,6 +13,7 @@ import { KOSTUM } from './tamu.js';
 import { KELUARGA } from './orang.js';
 import { campur, EMOSI } from './muka.js';
 import * as TEMPAT from './tempat.js';
+import { tahan, periksa } from './tembus.js';
 
 const W = 1080, H = 1920; let ren, S, kv, cx, sk = 1, kecil, kx; const ruang = {}, cam = new T.PerspectiveCamera(30, W / H, 0.03, 40);
 const suaraDi = (t) => { const f = S.amplopFps || 30, i = t * f, a = Math.floor(i), v = (k) => S.amplop[k] || 0; return kl((cm(v(a), v(a + 1), i - a) - 0.08) * 1.2); };
@@ -40,8 +41,9 @@ function titikNama(R, a, n, t) { if (Array.isArray(n)) return n; if (n === 'kame
 const TURUN = { duduk: 0.86, bersila: 0.62, jongkok: 0.68, rebah: 0.2 };
 const NILAI = (v, u, d) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0)) / Math.max(0.01, (v[3] ?? d) - (v[2] ?? 0)))) : v ?? 0);
 
+let pose = [], tanpaTahan = false;
 function lakonkan(R, a, t) {
-  const u = t - a.mulai, d = a.selesai - a.mulai, amp = suaraDi(t); Object.values(R.orang).forEach((q) => { q.g.visible = false; }); letakkan(R, a, u); hujan(R, a, t);
+  const u = t - a.mulai, d = a.selesai - a.mulai, amp = suaraDi(t); pose = []; Object.values(R.orang).forEach((q) => { q.g.visible = false; }); letakkan(R, a, u); hujan(R, a, t);
   // benda pencerita yang menetap di tempat ini: tanpa lakon ia benda biasa; bila ia pencerita kisah ini, mukanya selalu ada
   const tetap = R.h.benda || {}; for (const n of Object.keys(tetap)) { const f = tetap[n], L = (a.lakon || []).find((x) => x.siapa === n); f.obj.g.visible = !(L && (L.di || L.dari)) && !(a.tanpa || []).includes(n); if (!L) f.obj.gambar(t, { x: f.di[0], y: f.y, z: f.di[1], ry: f.ry, muka: S.pencerita === n, emosi: 'datar', ...((S.tetapan || {})[n]), jam: a.jam, _u: u, _d: d, acara: n === 'tv' ? a.acara : undefined, putar: n === 'kipas' ? a.kipas : undefined }); } if (R.h.tapakMotor) R.h.tapakMotor.visible = tetap.motor.obj.g.visible;
   for (const L of a.lakon || []) {
@@ -54,8 +56,9 @@ function lakonkan(R, a, t) {
     const g = GERAK[(dua && L.gerak2) || L.gerak || (L.jalan ? 'jalan' : 'diam')], ug = dua && L.gerak2 ? u - L.ubah : u, p = g(q, t, ug, L, B); p.x = p.x ?? pos0[0]; p.z = p.z ?? pos0[1]; p.y = (p.y || 0) + (L.y || 0); p.ry = ry; L._pos = [p.x, p.z]; L._mata = (p.y - (L.y || 0)) + (q.d.panggul - (p.turun || 0) + q.d.leher + q.d.kepala.h * 0.9) * sq; p.emosi = emosi; p.emosiLama = L.emosi; p.u = ue; p.buka = bk;
     const kp = (p.kepala || [0, 0, 0]).slice(), bd = p.badan || [0, 0, 0]; let lr = L.lirik ? L.lirik.slice() : [Math.sin(t * 0.7 + q.fase) * 0.12, 0]; const sasaran = dua && L.lihat2 ? L.lihat2 : L.lihat;
     if (sasaran) { const tg = titikNama(R, a, sasaran, t), hy = p.y + (q.d.panggul - (p.turun || 0) + q.d.leher + q.d.kepala.h * 0.9) * sq, dx = tg[0] - p.x, dz = tg[2] - p.z, y0 = Math.atan2(dx, dz) - ry - bd[1], y = Math.atan2(Math.sin(y0), Math.cos(y0)), pt = Math.atan2(tg[1] - hy, Math.hypot(dx, dz)), ke = dua && L.lihat2 ? ha((u - L.ubah) / 0.22) : 1; const yk = kl(y, -1.25, 1.25); kp[1] += yk * 0.78 * ke; kp[0] += -pt * 0.72 * ke - bd[0] * 0.55; lr = [kl(yk * 0.55, -0.9, 0.9) * ke, kl(pt * 0.9, -0.8, 0.7) * ke]; }
-    if (L.kepala) L.kepala.forEach((v, i) => { kp[i] += v; }); if (L.geleng) kp[1] += Math.sin(u * 11) * 0.22; if (L.angguk) kp[0] += Math.sin(u * 9) * 0.1; if (bk) { kp[0] += bk * -0.05; kp[2] += Math.sin(t * 5) * 0.02; } kp[1] += Math.sin(t * 0.9 + q.fase) * 0.018; kp[2] += Math.sin(t * 1.2 + q.fase * 2) * 0.014; p.kepala = kp; p.lirik = lr; if (L.kunyah) p.kunyah = 1; if (L.mataBesar) p.mataBesar = NILAI(L.mataBesar, u, d); if (L.tidur) { p.tidur = 1; p.emosi = p.emosiLama = 'tidur'; } q.gambar(t, p);
+    if (L.kepala) L.kepala.forEach((v, i) => { kp[i] += v; }); if (L.geleng) kp[1] += Math.sin(u * 11) * 0.22; if (L.angguk) kp[0] += Math.sin(u * 9) * 0.1; if (bk) { kp[0] += bk * -0.05; kp[2] += Math.sin(t * 5) * 0.02; } kp[1] += Math.sin(t * 0.9 + q.fase) * 0.018; kp[2] += Math.sin(t * 1.2 + q.fase * 2) * 0.014; p.kepala = kp; p.lirik = lr; if (L.kunyah) p.kunyah = 1; if (L.mataBesar) p.mataBesar = NILAI(L.mataBesar, u, d); if (L.tidur) { p.tidur = 1; p.emosi = p.emosiLama = 'tidur'; } q.gambar(t, p); pose.push({ or: q, nama: L.siapa, gerak: (dua && L.gerak2) || L.gerak || 'diam' });
   }
+  if (!tanpaTahan) tahan(pose, t);
   // kulkas
   const Kk = R.h.kulkas; if (Kk) { const k = a.kulkas || {}, bu = NILAI(k.buka, u, d); Kk.kuat = R.h.malam ? 1.7 : 0.45; Kk.buka(bu); const kue = Array.isArray(k.kue) ? (u >= k.kue[2] ? k.kue[1] : k.kue[0]) : k.kue ?? 8; Kk.kue.ada(kue); if (k.hilang) { const [n0, n1, t0, sl] = k.hilang; let n = n0; for (let i = 0; i < n0 - n1; i++) { const w = (u - t0 - i * sl) / 0.22; if (w > 0) { const p = Kk.kue.p[n0 - 1 - i]; if (w < 1) { p.scale.setScalar(1 - ha(w)); p.position.y = 0.014 + ha(w) * 0.12; } else p.visible = false; n--; } } } Kk.dariDalam(cam.position.z < -1.7); Kk.kue.g.visible = !k.tanpaKue; Kk.botol.visible = !k.tanpaBotol; const dua = k.ubah != null && u >= k.ubah; const e = campur(k.muka || 'datar', dua ? k.muka2 : k.muka || 'datar', dua ? ha((u - k.ubah) / 0.2) : 1); const tg = k.lihat ? titikNama(R, a, k.lihat, t) : null; let lr = k.lirik ? k.lirik.slice() : [0, 0]; if (dua && k.lirik2) lr = lr.map((v, i) => cm(v, k.lirik2[i], ha((u - k.ubah) / 0.22))); if (tg) { const dx = tg[0] - 1.25, dz = Math.max(0.3, tg[2] + 1.0), dy = tg[1] - 1.68; lr = [kl(dx / Math.hypot(dx, dz), -1, 1), kl(dy / Math.hypot(dx, dz) * 0.8, -1, 0.8)]; } Kk.muka.gambar(e, t, { buka: k.bicara ? amp : 0, lirik: lr }); Kk.g.position.x = 1.22 + (k.getar ? Math.sin(t * 60) * 0.004 : 0); }
   if (R.h.depanG) R.h.depanG.visible = cam.position.z < (R.h.batas ?? 1.9); if (R.h.meja) R.h.meja.visible = !a.tanpaMeja; if (R.h.setJam && a.jam) R.h.setJam(a.jam[0], a.jam[1] + u / 60); if (R.h.tirai) R.h.tirai.forEach((q, i) => { q.rotation.x = Math.sin(t * 1.6 + i * 0.5) * 0.03; }); if (R.h.hidup) R.h.hidup(t, u, a);
@@ -106,6 +109,11 @@ export function gambar(t, o = {}) {
   let i = S.syuting.findIndex((a) => t < a.selesai); if (i < 0) i = S.syuting.length - 1; const a = S.syuting[i], R = ambilRuang(a.tempat || 'dapur', !!a.malam); arahkan(a, t); lakonkan(R, a, t); if (o.hanyaPose) return null; /* untuk penguji: atur tokoh tanpa menggambar */ jepret(R, a); poles(a, t); if (a.gelap) { const u = t - a.mulai, g = NILAI(a.gelap, u, a.selesai - a.mulai); cx.fillStyle = `rgba(10,6,14,${g})`; cx.fillRect(0, 0, W, H); }
   if (!o.tanpaTeks) { kertas(t); subtitle(t); /* tanpa nama kanal di gambar: videonya polos supaya bisa dipakai di akun mana pun (keputusan pemilik 24 Des) */ } return kv;
 }
+/** untuk penguji: tembusan pada bingkai terakhir */
+export const tembus = () => periksa(pose);
+/** seluruh cerita, tiap `langkah` detik: ['82 mm potongan 6: bapak tunjuk, tangan kiri -> kepala adik (detik 10.7)', ...] */
+export function periksaCerita(langkah = 0.1) { const H = {}; S.syuting.forEach((s, i) => { for (let t = s.mulai + 0.01; t < s.selesai - 0.01; t += langkah) { gambar(t, { hanyaPose: true }); for (const x of periksa(pose)) { const k = `potongan ${i + 1}: ${x.siapa} ${x.gerak}, ${x.apa} -> ${x.bagian} ${x.ke}`; if (!H[k] || H[k][0] < x.mm) H[k] = [x.mm, t]; } } }); return Object.entries(H).sort((a, b) => b[1][0] - a[1][0]).map(([k, [m, t]]) => `${m} mm ${k} (detik ${t.toFixed(1)})`); }
+export const matikanTahan = (v) => { tanpaTahan = v; };
 export const dalam = () => ({ ren, T, ruang });
 export const NAMA = { gerak: Object.keys(GERAK), emosi: Object.keys(EMOSI), tokoh: Object.keys(KELUARGA), hewan: ['kucing', 'ayam'], pencerita: ['kulkas', ...PENCERITA], barang: NAMA_BARANG, tempat: Object.keys(TEMPAT).filter((k) => typeof TEMPAT[k] === 'function' && /^[a-z]/.test(k) && k !== 'tetap'), baju: Object.fromEntries(Object.entries(KOSTUM).map(([k, v]) => [k, Object.keys(v)])) };
 export { kain, alat };

@@ -60,6 +60,11 @@ Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": 
 - `uji-film.js` memeriksa 12 tokoh/baju di semua gerak: kaki menembus kain, kain melar, kain meloncat. Harus 0 gagal sebelum ada produksi.
 - Kakek dan Bapak bersarung: pakai `bersila` atau `duduk`, jangan `jongkok` (warna baju sedikit tertarik ke lutut).
 
+## Tidak boleh ada yang menembus (24 Des malam, temuan pemilik: gagang sapu menembus perut Bapak, tangan yang menunjuk tembus ke belakang kepala Adik)
+- `tembus.js` bekerja sendiri di semua gerak: tangan dan barang didorong keluar dari badan, kepala, dan hidung pemiliknya; tangan yang akan mengenai ORANG LAIN ditekuk sampai berhenti di depannya. Pengecualian: `peluk`, `salim`, `ulur` (memang bersentuhan).
+- Wajib 0 temuan sebelum produksi: `node alat/periksa-tembus.js` (semua gerak, semua tokoh dan baju) dan `node alat/periksa-tembus.js naskah.json` (satu cerita). Render juga memeriksanya sendiri dan berhenti bila ada yang masuk 3 cm ke atas.
+- Yang belum diperiksa: orang atau barang dengan perabot (meja, kulkas, dinding), rambut, jubah, dan hewan. Itu tetap dilihat dengan mata di lembar gambar.
+
 ## Aturan kalimat (24 Des malam, temuan pemilik: "tiap adegan berganti tanpa kata penyambung, jadi bikin mikir")
 - Setiap kalimat yang pindah adegan, waktu, atau tersangka WAJIB dibuka atau disambung kata hubung yang menjelaskan hubungannya dengan kalimat sebelumnya: terus, habis itu, nah, padahal, soalnya, makanya, gara-gara itu, ternyata, sementara itu, akhirnya, tapi, eh.
 - Pakai kata yang berbeda-beda dan benar maknanya; jangan "terus" berturut-turut.

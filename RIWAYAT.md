@@ -1017,3 +1017,21 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 2. Senter tayang 29 Des 21.00: uji posting Pribadi sudah LOLOS, 11 video siap; pemilik yang menyalakan akunnya.
 3. Episode Karin ke-3 "Gini Doang Mah Gampang" (`studio-gudang/contoh/film-kipas.draf.md`), lalu penulis otomatis cerita film dan tombol Revisi.
 4. Hapus naskah stok dari `tes` (salinannya sudah di `studio-gudang`); pemisahan mesin/produk/wadah; sisanya di serah terima 19.10. Cadangan produksi lama di Actions (publik) hilang sendiri paling lambat 31 Des.
+
+## 24 Des 2026 22.30–23.01 WIB — contoh Satir cerita jadi; tangan dan barang tidak lagi menembus badan (cabang `ccr-841e0e66-68hiqd`)
+- **Sesi ganda**: sempat ada dua sesi pembangun; yang satu dihentikan pemilik 22.46 sebelum menulis kode apa pun. Sesi ini satu-satunya pembangun.
+- **Jadwal diambil alih**: retensi Satir `trig_011bvauNTRvy8pLEDJ5FacHh` (3 Jan 2027 16.07) dan pemeriksaan Satir irama baru `trig_01EkZbJaLBHdLZ5Sv5SFuHTv` (25 Des 06.50). Yang lama (`trig_01HLTqjnCrTwXQ2yFnSH4eyU` dan dua milik sesi yang dihentikan) sudah dihapus.
+- **Contoh Satir "Niatnya Cuma Beli Sabun"** run 51618956781, video `v2612242253igf`, 33,9 dtk, profil baru `satir_cerita`: satu tokoh, empat tempat, kamera mendekat di tempat sama, geser + wus saat pindah, musik berhenti 24,8-27,9 dtk dengan satu bunyi tetes. Terukur: singkron lolos (55/62 kata), 9/9 batas di hening, 0 kata terpotong, -14,1 LUFS, musik benar-benar hening sebelum "Eh". Dikirim ke Telegram. MENUNGGU penilaian. Telinga manusia belum mendengar. Terpakai 1 jatah suara.
+- **Satir harian tidak berubah**: susunan `main` vs cabang sama persis (59 baris), uji-satir dan uji-stok 0 gagal.
+- Naskahnya baru ada di cabang kerja `studio-gudang`; untuk memproduksi ulang dari cabang, tambahkan sementara `ref: ccr-841e0e66-68hiqd` di langkah "Ambil naskah privat", atau gabungkan naskahnya ke `main` gudang dulu (perlu izin).
+- **Keputusan pemilik 22.5x**: suara Adik = kiriman PERTAMA (Achernar naik 26%, memang sudah terpasang). Kue Ibu versi Karin dibiarkan apa adanya, walau ada dua cacat: gagang sapu menembus perut Bapak (0:35) dan tangan Bapak yang menunjuk tembus ke belakang kepala Adik (0:12). "Jangan kejadian lagi, detail kecil gini bisa merusak."
+- **Sebab**: gagang sapu dibuat condong ke belakang; gerak menunjuk selalu meluruskan lengan penuh walau orangnya dekat. Pemeriksa lama hanya melihat kaki dan kain.
+- **Perbaikan** `mesin3d/film/tembus.js`: tangan dan barang didorong keluar dari badan, kepala, dan hidung pemiliknya; tangan yang akan mengenai orang lain ditekuk. Sapu dan garuk kepala dibentuk ulang. Alat `alat/periksa-tembus.js`; render 3D memeriksa sendiri dan berhenti bila ada yang masuk 3 cm ke atas (dites dengan susunan yang sengaja salah).
+- **Uji**: semua gerak x semua tokoh dan baju: 483 temuan jadi 0. Kue Ibu Karin 24 jadi 0, sandal 13 jadi 0. uji-film 226 gambar 0 gagal. Gerakan tangan tidak bertambah patah. Dilihat di gambar sebelum/sesudah. Belum dipakai di produksi penuh.
+- **Belum diperiksa otomatis**: tembus dengan perabot, rambut, jubah, hewan; tetap dilihat dengan mata.
+
+### Serah terima (baca ini dulu di sesi baru; menggantikan yang 22.40)
+**Keadaan**: `main` tidak berubah (Worker v8.20.2). Pekerjaan baru di cabang `ccr-841e0e66-68hiqd` di `tes` dan `studio-gudang`, sudah di-push, BELUM digabung (perlu izin). Autopilot Senter/Karin dan kedua akun MATI. Batas mandiri 12 Jan 2027.
+**Jadwal**: dua di atas milik sesi ini; sesi baru membuat pengganti dulu lalu menghapus yang lama. Jangan menyentuh jadwal Petualangan Pintar.
+**Menunggu pemilik**: penilaian contoh Satir; izin gabung cabang; izin mengeluarkan Kue Ibu lama `v2612240705gdu` dari antrean; rekaman hujan (tidak mendesak); verifikasi 2 langkah Google. Tombol Revisi untuk cerita film dan Satir cerita JANGAN dipakai.
+**Berikutnya, berurutan**: (1) 25 Des 06.50 periksa Satir irama baru; (2) Senter tayang 29 Des 21.00, pemilik yang menyalakan akunnya; (3) episode Karin ke-3 `film-kipas`, lalu penulis otomatis cerita film dan tombol Revisi; (4) hapus naskah stok dari `tes` (perlu izin), pemisahan mesin/produk/wadah, sisanya di serah terima 19.10.
