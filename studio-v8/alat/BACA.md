@@ -4,3 +4,4 @@
 - `node alat/satir-beda.js <folder studio-v8> keluar.txt` : sidik 60 susunan + 16 bingkai Satir. Jalankan pada `main` dan cabang, hasilnya harus sama persis.
 - `bash alat/jalan-senter.sh X job-id "Judul"` : produksi penuh satu cerita dari cabang (memakai 1 jatah suara). `bash alat/periksa-senter.sh X` : tunggu, unduh, lembar gambar di `/tmp/P-X.jpg`.
 - Penguji 3D butuh `MODUL3D` = folder yang berisi node_modules three + puppeteer (lihat langkah pemasangan di workflow produksi).
+- `python3 alat/cek-jeda.py narasi-diagnosis.mp3 story.json keluar.json` (butuh `pip install faster-whisper`): pemeriksa jeda terpisah dari mesin. Mencetak hening yang jatuh di dalam kata dan ucapan yang terdengar. Koma di tengah kalimat bisa ikut tercetak; cocokkan dengan naskah.
