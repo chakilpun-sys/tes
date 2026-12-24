@@ -305,6 +305,7 @@ async function bersihGudang(env) {
 
 async function aksiVideo(env, id, aksi, asal = 'studio') {
   const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan: ' + id);
+  if (['setujui', 'utamakan', 'post', 'ulang', 'hapus'].includes(aksi) && ['memposting', 'terposting', ...(aksi === 'hapus' ? [] : ['dihapus'])].includes(v.status)) throw new Error({ memposting: 'Video ini sedang diposting.', terposting: 'Video ini sudah tayang.', dihapus: 'Video ini sudah dihapus.' }[v.status] + ' Daftar di layarmu belum terbaru.'); // layar lama: menyetujui yang sudah tayang = besok tayang lagi (dobel)
   if (['setujui', 'utamakan', 'post'].includes(aksi)) await wajibPunyaAkun(env, v, aksi !== 'post');
   if (aksi === 'ulang' && ['3d', 'satir_cerita'].includes(v.profil)) throw new Error('Revisi otomatis untuk cerita ini belum siap. Tulis perbaikannya di chat Claude.'); // penulis lamanya akan membuat video yang sama sekali lain
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
