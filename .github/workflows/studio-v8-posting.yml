@@ -55,4 +55,6 @@ jobs:
           WORKER_URL: ${{ secrets.WORKER_URL }}
           HOOK_SECRET: ${{ secrets.HOOK_SECRET }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GUDANG_TOKEN: ${{ secrets.GUDANG_TOKEN }}
+          GUDANG_REPO: ${{ vars.GUDANG_REPO || format('{0}/studio-gudang', github.repository_owner) }}
         run: node pipeline/posting.js

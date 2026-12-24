@@ -57,11 +57,11 @@ async function main() {
       const fCache = path.join(AKAR, '.cache', `naskah-${String(jobId).replace(/[^\w-]/g, '_')}.json`);
       let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
       if (setelan.naskahFile && prof.renderer === '3d') {
-        const fNas = path.resolve(AKAR, String(setelan.naskahFile)); if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
+        const fNas = require('./isi').jalur(setelan.naskahFile); if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
         await tahap('naskah', 5, 'Memakai naskah 3D yang sudah jadi'); hasil = { naskah: JSON.parse(fs.readFileSync(fNas, 'utf8')), catatan: [], versiPrompt: 'manual', model: {}, sensitif: false };
       } else if (setelan.naskahFile && prof.pendongeng) {
         // naskah manual dari pemilik (berkas teks di repo), tanpa Gemini teks
-        const fNas = path.resolve(AKAR, String(setelan.naskahFile));
+        const fNas = require('./isi').jalur(setelan.naskahFile);
         if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
         await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
         const fRuang = fNas.replace(/\.txt$/, '.adegan.json'); hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof, fRuang !== fNas && fs.existsSync(fRuang) ? JSON.parse(fs.readFileSync(fRuang, 'utf8')) : undefined, stok && stok.seri); if (stok) Object.assign(hasil.naskah, { judul: stok.judul, caption: stok.caption, tagar: stok.tagar });
@@ -79,7 +79,8 @@ async function main() {
       }
     }
     const naskah = hasil.naskah;
-    console.log('---- NASKAH TERPILIH (' + (hasil.versiPrompt || '-') + ') ----\n' + naskah.kalimat.map((k, i) => `${i + 1}. [${k.adegan || '-'}] ${k.teks}`).join('\n') + '\n---- catatan: ' + (hasil.catatan || []).join('; '));
+    if (prof.nama !== 'satir' && process.env.GUDANG_TOKEN) log(`naskah terpilih (${hasil.versiPrompt || '-'}): ${naskah.kalimat.length} kalimat; isinya tidak dicetak karena catatan ini terbuka untuk umum`); /* lihat berkas pemeriksaan di repo privat */
+    else console.log('---- NASKAH TERPILIH (' + (hasil.versiPrompt || '-') + ') ----\n' + naskah.kalimat.map((k, i) => `${i + 1}. [${k.adegan || '-'}] ${k.teks}`).join('\n') + '\n---- catatan: ' + (hasil.catatan || []).join('; '));
     fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(hasil, null, 2));
     await tahap('suara', 30, `Naskah jadi (${naskah.kalimat.length} kalimat). ${prof.pendongeng ? 'Merekam suara pendongeng ' + prof.suaraNarator : prof.dialog ? 'Merekam dua suara (benda & kamu)' : 'Merekam suara narator ' + setelan.suara}`);
 
@@ -236,12 +237,7 @@ async function main() {
 
     // ---------------------------------------------------------- 7. unggah & kabari
     await tahap('unggah', 93, `Mengunggah ke gudang (${ukuranMb.toFixed(1)} MB)`);
-    const repo = process.env.GITHUB_REPOSITORY;
-    const rilis = await kirim.rilisGudang(repo);
-    const aMp4 = await kirim.unggahAset(repo, rilis, fileVideo, `${id}.mp4`, 'video/mp4');
-    const aJpg = await kirim.unggahAset(repo, rilis, fileSampul, `${id}.jpg`, 'image/jpeg');
-    const aJson = await kirim.unggahAset(repo, rilis, path.join(dir, `${id}.json`), `${id}.json`, 'application/json');
-    meta.aset = { mp4: aMp4, jpg: aJpg, json: { id: aJson.id }, rilis: rilis.id };
+    meta.aset = await require('./gudang').simpan(id, { mp4: fileVideo, jpg: fileSampul, json: path.join(dir, `${id}.json`) }, prof.nama);
 
     if (prof.nama !== 'satir') {
       // uji gaya: lapor dulu (supaya Worker kenal videonya), lalu kirim video + tombol penilaian

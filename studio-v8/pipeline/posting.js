@@ -11,20 +11,11 @@ const fs = require('fs');
 const path = require('path');
 const kirim = require('./kirim');
 const { ambilAkun } = require('./akun');
+const gudang = require('./gudang');
 
 const env = (k) => process.env[k] || '';
 const id = env('VIDEO_ID');
 const platform = (() => { try { return JSON.parse(env('PLATFORM') || '{}'); } catch (e) { return {}; } })();
-
-async function unduhAset(repo, nama, ke) {
-  const r = await fetch(`${kirim.GH}/repos/${repo}/releases/tags/gudang-video`, { headers: kirim.ghHeader() });
-  const rilis = await r.json();
-  const a = (rilis.assets || []).find((x) => x.name === nama); if (!a) throw new Error('Aset tidak ada di gudang: ' + nama);
-  const d = await fetch(a.url, { headers: { ...kirim.ghHeader(), accept: 'application/octet-stream' } });
-  if (!d.ok) throw new Error('Gagal unduh ' + nama + ' HTTP ' + d.status);
-  fs.writeFileSync(ke, Buffer.from(await d.arrayBuffer()));
-  return ke;
-}
 
 function deskripsi(meta) {
   const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
@@ -97,7 +88,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     const j = await r.json().catch(() => ({})); console.log('rapikan:', r.status, JSON.stringify(j)); process.exitCode = r.ok && j.sisa ? 0 : 1; return;
   }
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
-  const repo = env('GITHUB_REPOSITORY'); const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
+  const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
   const klaim = await kirim.klaimPosting(id);
   if (!klaim.boleh) { console.log(`[klaim] ${id} tidak diunggah oleh run ini: ${klaim.alasan || ''}`); return; }
@@ -109,8 +100,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       require('child_process').execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=720x1280:rate=30:duration=100', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=100', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '32', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-af', 'volume=0.1', '-movflags', '+faststart', file]);
       meta = { id, judul: 'UJI durasi panjang (hapus saja)', caption: 'Video uji teknis, abaikan.', tagar: ['uji'], durasi: 100, uji: true };
     } else {
-      file = await unduhAset(repo, `${id}.mp4`, path.join(dir, `${id}.mp4`));
-      meta = JSON.parse(fs.readFileSync(await unduhAset(repo, `${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
+      file = await gudang.ambil(`${id}.mp4`, path.join(dir, `${id}.mp4`));
+      meta = JSON.parse(fs.readFileSync(await gudang.ambil(`${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
     }
     if (!ambilAkun(meta.profil)) throw new Error(`Gaya "${meta.profil}" belum punya akun tujuan, video tidak diunggah`);
     // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)

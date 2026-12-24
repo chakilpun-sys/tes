@@ -4,9 +4,9 @@ const fs = require('fs'), path = require('path'); const A = path.join(__dirname,
 let g = 0; const salah = (id, p) => { g++; console.log('GAGAL', id, p); };
 const ids = new Set(), seri = {};
 STOK.forEach((s, i) => {
-  if (ids.has(s.id)) salah(s.id, 'id ganda'); ids.add(s.id); const f = path.join(A, 'contoh', 'naskah-manual-' + s.berkas); if (!s.judul.endsWith(' | Sorot Misteri') || s.judul.length > 95 || !s.caption || !s.tagar.includes('sorotmisteri')) salah(s.id, 'judul/keterangan');
+  if (ids.has(s.id)) salah(s.id, 'id ganda'); ids.add(s.id); const f = 'contoh/naskah-manual-' + s.berkas; if (!s.judul.endsWith(' | Sorot Misteri') || s.judul.length > 95 || !s.caption || !s.tagar.includes('sorotmisteri')) salah(s.id, 'judul/keterangan');
   try {
-    const ruang = JSON.parse(fs.readFileSync(f + '.adegan.json', 'utf8')); const n = N.dariTeks(fs.readFileSync(f + '.txt', 'utf8'), P, ruang, s.seri).naskah; const kata = n.kalimat.reduce((a, k) => a + k.teks.split(/\s+/).length, 0);
+    const I = require('./isi').jalur; const ruang = JSON.parse(fs.readFileSync(I(f + '.adegan.json'), 'utf8')); const n = N.dariTeks(fs.readFileSync(I(f + '.txt'), 'utf8'), P, ruang, s.seri).naskah; const kata = n.kalimat.reduce((a, k) => a + k.teks.split(/\s+/).length, 0);
     ruang.forEach((r, k) => { if (!M.RUANG.GAMBAR.includes(r.gambar)) salah(s.id, `kalimat ${k + 1}: gambar "${r.gambar}" tidak ada`); });
     if (n.kalimat.length < 14 || n.kalimat.length > 26) salah(s.id, 'jumlah kalimat ' + n.kalimat.length); if (kata < 90 || kata > 150) salah(s.id, 'jumlah kata ' + kata); n.kalimat.forEach((k) => { if (/[—–]/.test(k.teks)) salah(s.id, 'tanda pisah panjang: ' + k.teks); if (k.teks.split(/\s+/).length > 17) salah(s.id, 'kalimat terlalu panjang: ' + k.teks); });
     const akhir = n.kalimat[n.kalimat.length - 1].ruang.tutup; if (s.seri && akhir !== (s.seri.ke < s.seri.dari ? 'Bersambung...' : 'Tamat')) salah(s.id, 'penutup ' + akhir); if (s.seri && s.seri.ke > 1 && !n.kalimat.every((k) => k.ruang.lanjutan === s.seri.nama)) salah(s.id, 'tanda lanjutan');

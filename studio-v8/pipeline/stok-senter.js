@@ -6,7 +6,7 @@
  * seri: { nama: judul bagian pertama, ke, dari } -> tanda "Bagian 2" ±3 detik di awal, "Bersambung..." / "Tamat" di akhir, dan urutan tayang dijaga Worker.
  */
 const T = ['sorotmisteri', 'ceritahoror', 'ceritaseram', 'horor', 'ceritamalam'];
-const STOK = [
+const BAWAAN = [
   { id: 'stok-sudah-tidur', berkas: 'sudah-tidur', judul: 'Kak, Sudah Tidur? | Sorot Misteri', caption: 'Kalau malam ini dia tanya lagi, kamu jawab atau diam?', tagar: T },
   { id: 'stok-piring-1', berkas: 'piring-1', judul: 'Piring Bapak | Sorot Misteri', caption: 'Bapak kidal. Jadi, yang makan di meja itu siapa? Sambungannya: Lubang Kunci.', tagar: T, seri: { nama: 'Piring Bapak', ke: 1, dari: 3 } },
   { id: 'stok-piring-2', berkas: 'piring-2', judul: 'Lubang Kunci, Lanjutan Piring Bapak | Sorot Misteri', caption: 'Lanjutan dari Piring Bapak. Sambungannya: Sendok Kiri.', tagar: T, seri: { nama: 'Piring Bapak', ke: 2, dari: 3 } },
@@ -19,6 +19,8 @@ const STOK = [
   { id: 'stok-klakson', berkas: 'klakson', judul: 'Klakson Bapak | Sorot Misteri', caption: 'Kalau klaksonnya bunyi di depan rumahmu, kamu buka pagar?', tagar: T },
   { id: 'stok-cucu-kelima', berkas: 'cucu-kelima', judul: 'Cucu Kelima | Sorot Misteri', caption: 'Kalau kamu yang tidur paling pinggir, berani menoleh?', tagar: T }
 ];
+/** daftar di repo privat (stok/senter.json) menggantikan daftar di atas bila ada */
+const STOK = require('./isi').baca('stok/senter.json', BAWAAN);
 const BATAS_INGAT = 10;
 /** Cerita berikutnya dan sisa sesudahnya. dipakai = daftar id dari Worker. */
 function berikutnya(dipakai = []) { const sisa = STOK.filter((s) => !dipakai.includes(s.id)); return sisa.length ? { cerita: sisa[0], sisa: sisa.length - 1 } : null; }
