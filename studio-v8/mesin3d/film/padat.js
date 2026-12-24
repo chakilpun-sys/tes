@@ -18,8 +18,13 @@ const putar = (P, luar = 0) => { const f = poli(P); return (p) => f(hy(p.x, p.z)
 
 /** jarak bertanda ke jaring segitiga apa pun (cadangan untuk bentuk yang tidak dikenal). Dalam/luar = bilangan lilitan, jadi jaring yang tidak rapat pun masuk akal */
 function jaring(geo) {
-  const a = geo.attributes.position, ix = geo.index, n = (ix ? ix.count : a.count) / 3, Q = []; for (let i = 0; i < n; i++) Q.push([0, 1, 2].map((k) => new V3().fromBufferAttribute(a, ix ? ix.getX(i * 3 + k) : i * 3 + k))); const tg = new T.Triangle(), o = new V3(), A = new V3(), B = new V3(), C = new V3();
-  return (p) => { let d = Infinity, w = 0; for (const [a0, b0, c0] of Q) { tg.a = a0; tg.b = b0; tg.c = c0; tg.closestPointToPoint(p, o); d = mn(d, o.distanceToSquared(p)); A.subVectors(a0, p); B.subVectors(b0, p); C.subVectors(c0, p); const la = A.length(), lb = B.length(), lc = C.length(), dt = A.x * (B.y * C.z - B.z * C.y) + A.y * (B.z * C.x - B.x * C.z) + A.z * (B.x * C.y - B.y * C.x); w += Math.atan2(dt, la * lb * lc + A.dot(B) * lc + B.dot(C) * la + C.dot(A) * lb); } d = Math.sqrt(d); return Math.abs(w) > Math.PI ? -d : d; };
+  const a = geo.attributes.position, ix = geo.index, n = (ix ? ix.count : a.count) / 3, Q = []; for (let i = 0; i < n; i++) { const [A, B, C] = [0, 1, 2].map((k) => new V3().fromBufferAttribute(a, ix ? ix.getX(i * 3 + k) : i * 3 + k)), c = A.clone().add(B).add(C).divideScalar(3); Q.push({ A, B, C, c, r: Math.sqrt(mx(c.distanceToSquared(A), c.distanceToSquared(B), c.distanceToSquared(C))) }); }
+  /* segitiga dikelompokkan per 16 yang berdekatan: kelompok yang jauh dilewati sekaligus */ if (!geo.boundingBox) geo.computeBoundingBox(); const uk = geo.boundingBox.getSize(new V3()), su = ['x', 'y', 'z'].sort((x, y) => uk[y] - uk[x]), ptk = mx(0.05, uk[su[0]] / 14), tebal = mn(uk.x, uk.y, uk.z) / 2 + 1e-4; Q.sort((x, y) => Math.floor(x.c[su[0]] / ptk) - Math.floor(y.c[su[0]] / ptk) || x.c[su[1]] - y.c[su[1]]); const G = []; for (let i = 0; i < Q.length; i += 16) { const q = Q.slice(i, i + 16), c = q.reduce((v, x) => v.add(x.c), new V3()).divideScalar(q.length); G.push({ q, c, r: mx(...q.map((x) => c.distanceTo(x.c) + x.r)), d: 0 }); }
+  const tg = new T.Triangle(), o = new V3(), A = new V3(), B = new V3(), C = new V3(), kotak = new Map(), K = 0.04, pc = new V3();
+  const lilit = (p) => { let w = 0; for (const q of Q) { A.subVectors(q.A, p); B.subVectors(q.B, p); C.subVectors(q.C, p); const la = A.length(), lb = B.length(), lc = C.length(); w += Math.atan2(A.x * (B.y * C.z - B.z * C.y) + A.y * (B.z * C.x - B.x * C.z) + A.z * (B.x * C.y - B.y * C.x), la * lb * lc + A.dot(B) * lc + B.dot(C) * la + C.dot(A) * lb); } return Math.abs(w) > Math.PI; };
+  const pas = (p) => { let d = Infinity, dk = null, m = Infinity; for (const g of G) { g.d = p.distanceTo(g.c) - g.r; if (g.d < m) { m = g.d; dk = g; } } const satu = (g) => { for (const q of g.q) if (p.distanceTo(q.c) - q.r < d) { tg.a = q.A; tg.b = q.B; tg.c = q.C; tg.closestPointToPoint(p, o); d = mn(d, o.distanceTo(p)); } }; if (dk) satu(dk); for (const g of G) if (g !== dk && g.d < d) satu(g); /* titik di dalam benda tidak mungkin lebih jauh dari permukaan daripada separuh tebalnya */ return d < tebal && lilit(p) ? -d : d; };
+  /* nilai di tengah petak 4 cm diingat: jarak tidak mungkin berubah lebih cepat daripada titiknya bergeser, jadi titik yang pasti jauh tidak perlu dihitung teliti */
+  return (p, batas = Infinity) => { if (batas < Infinity) { const x = Math.round(p.x / K), y = Math.round(p.y / K), z = Math.round(p.z / K), k = x * 4194304 + y * 2048 + z; let v = kotak.get(k); pc.set(x * K, y * K, z * K); if (v === undefined) kotak.set(k, (v = pas(pc))); v -= pc.distanceTo(p); if (v > batas) return v; } return pas(p); };
 }
 /** bentuk tepat menurut jenis geometri; null = tidak dikenal */
 function tepat(geo) {
@@ -62,8 +67,8 @@ export class Padat {
   /** salinan yang tetap di letaknya sekarang, walau bendanya nanti bergerak (pintu kulkas, motor) */
   beku() { const q = Object.create(this); q.mat = this.mat.clone(); q.inv = this.inv.clone(); q.nm = this.nm.clone(); q.kotak = this.kotak.clone(); return q; }
   /** jarak bertanda sebuah titik dunia (meter) */
-  jarak(p) {
-    const q = _w.copy(p).applyMatrix4(this.inv); if (this.rata) return this.f(q) * this.sk;
+  jarak(p, batas = Infinity) { /* batas: kalau pasti lebih jauh dari ini, boleh dijawab kira-kira (lebih cepat) */
+    const q = _w.copy(p).applyMatrix4(this.inv); if (this.rata) return this.f(q, batas / this.sk) * this.sk;
     /* skala tidak seragam (bola gepeng): dibagi laju perubahannya di ruang dunia */ const d = this.f(q), e = 1e-3, x = q.x, y = q.y, z = q.z; _g.set(this.f(q.set(x + e, y, z)) - this.f(q.set(x - e, y, z)), this.f(q.set(x, y + e, z)) - this.f(q.set(x, y - e, z)), this.f(q.set(x, y, z + e)) - this.f(q.set(x, y, z - e))).divideScalar(2 * e); const l = _g.applyMatrix3(this.nm).length(); return l < 1e-6 ? d * this.sk : mx(d / l, -this.kecil / 2);
   }
   /** arah keluar terdekat (satuan) dari sebuah titik */
