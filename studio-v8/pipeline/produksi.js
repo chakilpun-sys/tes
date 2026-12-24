@@ -110,7 +110,9 @@ async function main() {
       const { suara } = require('./gemini');
       if (naskah.film) { // cerita keluarga: pencerita + satu tokoh yang berucap, dalam satu permintaan
         const nar3 = setelan.suaraNarator || prof.suaraNarator, SR3 = require('./suara-rumah'); setelan.suara = nar3;
-        try { tts = await SR3.rekam(naskah.kalimat, { suara: nar3 }); console.log(`[suara] cerita keluarga: ${tts.bagian} bagian, pencerita ${nar3}, tokoh ${tts.tokoh || '-'}`); }
+        // rekaman disimpan: kalau render gagal atau kehabisan waktu, job yang sama diulang tanpa memakai jatah suara lagi
+        const fRek = path.join(AKAR, '.cache', `suara-${String(jobId).replace(/[^\w-]/g, '_')}`), sidik = require('crypto').createHash('sha1').update(nar3 + JSON.stringify(SR3.susun(naskah.kalimat))).digest('hex').slice(0, 12);
+        try { if (fs.existsSync(fRek + '-' + sidik + '.pcm')) { tts = { pcm: fs.readFileSync(fRek + '-' + sidik + '.pcm'), rate: 24000, bagian: 0, tokoh: '(rekaman tersimpan)' }; } else { tts = await SR3.rekam(naskah.kalimat, { suara: nar3 }); fs.mkdirSync(path.dirname(fRek), { recursive: true }); fs.writeFileSync(fRek + '-' + sidik + '.pcm', tts.pcm); } console.log(`[suara] cerita keluarga: ${tts.bagian} bagian, pencerita ${nar3}, tokoh ${tts.tokoh || '-'}`); }
         catch (e) { if (/HTTP 429/.test(e.message)) throw e; console.warn('[suara] ' + e.message + ' -> cara dua penutur biasa'); const tk = (naskah.kalimat.find((k) => k.siapa) || {}).siapa; tts = await suara(naskah.kalimat.map((k) => (tk ? (k.siapa ? 'Tokoh: ' : 'Pencerita: ') : '') + k.teks).join('\n'), tk ? { penutur: [{ nama: 'Pencerita', suara: nar3 }, { nama: 'Tokoh', suara: SR3.TOKOH[tk] || 'Kore' }] } : { suara: nar3 }); }
       } else if (prof.renderer === '3d') { // satu suara: benda bercerita dengan arahan gaya kartun
         const nar3 = setelan.suaraNarator || prof.suaraNarator; tts = await suara(teksKalimat.join('\n'), { suara: nar3, gayaMeta: prof.gayaSuara }); setelan.suara = nar3;
@@ -144,10 +146,8 @@ async function main() {
       const { suara } = require('./gemini'); tts = await suara(teksKalimat.join('\n'), { suara: prof.renderer === '3d' ? prof.suaraNarator : prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
     const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: ((a, b) => a.map((v, i) => Math.max(v, b[i])))(require('./kejadian').celahKejadian(naskah.kalimat), require('./suara-senter').rencanaCelah(naskah.kalimat)) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo };
-    if (naskah.film) { opsiNar.tempo = UJI ? 1.0 : (naskah.tempo || 1.0); opsiNar.celahMinimal = naskah.kalimat.map((k) => Number(k.celah) || 0); }
+    if (naskah.film) opsiNar.tempo = UJI ? 1.0 : (naskah.tempo || 1.0); // jeda cerita disisipkan nanti, sesudah waktu kata pasti
     let nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar);
-    // cerita keluarga: batas Reels 90 dtk. Jeda dipendekkan sedikit dulu, lalu tempo naik paling banyak 12%
-    if (naskah.film) for (let c = 0, maks = naskah.durasiMaks || 88; c < 5 && nar.waktu.durasi + (naskah.ekor || 1.1) > maks; c++) { if (c < 2) opsiNar.celahMinimal = opsiNar.celahMinimal.map((v) => v * 0.8); else opsiNar.tempo = Math.min(1.12, opsiNar.tempo * (nar.waktu.durasi + 1.5) / maks); log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk melewati batas ${maks}: ${c < 2 ? 'jeda dipendekkan' : 'tempo ' + opsiNar.tempo.toFixed(2)}`); nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar); }
     if (prof.visual === 'senter' && !UJI) { const tp = require('./suara-senter').tempoTenang(nar.waktu, opsiNar.tempo); if (tp !== opsiNar.tempo) { log(`laju narator disesuaikan: tempo ${opsiNar.tempo} -> ${tp.toFixed(2)}`); opsiNar.tempo = tp; nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar); } }
     // batas durasi profil (Senter 80 dtk): pendekkan jeda dulu, lalu percepat tipis (maks 8%) supaya tidak melewati batas Reels
     if (prof.durasiMaks && !naskah.film) for (let c = 0; c < 3 && nar.waktu.durasi + 1.8 > prof.durasiMaks; c++) {
@@ -171,6 +171,11 @@ async function main() {
         sinkron = { ok: h.ok, diperiksa: h.diperiksa, maks: h.maks, cocok: `${h.cocok}/${h.total}`, alasan: h.alasan };
         log(`pemeriksa singkron: ${h.ok ? 'lolos' : 'TAHAN'} (geser maks ${h.maks} dtk, ${h.cocok}/${h.total} kata cocok)${h.alasan ? ' - ' + h.alasan : ''}`);
       } catch (e) { sinkron = { ok: false, diperiksa: false, alasan: 'pemeriksa tidak jalan: ' + String(e.message || e).split('\n')[0].slice(0, 100) }; log('pemeriksa singkron gagal jalan: ' + sinkron.alasan); }
+    }
+    if (naskah.film) { // cerita keluarga: waktu kata dirapatkan ke bunyi asli, lalu jeda disisipkan di hening. Batas Reels 90 dtk.
+      const SR3 = require('./suara-rumah'), w = SR3.rapatkan(nar.y, audio.SR, nar.waktu), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
+      audio.tulisWav(path.join(dir, 'narasi.wav'), [j.y]); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, 'narasi.wav'), '-b:a', '96k', path.join(dir, 'narasi-diagnosis.mp3')]);
+      log(`jeda cerita: ${j.jeda} titik (skala ${j.skala.toFixed(2)}), geser kata terjauh ${w.geserMaks.toFixed(2)} dtk, narasi jadi ${nar.waktu.durasi.toFixed(1)} dtk`);
     }
     // batas keras durasi: Shorts maks 3 menit (180 dtk); video akhir = narasi + ±1,8 dtk
     if (nar.waktu.durasi + 1.8 > 170) throw new Error(`Video terlalu panjang: ${(nar.waktu.durasi + 1.8).toFixed(0)} dtk (batas 170 dtk). Produksi dibatalkan, buat ulang dengan naskah baru.`);

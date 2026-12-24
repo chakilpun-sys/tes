@@ -511,7 +511,7 @@
     }
    ],
    "nada": "datar",
-   "celah": 0.35
+   "celah": 0.4
   },
   {
    "teks": "Kami nggak punya kucing.",
@@ -602,7 +602,7 @@
     }
    ],
    "nada": "heran",
-   "celah": 0.75
+   "celah": 0.95
   },
   {
    "teks": "Malamnya, Ibu pasang jebakan.",
@@ -808,7 +808,7 @@
     }
    ],
    "nada": "tegang",
-   "celah": 0.35
+   "celah": 0.75
   },
   {
    "teks": "Jam dua belas, Bapak datang.",
@@ -1070,7 +1070,7 @@
     }
    ],
    "nada": "cerita",
-   "celah": 0.4
+   "celah": 0.45
   },
   {
    "teks": "Jadi dia sapu. Sampai bersih.",
@@ -1833,7 +1833,7 @@
     }
    ],
    "nada": "bisik",
-   "celah": 0.7
+   "celah": 0.75
   },
   {
    "teks": "Rambutnya digulung. Dasternya bunga-bunga.",
@@ -2368,7 +2368,7 @@
     }
    ],
    "nada": "igau",
-   "celah": 0.55
+   "celah": 0.7
   }
  ],
  "ekor": 2.2,

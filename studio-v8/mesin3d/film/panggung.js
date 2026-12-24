@@ -56,10 +56,12 @@ function arahkan(a, t) {
   const u = t - a.mulai, d = a.selesai - a.mulai, k = a.kam, w = kl(u / d), e = k.rata ? w : cm(w, ha(w), 0.6), p = k.dari.map((v, i) => cm(v, (k.ke || k.dari)[i], e)), l = k.lihat.map((v, i) => cm(v, (k.lihat2 || k.lihat)[i], e)), g = (k.goyang ?? 1) * 0.0035, h = k.hentak != null && u >= k.hentak ? Math.exp(-(u - k.hentak) * 9) * Math.sin((u - k.hentak) * 46) * 0.018 : 0;
   cam.position.set(p[0] + Math.sin(t * 1.3) * g, p[1] + Math.sin(t * 1.7 + 1) * g + h, p[2]); cam.up.set(Math.sin((k.miring || 0) * Math.PI / 180), 1, 0); cam.lookAt(l[0] + Math.sin(t * 1.1 + 2) * g, l[1] + Math.cos(t * 0.9) * g + h, l[2]); cam.fov = cm(k.fov || 30, k.fov2 || k.fov || 30, e) * (k.sentak != null && u >= k.sentak ? 1 - 0.13 * ha((u - k.sentak) / 0.12) : 1); cam.updateProjectionMatrix();
 }
+/** salin hasil 3D ke kanvas. Penghalus tepi bawaan (MSAA) hampir menggandakan waktu render di server, jadi tepi dihaluskan dengan menumpuk gambar yang digeser setengah titik */
+let halusBawaan = false; function salin() { cx.drawImage(ren.domElement, 0, 0, W, H); if (halusBawaan) return; cx.globalAlpha = 0.5; cx.drawImage(ren.domElement, 0.7, 0.35, W, H); cx.globalAlpha = 0.33; cx.drawImage(ren.domElement, 0.1, 0.8, W, H); cx.globalAlpha = 1; }
 /** gambar satu bingkai 3D; blur > 0: latar kabur, tokoh tajam */
 function jepret(R, a) {
   const w = W * sk, h = H * sk, b = a.kam.blur || 0; ren.setViewport(0, 0, w, h); ren.setScissorTest(false);
-  if (!b) { ren.render(R.sc, cam); cx.drawImage(ren.domElement, 0, 0, W, H); return; }
+  if (!b) { ren.render(R.sc, cam); salin(); return; }
   const kw = Math.round(w / 3), kh = Math.round(h / 3), orang = Object.values(R.orang).filter((q) => q.g.visible), latar = R.sc.background, tajam = a.kam.tajam ? orang.filter((q, i) => a.kam.tajam.includes(Object.keys(R.orang).find((z) => R.orang[z] === q).split(':')[0]) && i >= 0) : orang;
   tajam.forEach((q) => { q.g.visible = false; }); ren.setViewport(0, 0, kw, kh); ren.render(R.sc, cam); kx.filter = `blur(${(b * kw / 360).toFixed(1)}px)`; kx.drawImage(ren.domElement, 0, h - kh, kw, kh, -8, -8, kecil.width + 16, kecil.height + 16); kx.filter = 'none'; cx.imageSmoothingQuality = 'high'; cx.drawImage(kecil, 0, 0, W, H);
   tajam.forEach((q) => { q.g.visible = true; }); const sisa = orang.filter((q) => !tajam.includes(q)); sisa.forEach((q) => { q.g.visible = false; }); R.set.visible = false; R.sc.background = null; ren.setViewport(0, 0, w, h); ren.render(R.sc, cam); cx.drawImage(ren.domElement, 0, 0, W, H); R.sc.background = latar; R.set.visible = true; sisa.forEach((q) => { q.g.visible = true; });
@@ -84,7 +86,7 @@ function merek(t) { cx.save(); cx.globalAlpha = 0.62 * kl((t - (S.hook ? S.hook.
 
 export async function siapkan(story, o = {}) {
   S = story; for (const [n, f] of [['Poppins Bold', 'Poppins-Bold.ttf'], ['Archivo Black', 'ArchivoBlack-Regular.ttf']]) { const q = new FontFace(n, `url(/aset/font/${f})`); await q.load(); document.fonts.add(q); }
-  sk = o.skala || 1; ren = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); ren.setPixelRatio(1); ren.setSize(W * sk, H * sk, false); ren.setClearColor(0x000000, 0); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.0; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
+  sk = o.skala || 1; halusBawaan = !!o.halus; ren = new T.WebGLRenderer({ antialias: !!o.halus, alpha: true, preserveDrawingBuffer: true }); ren.setPixelRatio(1); ren.setSize(W * sk, H * sk, false); ren.setClearColor(0x000000, 0); ren.toneMapping = T.NeutralToneMapping; ren.toneMappingExposure = 1.0; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFSoftShadowMap;
   kv = document.createElement('canvas'); kv.width = W; kv.height = H; cx = kv.getContext('2d'); kecil = document.createElement('canvas'); kecil.width = 270; kecil.height = 480; kx = kecil.getContext('2d'); susunSubtitle(); return S.syuting.length;
 }
 export function ganti(story) { S = story; susunSubtitle(); }
@@ -92,5 +94,6 @@ export function gambar(t, o = {}) {
   let i = S.syuting.findIndex((a) => t < a.selesai); if (i < 0) i = S.syuting.length - 1; const a = S.syuting[i], R = ambilRuang(a.tempat || 'dapur', !!a.malam); arahkan(a, t); lakonkan(R, a, t); jepret(R, a); poles(a, t); if (a.gelap) { const u = t - a.mulai, g = NILAI(a.gelap, u, a.selesai - a.mulai); cx.fillStyle = `rgba(10,6,14,${g})`; cx.fillRect(0, 0, W, H); }
   if (!o.tanpaTeks) { kertas(t); merek(t); subtitle(t); } return kv;
 }
+export const dalam = () => ({ ren, T, ruang });
 export const NAMA = { gerak: Object.keys(GERAK), emosi: Object.keys(EMOSI) };
 export { kain, alat };

@@ -27,4 +27,27 @@ async function rekam(kalimat, o = {}) {
     const au = (j.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []).filter((c) => c.type === 'audio' && c.data); if (!au.length) throw new Error('tts rumah: tidak ada audio'); return { pcm: Buffer.concat(au.map((c) => Buffer.from(c.data, 'base64'))), rate: 24000, model, bagian: bagian.length, tokoh: st };
   } throw galat || new Error('tts rumah: kunci Gemini tidak ada');
 }
-module.exports = { rekam, susun, NADA, TOKOH };
+/**
+ * Pengenal suara sering memasukkan hening ke dalam kata berikutnya, jadi kata pertama sesudah jeda tercatat terlalu awal.
+ * Di sini awal dan akhir tiap kata digeser ke bunyi yang sebenarnya, lalu batas kalimat dihitung ulang.
+ */
+function rapatkan(y, sr, waktu) {
+  const h = Math.round(sr * 0.01), n = Math.floor(y.length / h), db = new Float32Array(n); for (let i = 0; i < n; i++) { let e = 0; for (let j = i * h; j < (i + 1) * h; j++) e += y[j] * y[j]; db[i] = 10 * Math.log10(e / h + 1e-9); }
+  const u = Array.from(db).sort((a, b) => a - b), ambang = u[Math.floor(n * 0.93)] - 27, bunyi = (i) => db[i] > ambang && (db[i + 1] ?? -99) > ambang - 4, kata = waktu.kata.map((k) => ({ ...k })); let geser = 0;
+  kata.forEach((k, q) => { const a = Math.floor(k.mulai * 100), b = Math.min(n - 1, Math.ceil(k.selesai * 100)); let i = a; while (i < b && !bunyi(i)) i++; if (i < b - 3 && i > a + 4) { geser = Math.max(geser, (i - a) / 100); k.mulai = i / 100 - 0.02; } let j = b; while (j > i + 3 && !bunyi(j)) j--; if (j < b - 4) k.selesai = Math.max(k.mulai + 0.08, j / 100 + 0.04); if (q && k.mulai < kata[q - 1].mulai) k.mulai = kata[q - 1].mulai; });
+  const kalimat = waktu.kalimat.map((z, i) => { const l = kata.filter((x) => x.kalimat === i); return l.length ? { mulai: Math.max(0, l[0].mulai - 0.03), selesai: l[l.length - 1].selesai + 0.04 } : z; }); return { ...waktu, kata, kalimat, geserMaks: geser };
+}
+/**
+ * Sisipkan jeda cerita di hening yang sebenarnya: sebelum tiap kalimat (celah dari naskah) dan sesudah titik di tengah kalimat.
+ * Dikerjakan SESUDAH waktu kata pasti, supaya jeda tidak pernah jatuh di tengah kata. maks = batas durasi suara; bila lewat, semua jeda diperkecil.
+ */
+function susunJeda(y, sr, waktu, naskah, maks) {
+  const kal = waktu.kalimat, kata = waktu.kata, titik = []; const mau = (a, b, c) => { const g = Math.max(0, b - a); if (c > g + 0.02) titik.push({ a, b, e: c - g }); };
+  kata.forEach((k, q) => { if (!q) return; const z = kata[q - 1]; if (z.kalimat !== k.kalimat) mau(z.selesai, k.mulai, Number(naskah.kalimat[k.kalimat].celah) || 0.3); else if (/[.?!]$/.test(z.w)) mau(z.selesai, k.mulai, Number(naskah.jedaTitik) || 0.42); });
+  const dasar = y.length / sr, tambah = titik.reduce((a, t) => a + t.e, 0), sk = maks && dasar + tambah > maks ? Math.max(0.35, (maks - dasar) / tambah) : 1;
+  const h = Math.round(sr * 0.005); titik.forEach((t) => { t.e *= sk; const i0 = Math.max(0, Math.floor((t.a - 0.03) * sr / h)), i1 = Math.ceil((t.b + 0.01) * sr / h); let m = i0, em = Infinity; for (let i = i0; i <= i1; i++) { let e = 0; for (let j = i * h; j < Math.min(y.length, (i + 2) * h); j++) e += y[j] * y[j]; if (e < em) { em = e; m = i + 1; } } t.p = m * h; });
+  const n = titik.reduce((a, t) => a + Math.round(t.e * sr), 0), o = new Float32Array(y.length + n), f = Math.round(sr * 0.006); let w = 0, r = 0; const salin = (b) => { o.set(y.subarray(r, b), w); w += b - r; r = b; }; for (const t of titik) { salin(t.p); for (let i = 1; i <= f && w - i >= 0; i++) o[w - i] *= i / f; w += Math.round(t.e * sr); const w0 = w; t.w0 = w0; } salin(y.length); titik.forEach((t) => { for (let i = 0; i < f; i++) o[t.w0 + i] *= i / f; });
+  const geser = (s) => titik.reduce((a, t) => a + (s * sr >= t.p - 0.03 * sr && s >= t.b - 0.02 ? t.e : 0), s); const kata2 = kata.map((k) => ({ ...k, mulai: geser(k.mulai), selesai: 0 })); kata.forEach((k, i) => { kata2[i].selesai = kata2[i].mulai + (k.selesai - k.mulai); });
+  const kalimat = kal.map((z, i) => { const l = kata2.filter((x) => x.kalimat === i); return l.length ? { mulai: Math.max(0, l[0].mulai - 0.03), selesai: l[l.length - 1].selesai + 0.04 } : z; }); return { y: o, waktu: { ...waktu, kata: kata2, kalimat, durasi: o.length / sr }, jeda: titik.length, skala: sk };
+}
+module.exports = { rekam, susun, rapatkan, susunJeda, NADA, TOKOH };

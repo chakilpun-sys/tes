@@ -12,6 +12,8 @@ export const EMOSI = {
   panik: { senyum: -0.4, alis: 0.36, miring: 0.38, kelopak: -0.1, bola: 1.2, pupil: 0.58, buka: 0.32, keringat: 1 }, sedih: { senyum: -0.85, alis: 0.16, miring: 0.52, kelopak: 0.34 }, licik: { senyum: 0.8, alis: -0.08, miring: -0.3, kelopak: 0.42, bawah: 0.4 }, bingung: { senyum: -0.2, alis: 0.12, miring: 0.05, kelopak: 0.16, beda: 0.32 },
   tidur: { senyum: 0.25, alis: 0.1, miring: 0.1, kelopak: 1 }, jijik: { senyum: -0.6, alis: -0.05, miring: -0.12, kelopak: 0.45, beda: 0.12, bawah: 0.4 }, bangga: { senyum: 0.7, alis: 0.22, miring: 0.05, kelopak: 0.5, pipi: 0.6 }
 };
+/** tutup bola menghadap +z, disimpan per ukuran: pupil mengecil tetap memeluk bola mata */
+const simpanTutup = new Map(); function tutup(r, a) { const k = r.toFixed(5) + '|' + a.toFixed(4); if (!simpanTutup.has(k)) { const q = new T.SphereGeometry(r, 26, 6, 0, Math.PI * 2, 0, a); q.rotateX(Math.PI / 2); simpanTutup.set(k, q); } return simpanTutup.get(k); }
 const KUNCI = ['senyum', 'alis', 'miring', 'kelopak', 'pipi', 'bawah', 'buka', 'beda', 'gigi', 'bulat', 'keringat'];
 export function campur(a, b, u) { const A = EMOSI[a] || EMOSI.netral, B = EMOSI[b] || EMOSI.netral, e = {}; KUNCI.forEach((k) => { e[k] = cm(A[k] || 0, B[k] || 0, u); }); e.bola = cm(A.bola || 1, B.bola || 1, u); e.pupil = cm(A.pupil || 1, B.pupil || 1, u); return e; }
 
@@ -24,7 +26,7 @@ export class Muka {
     this.mata = [-1, 1].map((k) => {
       const x = k * o.ex, z = surf(x, o.ey), g2 = new T.Group(); g2.position.set(x, o.ey, z - rm * 0.2); g2.rotation.y = k * (o.putarMata ?? 0.22); g2.rotation.x = o.dongak || 0; f.add(g2); const b = new T.Mesh(ball, put); g2.add(b);
       // iris dan pupil = tutup bola yang memeluk bola mata, jadi tidak pernah menembus kelopak
-      const pu = new T.Group(); b.add(pu); const tutup = (r, a) => { const q = new T.SphereGeometry(r, 26, 6, 0, Math.PI * 2, 0, a); q.rotateX(Math.PI / 2); return q; }; const ir = new T.Mesh(tutup(rm * 1.006, 0.56), iris), pm = new T.Mesh(tutup(rm * 1.011, 0.4), hit), k1 = new T.Mesh(tutup(rm * 1.016, 0.15), kil); pu.add(ir, pm); const kg = new T.Group(); kg.add(k1); kg.rotation.set(-0.24, 0.2, 0); pu.add(kg);
+      const pu = new T.Group(); b.add(pu);  const ir = new T.Mesh(tutup(rm * 1.006, 0.56), iris), pm = new T.Mesh(tutup(rm * 1.011, 0.4), hit), k1 = new T.Mesh(tutup(rm * 1.016, 0.15), kil); pu.add(ir, pm); const kg = new T.Group(); kg.add(k1); kg.rotation.set(-0.24, 0.2, 0); pu.add(kg);
       const mk = (bw) => { const q = new T.Group(); const c = new T.Mesh(cap, kel); q.add(c); const gr = new T.Mesh(new T.TorusGeometry(rm * 1.085, rm * (bw ? 0.03 : 0.06), 6, 26, Math.PI), garis); gr.rotation.x = Math.PI / 2; q.add(gr); const luar = new T.Group(); luar.add(q); g2.add(luar); q.userData.luar = luar; return q; };
       const ka = mk(0), kb = mk(1); const bk = new T.Group(); f.add(bk);
       const al = o.alis || {}, pj = al.panjang || rm * 1.7, tb = al.tebal || rm * 0.22, c = new T.CatmullRomCurve3([V(-pj / 2, -tb * 0.5, 0), V(-pj * 0.1, tb * 0.55, tb * 0.3), V(pj / 2, -tb * 0.9, -tb * 0.4)].map((p) => V(p.x * -k, p.y, p.z))); const am = new T.Mesh(new T.TubeGeometry(c, 14, tb, 8, false), kain(al.warna || '#2A1712', { tepi: 0.1 })); const u1 = new T.Mesh(new T.SphereGeometry(tb, 10, 8), am.material); u1.position.copy(c.getPoint(0)); const u2 = u1.clone(); u2.position.copy(c.getPoint(1)); bk.add(am, u1, u2);
@@ -40,7 +42,7 @@ export class Muka {
   gambar(e, t, st = {}) {
     const o = this.o, rm = o.rm, f = this.fase, sl = 3.1 + (f % 1) * 1.3, kd = (t + f * 1.7) % sl, ked = st.tanpaKedip ? 0 : kd < 0.15 ? Math.sin(kd / 0.15 * Math.PI) : 0, lx = kl((st.lirik || [0, 0])[0], -1, 1), ly = kl((st.lirik || [0, 0])[1], -1, 1), buka0 = st.buka || 0, surf = this.surf;
     for (const m of this.mata) {
-      const bl = e.bola; m.b.scale.set(bl, bl * 1.08, bl * 0.62); const ax = lx * 0.62 - m.k * 0.09, ay = ly * 0.5; m.pu.rotation.set(-ay, ax, 0, 'YXZ'); m.pu.children[0].scale.set(e.pupil, e.pupil, 1 + (1 - e.pupil) * 0.07); m.pu.children[1].scale.set(e.pupil, e.pupil, 1 + (1 - e.pupil) * 0.04);
+      const bl = e.bola; m.b.scale.set(bl, bl * 1.08, bl * 0.62); const ax = lx * 0.62 - m.k * 0.09, ay = ly * 0.5; m.pu.rotation.set(-ay, ax, 0, 'YXZ'); const pp = Math.round(e.pupil * 50) / 50; m.pu.children[0].geometry = tutup(rm * 1.006, 0.56 * pp); m.pu.children[1].geometry = tutup(rm * 1.012, 0.4 * pp);
       const tu = kl(cm(e.kelopak + (e.beda || 0) * m.k, 1, ked), -0.2, 1); m.ka.rotation.x = tu < 0.6 ? cm(-1.0, 0.02, tu / 0.6) : cm(0.02, 1.02, (tu - 0.6) / 0.4); m.ka.userData.luar.scale.set(bl, bl * 1.08, bl * 0.64); const lw = Math.max(e.bawah || 0, tu > 0.85 ? 0.62 : 0); m.kb.rotation.x = cm(-1.35, -0.62, kl(lw)); m.kb.userData.luar.scale.set(bl, -bl * 1.08, bl * 0.64); m.kb.visible = lw > 0.04;
       const ax2 = m.k * o.ex, ay2 = o.ey + rm * (1.5 + (o.alis && o.alis.naik || 0)) + (e.alis + (e.beda || 0) * m.k * 1.2) * rm * 1.5 + (bl - 1) * rm; m.al.position.set(ax2, ay2, surf(ax2, ay2) + rm * 0.12); m.al.rotation.z = -m.k * e.miring; m.al.rotation.y = m.k * 0.3;
     }
