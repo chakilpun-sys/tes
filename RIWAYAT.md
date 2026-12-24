@@ -1104,3 +1104,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Pemeriksa tembus ditambah untuk orang dengan perabot (sekarang belum ada) SEBELUM penulis otomatis dipakai.
   - Sorot Misteri ditambah: dapur gelap, kamar mandi, lorong kos, tangga, dalam mobil malam, kantor lembur.
   - Waktu: dicicil 26 Des - 4 Jan; penulis otomatis mulai dari tempat yang sudah ada.
+- **Keputusan pemilik**: angkot/mobil untuk Karin jadi BARANG seperti motor, bukan tempat ("kalau jadi tempat akan membatasi aktifitas"). Tempat tetap jadi 13: 9 yang ada + kamar mandi, pos ronda dan lapangan RT, rumah Nenek, pasar.
+- **Ide pemilik**: puasa sampai Lebaran untuk menggaet penonton setia; pas Lebaran semua tokoh minta maaf ke penonton. Pertanyaannya: gambar musiman hanya terpakai setahun sekali? **Usul Claude, menunggu jawaban**:
+  - Tidak ada tempat baru; hiasan dan benda dipasang di 13 tempat yang ada. Sebagian besar dipakai ulang di luar musim (toples kue dan sirup = tamu datang; tikar dan hidangan = arisan/syukuran; baju rapi = kondangan; koper dan kardus = mudik/pindahan). Khusus musim hanya ketupat, amplop THR, spanduk, kembang api; dibuat sederhana.
+  - Seri "Hitung mundur Lebaran" ±30 episode yang tetap tamat sendiri, dengan satu lelucon berjalan. Yang dilucukan kebiasaan (sahur, takjil, baju baru, THR), bukan ibadahnya.
+  - Hari Lebaran: video khusus, semua tokoh menghadap penonton; benda pencerita ikut minta maaf.
+  - Perkiraan 2027: puasa ±8 Feb, Lebaran ±10 Mar (ikut penetapan pemerintah). Itu SESUDAH batas mandiri 12 Jan, jadi gambar, daftar ide, dan video minta maaf disiapkan sebelum 9 Jan; perlu fitur "tayang pada tanggal tertentu".
