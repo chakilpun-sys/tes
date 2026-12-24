@@ -9,7 +9,7 @@
 const { buatTeks } = require('./gemini');
 
 const PUTAR = require('./putar');
-const VERSI_PROMPT = 'v8.6'; // v8.6 = akhir menyambung ke awal (loop), penutup bukan lagi pertanyaan; v8.5 = naskah v8.4 + narator lebih pelan dan berjeda (24 Des 2026); dibedakan supaya retensinya bisa dibandingkan
+const VERSI_PROMPT = 'v8.6'; // v8.6 = pertanyaan penutup, lalu kalimat sambung ke awal (loop); v8.5 = naskah v8.4 + narator lebih pelan dan berjeda (24 Des 2026); dibedakan supaya retensinya bisa dibandingkan
 // Retensi YouTube 23 Des 2026 (8 video): penonton paling banyak pergi di detik 4-9 (kalimat 2-3 yang dulu wajib fakta), video ±23 dtk ditonton 98%. Maka: kalimat 2 = kejutan, durasi 22-25 dtk (±65 kata).
 const KATA_SATIR = 65;
 const kataSatir = (s = {}) => Number(s.targetKata) || KATA_SATIR;
@@ -178,14 +178,14 @@ ${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalima
 
 TUGASMU sebagai editor kepala dan sutradara:
 1. Pilih calon TERLUCU yang tetap akurat (boleh ambil kalimat terbaik dari calon lain).
-2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, ${pakaiLoop(setelan) ? '7-8 kalimat, kalimat terakhir KALIMAT SAMBUNG (lihat nomor 6)' : '6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook'}. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Adegan kalimat 2 memperlihatkan ORANG yang mengalaminya (lokasi, dialog, chat, banding, reaksi), jangan headline, podium, atau grafik. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
+2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, ${pakaiLoop(setelan) ? '7-8 kalimat, diakhiri PERTANYAAN lalu KALIMAT SAMBUNG (lihat nomor 6)' : '6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook'}. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Adegan kalimat 2 memperlihatkan ORANG yang mengalaminya (lokasi, dialog, chat, banding, reaksi), jangan headline, podium, atau grafik. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
 3. Pastikan tidak ada kutipan rekaan atas nama orang nyata, dan tidak ada lelucon tentang korban.
 4. Untuk tiap kalimat tentukan adegan + arahan visual yang memperkuat leluconnya (ikuti daftar templat dan aturan sutradara).
 5. Pilih "suasana" musik yang paling cocok.${pakaiLoop(setelan) ? `
 6. ${PUTAR.ATURAN}
-   Tulis gabungannya (kalimat sambung + kalimat 1) di "sambungan", baca keras-keras, dan ganti kata sambungnya kalau terdengar janggal. Kalimat sambung tidak perlu adegan baru. Karena penutup bukan pertanyaan, akhiri "caption" (sebelum tagar) dengan satu pertanyaan pendek yang memancing komentar.` : ''}
+   Tulis gabungannya (pertanyaan + kalimat sambung + kalimat 1) di "sambungan", baca keras-keras, dan ganti kata sambungnya kalau terdengar janggal. Kalimat sambung tidak perlu adegan baru; adegan pertanyaan mengajak penonton menjawab (tokoh menunjuk atau menatap penonton).` : ''}
 Jawab HANYA JSON dengan bentuk persis seperti ini:
-${pakaiLoop(setelan) ? CONTOH_JSON.replace('"kalimat": [', '"sambungan": "kalimat sambung + kalimat 1",\n  "kalimat": [') : CONTOH_JSON}`;
+${pakaiLoop(setelan) ? CONTOH_JSON.replace('"kalimat": [', '"sambungan": "pertanyaan + kalimat sambung + kalimat 1",\n  "kalimat": [') : CONTOH_JSON}`;
   const r = await buatTeks(prompt, { json: true, suhu: 0.7, maks: 8192 });
   const n = r.json || {};
   if (!Array.isArray(n.kalimat) || n.kalimat.length < 4) throw new Error('Sutradara mengembalikan naskah tidak lengkap');
@@ -225,7 +225,7 @@ function masalahRetensi(n, kata = KATA_SATIR) {
 }
 async function ringankanBahasa(n, berat, log, waktu = [], retensi = []) {
   const kal = n.kalimat.map((k) => k.teks);
-  const prompt = `Tulis ulang kalimat-kalimat ini dengan bahasa Indonesia SANGAT RINGAN, seperti ngobrol di warung. Jumlah kalimat HARUS sama (${kal.length}), urutan sama, lelucon dan maknanya sama, tiap kalimat maksimal 14 kata, kalimat pertama maksimal 8 kata, ${n.loop ? `kalimat terakhir tetap potongan menggantung yang diakhiri koma ("${kal[kal.length - 1]}") dan harus wajar bila disambung kalimat 1` : 'kalimat terakhir tetap pertanyaan'}.
+  const prompt = `Tulis ulang kalimat-kalimat ini dengan bahasa Indonesia SANGAT RINGAN, seperti ngobrol di warung. Jumlah kalimat HARUS sama (${kal.length}), urutan sama, lelucon dan maknanya sama, tiap kalimat maksimal 14 kata, kalimat pertama maksimal 8 kata, ${n.loop ? `kalimat sebelum terakhir tetap pertanyaan ke penonton, kalimat terakhir tetap potongan menggantung yang diakhiri koma ("${kal[kal.length - 1]}") dan harus wajar bila disambung kalimat 1` : 'kalimat terakhir tetap pertanyaan'}.
 ${berat.length ? `Ganti kata atau kiasan berat ini dengan kata sehari-hari: ${berat.join(', ')}. ` : ''}${waktu.length ? `${infoWaktu()} Periksa hitungan waktu ini: ${waktu.join('; ')}. Kalau salah, betulkan; kalau ragu, hilangkan jaraknya. ` : ''}${retensi.length ? retensi.join(' ') + ' ' : ''}Jangan pakai kiasan berbunga, jangan pakai kata yang butuh dibaca dua kali.
 KALIMAT:
 ${kal.map((t, i) => `${i + 1}. ${t}`).join('\n')}

@@ -2,25 +2,29 @@
 /**
  * Studio v8 — pipeline/putar.js: video yang berulang mulus (TikTok, Shorts, dan Reels memutar ulang sendiri).
  * Permintaan pemilik 24 Des 2026: akhir video menyambung ke awal. Dipakai Satir harian bila naskah.loop = true:
- *   naskah : kalimat terakhir menggantung ("Jadi besok,") lalu disambung kalimat pertama saat video diputar lagi.
+ *   naskah : pertanyaan untuk komentar tetap ada, lalu kalimat terakhir menggantung ("Soalnya,") dan disambung kalimat pertama saat video diputar lagi.
  *   suara  : kalimat pertama dibaca sekali lagi sesudah kalimat sambung supaya nadanya memang nada menyambung, lalu bagian itu dipotong.
  *   gambar : selama kalimat sambung, adegan pertama kembali (mesin/inti.js, adegan.ulang) sehingga bingkai terakhir = sebelum bingkai pertama.
  *   musik  : tempo digeser sedikit supaya panjang video pas kelipatan birama, lalu ujungnya disambung ke awal.
  */
 const kataDari = (t) => String(t || '').trim().split(/\s+/).filter(Boolean);
-const CADANGAN = 'Makanya jangan heran,';
+const CADANGAN = 'Soalnya,', TANYA = 'Di sekitarmu, siapa yang paling begini?';
 
-const ATURAN = `Kalimat terakhir = KALIMAT SAMBUNG: 2-5 kata yang BELUM SELESAI dan diakhiri koma. Video diputar berulang otomatis, jadi sesudah kalimat ini penonton langsung mendengar kalimat 1 lagi. Kalimat sambung + kalimat 1 HARUS terbaca sebagai satu kalimat utuh yang wajar dan masuk akal, dan jadi lucu karena penonton sudah tahu ceritanya.
-   BENAR: "Jadi besok," lalu "kamu masuk minimarket, niatnya cuma beli sabun." BENAR: "Makanya jangan heran," lalu "Iran libur gara-gara listrik."
-   SALAH: "Jadi, kamu tim mana?" (kalimat selesai). SALAH: "Karena listriknya kurang," lalu "Iran libur gara-gara listrik." (mengulang isi).
-   Pilih kata sambung yang paling cocok dengan kalimat 1 naskah ini, jangan selalu memakai contoh di atas.`;
+const ATURAN = `DUA kalimat penutup, urutannya tetap:
+   a. Kalimat SEBELUM terakhir = PERTANYAAN ke penonton, maksimal 10 kata, diakhiri tanda tanya. Pertanyaan yang gampang dan gatal dijawab di komentar (pilihan, pengalaman, atau siapa temanmu yang begini), bukan pertanyaan umum seperti "gimana menurutmu?".
+   b. Kalimat TERAKHIR = KALIMAT SAMBUNG: 1-4 kata yang BELUM SELESAI dan diakhiri koma. Video diputar berulang otomatis, jadi sesudahnya penonton langsung mendengar kalimat 1 lagi. Pertanyaan + kalimat sambung + kalimat 1 HARUS terdengar wajar kalau dibaca berurutan: kalimat 1 menjadi alasan atau lanjutan dari pertanyaan itu.
+   BENAR: "Di kantormu, siapa yang paling senang dengar kabar ini?" lalu "Soalnya," lalu "Iran libur gara-gara listrik."
+   BENAR: "Kamu pernah pulang tanpa sabunnya?" lalu "Terus besoknya," lalu "kamu masuk minimarket, niatnya cuma beli sabun."
+   SALAH: berakhir di pertanyaan tanpa kalimat sambung. SALAH: kalimat sambung yang sudah selesai ("Jadi begitu.") atau yang mengulang isi kalimat 1.
+   Pilih kata sambung yang paling cocok dengan naskah ini, jangan selalu memakai contoh di atas.`;
 
 /** Kalimat sambung yang sah: pendek, menggantung, bukan pertanyaan. */
-function sah(t) { const n = kataDari(t).length; return n >= 1 && n <= 6 && !/[.?!]/.test(String(t)); }
-/** Pastikan naskah berakhir dengan kalimat sambung. Kalimat terakhir yang ternyata utuh dibiarkan jadi isi, lalu sambungan cadangan ditambahkan. */
+function sah(t) { const n = kataDari(t).length; return n >= 1 && n <= 5 && !/[.?!]/.test(String(t)); }
+/** Pastikan naskah berakhir dengan pertanyaan (pancingan komentar, permintaan pemilik) lalu kalimat sambung. */
 function rapikan(naskah) {
   const k = naskah.kalimat, z = k[k.length - 1], bersih = String(z.teks).trim().replace(/(\.{2,}|…|[,;:-])+$/, '').trim(), catatan = []; naskah.loop = true;
   if (sah(bersih)) z.teks = bersih + ','; else { k.push({ teks: CADANGAN, tekan: [], adegan: z.adegan, arahan: {} }); catatan.push('kalimat sambung ditambahkan otomatis'); }
+  const q = k[k.length - 2]; if (!/\?\s*$/.test(q.teks)) { k.splice(k.length - 1, 0, { teks: TANYA, tekan: [], adegan: 'teks', arahan: { teksLayar: 'Siapa orangnya?' } }); catatan.push('PERIKSA: penulis lupa pertanyaan, dipakai pertanyaan cadangan'); }
   return catatan;
 }
 
