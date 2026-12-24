@@ -379,7 +379,9 @@ async function keadaanJob(env, profil = 'satir') {
   }
   return { jalan, gagalTerbaru, pesanGagal };
 }
-const hitungStok = (vs, profil = 'satir') => vs.filter((v) => v.status === 'antre' && profilDari(v) === profil).length;
+const hitungStok = (vs, profil = 'satir') => urutAntrean(vs, profil).length; // hanya yang benar-benar bisa tayang
+/** Bagian series yang pendahulunya gagal atau dihapus: tidak akan tayang sendiri, jadi pemilik diberi tahu caranya. */
+const kabarTertahan = (vs, profil) => { const n = vs.filter((v) => v.status === 'antre' && profilDari(v) === profil).length - hitungStok(vs, profil); return n ? `\n🧩 ${n} bagian series tertahan karena bagian sebelumnya belum tayang. Di studio: tekan Post pada bagian itu, atau hapus.` : ''; };
 
 /** Pemeriksa mutu akun selain Satir. Longgar pada irama suara (cerita memang naik turun), ketat pada durasi, waktu subtitle, dan sisa masalah naskah. */
 function lolosMutuAkun(v) {
@@ -403,8 +405,8 @@ async function produksiAkun(env, profil, jam) {
 async function cronAkun(env, profil, jam) {
   const s = await setelanAkun(env, profil); if (!s.aktif || !(await waktunyaPosting(env, s, profil, jam))) return;
   if (await kvGet(env, kunciHari('lewatiCron', profil)) || await kvGet(env, kunciHari('posting', profil))) return;
-  const a = AKUN[profil]; const antre = urutAntrean(await semuaVideo(env), profil);
-  if (!antre.length) { await kirimPesan(env, `⏰ ${a.ikon} <b>${a.nama}</b>: jam ${s.jamPosting}.00, tapi antreannya kosong.`); return; }
+  const a = AKUN[profil]; const vs = await semuaVideo(env), antre = urutAntrean(vs, profil);
+  if (!antre.length) { await kirimPesan(env, `⏰ ${a.ikon} <b>${a.nama}</b>: jam ${s.jamPosting}.00, tapi antreannya kosong.${kabarTertahan(vs, profil)}`); return; }
   try { await posting(env, antre[0], 'jadwal'); await kirimPesan(env, `📤 ${a.ikon} <b>${a.nama}</b> memposting: <b>${esc(antre[0].judul)}</b>\nStok tersisa ${antre.length - 1} video.`); }
   catch (e) { const k = kabarBatal(s, jam, e); if (k) await kirimPesan(env, `⚠️ ${a.ikon} <b>${a.nama}</b> batal posting: ${esc(e.message)}\n${k}`); }
 }
@@ -448,7 +450,7 @@ async function cronJam(env) {
         // cadangan autopilot: video keseharian yang masih menunggu dan lolos pemeriksaan
         const cad = s.autopilot ? (await semuaVideo(env)).filter((v) => v.status === 'menunggu' && (!v.profil || v.profil === 'satir') && v.sumber === 'keseharian' && lolosMutu(v).ok).sort((a, b) => Date.parse(a.dibuat) - Date.parse(b.dibuat))[0] : null;
         if (cad) { await kirimPesan(env, labelAkun('satir') + `🛟 Antrean kosong, memakai cadangan: <b>${esc(cad.judul)}</b>`); await posting(env, cad, 'jadwal'); }
-        else await kirimPesan(env, labelAkun('satir') + `⏰ Jam posting ${s.jamPosting}.00, tapi antrean kosong${s.autopilot ? ' dan tidak ada cadangan yang lolos' : '. Setujui video dulu ya'}.`);
+        else await kirimPesan(env, labelAkun('satir') + `⏰ Jam posting ${s.jamPosting}.00, tapi antrean kosong${s.autopilot ? ' dan tidak ada cadangan yang lolos' : '. Setujui video dulu ya'}.${kabarTertahan(await semuaVideo(env), 'satir')}`);
       }
     }
   } catch (e) { const k = kabarBatal(s, jam, e); if (k) await kirimPesan(env, labelAkun('satir') + `⚠️ Batal posting: ${esc(e.message)}\n${k}`); }
