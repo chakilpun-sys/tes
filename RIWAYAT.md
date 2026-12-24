@@ -890,3 +890,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 6. `GEMINI_API_KEY_3D` dicoba lagi ±25 Des. Posting percobaan Sorot Misteri: YouTube Pribadi, Facebook mati.
 
 **Belum teruji**: gambar baru Pojok Bersuara di video bergerak; stok otomatis (autopilot) Senter di mesin sungguhan.
+
+## 24 Des 2026 16.43–16.50 WIB — sesi baru mengambil alih; draf naskah episode pertama Karin (belum ada kode mesin yang diubah)
+- **Jadwal retensi Satir dipindah**: pengganti `trig_01VxsCqXw7zS2oxPtzwKmfia` (3 Jan 2027 16.07) dibuat dulu, lalu `trig_01BG4UZQuH1y7zVD7iaTeD9X` dihapus. Jadwal Petualangan Pintar tidak disentuh.
+- **Draf naskah** `studio-v8/contoh/film-sandal.draf.md` (cabang `fitur/pojok-cerita`): "Siapa yang Nyolong Sandal Bapak?", 30 kalimat, 150 kata, perkiraan 79 detik (dihitung, belum direkam). Pencerita: sandal kiri Bapak (USUL Claude, pemilik belum memilih). Yang berucap hanya Karin. MENUNGGU persetujuan pemilik; sesudah setuju baru dibuat videonya.
+- **Gerak Karin diuji** di gambar bergerak (8 adegan, 32 bingkai, 0 galat): jalan sambil memakai kaca pembesar, lari, jongkok, angkat kaki, bicara; semuanya wajar dilihat. Suaranya belum diuji.
+- **Temuan**: dengan jas hujan, kuncir Karin tidak kelihatan sehingga ia seperti anak lain. Dibetulkan sebelum videonya dibuat.
+- Masih menunggu pemilik: pilihan musik (0,3 / 0,2 / 0,13), penilaian 8 video Senter, izin mengeluarkan Bantal dan Telur dari antrean.
