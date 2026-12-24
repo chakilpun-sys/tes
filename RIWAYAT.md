@@ -1059,3 +1059,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji naskah berita** (teks saja): run 51625261744 gagal karena server Gemini ramai (503, jawaban terpotong); run 51625692699 berhasil: "Kamu sudah dapat tiket atau masih jadi panitia refresh? Padahal awalnya," lalu "Mau liburan santai, malah dapat tugas lembur." Belum diuji: produksi berita penuh dengan versi terakhir.
 - **Belum loop**: POV Benda, CCTV Hantu, 3D benda (tidak sedang diproduksi); dikerjakan bila dipakai lagi.
 - **Usul percepatan peta** (MENUNGGU jawaban): Sorot Misteri 25 Des 21.00 (stok 11 video, habis ±5 Jan), Karin ke-3 25-26 Des, penulis otomatis cerita 27-28 Des, Satir cerita otomatis 29 Des, beres-beres 30-31 Des, Pojok Bersuara ±1 Jan (perlu 5 episode diterima), mandiri ±5 Jan. Usul porsi Satir cerita: 1-2 kali seminggu.
+
+## 24 Des 2026 23.46 WIB — pemilik setuju: Satir harian loop masuk `main`, Sorot Misteri maju ke 25 Des 21.00
+- **Digabung ke `main`**: Satir harian versi loop (aba41da; sebelumnya 01c28c5). Pertama dipakai produksi 25 Des 06.00. Worker tidak berubah (v8.20.2). Cara kembali tanpa membalik gabungan: `loop: false` di `PROFIL.satir`.
+- **Diperiksa**: pemeriksa mutu Worker tetap cocok (contoh kulkas simpang 0,12, batas 0,41).
+- **Sorot Misteri** tayang mulai 25 Des 21.00 (tadinya 29 Des). Pemilik menyalakan sendiri: Setelan > Sorot Misteri > Akun aktif, 21.00, YouTube Publik, Facebook menyala, Simpan. Autopilot dibiarkan MATI dulu (stok 11).
+- **Jadwal** `trig_01EkZbJaLBHdLZ5Sv5SFuHTv` (25 Des 06.50) diperbarui: memeriksa sambungan loop, mengingatkan Sorot Misteri, lalu lanjut Karin ke-3.
+- **Jadwal kerja yang dimajukan** (usul di bagian sebelumnya) jadi patokan: Karin ke-3 25-26 Des, penulis otomatis cerita dan tombol Revisi 27-28 Des, Satir cerita otomatis 29 Des, beres-beres 30-31 Des, Pojok Bersuara ±1 Jan, mandiri ±5 Jan (batas terakhir tetap 12 Jan).
