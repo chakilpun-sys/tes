@@ -12,7 +12,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 |---|---|---|---|
 | **Setengah Sadar** | Satir | 19.00 harian | jalan otomatis (YouTube, Facebook; TikTok manual lewat bot) |
 | **Sorot Misteri** (@sorotmisterisenter) | Senter (horor, 2D) | 21.00 | YouTube dan Facebook tersambung; **belum aktif**; antrean berisi 5 video final |
-| **Pojok Bersuara** (@pojokbersuara) | 3D: cerita keluarga lucu yang dituturkan benda (arah baru, disetujui 24 Des; acuan @kacaurus) | 20.00 | YouTube dan Facebook tersambung; **belum aktif**; episode contoh menunggu penilaian pemilik; Bantal dan Telur (konsep lama) masih di antrean |
+| **Pojok Bersuara** (@pojokbersuara) | 3D: cerita keluarga lucu yang dituturkan benda (arah baru, disetujui 24 Des; acuan @kacaurus) | 20.00 | YouTube dan Facebook tersambung; **belum aktif**; episode contoh diterima pemilik (musik diturunkan); tokoh utama Karin; gambar lengkap, berikutnya stok cerita; Bantal dan Telur (konsep lama) masih di antrean |
 
 - Autopilot Senter dan 3D sudah dibangun tetapi mati. Dinyalakan pemilik setelah beberapa video berturut-turut bagus, dan untuk 3D setelah `GEMINI_API_KEY_3D` terisi.
 - Nama 3D di kode sudah **Pojok Bersuara** sejak Worker v8.18.2.
