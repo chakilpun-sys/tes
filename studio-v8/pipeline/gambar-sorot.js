@@ -169,7 +169,7 @@ function rapikan(p, i, kal, ops) {
   const K = KARTU[p.kartu], h = { kartu: p.kartu, dekat: Math.max(0, Math.min(K.dekat || 0, Math.round(Number(p.dekat) || 0))) }, disebut = siapaDi(kal[i]), ucap = penutur(kal[i]), dekat = [ucap, ...disebut, ...(i ? [penutur(kal[i - 1]), ...siapaDi(kal[i - 1])] : []), ops.tokoh].filter(Boolean);
   for (const [f, v] of Object.entries(K.isi)) {
     if (f === 'tempat') h.tempat = v.includes(p.tempat) ? p.tempat : v.includes(ops.tempat) ? ops.tempat : v[0];
-    else if (f === 'siapa') h.siapa = v.includes(p.siapa) ? p.siapa : dekat.find((x) => v.includes(x)) || v[0];
+    else if (f === 'siapa') h.siapa = v.includes(p.siapa) ? p.siapa : v.includes('aku') && !disebut.length && /\b(aku|ku[a-z]{3,})\b/i.test(polos(kal[i])) ? 'aku' : dekat.find((x) => v.includes(x)) || v[0];
     else if (f === 'dari') { const d = String(p.dari || '').replace(/[^\p{L} ]/gu, '').trim(); h.dari = d && d.length <= 14 ? d.charAt(0).toUpperCase() + d.slice(1) : nama(dekat.find((x) => x !== 'aku') || 'ibu'); }
     else if (f === 'pesan') { const d = String(p.pesan || '').replace(/[<>{}\[\]"]/g, '').replace(/[.]+$/, '').trim(), A = kataIsi(d), B = kataIsi(kal.slice(Math.max(0, i - 1), i + 2).join(' ')); let n = 0; A.forEach((w) => { if (B.has(w)) n++; }); h.pesan = d && d.split(/\s+/).length <= 12 && d.length <= 70 && A.size && n / A.size >= 0.5 ? d.charAt(0).toUpperCase() + d.slice(1) : pesanDari(kal[i]); }
     else if (f === 'pukul') h.pukul = pukul(kal[i]) || (v.includes(Number(p.pukul)) ? Number(p.pukul) : v[0]);
