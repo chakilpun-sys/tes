@@ -1,4 +1,4 @@
-# Keadaan Terkini Studio v8 (24 Desember 2026, 04.55 WIB)
+# Keadaan Terkini Studio v8 (24 Desember 2026, 07.45 WIB)
 
 Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca bagian paling bawah). Cara merawat: `PERAWATAN.md`. Catatan dua developer (`KOMUNIKASI-DEV.md`, `PENYELARASAN-DEV-VISUAL.md`, `LAPORAN-PEMILIK.md`) hanya arsip sejarah: sejak 23 Des hanya ada satu developer (Claude).
 
@@ -12,7 +12,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 |---|---|---|---|
 | **Setengah Sadar** | Satir | 19.00 harian | jalan otomatis (YouTube, Facebook; TikTok manual lewat bot) |
 | **Sorot Misteri** (@sorotmisterisenter) | Senter (horor, 2D) | 21.00 | YouTube dan Facebook tersambung; **belum aktif**; antrean berisi 5 video final |
-| **Pojok Bersuara** (@pojokbersuara) | 3D (benda bercerita) | 20.00 | YouTube dan Facebook tersambung (cek-akun OK); **belum aktif**; antrean berisi Bantal dan Telur; akan diatur ulang (lihat serah terima di RIWAYAT) |
+| **Pojok Bersuara** (@pojokbersuara) | 3D: cerita keluarga lucu yang dituturkan benda (arah baru, disetujui 24 Des; acuan @kacaurus) | 20.00 | YouTube dan Facebook tersambung; **belum aktif**; episode contoh menunggu penilaian pemilik; Bantal dan Telur (konsep lama) masih di antrean |
 
 - Autopilot Senter dan 3D sudah dibangun tetapi mati. Dinyalakan pemilik setelah beberapa video berturut-turut bagus, dan untuk 3D setelah `GEMINI_API_KEY_3D` terisi.
 - Nama 3D di kode sudah **Pojok Bersuara** sejak Worker v8.18.2.
@@ -41,4 +41,5 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 ## Cabang
 - Seluruh isinya sudah ada di `main` (aman dihapus **setelah izin pemilik**): `autopilot`, `fitur/3d-benda`, `fitur/autopilot-akun`, `fitur/cek-akun`, `fitur/naskah-manual`, `fitur/profil-akun`, `fitur/satir-poles`, `fitur/satir-retensi`, `fitur/senter-audit`, `fitur/senter-peristiwa`, `fitur/senter-sorot-misteri`, `keseharian`, `perbaiki-selaras`, `variasi-visual`.
 - Masih punya isi yang tidak ada di `main` (jangan dihapus tanpa dilihat): `feature/naskah`, `fitur/gaya-senter`, `uji-mulut-variasi`, dan milik Dev 2: `docs/penyelarasan-dev-visual`, `fitur/gaya-3d`, `fitur/gaya-3d-cerita-utuh`, `fitur/pengetahuan-3d-mainline`, `revisi/3d-cerita-visual`, `uji/3d-optimasi`, `uji/3d-representatif`.
-- Cabang kerja sekarang: `fitur/wadah-tampilan`; berisi bingkai 3D, riset Wikipedia, penulis 3D v1.2, penulis Senter baru, kosakata gambar, dan satu baris `gemini.js`; belum digabung.
+- **`fitur/pojok-cerita`** (24 Des): lanjutan `fitur/wadah-tampilan` + mesin film Pojok Bersuara (`mesin3d/film/BACA.md`); belum digabung.
+- Cabang sebelumnya: `fitur/wadah-tampilan`; berisi bingkai 3D, riset Wikipedia, penulis 3D v1.2, penulis Senter baru, kosakata gambar, dan satu baris `gemini.js`; belum digabung.
