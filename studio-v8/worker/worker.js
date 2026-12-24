@@ -107,8 +107,10 @@ async function hapusBerkas(env, aset) { for (const k of ['mp4', 'jpg', 'json']) 
 // ====================================================================== Telegram
 async function tg(env, metode, body) {
   if (!env.TELEGRAM_BOT_TOKEN) return null;
-  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${metode}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  return r.json().catch(() => null);
+  // Telegram yang putus tidak boleh menghentikan posting dan produksi. Diulang sekali hanya bila Telegram sendiri menolak (429/5xx), supaya pesannya tidak dobel.
+  const kirim = () => fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${metode}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch((e) => { console.warn('[telegram]', metode, e.name); return null; });
+  let r = await kirim(); if (r && (r.status === 429 || r.status >= 500)) { await new Promise((s) => setTimeout(s, 3000)); r = await kirim(); }
+  return r ? r.json().catch(() => null) : null;
 }
 const kirimPesan = (env, text, tombol) => tg(env, 'sendMessage', { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: tombol ? { inline_keyboard: tombol } : undefined });
 
