@@ -1,0 +1,2792 @@
+{
+ "film": true,
+ "pencerita": "sandal",
+ "tetapan": {
+  "sandal": {
+   "satu": "kiri"
+  }
+ },
+ "judul": "Siapa yang Nyolong Sandal Bapak?",
+ "judulSampul": "SANDAL BAPAK\nHILANG SEBELAH",
+ "hook": {
+  "teks": "SANDAL BAPAK\nHILANG SEBELAH"
+ },
+ "benda": "sandal",
+ "caption": "Di rumahmu, yang suka hilang sebelah itu apa?",
+ "tagar": [
+  "ceritalucu",
+  "keluarga",
+  "animasi3d",
+  "komedi",
+  "plottwist"
+ ],
+ "suasana": "tegang_lucu",
+ "kalimat": [
+  {
+   "teks": "Sudah tiga hari, kembaranku hilang.",
+   "nada": "tegang",
+   "celah": 0,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       -0.42,
+       0.5,
+       0.75
+      ],
+      "ke": [
+       -0.5,
+       0.44,
+       0.3
+      ],
+      "lihat": [
+       -0.8,
+       0.2,
+       -1.1
+      ],
+      "fov": 33
+     },
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "emosi": "sedih",
+       "bicara": true,
+       "lihat": "kamera",
+       "ubah": "@hilang",
+       "emosi2": "nangis",
+       "lihat2": [
+        -0.45,
+        0.05,
+        -1.05
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "hentak",
+       "pada": "@hilang",
+       "vol": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Aku sandal Bapak. Yang kiri.",
+   "nada": "cerita",
+   "celah": 0.35,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       -0.78,
+       0.27,
+       -0.42
+      ],
+      "ke": [
+       -0.8,
+       0.26,
+       -0.5
+      ],
+      "lihat": [
+       -0.835,
+       0.2,
+       -1.1
+      ],
+      "fov": 34,
+      "blur": 2.5,
+      "sentak": "@kiri"
+     },
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "emosi": "datar",
+       "bicara": true,
+       "lihat": "kamera",
+       "ubah": "@kiri",
+       "emosi2": "pasrah"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "pop",
+       "pada": "@kiri",
+       "vol": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Sejak itu, Bapak jalannya begini.",
+   "nada": "datar",
+   "celah": 0.35,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "tanpa": [
+      "sandal"
+     ],
+     "kam": {
+      "dari": [
+       0.15,
+       0.95,
+       2.6
+      ],
+      "ke": [
+       0.12,
+       0.95,
+       2.3
+      ],
+      "lihat": [
+       -0.2,
+       0.72,
+       -0.5
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "alas": [
+        [
+         "#EE4C8B",
+         0.78
+        ],
+        [
+         "#2F7FC4",
+         1
+        ]
+       ],
+       "dari": [
+        -0.34,
+        -1.25
+       ],
+       "ke": [
+        -0.12,
+        0.35
+       ],
+       "jalan": [
+        0,
+        2.6
+       ],
+       "rata": true,
+       "langkah": 0.46,
+       "hadap": 6,
+       "emosi": "malas"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "langkah",
+       "pada": 0.1,
+       "vol": 0.4
+      },
+      {
+       "jenis": "langkah",
+       "pada": 0.95,
+       "vol": 0.4
+      },
+      {
+       "jenis": "langkah",
+       "pada": 1.7,
+       "vol": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Kiri aku, kanan punya Ibu.",
+   "nada": "cerita",
+   "celah": 0.3,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "tanpa": [
+      "sandal"
+     ],
+     "kam": {
+      "dari": [
+       -0.12,
+       0.3,
+       1.5
+      ],
+      "ke": [
+       -0.12,
+       0.28,
+       1.4
+      ],
+      "lihat": [
+       -0.2,
+       0.04,
+       -0.1
+      ],
+      "fov": 33
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "alas": [
+        [
+         "#EE4C8B",
+         0.78
+        ],
+        [
+         "#2F7FC4",
+         1
+        ]
+       ],
+       "dari": [
+        -0.24,
+        -0.35
+       ],
+       "ke": [
+        -0.17,
+        0.25
+       ],
+       "jalan": [
+        0,
+        2.6
+       ],
+       "rata": true,
+       "langkah": 0.42,
+       "hadap": 5,
+       "emosi": "malas"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "langkah",
+       "pada": 0.15,
+       "vol": 0.35
+      },
+      {
+       "jenis": "langkah",
+       "pada": 1,
+       "vol": 0.35
+      },
+      {
+       "jenis": "ding",
+       "pada": "@ibu",
+       "vol": 0.25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Untung, di rumah ini ada detektif.",
+   "nada": "cerita",
+   "celah": 0.5,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.35,
+       0.7,
+       1.7
+      ],
+      "ke": [
+       0.2,
+       0.72,
+       1.5
+      ],
+      "lihat": [
+       -0.2,
+       0.62,
+       -0.7
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "dari": [
+        0.55,
+        -0.55
+       ],
+       "ke": [
+        -0.2,
+        -0.6
+       ],
+       "jalan": [
+        0,
+        1.5
+       ],
+       "hadap": -62,
+       "gerak": "detektif",
+       "emosi": "curiga"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "langkah",
+       "pada": 0.1,
+       "vol": 0.25
+      }
+     ]
+    },
+    {
+     "pada": "detektif",
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       -0.2,
+       0.84,
+       0.42
+      ],
+      "ke": [
+       -0.2,
+       0.84,
+       0.3
+      ],
+      "lihat": [
+       -0.215,
+       0.81,
+       -0.6
+      ],
+      "fov": 33,
+      "blur": 3
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        -0.2,
+        -0.6
+       ],
+       "hadap": 0,
+       "gerak": "detektif",
+       "mataBesar": [
+        1,
+        1.75,
+        0,
+        0.28
+       ],
+       "emosi": "curiga",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "boing",
+       "pada": 0.02,
+       "vol": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Nggak ada yang boleh pulang!",
+   "siapa": "karin",
+   "nada": "komando",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.06,
+       1.22,
+       2.25
+      ],
+      "ke": [
+       0.05,
+       1.2,
+       2.05
+      ],
+      "lihat": [
+       0.05,
+       0.72,
+       -0.35
+      ],
+      "fov": 42,
+      "hentak": 0.08,
+      "goyang": 1.6
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        -0.12,
+        0.35
+       ],
+       "hadap": 2,
+       "gerak": "suruh",
+       "emosi": "marah",
+       "bicara": true,
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "ibu",
+       "di": [
+        -0.5,
+        -0.8
+       ],
+       "hadap": 10,
+       "emosi": "curiga",
+       "gerak": "lipat"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        0.02,
+        -1
+       ],
+       "hadap": 0,
+       "emosi": "bingung"
+      },
+      {
+       "siapa": "adik",
+       "di": [
+        0.4,
+        -0.72
+       ],
+       "hadap": -10,
+       "emosi": "takut"
+      },
+      {
+       "siapa": "kucing",
+       "di": [
+        0.66,
+        -0.5
+       ],
+       "hadap": -14,
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "stempel",
+       "pada": 0.04,
+       "vol": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Padahal kami semua tinggal di sini.",
+   "nada": "datar",
+   "celah": 0.7,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.08,
+       0.95,
+       2.65
+      ],
+      "ke": [
+       0.08,
+       0.95,
+       2.5
+      ],
+      "lihat": [
+       0.08,
+       0.66,
+       -0.7
+      ],
+      "fov": 45
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        -0.5,
+        -0.8
+       ],
+       "hadap": 10,
+       "emosi": "datar",
+       "gerak": "lipat",
+       "lihat": "bapak"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        0.02,
+        -1
+       ],
+       "hadap": 0,
+       "emosi": "bingung",
+       "lihat": "ibu",
+       "ubah": 1.1,
+       "emosi2": "datar",
+       "lihat2": "kamera"
+      },
+      {
+       "siapa": "adik",
+       "di": [
+        0.4,
+        -0.72
+       ],
+       "hadap": -10,
+       "emosi": "bingung",
+       "lihat": "bapak"
+      },
+      {
+       "siapa": "kucing",
+       "di": [
+        0.66,
+        -0.5
+       ],
+       "hadap": -14,
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "jangkrik",
+       "pada": 0.5,
+       "vol": 0.3
+      }
+     ],
+     "hening": true
+    }
+   ]
+  },
+  {
+   "teks": "Kucing diperiksa duluan.",
+   "nada": "cerita",
+   "celah": 0.5,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.3,
+       0.92,
+       1.05
+      ],
+      "ke": [
+       0.3,
+       0.9,
+       0.85
+      ],
+      "lihat": [
+       0.32,
+       0.72,
+       -1.2
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "kucing",
+       "di": [
+        0.62,
+        -1.28
+       ],
+       "y": 0.45,
+       "hadap": -50,
+       "emosi": "datar",
+       "lihat": "karin"
+      },
+      {
+       "siapa": "karin",
+       "di": [
+        -0.02,
+        -1.12
+       ],
+       "hadap": 78,
+       "gerak": "detektif",
+       "emosi": "curiga",
+       "lihat": "kucing"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "meong",
+       "pada": 0.9,
+       "vol": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Dia diam saja. Mencurigakan.",
+   "nada": "datar",
+   "celah": 0.4,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.5,
+       0.82,
+       -0.2
+      ],
+      "ke": [
+       0.51,
+       0.81,
+       -0.32
+      ],
+      "lihat": [
+       0.62,
+       0.72,
+       -1.28
+      ],
+      "fov": 34,
+      "blur": 2.5
+     },
+     "lakon": [
+      {
+       "siapa": "kucing",
+       "di": [
+        0.62,
+        -1.28
+       ],
+       "y": 0.45,
+       "hadap": -6,
+       "emosi": "malas",
+       "jilat": true,
+       "ubah": 1,
+       "emosi2": "datar",
+       "lihat": "kamera"
+      }
+     ]
+    },
+    {
+     "pada": "mencurigakan",
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.25,
+       0.84,
+       0.1
+      ],
+      "ke": [
+       0.22,
+       0.83,
+       -0.05
+      ],
+      "lihat": [
+       0.06,
+       0.79,
+       -1.05
+      ],
+      "fov": 34,
+      "blur": 2.5
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        0.04,
+        -1.05
+       ],
+       "hadap": 10,
+       "gerak": "mikir",
+       "emosi": "curiga",
+       "lihat": "kamera",
+       "angguk": true
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": 0.1,
+       "vol": 0.25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Adik langsung ngaku. Soal permen.",
+   "nada": "usil",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.2,
+       0.66,
+       1.15
+      ],
+      "ke": [
+       0.2,
+       0.64,
+       1
+      ],
+      "lihat": [
+       0.05,
+       0.5,
+       -0.6
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "adik",
+       "di": [
+        0.05,
+        -0.6
+       ],
+       "hadap": 4,
+       "gerak": "kaget",
+       "mulai": 0.1,
+       "emosi": "panik",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "boing",
+       "pada": 0.12,
+       "vol": 0.35
+      }
+     ]
+    },
+    {
+     "pada": "soal",
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.2,
+       0.42,
+       0.95
+      ],
+      "ke": [
+       0.18,
+       0.42,
+       0.85
+      ],
+      "lihat": [
+       0.05,
+       0.13,
+       -0.5
+      ],
+      "fov": 36
+     },
+     "letak": [
+      {
+       "nama": "permen",
+       "dari": [
+        -0.12,
+        -0.36
+       ],
+       "ke": [
+        -0.16999999999999998,
+        -0.3
+       ],
+       "y": 0.42,
+       "y2": 0.02,
+       "masuk": 0,
+       "gerak": [
+        0,
+        0.24
+       ],
+       "miring": 70,
+       "skala": 0.8
+      },
+      {
+       "nama": "permen",
+       "dari": [
+        0.02,
+        -0.36
+       ],
+       "ke": [
+        0.07,
+        -0.27
+       ],
+       "y": 0.42,
+       "y2": 0.02,
+       "masuk": 0.12,
+       "gerak": [
+        0.12,
+        0.36
+       ],
+       "miring": 100,
+       "skala": 0.8
+      },
+      {
+       "nama": "permen",
+       "dari": [
+        0.17,
+        -0.36
+       ],
+       "ke": [
+        0.12000000000000001,
+        -0.24
+       ],
+       "y": 0.42,
+       "y2": 0.02,
+       "masuk": 0.24,
+       "gerak": [
+        0.24,
+        0.48
+       ],
+       "miring": 130,
+       "skala": 0.8
+      },
+      {
+       "nama": "permen",
+       "dari": [
+        -0.03,
+        -0.36
+       ],
+       "ke": [
+        0.020000000000000004,
+        -0.21
+       ],
+       "y": 0.42,
+       "y2": 0.02,
+       "masuk": 0.36,
+       "gerak": [
+        0.36,
+        0.6
+       ],
+       "miring": 160,
+       "skala": 0.8
+      },
+      {
+       "nama": "permen",
+       "dari": [
+        0.12,
+        -0.36
+       ],
+       "ke": [
+        0.06999999999999999,
+        -0.18
+       ],
+       "y": 0.42,
+       "y2": 0.02,
+       "masuk": 0.46,
+       "gerak": [
+        0.46,
+        0.7
+       ],
+       "miring": 190,
+       "skala": 0.8
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "adik",
+       "di": [
+        0.05,
+        -0.6
+       ],
+       "hadap": 4,
+       "gerak": "kaget",
+       "mulai": -1,
+       "emosi": "malu",
+       "lihat": [
+        0.05,
+        0,
+        -0.3
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "pop",
+       "pada": 0.2,
+       "vol": 0.4
+      },
+      {
+       "jenis": "pop",
+       "pada": 0.36,
+       "vol": 0.4
+      },
+      {
+       "jenis": "pop",
+       "pada": 0.5,
+       "vol": 0.4
+      },
+      {
+       "jenis": "pop",
+       "pada": 0.62,
+       "vol": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Bapak digeledah. Yang ketemu, struk pancing baru.",
+   "nada": "cerita",
+   "celah": 0.5,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.3,
+       0.95,
+       2
+      ],
+      "ke": [
+       0.26,
+       0.95,
+       1.85
+      ],
+      "lihat": [
+       -0.05,
+       0.78,
+       -0.6
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.2,
+        -0.7
+       ],
+       "hadap": 8,
+       "gerak": "kaget",
+       "mulai": 0.05,
+       "emosi": "takut",
+       "lihat": "karin"
+      },
+      {
+       "siapa": "karin",
+       "di": [
+        0.32,
+        -0.5
+       ],
+       "hadap": -62,
+       "gerak": "detektif",
+       "emosi": "curiga",
+       "lihat": [
+        -0.1,
+        0.6,
+        -0.6
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "sapu",
+       "pada": 0.3,
+       "vol": 0.3
+      }
+     ]
+    },
+    {
+     "pada": "struk",
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0.1,
+       0.8,
+       0.85
+      ],
+      "ke": [
+       0.08,
+       0.8,
+       0.7
+      ],
+      "lihat": [
+       0,
+       0.78,
+       -0.5
+      ],
+      "fov": 41
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        0.1,
+        -0.42
+       ],
+       "hadap": 4,
+       "gerak": "pegang",
+       "barang": "struk",
+       "emosi": "nyengir",
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.42,
+        -1.05
+       ],
+       "hadap": 14,
+       "emosi": "panik",
+       "gerak": "pegang_kepala",
+       "lihat": [
+        0.1,
+        0.7,
+        -0.3
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": 0.05,
+       "vol": 0.4
+      },
+      {
+       "jenis": "seret",
+       "pada": 0.02,
+       "vol": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Ibu baru tahu harganya.",
+   "nada": "datar",
+   "celah": 0.4,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       0,
+       1.12,
+       1.65
+      ],
+      "ke": [
+       -0.02,
+       1.12,
+       1.45
+      ],
+      "lihat": [
+       -0.09,
+       1.02,
+       -0.7
+      ],
+      "fov": 42,
+      "blur": 2
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        -0.42,
+        -0.62
+       ],
+       "hadap": 38,
+       "gerak": "lipat",
+       "emosi": "datar",
+       "lihat": "bapak",
+       "ubah": "@harganya",
+       "emosi2": "murka"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        0.2,
+        -0.86
+       ],
+       "hadap": -20,
+       "emosi": "takut",
+       "lihat": "kamera",
+       "ubah": "@harganya",
+       "emosi2": "panik"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "hentak",
+       "pada": "@harganya",
+       "vol": 0.35
+      }
+     ],
+     "hening": "@harganya"
+    }
+   ]
+  },
+  {
+   "teks": "Terus, Karin nemu jejak kaki. Di lumpur kering.",
+   "nada": "tegang",
+   "celah": 0.7,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.35,
+       0.75,
+       2.5
+      ],
+      "ke": [
+       0.2,
+       0.72,
+       2.25
+      ],
+      "lihat": [
+       -0.05,
+       0.5,
+       0.35
+      ],
+      "fov": 38
+     },
+     "letak": [
+      {
+       "nama": "jejak",
+       "di": [
+        0.18,
+        0.62
+       ]
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "karin",
+       "dari": [
+        -0.85,
+        0.25
+       ],
+       "ke": [
+        -0.12,
+        0.36
+       ],
+       "jalan": [
+        0,
+        1.7
+       ],
+       "hadap": 70,
+       "gerak": "detektif",
+       "emosi": "curiga"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "langkah",
+       "pada": 0.1,
+       "vol": 0.25
+      },
+      {
+       "jenis": "langkah",
+       "pada": 0.9,
+       "vol": 0.25
+      }
+     ]
+    },
+    {
+     "pada": "di",
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.18,
+       1,
+       1.02
+      ],
+      "ke": [
+       0.18,
+       0.62,
+       0.84
+      ],
+      "lihat": [
+       0.18,
+       0,
+       0.62
+      ],
+      "fov": 36
+     },
+     "letak": [
+      {
+       "nama": "jejak",
+       "di": [
+        0.18,
+        0.6
+       ]
+      }
+     ],
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "hentak",
+       "pada": 0.05,
+       "vol": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Jarinya lima. Berarti bukan kucing.",
+   "nada": "cerita",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.34,
+       0.46,
+       1.8
+      ],
+      "ke": [
+       0.3,
+       0.44,
+       1.65
+      ],
+      "lihat": [
+       0.04,
+       0.34,
+       0.3
+      ],
+      "fov": 38
+     },
+     "letak": [
+      {
+       "nama": "jejak",
+       "di": [
+        0.18,
+        0.72
+       ]
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        0.02,
+        0.3
+       ],
+       "hadap": 14,
+       "gerak": "jongkok",
+       "sambil": "mikir",
+       "emosi": "mikir",
+       "lihat": [
+        0.18,
+        0,
+        0.8
+       ]
+      }
+     ]
+    },
+    {
+     "pada": "kucing",
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.02,
+       0.4,
+       1.3
+      ],
+      "ke": [
+       0.02,
+       0.4,
+       1.18
+      ],
+      "lihat": [
+       0,
+       0.27,
+       0.2
+      ],
+      "fov": 34,
+      "blur": 2.5
+     },
+     "lakon": [
+      {
+       "siapa": "kucing",
+       "di": [
+        0,
+        0.2
+       ],
+       "hadap": 6,
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "meong",
+       "pada": 0.1,
+       "vol": 0.45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Kaki Bapak, kegedean.",
+   "nada": "cerita",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.2,
+       0.66,
+       1.06
+      ],
+      "ke": [
+       0.18,
+       0.62,
+       1
+      ],
+      "lihat": [
+       0,
+       0.1,
+       0.36
+      ],
+      "fov": 38
+     },
+     "letak": [
+      {
+       "nama": "jejak",
+       "di": [
+        0,
+        0.4
+       ]
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        0.1,
+        0.3
+       ],
+       "hadap": 0,
+       "gerak": "injak",
+       "jejak": [
+        0,
+        0,
+        0.4
+       ],
+       "mulai": 0.15
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "jatuh",
+       "pada": 0.5,
+       "vol": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Kaki Adik, kekecilan.",
+   "nada": "cerita",
+   "celah": 0.35,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.12,
+       0.5,
+       0.92
+      ],
+      "ke": [
+       0.11,
+       0.46,
+       0.86
+      ],
+      "lihat": [
+       0,
+       0.06,
+       0.38
+      ],
+      "fov": 36
+     },
+     "letak": [
+      {
+       "nama": "jejak",
+       "di": [
+        0,
+        0.4
+       ],
+       "skala": 1.35
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "adik",
+       "di": [
+        0.06,
+        0.33
+       ],
+       "hadap": 0,
+       "gerak": "injak",
+       "jejak": [
+        0,
+        0,
+        0.42
+       ],
+       "mulai": 0.15
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "pop",
+       "pada": 0.5,
+       "vol": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Tinggal satu kaki yang belum dicoba.",
+   "nada": "tegang",
+   "celah": 0.6,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.14,
+       0.78,
+       1.6
+      ],
+      "ke": [
+       0.1,
+       0.76,
+       1.36
+      ],
+      "lihat": [
+       0,
+       0.7,
+       0.3
+      ],
+      "fov": 37,
+      "blur": 2
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        0,
+        0.3
+       ],
+       "hadap": 4,
+       "gerak": "mikir",
+       "emosi": "mikir",
+       "lihat": [
+        0.6,
+        1.1,
+        1.2
+       ],
+       "ubah": "@belum",
+       "emosi2": "bingung",
+       "gerak2": "diam",
+       "lihat2": [
+        0.05,
+        0,
+        0.62
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "detak",
+       "pada": 0.2,
+       "vol": 0.3
+      },
+      {
+       "jenis": "detak",
+       "pada": 0.8,
+       "vol": 0.3
+      },
+      {
+       "jenis": "detak",
+       "pada": 1.4,
+       "vol": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Pas.",
+   "nada": "datar",
+   "celah": 0.8,
+   "syuting": [
+    {
+     "pada": 0,
+     "geser": -0.62,
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.12,
+       0.5,
+       0.92
+      ],
+      "ke": [
+       0.1,
+       0.44,
+       0.84
+      ],
+      "lihat": [
+       -0.005,
+       0.05,
+       0.4
+      ],
+      "fov": 34
+     },
+     "letak": [
+      {
+       "nama": "jejak",
+       "di": [
+        0,
+        0.4
+       ]
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        0.07,
+        0.32
+       ],
+       "hadap": 0,
+       "gerak": "injak",
+       "jejak": [
+        0,
+        0,
+        0.4
+       ],
+       "mulai": 0.1,
+       "lama": 0.4
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": "@pas",
+       "vol": 0.45
+      }
+     ],
+     "hening": true
+    }
+   ]
+  },
+  {
+   "teks": "Malingnya nyamar pakai kakiku!",
+   "siapa": "karin",
+   "nada": "kaget",
+   "celah": 0.75,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "halaman",
+     "kam": {
+      "dari": [
+       0.08,
+       0.58,
+       1.32
+      ],
+      "ke": [
+       0.06,
+       0.62,
+       1.1
+      ],
+      "lihat": [
+       0,
+       0.76,
+       0.25
+      ],
+      "fov": 41,
+      "blur": 3,
+      "hentak": 0.05,
+      "goyang": 2.2
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        0,
+        0.25
+       ],
+       "hadap": 3,
+       "gerak": "pegang_kepala",
+       "emosi": "kaget",
+       "bicara": true,
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "stempel",
+       "pada": 0.03,
+       "vol": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Aku mau bilang. Tapi aku cuma sandal.",
+   "nada": "pasrah",
+   "celah": 0.7,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "kam": {
+      "dari": [
+       -0.72,
+       0.3,
+       -0.28
+      ],
+      "ke": [
+       -0.74,
+       0.28,
+       -0.4
+      ],
+      "lihat": [
+       -0.82,
+       0.21,
+       -1.1
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "emosi": "pasrah",
+       "bicara": true,
+       "lihat": "kamera",
+       "ubah": "@tapi",
+       "emosi2": "sedih"
+      },
+      {
+       "siapa": "kucing",
+       "di": [
+        -0.42,
+        -1.32
+       ],
+       "hadap": -30,
+       "emosi": "malas",
+       "lihat": "sandal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Tiga hari lalu, hujan deras.",
+   "nada": "bisik",
+   "celah": 0.75,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "kam": {
+      "dari": [
+       0.1,
+       1.35,
+       4
+      ],
+      "ke": [
+       0.06,
+       1.15,
+       3.6
+      ],
+      "lihat": [
+       0,
+       0.82,
+       0
+      ],
+      "fov": 42
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "baju": "hujan",
+       "dari": [
+        -1.5,
+        0.1
+       ],
+       "ke": [
+        1.6,
+        0.1
+       ],
+       "jalan": [
+        0.35,
+        2.5
+       ],
+       "rata": true,
+       "hadap": 88,
+       "gerak": "lari",
+       "emosi": "senang"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "gemuruh",
+       "pada": 0.1,
+       "vol": 0.5
+      },
+      {
+       "jenis": "langkah",
+       "pada": 0.9,
+       "vol": 0.3
+      },
+      {
+       "jenis": "langkah",
+       "pada": 1.4,
+       "vol": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Karin butuh kapal. Kaptennya sudah siap.",
+   "nada": "bisik",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "arus": 0.35,
+     "kam": {
+      "dari": [
+       0.32,
+       0.72,
+       2.5
+      ],
+      "ke": [
+       0.25,
+       0.68,
+       2.3
+      ],
+      "lihat": [
+       0.02,
+       0.44,
+       0.5
+      ],
+      "fov": 37
+     },
+     "letak": [
+      {
+       "nama": "sandal_biru",
+       "di": [
+        0.2,
+        0.84
+       ],
+       "y": 0.025,
+       "hadap": 90
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "karin",
+       "baju": "hujan",
+       "di": [
+        -0.12,
+        0.26
+       ],
+       "hadap": 14,
+       "gerak": "jongkok",
+       "emosi": "nyengir",
+       "lihat": [
+        0.2,
+        0.05,
+        0.84
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "tetes",
+       "pada": 0.5,
+       "vol": 0.4
+      }
+     ]
+    },
+    {
+     "pada": "kaptennya",
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "arus": 0.35,
+     "kam": {
+      "dari": [
+       0.12,
+       0.34,
+       1.75
+      ],
+      "ke": [
+       0.1,
+       0.3,
+       1.6
+      ],
+      "lihat": [
+       0.02,
+       0.17,
+       0.85
+      ],
+      "fov": 31
+     },
+     "letak": [
+      {
+       "nama": "sandal_biru",
+       "di": [
+        0,
+        0.84
+       ],
+       "y": 0.03,
+       "hadap": 90,
+       "skala": 1.1
+      },
+      {
+       "nama": "boneka",
+       "di": [
+        -0.01,
+        0.86
+       ],
+       "y": 0.05,
+       "skala": 0.8,
+       "hadap": 8
+      }
+     ],
+     "lakon": [],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": 0.1,
+       "vol": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Kembaranku berlayar. Nggak pulang-pulang.",
+   "nada": "cerita",
+   "celah": 0.5,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "kam": {
+      "dari": [
+       0.12,
+       0.72,
+       3
+      ],
+      "ke": [
+       0.16,
+       0.7,
+       2.85
+      ],
+      "lihat": [
+       0.06,
+       0.4,
+       0.5
+      ],
+      "lihat2": [
+       0.12,
+       0.4,
+       0.5
+      ],
+      "fov": 40
+     },
+     "letak": [
+      {
+       "nama": "boneka",
+       "dari": [
+        -0.04,
+        0.9
+       ],
+       "ke": [
+        0.62,
+        0.9
+       ],
+       "y": 0.05,
+       "skala": 0.6,
+       "gerak": [
+        0,
+        2
+       ]
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "kembar": 1,
+       "cermin": 1,
+       "dari": [
+        -0.2,
+        0.82
+       ],
+       "ke": [
+        0.46,
+        0.82
+       ],
+       "jalan": [
+        0,
+        2
+       ],
+       "rata": true,
+       "y": 0.02,
+       "tegak": 0.55,
+       "apung": 1,
+       "emosi": "panik",
+       "lihat": "karin"
+      },
+      {
+       "siapa": "karin",
+       "baju": "hujan",
+       "di": [
+        -0.24,
+        0.28
+       ],
+       "hadap": 20,
+       "gerak": "lambai",
+       "emosi": "senang",
+       "lihat": [
+        0.4,
+        0.2,
+        0.9
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "tetes",
+       "pada": 0.3,
+       "vol": 0.4
+      },
+      {
+       "jenis": "tetes",
+       "pada": 1.1,
+       "vol": 0.35
+      }
+     ]
+    },
+    {
+     "pada": "nggak",
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "kam": {
+      "dari": [
+       -0.35,
+       0.5,
+       1.9
+      ],
+      "ke": [
+       -0.4,
+       0.52,
+       2
+      ],
+      "lihat": [
+       1.4,
+       0.12,
+       0.75
+      ],
+      "fov": 34
+     },
+     "letak": [
+      {
+       "nama": "boneka",
+       "dari": [
+        0.75,
+        0.9
+       ],
+       "ke": [
+        2.9,
+        0.9
+       ],
+       "y": 0.05,
+       "skala": 0.6,
+       "gerak": [
+        0,
+        2.4
+       ]
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "kembar": 1,
+       "cermin": 1,
+       "dari": [
+        0.6,
+        0.82
+       ],
+       "ke": [
+        2.75,
+        0.82
+       ],
+       "jalan": [
+        0,
+        2.4
+       ],
+       "rata": true,
+       "y": 0.02,
+       "hadap": -30,
+       "tegak": 0.55,
+       "apung": 1.4,
+       "emosi": "kaget",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "tetes",
+       "pada": 0.4,
+       "vol": 0.35
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Di kepala Karin, itu kapal. Bukan sandal.",
+   "nada": "cerita",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "kam": {
+      "dari": [
+       0.05,
+       0.7,
+       1.75
+      ],
+      "ke": [
+       0.02,
+       0.72,
+       1.5
+      ],
+      "lihat": [
+       -0.15,
+       0.7,
+       0.3
+      ],
+      "fov": 36,
+      "blur": 2.5
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "baju": "hujan",
+       "di": [
+        -0.15,
+        0.28
+       ],
+       "hadap": 6,
+       "gerak": "pinggang",
+       "emosi": "bangga",
+       "lihat": [
+        0.9,
+        0.7,
+        1.2
+       ],
+       "ubah": "@bukan",
+       "emosi2": "nyengir",
+       "lihat2": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": "@kapal",
+       "vol": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Sorenya, hujan lagi.",
+   "nada": "cerita",
+   "celah": 0.75,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "hujan": true,
+     "kam": {
+      "dari": [
+       -0.62,
+       0.34,
+       -0.12
+      ],
+      "ke": [
+       -0.66,
+       0.32,
+       -0.25
+      ],
+      "lihat": [
+       -0.82,
+       0.22,
+       -1.1
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "emosi": "datar",
+       "lirik": [
+        0.1,
+        0.8
+       ],
+       "bicara": true,
+       "ubah": "@lagi",
+       "emosi2": "takut",
+       "lihat2": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "gemuruh",
+       "pada": 0.05,
+       "vol": 0.45
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Kapalku juga hilang! Ayo dicari!",
+   "siapa": "karin",
+   "nada": "semangat",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "hujan": true,
+     "kam": {
+      "dari": [
+       -0.1,
+       0.62,
+       0.75
+      ],
+      "ke": [
+       -0.12,
+       0.64,
+       0.6
+      ],
+      "lihat": [
+       -0.28,
+       0.72,
+       -0.9
+      ],
+      "fov": 41,
+      "hentak": 0.05
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "baju": "hujan",
+       "di": [
+        -0.28,
+        -0.85
+       ],
+       "hadap": 5,
+       "gerak": "pegang",
+       "barang": "boneka",
+       "emosi": "kaget",
+       "bicara": true,
+       "lihat": "kamera",
+       "ubah": "@ayo",
+       "emosi2": "senang"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "derit",
+       "pada": 0,
+       "vol": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Nyarinya, pakai kapal baru.",
+   "nada": "heran",
+   "celah": 0.5,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "hujan": true,
+     "kam": {
+      "dari": [
+       -0.1,
+       0.74,
+       1.25
+      ],
+      "ke": [
+       -0.16,
+       0.7,
+       1
+      ],
+      "lihat": [
+       -0.42,
+       0.42,
+       -0.55
+      ],
+      "fov": 41
+     },
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "di": [
+        -0.42,
+        -0.3
+       ],
+       "hadap": 8,
+       "emosi": "bingung",
+       "lihat": "karin",
+       "ubah": 1.2,
+       "emosi2": "panik",
+       "lihat2": "kamera"
+      },
+      {
+       "siapa": "karin",
+       "baju": "hujan",
+       "di": [
+        -0.36,
+        -0.78
+       ],
+       "hadap": 0,
+       "gerak": "ulur",
+       "tinggiTangan": 0.42,
+       "emosi": "nyengir",
+       "lihat": [
+        -0.5,
+        0.25,
+        -0.3
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "langkah",
+       "pada": 0.1,
+       "vol": 0.35
+      },
+      {
+       "jenis": "hentak",
+       "pada": 1.2,
+       "vol": 0.25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Sebentar. Itu aku.",
+   "nada": "datar",
+   "celah": 0.6,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "arus": 0.5,
+     "kam": {
+      "dari": [
+       0.06,
+       0.4,
+       1.95
+      ],
+      "ke": [
+       0.04,
+       0.36,
+       1.75
+      ],
+      "lihat": [
+       -0.02,
+       0.18,
+       0.85
+      ],
+      "fov": 32,
+      "sentak": "@itu"
+     },
+     "letak": [
+      {
+       "nama": "boneka",
+       "di": [
+        0.03,
+        0.97
+       ],
+       "y": 0.05,
+       "skala": 0.6,
+       "hadap": 6
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "di": [
+        0.02,
+        0.84
+       ],
+       "y": 0.025,
+       "tegak": 0.6,
+       "apung": 0.8,
+       "emosi": "bingung",
+       "bicara": true,
+       "lihat": [
+        0.05,
+        0.2,
+        1.1
+       ],
+       "ubah": "@itu",
+       "emosi2": "datar",
+       "lihat2": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "tetes",
+       "pada": 0.1,
+       "vol": 0.4
+      }
+     ],
+     "hening": "@itu"
+    }
+   ]
+  },
+  {
+   "teks": "Aku hanyut. Sampai ujung gang.",
+   "nada": "tegang",
+   "celah": 0.5,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "hujan": true,
+     "air": 1,
+     "arus": 2.2,
+     "kam": {
+      "dari": [
+       -1,
+       0.4,
+       2.15
+      ],
+      "ke": [
+       1.3,
+       0.4,
+       2.15
+      ],
+      "lihat": [
+       -1,
+       0.22,
+       0.85
+      ],
+      "lihat2": [
+       1.3,
+       0.22,
+       0.85
+      ],
+      "fov": 36,
+      "rata": true,
+      "goyang": 2.5
+     },
+     "letak": [
+      {
+       "nama": "boneka",
+       "dari": [
+        -0.95,
+        0.97
+       ],
+       "ke": [
+        1.35,
+        0.97
+       ],
+       "y": 0.05,
+       "skala": 0.6,
+       "gerak": "penuh"
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "dari": [
+        -0.96,
+        0.84
+       ],
+       "ke": [
+        1.34,
+        0.84
+       ],
+       "jalan": "penuh",
+       "rata": true,
+       "y": 0.025,
+       "tegak": 0.6,
+       "apung": 1.8,
+       "emosi": "panik",
+       "bicara": true,
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "tetes",
+       "pada": 0.2,
+       "vol": 0.4
+      },
+      {
+       "jenis": "tetes",
+       "pada": 0.8,
+       "vol": 0.4
+      },
+      {
+       "jenis": "tetes",
+       "pada": 1.5,
+       "vol": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Eh. Ada yang mirip aku.",
+   "nada": "heran",
+   "celah": 0.7,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "jalan",
+     "air": 1,
+     "arus": 0.3,
+     "kam": {
+      "dari": [
+       0.1,
+       0.48,
+       2.5
+      ],
+      "ke": [
+       0.1,
+       0.44,
+       2.3
+      ],
+      "lihat": [
+       0.1,
+       0.19,
+       0.85
+      ],
+      "fov": 38
+     },
+     "letak": [
+      {
+       "nama": "ranting",
+       "di": [
+        0.52,
+        0.82
+       ]
+      },
+      {
+       "nama": "boneka",
+       "di": [
+        0,
+        1
+       ],
+       "y": 0.05,
+       "skala": 0.55,
+       "hadap": 20
+      }
+     ],
+     "lakon": [
+      {
+       "siapa": "sandal",
+       "dari": [
+        -0.5,
+        0.84
+       ],
+       "ke": [
+        0.02,
+        0.84
+       ],
+       "jalan": [
+        0,
+        0.9
+       ],
+       "y": 0.025,
+       "tegak": 0.7,
+       "apung": 0.7,
+       "emosi": "bingung",
+       "lihat": [
+        0.4,
+        0.2,
+        0.9
+       ],
+       "bicara": true,
+       "ubah": "@mirip",
+       "emosi2": "senang"
+      },
+      {
+       "siapa": "sandal",
+       "kembar": 1,
+       "cermin": 1,
+       "di": [
+        0.2,
+        0.84
+       ],
+       "y": 0.025,
+       "tegak": 0.7,
+       "apung": 0.5,
+       "emosi": "ngantuk",
+       "lihat": "kamera",
+       "ubah": "@ada",
+       "emosi2": "senang",
+       "lihat2": [
+        -0.1,
+        0.2,
+        0.9
+       ]
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "ding",
+       "pada": "@mirip",
+       "vol": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Sekarang kaki Bapak sudah sama. Dua-duanya nyeker.",
+   "nada": "cerita",
+   "celah": 0.75,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "tanpa": [
+      "sandal"
+     ],
+     "kam": {
+      "dari": [
+       0.12,
+       1,
+       2.4
+      ],
+      "ke": [
+       0.1,
+       0.98,
+       2.2
+      ],
+      "lihat": [
+       -0.28,
+       0.8,
+       -0.9
+      ],
+      "fov": 37
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.3,
+        -0.95
+       ],
+       "hadap": 4,
+       "gerak": "angkat_bahu",
+       "emosi": "bingung",
+       "lihat": [
+        -0.6,
+        0.2,
+        -0.4
+       ]
+      }
+     ]
+    },
+    {
+     "pada": "dua",
+     "tempat": "teras",
+     "tanpa": [
+      "sandal"
+     ],
+     "kam": {
+      "dari": [
+       -0.12,
+       0.2,
+       0.72
+      ],
+      "ke": [
+       -0.12,
+       0.95,
+       1.35
+      ],
+      "lihat": [
+       -0.3,
+       0.08,
+       -0.85
+      ],
+      "lihat2": [
+       -0.3,
+       1.02,
+       -0.95
+      ],
+      "fov": 36
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.3,
+        -0.95
+       ],
+       "hadap": 4,
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "jangkrik",
+       "pada": 0.9,
+       "vol": 0.3
+      }
+     ],
+     "hening": true
+    }
+   ]
+  },
+  {
+   "teks": "Nggak ada yang boleh pulang!",
+   "siapa": "karin",
+   "nada": "komando",
+   "celah": 0.55,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "teras",
+     "tanpa": [
+      "sandal"
+     ],
+     "kam": {
+      "dari": [
+       0.06,
+       1.22,
+       2.3
+      ],
+      "ke": [
+       0,
+       1.1,
+       1.75
+      ],
+      "lihat": [
+       0.05,
+       0.72,
+       -0.35
+      ],
+      "lihat2": [
+       -0.05,
+       0.78,
+       0
+      ],
+      "fov": 42,
+      "hentak": 0.08,
+      "goyang": 1.6
+     },
+     "lakon": [
+      {
+       "siapa": "karin",
+       "di": [
+        -0.12,
+        0.35
+       ],
+       "hadap": 2,
+       "gerak": "suruh",
+       "emosi": "marah",
+       "bicara": true,
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "ibu",
+       "di": [
+        -0.5,
+        -0.8
+       ],
+       "hadap": 10,
+       "emosi": "malas",
+       "gerak": "lipat"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        0.02,
+        -1
+       ],
+       "hadap": 0,
+       "emosi": "pasrah",
+       "gerak": "pegang_kepala"
+      },
+      {
+       "siapa": "adik",
+       "di": [
+        0.4,
+        -0.72
+       ],
+       "hadap": -10,
+       "emosi": "malas"
+      },
+      {
+       "siapa": "kucing",
+       "di": [
+        0.66,
+        -0.5
+       ],
+       "hadap": -14,
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ],
+     "bunyi": [
+      {
+       "jenis": "stempel",
+       "pada": 0.04,
+       "vol": 0.5
+      },
+      {
+       "jenis": "meong",
+       "pada": 1.7,
+       "vol": 0.35
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ekor": 1.3
+}

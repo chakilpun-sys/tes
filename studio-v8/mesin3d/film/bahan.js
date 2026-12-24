@@ -44,3 +44,6 @@ export function alat(g) {
 }
 /** bayangan lembut di kaki benda, supaya terasa menapak */
 let texBayang; export function tapak(g, w, d, x, z, kuat = 0.34, y = 0.004) { texBayang = texBayang || tekstur(128, 128, (q) => { const r = q.createRadialGradient(64, 64, 4, 64, 64, 64); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.55, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = r; q.fillRect(0, 0, 128, 128); }); const m = new T.Mesh(new T.PlaneGeometry(w, d), new T.MeshBasicMaterial({ map: texBayang, color: '#2A1408', transparent: true, opacity: kuat, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, y, z); m.renderOrder = 1; g.add(m); return m; }
+
+/** garis telapak kaki (bidang x-z sebagai x-y), titik nol = titik kaki; k = -1 kanan, 1 kiri; s = ukuran */
+export function garisTelapak(k, s) { const p = new T.Shape(); p.setFromPoints(new T.CatmullRomCurve3([[0.036, -0.045], [0.043, 0.0], [0.047, 0.05], [0.056, 0.105], [0.046, 0.142], [0.0, 0.152], [-0.044, 0.142], [-0.053, 0.108], [-0.04, 0.05], [-0.035, 0.0], [-0.034, -0.045], [0, -0.068]].map(([x, z]) => new T.Vector3(x * -k * s, z * s, 0)), true).getPoints(48).map((q) => new T.Vector2(q.x, q.y))); return p; }

@@ -23,7 +23,16 @@ const NADA = {
   keceplosan: 'a little boy about four, realising he said too much, tiny quiet voice, a pause, natural Indonesian'
 };
 /** suara tokoh yang berucap */
-const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', karin: 'Leda', adik: 'Puck', nenek: 'Gacrux', kakek: 'Charon' };
+const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', karin: 'Leda', adik: 'Achernar', nenek: 'Gacrux', kakek: 'Charon' };
+/** pilihan pemilik 24 Des 2026: suara anak dinaikkan (nada + warna suara) tanpa mengubah lamanya */
+const NAIK = { karin: 1.16, adik: 1.26 };
+function naikkan(y, sr, waktu, naskah, dir) {
+  const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'); let n = 0;
+  naskah.kalimat.forEach((k, i) => { const f = NAIK[k.siapa]; if (!f) return; const z = waktu.kalimat[i], a0 = i ? waktu.kalimat[i - 1].selesai : 0, b0 = i + 1 < waktu.kalimat.length ? waktu.kalimat[i + 1].mulai : y.length / sr, a = Math.max(0, Math.floor(Math.max(z.mulai - 0.12, (a0 + z.mulai) / 2) * sr)), b = Math.min(y.length, Math.floor(Math.min(z.selesai + 0.25, (z.selesai + b0) / 2) * sr)), m = path.join(dir, 'naik-a.raw'), h = path.join(dir, 'naik-b.raw');
+    fs.writeFileSync(m, Buffer.from(y.slice(a, b).buffer)); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(sr), '-ac', '1', '-i', m, '-af', `asetrate=${Math.round(sr * f)},aresample=${sr},atempo=${(1 / f).toFixed(6)}`, '-f', 'f32le', '-ar', String(sr), '-ac', '1', h]);
+    const q = fs.readFileSync(h), o = new Float32Array(q.buffer.slice(q.byteOffset, q.byteOffset + q.length - (q.length % 4))), L = b - a, fd = Math.min(Math.round(sr * 0.012), L >> 2); let e1 = 0, e2 = 0; for (let j = 0; j < L; j++) { e1 += y[a + j] ** 2; e2 += (o[j] || 0) ** 2; } const g = Math.min(1.6, Math.sqrt(e1 / (e2 || 1))); for (let j = 0; j < L; j++) { const w = Math.min(1, j / fd, (L - 1 - j) / fd); y[a + j] = y[a + j] * (1 - w) + (o[j] || 0) * g * w; } n++; fs.unlinkSync(m); fs.unlinkSync(h); });
+  return n;
+}
 function susun(kalimat) { const a = []; kalimat.forEach((k) => { const s = k.siapa || '', n = NADA[k.nada] ? k.nada : s ? 'marah' : 'cerita', z = a[a.length - 1]; if (z && z.siapa === s && z.nada === n && !s) z.teks += '\n' + k.teks; else a.push({ siapa: s, nada: n, teks: k.teks }); }); return a; }
 async function rekam(kalimat, o = {}) {
   const model = o.model || 'gemini-3.8-flash-tts', bagian = susun(kalimat), tokoh = [...new Set(bagian.map((b) => b.siapa).filter(Boolean))]; if (tokoh.length > 1) throw new Error('Paling banyak satu tokoh yang berucap (batas dua penutur): ' + tokoh.join(', '));
@@ -58,4 +67,4 @@ function susunJeda(y, sr, waktu, naskah, maks) {
   const geser = (s) => titik.reduce((a, t) => a + (s * sr >= t.p - 0.03 * sr && s >= t.b - 0.02 ? t.e : 0), s); const kata2 = kata.map((k) => ({ ...k, mulai: geser(k.mulai), selesai: 0 })); kata.forEach((k, i) => { kata2[i].selesai = kata2[i].mulai + (k.selesai - k.mulai); });
   const kalimat = kal.map((z, i) => { const l = kata2.filter((x) => x.kalimat === i); return l.length ? { mulai: Math.max(0, l[0].mulai - 0.03), selesai: l[l.length - 1].selesai + 0.04 } : z; }); return { y: o, waktu: { ...waktu, kata: kata2, kalimat, durasi: o.length / sr }, jeda: titik.length, skala: sk };
 }
-module.exports = { rekam, susun, rapatkan, susunJeda, NADA, TOKOH };
+module.exports = { rekam, susun, rapatkan, susunJeda, naikkan, NADA, TOKOH, NAIK };

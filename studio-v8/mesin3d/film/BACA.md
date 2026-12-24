@@ -42,6 +42,19 @@ Setiap tempat memberi `titik` (nama yang boleh dipakai di `lihat`) dan `duduk`/`
 duduk, bersila, jongkok (semuanya bisa digabung: `"gerak": "duduk", "sambil": "suap"`), rebah, lari, lompat, joget, lambai, salim + ulur, tangis, peluk, tulis, telepon, suap, setir, tepuk, mikir, bisik, tutup_mulut, bawa, pegang, detektif, jemur, ketuk, baca. Duduk memakai `tinggi` (sofa 0.42, kursi kelas 0.33, boncengan 0.71).
 Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": [0, 0.8], "lambung": 0.3 }]`.
 
+## Aturan kamera untuk tokoh anak (wajib)
+- Kamera tidak pernah lebih rendah daripada pinggang Karin bila roknya masuk gambar, dan tidak pernah mengarah ke atas dari kakinya. Sudut pandang benda di lantai dipakai untuk melihat bendanya, bukan Karin.
+- Karin jongkok atau duduk hanya dari depan dengan kamera lebih tinggi dari lututnya; untuk memeriksa sesuatu pakai `detektif` berdiri.
+- Penulis otomatis harus menolak susunan yang melanggar ini.
+
+## Barang dan pilihan baru (24 Des malam)
+- `"tetapan": { "sandal": { "satu": "kiri" } }` = keadaan benda sepanjang cerita. Sandal: `satu`, `apung`, `cermin`; kembarannya ditulis `"siapa": "sandal", "kembar": 1, "cermin": 1`.
+- Orang: `"alas": [["#EE4C8B", 0.78], ["#2F7FC4", 1]]` = sandal kanan dan kiri; `mataBesar`; gerak `injak` (`jejak`, `mulai`).
+- Jalan: `air: 1` memunculkan selokan berair, `arus` = kecepatannya. Barang: `sandal_biru`, `sandal_pink`, `struk`, `jejak`, `ranting`.
+- `"jalan": "penuh"` atau `"gerak": "penuh"` = sepanjang potongan. Suara hujan mengikuti potongan yang `hujan`.
+- Di gambar tidak ada nama kanal (keputusan pemilik), supaya video bisa dipakai di akun mana pun.
+- Suara anak: Karin = Leda naik 16%, Adik = Achernar naik 26% (`NAIK` di `pipeline/suara-rumah.js`), pilihan pemilik.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±1 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
