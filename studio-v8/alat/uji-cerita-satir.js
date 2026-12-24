@@ -1,0 +1,9 @@
+'use strict';
+/** Lembar gambar SATIR CERITA dengan waktu perkiraan (tanpa suara, tanpa jatah): node alat/uji-cerita-satir.js naskah.json keluar.jpg [detik,detik,...] */
+const fs = require('fs'), { createCanvas } = require('@napi-rs/canvas'), R = require('../pipeline/render'), CS = require('../pipeline/cerita-satir'), M = R.muatMesin();
+const n = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); CS.periksa(n); const kata = [], kalimat = []; let t = 0.1;
+const c = CS.celah(n); n.kalimat.forEach((k, i) => { if (i) t += c.kalimat[i].celah; const a = t; k.teks.split(/\s+/).forEach((w) => { const d = 0.14 + w.length * 0.045; kata.push({ w, kalimat: i, mulai: t, selesai: t + d }); t += d + (/[,]$/.test(w) ? 0.2 : 0.02); }); kalimat.push({ mulai: a, selesai: t }); });
+const s = CS.susun(n, { kata, kalimat, durasi: t }, { id: 'uji' }); console.log(`${s.durasi} dtk;`, s.adegan.map((a) => `${a.data.tempat} ${a.mulai}-${a.selesai}`).join(' | ')); console.log(s.efekSuara.map((e) => `${e.t}:${e.jenis}`).join(' '), 'diam', JSON.stringify(s.diam));
+const D = process.argv[4] ? process.argv[4].split(',').map(Number) : Array.from({ length: 24 }, (_, i) => Math.min(s.durasi - 0.04, i * s.durasi / 23.5)); const L = D.length <= 6 ? 540 : 300, T = L * 16 / 9, K = D.length <= 6 ? 3 : 8, o = createCanvas(K * L, Math.ceil(D.length / K) * T), x = o.getContext('2d'), f = createCanvas(M.W, M.H);
+D.forEach((d, i) => { const g = f.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); M.renderFrame(g, s, Math.round(d * 30), { buatKanvas: R.buatKanvas }); x.drawImage(f, i % K * L, Math.floor(i / K) * T, L, T); x.fillStyle = '#000'; x.font = '20px Poppins'; x.fillRect(i % K * L, Math.floor(i / K) * T, 70, 26); x.fillStyle = '#fff'; x.fillText(d.toFixed(2), i % K * L + 6, Math.floor(i / K) * T + 20); });
+fs.writeFileSync(process.argv[3], o.toBuffer('image/jpeg', 86));

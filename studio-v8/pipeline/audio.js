@@ -465,6 +465,10 @@ function buatSfx(jenis, benih = 1, durasi) {
     case 'kunyah': { const lp = biquad('lp', 1500, 1.1), bp = biquad('bp', 620, 1.4); return buat(1.7, (t) => { let e = 0; for (const a of [0.04, 0.42, 0.8, 1.2]) { const d = t - a; if (d > 0 && d < 0.2) e += Math.sin(Math.PI * d / 0.2) * (0.55 + 0.45 * (Math.sin(d * 310) > 0 ? 1 : 0.2)); } const n = r() * 2 - 1; return (lp(n) * 0.55 + bp(n) * 0.9) * e * 0.8; }); }
     case 'meong': { let ph = 0; const f1 = biquad('bp', 900, 3), f2 = biquad('bp', 2100, 4); return buat(0.85, (t) => { const p = t / 0.85, f = 430 + 330 * Math.sin(Math.PI * Math.pow(p, 0.65)) + 12 * Math.sin(t * 38); ph += f / SR; const g = 2 * (ph % 1) - 1, e = Math.pow(Math.sin(Math.PI * Math.min(1, p * 1.02)), 0.7); return (f1(g) * 0.9 + f2(g) * (0.35 + 0.5 * Math.sin(Math.PI * p)) + g * 0.05) * e * 0.62; }); }
     case 'dengkur': { const lp = biquad('lp', 520, 1.3), bp = biquad('bp', 1500, 1.5); return buat(2.1, (t) => { const n = r() * 2 - 1; if (t < 1.05) { const e = Math.pow(Math.sin(Math.PI * t / 1.05), 1.3), pl = Math.pow(Math.max(0, Math.sin(2 * Math.PI * (31 + 7 * t) * t)), 2); return lp(n) * e * (0.25 + pl) * 1.1; } const d = (t - 1.15) / 0.9; return d > 0 && d < 1 ? bp(n) * Math.sin(Math.PI * d) * 0.16 : 0; }); }
+    // satir cerita: barang masuk keranjang (plastik + benturan kecil), pemindai kasir, satu tetes air
+    case 'jatuh_keranjang': { const bp = biquad('bp', 2100, 0.9), lp = biquad('lp', 700, 0.9), f0 = 150 + r() * 90; return buat(0.34, (t) => { const n = r() * 2 - 1; return lp(n) * Math.exp(-t * 42) * 1.3 + Math.sin(2 * Math.PI * (f0 + 90 * Math.exp(-t * 50)) * t) * Math.exp(-t * 24) * 0.7 + bp(n) * (Math.exp(-t * 60) * 0.7 + (t > 0.07 ? Math.exp(-(t - 0.07) * 28) * 0.35 : 0)); }); }
+    case 'bip': return buat(0.09, (t) => Math.sin(2 * Math.PI * 1760 * t) * Math.min(1, t / 0.004, (0.09 - t) / 0.012) * 0.3);
+    case 'tetes_satu': return buat(0.6, (t) => Math.sin(2 * Math.PI * (900 * t + 260 * (1 - Math.exp(-t * 26)) / 26 * -1 + 1100 * t * t)) * Math.min(1, t * 400) * Math.exp(-t * 17) * 0.65);
     default: return new Float32Array(1);
   }
 }

@@ -1,0 +1,9 @@
+{ "ceritaSatir": true, "judul": "Uji Satir Cerita", "judulSampul": "UJI SATIR CERITA", "hook": { "teks": "Uji satir cerita", "sorot": "cerita" }, "caption": "Uji", "tagar": ["satir"], "suasana": "santai_ironis", "total": 99000,
+  "kalimat": [
+    { "tempat": "pintu", "teks": "Ini kalimat uji untuk pembuka." },
+    { "tempat": "lorong", "teks": "Di sini barang satu masuk, barang dua masuk.", "pada": { "promo": "sini", "dekat": "barang", "ambil": "satu", "jatuh": ["masuk#1", "masuk#2"] } },
+    { "tempat": "kasir", "teks": "Lalu totalnya muncul di layar.", "pada": { "total": "totalnya", "kaget": "layar" } },
+    { "tempat": "mandi", "teks": "Sekarang waktunya mandi." },
+    { "tempat": "mandi", "diam": true, "celah": 0.9, "teks": "Eh, musiknya berhenti.", "pada": { "eh": "Eh", "belum": "berhenti" } },
+    { "tempat": "pintu", "teks": "Selesai, kembali ke depan.", "pada": { "niat": "Selesai" } }
+  ] }

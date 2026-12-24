@@ -303,7 +303,7 @@
     if (t > akhir + 0.25) return;
     if (h.gaya === 'pov' || h.gaya === 'cctv') { hookPov(ctx, h, t, akhir, env.story); return; }
     if (h.gaya === 'judul') { (env.story.profil === 'senter' ? hookJudulSenter : hookJudul)(ctx, h, t, akhir, env.story); return; }
-    const sat = (env.story.profil || 'satir') === 'satir'; const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
+    const sat = ['satir', 'satir_cerita'].includes(env.story.profil || 'satir'); const pIn = clamp(t / 0.35, 0, 1), pOut = clamp((t - akhir) / 0.25, 0, 1);
     const sc = (sat ? 1 + 0.035 * Math.sin(Math.PI * clamp(t / 0.45, 0, 1)) : lerp(1.6, 1, E.outBack(pIn))) * lerp(1, 0.6, E.inQ(pOut));
     ctx.save();
     ctx.globalAlpha = (1 - pOut);
@@ -387,7 +387,7 @@
     // filosofi merek: [KABAR SATIR] = jenis konten, SETENGAH SADAR = nama akun
     const nama = (env.story.channel || 'Setengah Sadar').toUpperCase();
     const label = (env.story.labelKonten || 'KABAR SATIR').toUpperCase();
-    const t = env.t; const a = (env.story.profil || 'satir') === 'satir' ? 1 : clamp(t / 0.5, 0, 1);
+    const t = env.t; const a = ['satir', 'satir_cerita'].includes(env.story.profil || 'satir') ? 1 : clamp(t / 0.5, 0, 1);
     ctx.save(); ctx.globalAlpha = 0.92 * a;
     ctx.font = T.font(20, 'tebal'); const wl = ctx.measureText(label).width + 28;
     ctx.font = T.font(26, 'tebal'); const wn = ctx.measureText(nama).width;

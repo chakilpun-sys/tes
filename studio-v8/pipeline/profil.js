@@ -345,6 +345,10 @@ PROFIL['3d'] = {
   ide: require('./ide-3d').map((x) => x.judul)
 };
 
+// Satir cerita (contoh, disetujui dibuat 24 Des 2026): satu tokoh, satu kejadian, adegan yang menyambung. Satir harian tidak berubah.
+// Naskah hanya dari berkas (setelan.naskahFile atau naskahBawaan); belum ada penulis otomatis dan tombol Revisi sengaja tidak dikirim.
+PROFIL.satir_cerita = { nama: 'satir_cerita', label: 'KABAR SATIR', channel: 'Setengah Sadar', akhiranJudul: ' | Satir', tagarWajib: 'satir', butuhTopik: false, ceritaSatir: true, naskahBawaan: 'contoh/satir-sabun.json', ide: ['Niatnya cuma beli sabun'] };
+
 function ambil(nama) { return PROFIL[nama] || PROFIL.satir; }
 
 /** Pilih ide keseharian acak (dari bank), kecuali topik sudah diisi. */
