@@ -12,7 +12,15 @@ const NADA = {
   tegang: 'mock-suspense, slow and quiet, like a detective story',
   pasrah: 'resigned sigh, a little sad and funny',
   marah: 'an angry Indonesian mother shouting across the kitchen, sharp and loud, comic',
-  igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow'
+  igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow',
+  /* anak-anak: kecil, polos, sungguh-sungguh; bukan suara kartun */
+  komando: 'a small girl about five, bossy and dead serious, giving orders like a police chief, high light child voice, natural Indonesian',
+  selidik: 'a small girl about five, thinking hard like a detective, slow and very serious, high light child voice, natural Indonesian',
+  kaget: 'a small girl about five, shocked by her own discovery, breathless and completely sincere, high light child voice, natural Indonesian',
+  semangat: 'a small girl about five, excited and hurrying everyone along, high light child voice, natural Indonesian',
+  panik: 'a little boy about four, panicking and denying too fast, tiny high voice, natural Indonesian',
+  polos: 'a little boy about four, innocently telling a secret he should keep, tiny high voice, natural Indonesian',
+  keceplosan: 'a little boy about four, realising he said too much, tiny quiet voice, a pause, natural Indonesian'
 };
 /** suara tokoh yang berucap */
 const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', karin: 'Leda', adik: 'Puck', nenek: 'Gacrux', kakek: 'Charon' };
