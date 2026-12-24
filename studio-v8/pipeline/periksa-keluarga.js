@@ -30,6 +30,7 @@ const PUITIS = /\b(semesta|senja|rindu|sunyi|sepi yang|bagaikan|bagai|laksana|se
 const EJEK = /\b(bodoh|goblok|tolol|bego|dungu|jelek|gendut|gembrot|hitam legam|pesek|botak|cebol|kampungan|udik|miskin banget|idiot|autis|banci|gila)\b/i;
 const ISI = /\b(meninggal|tewas|jenazah|mayat|bunuh|berdarah|darah|narkoba|sabu|judi|bugil|telanjang|seks|kristen|islam|katolik|yahudi|hindu|buddha|gereja|masjid|musala|ustaz|pendeta|cina|tionghoa|madura|batak|papua|sunda|jawa|presiden|menteri|gubernur|partai|pemilu|polisi|tentara|tuhan|allah|setan|iblis|neraka|kiamat|rokok|merokok|miras|mabuk|dipukul|ditampar|dicubit|dijewer)\b/i;
 const MEREK = /\b(tupperware|indomie|whatsapp|facebook|instagram|tiktok|youtube|google|tokopedia|shopee|gojek|grab|honda|yamaha|samsung|iphone|aqua|khong guan|teh botol|alfamart|indomaret|netflix)\b/i;
+const isiTerlarang = (s) => [ISI, EJEK, MEREK].map((r) => (r.exec(String(s || '')) || [])[0]).find(Boolean) || '';
 /** barang yang gambarnya belum ada di mesin: kalimat yang bertumpu padanya harus ditulis ulang */
 const TAK_BISA = /\b(sepatu|helm|topi|jaket|mobil|sepeda|becak|laptop|komputer|kamera|galon|gitar|layangan|lilin|jam tangan|cincin|kalung|kursi roda|tangga|genteng|obeng|palu|gunting|telur|ikan|ayam goreng|sate|bakso|martabak|pizza|spidol|cat tembok|setrika|mesin cuci|blender|panci|wajan|toples|termos|koper|tikar|bendera|kerupuk|kelereng|boneka beruang raksasa|akuarium|burung|anjing|tikus|kecoak|cicak|nyamuk|semut)\b/i;
 
@@ -126,4 +127,4 @@ async function periksaRender(naskah, log = () => {}, k0) {
   } finally { if (!k0) await k.tutup(); }
   return hasil;
 }
-module.exports = { periksaTeks, periksaFilm, periksaRender, lamaPotongan, durasi, rapikanTeks, kelihatan, peran, kunci, KATA_BENDA, disebut, TIDAK_ADA, BATAS, EKOR, LAJU, TAK_BISA, NAMA_BENDA, bilang };
+module.exports = { periksaTeks, periksaFilm, periksaRender, lamaPotongan, durasi, rapikanTeks, isiTerlarang, kelihatan, peran, kunci, KATA_BENDA, disebut, TIDAK_ADA, BATAS, EKOR, LAJU, TAK_BISA, NAMA_BENDA, bilang };
