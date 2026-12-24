@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.20.3'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.20.4'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -312,6 +312,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   else if (aksi === 'hapus') { v.status = 'dihapus'; await hapusBerkas(env, v.aset); }
   else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
+  else if (aksi === 'tiktok_batal') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: false, manual: true, pesan: 'menunggu unggah manual' }; }
   else if (aksi === 'post') { await kvPut(env, kunciHari('lewatiCron', profilDari(v)), true, 2 * 86400); return { v: await posting(env, v, 'manual') }; }
   else throw new Error('Aksi tidak dikenal');
   await simpanVideo(env, v);
@@ -444,6 +445,7 @@ async function cronJam(env) {
 async function terimaLapor(env, d) {
   if (d.jenis === 'posting') {
     const v = await kvGet(env, 'video:' + d.id); if (!v) return;
+    const tk = v.hasilPosting && v.hasilPosting.tiktok; if (tk && tk.ok && tk.manual && d.hasil && d.hasil.tiktok && d.hasil.tiktok.manual) d.hasil.tiktok = tk; // sudah ditandai lewat bot sebelum laporan ini sampai
     v.hasilPosting = d.hasil; v.status = d.ok ? 'terposting' : 'gagal_posting'; v.terposting = new Date().toISOString();
     await simpanVideo(env, v);
     const h = d.hasil || {};
@@ -562,6 +564,11 @@ async function terimaTelegram(req, env, p) {
       if (v.status !== 'antre') { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Sudah tidak di antrean' }); await ubah('ℹ️ Video ini sudah tidak ada di antrean (status: ' + v.status + ').'); return teks('ok'); }
       await aksiVideo(env, id, 'tahan', 'telegram');
       await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ditahan' }); await ubah('✋ Ditahan: kembali ke Menunggu, tidak akan tayang sebelum kamu terima.');
+    } else if (aksi === 'tiktok' || aksi === 'tiktokbatal') { // pesan posting: tandai beres tanpa membuka studio; caption tetap utuh, hanya tombolnya yang berganti
+      const beres = aksi === 'tiktok'; await aksiVideo(env, id, beres ? 'tiktok_selesai' : 'tiktok_batal', 'telegram');
+      const lain = ((pesan.reply_markup || {}).inline_keyboard || []).map((b) => b.filter((x) => !/^t:/.test(x.callback_data || ''))).filter((b) => b.length);
+      await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: beres ? 'Beres, tercatat di TikTok' : 'Kembali jadi belum' });
+      await tg(env, 'editMessageReplyMarkup', { chat_id: pesan.chat.id, message_id: pesan.message_id, reply_markup: { inline_keyboard: [...lain, [beres ? { text: '✅ Beres di TikTok (ketuk untuk batal)', callback_data: 't:tiktokbatal:' + id } : { text: '☑️ Sudah diunggah ke TikTok', callback_data: 't:tiktok:' + id }]] } });
     } else if (aksi === 'jelek') { await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Dihapus' }); await ubah('👎 Dinilai jelek, video dihapus.'); }
     else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah('🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ' + (r.job || '-')); }
     else if (aksi === 'terima') {

@@ -73,11 +73,19 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   let capTiktok = `${meta.caption || meta.judul}\n\n${tag}`;
   const sisa = 1000 - kepala.length - 60;
   if (capTiktok.length > sisa) capTiktok = capTiktok.slice(0, Math.max(100, sisa));
-  const fd = new FormData(); fd.append('chat_id', chat); fd.append('parse_mode', 'HTML'); fd.append('supports_streaming', 'true');
-  fd.append('caption', `${kepala}\n\n📱 <b>Caption TikTok</b> (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
-  fd.append('video', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
-  const j = await (await fetch(`https://api.telegram.org/bot${token}/sendVideo`, { method: 'POST', body: fd })).json();
-  // TikTok diunggah manual: statusnya "menunggu" sampai pemilik menandai di studio
+  // tombol salin Telegram maksimal 256 huruf; caption yang lebih panjang tetap disalin dengan mengetuk teksnya
+  const tanda = [{ text: '☑️ Sudah diunggah ke TikTok', callback_data: 't:tiktok:' + meta.id }], salin = capTiktok.length <= 256 ? [[{ text: '📋 Salin caption', copy_text: { text: capTiktok } }]] : [];
+  let j = {};
+  for (const tombol of [...(salin.length ? [[...salin, tanda]] : []), [tanda], null]) { // tombol ditolak Telegram: videonya tetap harus terkirim
+    const fd = new FormData(); fd.append('chat_id', chat); fd.append('parse_mode', 'HTML'); fd.append('supports_streaming', 'true');
+    fd.append('caption', `${kepala}\n\n📱 <b>Caption TikTok</b> (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
+    if (tombol) fd.append('reply_markup', JSON.stringify({ inline_keyboard: tombol }));
+    fd.append('video', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
+    j = await (await fetch(`https://api.telegram.org/bot${token}/sendVideo`, { method: 'POST', body: fd })).json();
+    if (j.ok || j.error_code !== 400 || !/button|markup|keyboard|copy/i.test(j.description || '')) break;
+    console.log('[telegram] tombol ditolak:', j.description);
+  }
+  // TikTok diunggah manual: statusnya "menunggu" sampai pemilik menandai lewat tombol bot (atau di studio)
   return j.ok ? { ok: false, manual: true, pesan: 'menunggu unggah manual (file di Telegram)' } : { ok: false, pesan: 'gagal kirim ke Telegram: ' + JSON.stringify(j).slice(0, 160) };
 }
 
@@ -89,6 +97,11 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   }
   if (/^hapus-basi-[\w-]+$/.test(id)) { await gudang.hapusBasi(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'stok', id + '.json'), 'utf8')).ids); return; } // hanya atas izin pemilik
   if (id === 'pindah-salin') { await gudang.pindah('salin'); return; } // menyalin video lama ke gudang privat; tidak menghapus dan tidak memposting
+  if (/^kirim-tiktok-v\w+$/.test(id)) { // mengirim ulang pesan TikTok sebuah video ke bot; tidak memposting ke mana pun
+    const asli = id.slice(13), d = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(d, { recursive: true });
+    const f = await gudang.ambil(`${asli}.mp4`, path.join(d, `${asli}.mp4`)), m = JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(d, `${asli}.json`)), 'utf8'));
+    const h = await kabariTelegram(f, { ...m, id: asli }, {}, true); console.log('kirim-tiktok:', JSON.stringify(h)); process.exitCode = h.manual ? 0 : 1; return;
+  }
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};

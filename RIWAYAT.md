@@ -1073,3 +1073,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji**: layar studio 61 lolos, awal 15, autopilot 58, antrean, sorot, oauth, dan gudang lolos; simulasi Satir 3.054 langkah, beda 0 dengan versi lama. Catatan: penguji yang memakai `banding.mjs` jangan dijalankan bersamaan di folder yang sama (berebut `baru.mjs`).
 - **Sorot Misteri sudah diaktifkan pemilik**. 11 videonya masih di Menunggu karena dibuat saat akun mati; pemilik perlu menekan Setujui satu per satu (ini tadinya tidak saya sebut).
 - Kembali: Worker `main` sebelumnya di aba41da (v8.20.2).
+
+## 25 Des 2026 00.07 WIB — Worker v8.20.4: tandai TikTok langsung dari bot
+- **Pemilik**: "bot emang baiknya buat interaktif lagi, kan tu bot kusus buat aku, jadi bot notif - share tiktok - bot tandai - beres, gaperlu buka studio".
+- **Baru**: pesan posting di bot punya tombol "📋 Salin caption" (hanya bila caption + tagar maksimal 256 huruf, batas Telegram; selebihnya ketuk teksnya) dan "☑️ Sudah diunggah ke TikTok". Sesudah ditekan berganti "✅ Beres di TikTok (ketuk untuk batal)". Angka "belum diunggah" di studio ikut turun. Caption di pesan tidak berubah.
+- **Pengaman**: bila Telegram menolak tombolnya, video tetap dikirim tanpa tombol; tanda yang ditekan sebelum laporan posting sampai tidak hilang; hanya chat pemilik yang diterima.
+- **Alat**: menjalankan alur posting dengan `video_id` = `kirim-tiktok-<id video>` mengirim ulang pesan TikTok ke bot tanpa memposting apa pun.
+- **Uji**: `uji-worker/kirim-tiktok.js` (baru), antrean, autopilot 58, layar 61, gudang 34, simulasi Satir beda 0.
