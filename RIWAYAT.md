@@ -985,3 +985,16 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 2. Uji posting Sorot Misteri Pribadi, target tayang 29 Des 21.00.
 3. Episode Karin kedua (bertumpu pada Bapak), lalu penulis otomatis cerita film; tombol Revisi untuk cerita film belum disambungkan (JANGAN dipakai).
 4. Nomor 4 di serah terima 19.10.
+
+## 24 Des 2026 21.00–22.00 WIB — gudang privat menyala; lutut menembus baju dibetulkan; kata sambung; ffmpeg macet
+- **Pemilik**: repo `studio-gudang` (privat), `GUDANG_TOKEN`, akses GH_TOKEN, dan akses Claude selesai; mengizinkan gabung ke `main` ("ya", 21.13). Digabung: 20515ee, Worker v8.20.0. `cekGudang`: tulis true, worker true.
+- **Penilaian pemilik**: video sandal tidak tersendat lagi, dibiarkan apa adanya. Dua temuan untuk ke depan: (1) lutut Karin menembus baju saat jongkok; (2) kurang kata penyambung antar adegan, penonton harus berpikir. Kue Ibu boleh dibuat ulang. "Kamu aturlah waktumu sendiri, apa apa yang bisa dikerjakan kerjakanlah, paralel juga gapapa."
+- **Kain** (`mesin3d/film/rok.js`): rok, daster, sarung mengikuti paha dan didorong keluar dari kaki di SEMUA gerak (ternyata duduk, bersila, dan lari juga tembus). `uji-film.js` sekarang memeriksa 6.996 keadaan: tembus 0 mm, 0 gagal.
+- **Aturan kata sambung** ditulis di `mesin3d/film/BACA.md` (berlaku juga untuk penulis otomatis nanti).
+- **Kue Ibu versi Karin**: `studio-gudang/contoh/film-kue-karin.json`, 32 kalimat, 176 kata, 43 potongan; ditambah gambar lantai bersih supaya jelas kenapa tidak ada jejak. Run 51605702729.
+- **Video lama disalin** ke repo privat (147 berkas, ±793 MB, sidik jari sama). Yang publik BELUM dihapus.
+- **Kesalahan Claude**: penyalinan memunculkan lagi 16 video uji lama Senter (19-22 Des) di daftar, karena perapi menyimpan ulang indeks. Tidak ada yang berstatus antre. Dibetulkan di Worker v8.20.1 (cabang, BELUM dipasang; menunggu izin), rencana perapian `stok/rapikan-senter-24des-c.json` belum dibuat.
+- **GitHub macet**: langkah "Pasang ffmpeg" menggantung 12 menit (run 51604396394, dibatalkan). Sekarang `alat/pasang-ffmpeg.sh`: apt dibatasi waktu, lalu cadangan dari PyPI (dites lokal). Baru di cabang.
+- **Uji posting Sorot Misteri** (run 51606433989): BERHASIL ke YouTube sebagai Pribadi, videonya dibaca dari repo privat; Facebook dimatikan. `cek-akun`: ketiga akun YouTube dan Facebook tersambung baik. Kabar bot untuk uji sekarang tertulis UJI (cabang).
+- **Naskah stok** Senter dan film disalin ke `studio-gudang`; yang di repo `tes` belum dihapus.
+- **Draf episode 3** (Bapak, pencerita kipas): `studio-gudang/contoh/film-kipas.draf.md`. Perlu bahan baru di mesin: kipas terbongkar, baut, colokan, kabel, kepala kipas jatuh.

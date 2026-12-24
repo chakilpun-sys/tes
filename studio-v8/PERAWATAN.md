@@ -126,3 +126,4 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Periksa sambungan: workflow Produksi, `mode` = `naskah`, setelan `{"cekGudang":true}`. Harus `tulis:true, worker:true`.
 - Memindahkan video lama: setelan `{"pindahGudang":"salin"}`, periksa di studio, lalu `{"pindahGudang":"hapus"}` (hanya menghapus yang salinannya sama persis).
 - Uji: `node uji-worker/gudang.mjs`.
+- Uji posting satu akun tanpa menyentuh antrean: workflow Posting, `video_id` = `uji-video-<id video>`, `platform` = `{"facebook":false,"tiktok":false}`. YouTube selalu Pribadi, judulnya diawali [UJI]; hapus sendiri di YouTube Studio.

@@ -103,7 +103,7 @@ export async function siapkan(story, o = {}) {
 }
 export function ganti(story) { S = story; susunSubtitle(); }
 export function gambar(t, o = {}) {
-  let i = S.syuting.findIndex((a) => t < a.selesai); if (i < 0) i = S.syuting.length - 1; const a = S.syuting[i], R = ambilRuang(a.tempat || 'dapur', !!a.malam); arahkan(a, t); lakonkan(R, a, t); jepret(R, a); poles(a, t); if (a.gelap) { const u = t - a.mulai, g = NILAI(a.gelap, u, a.selesai - a.mulai); cx.fillStyle = `rgba(10,6,14,${g})`; cx.fillRect(0, 0, W, H); }
+  let i = S.syuting.findIndex((a) => t < a.selesai); if (i < 0) i = S.syuting.length - 1; const a = S.syuting[i], R = ambilRuang(a.tempat || 'dapur', !!a.malam); arahkan(a, t); lakonkan(R, a, t); if (o.hanyaPose) return null; /* untuk penguji: atur tokoh tanpa menggambar */ jepret(R, a); poles(a, t); if (a.gelap) { const u = t - a.mulai, g = NILAI(a.gelap, u, a.selesai - a.mulai); cx.fillStyle = `rgba(10,6,14,${g})`; cx.fillRect(0, 0, W, H); }
   if (!o.tanpaTeks) { kertas(t); subtitle(t); /* tanpa nama kanal di gambar: videonya polos supaya bisa dipakai di akun mana pun (keputusan pemilik 24 Des) */ } return kv;
 }
 export const dalam = () => ({ ren, T, ruang });

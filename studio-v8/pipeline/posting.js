@@ -63,7 +63,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
   const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 100)) + ')' : ''}`);
-  const ak = ambilAkun(meta.profil); const kepala = `📤 <b>Tayang di ${ak.nama}:</b> ${esc(meta.judul)}\n${baris.join('\n')}`;
+  const ak = ambilAkun(meta.profil); const kepala = `${meta.uji ? `🧪 <b>UJI ${ak.nama} (YouTube Pribadi, tidak tayang untuk umum):</b>` : `📤 <b>Tayang di ${ak.nama}:</b>`} ${esc(meta.judul)}\n${baris.join('\n')}`;
   if (!kirimVideo) {
     const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, parse_mode: 'HTML', disable_web_page_preview: true }) })).json();
     return { ok: !!j.ok };
@@ -87,6 +87,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     const r = await fetch(process.env.WORKER_URL.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': process.env.HOOK_SECRET || '' }, body: JSON.stringify({ ...JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'stok', id + '.json'), 'utf8')), jenis: 'rapikan' }) });
     const j = await r.json().catch(() => ({})); console.log('rapikan:', r.status, JSON.stringify(j)); process.exitCode = r.ok && j.sisa ? 0 : 1; return;
   }
+  if (id === 'pindah-salin') { await gudang.pindah('salin'); return; } // menyalin video lama ke gudang privat; tidak menghapus dan tidak memposting
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
@@ -99,6 +100,10 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       file = path.join(dir, 'uji-panjang.mp4');
       require('child_process').execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=720x1280:rate=30:duration=100', '-f', 'lavfi', '-i', 'sine=frequency=220:duration=100', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '32', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '64k', '-af', 'volume=0.1', '-movflags', '+faststart', file]);
       meta = { id, judul: 'UJI durasi panjang (hapus saja)', caption: 'Video uji teknis, abaikan.', tagar: ['uji'], durasi: 100, uji: true };
+    } else if (/^uji-video-v\w+$/.test(id)) {
+      // uji jalur posting sebuah akun dengan video sungguhan: YouTube selalu Pribadi, catatan antrean tidak disentuh (id-nya tidak dikenal Worker)
+      const asli = id.slice(10); file = await gudang.ambil(`${asli}.mp4`, path.join(dir, `${asli}.mp4`));
+      meta = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(dir, `${asli}.json`)), 'utf8')), uji: true }; meta.judul = '[UJI] ' + meta.judul;
     } else {
       file = await gudang.ambil(`${id}.mp4`, path.join(dir, `${id}.mp4`));
       meta = JSON.parse(fs.readFileSync(await gudang.ambil(`${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
