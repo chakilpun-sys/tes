@@ -59,6 +59,8 @@ export class Padat {
     const s = this.lokal.getSize(new V3()); this.lembut = this.duaSisi && mn(s.x, s.y, s.z) < 0.05; /* kain: gorden, taplak, jemuran */ this.mat = new T.Matrix4().makeScale(0, 0, 0); this.inv = new T.Matrix4(); this.nm = new T.Matrix3(); this.kotak = new T.Box3(); this.perbarui(); this.warna = warna(mt);
   }
   perbarui() { const w = this.m.matrixWorld; if (this.mat.equals(w)) return false; this.mat.copy(w); this.inv.copy(w).invert(); this.nm.getNormalMatrix(w); this.kotak.copy(this.lokal).applyMatrix4(w); const e = w.elements, sx = hy(e[0], e[1], e[2]), sy = hy(e[4], e[5], e[6]), sz = hy(e[8], e[9], e[10]); this.sk = mn(sx, sy, sz); this.rata = mx(sx, sy, sz) / (this.sk || 1e-9) < 1.02; this.kecil = this.lokal.getSize(_w).multiply(_g.set(sx, sy, sz)); this.kecil = mn(this.kecil.x, this.kecil.y, this.kecil.z); return true; }
+  /** salinan yang tetap di letaknya sekarang, walau bendanya nanti bergerak (pintu kulkas, motor) */
+  beku() { const q = Object.create(this); q.mat = this.mat.clone(); q.inv = this.inv.clone(); q.nm = this.nm.clone(); q.kotak = this.kotak.clone(); return q; }
   /** jarak bertanda sebuah titik dunia (meter) */
   jarak(p) {
     const q = _w.copy(p).applyMatrix4(this.inv); if (this.rata) return this.f(q) * this.sk;
