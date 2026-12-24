@@ -132,7 +132,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
         // Facebook Reels lewat API mungkin menolak video >90 dtk: dicoba sekali, bila ditolak dicatat "dilewati" (tidak menggagalkan platform lain)
         hasil[nama] = (nama === 'facebook' && Number(meta.durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: e.message };
       }
-      console.log(nama, JSON.stringify(hasil[nama]));
+      console.log(nama, JSON.stringify(hasil[nama])); if (hasil[nama].ok) await kirim.lapor({ jenis: 'posting', id, ok: true, hasil }); // dicatat saat itu juga: kalau mesin mati sebelum selesai, video ini tidak akan diunggah dua kali
     }
     const tiktokAktif = platform.tiktok !== false && !meta.uji;
     hasil.tiktok = await kabariTelegram(file, meta, hasil, tiktokAktif).catch((e) => ({ ok: false, pesan: e.message }));
@@ -142,7 +142,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     if (!ok) process.exitCode = 1;
   } catch (e) {
     console.error(e);
-    await kirim.lapor({ jenis: 'posting', id, ok: false, hasil: { umum: { ok: false, pesan: e.message } } });
+    await kirim.lapor({ jenis: 'posting', id, ok: Object.values(hasil).some((h) => h.ok && h.url), hasil: { ...hasil, umum: { ok: false, pesan: e.message } } });
     process.exit(1);
   }
 })();

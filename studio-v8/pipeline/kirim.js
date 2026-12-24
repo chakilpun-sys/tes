@@ -8,12 +8,20 @@ const path = require('path');
 
 const env = (k) => process.env[k] || '';
 
-/** Lapor progres ke Worker Cloudflare (tidak boleh menggagalkan produksi). Kembali jawaban Worker, atau null. */
+/**
+ * Lapor progres ke Worker Cloudflare (tidak boleh menggagalkan produksi). Kembali jawaban Worker, atau null.
+ * Hasil akhir (posting, selesai, gagal) dicoba sampai 5 kali (±3 menit): laporan "selesai" yang hilang = video yang tidak pernah masuk antrean.
+ */
 async function lapor(data) {
-  const url = env('WORKER_URL'); if (!url) return null;
-  try {
-    const r = await fetch(url.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify(data) }); return r.ok ? await r.json().catch(() => null) : null;
-  } catch (e) { console.warn('[lapor]', e.message); return null; }
+  const url = env('WORKER_URL'); if (!url) return null; const penting = data.jenis === 'posting' || ['selesai', 'gagal'].includes(data.tahap);
+  for (let q = 0; ; q++) {
+    let r = null; try {
+      r = await fetch(url.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify(data) }); if (r.ok) return await r.json().catch(() => null);
+      console.warn('[lapor] Worker menjawab HTTP', r.status);
+    } catch (e) { console.warn('[lapor]', e.message); }
+    if (!penting || q >= 4 || (r && r.status === 401)) return null;
+    await new Promise((s) => setTimeout(s, Number(env('JEDA_LAPOR') || 5000) * 3 ** q));
+  }
 }
 
 /** Klaim posting: true = boleh mengunggah. Gagal menghubungi Worker = tetap boleh (jangan sampai posting terjadwal gagal karena ini). */
