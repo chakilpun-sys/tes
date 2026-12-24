@@ -14,6 +14,7 @@ import { KELUARGA } from './orang.js';
 import { campur, EMOSI } from './muka.js';
 import * as TEMPAT from './tempat.js';
 import { tahan, periksa } from './tembus.js';
+import { PEGANG_LAGI, BAWA_LAGI } from './barang-lagi.js';
 import { Kendaraan, KENDARAAN, TINGGI_KENDARAAN, tempatKendaraan, naikkan, periksaNaik } from './kendaraan.js';
 
 const W = 1080, H = 1920; let ren, S, kv, cx, sk = 1, kecil, kx; const ruang = {}, cam = new T.PerspectiveCamera(30, W / H, 0.03, 40);
@@ -123,4 +124,5 @@ export const matikanTahan = (v) => { tanpaTahan = v; };
 export const dalam = () => ({ ren, T, ruang });
 export const NAMA = { gerak: Object.keys(GERAK), emosi: Object.keys(EMOSI), tokoh: Object.keys(KELUARGA), hewan: ['kucing', 'ayam'], pencerita: ['kulkas', ...PENCERITA], barang: NAMA_BARANG, tempat: Object.keys(TEMPAT).filter((k) => typeof TEMPAT[k] === 'function' && /^[a-z]/.test(k) && k !== 'tetap'), baju: Object.fromEntries(Object.entries(KOSTUM).map(([k, v]) => [k, Object.keys(v)])) };
 NAMA.kendaraan = KENDARAAN;
+NAMA.dipegang = Object.keys(PEGANG_LAGI); NAMA.dibawa = BAWA_LAGI;
 export { kain, alat };
