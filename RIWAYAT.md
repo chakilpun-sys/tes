@@ -927,3 +927,25 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 7. **Hak cipta Karin** (Claude bukan pengacara): bahan di dalamnya buatan sendiri; huruf OFL/Apache. DJKI tidak mencatat karya yang murni buatan AI, tetapi karya dengan kontribusi manusia yang signifikan bisa dilindungi; pencatatan hak cipta Rp0 sejak 30 Nov 2026. Rencana, tidak mendesak: pemilik menggambar tokoh dengan tangan (bertanggal hari menggambar), dicatatkan dengan menyebut jujur AI sebagai alat bantu; Claude menyiapkan lembar tokoh dan deskripsi sebelum 12 Jan; model Karin ikut pindah ke repo privat; merek "Keluarga Karin" belakangan. README diberi kalimat hak cipta. Dari acuan hanya cara bercerita yang ditiru, bukan tokoh atau gambar.
 8. **Target tayang**: Senter 29 Des pukul 21.00 (11 video siap; syarat: repo privat selesai, satu uji posting Pribadi lolos, pemilik yang menyalakan). Karin 5 Jan pukul 20.00, sesudah minimal 5 episode diterima. TikTok manual: Satir dan Karin dulu, Senter bila sempat.
 9. **Jadwal mingguan Senter dan Karin**: Senin-Sabtu satu Shorts, Minggu satu video panjang (rekap minggu itu) dengan pembuka, penghubung, dan penutup, bukan ditempel saja. Senter mulai dari series yang sudah lengkap. Jalur unggah video panjang dipakai bersama gaya 4. Dua Shorts sehari = kemungkinan tahap berikutnya, dibuat sebagai setelan, tetap perlu izin pemilik.
+
+## 24 Des 2026 18.00–19.10 WIB — episode pertama Karin jadi; suara anak dipilih; antrean Pojok Bersuara dirapikan
+- **Keputusan tambahan pemilik**: cerita ini tentang SEKELUARGA, bukan Karin saja; sasarannya umum, bukan anak (masalahnya masalah orang dewasa; semua video tetap ditandai "bukan khusus anak"). Kira-kira 2 dari 6 episode seminggu bertumpu pada Karin.
+- **Ketergantungan pada Google** (disampaikan ke pemilik, usul belum dijawab tegas): cadangan penulis naskah lewat Cloudflare Workers AI, stok minimal 10 video per produk, YouTube tidak bisa diganti.
+- **Suara dipilih pemilik**: Karin = Leda naik 16%, Adik = Achernar naik 26% (kiriman pertama; Adik perlu dipastikan lagi sebelum ia pertama kali bicara). Alat: `pipeline/uji-tokoh.js`. Bu RT, Bu Guru, Bu Warung, kurir, teman belum punya suara.
+- **Episode "Siapa yang Nyolong Sandal Bapak?"** `contoh/film-sandal.json`: run 51574397289, video `v2612241822u8v`, 81,4 dtk, 32 kalimat, 41 potongan, -13,8 LUFS, singkron lolos (141/156 kata), Karin ±300-430 Hz dan pencerita ±115 Hz. Tiap potongan dilihat dari video jadi. Suara TIDAK bisa didengar Claude. MENUNGGU penilaian pemilik di Telegram. Render 37 menit.
+- **Mesin film** bertambah: sandal satuan/kembar/mengapung, sandal dipakai di kaki, selokan berair, jejak kaki, struk, ranting, gerak `injak`, mata besar, suara hujan. Nama kanal di gambar dihapus. Kategori YouTube 3D dari Pendidikan jadi Komedi (di cabang).
+- **Aturan kamera tokoh anak** ditulis di `mesin3d/film/BACA.md` (wajib dipatuhi juga oleh penulis otomatis).
+- **Antrean Pojok Bersuara**: Bantal dan Telur keluar tanpa hapus berkas (run 51574477067), tersisa `v2612240705gdu` (Kue Ibu; masih memakai Kakak remaja dan baju Ibu merah, jadi belum memakai rupa baru).
+- **Senter**: label "Bagian N" tampil 3 detik lalu hilang, untuk series berikutnya (dicek di gambar uji). Video yang sudah jadi tidak diubah.
+- **Uji**: uji-film 226 gambar 0 gagal; Satir `main` vs cabang sama persis (dicek sebelum perubahan label Senter); uji-satir dan uji-stok 0 gagal.
+- Jatah suara kunci utama terpakai: 4 (3 contoh tokoh, 1 episode).
+
+### Serah terima (baca ini dulu di sesi baru)
+**Keadaan**: `main` = Worker v8.19.0, kode tidak berubah. Cabang aktif `fitur/pojok-cerita`, semua sudah di-push. Autopilot Senter/3D dan kedua akun MATI. Arah yang disepakati: poin 1-9 di dua bagian 24 Des sore di atas; **batas mandiri 12 Jan 2027**.
+**Jadwal**: retensi Satir `trig_01VxsCqXw7zS2oxPtzwKmfia` (3 Jan 2027 16.07) milik sesi ini; sesi baru membuat pengganti dulu lalu menghapus yang lama. Jangan menyentuh jadwal Petualangan Pintar.
+**Menunggu pemilik**: penilaian video sandal; suara Adik kiriman pertama atau kedua; rekaman hujan untuk percobaan gaya 4 (tidak mendesak); verifikasi 2 langkah akun Google.
+**Berikutnya, berurutan**:
+1. Repo privat untuk video, naskah stok, dan resep (syarat sebelum akun Senter/Karin aktif). Perlu token GitHub yang bisa membaca repo itu dari workflow dan Worker; jelaskan langkahnya ke pemilik.
+2. Uji posting Sorot Misteri dengan privasi Pribadi, target tayang 29 Des pukul 21.00.
+3. Episode Karin berikutnya (yang kedua bertumpu pada Bapak), lalu penulis otomatis cerita film. Tombol Revisi untuk cerita film belum disambungkan.
+4. Pemisahan mesin, produk, wadah; tampilan baru dan filter Terposting; rekap mingguan; mesin belajar sendiri sesudah 3 Jan; cadangan di luar GitHub; beres-beres cabang.
