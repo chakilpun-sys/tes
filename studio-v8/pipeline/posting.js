@@ -106,7 +106,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
   const klaim = await kirim.klaimPosting(id);
-  if (!klaim.boleh) { console.log(`[klaim] ${id} tidak diunggah oleh run ini: ${klaim.alasan || ''}`); return; }
+  if (!klaim.boleh) { console.log(`[klaim] ${id} tidak diunggah oleh run ini: ${klaim.alasan || ''}`); if (Number(env('GITHUB_RUN_ATTEMPT')) > 1) await kirim.pesanTelegram('ℹ️ Posting yang diulang dari GitHub tidak dijalankan, supaya tidak dobel. Pakai studio → Antrean → Terposting → ↻ Coba lagi.').catch(() => {}); return; }
   try {
     let file, meta;
     if (id === 'uji-panjang') {

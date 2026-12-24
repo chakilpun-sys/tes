@@ -28,7 +28,7 @@ async function lapor(data) {
 async function klaimPosting(id) {
   const url = env('WORKER_URL'); if (!url) return { boleh: true };
   try {
-    const r = await fetch(url.replace(/\/$/, '') + '/api/posting/klaim', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ id, run: env('GITHUB_RUN_ID') }) });
+    const r = await fetch(url.replace(/\/$/, '') + '/api/posting/klaim', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ id, run: env('GITHUB_RUN_ID') + (Number(env('GITHUB_RUN_ATTEMPT')) > 1 ? '-' + env('GITHUB_RUN_ATTEMPT') : '') /* tombol Re-run di GitHub memakai nomor yang sama: dianggap mesin lain, supaya tidak mengunggah dua kali */ }) });
     if (!r.ok) return { boleh: true }; return await r.json();
   } catch (e) { console.warn('[klaim]', e.message); return { boleh: true }; }
 }
