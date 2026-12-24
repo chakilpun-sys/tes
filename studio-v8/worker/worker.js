@@ -432,7 +432,7 @@ async function cronJam(env) {
   await rapikanBot(env).catch(() => {}); await penjaga(env).catch((e) => console.warn('[penjaga]', e.message));
   const s = await setelan(env); const jam = sekarangWib().getUTCHours(); const hari = tanggalWib();
   // bersih-bersih gudang tiap jam 03.00 WIB
-  if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await bersihGudang(env); }
+  if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await ingatKanalSatir(env).catch(() => {}); await bersihGudang(env); }
   // posting harian
   if (s.postingAktif && (await waktunyaPosting(env, s, 'satir', jam))) try { // galat posting Satir tidak menghentikan akun lain dan produksi
     const lewati = await kvGet(env, 'lewatiCron:' + hari);
@@ -555,6 +555,11 @@ async function kanalYoutube(token) {
   const r = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', { headers: { authorization: 'Bearer ' + token } });
   const j = await r.json().catch(() => ({})); const c = (j.items || [])[0]; return c ? { id: c.id, judul: (c.snippet || {}).title || '' } : null;
 }
+
+/** Kanal Satir diingat (akun lain sudah diingat sejak disambungkan), supaya tetap dikenali saat izinnya putus. */
+async function ingatKanalSatir(env) { if (!(await env.KV.get('yt_refresh')) || (await env.KV.get('yt_kanal:satir'))) return; const k = await kanalYoutube(await tokenYoutube(env)); if (k) await kvPut(env, 'yt_kanal:satir', k); }
+/** Nama akun lain yang sudah memakai kanal ini, atau ''. */
+async function pemakaiKanal(env, id, kecuali) { for (const p of ['satir', ...Object.keys(AKUN)]) if (p !== kecuali && ((await kvGet(env, 'yt_kanal:' + p)) || {}).id === id) return p === 'satir' ? 'Satir' : AKUN[p].nama; return ''; }
 
 // ====================================================================== bot Telegram (SATU ARAH: hanya notifikasi)
 /** Sekali saja: lepas webhook lama & pasang deskripsi bot. Dipanggil otomatis, tidak perlu tombol. */
@@ -736,7 +741,7 @@ async function api(req, env, ctx, url) {
     const s = { v: 2, aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, autopilot: b.autopilot === undefined ? !!lama.autopilot : !!b.autopilot, jamProduksi: Number.isInteger(jp) && jp >= 0 && jp <= 23 ? jp : lama.jamProduksi, targetStok: ts >= 1 && ts <= 30 ? ts : lama.targetStok, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
     await kvPut(env, 'setelanAkun:' + mm[1], s); return json(s);
   }
-  if (p === '/api/putus-youtube' && m === 'POST') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); await env.KV.delete(kunciYt(pf)); if (pf !== 'satir') await env.KV.delete('yt_kanal:' + pf); return json({ ok: true }); }
+  if (p === '/api/putus-youtube' && m === 'POST') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); await env.KV.delete(kunciYt(pf)); await env.KV.delete('yt_kanal:' + pf); return json({ ok: true }); }
   return json({ galat: 'tidak ditemukan' }, 404);
 }
 
@@ -768,8 +773,9 @@ export default {
         const izin = String(j.scope || ''), kurang = ['youtube.upload', 'youtube.readonly'].filter((x) => !izin.includes(x)), analitik = izin.includes('yt-analytics.readonly') ? '✅ Izin baca analitik aktif' : '⚠️ Izin analitik belum dicentang (posting tetap jalan)';
         const gagal = (t) => teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>❌ Tidak diubah</h2><p>${esc(t)}</p><p>Sambungan yang lama tetap dipakai.</p><p><a style="color:#ffc93c" href="/oauth/youtube?profil=${pf}">Ulangi</a> &nbsp; <a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 400, 'text/html');
         if (j.scope && kurang.length) return gagal('Izin untuk mengunggah atau melihat YouTube belum dicentang. Centang semua izin.');
-        if (pf === 'satir' && (await env.KV.get('yt_refresh'))) {
-          const lama = await tokenYoutube(env).then(kanalYoutube).catch(() => null), baru = await kanalYoutube(j.access_token).catch(() => null);
+        if (pf === 'satir') {
+          const ada = await env.KV.get('yt_refresh'), lama = ada ? (await tokenYoutube(env).then(kanalYoutube).catch(() => null)) || (await kvGet(env, 'yt_kanal:satir')) : null, baru = await kanalYoutube(j.access_token).catch(() => null), lain = baru ? await pemakaiKanal(env, baru.id, 'satir') : '';
+          if (lain) return gagal(`Kanal "${baru.judul}" sudah dipakai akun ${lain}. Pilih akun Google milik Satir.`);
           if (lama && (!baru || baru.id !== lama.id)) return gagal(`Yang dipilih ${baru ? 'kanal "' + baru.judul + '"' : 'akun tanpa kanal YouTube'}, padahal Satir memakai kanal "${lama.judul}". Pilih akun yang benar.`);
         }
         if (pf !== 'satir') { // pastikan kanalnya benar: bukan kanal Setengah Sadar atau akun lain yang sudah tersambung
@@ -777,10 +783,11 @@ export default {
           if (!k) return tolak('Akun Google ini tidak punya kanal YouTube, atau kanalnya tidak bisa dibaca.');
           const utama = await tokenYoutube(env).then(kanalYoutube).catch(() => null);
           if (utama && utama.id === k.id) return tolak(`Yang dipilih kanal "${k.judul}", itu kanal Satir. Pilih akun ${AKUN[pf].nama}.`);
+          const lain = await pemakaiKanal(env, k.id, pf); if (lain) return tolak(`Kanal "${k.judul}" sudah dipakai akun ${lain}. Pilih akun ${AKUN[pf].nama}.`);
           await env.KV.put(kunciYt(pf), j.refresh_token); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */ await kvPut(env, 'yt_kanal:' + pf, k);
           return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ ${esc(AKUN[pf].nama)} terhubung</h2><p>Kanal: <b>${esc(k.judul)}</b></p><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
         }
-        await env.KV.put('yt_refresh', j.refresh_token); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */
+        await env.KV.put('yt_refresh', j.refresh_token); await env.KV.delete('yt_kanal:satir'); await ingatKanalSatir(env).catch(() => {}); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */
         return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ YouTube terhubung</h2><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
       }
       if (p === '/' || p === '/index.html') return (await sudahMasuk(req, env)) ? halamanStudio(env, ctx) : teks(HALAMAN_MASUK, 200, 'text/html');
