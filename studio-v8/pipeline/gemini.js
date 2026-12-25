@@ -113,7 +113,7 @@ function pesanRamah(e) {
 }
 
 const SIBUK = new Map(), waktuHabis = () => Object.assign(new Error('waktu untuk Gemini habis, server terlalu lambat atau ramai'), { waktuHabis: true });
-/** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search) } */
+/** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search), gambar:[{ data: base64, jenis }] (gambar yang ikut dilihat model) } */
 /** Server Google kadang penuh (503) di semua model sekaligus: tunggu lalu coba satu putaran lagi (maks 2 putaran tambahan).
  *  opsi.tenggat (Date.now() + ms): batas waktu keseluruhan. Model yang baru saja penuh atau tidak menjawab dilewati 10 menit, dan tidak ada tunggu yang melewati tenggat. Tanpa tenggat perilakunya seperti biasa. */
 async function buatTeks(prompt, opsi = {}) {
@@ -136,7 +136,7 @@ async function buatTeks1(prompt, opsi = {}) {
   if (opsi.tenggat) { const luang = models.filter((m) => !(SIBUK.get(m) > Date.now())); if (luang.length) models = luang; }
   for (const m of models) {
     const batas = Math.min(opsi.batasMs || 150000, opsi.tenggat ? Math.floor((opsi.tenggat - Date.now()) / 1000) * 1000 : Infinity); if (batas < 8000) throw galat && galat.status !== 429 ? galat : waktuHabis();
-    const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: opsi.suhu ?? 0.9, maxOutputTokens: opsi.maks || 8192 } };
+    const body = { contents: [{ role: 'user', parts: [{ text: prompt }, ...(opsi.gambar || []).map((g) => ({ inlineData: { mimeType: g.jenis || 'image/jpeg', data: g.data } }))] }], generationConfig: { temperature: opsi.suhu ?? 0.9, maxOutputTokens: opsi.maks || 8192 } };
     if (opsi.sistem) body.systemInstruction = { parts: [{ text: opsi.sistem }] };
     if (opsi.json) { body.generationConfig.responseMimeType = 'application/json'; if (opsi.skema) body.generationConfig.responseSchema = opsi.skema; }
     if (opsi.cari) body.tools = [{ google_search: {} }];
