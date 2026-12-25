@@ -2,7 +2,7 @@
  * Studio v8 — mesin3d/film/keadaan.js (modul browser)
  * Keadaan sementara yang dipasang di tempat mana pun lewat satu kolom potongan: "keadaan": ["mati_lampu"] atau [{ "nama": "mati_lampu", "mulai": "@padam" }]. Boleh lebih dari satu.
  *   mulai, selesai : detik dalam potongan (bawaan: sepanjang potongan)
- * Menambah keadaan baru (mis. puasa, lebaran): satu entri di KEADAAN, dan bila perlu satu kolom titik di TITIK. Entri: { buat(A) -> benda, hidup(A) tiap bingkai, sebelum(a, o) -> potongan }.
+ * Menambah keadaan baru (mis. puasa, lebaran): satu entri di KEADAAN, dan bila perlu satu kolom titik di TITIK. Entri: { buat(A) -> benda, hidup(A) tiap bingkai, sebelum(a, o, T, R) -> potongan }.
  *   A = { K: alat gambar di grup keadaan ini, G: grupnya, R: ruang, T: titik tempat itu, o: isian naskah, a: potongan, t, u: detik sejak keadaan mulai, m: malam, h: hasil buat }
  * Semua cahaya dan bahan yang diubah lewat ubah()/ubahWarna() dipulihkan sendiri di bingkai berikutnya: potongan tanpa keadaan selalu sama persis dengan sebelum berkas ini ada.
  */
@@ -95,7 +95,7 @@ export const KEADAAN = {
   /** kumpul di tikar: toples, kue, sirup, gelas tamu. Yang duduk ditulis {siapa, "tikar": 1..4}. di: [x, z] memindah tikar; ruang tamu: meja pendek disingkirkan */
   arisan: {
     tikar: (o, T0) => (o.di ? [o.di[0], o.di[1], o.skala || 1] : T0.tikar),
-    sebelum(a, o, T0) { const k = this.tikar(o, T0); if (k) for (const L of a.lakon || []) if (L.tikar && !L._tikar) { const [x, z, h] = KURSI[(L.tikar - 1) % 4], s = 0.45 + 0.55 * k[2]; L._tikar = 1; L.di = L.di || [k[0] + x * s, k[1] + z * s]; L.hadap = L.hadap ?? h; L.gerak = L.gerak || 'bersila'; L.y = L.y ?? 0.013; } return a.tempat === 'ruangtamu' && !o.di ? { ...a, tanpaMeja: true } : a; },
+    sebelum(a, o, T0, R) { const k = this.tikar(o, T0); if (k) for (const L of a.lakon || []) if (L.tikar && !L._tikar) { const [x, z, h] = KURSI[(L.tikar - 1) % 4], s = 0.45 + 0.55 * k[2]; L._tikar = 1; L.di = L.di || [k[0] + x * s, k[1] + z * s]; L.hadap = L.hadap ?? h; L.gerak = L.gerak || 'bersila'; L.y = L.y ?? alas(R, k[0], k[1], 0.3) + 0.009; } return a.tempat === 'ruangtamu' && !o.di ? { ...a, tanpaMeja: true } : a; },
     buat(A) { const k = this.tikar(A.o, A.T); if (!k) return; const [x, z, s] = k, y = alas(A.R, x, z, 0.4), e = 0.45 + 0.55 * s, S = (n, dx, dz, h) => taruh(A, n, x + dx * e, z + dz * e, y + 0.013, h); taruh(A, 'tikar', x, z, y + 0.001).scale.set(s, 1, s); S('toples', -0.3, 0.12); S('toples', 0.32, 0.1, 40); S('piring_kue', 0.0, 0.16); S('sirup', 0.13, 0.4, 15); S('piring_kue', -0.32, 0.42, 30); [[-0.26, -0.08], [0.24, -0.08], [-0.52, 0.27], [0.52, 0.27], [0.36, 0.38]].forEach(([a, b]) => S('gelas_sirup', a, b)); }
   },
 
@@ -119,7 +119,7 @@ export const adaDi = (nama, tempat) => { const q = TITIK[tempat] || {}, k = { la
 const isian = (a) => (a.keadaan || []).map((k) => { const o = typeof k === 'string' ? { nama: k } : k, D = KEADAAN[o.nama]; if (!D) throw new Error(`keadaan tidak dikenal: ${o.nama}`); return { o, D, T: TITIK[a.tempat || 'dapur'] || {} }; });
 const berlaku = (o, u) => u >= (o.mulai || 0) && !(o.selesai != null && u >= o.selesai);
 /** dipanggil paling awal tiap bingkai: pulihkan semua yang diubah bingkai lalu, lalu siapkan potongannya */
-export function sebelum(R, a, t) { pulihkan(); if (R.kd) Object.values(R.kd).forEach((q) => { q.G.visible = false; }); if (R.lampuKd) R.lampuKd.g.visible = false; if (!a.keadaan) return a; for (const { o, D, T: T0 } of isian(a)) if (D.sebelum && (berlaku(o, t - a.mulai) || !o.mulai)) a = D.sebelum(a, o, T0); return a; }
+export function sebelum(R, a, t) { pulihkan(); if (R.kd) Object.values(R.kd).forEach((q) => { q.G.visible = false; }); if (R.lampuKd) R.lampuKd.g.visible = false; if (!a.keadaan) return a; for (const { o, D, T: T0 } of isian(a)) if (D.sebelum && (berlaku(o, t - a.mulai) || !o.mulai)) a = D.sebelum(a, o, T0, R); return a; }
 /** dipanggil sesudah tokoh dan benda diatur */
 export function terapkan(R, a, t) {
   if (!a.keadaan) return; const u = t - a.mulai; R.kd = R.kd || {}; for (const { o, D, T: T0 } of isian(a)) {

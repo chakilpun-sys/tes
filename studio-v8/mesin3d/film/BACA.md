@@ -74,6 +74,7 @@ Dipasang di tempat mana pun lewat satu kolom di potongan, boleh lebih dari satu:
 | `tujuhbelasan` | tali segitiga merah putih, bendera di tiang | `lomba: "kerupuk"` (halaman, warung, ronda, nenek; di tempat lain beri `di`), `jumlah`, `tinggi` = satu angka atau satu per kerupuk (setinggi mulut: Karin 0.72) |
 
 - Semua punya `mulai` dan `selesai`. `mati_lampu` dan `kondangan` jalan di semua tempat; `lampu` hanya di dalam rumah dan kelas; `bocor` tidak di halaman dan jalan; `arisan` tidak di kamarmandi, jalan, pasar; `tujuhbelasan` tidak di kamarmandi.
+- Boleh digabung, tetapi `arisan` bersama `bocor`/`berantakan` di tempat yang sama saling tindih di tikar: geser lewat `di` atau `kecuali`. Barang `berantakan` dan ember `bocor` ada di lantai, jadi lihat dulu letaknya sebelum menaruh tokoh di dekatnya.
 - Menambah keadaan (puasa, Lebaran): satu entri di `KEADAAN`, titiknya per tempat di `TITIK`. Cahaya dan bahan diubah lewat `ubah()`/`ubahWarna()` supaya pulih sendiri; `uji-film.js` gagal bila ada yang berbekas.
 
 ## Gerak tambahan
