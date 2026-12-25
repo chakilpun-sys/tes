@@ -1259,4 +1259,3 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Ditemukan**: Satir cerita belum bisa tayang karena Worker menganggap satu gaya = satu akun. Dibereskan bersama langkah pertama pemisahan mesin dan wadah, sebelum 30 Des.
 - **Ditemukan**: ±30 episode Lebaran belum punya pembuat otomatis (tanggal tayangnya sudah beres). Sedang dirancang.
 - **Ditemukan dan dibetulkan**: dua series otomatis yang kebetulan bernama sama tayang dengan urutan salah.
-- **Perlu ditanyakan ke pemilik**: panduan pasang lama memuat CONTOH nilai `HOOK_SECRET` dan masih ada di riwayat git yang terbuka. Kalau dulu contohnya disalin apa adanya, nilainya harus diganti.
