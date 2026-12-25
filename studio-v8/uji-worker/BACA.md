@@ -3,6 +3,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node banding2.mjs` : ribuan langkah simulasi Satir, lama vs baru harus "beda 0".
 - `node banding3.mjs` : tiga akun menjalani 50 hari yang sama dengan Worker sebelum dan sesudah perubahan (semua permintaan, pesan bot, dan isi KV harus sama, ±25 detik). Pembandingnya `LAMA=/jalur/worker.js`, bukan yang di `main`.
 - `node kejar.mjs` : sakelar Kejar stok (satu video tambahan bila stok di bawah target) dan batas-batasnya.
+- `node seri-tanggal.mjs` : sakelar Seri bertanggal (daftar di repo privat, episode dibuat 3 hari sebelum tayang, gagal, daftar rusak, dihapus/ditahan, Lebaran bergeser). `node seri-pipeline.js` : bagian pipelinenya, termasuk memastikan judul dan isi episode tidak tercetak di catatan Actions; `BAHAN_KELUARGA=<folder>` sekalian menjalankan penulisnya. `node simulasi-seri.mjs` : seri 30 hari penuh dalam 19 keadaan (±1 menit); `node simulasi-seri.mjs g25 rinci` = apa yang tayang tiap malam.
 - `node lepas.mjs` : Posting harian mati + Autopilot menyala = stok ditabung, tidak tayang; setelan lama tetap berperilaku seperti dulu.
 - `node wadah.mjs` : Satir cerita di akun Satir dari jadi sampai tayang, dan uji silang: tiap produk hanya memakai token dan halaman akunnya. Juga memastikan `produk/daftar.js`, `pipeline/akun.js`, dan Worker sepakat.
 - `node sorot.mjs`, `node oauth.mjs`, `node auto.mjs` : akun terpisah, sambungan YouTube, autopilot akun.
@@ -18,6 +19,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node uji-penulis.js` : mode uji teks saja penulis Sorot Misteri (Gemini tiruan): isi cerita tidak tercetak, hanya kunci Sorot Misteri yang dipakai.
 - `node jam-cerita.js` : jam dinding di gambar ikut jam yang disebut cerita.
 - `node gambar-sorot.js` : pemilih gambar Sorot Misteri (pembuka memperlihatkan orangnya, layar ponsel pesan atau telepon).
+- `node penulis-satir.js` : penulis otomatis Satir cerita dengan Gemini tiruan: jawaban rusak, jatah 6 panggilan / 12 permintaan / 5 per model, batas 8 menit, penutup tidak sejenis, gambar yang membantah kalimat dibetulkan kode. Dengan `GUDANG=<folder berisi stok/ dan contoh/karangan-satir/>`: bank ide dan karangan sungguhan ikut diuji.
 - `node satir-umum.js` : potongan umum Satir cerita: 16 tempat, semua barang, panel, dan orang lain tidak menutupi muka tokoh; naskah rusak ditolak; penutup berulang mendarat di bingkai pertama. Dengan `GUDANG=<folder gudang>` dan `IDE_SATIR=<bank ide>`: contoh Sabun dan kosakata bank ide ikut diperiksa.
 - `node mutu-cerita.js` : mutu cerita yang dihitung kode (tanaman dibalik, kalimat pengisi, bagian series yang mengulang).
 - `node waktu-gemini.js` : batas waktu menulis saat server Gemini lambat, dengan jam tiruan; juga memastikan pemakai lain (tanpa tenggat) tidak berubah.
