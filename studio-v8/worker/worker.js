@@ -62,8 +62,8 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 
 async function kvGet(env, k, b = null) { const v = await env.KV.get(k, 'json'); return v ?? b; }
 /** Menulis KV. Satu kunci hanya boleh ditulis sekali per detik (lebih dari itu ditolak 429), jadi dicoba lagi sampai 3 kali; jatah harian yang habis tidak diulang. */
-async function kvPut(env, k, v, ttl) {
-  for (let q = 0; ; q++) try { return await env.KV.put(k, JSON.stringify(v), ttl ? { expirationTtl: ttl } : undefined); }
+async function kvPut(env, k, v, ttl, metadata) { /* metadata: isi kecil yang ikut terbaca saat mendaftar kunci, tanpa membaca satu-satu */
+  for (let q = 0; ; q++) try { return await env.KV.put(k, JSON.stringify(v), ttl || metadata ? { ...(ttl ? { expirationTtl: ttl } : {}), ...(metadata ? { metadata } : {}) } : undefined); }
   catch (e) { if (q >= 2 || /for the day/i.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 1100 * (q + 1))); }
 }
 
@@ -418,6 +418,7 @@ async function gantiVideoLama(env, id, baru) {
 async function aksiVideo(env, id, aksi, asal = 'studio') {
   const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan: ' + id);
   if (['setujui', 'utamakan', 'post', 'ulang', 'hapus'].includes(aksi) && ['memposting', 'terposting', ...(aksi === 'hapus' ? [] : ['dihapus'])].includes(v.status)) throw new Error({ memposting: 'Video ini sedang diposting.', terposting: 'Video ini sudah tayang.', dihapus: 'Video ini sudah dihapus.' }[v.status] + ' Daftar di layarmu belum terbaru.'); // layar lama: menyetujui yang sudah tayang = besok tayang lagi (dobel)
+  if (aksi === 'hapus' && v.status === 'dihapus') { await hapusBerkas(env, v.aset); return { v, sudah: true }; } // ditekan dua kali: berkas yang tadi gagal terhapus dicoba lagi, selain itu tidak ada akibat apa pun
   if (v.tayangIkut) await bacaGeser(env); if (['setujui', 'utamakan'].includes(aksi) && alasanTanggal(v)) throw new Error(`Belum bisa diterima: ${alasanTanggal(v)}. Di studio tekan 📆 untuk memilih tanggal baru atau menjadikannya video biasa.`); // tidak pernah tayang diam-diam di hari lain
   if (['setujui', 'utamakan', 'post'].includes(aksi)) { await wajibPunyaAkun(env, v, aksi !== 'post'); if (asal !== 'otomatis' && lewatMusim(v)) v.musimBebas = true; } // pemilik tahu musimnya lewat dan tetap mau
   if (aksi === 'ulang' && v.profil === '3d' && v.film) return ulangFilm(env, v, asal);
@@ -800,6 +801,15 @@ async function ingatKanalSatir(env) { if (!(await env.KV.get('yt_refresh')) || (
 /** Nama akun lain yang sudah memakai kanal ini, atau ''. */
 async function pemakaiKanal(env, id, kecuali) { for (const p of ['satir', ...Object.keys(AKUN)]) if (p !== kecuali && ((await kvGet(env, 'yt_kanal:' + p)) || {}).id === id) return p === 'satir' ? 'Satir' : AKUN[p].nama; return ''; }
 
+// ====================================================================== alasan Jelek (sekali tekan, boleh dilewati)
+// Ditanyakan SESUDAH videonya dihapus, jadi tidak menahan atau membatalkan apa pun. Satu kunci kecil per video tanpa batas waktu: tetap ada sesudah catatan videonya hilang, dan menekan dua kali hanya menimpa isian yang sama.
+const ALASAN = { cerita: '📖 Cerita', gambar: '🖼 Gambar', suara: '🔊 Suara' }, TANYA_ALASAN = 'Apa yang paling kurang? Boleh dilewati.';
+const kunciAlasan = (v) => `jelek:${profilDari(v)}:${v.id}`, tombolAlasan = (id) => [Object.entries(ALASAN).map(([k, t]) => ({ text: t, callback_data: `j:${k}:${id}` })), [{ text: 'Lewati', callback_data: 'j:lewati:' + id }]];
+async function catatAlasan(env, id, alasan) {
+  if (!Object.keys(ALASAN).includes(alasan)) throw new Error('Alasan tidak dikenal'); const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Catatan video ini sudah tidak ada');
+  const x = { ide: String(v.ideId || (v.topik || {}).ideId || (v.topik || {}).kunci || '').slice(0, 80), judul: String(v.judul || '').slice(0, 120), alasan, tgl: tanggalWib() }; await kvPut(env, kunciAlasan(v), x, 0, x); return x;
+}
+
 // ====================================================================== bot Telegram (SATU ARAH: hanya notifikasi)
 /** Sekali saja: lepas webhook lama & pasang deskripsi bot. Dipanggil otomatis, tidak perlu tombol. */
 async function rapikanBot(env) {
@@ -829,8 +839,8 @@ async function terimaTelegram(req, env, p) {
   const pesan = cq.message || {};
   if (String((pesan.chat || {}).id) !== String(env.TELEGRAM_CHAT_ID)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Bukan untukmu' }); return teks('ok'); }
   const [, aksi, id] = String(cq.data || '').split(':');
-  const ubah = async (tambahan, tombol = []) => {
-    const isi = (pesan.caption || pesan.text || '') + '\n\n' + tambahan;
+  const ubah = async (tambahan, tombol = [], asli = pesan.caption || pesan.text || '') => {
+    const isi = [asli, tambahan].filter(Boolean).join('\n\n');
     if (pesan.caption != null || pesan.video) await tg(env, 'editMessageCaption', { chat_id: pesan.chat.id, message_id: pesan.message_id, caption: isi.slice(0, 1000), reply_markup: { inline_keyboard: tombol } });
     else await tg(env, 'editMessageText', { chat_id: pesan.chat.id, message_id: pesan.message_id, text: isi.slice(0, 4000), reply_markup: { inline_keyboard: tombol } });
   };
@@ -846,7 +856,13 @@ async function terimaTelegram(req, env, p) {
       const lain = ((pesan.reply_markup || {}).inline_keyboard || []).map((b) => b.filter((x) => !/^t:/.test(x.callback_data || ''))).filter((b) => b.length);
       await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: beres ? 'Beres, tercatat di TikTok' : 'Kembali jadi belum' });
       await tg(env, 'editMessageReplyMarkup', { chat_id: pesan.chat.id, message_id: pesan.message_id, reply_markup: { inline_keyboard: [...lain, [beres ? { text: '✅ Beres di TikTok (ketuk untuk batal)', callback_data: 't:tiktokbatal:' + id } : { text: '☑️ Sudah diunggah ke TikTok', callback_data: 't:tiktok:' + id }]] } });
-    } else if (aksi === 'jelek') { await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Dihapus' }); await ubah('👎 Dinilai jelek, video dihapus.'); }
+    } else if (aksi === 'jelek') {
+      const { v, sudah } = await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: sudah ? 'Sudah dihapus' : 'Dihapus' });
+      const terjawab = sudah && (await kvGet(env, kunciAlasan(v))); if (!/👎 Dinilai jelek/.test(pesan.caption || pesan.text || '')) await ubah('👎 Dinilai jelek, video dihapus.' + (terjawab ? '' : '\n\n' + TANYA_ALASAN), terjawab ? [] : tombolAlasan(id));
+    } else if (aksi === 'lewati' || Object.keys(ALASAN).includes(aksi)) {
+      if (aksi !== 'lewati') await catatAlasan(env, id, aksi); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: aksi === 'lewati' ? 'Dilewati' : 'Dicatat, terima kasih' });
+      await ubah(aksi === 'lewati' ? '' : 'Yang paling kurang: ' + ALASAN[aksi], [], (pesan.caption || pesan.text || '').replace('\n\n' + TANYA_ALASAN, ''));
+    }
     else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah((r.v && r.v.status !== 'dihapus' ? '🔁 Revisi: versi baru sedang dibuat (±20 menit). Video ini tetap ada di studio sampai versi barunya jadi. Job ' : '🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ') + (r.job || '-')); }
     else if (aksi === 'terima') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
@@ -980,6 +996,8 @@ async function api(req, env, ctx, url) {
   }
   mm = p.match(/^\/api\/video\/([\w-]+)\/aksi$/);
   if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
+  mm = p.match(/^\/api\/video\/([\w-]+)\/alasan$/);
+  if (mm && m === 'POST') { try { await catatAlasan(env, mm[1], (await req.json()).alasan); return json({ ok: true }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const s = { ...(await setelan(env)), ...b, kata2: 1, tempo2: 1 }; await kvPut(env, 'setelan', s); return json(s); }
   if (p === '/api/uji-telegram' && m === 'POST') { await env.KV.delete('botSatuArah2'); await rapikanBot(env); await pasangWebhook(env, url.origin); const r = await kirimPesan(env, '👋 Uji notifikasi Studio v8. Bot hanya mengirim kabar (plus tombol penilaian video uji gaya).'); return json({ ok: !!(r && r.ok), hasil: r }); }
   mm = p.match(/^\/api\/akun\/([a-z0-9]+)$/);

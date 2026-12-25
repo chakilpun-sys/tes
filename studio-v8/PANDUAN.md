@@ -58,6 +58,10 @@ Buka Telegram. Untuk tiap video baru, tonton sampai habis.
 
 Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
 
+🔜 Sesudah “👎 Jelek (hapus)” (atau 🗑 di studio) kamu ditanya “Apa yang paling kurang?”. Tekan satu: “📖 Cerita”, “🖼 Gambar”, “🔊 Suara”, atau “Lewati”. Videonya sudah terhapus lebih dulu, jadi tidak menjawab juga tidak apa-apa. Jawabanmu dicatat supaya kelihatan apa yang paling sering kurang.
+
+🔜 Di studio, tiap video baru punya baris 📝 kecil: berapa yang baik, apa yang perlu dicek (tulisan kuning “cek:”), dan berapa yang “belum dinilai”. Ketuk barisnya untuk melihat rinciannya. Pertanyaannya beda tiap akun: Setengah Sadar soal lucu dan pertanyaan penutup, Sorot Misteri soal seram dan petunjuk cerita, Pojok Bersuara soal peran tokoh dan akhir cerita. Ini hanya bantuan sebelum kamu menonton. Nilainya dari mesin, jadi bisa salah, dan tidak pernah menahan atau meloloskan video.
+
 ### Malam, sesudah jam 19.15
 Bot mengirim “📤 Tayang di …” untuk setiap akun, beserta videonya. Pesannya menyebut akun TikTok yang harus dipakai. Untuk TikTok:
 1. Simpan videonya ke HP.
