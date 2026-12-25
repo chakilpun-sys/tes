@@ -3,6 +3,7 @@
  * Pemeriksa naskah cerita keluarga (Pojok Bersuara), tanpa kuota.
  *   periksaTeks(kal, info)      -> masalah kalimat: durasi, panjang, kata sambung, satu tokoh berucap, bahasa, isi aman, benda yang tidak bisa digambar
  *   periksaFilm(kal, gambar, info) -> masalah gambar: benda dan tokoh yang disebut harus kelihatan, variasi, lama potongan, jumlah tempat
+ *   geserPerabot(naskah, k)     -> naskah yang orang/kameranya digeser sedikit menurut saran pemeriksa perabot, atau null bila tidak bersih
  *   periksaRender(naskah, log)  -> mesin 3D sungguhan: tembusan (alat/periksa-tembus.js) dan perabot (film/periksa-perabot.js bila ada)
  * Tiap masalah = { no, m }: no = nomor kalimat mulai 0, atau -1 untuk keseluruhan. Penulis hanya memperbaiki nomor yang salah.
  */
@@ -127,4 +128,12 @@ async function periksaRender(naskah, log = () => {}, k0) {
   } finally { if (!k0) await k.tutup(); }
   return hasil;
 }
-module.exports = { periksaTeks, periksaFilm, periksaRender, lamaPotongan, durasi, rapikanTeks, isiTerlarang, kelihatan, peran, kunci, KATA_BENDA, disebut, TIDAK_ADA, BATAS, EKOR, LAJU, TAK_BISA, NAMA_BENDA, bilang };
+/** tokoh yang dibuang saran pemeriksa tidak boleh yang disebut atau yang berucap di kalimat itu: kalau begitu bidikannya yang harus diganti */
+function bolehBuang(lama, baru) {
+  return lama.kalimat.every((q, i) => { const perlu = [...disebut(q.teks), q.siapa].filter(Boolean); return q.syuting.every((s, j) => { const b = ((baru.kalimat[i] || {}).syuting || [])[j], sisa = ((b || {}).lakon || []).map((x) => x.siapa); return !(s.lakon || []).some((x) => perlu.includes(x.siapa) && !sisa.includes(x.siapa)); }); });
+}
+async function geserPerabot(naskah, k, log = () => {}) {
+  let P = null; try { P = require('../mesin3d/film/periksa-perabot'); } catch { return null; } if (!P.betulkan) return null;
+  const h = await P.betulkan(naskah, { k, putaran: 2 }); if (h.hasil.gagal.length || !h.putaran) return null; if (!bolehBuang(naskah, h.naskah)) { log('saran pemeriksa membuang tokoh yang sedang dibicarakan, tidak dipakai'); return null; } return h.naskah;
+}
+module.exports = { periksaTeks, periksaFilm, periksaRender, geserPerabot, bolehBuang, lamaPotongan, durasi, rapikanTeks, isiTerlarang, kelihatan, peran, kunci, KATA_BENDA, disebut, TIDAK_ADA, BATAS, EKOR, LAJU, TAK_BISA, NAMA_BENDA, bilang };

@@ -229,7 +229,9 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
   let C = {}; if (fC) try { C = JSON.parse(fs.readFileSync(fC, 'utf8')); } catch { C = {}; } const simpan = () => { if (!fC) return; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(fC, JSON.stringify(C)); } catch (e) { log('hasil sementara tidak tersimpan: ' + e.message); } };
   const ide = bacaIde(topik, dipakai); if (C.versi !== VERSI || C.ideId !== ide.id) C = { versi: VERSI, ideId: ide.id }; else log(`melanjutkan hasil sementara (${['kerangka', 'draf', 'sunting', 'gambar'].filter((x) => C[x]).join(', ') || 'kosong'})`);
   let panggilan = 0; const model = C.model || (C.model = {}), catatan = [], catat = (m) => { catatan.push(m); };
-  const minta = async (nama, prompt, opsi) => { if (panggilan >= MAKS_PANGGILAN) throw new Error(`Naskah keluarga dibatalkan: sudah ${panggilan} panggilan AI dan belum rapi (tahap ${nama}). Coba lagi nanti, bagian yang sudah jadi tersimpan.`); panggilan++; const r = await buat(prompt, { json: true, maks: 16384, ...opsi }); model[nama] = r.model; return r.json; };
+  const minta = async (nama, prompt, opsi) => { if (panggilan >= MAKS_PANGGILAN) throw new Error(`Naskah keluarga dibatalkan: sudah ${panggilan} panggilan AI dan belum rapi (tahap ${nama}). Coba lagi nanti, bagian yang sudah jadi tersimpan.`); panggilan++;
+    try { const r = await buat(prompt, { json: true, maks: 16384, ...opsi }); model[nama] = r.model; return r.json; }
+    catch (e) { /* kuota habis atau server ramai: berhenti, jangan diulang di sini; jawaban yang tidak terbaca dianggap kosong */ if (/HTTP \d|quota|RESOURCE_EXHAUSTED|high demand|overloaded|UNAVAILABLE|tidak menjawab|server ramai|API.?key|fetch/i.test(e.message || '')) throw new Error(`${require('./gemini').pesanRamah(e)} (tahap ${nama}; bagian yang sudah jadi tersimpan) [${String(e.message).slice(0, 120)}]`); log(`tahap ${nama}: ${rapi(e.message, 120)}`); return null; } };
   /** jawaban yang rusak diminta sekali lagi */
   const mintaSah = async (nama, prompt, opsi, olah) => { for (let c = 0; c < 2; c++) { const h = olah(await minta(nama, prompt, c ? { ...opsi, suhu: Math.max(0.3, (opsi.suhu || 0.8) - 0.3) } : opsi)); if (h) return h; log(`jawaban tahap ${nama} rusak atau terpotong, ${c ? 'berhenti' : 'diminta sekali lagi'}`); } throw new Error(`Naskah keluarga dibatalkan: jawaban AI untuk tahap ${nama} rusak dua kali. Coba lagi nanti.`); };
 
@@ -267,13 +269,14 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
   catat(`${panggilan} panggilan AI`); [...r.catatan, ...catatan].slice(-40).forEach((x) => log('  · ' + x));
   return { naskah: r.naskah, catatan: [...r.catatan, ...catatan], kerangka: kr, nilai: C.sunting.nilai, model, panggilan, versiPrompt: VERSI, sensitif: false, profil: prof.nama, topik: { judul: r.naskah.judul, ideId: ide.id } };
 }
-/** paling banyak empat putaran: lepas gerak, ganti bidikan, lalu gambar polos. Tidak pernah meloloskan yang masih tembus. */
+/** paling banyak empat putaran: geser sedikit, lepas gerak, ganti bidikan, lalu gambar polos. Tidak pernah meloloskan yang masih tembus. */
 async function periksaMesin(bahan, r, log, render) {
   if (render === false) { r.catatan.push('mesin 3D tidak dijalankan (uji cepat)'); return r; } const cek = typeof render === 'function' ? render : P.periksaRender; let k = null; if (!render) k = await require('../mesin3d/render3d').buka();
   try {
     for (let z = 0; z < 4; z++) {
       const T = await cek(r.naskah, log, k); if (!T.length) { log(z ? `gambar bersih sesudah ${z} kali dibetulkan` : 'gambar bersih: tidak ada yang tembus atau menabrak'); return r; }
-      log(`mesin gambar menemukan ${T.length} masalah: ${T.map((t) => `kalimat ${t.no + 1} ${t.m}`).join(' | ').slice(0, 300)}`); if (z === 3) throw new Error(`Naskah keluarga dibatalkan: gambar masih bermasalah sesudah tiga kali dibetulkan (${T.slice(0, 3).map((t) => `kalimat ${t.no + 1}: ${t.m}`).join('; ')})`);
+      log(`mesin gambar menemukan ${T.length} masalah: ${T.map((t) => `kalimat ${t.no + 1} ${t.m}`).join(' | ').slice(0, 300)}`); /* geseran beberapa sentimeter lebih baik daripada mengganti bidikan */ if (!render && T.every((t) => t.jenis === 'perabot')) { const n = await P.geserPerabot(r.naskah, k, log); if (n && !(await cek(n, log, k)).length) { r.catatan.push(`kalimat ${[...new Set(T.map((t) => t.no + 1))].join(', ')}: posisi digeser menurut pemeriksa perabot`); return { ...r, naskah: n }; } }
+      if (z === 3) throw new Error(`Naskah keluarga dibatalkan: gambar masih bermasalah sesudah tiga kali dibetulkan (${T.slice(0, 3).map((t) => `kalimat ${t.no + 1}: ${t.m}`).join('; ')})`);
       const G = JSON.parse(JSON.stringify(r.gambar)), cat = []; A.hindari(T, { ...bahan, gambar: G }, z, (m) => cat.push(m)); const r2 = A.rakit({ ...bahan, gambar: G }); if (r2.masalah.length) throw new Error(`Naskah keluarga dibatalkan: gambar pengganti tidak cocok (${ringkas(r2.masalah, 200)})`); r2.catatan.push(...cat); r = r2;
     }
   } finally { if (k) await k.tutup(); }
