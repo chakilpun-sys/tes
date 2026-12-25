@@ -1323,3 +1323,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Paket Lebaran 1-3** (`kerja/tempat` 9ec67e5): pencerita kaleng biskuit dan toples, 38 barang, 22 gerak termasuk minta maaf dan salaman, dandanan. Kerudung dan peci bawaannya mati. Karin mencium tangan Adik masih menembus (8 susunan), jangan dipakai.
 - **Pembantu** berhenti 19.27-23.40 karena batas sesi, sekarang jalan lagi. Jadwal penjaga 25 Des sudah dihapus.
 - **Perlu pemilik (sebelum 5 Jan)**: di video Lebaran, Ibu berkerudung dan Bapak berpeci atau tidak?
+
+## 26 Des 2026 00.12 WIB — Alasan Jelek dan kartu nilai digabung (cabang kerja, belum dipasang)
+- **Alasan sekali tekan**: Jelek langsung berlaku seperti biasa, lalu bot dan studio menawarkan Cerita, Gambar, Suara, atau Lewati. Alasannya disimpan permanen, dipakai nanti oleh belajar mingguan.
+- **Kartu nilai**: lima pertanyaan berbeda per akun, tampil satu baris di kartu video, ketuk untuk rincian. Meminjam penilai yang sudah ada, tanpa panggilan Gemini tambahan. Hanya keterangan, tidak menahan atau meloloskan video.
+- **Batasnya**: nilai "lucu" Satir berasal dari penulisnya sendiri (hampir selalu 8-9), jadi belum banyak membedakan. Cerita tulisan tangan kebanyakan "belum dinilai".
+- **Belajar mingguan** mulai dibuat, sakelar per akun, bawaan MATI, mulai dari Satir sesudah hasil 3 Jan. Video dihitung sesudah berumur 7 hari, jadi satu putusan perlu sekitar 2-3 minggu. Jam tayang dicoba paling akhir dan bergeser paling jauh satu jam.
+- **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, alasan 23, kartu-nilai 45, panduan 219; Satir harian sama persis dengan `main`. Layar masih berjalan.
