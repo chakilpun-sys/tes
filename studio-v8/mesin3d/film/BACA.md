@@ -79,6 +79,13 @@ Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": 
 - Nada Bapak di `suara-rumah.js`: `gengsi`, `ngeles`, `jumawa`. Bunyi baru: `tepuk_tangan`, `kipas_muter`, `baut`, `gedubrak`.
 - Barang baru yang punya keadaan cukup menaruh fungsi `K.g.userData.hidup = (L, u, d) => {...}`; panggung memanggilnya tiap gambar.
 
+## Mencatat, mengaku, kertas dua muka (25 Des, `barang-cerita.js`, episode "Ibu Diam")
+- Barang: `buku_ibu` (papan catatan; dari depan hanya punggungnya yang kelihatan), `kertas_ibu` (muka 1 "IBU SARIAWAN", muka 2 daftar pengakuan; `balik: 0..1` atau `[0, 1, mulai, selesai]`), `lap_daster` (motif sama dengan daster Ibu).
+- Gerak: `catat` (berdiri atau `gerak: "duduk", sambil: "catat"`; `henti: 1` = berhenti menulis dan mengangkat muka), `tunjukkan` (mengangkat kertas; `mulai`, `balik`), `pegang_pipi` (sariawan, sakit gigi), `lap` (`sasaran: [x, y, z]`, `jauh` = lebar ayunan), `unjuk` (mengacungkan tangan, mengaku).
+- Jam: `berhenti: detik` = bandulnya diam sejak detik itu di potongan.
+- Dua orang berhadapan: `lihat` diarahkan ke titik di antara lawan bicara dan kamera, supaya yang tampak mukanya, bukan tengkuknya. Kamera untuk dua orang di ruang tamu z 2.2 ke atas; di z 1.4 sampai 1.9 dekat x = 0 kamera masuk ke TV.
+- Emosi `curiga` dari atas atau dari depan dekat terbaca sebagai mengedip; untuk tatapan dingin pakai `datar`.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±1 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 

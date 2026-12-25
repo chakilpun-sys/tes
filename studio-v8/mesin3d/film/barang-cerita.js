@@ -1,6 +1,6 @@
 /**
  * Studio v8 — mesin3d/film/barang-cerita.js (modul browser)
- * Barang dan gerak untuk episode "Ibu Diam" (25 Des 2026): buku catatan, kertas dua muka, lap dari daster, mencatat, menunjukkan kertas, memegang pipi, mengelap, unjuk tangan.
+ * Barang dan gerak untuk episode "Ibu Diam" (25 Des 2026): papan catatan, kertas dua muka, lap dari daster, mencatat, menunjukkan kertas, memegang pipi, mengelap, unjuk tangan.
  * Aturannya sama dengan gerak.js: fungsi murni waktu -> pose. Ruang tokoh: +z depan, tk[0] = tangan kanan (x negatif).
  */
 import * as T from 'three';
@@ -14,7 +14,7 @@ const sariawan = (q, W, H) => { kertas(q, W, H); tulis(q, 'IBU', 380, 240, '900 
 /** muka belakang: daftar pengakuan serumah */
 const DAFTAR = [['1. BAPAK', 'daster jadi lap motor'], ['2. KARIN', 'sandal jadi kapal'], ['3. ADIK', 'makan siang buat kucing'], ['4. JAM', 'telat lima menit']];
 const daftar = (q, W, H) => { kertas(q, W, H); q.save(); q.translate(380, 118); q.rotate(-0.015); tulis(q, 'CATATAN IBU', 0, 0, '900 72px "Archivo Black"', '#D8322E'); q.fillStyle = '#D8322E'; q.fillRect(-250, 20, 500, 8); q.restore(); DAFTAR.forEach(([a, b], i) => { const y = 262 + i * 196; tulis(q, a, 96, y, '900 74px "Archivo Black"', '#2B3A67', 'left'); tulis(q, b, 98, y + 66, '45px "Poppins Bold"', '#4A3A34', 'left'); }); };
-const muka = (f) => kain('', { map: tekstur(720, 1000, f), tepi: 0.1, nyala: 0.14, warnaNyala: '#FFFFFF' });
+const muka = (f) => kain('', { map: tekstur(720, 1000, f), tepi: 0.1, nyala: 0.05, warnaNyala: '#FFFFFF' });
 /** kain daster Ibu: hijau berbunga, sama dengan yang dipakainya */
 const bungaDaster = (q) => { q.fillStyle = '#3F8F4F'; q.fillRect(0, 0, 256, 256); for (let i = 0; i < 13; i++) { const x = (i % 4) * 70 + (Math.floor(i / 4) % 2) * 34 + 22, y = Math.floor(i / 4) * 66 + 30, c = ['#FFE3C7', '#F9C846', '#FFFFFF'][i % 3]; q.fillStyle = c; for (let k = 0; k < 5; k++) { q.beginPath(); q.arc(x + Math.cos(k * 1.257) * 13, y + Math.sin(k * 1.257) * 13, 10, 0, 7); q.fill(); } q.fillStyle = '#1F5A33'; q.beginPath(); q.arc(x, y, 7, 0, 7); q.fill(); } };
 
@@ -40,8 +40,8 @@ export function gerakCerita({ GERAK, taruh, uk, santai }) {
     tunjukkan(or, t, u, L) { const q = uk(or), m = L.mulai ?? 0, e = mulus(u, m, m + 0.4), y = cm(q.S - 0.36 * q.k, q.S - 0.17 * q.k, e) + Math.sin(t * 1.7) * 0.003, z = 0.345 * q.k, g = taruh(or, 'kertas_ibu', [0, y - (1 - e) * 0.05, z], [cm(-1.35, -0.1, e), 0, 0]); /* sebelum diangkat kertasnya rebah, tulisannya belum terbaca */ g.userData.hidup(L, u, 99); return { tk: [-1, 1].map((k) => ({ p: [k * 0.115, y - cm(0.09, 0.215, e), z - cm(0.16, 0.055, e)], jari: 'pegang', arah: [-k * 0.55, 0.75, 0.35], telapak: [-k * 0.5, 0.2, 0.85], siku: [k * 0.9, -0.7, -0.2] })), badan: [-0.02, 0, 0] }; },
     /** telapak kanan menempel di pipi (sakit gigi, sariawan) */
     pegang_pipi(or, t, u, L) { const q = uk(or), d = or.d.kepala, e = mulus(u, L.mulai ?? 0, (L.mulai ?? 0) + 0.3), tk = santai(or, t), g = Math.sin(t * 2.2) * 0.004; tk[0] = { p: L3(tk[0].p, [-d.a * 0.62, q.H - d.h * 0.84 + g, d.b * 0.8 + 0.05], e), jari: 'santai', arah: [-0.3, 0.95, -0.1], telapak: [0.55, 0.1, -0.8], siku: [-0.75, -0.8, 0.25] }; tk[1] = { p: L3(tk[1].p, [-0.1 * q.k, q.S - 0.2 * q.k, 0.25 * q.k], e), jari: 'santai', arah: [-1, 0.1, 0], telapak: [0, 1, 0], siku: [0.8, -0.7, 0.1] }; return { tk, kepala: [0.03, 0, -0.1 * e] }; },
-    /** mengelap permukaan mendatar: L.sasaran = tengah bidang yang dilap (dunia), L.jauh = lebar ayunan (m). Memakai raih, jadi tangan selalu sampai */
-    lap(or, t, u, L, B) { const j = L.jauh ?? 0.07, s = L.sasaran || [0, 0.8, 0.4]; return GERAK.raih(or, t, u, { mulai: -1, lama: 0.1, condong: 0.28, barang: 'lap_daster', arahBarang: [0, 0, 0.001], ...L, sasaran: [s[0] + Math.sin(t * 7) * j, s[1], s[2] + Math.cos(t * 7) * j * 0.6] }, B); },
+    /** mengelap permukaan mendatar: L.sasaran = tengah bidang yang dilap (dunia; bawaan di depan dadanya), L.jauh = lebar ayunan (m). Memakai raih, jadi tangan selalu sampai */
+    lap(or, t, u, L, B) { const j = L.jauh ?? 0.07, q = uk(or), s = L.sasaran || [-0.1 * q.k, q.S - 0.16 * q.k, or.d.badan[3][0] * 0.84 + (or.d.perut ? or.d.perut[0] : 0) + 0.24 * q.k]; return GERAK.raih(or, t, u, { mulai: -1, lama: 0.1, condong: L.sasaran ? 0.28 : 0.12, barang: 'lap_daster', arahBarang: [0, 0, 0.001], ...L, sasaran: [s[0] + Math.sin(t * 7) * j, s[1], s[2] + Math.cos(t * 7) * j * 0.6] }, L.sasaran ? B : { ...B, keRuang: (p) => p }); },
     /** mengacungkan tangan seperti di kelas (mengaku) */
     unjuk(or, t, u, L) { const q = uk(or), d = or.d.kepala, m = L.mulai ?? 0, e = mulus(u, m, m + 0.22), tk = santai(or, t), g = Math.sin(t * 8) * 0.012 * e; tk[0] = { p: L3(tk[0].p, [-d.a - 0.13 * q.k + g, q.S + (or.d.lengan[0] + or.d.lengan[1]) * 0.78, 0.04], e), jari: 'buka', arah: [-0.05, 1, 0.05], telapak: [0, 0, 1], siku: [-1, -0.2, 0] }; return { tk, badan: [0, 0, 0.03 * e], kepala: [-0.04 * e, 0, 0.04 * e] }; }
   };
