@@ -433,15 +433,20 @@ $('#bAuto').onclick = async () => { if (!BERITA) await muatBerita(); const b = B
 // ---------- proses
 const TAHAP = ['antri', 'naskah', 'suara', 'musik', 'render', 'unggah', 'selesai'];
 const NAMA_TAHAP = { antri: 'Antri', naskah: 'Naskah', suara: 'Suara', musik: 'Musik', render: 'Render', unggah: 'Unggah', selesai: 'Selesai', gagal: 'Gagal' };
-async function ambilJobs() { JOBS = await api('/api/jobs'); return JOBS; }
+/** ringan = pengecekan berulang: yang sudah selesai/gagal tidak dibaca ulang dari gudang catatan (jatah gratis Cloudflare 100.000 bacaan sehari) */
+async function ambilJobs(ringan) {
+  const tamat = new Map((ringan === true && JOBS || []).filter((j) => ['selesai', 'gagal'].includes(j.tahap)).map((j) => [j.job, j]));
+  JOBS = (await api('/api/jobs' + (tamat.size ? '?lewati=' + [...tamat.keys()].map(encodeURIComponent).join() : ''))).map((j) => (j.tahap ? j : tamat.get(j.job))).filter(Boolean); return JOBS;
+}
 let jobLalu = new Set();
-async function muatJobs() {
+async function muatJobs(ringan) {
   try {
-    const js = await ambilJobs(), hidup = js.filter(jobAktif);
+    const js = await ambilJobs(ringan), hidup = js.filter(jobAktif);
     if (js.some((j) => jobLalu.has(j.job) && !jobAktif(j))) { muatStatus(); if ($('#t-antrean').classList.contains('aktif')) muatAntrean(true); } // ada yang baru selesai/gagal: angka dan daftar ikut segar
     jobLalu = new Set(hidup.map((j) => j.job)); gambarJobs(); angkaSeg();
+    const rupa = hidup.map((j) => [j.job, j.tahap, j.persen, j.pesan]).join('|'); samaKe = ringan === true && rupa === rupaJob ? samaKe + 1 : 0; rupaJob = rupa;
     if (hidup.length) mulaiPoll(); else berhentiPoll();
-  } catch (e) { if (!JOBS) $('#jobs').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
+  } catch (e) { if (pollJob) { samaKe++; mulaiPoll(); } if (!JOBS) $('#jobs').innerHTML = `<div class="kosong">${esc(e.message)}</div>`; }
 }
 function gambarJobs() {
   const js = (JOBS || []).filter((j) => milik(j.profil));
@@ -455,8 +460,14 @@ function gambarJobs() {
 }
 /** dari kartu proses ke bagian tempat videonya sekarang berada */
 $('#jobs').onclick = async (ev) => { const b = ev.target.closest('[data-lihat]'); if (!b) return; await muatAntrean(true); const v = ((ANTREAN || {}).video || []).find((x) => x.id === b.dataset.lihat); if (!v) return toast('Videonya sudah tidak ada'); const s = segDari(v); if (!s) return toast('Video uji ini hanya ada di Telegram'); segAktif = s; tampilAntrean(); scrollTo(0, 0); };
-function mulaiPoll() { if (!pollJob) pollJob = setInterval(() => { if (!document.hidden) muatJobs(); }, 5000); }
-function berhentiPoll() { clearInterval(pollJob); pollJob = null; }
+// Jarak pengecekan: 5 dtk, memanjang sampai 30 dtk selama tidak ada perubahan. Tidak disentuh 3 menit atau sedang di layar lain: 30-90 dtk. Layar mati: berhenti sampai dibuka lagi.
+let samaKe = 0, rupaJob = '', sentuh = Date.now(), tidurJob = false; const DIAM = 180e3, ditinggal = () => Date.now() - sentuh > DIAM;
+function jarakPoll() { const j = 5000 * 1.6 ** Math.min(samaKe, 8), jauh = ditinggal() || segAktif !== 'proses' || !$('#t-antrean').classList.contains('aktif'); return jauh ? Math.min(90e3, Math.max(30e3, j)) : Math.min(30e3, j); }
+function mulaiPoll() { clearTimeout(pollJob); pollJob = setTimeout(() => { if (document.hidden) { tidurJob = true; return; } muatJobs(true); }, jarakPoll()); }
+function berhentiPoll() { clearTimeout(pollJob); pollJob = null; }
+/** Pemilik kembali (layar dibuka atau disentuh sesudah lama diam): langsung disegarkan. */
+function kembali() { const lama = ditinggal(); sentuh = Date.now(); if (pollJob && (lama || tidurJob)) { tidurJob = false; samaKe = 0; muatJobs(true); } if (lama) muatStatus(); }
+addEventListener('pointerdown', kembali, { passive: true }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (pollJob) tidurJob = true; kembali(); } });
 $('#bRuns').onclick = async () => {
   $('#runs').innerHTML = '<span class="muat"></span>';
   try { const r = await api('/api/runs'); $('#runs').innerHTML = r.map((x) => `<div class="sambung"><div class="isi"><b>${esc(x.nama)}</b><div class="redup">${x.status === 'completed' ? (x.hasil === 'success' ? '✅ berhasil' : '❌ ' + x.hasil) : '⏳ ' + x.status} • ${x.mulai ? lalu(Date.parse(x.mulai)) + ' lalu' : ''}</div></div><a class="tombol kecil" href="${x.url}" target="_blank">Log</a></div>`).join('') || '<span class="redup">belum ada</span>'; }
@@ -790,7 +801,7 @@ function tampilPertama() {
 }
 muatStatus().then(tampilPertama);
 muatJobs();
-setInterval(() => { if (!document.hidden) muatStatus().then(tampilPertama); }, 60000);
+let menitDiam = 0; setInterval(() => { if (document.hidden) return; if (STATUS && $('#cJam').textContent !== 'offline' && ditinggal() && ++menitDiam % 5) return void ($('#cJam').textContent = new Date(Date.now() + 7 * 3600e3).toISOString().slice(11, 16) + ' WIB'); muatStatus().then(tampilPertama); }, 60000); // ditinggal terbuka: tiap 5 menit, jamnya tetap jalan
 addEventListener('online', () => { if (awalBuka) muatStatus().then(tampilPertama); });
 
 // Setelan: tiap bagian bisa dilipat (awal tertutup) supaya tidak salah sentuh
