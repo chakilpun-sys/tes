@@ -3,12 +3,12 @@
  * Dandanan yang dipasang dari naskah, terpisah dari baju. Semuanya MATI kecuali diminta, jadi rupa tokoh yang sudah dikenal penonton tidak berubah.
  * L.pakai = ["helm", ["peci", "#1E1E24"], ...]  -> dipakai sepanjang potongan; untuk satu cerita penuh: story.tetapan.ibu = { "pakai": ["kerudung"] }.
  *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur)
- * L.tempel = { nasi: 1|2, gembung: 1, permen: 1, remah: 1, susu: 1, bedak: 1 } -> menempel di muka, boleh berbeda tiap potongan.
+ * L.tempel = { nasi: 1|2, gembung: 1, permen: 1, remah: 1, susu: 1, bedak: 1, kacamata: 0..1 (melorot; hanya yang berkacamata) } -> menempel di muka, boleh berbeda tiap potongan.
  */
 import * as T from 'three';
 import { acak, cm, ha, kl, V, kain, kilap, alat } from './bahan.js';
 
-export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak'];
+export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
 const urai = (p) => Object.fromEntries((p || []).map((x) => (Array.isArray(x) ? [x[0], x[1] || 1] : [x, 1])));
 const PANJANG = ['ibu', 'kakak', 'nenek', 'warung', 'karin'], RAMBUT = { bapak: '#2B1C15', ibu: '#2E1A14', kakek: '#D9D4CC', nenek: '#CFCAC4' };
 /** perubahan ciri tokoh karena dandanannya; rambut aslinya dilepas bila akan menembus penutup kepala */
@@ -66,6 +66,7 @@ function kainCukur(or, K, warna) {
 
 /** tempelan muka per bingkai. n = L.tempel, emosi dipakai untuk menggoyang butir nasi */
 export function tempelkan(or, n, t, emosi) {
+  if (or.kacaMata) { const m = n && n.kacamata ? +n.kacamata : 0; if (m || or._melorot) or.kacaMata.forEach((q) => { const P = q.userData.asli || (q.userData.asli = q.position.clone()); q.position.set(P.x, P.y - 0.034 * m, P.z + 0.014 * m); }); or._melorot = m; } /* kacamata melorot ke ujung hidung */
   const T0 = or._tempel || (n ? (or._tempel = {}) : null); if (!T0) return; for (const k in T0) T0[k].visible = false; if (!n) return; const B = or.B, H = alat(or.kepala), d = or.d, m = d.muka, my = m.my, lm = m.lm; let bk = null;
   const ada = (k, f) => { if (!T0[k]) { const g = (T0[k] = new T.Group()); or.kepala.add(g); f(g); } T0[k].visible = true; return T0[k]; }, di = (g, th, y, tb = 0) => { const q = B.titik(th, y, tb), n0 = B.titik(th, y, tb + 0.05).sub(q); g.position.copy(q); g.quaternion.setFromUnitVectors(V(0, 0, 1), n0.normalize()); };
   void bk; const nasi = kain('#FFFDF2', { tepi: 0.5 }), goy = ['marah', 'murka'].includes(emosi) ? Math.sin(t * 21) : Math.sin(t * 3) * 0.1;
