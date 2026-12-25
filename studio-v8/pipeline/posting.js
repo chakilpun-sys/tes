@@ -21,7 +21,7 @@ function deskripsi(meta) {
   const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
   // profil cerita (senter/bayang) = fiksi; selain itu (satir, profil lama tanpa nama) tetap kalimat satir yang lama
   const fiksi = meta.profil === 'senter' || meta.profil === 'bayang';
-  const catatan = meta.profil === '3d' ? 'ℹ️ Tokoh dalam video adalah rekaan, faktanya dirangkum dari sumber umum. Untuk keluhan kesehatan, tanyakan ke tenaga kesehatan.' : fiksi ? '⚠️ Cerita fiksi. Tokoh dan kejadian dalam video adalah rekaan.' : '⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.';
+  const catatan = meta.film ? 'ℹ️ Cerita dan tokoh dalam video adalah rekaan.' : meta.profil === '3d' ? 'ℹ️ Tokoh dalam video adalah rekaan, faktanya dirangkum dari sumber umum. Untuk keluhan kesehatan, tanyakan ke tenaga kesehatan.' : fiksi ? '⚠️ Cerita fiksi. Tokoh dan kejadian dalam video adalah rekaan.' : '⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.';
   return `${meta.caption || meta.judul}\n\n${catatan}\n\n${tag} #shorts`;
 }
 

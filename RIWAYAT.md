@@ -1259,4 +1259,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Ditemukan**: Satir cerita belum bisa tayang karena Worker menganggap satu gaya = satu akun. Dibereskan bersama langkah pertama pemisahan mesin dan wadah, sebelum 30 Des.
 - **Ditemukan**: ±30 episode Lebaran belum punya pembuat otomatis (tanggal tayangnya sudah beres). Sedang dirancang.
 - **Ditemukan dan dibetulkan**: dua series otomatis yang kebetulan bernama sama tayang dengan urutan salah.
-- **Perlu ditanyakan ke pemilik**: panduan pasang lama memuat CONTOH nilai `HOOK_SECRET` dan masih ada di riwayat git yang terbuka. Kalau dulu contohnya disalin apa adanya, nilainya harus diganti.
+
+## 25 Des 2026 14.26 WIB — v8.22.0 TERPASANG; "Kejar stok" disetujui; masukan pemilik di folder Pengembangan
+- **Izin pemilik**: "kejar stok setuju, v8.22.0 pasang aja."
+- **v8.22.0 dipasang ke `main`** pukul 14.22 (`22ae1bf`, sebelumnya `28d4507`); Workers Builds sukses 14.23. Isinya hasil audit: posting tidak dobel, video tidak hilang, kegagalan dikabarkan, produksi pagi yang terhenti disusul. Uji sebelum dipasang: 20 berkas uji lolos, banding2 3.106 langkah beda 0. Belum terbukti di pemakaian nyata; dilihat saat posting 19.00 dan 21.00. Cara kembali: `git revert -m 1 22ae1bf`.
+- **"Kejar stok"** (produksi kedua di hari yang sama bila stok di bawah target) untuk Sorot Misteri dan Karin: bawaan nyala, hanya bekerja bila autopilot akunnya menyala. Sedang dibuat di cabang.
+- **Cabang kerja** sudah memuat `main` v8.22.0. Bentrok diselesaikan dengan versi cabang kerja sesudah diperiksa bahwa tidak ada baris `main` yang hilang; 24 berkas uji lolos, banding2 beda 0, tanggal-tayang 43, simulasi 42.
+- **Masukan pemilik** (folder `Pengembangan/`: `Peningkatan-Kualitas.md`, `Rancangan-Gaya4.md`; `IDE-GILA.md` ikut dipindah ke sana). Kata pemilik: "ini hanya saran, baik tidaknya kita bicarakan lagi". STATUS: DIBICARAKAN, belum ada yang disepakati atau dibangun.
+- **Aturan YouTube dicek lagi** (blog resmi YouTube, lewat ringkasan pencarian): mulai 1 Feb 2027 pendaftar baru perlu 1.000 subscriber + 8.000 jam tonton setahun, atau 20 juta tayangan Shorts dalam 90 hari.

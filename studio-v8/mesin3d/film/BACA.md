@@ -83,7 +83,7 @@ Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": 
 
 ## Paket benda (`barang-lagi.js`, 25 Des)
 Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang", "barang": "telur"`), *miring* = dibawa dua tangan (`"gerak": "bawa"`).
-- Dapur dan belanja: *galon*, *panci*, **telur**, *telur_rak*, **cabai**, **bon**, timbangan (lama: belanja, ember, gayung, uang, struk).
+- Dapur dan belanja: *galon*, *panci*, **telur**, *telur_rak*, **garam**, **cabai**, **bon**, timbangan (lama: belanja, ember, gayung, uang, struk).
 - Sekolah: **buku_pr**, **rapor**, rapor_buka, **tas_sekolah** (lama: buku, buku_buka, pensil, kertas; seragam lewat `baju`).
 - Tamu: *toples*, **sirup**, **gelas_sirup**, *nampan*, *piring_kue*, **termos**, **rantang**, tikar.
 - Rumah tangga: **jas_hujan**, **setrika**, jemuran, tangga (injakan ke-n di y = 0.27 n), **bohlam**, **kacamata**, **lilin**, **dingklik**, bantal_sofa, **mobilan** (lama: payung, senter, kunci, paket).
