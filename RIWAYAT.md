@@ -1168,3 +1168,12 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Saat naik ke `main`:** Worker dan pipeline harus bersamaan (endpoint `/api/seri-sorot`). Butuh izin pemilik.
 - **Keputusan pemilik:** video otomatis pertama (solo dan series) ditonton dulu; 5 solo + series Kursi Nenek dijadikan stok atau tidak; `ide-sorot.json` versi lengkap (memuat akhir cerita) ditaruh di repo privat.
 - **Audit studio jalan sendiri** (masih dikerjakan): sudah ada 14 celah terbukti dan dibetulkan di cabang `kerja/audit`, termasuk video tayang dobel dari layar lama dan video yang hilang dari daftar. Belum diperiksa ulang.
+
+## 25 Des 2026 08.50 WIB — Kipas diterima pemilik, jeda "H....P" dibetulkan
+- **Pemilik**: "video kipas udah masuk tele, all bagus, cuma 01.03 masih terjadi jeda 'buat ngecas H....P'". Run 51700123107, video `v26122508155dq`.
+- **Sebab**: bukan Gemini, tapi penyisip jeda kita. Di rekaman asli hening akhir kalimat 0,69 dtk dan celah alami sebelum bunyi "P" 0,10 dtk. Sesudah jeda antar kalimat dirapatkan jadi 0,16 dtk keduanya nyaris sama, lalu `kunciBatas` memilih yang di dalam kata dan jeda 0,7 dtk disisipkan di situ. `periksaPotong` tidak menangkapnya.
+- **Perbaikan** (cabang kerja): `olahNarasi` mengembalikan `diamAsli` (panjang hening di rekaman asli) dan `kunciBatas` menilai dengan itu. Pemeriksa baru mencatat jeda yang jatuh di hening yang aslinya di bawah 0,2 dtk.
+- **Diuji dari rekaman tersimpan**: kejadian lama terulang persis (jeda di 64,31), versi baru benar di 34/34 batas (kipas) dan 40/40 (kue); "lain. | Baut" juga meleset di versi lama dan ikut betul. Celah di dalam "HP" sekarang 0,10 dtk. Dua rekaman (Satir 06.00 dan kue) lewat jalur Satir: sama persis dengan sebelumnya, jadi Satir harian tidak berubah. Satir memakai penyisip yang sama tanpa perbaikan ini; menyalakannya di Satir perlu izin.
+- **Belum**: didengar dari video jadi. Pengenal suara terpisah tidak tersedia di sesi ini (situs modelnya tidak diizinkan).
+- **Jatah Claude**: batas mingguan sempat tercapai ±08.29, pemilik menekan reset gratis, pembantu dilanjutkan 08.43. Kata pemilik: reset mingguan berikutnya tetap Senin, dan jatah naik 2x sampai 3 Jan 16.00 PST (4 Jan 07.00 WIB).
+- **Produksi**: `film-kipas-1` diulang (rekaman tersimpan, seharusnya tanpa jatah suara), lalu `film-ibu-diam-1` (1 jatah suara Karin).
