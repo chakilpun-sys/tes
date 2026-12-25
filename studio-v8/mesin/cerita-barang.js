@@ -25,12 +25,14 @@
     // dari benda Satir harian
     uang: [124, 72, pakai('uang', 0.5)], buku: [132, 114, pakai('buku', 0.5)], sepatu: [168, 108, pakai('sepatu', 0.6, 4)], payung_buka: [420, 420, null], kado: [124, 132, pakai('kado', 0.5)], celengan: [168, 158, pakai('celengan', 0.6)],
     kucing: [172, 186, pakai('kucing', 0.66)], jam_weker: [118, 135, (c, t) => { pakai('jam_weker', 0.36, -20)(c, t); L(c, [0, -64, 0, -92], 7, '#1D1A2B'); L(c, [0, -64, 18, -54], 7, '#1D1A2B'); O(c, 0, -64, 5, 5, '#1D1A2B'); }], nasi_piring: [210, 108, pakai('nasi_piring', 0.7)], sambal: [118, 102, pakai('sambal', 0.42)], es_teh: [78, 163, pakai('es_teh', 0.55)],
-    telur: [140, 96, pakai('telur', 0.5)], obat: [68, 105, pakai('obat', 0.4)], galon: [104, 195, pakai('galon', 0.65)], lampu: [140, 152, pakai('lampu', 0.5, 17)], minyak: [76, 145, pakai('minyak_goreng', 0.5)], beras: [152, 198, pakai('karung_beras', 0.65)],
+    telur: [140, 96, pakai('telur', 0.5)], obat: [68, 105, pakai('obat', 0.4)], galon: [104, 195, pakai('galon', 0.65)], lampu: [140, 152, (c) => pakai('lampu', 0.5, 17)(c, 0.1)], minyak: [76, 145, pakai('minyak_goreng', 0.5)], beras: [152, 198, pakai('karung_beras', 0.65)],
     motor: [420, 268, null], dompet: [126, 77, pakai('dompet', 0.45)],
     // belanja
     keranjang: [360, 158, null], kresek: [256, 296, (c) => { di(c, -34, -150, 0.7, -0.2, A.BARANG.keripik); di(c, 46, -140, 0.7, 0.24, A.BARANG.minuman); A.kresek(c, 0, 0, 1); }],
     paket: [190, 150, (c) => { R(c, -95, -150, 190, 150, 8, '#C99A66'); R(c, -95, -150, 190, 30, 6, '#B78850'); R(c, -18, -150, 36, 150, 0, '#E3C79B'); R(c, 28, -78, 52, 44, 4, '#fff'); for (const y of [-68, -58, -48]) R(c, 34, y, 40, 4, 2, '#8A94A6'); }],
-    kardus: [180, 104, (c) => { R(c, -84, -80, 168, 80, 6, '#E05A4F'); R(c, -90, -104, 180, 32, 6, '#C8453B'); T.tulis(c, 'SEPATU', 0, -38, { ukuran: 30, warna: '#fff' }); }],
+    kotak_sepatu: [180, 104, (c) => { R(c, -84, -80, 168, 80, 6, '#E05A4F'); R(c, -90, -104, 180, 32, 6, '#C8453B'); T.tulis(c, 'SEPATU', 0, -38, { ukuran: 30, warna: '#fff' }); }],
+    kardus: [220, 170, (c) => { poli(c, [[-84, -118], [84, -118], [110, -166], [-110, -166]], '#9C6B3C'); poli(c, [[-84, -118], [-84, -150], [-112, -170], [-112, -134]], '#D3A56F'); poli(c, [[84, -118], [84, -150], [112, -170], [112, -134]], '#D3A56F'); R(c, -84, -120, 168, 120, 5, '#C99A66'); R(c, -84, -120, 168, 14, 3, '#B78850'); R(c, -16, -106, 32, 106, 0, '#DDBB8B'); }],
+    genangan: [320, 40, (c) => { O(c, 0, -16, 160, 18, '#8CC8EE'); O(c, -34, -20, 84, 8, '#BFE2F7'); O(c, 118, -4, 44, 8, '#8CC8EE'); }],
     kaos: [124, 112, (c) => baju(c, '#F25F5C')], kaos_kuning: [124, 112, (c) => baju(c, '#F6C23E')], kaos_hitam: [124, 112, (c) => baju(c, '#2B2D35')], kemeja: [124, 112, (c) => { baju(c, '#7FB8E8', { garis: '#fff' }); }],
     jaket: [136, 122, (c) => { poli(c, [[-68, -100], [-28, -122], [28, -122], [68, -100], [68, 0], [-68, 0]], '#2A9D8F'); L(c, [0, -112, 0, 0], 7, '#1C6E64'); poli(c, [[-28, -122], [0, -92], [28, -122], [18, -122], [0, -108], [-18, -122]], '#1C6E64'); R(c, -54, -44, 36, 8, 4, '#1C6E64'); R(c, 18, -44, 36, 8, 4, '#1C6E64'); }],
     celana: [104, 132, (c) => { poli(c, [[-46, -132], [46, -132], [52, 0], [8, 0], [0, -84], [-8, 0], [-52, 0]], '#3D5A80'); R(c, -48, -132, 96, 18, 4, '#2B4263'); L(c, [0, -114, 0, -86], 4, '#2B4263'); }],
@@ -93,5 +95,4 @@
   M.BARANG_CERITA = B;
   M.gambarBarangCerita = (c, nama, x, y, s = 1, rot = 0, t = 0) => { const b = B[nama]; if (!b || !b[2]) return; di(c, x, y, s, rot, () => b[2](c, t)); };
   B.keranjang[2] = (c) => A.keranjang(c, 0, -142, 1, () => 0);
-  if (typeof module === 'object' && module.exports) module.exports = { NAMA: Object.keys(B), UKURAN: Object.fromEntries(Object.entries(B).map(([n, b]) => [n, [b[0], b[1]]])) };
 })(typeof window !== 'undefined' ? window : globalThis);

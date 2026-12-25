@@ -210,7 +210,7 @@
     latar(c, q) {
       dinding(c, '#FBEDE4'); for (let i = 0; i < 9; i++) { const x = X0 + i * 200; c.beginPath(); c.moveTo(x, -300); c.lineTo(x + 200, -300); c.lineTo(x + 200, 330); c.quadraticCurveTo(x + 100, 460, x, 330); c.closePath(); c.fillStyle = i % 2 ? '#F7B7C3' : '#FFF9F2'; c.fill(); } for (let i = 0; i < 9; i++) { const x = X0 + i * 200, y = 356 + Math.sin(q.u * 1.6 + i) * 4; O(c, x, y, 20, 20, '#FFC93C'); L(c, [x, y + 16, x - 10, y + 80], 5, '#7DB83A'); L(c, [x, y + 16, x + 10, y + 84], 5, '#9CCB5A'); }
       // pelaminan
-      c.beginPath(); c.moveTo(330, 1480); c.lineTo(330, 860); c.quadraticCurveTo(330, 560, 640, 560); c.quadraticCurveTo(950, 560, 950, 860); c.lineTo(950, 1480); c.closePath(); c.fillStyle = '#F2D9DE'; c.fill(); c.lineWidth = 30; c.strokeStyle = '#E9B8C4'; c.stroke(); const r = M.acak(9); for (let i = 0; i < 34; i++) { const a = Math.PI + (i / 33) * Math.PI, x = 640 + Math.cos(a) * 312, y = 850 + Math.sin(a) * 292; O(c, x + (r() - 0.5) * 24, y + (r() - 0.5) * 24, 23, 23, ['#E63946', '#fff', '#F7A3AB', '#FFC93C'][i % 4]); } G.hati(c, 640, 760, 50, '#E63946'); lantai(c, '#E9D6C4', '#D6BFA8', 1490);
+      c.beginPath(); c.moveTo(330, 1480); c.lineTo(330, 860); c.quadraticCurveTo(330, 560, 640, 560); c.quadraticCurveTo(950, 560, 950, 860); c.lineTo(950, 1480); c.closePath(); c.fillStyle = '#F2D9DE'; c.fill(); c.lineWidth = 30; c.strokeStyle = '#E9B8C4'; c.stroke(); const r = M.acak(9); for (let i = 0; i < 34; i++) { const a = Math.PI + (i / 33) * Math.PI, x = 640 + Math.cos(a) * 312, y = 850 + Math.sin(a) * 292; O(c, x + (r() - 0.5) * 24, y + (r() - 0.5) * 24, 23, 23, ['#E63946', '#fff', '#F7A3AB', '#FFC93C'][i % 4]); } G.hati(c, 640, 730, 46, '#EFC2CC'); lantai(c, '#E9D6C4', '#D6BFA8', 1490);
     },
     perabot(c, q) { if (!q.pakai('meja') && !q.pakai('kotak')) return; R(c, 470, 1186, 900, 40, 8, '#fff'); poli(c, [[480, 1226], [1370, 1226], [1370, 1520], [480, 1520]], '#F7B7C3'); for (let i = 0; i < 9; i++) O(c, 520 + i * 100, 1228, 52, 30, i % 2 ? '#fff' : '#F2D9DE'); }
   };
@@ -243,5 +243,4 @@
     latar(c, q) { LATAR.pintu(c, q.u, q.buka('pintu') * 190); malamLuar(c, q, 540, 1100, 700); }
   };
   M.TEMPAT_UMUM = TP; M.ALAT_TEMPAT = { hujan, muat, teks };
-  if (typeof module === 'object' && module.exports) module.exports = { NAMA: Object.keys(TP), TITIK: Object.fromEntries(Object.entries(TP).map(([n, t]) => [n, t.titik])), TEMPAT: TP };
 })(typeof window !== 'undefined' ? window : globalThis);
