@@ -285,7 +285,7 @@ let STATUS = null, BERITA = null, ANTREAN = null, JOBS = null, segAktif = 'menun
 const simpanLokal = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, bacaLokal = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 // ---------- wadah: satu akun aktif, semua layar mengikuti akun ini
 let AKTIF = bacaLokal('akun') || 'satir';
-const IDE = { senter: { judul: '✍️ Ide cerita horor', ket: 'Kosongkan untuk ide yang belum pernah dipakai, atau tulis satu kejanggalan. Cerita sekitar 80 detik.', contoh: 'mis. Kasir minimarket yang tiap jam dua malam melayani pembeli yang sama' }, '3d': { judul: '✍️ Topik benda', ket: 'Kosongkan untuk topik yang belum pernah dipakai, atau tulis fakta tentang satu benda, hewan, atau bagian tubuh. Sekitar 40 detik.', contoh: 'mis. Kenapa es batu bunyi retak saat dituangi air' } };
+const IDE = { senter: { judul: '✍️ Ide cerita horor', ket: 'Kosongkan untuk ide yang belum pernah dipakai, atau tulis satu kejanggalan. Cerita sekitar 80 detik.', contoh: 'mis. Kasir minimarket yang tiap jam dua malam melayani pembeli yang sama' }, '3d': { judul: '✍️ Ide cerita keluarga', ket: 'Kosongkan untuk ide yang belum pernah dipakai, atau tulis satu kejadian lucu di rumah Karin. Cerita sekitar 80 detik.', contoh: 'mis. Bapak salah kirim pesan di grup RT' } };
 const profilVideo = (v) => (v && v.profil) || 'satir';
 /** gaya yang belum punya akun ikut ditampilkan di Setengah Sadar supaya tidak hilang dari pandangan */
 const milik = (p) => { p = p || 'satir'; return p === AKTIF || (AKTIF === 'satir' && !((STATUS || {}).akun || {})[p]); };
@@ -530,7 +530,7 @@ function tampilAntrean() {
 /** Video berita yang mengendap lebih dari 3 hari sejak dibuat: beritanya mulai basi. */
 function basi(v) { return (!v.profil || v.profil === 'satir') && v.sumber !== 'keseharian' && (v.status === 'menunggu' || v.status === 'antre') && Date.now() - Date.parse(v.dibuat) > 3 * 86400e3; }
 function tombolVideo(v) {
-  if (MENUNGGU.includes(v.status)) return `<div class="baris"><button class="tombol kecil hijau" onclick="aksi('${v.id}','setujui',this)">✅ Setujui</button>${['3d', 'satir_cerita'].includes(v.profil) ? '' : `<button class="tombol kecil" onclick="aksi('${v.id}','ulang',this)">🔁</button>`}<button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
+  if (MENUNGGU.includes(v.status)) return `<div class="baris"><button class="tombol kecil hijau" onclick="aksi('${v.id}','setujui',this)">✅ Setujui</button>${['3d', 'satir_cerita'].includes(v.profil) && !(v.profil === '3d' && v.film) ? '' : `<button class="tombol kecil" onclick="aksi('${v.id}','ulang',this)">🔁</button>`}<button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
   if (v.status === 'antre') return `<div class="baris dua"><button class="tombol kecil utama" onclick="aksi('${v.id}','post',this)">📤 Post</button><button class="tombol kecil" onclick="aksi('${v.id}','utamakan',this)">⭐</button><button class="tombol kecil" onclick="aksi('${v.id}','tahan',this)">✋ Tahan</button><button class="tombol kecil bahaya" onclick="aksi('${v.id}','hapus',this)">🗑</button></div>`;
   const h = v.hasilPosting || {};
   if (v.status === 'memposting') return '<div class="redup" style="margin-top:8px"><span class="muat"></span> sedang diposting…</div>';

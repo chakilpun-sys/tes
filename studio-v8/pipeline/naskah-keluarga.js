@@ -293,4 +293,11 @@ function bacaIde(topik, dipakai) {
 /** ide berikutnya untuk produksi: isinya ditempel ke topik supaya ikut tersimpan di riwayat pekerjaan */
 async function pilihTopik({ dipakai = [], tayang, log = console.log, buat } = {}) { const x = await K.pilihIde({ dipakai, tayang, log, buat }); return { ...x, ideId: x.id, judul: K.judulIde(x), ringkas: `${x.masalah}${x.kejutan ? ` Kejutan: ${x.kejutan}` : ''}` }; }
 
-module.exports = { buatNaskahKeluarga, pilihTopik, bacaIde, periksaMesin, bakuKerangka, bakuKalimat, bakuGambar, bakuJudul, terapkanPerbaikan, mintaKerangka, mintaDraf, mintaSunting, mintaPerbaiki, mintaGambar, mintaPerbaikiGambar, contohMutu, VERSI, MAKS_PANGGILAN, WATAK };
+/** dipanggil produksi bila topik kosong. Ide yang terpilih ikut disimpan: pekerjaan yang diulang memakai ide yang sama, bukan ide acak baru */
+async function siapkanIde(prof, dipakai = [], log = console.log, alat = {}) {
+  const jobId = String(alat.jobId || process.env.JOB_ID || '').replace(/[^\w-]/g, '_'), f = jobId ? path.join(alat.cache || path.join(AKAR, '.cache'), `keluarga-ide-${jobId}.json`) : '';
+  if (f) try { const t = JSON.parse(fs.readFileSync(f, 'utf8')); if (t.ideId && t.masalah) { log(`ide yang tadi dipakai lagi: ${t.judul}`); return t; } } catch { /* belum ada */ }
+  const t = await pilihTopik({ dipakai, log, buat: alat.buat, tayang: alat.tayang }); if (f) try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(t)); } catch { /* tidak apa */ } return t;
+}
+
+module.exports = { buatNaskahKeluarga, pilihTopik, siapkanIde, bacaIde, periksaMesin, bakuKerangka, bakuKalimat, bakuGambar, bakuJudul, terapkanPerbaikan, mintaKerangka, mintaDraf, mintaSunting, mintaPerbaiki, mintaGambar, mintaPerbaikiGambar, contohMutu, VERSI, MAKS_PANGGILAN, WATAK };

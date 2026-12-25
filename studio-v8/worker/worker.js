@@ -32,7 +32,7 @@ const SETELAN_BAWAAN = {
 // bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi dini hari, karena sore server Gemini gratis sering penuh (503). jamLama = bawaan sebelum 23 Des 2026
 const AKUN = {
   senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4 }, jamLama: 16, durasi: [45, 90] },
-  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5 }, jamLama: 17, durasi: [25, 62] }
+  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5 }, jamLama: 17, durasi: [25, 90] }
 };
 const AKUN_BAWAAN = { aktif: false, autopilot: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
 const labelAkun = (p) => (AKUN[p] ? `${AKUN[p].ikon} <b>${AKUN[p].nama}</b>\n` : p && p !== 'satir' ? '🧪 <b>Uji gaya</b>\n' : '😵 <b>Setengah Sadar</b>\n'); // satu bot untuk semua akun: tiap pesan menyebut akunnya
@@ -207,20 +207,20 @@ async function riwayatVisual(env) {
   const hit = (arr) => arr.reduce((o, k) => ({ ...o, [k]: (o[k] || 0) + 1 }), {});
   return { video: vs.length, templat: hit(vs.flatMap((v) => vis(v).templat || [])), latar: hit(vs.flatMap((v) => vis(v).latar || [])), kostum: hit(vs.flatMap((v) => vis(v).kostum || [])), hook: vs.slice(0, 1).map((v) => (vis(v).templat || [])[0]).filter(Boolean) };
 }
-async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumber = 'berita') {
+async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumber = 'berita', lain = {}) { // lain = { ganti: id video yang digantikan, ideId, setelan } (revisi cerita keluarga)
   // GitHub hanya menampung satu produksi berjalan + satu menunggu; yang ketiga membatalkan yang menunggu tanpa kabar. Jadi ditolak di sini dengan pesan jelas.
   if ((await jumlahJobJalan(env)) >= 2) throw new Error('Masih ada 2 produksi berjalan. Tunggu salah satunya selesai (±10-25 menit), lalu coba lagi.');
   const s = await setelan(env);
   const job = 'j' + Date.now().toString(36);
   const t = { judul: String(topik.judul || '').slice(0, 300), ringkas: String(topik.ringkas || '').slice(0, 600), cuplikan: (topik.cuplikan || []).slice(0, 4), link: topik.link || '', kunci: topik.kunci || '' };
-  profil = profil || 'satir';
+  profil = profil || 'satir'; if (lain.ideId) t.ideId = String(lain.ideId).slice(0, 120);
   const keseharian = sumber === 'keseharian' && profil === 'satir';
   if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
   if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
-  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), ...(AKUN[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
+  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []) } : {}), ...(AKUN[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek, ...(lain.setelan || {}) };
   // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
-  await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
+  await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, ...(lain.ganti ? { ganti: lain.ganti } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
   try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) }); }
   catch (e) { await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'gagal', persen: 0, pesan: 'Gagal memicu mesin: ' + String(e.message).slice(0, 200), mulai: Date.now(), diubah: Date.now() }, 7 * 86400); throw e; }
@@ -303,9 +303,27 @@ async function bersihGudang(env) {
   return hapusFile;
 }
 
+/**
+ * Revisi cerita keluarga (mesin film). Naskah otomatis: ditulis ulang dari ide yang sama. Naskah jadi dari berkas: suara dan gambarnya dibuat ulang.
+ * Video lama TIDAK disentuh; baru dihapus oleh terimaLapor sesudah penggantinya benar-benar jadi.
+ */
+async function ulangFilm(env, v, asal) {
+  if (['terposting', 'memposting', 'dihapus'].includes(v.status)) throw new Error('Video ini sudah tidak bisa direvisi.');
+  const j = v.revisi && (await kvGet(env, 'job:' + v.revisi)); if (j && !['selesai', 'gagal'].includes(j.tahap) && Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3) throw new Error('Versi baru video ini sedang dibuat. Tunggu selesai dulu.');
+  const berkas = /^contoh\/[\w.-]+\.json$/.test(v.naskahFile || '') ? v.naskahFile : '', tp = v.topik || {};
+  const job = await mulaiProduksi(env, { judul: tp.judul || v.judul, ringkas: tp.ringkas || '' }, asal, '3d', 'berita', { ganti: v.id, ideId: v.ideId || tp.ideId, setelan: berkas ? { naskahFile: berkas } : { ulangDari: String(v.judul || '').slice(0, 120) } });
+  v.revisi = job; await kvPut(env, 'video:' + v.id, v); return { v, job };
+}
+/** pengganti sudah jadi: video lama yang belum tayang dihapus */
+async function gantiVideoLama(env, id, baru) {
+  const v = await kvGet(env, 'video:' + id); if (!v || v.id === baru || ['terposting', 'memposting', 'gagal_posting', 'dihapus'].includes(v.status)) return;
+  v.status = 'dihapus'; v.digantiOleh = baru; await hapusBerkas(env, v.aset); await simpanVideo(env, v);
+}
+
 async function aksiVideo(env, id, aksi, asal = 'studio') {
   const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan: ' + id);
   if (['setujui', 'utamakan', 'post'].includes(aksi)) await wajibPunyaAkun(env, v, aksi !== 'post');
+  if (aksi === 'ulang' && v.profil === '3d' && v.film) return ulangFilm(env, v, asal);
   if (aksi === 'ulang' && ['3d', 'satir_cerita'].includes(v.profil)) throw new Error('Revisi otomatis untuk cerita ini belum siap. Tulis perbaikannya di chat Claude.'); // penulis lamanya akan membuat video yang sama sekali lain
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
@@ -483,6 +501,7 @@ async function terimaLapor(env, d) {
         else alasan = cek.alasan, await kabar(`⚠️ ${ak.ikon} <b>${ak.nama}: tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nTonton videonya, lalu tekan Terima kalau menurutmu layak.`);
       }
     } else if (d.video.ideId) { const kh = await kvGet(env, 'khDipakai', []); if (!kh.includes(d.video.ideId)) { kh.push(d.video.ideId); await kvPut(env, 'khDipakai', kh.slice(-200)); } }
+    if (j.ganti) await gantiVideoLama(env, j.ganti, d.video.id);
     if (d.bot) { await kvPut(env, 'job:' + d.job, j, 7 * 86400); const v = await kvGet(env, 'video:' + d.video.id); return { status: v.status, alasan, stok: hitungStok(await semuaVideo(env), profilDari(v)) }; }
   }
   await kvPut(env, 'job:' + d.job, j, 7 * 86400);
@@ -573,7 +592,7 @@ async function terimaTelegram(req, env, p) {
       await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: beres ? 'Beres, tercatat di TikTok' : 'Kembali jadi belum' });
       await tg(env, 'editMessageReplyMarkup', { chat_id: pesan.chat.id, message_id: pesan.message_id, reply_markup: { inline_keyboard: [...lain, [beres ? { text: '✅ Beres di TikTok (ketuk untuk batal)', callback_data: 't:tiktokbatal:' + id } : { text: '☑️ Sudah diunggah ke TikTok', callback_data: 't:tiktok:' + id }]] } });
     } else if (aksi === 'jelek') { await aksiVideo(env, id, 'hapus', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Dihapus' }); await ubah('👎 Dinilai jelek, video dihapus.'); }
-    else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah('🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ' + (r.job || '-')); }
+    else if (aksi === 'revisi') { const r = await aksiVideo(env, id, 'ulang', 'telegram'); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Revisi dimulai' }); await ubah((r.v && r.v.status !== 'dihapus' ? '🔁 Revisi: versi baru sedang dibuat (±20 menit). Video ini tetap ada di studio sampai versi barunya jadi. Job ' : '🔁 Revisi: video ini dihapus, naskah & video baru sedang dibuat (±5 menit). Job ') + (r.job || '-')); }
     else if (aksi === 'terima') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
       const pv = profilDari(v); if (pv === 'satir' || AKUN[pv]) { // Terima = masuk Siap tayang, juga bila akunnya masih mati (tayangnya menunggu akun dinyalakan)
