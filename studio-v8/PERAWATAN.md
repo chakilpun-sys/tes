@@ -127,7 +127,7 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Logo di kanan atas = ganti akun. Semua layar mengikuti `AKTIF` (tersimpan di HP). Akun baru yang ditambahkan di `AKUN` (Worker) otomatis muncul; teks kotak idenya di `IDE`, warnanya `body[data-akun=...]{--aksen}` di `ui/index.html`.
 - Menu: Buat, Antrean (Proses, Menunggu, Siap tayang, Terposting), Setelan. Alamat lama `?tab=proses` tetap jalan.
 - "Menunggu" akun selain Satir memuat status `uji_gaya` dan `gaya_diterima` juga. Gaya tanpa akun (Sketsa) tampil prosesnya di Setengah Sadar, videonya hanya di Telegram.
-- Paling banyak 3 produksi berjalan atau menunggu untuk semua akun (`jumlahJobJalan`); yang keempat ditolak dengan pesan. Bergantung pada `queue: max` di workflow produksi: tanpa itu GitHub membatalkan yang ketiga diam-diam, dan batasnya harus kembali 2.
+- Paling banyak 2 produksi sekaligus untuk semua akun (`jumlahJobJalan`); yang ketiga ditolak dengan pesan, karena GitHub akan membatalkannya diam-diam.
 - Facebook selalu tayang publik. Untuk uji tertutup: privasi YouTube = Pribadi dan matikan Facebook di Platform akun itu.
 - Uji layar: `node uji-worker/layar.js /tmp/layar` (Chrome ukuran HP + Worker sungguhan di memori).
 - Angka penonton (v8.18.0): `/api/angka?profil=` dibaca saat Terposting dibuka, disimpan 3 jam di KV `angka:<profil>`, tidak memakai cron. Gagal = angka lama tetap dipakai, dicoba lagi setelah 10 menit. Hanya YouTube; Facebook belum (tokennya di GitHub, bukan di Worker).
