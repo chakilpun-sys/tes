@@ -3,6 +3,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node banding2.mjs` : ribuan langkah simulasi Satir, lama vs baru harus "beda 0".
 - `node banding3.mjs` : tiga akun menjalani 50 hari yang sama dengan Worker sebelum dan sesudah perubahan (semua permintaan, pesan bot, dan isi KV harus sama, ±25 detik). Pembandingnya `LAMA=/jalur/worker.js`, bukan yang di `main`.
 - `node kejar.mjs` : sakelar Kejar stok (satu video tambahan bila stok di bawah target) dan batas-batasnya.
+- `node seri-tanggal.mjs` : sakelar Seri bertanggal (daftar di repo privat, episode dibuat 3 hari sebelum tayang, gagal, daftar rusak, dihapus/ditahan, Lebaran bergeser). `node seri-pipeline.js` : bagian pipelinenya, termasuk memastikan judul dan isi episode tidak tercetak di catatan Actions; `BAHAN_KELUARGA=<folder>` sekalian menjalankan penulisnya. `node simulasi-seri.mjs` : seri 30 hari penuh dalam 19 keadaan (±1 menit); `node simulasi-seri.mjs g25 rinci` = apa yang tayang tiap malam.
 - `node lepas.mjs` : Posting harian mati + Autopilot menyala = stok ditabung, tidak tayang; setelan lama tetap berperilaku seperti dulu.
 - `node wadah.mjs` : Satir cerita di akun Satir dari jadi sampai tayang, dan uji silang: tiap produk hanya memakai token dan halaman akunnya. Juga memastikan `produk/daftar.js`, `pipeline/akun.js`, dan Worker sepakat.
 - `node sorot.mjs`, `node oauth.mjs`, `node auto.mjs` : akun terpisah, sambungan YouTube, autopilot akun.
