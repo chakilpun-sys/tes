@@ -668,6 +668,7 @@ function gambarSetelanAkun() {
     + bagian('📤 Platform', `
       <div class="sakelar"><div><b>YouTube Shorts</b><div class="redup">otomatis</div></div><input type="checkbox" data-a="youtube"${cek(s.platform.youtube)}></div>
       <div class="sakelar"><div><b>Facebook Reels</b><div class="redup">otomatis, selalu tayang publik</div></div><input type="checkbox" data-a="facebook"${cek(s.platform.facebook)}></div>
+      <div class="sakelar"><div><b>TikTok</b><div class="redup">video dan caption dikirim ke Telegram, kamu yang mengunggah</div></div><input type="checkbox" data-a="tiktok"${cek(s.platform.tiktok)}></div>
       <label class="f" style="margin:12px 0 0"><span>Privasi YouTube</span><select data-a="privasiYoutube">${pil(s.privasiYoutube)}</select></label>
       <div class="redup" style="margin-top:10px">Untuk uji yang tidak dilihat orang: pilih Pribadi dan matikan Facebook.</div>`)
     + `<div class="baris" style="margin-top:14px"><button class="tombol utama" id="bSimpanAkun">💾 Simpan setelan</button></div>`;
@@ -678,7 +679,7 @@ async function simpanAkun(p) {
   if (n('aktif').checked && !a.youtube && n('youtube').checked) return toast('Hubungkan YouTube ' + a.nama + ' dulu (bagian Sambungan)', 3500);
   if (n('aktif').checked && !n('youtube').checked && !n('facebook').checked) return toast('Pilih minimal satu platform', 3500);
   b.disabled = true;
-  try { await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ aktif: n('aktif').checked, autopilot: n('autopilot').checked, kejar: n('kejar').checked, jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value, ...(n('porsiSeries') ? { porsiSeries: +n('porsiSeries').value } : {}), platform: { youtube: n('youtube').checked, facebook: n('facebook').checked } }) }); KOTOR = false; toast('💾 ' + a.nama + ' tersimpan'); await muatStatus(); } catch (e) { toast('❌ ' + e.message, 4000); } finally { b.disabled = false; }
+  try { await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ aktif: n('aktif').checked, autopilot: n('autopilot').checked, kejar: n('kejar').checked, jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value, ...(n('porsiSeries') ? { porsiSeries: +n('porsiSeries').value } : {}), platform: { youtube: n('youtube').checked, facebook: n('facebook').checked, tiktok: n('tiktok').checked } }) }); KOTOR = false; toast('💾 ' + a.nama + ' tersimpan'); await muatStatus(); } catch (e) { toast('❌ ' + e.message, 4000); } finally { b.disabled = false; }
 }
 $('#t-setelan').addEventListener('input', () => { KOTOR = true; }); $('#t-setelan').addEventListener('change', () => { KOTOR = true; });
 $('#bSimpan').onclick = async () => {
