@@ -82,4 +82,10 @@ function perkiraanTayang({ jamPosting = 19, antre = 0, kini = Date.now(), jeda =
   return teksHari(h + (jam >= jamPosting ? 1 : 0) + Math.max(0, Math.floor(Number(antre) || 0)));
 }
 
-module.exports = { aktif, rincian, meta, perkiraanTayang, HIJRIAH };
+const KUNCI_TANGGAL = ['tayangTanggal', 'tayangManual', 'tayangIkut'];
+/** Tanda tanggal tayang dari sumber pertama yang punya: topik (pilihan pemilik, dibawa tombol Revisi), naskah, stok cerita. Satu sumber utuh, tidak dicampur. */
+function tanggalTayang(...asal) {
+  const x = asal.find((o) => o && KUNCI_TANGGAL.some((k) => o[k])) || {}; return Object.fromEntries(KUNCI_TANGGAL.filter((k) => x[k]).map((k) => [k, x[k]]));
+}
+
+module.exports = { aktif, rincian, meta, perkiraanTayang, tanggalTayang, HIJRIAH };

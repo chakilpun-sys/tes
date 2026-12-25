@@ -5,5 +5,5 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node ide.js` : pemilih ide.
 - `node darurat-*.mjs` : keadaan darurat (GitHub, Telegram, KV, YouTube mati), memakai `tiruan.mjs`; tidak butuh `lama.mjs`. Menguji Worker lain: `WORKER=/jalur/worker.js node darurat-posting.mjs`.
 - `node awal.js` : layar pembuka (cepat, lambat, putus, macet); `layar.js` : seluruh menu studio.
-- `node series.mjs` : giliran solo/series Sorot Misteri, simpanan naskah series, penahanan, gagal dan revisi, Porsi series. `node musim-antrean.mjs` : antrean musiman ketiga akun.
+- `node series.mjs` : giliran solo/series Sorot Misteri, simpanan naskah series, penahanan, gagal dan revisi, Porsi series. `node musim-antrean.mjs` : antrean musiman ketiga akun. `node tanggal-tayang.mjs` : tanggal tayang, tekan Post, geser Lebaran.
 - `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.

@@ -98,6 +98,13 @@ Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Developm
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
 
+## Tanggal tayang (ketiga akun)
+- Di naskah (JSON film atau stok cerita): `"tayangTanggal": "2027-02-08"` (WIB) = hanya tayang hari itu, didahulukan dari yang lain, tidak dihitung stok. `"tayangManual": true` = hanya lewat tombol Post, pada harinya diingatkan sekali. `"tayangIkut": "lebaran"` = ikut setelan geser satu hari. Tanpa ketiganya, semua seperti biasa.
+- Di HP: Antrean, ketuk 📆 di kartu video. Kotak "🌙 Hari Lebaran bergeser?" muncul selama ada video seri Lebaran; satu setelan untuk semua akun, hilang sendiri sesudah 120 hari.
+- Tanggalnya lewat: kembali ke Menunggu dan dikabari sekali (mulai 07.00). Yang ditekan manual diberi kelonggaran 3 hari. Yang belum diterima pada harinya diingatkan sekali.
+- Post manual untuk video lain tidak menghilangkan video yang tanggalnya hari itu: hari itu tayang dua.
+- Isi tanggal sebelum digeser. Contoh perkiraan Lebaran 10 Maret 2027: H-30 = 8 Februari, H-1 = 9 Maret, minta maaf = 10 Maret dengan `tayangManual`.
+
 ## Autopilot akun selain Satir (Worker v8.16.0)
 - Setelan > kartu akun: Akun aktif, Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Autopilot butuh akun aktif.
 - Alur: jam produksi (Senter 04.00, 3D 05.00; sore server Gemini gratis sering penuh) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.
