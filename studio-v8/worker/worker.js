@@ -32,7 +32,7 @@ const SETELAN_BAWAAN = {
 // bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi dini hari, karena sore server Gemini gratis sering penuh (503). jamLama = bawaan sebelum 23 Des 2026
 const AKUN = {
   senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50 }, jamLama: 16, durasi: [45, 90] },
-  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5 }, jamLama: 17, durasi: [25, 62] }
+  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5 }, jamLama: 17, durasi: [25, 90] }
 };
 const AKUN_BAWAAN = { aktif: false, autopilot: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
 const labelAkun = (p) => (AKUN[p] ? `${AKUN[p].ikon} <b>${AKUN[p].nama}</b>\n` : p && p !== 'satir' ? '🧪 <b>Uji gaya</b>\n' : '😵 <b>Setengah Sadar</b>\n'); // satu bot untuk semua akun: tiap pesan menyebut akunnya
