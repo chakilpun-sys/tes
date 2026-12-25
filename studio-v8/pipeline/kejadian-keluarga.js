@@ -13,9 +13,9 @@ const kecil = (s) => String(s || '').toLowerCase();
 // ------------------------------------------------------------------ sungguh terjadi atau cuma disebut
 /** kata tepat sebelum kejadiannya yang berarti kejadiannya belum atau tidak terjadi */
 const BELUM = /\b(nggak|gak|tidak|belum|jangan|bukan|tanpa|kalau|biar|supaya|mau|pengin|ingin|harus|disuruh|suruh|minta|batal|lupa|boleh|bisa|bakal|siap|rencana|jadwal|takut|dilarang|berhenti|selesai|habis|waktunya|jatah|manggil|memanggil|nunggu|menunggu|ajak|diajak|musim|jas|payung|biasanya|untuk|buat|kamar|tempat|jam|meja|ruang|cara|lomba|hobi|kapan|soal|tentang|tukang|katanya|kata|uang|kue|rahasia|daftar|balik|awan|menuduh|nuduh|nyangka|menyangka|dikira|mengira|ngira|kirain|pikir|mikir)\b(\s+(\w+|\w+-\w+)){0,1}\s*$/;
-/** cocok = hasil regex, atau null bila kejadiannya cuma dibicarakan */
-function terjadi(teks, r) {
-  const t = kecil(teks), g = new RegExp(r.source, 'g'); let m; while ((m = g.exec(t))) { const depan = t.slice(0, m.index).split(/[,.?!]/).pop(); if (!BELUM.test(depan)) return m; if (!m[0]) g.lastIndex++; } return null;
+/** cocok = hasil regex, atau null bila kejadiannya cuma dibicarakan; tetap = kata depan yang tidak membatalkannya ("kamar bocor") */
+function terjadi(teks, r, tetap) {
+  const t = kecil(teks), g = new RegExp(r.source, 'g'); let m; while ((m = g.exec(t))) { const depan = t.slice(0, m.index).split(/[,.?!]/).pop(); const b = BELUM.exec(depan); if (!b || (tetap && tetap.test(b[0]))) return m; if (!m[0]) g.lastIndex++; } return null;
 }
 /** nama orang terakhir yang disebut sebelum kata kerjanya = pelakunya; kata kerja pasif (di-) tidak punya pelaku yang pasti */
 const NAMA = [[/\bbapak\b/g, 'bapak'], [/\bibu\b/g, 'ibu'], [/\bkarin\b/g, 'karin'], [/\badik\b/g, 'adik'], [/\bnenek\b/g, 'nenek'], [/\bkakek\b/g, 'kakek'], [/\bbu rt\b/g, 'burt'], [/\bbu guru\b/g, 'buguru'], [/\bbu warung\b/g, 'warung'], [/\bkurir\b/g, 'kurir'], [/\bkucing\b/g, 'kucing']];
@@ -38,7 +38,7 @@ const KEADAAN = {
   berantakan: { guna: 'ruangan berantakan: barang berserakan di lantai', kata: /\b(berantakan|acak-acakan|berserakan|diberantakin|kapal pecah)\b/, jadi: { keadaan: 'berantakan' }, bisa: (t) => t !== 'pasar' && t !== 'warung', setempat: 1, tampak: (v) => v.keadaan === 'berantakan' || v.s === 'tabur', henti: /\b(beres|beres-beres|rapi|dirapikan|dirapiin|bersih)\b/ },
   agustusan: { guna: 'suasana tujuh belasan: bendera dan tali segitiga di halaman, teras, jalan, warung, pos ronda', kata: /\b(tujuh belasan|tujuhbelasan|agustusan)\b/, jadi: { keadaan: 'tujuhbelasan' }, bisa: (t) => B.KEADAAN.tujuhbelasan(t), tampak: (v) => v.keadaan === 'tujuhbelasan', henti: /$^/ },
   /* yang di bawah ini satu kejadian, bukan suasana yang berlanjut */
-  bocor: { guna: 'atap bocor, air menetes dari plafon ke lantai atau ke ember', sekali: 1, kata: /\b(bocor|netes|menetes|tetesan\w*|rembes|merembes)\b/, tampak: (v) => ['bocor', 'atas_lemari'].includes(v.s), tampil: (k, x) => (['dapur', 'ruangtamu', 'kamar', 'kamarbapak'].includes(k.tempat) ? { bidikan: 'bocor', ...x } : null), orang: 2 },
+  bocor: { tetap: /^(kamar|ruang)/, guna: 'atap bocor, air menetes dari plafon ke lantai atau ke ember', sekali: 1, kata: /\b(bocor|netes|menetes|tetesan\w*|rembes|merembes)\b/, tampak: (v) => ['bocor', 'atas_lemari'].includes(v.s), tampil: (k, x) => (['dapur', 'ruangtamu', 'kamar', 'kamarbapak'].includes(k.tempat) ? { bidikan: 'bocor', ...x } : null), orang: 2 },
   ataslemari: { hanyaDi: ['kamar', 'kamarbapak'], guna: 'selimut basah (atau barang lain) di atas lemari, ujungnya menjuntai dan menetes', sekali: 1, kata: /\b(atas lemari\w*|puncakku|atasku|atas kepalaku)\b/, tampak: (v) => v.s === 'atas_lemari', tampil: (k, x) => (['kamar', 'kamarbapak'].includes(k.tempat) ? { bidikan: 'atas_lemari', ...(/sarung/.test(kecil(k.teks)) ? { barang: 'sarung' } : {}), ...(x.a && ['karin', 'adik'].includes(x.a.siapa) ? {} : { a: x.a }) } : null), orang: 1 },
   gosong: { guna: 'masakan gosong berasap hitam di kompor', sekali: 1, kata: /\b(gosong|hangus)\b/, tampak: (v) => v.s === 'masak' && v.q.gosong, tampil: (k, x) => (k.tempat === 'dapur' && x.a ? { bidikan: 'masak', gosong: true, a: dewasa(x.a) } : null), orang: 1 },
   pecah: { guna: 'piring atau gelas pecah berkeping-keping', sekali: 1, kata: /\b(pecah|pecahan\w*)\b(?! rekor)/, tampak: (v) => v.b.has('pecahan'), tampil: () => ({ bidikan: 'barang', barang: 'pecahan' }) }
@@ -110,7 +110,7 @@ const GANTI_HARI = /\b(besok(nya)?|paginya|lusanya|esoknya|minggu depan|hari ber
 function alur(kal, musim = '') {
   let c = '', kd = '', tpt = '', kering = false; return kal.map((k) => {
     const t = kecil(k.teks); if (GANTI_HARI.test(t) && !k.siapa) { c = ''; kd = ''; } if (!k.siapa) {
-      if (/\b(reda|hujan(nya)? (sudah )?berhenti|berhenti hujan|cerah|terang lagi|nggak hujan|padahal kemarau)\b/.test(t)) kering = true; if (!kering && !c && terjadi(t, KEADAAN.bocor.kata) && /\b(atap|plafon|kamar|dapur|ruang|genteng|langit-langit)/.test(t)) c = 'hujan'; /* atap bocor berarti di luar sedang hujan, sampai ceritanya bilang berhenti */
+      if (/\b(reda|hujan(nya)? (sudah )?berhenti|berhenti hujan|cerah|terang lagi|nggak hujan|padahal kemarau)\b/.test(t)) kering = true; if (!kering && !c && terjadi(t, KEADAAN.bocor.kata, KEADAAN.bocor.tetap) && /\b(atap|plafon|kamar|dapur|ruang|genteng|langit-langit)/.test(t)) c = 'hujan'; /* atap bocor berarti di luar sedang hujan, sampai ceritanya bilang berhenti */
       if (terjadi(t, KEADAAN.cerah.kata)) c = ''; for (const [, K] of Object.entries(KEADAAN)) if (!K.sekali && ((c && K.jadi.cuaca === c) || (kd && K.jadi.keadaan === kd)) && K.henti.test(t)) { if (K.jadi.cuaca) c = ''; else kd = ''; }
       for (const n of ['mendung', 'gerimis', 'hujan', 'petir']) if (terjadi(t, KEADAAN[n].kata) && !KEADAAN[n].henti.test(t)) c = n === 'mendung' && HUJAN.includes(c) ? c : n === 'hujan' && c === 'petir' ? c : n;
       for (const n of ['matilampu', 'berantakan', 'agustusan']) if (terjadi(t, KEADAAN[n].kata) && !(n === 'matilampu' && /langit/.test(t)) && !(n === 'berantakan' && KEADAAN[n].henti.test(t))) { kd = KEADAAN[n].jadi.keadaan; tpt = k.tempat; }
@@ -126,7 +126,7 @@ const waktuKata = (teks) => { const t = kecil(teks).replace(/^(terus|habis itu|n
 // ------------------------------------------------------------------ pemeriksa
 /** kejadian yang disebut satu kalimat pencerita: [{ jenis:'keadaan'|'perbuatan', id, kata, siapa }] */
 function sebut(k) {
-  if (!k || k.siapa) return []; const L = []; for (const [id, K] of Object.entries(KEADAAN)) { if (K.hanyaDi && !K.hanyaDi.includes(k.tempat)) continue; const m = terjadi(k.teks, K.kata); if (m && !(K.henti && K.henti.test(kecil(k.teks)))) L.push({ jenis: 'keadaan', id, kata: m[0].trim() }); }
+  if (!k || k.siapa) return []; const L = []; for (const [id, K] of Object.entries(KEADAAN)) { if (K.hanyaDi && !K.hanyaDi.includes(k.tempat)) continue; const m = terjadi(k.teks, K.kata, K.tetap); if (m && !(K.henti && K.henti.test(kecil(k.teks)))) L.push({ jenis: 'keadaan', id, kata: m[0].trim() }); }
   if (L.some((x) => x.id === 'petir') || L.some((x) => x.id === 'hujan')) for (const id of ['mendung', 'gerimis']) { const i = L.findIndex((x) => x.id === id); if (i >= 0) L.splice(i, 1); }
   if (L.some((x) => ['petir', 'mendung', 'hujan'].includes(x.id)) && !/lampu|listrik/.test(kecil(k.teks))) { const i = L.findIndex((x) => x.id === 'matilampu'); if (i >= 0) L.splice(i, 1); } /* langit gelap gulita bukan mati lampu */
   if (L.some((x) => x.id === 'petir')) { const i = L.findIndex((x) => x.id === 'hujan'); if (i >= 0) L.splice(i, 1); }
