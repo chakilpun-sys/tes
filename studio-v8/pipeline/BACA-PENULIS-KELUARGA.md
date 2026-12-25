@@ -29,7 +29,7 @@ Lancar = 4 panggilan teks, paling banyak 7. Hasil tiap tahap disimpan di `.cache
 Satu baris `I(...)` di `ide-keluarga.js` (keterangan kolom di kepala berkas). Lalu `node -e "console.log(require('./pipeline/ide-keluarga').periksaBank())"` harus `[]`. Ide yang episodenya dibuat dengan tangan: tulis id-nya di daftar di bawah `LAMA`.
 
 ## Menambah bidikan, tempat, barang
-- Bidikan: `bid({...})` di `bidikan-keluarga.js`. Isi `ket` dibaca AI, jadi tulis kapan dipakai.
+- Bidikan: `bid({...})` di `bidikan-keluarga.js`. Isi `guna` dibaca AI, jadi tulis kapan dipakai. `isi_kulkas` juga bisa memperlihatkan barang kecil di raknya (`"barang": "garam", "jumlah": 2`).
 - Tempat: satu entri `TEMPAT` (pusat, sisi, pintu, lewat, sorot, duduk, luas) + `RINTANG`; semua bidikan umum langsung berlaku. Sekarang 13 tempat (kamar mandi, pos ronda, rumah Nenek, dan pasar sudah masuk). Ide yang tempatnya belum ada otomatis ditahan sampai entrinya diisi.
 - Barang: nama di `BARANG`/`PEGANG`/`BAWA`, ukuran di `UKUR`, kata pemicunya di `KATA_BENDA`; hapus dari `TAK_BISA` bila gambarnya sudah ada.
 - Sesudahnya wajib: `node alat/periksa-bidikan.js` (semua bidikan x semua pencerita, harus 0 masalah) dan LIHAT gambarnya: `node alat/lembar-bidikan.js <folder> "tempat"`. Keduanya butuh `MODUL3D`.
