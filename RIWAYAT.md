@@ -1317,3 +1317,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Video malam ini** sudah dikirim ulang ke bot (run 51816272178), tanpa memposting apa pun.
 - **Uji**: auto 64, sorot, kirim-tiktok, layar 66, 20 berkas uji lain lolos; Satir beda 0 dari 3.106 langkah. Cara kembali: `git revert` commit ini.
 - **Keputusan pemilik lain**: `HOOK_SECRET` buatan sendiri, jadi tidak perlu diganti. Gaya 4: "kamu atur saja setelah 3 gaya dan mesin stabil".
+
+## 25 Des 2026 23.54 WIB — Paket Lebaran 1-3 digabung, episode 7 diperiksa (cabang kerja)
+- **Episode 7 Karin** (run 51782740691, 78,6 dtk) terkirim ke bot 19.49. Gambar pada waktu suara asli dilihat, rapi; tembus 0; singkron 116/142 kata cocok; tidak ada kata terpotong. Pemeriksa jeda menandai enam titik untuk didengar pemilik (0:16, 0:18, 0:28, 0:37, 0:46, 1:02). Belum dinilai pemilik.
+- **Paket Lebaran 1-3** (`kerja/tempat` 9ec67e5): pencerita kaleng biskuit dan toples, 38 barang, 22 gerak termasuk minta maaf dan salaman, dandanan. Kerudung dan peci bawaannya mati. Karin mencium tangan Adik masih menembus (8 susunan), jangan dipakai.
+- **Pembantu** berhenti 19.27-23.40 karena batas sesi, sekarang jalan lagi. Jadwal penjaga 25 Des sudah dihapus.
+- **Perlu pemilik (sebelum 5 Jan)**: di video Lebaran, Ibu berkerudung dan Bapak berpeci atau tidak?

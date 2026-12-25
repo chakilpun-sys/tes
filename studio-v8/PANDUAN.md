@@ -66,7 +66,7 @@ Bot mengirim “📤 Tayang di …” untuk setiap akun, beserta videonya. Pesan
 4. Tekan “☑️ Sudah diunggah ke TikTok”.
 
 ### Malam, sesudah jam 21.15
-Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap akun yang aktif. ✅ berarti berhasil, ❌ berarti gagal, ⏭ berarti memang dilewati.
+Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap akun yang aktif. ✅ berarti berhasil, ❌ berarti gagal, ⏭ berarti memang dilewati. Untuk TikTok, langkahnya sama seperti di atas, tapi pakai akun TikTok yang disebut di pesannya.
 
 **Tanda studio masih hidup:** tiap jam 06.00 ada pesan dari Setengah Sadar (selama “Produksi otomatis” atau “🤖 Autopilot”-nya menyala). Kalau seharian tidak ada pesan sama sekali, baca [Bot diam seharian](#bot-diam-seharian).
 
