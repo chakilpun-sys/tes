@@ -18,8 +18,9 @@ on:
 permissions:
   contents: read
 
+# Satu antrean per VIDEO. Dulu semua video satu antrean, dan GitHub hanya menampung satu yang menunggu: tiga akun yang tayang di jam sama = satu posting dibatalkan diam-diam.
 concurrency:
-  group: studio-v8-posting
+  group: studio-v8-posting-${{ inputs.video_id }}
   cancel-in-progress: false
 
 jobs:
