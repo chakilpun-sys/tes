@@ -28,8 +28,8 @@ export class Rok {
     this.alasGeser = 0;
   }
   /** sendi = [{ S, E, H }, { S, E, H }] (kanan, kiri) dan M = letak badan, semuanya di ruang tokoh */
-  atur(sendi, M) {
-    const { A, F, N, D, E, nb, nr, baw } = this, [k1, , kr] = this.kaki, inv = M.clone().invert(), sd = sendi.map((q) => ({ S: q.S.clone().applyMatrix4(inv), E: q.E.clone().applyMatrix4(inv), H: q.H.clone().applyMatrix4(inv) }));
+  atur(sendi, M, lentur = 0) {
+    const A = lentur > 0.01 ? this.lenturkan(lentur) : this.A, { F, N, D, E, nb, nr, baw } = this, [k1, , kr] = this.kaki, inv = M.clone().invert(), sd = sendi.map((q) => ({ S: q.S.clone().applyMatrix4(inv), E: q.E.clone().applyMatrix4(inv), H: q.H.clone().applyMatrix4(inv) }));
     F.set(A);
     // (1) ikut paha: tiap lajur kain berjalan dari pinggang dengan panjang tetap: searah paha sampai lewat lutut, lalu jatuh
     const arah = sd.map((q) => { const d = q.E.clone().sub(q.S).normalize(), th = Math.acos(kl(-d.y, -1, 1)); return { d, e: d.z > -0.1 ? ha((th - 0.3) / 0.55) : 0 }; }), maju = Math.min(...sd.map((q) => (q.H.z - q.S.z) / k1)), dua = Math.min(arah[0].e, arah[1].e) * ha((maju - 0.5) / 0.35) /* kain belakang ikut terlipat hanya bila kaki terjulur (duduk); jongkok: jatuh di belakang tumit */, berat = Math.max(arah[0].e, arah[1].e), jatuh = BAWAH.clone().transformDirection(inv), P = V(0, 0, 0), L = V(0, 0, 0);
@@ -50,6 +50,8 @@ export class Rok {
     for (let j = 0; j < nb; j++) for (let c = 0; c < 3; c++) F[(nr * nb + j) * 3 + c] = F[j * 3 + c]; // sambungan belakang
     const g = this.baju.geometry; g.attributes.position.array.set(F); g.attributes.position.needsUpdate = true; this.normal(F, g.attributes.normal.array); g.attributes.normal.needsUpdate = true; g.boundingSphere = null; if (this.alas) this.aturAlas();
   }
+  /** duduk sambil menunduk dalam: pinggulnya tetap di kursi, yang condong punggungnya (sudut c, radian). Dipakai gerak minta maaf dan salaman; tanpa itu bentuknya persis seperti biasa */
+  lenturkan(c) { const A = this.A, B = this.B || (this.B = new Float32Array(A.length)); for (let q = 0; q < A.length; q += 3) { const y = A[q + 1], z = A[q + 2], g = c * (1 - ha((y + 0.02) / 0.28)); B[q] = A[q]; B[q + 1] = y * Math.cos(g) + z * Math.sin(g); B[q + 2] = z * Math.cos(g) - y * Math.sin(g); } return B; }
   /** arah luar tiap titik kain, dihitung melingkar supaya tidak ada garis sambungan */
   normal(P, N) {
     const { nb, nr } = this; for (let i = 0; i <= nr; i++) { const ii = i % nr, l = (ii + nr - 1) % nr, r = (ii + 1) % nr; for (let j = 0; j < nb; j++) { const a = (ii * nb + Math.min(nb - 1, j + 1)) * 3, b = (ii * nb + Math.max(0, j - 1)) * 3, p = (r * nb + j) * 3, q = (l * nb + j) * 3, ux = P[a] - P[b], uy = P[a + 1] - P[b + 1], uz = P[a + 2] - P[b + 2], vx = P[p] - P[q], vy = P[p + 1] - P[q + 1], vz = P[p + 2] - P[q + 2]; let x = vy * uz - vz * uy, y = vz * ux - vx * uz, z = vx * uy - vy * ux; const s = this.tanda || 1, t = s / (Math.hypot(x, y, z) || 1), o = (i * nb + j) * 3; N[o] = x * t; N[o + 1] = y * t; N[o + 2] = z * t; } }

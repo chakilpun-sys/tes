@@ -2,10 +2,14 @@
 Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js > lama.mjs` (jangan di-commit). Lalu dari folder ini:
 - `node banding2.mjs` : ribuan langkah simulasi Satir, lama vs baru harus "beda 0".
 - `node banding3.mjs` : tiga akun menjalani 50 hari yang sama dengan Worker sebelum dan sesudah perubahan (semua permintaan, pesan bot, dan isi KV harus sama, ±25 detik). Pembandingnya `LAMA=/jalur/worker.js`, bukan yang di `main`.
+- `node kejar.mjs` : sakelar Kejar stok (satu video tambahan bila stok di bawah target) dan batas-batasnya.
+- `node lepas.mjs` : Posting harian mati + Autopilot menyala = stok ditabung, tidak tayang; setelan lama tetap berperilaku seperti dulu.
 - `node wadah.mjs` : Satir cerita di akun Satir dari jadi sampai tayang, dan uji silang: tiap produk hanya memakai token dan halaman akunnya. Juga memastikan `produk/daftar.js`, `pipeline/akun.js`, dan Worker sepakat.
 - `node sorot.mjs`, `node oauth.mjs`, `node auto.mjs` : akun terpisah, sambungan YouTube, autopilot akun.
 - `node ide.js` : pemilih ide.
 - `node revisi.mjs` : tombol Revisi cerita keluarga (ide sama, video lama selamat sampai gantinya jadi).
+- `node alasan.mjs` : alasan sesudah Jelek (bot dan studio): Jelek langsung berlaku, alasan boleh dilewati, dua kali tekan tidak berakibat ganda, catatannya kecil dan permanen.
+- `node kartu-nilai.mjs` : kartu nilai per akun (`pipeline/kartu-nilai.js`): memakai penilai yang sudah ada, yang tidak dinilai ditulis belum dinilai, cerita stok tidak dituduh, tidak pernah menahan video.
 - `node darurat-*.mjs` : keadaan darurat (GitHub, Telegram, KV, YouTube mati), memakai `tiruan.mjs`; tidak butuh `lama.mjs`. Menguji Worker lain: `WORKER=/jalur/worker.js node darurat-posting.mjs`.
 - `node graph.js` : versi Graph Facebook, bawaan dan lewat env, tanpa jaringan.
 - `node awal.js` : layar pembuka (cepat, lambat, putus, macet); `layar.js` : seluruh menu studio.
