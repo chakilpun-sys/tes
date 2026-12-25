@@ -9,6 +9,8 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node sorot.mjs`, `node oauth.mjs`, `node auto.mjs` : akun terpisah, sambungan YouTube, autopilot akun.
 - `node ide.js` : pemilih ide.
 - `node revisi.mjs` : tombol Revisi cerita keluarga (ide sama, video lama selamat sampai gantinya jadi).
+- `node alasan.mjs` : alasan sesudah Jelek (bot dan studio): Jelek langsung berlaku, alasan boleh dilewati, dua kali tekan tidak berakibat ganda, catatannya kecil dan permanen.
+- `node kartu-nilai.mjs` : kartu nilai per akun (`pipeline/kartu-nilai.js`): memakai penilai yang sudah ada, yang tidak dinilai ditulis belum dinilai, cerita stok tidak dituduh, tidak pernah menahan video.
 - `node darurat-*.mjs` : keadaan darurat (GitHub, Telegram, KV, YouTube mati), memakai `tiruan.mjs`; tidak butuh `lama.mjs`. Menguji Worker lain: `WORKER=/jalur/worker.js node darurat-posting.mjs`.
 - `node graph.js` : versi Graph Facebook, bawaan dan lewat env, tanpa jaringan.
 - `node awal.js` : layar pembuka (cepat, lambat, putus, macet); `layar.js` : seluruh menu studio.
