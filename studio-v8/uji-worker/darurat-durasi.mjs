@@ -1,0 +1,6 @@
+// Rentang durasi autopilot tiap akun: film Pojok Bersuara yang diterima pemilik ±80 detik, target serinya paling lama 90.
+import { dunia, jam, ok, selesai } from './tiruan.mjs';
+const coba = async (profil, durasi) => { jam('2027-01-20T10:00:00+07:00'); const d = dunia(); await d.masuk(); d.kv.set('setelanAkun:' + profil, JSON.stringify({ v: 2, aktif: true, autopilot: true })); await d.minta('/api/lapor', { job: 'j1', tahap: 'selesai', persen: 100, video: { id: 'n1', judul: 'N', durasi, profil, dibuat: new Date().toISOString(), aset: { mp4: { id: 1 } }, mutu: { jumlahKalimat: 9, simpang: 0.1, sinkron: { ok: true } }, catatan: [] } }); if (d.video('n1').status === 'antre') { jam(profil === '3d' ? '20:00' : '21:00'); await d.cron(); } return d.video('n1').status; };
+for (const t of [25, 55, 62.5, 81.4, 90]) ok(`Pojok Bersuara ${t} detik: diterima otomatis dan tayang`, (await coba('3d', t)) === 'memposting'); for (const t of [24, 90.5, 120]) ok(`Pojok Bersuara ${t} detik: ditahan untuk ditonton`, (await coba('3d', t)) === 'uji_gaya');
+ok('Sorot Misteri tidak berubah: 44 dan 91 ditahan, 45 dan 90 tayang', (await coba('senter', 44)) === 'uji_gaya' && (await coba('senter', 91)) === 'uji_gaya' && (await coba('senter', 45)) === 'memposting' && (await coba('senter', 90)) === 'memposting');
+selesai();

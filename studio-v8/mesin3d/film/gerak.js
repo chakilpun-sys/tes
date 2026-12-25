@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { kl, ha, cm, V, kain, kilap, alat, tekstur } from './bahan.js';
 import { BARANG_LAGI, gerakLagi } from './gerak-lagi.js';
+import { BARANG_TEMPAT } from './barang-lagi.js';
 import { BARANG_KIPAS, gerakKipas } from './barang-kipas.js';
 import { BARANG_CERITA, gerakCerita } from './barang-cerita.js';
 
@@ -21,6 +22,7 @@ const BARANG = {
   dompet: (K) => { [-1, 1].forEach((k) => { const q = K.grup(k * 0.052, 0, 0); q.rotation.y = -k * 0.35; K.kotak(0.108, 0.08, 0.01, 0.006, '#6B3A22', 0, 0, 0, { di: q }); K.kotak(0.094, 0.066, 0.006, 0.004, '#C08A5A', 0, 0, 0.005, { di: q }); K.kotak(0.09, 0.03, 0.006, 0.003, '#8A5231', 0, -0.016, 0.009, { di: q }); }); }
 };
 Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA);
+Object.assign(BARANG, BARANG_TEMPAT);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
 export const buatBarang = (nama) => { const g = new T.Group(); BARANG[nama](alat(g)); return g; };
 export const NAMA_BARANG = Object.keys(BARANG);
