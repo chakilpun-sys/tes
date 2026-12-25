@@ -21,7 +21,7 @@ await d.minta('/api/akun/senter',{method:'POST',body:'{"aktif":true,"jamPosting"
 await lapor(d,vid('s2',{profil:'senter',durasi:84}));maju(0.1);await lapor(d,vid('s3',{profil:'senter',durasi:80}));await tombol(d,tok,'terima','s2');await tombol(d,tok,'terima','s3');ok('aktif: Terima = masuk antrean',st(d,'s2')==='antre'&&st(d,'s3')==='antre');
 await lapor(d,vid('k1'));await aksi(d,'k1','setujui');let s=await J(await d.minta('/api/status'));ok('stok dihitung terpisah',s.hitung.antre===1&&s.akun.senter.hitung.antre===2&&s.akun.senter.kanal.judul==='Sorot Misteri',JSON.stringify(s.hitung));
 setKini('2026-12-23T19:00:00+07:00');await d.cron();ok('19.00 hanya memosting Satir',post(d).length===1&&/k1/.test(post(d)[0])&&st(d,'s2')==='antre');
-setKini('2026-12-23T21:00:00+07:00');await d.cron();ok('21.00 memosting satu Senter',post(d).length===2&&/s2/.test(post(d)[1])&&/tiktok\\?":false/.test(post(d)[1]),post(d)[1]);await d.cron();ok('tidak dobel di jam sama',post(d).length===2);
+setKini('2026-12-23T21:00:00+07:00');await d.cron();ok('21.00 memosting satu Senter, TikTok ikut dikirim ke bot',post(d).length===2&&/s2/.test(post(d)[1])&&/tiktok\\?":true/.test(post(d)[1]),post(d)[1]);await d.cron();ok('tidak dobel di jam sama',post(d).length===2);
 await tombol(d,tok,'terima','s2');ok('Terima ulang tidak mengantrekan yang sudah diposting',st(d,'s2')==='memposting');
 setKini('2026-12-24T10:00:00+07:00');await aksi(d,'s3','post');ok('posting manual Senter tidak melewati jadwal Satir',d.kv.has('lewatiCron:senter:2026-12-24')&&!d.kv.has('lewatiCron:2026-12-24'));
 await lapor(d,vid('k2'));await aksi(d,'k2','setujui');setKini('2026-12-24T19:00:00+07:00');await d.cron();ok('Satir hari itu tetap tayang',post(d).some(x=>/k2/.test(x)));

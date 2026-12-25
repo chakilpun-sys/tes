@@ -59,14 +59,14 @@ Buka Telegram. Untuk tiap video baru, tonton sampai habis.
 Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
 
 ### Malam, sesudah jam 19.15
-Bot mengirim “📤 Tayang di …” untuk Setengah Sadar, beserta videonya. Untuk TikTok:
+Bot mengirim “📤 Tayang di …” untuk setiap akun, beserta videonya. Pesannya menyebut akun TikTok yang harus dipakai. Untuk TikTok:
 1. Simpan videonya ke HP.
 2. Tekan “📋 Salin caption”. Kalau tombolnya tidak ada, ketuk tulisan captionnya, otomatis tersalin.
-3. Unggah di TikTok, tempel captionnya.
+3. Pastikan TikTok sedang memakai akun yang disebut di pesan, unggah, lalu tempel captionnya.
 4. Tekan “☑️ Sudah diunggah ke TikTok”.
 
 ### Malam, sesudah jam 21.15
-Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap akun yang aktif. ✅ berarti berhasil, ❌ berarti gagal, ⏭ berarti memang dilewati.
+Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap akun yang aktif. ✅ berarti berhasil, ❌ berarti gagal, ⏭ berarti memang dilewati. Untuk TikTok, langkahnya sama seperti di atas, tapi pakai akun TikTok yang disebut di pesannya.
 
 **Tanda studio masih hidup:** tiap jam 06.00 ada pesan dari Setengah Sadar (selama “Produksi otomatis” atau “🤖 Autopilot”-nya menyala). Kalau seharian tidak ada pesan sama sekali, baca [Bot diam seharian](#bot-diam-seharian).
 

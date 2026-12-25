@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.22.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.22.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -34,7 +34,7 @@ const AKUN = {
   senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50, kejar: true }, jamLama: 16, durasi: [45, 90] },
   '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5, kejar: true }, jamLama: 17, durasi: [25, 90], durasiFilm: [60, 90] }
 };
-const AKUN_BAWAAN = { aktif: false, autopilot: false, kejar: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
+const AKUN_BAWAAN = { aktif: false, autopilot: false, kejar: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: true }, privasiYoutube: 'public' }; // tiktok: video + caption dikirim ke bot, pemilik yang mengunggah
 // Produk (jenis video) yang menumpang di akun lain. Yang tidak tertulis di sini memakai akun bernama sama. Daftar lengkapnya produk/daftar.js; uji-worker/wadah.mjs memastikan keduanya sepakat.
 // durasi = batas pemeriksa mutu. otomatis: true = boleh diterima sendiri saat autopilot akunnya menyala; false = selalu menunggu pemilik menekan Terima.
 const PRODUK = { satir_cerita: { wadah: 'satir', nama: 'Satir cerita', durasi: [20, 90], otomatis: false } };
@@ -44,7 +44,7 @@ const labelAkun = (p) => { p = wadahNama(p); return AKUN[p] ? `${AKUN[p].ikon} <
 const kunciHari = (nama, profil) => nama + ':' + (profil === 'satir' ? '' : profil + ':') + tanggalWib();
 const kunciYt = (profil) => (profil === 'satir' ? 'yt_refresh' : 'yt_refresh:' + profil);
 // aktif = posting harian; autopilot = membuat dan menerima video sendiri. Berdiri sendiri-sendiri: akun yang dilepas tetap menabung stok.
-async function setelanAkun(env, profil) { const s = await kvGet(env, 'setelanAkun:' + profil, {}); if ((s.v || 0) < 3 && !s.aktif) s.autopilot = false; /* sebelum v: 3 autopilot tidak bekerja selama akunnya mati: jangan tiba-tiba membuat video */ if (!s.v && s.jamProduksi === (AKUN[profil] || {}).jamLama) delete s.jamProduksi; // simpanan lama yang masih memakai jam bawaan lama ikut jam baru; pilihan pemilik sesudahnya (v: 2) dihormati
+async function setelanAkun(env, profil) { const s = await kvGet(env, 'setelanAkun:' + profil, {}); if ((s.v || 0) < 3 && !s.aktif) s.autopilot = false; /* sebelum v: 3 autopilot tidak bekerja selama akunnya mati: jangan tiba-tiba membuat video */ if (!s.v && s.jamProduksi === (AKUN[profil] || {}).jamLama) delete s.jamProduksi; if (!s.tt && s.platform) delete s.platform.tiktok; /* sebelum 8.22.1 sakelarnya tidak ada di layar: nilai mati yang tersimpan bukan pilihan pemilik */ // simpanan lama yang masih memakai jam bawaan lama ikut jam baru; pilihan pemilik sesudahnya (v: 2) dihormati
   return { ...AKUN_BAWAAN, ...((AKUN[profil] || {}).bawaan || {}), ...s, platform: { ...AKUN_BAWAAN.platform, ...(s.platform || {}) } }; }
 /** Video hanya boleh masuk antrean/diposting bila gayanya punya akun sendiri yang sudah diaktifkan. */
 async function wajibPunyaAkun(env, v, antreSaja) { // antreSaja: menunggu di Siap tayang boleh walau akunnya mati; yang memposting tetap hanya akun aktif
@@ -986,7 +986,7 @@ async function api(req, env, ctx, url) {
   if (mm && m === 'POST') {
     if (!AKUN[mm[1]]) return json({ galat: 'akun tidak dikenal' }, 404);
     const b = await req.json(); const lama = await setelanAkun(env, mm[1]); const jam = Number(b.jamPosting), jp = b.jamProduksi === undefined ? NaN : Number(b.jamProduksi), ts = Math.round(Number(b.targetStok));
-    const s = { v: 3, aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, autopilot: b.autopilot === undefined ? !!lama.autopilot : !!b.autopilot, kejar: b.kejar === undefined ? !!lama.kejar : !!b.kejar, jamProduksi: Number.isInteger(jp) && jp >= 0 && jp <= 23 ? jp : lama.jamProduksi, targetStok: ts >= 1 && ts <= 30 ? ts : lama.targetStok, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
+    const s = { v: 3, tt: true, aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, autopilot: b.autopilot === undefined ? !!lama.autopilot : !!b.autopilot, kejar: b.kejar === undefined ? !!lama.kejar : !!b.kejar, jamProduksi: Number.isInteger(jp) && jp >= 0 && jp <= 23 ? jp : lama.jamProduksi, targetStok: ts >= 1 && ts <= 30 ? ts : lama.targetStok, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
     if (mm[1] === 'senter') s.porsiSeries = [0, 25, 50, 75, 100].includes(Number(b.porsiSeries)) && b.porsiSeries !== '' && b.porsiSeries !== null ? Number(b.porsiSeries) : lama.porsiSeries;
     await kvPut(env, 'setelanAkun:' + mm[1], s); return json(s);
   }
