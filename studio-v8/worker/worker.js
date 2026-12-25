@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.21.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.22.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -56,7 +56,11 @@ const tanggalWib = () => sekarangWib().toISOString().slice(0, 10);
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 async function kvGet(env, k, b = null) { const v = await env.KV.get(k, 'json'); return v ?? b; }
-async function kvPut(env, k, v, ttl) { await env.KV.put(k, JSON.stringify(v), ttl ? { expirationTtl: ttl } : undefined); }
+/** Menulis KV. Satu kunci hanya boleh ditulis sekali per detik (lebih dari itu ditolak 429), jadi dicoba lagi sampai 3 kali; jatah harian yang habis tidak diulang. */
+async function kvPut(env, k, v, ttl) {
+  for (let q = 0; ; q++) try { return await env.KV.put(k, JSON.stringify(v), ttl ? { expirationTtl: ttl } : undefined); }
+  catch (e) { if (q >= 2 || /for the day/i.test(e.message)) throw e; await new Promise((r) => setTimeout(r, 1100 * (q + 1))); }
+}
 
 async function hmac(kunci, pesan) {
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(kunci), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -65,6 +69,7 @@ async function hmac(kunci, pesan) {
 }
 async function tokenSesi(env) { return hmac(env.HOOK_SECRET || 'x', 'sesi:' + (env.STUDIO_PIN || '')); } // dipakai juga sebagai state OAuth (tetap)
 const MASA_SESI = 60 * 86400; // detik
+let cobaPin = { n: 0, sampai: 0 }; // semua percobaan masuk di mesin Worker ini, tanpa KV: tebakan beruntun atau serentak dari banyak alamat tidak menghabiskan jatah tulis KV yang juga dipakai posting
 // sesi: "<kedaluwarsa>.<tanda tangan>"; kedaluwarsa ikut ditandatangani, jadi cookie yang dicuri mati sendiri setelah masa habis
 async function buatSesi(env) { const exp = Math.floor(Date.now() / 1000) + MASA_SESI; return exp + '.' + (await hmac(env.HOOK_SECRET || 'x', 'sesi2:' + exp + ':' + (env.STUDIO_PIN || ''))); }
 async function sudahMasuk(req, env) {
@@ -83,7 +88,7 @@ async function gh(env, jalur, opsi = {}) {
 }
 async function picuWorkflow(env, file, inputs) {
   const r = await gh(env, `/repos/${env.GH_REPO}/actions/workflows/${file}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: env.GH_BRANCH || 'main', inputs }) });
-  if (r.status !== 204) throw new Error(`Gagal memicu ${file}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
+  if (!r.ok) throw new Error([401, 403, 404].includes(r.status) ? `GitHub menolak kunci studio (HTTP ${r.status}): GH_TOKEN di Cloudflare kedaluwarsa atau izinnya kurang. Cara memperbarui: https://github.com/${env.GH_REPO}/blob/main/studio-v8/PERAWATAN.md` : `Gagal memicu ${file}: HTTP ${r.status} ${(await r.text()).slice(0, 200)}`);
 }
 async function ambilFileRepo(env, jalur) {
   const r = await gh(env, `/repos/${env.GH_REPO}/contents/${jalur}?ref=${env.GH_BRANCH || 'main'}`, { headers: { accept: 'application/vnd.github.raw' } });
@@ -97,14 +102,17 @@ async function urlAset(env, a) {
   const r = await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
   return r.headers.get('location');
 }
-async function hapusAset(env, a) { if (!a || !a.id) return; try { await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { method: 'DELETE' }); } catch (e) { /* abaikan */ } }
-async function hapusBerkas(env, aset) { for (const k of ['mp4', 'jpg', 'json']) await hapusAset(env, (aset || {})[k]); }
+async function hapusAset(env, a) { if (!a || !a.id) return true; try { return [204, 404].includes((await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { method: 'DELETE' })).status); } catch (e) { return false; } }
+/** true bila semua berkasnya sudah tidak ada */
+async function hapusBerkas(env, aset) { let ok = true; for (const k of ['mp4', 'jpg', 'json']) ok = (await hapusAset(env, (aset || {})[k])) && ok; return ok; }
 
 // ====================================================================== Telegram
 async function tg(env, metode, body) {
   if (!env.TELEGRAM_BOT_TOKEN) return null;
-  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${metode}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
-  return r.json().catch(() => null);
+  // Telegram yang putus tidak boleh menghentikan posting dan produksi. Diulang sekali hanya bila Telegram sendiri menolak (429/5xx), supaya pesannya tidak dobel.
+  const kirim = () => fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/${metode}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).catch((e) => { console.warn('[telegram]', metode, e.name); return null; });
+  let r = await kirim(); if (r && (r.status === 429 || r.status >= 500)) { await new Promise((s) => setTimeout(s, 3000)); r = await kirim(); }
+  return r ? r.json().catch(() => null) : null;
 }
 const kirimPesan = (env, text, tombol) => tg(env, 'sendMessage', { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: tombol ? { inline_keyboard: tombol } : undefined });
 
@@ -294,8 +302,9 @@ async function bersihGudang(env) {
   const idx = await indeks(env); const kini = Date.now(); let hapusFile = 0;
   for (const e of idx) {
     if (e.status !== 'terposting' || e.bersih || !e.terposting || kini - Date.parse(e.terposting) < 14 * 86400e3) continue;
+    if (hapusFile >= 12) break; // Cloudflare gratis: 50 permintaan keluar sekali jalan; sisanya malam berikutnya
     const v = await kvGet(env, 'video:' + e.id);
-    if (v && v.aset) { await hapusBerkas(env, v.aset); v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); hapusFile++; }
+    if (v && v.aset) { hapusFile++; if (!(await hapusBerkas(env, v.aset))) continue; /* GitHub menolak: dicoba lagi besok, jangan dicatat terhapus */ v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); }
     e.bersih = true;
   }
   const sisa = idx.filter((e) => !(e.status === 'dihapus' && e.dibuat && kini - Date.parse(e.dibuat) > 7 * 86400e3));
@@ -305,6 +314,7 @@ async function bersihGudang(env) {
 
 async function aksiVideo(env, id, aksi, asal = 'studio') {
   const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan: ' + id);
+  if (['setujui', 'utamakan', 'post', 'ulang', 'hapus'].includes(aksi) && ['memposting', 'terposting', ...(aksi === 'hapus' ? [] : ['dihapus'])].includes(v.status)) throw new Error({ memposting: 'Video ini sedang diposting.', terposting: 'Video ini sudah tayang.', dihapus: 'Video ini sudah dihapus.' }[v.status] + ' Daftar di layarmu belum terbaru.'); // layar lama: menyetujui yang sudah tayang = besok tayang lagi (dobel)
   if (['setujui', 'utamakan', 'post'].includes(aksi)) await wajibPunyaAkun(env, v, aksi !== 'post');
   if (aksi === 'ulang' && ['3d', 'satir_cerita'].includes(v.profil)) throw new Error('Revisi otomatis untuk cerita ini belum siap. Tulis perbaikannya di chat Claude.'); // penulis lamanya akan membuat video yang sama sekali lain
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
@@ -314,7 +324,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
   else if (aksi === 'tiktok_batal') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: false, manual: true, pesan: 'menunggu unggah manual' }; }
-  else if (aksi === 'post') { await kvPut(env, kunciHari('lewatiCron', profilDari(v)), true, 2 * 86400); return { v: await posting(env, v, 'manual') }; }
+  else if (aksi === 'post') { const lw = kunciHari('lewatiCron', profilDari(v)); await kvPut(env, lw, true, 2 * 86400); try { return { v: await posting(env, v, 'manual') }; } catch (e) { await env.KV.delete(lw); throw e; } } // gagal: jadwal malam ini tetap jalan
   else throw new Error('Aksi tidak dikenal');
   await simpanVideo(env, v);
   return { v };
@@ -328,12 +338,18 @@ async function posting(env, v, cara) {
   const profil = profilDari(v); await wajibPunyaAkun(env, v);
   if (profil !== 'satir' && !(await env.KV.get(kunciYt(profil)))) throw new Error(`YouTube ${AKUN[profil].nama} belum dihubungkan (Setelan > ${AKUN[profil].nama})`);
   const s = profil === 'satir' ? await setelan(env) : await setelanAkun(env, profil);
-  v.status = 'memposting'; v.mulaiPosting = new Date().toISOString(); v.caraPosting = cara; v.klaimWorkflow = null;
+  const asal = v.status === 'memposting' ? 'gagal_posting' : v.status; v.status = 'memposting'; v.mulaiPosting = new Date().toISOString(); v.caraPosting = cara; v.klaimWorkflow = null;
   await simpanVideo(env, v);
-  await picuWorkflow(env, 'studio-v8-posting.yml', { video_id: v.id, platform: JSON.stringify(s.platform), privasi: s.privasiYoutube || 'public' });
+  try { await picuWorkflow(env, 'studio-v8-posting.yml', { video_id: v.id, platform: JSON.stringify(s.platform), privasi: s.privasiYoutube || 'public' }); }
+  catch (e) { v.status = asal; delete v.mulaiPosting; await simpanVideo(env, v); if (cara === 'jadwal') await kvPut(env, kunciHari('ulangPosting', profil), true, 86400); throw e; } // tidak ada yang berjalan: video kembali ke tempatnya, jadwal mencoba lagi tiap jam (waktunyaPosting)
   await kvPut(env, kunciHari('posting', profil), { id: v.id, cara, waktu: Date.now() }, 3 * 86400);
   return v;
 }
+
+/** Jam tayang, atau sampai 3 jam sesudahnya bila GitHub tadi menolak pemicunya. */
+const waktunyaPosting = async (env, s, profil, jam) => { const j = Number(s.jamPosting); return jam === j || (jam > j && jam <= j + 3 && !!(await kvGet(env, kunciHari('ulangPosting', profil)))); };
+/** Kabar batal hanya pada percobaan pertama dan terakhir, supaya tidak membanjiri. */
+const kabarBatal = (s, jam, e) => { const j = Number(s.jamPosting), akhir = jam >= Math.min(23, j + 3); return jam !== j && !akhir ? null : (akhir ? 'Hari ini tidak jadi tayang. ' : /GitHub|memicu/.test(e.message) ? 'Dicoba lagi otomatis tiap jam, paling banyak 3 kali. ' : '') + 'Videonya tetap di antrean.'; };
 
 // ====================================================================== autopilot
 /** Pemeriksaan otomatis sebelum video boleh diterima sendiri. Kembali { ok, alasan }. */
@@ -368,7 +384,9 @@ async function keadaanJob(env, profil = 'satir') {
   }
   return { jalan, gagalTerbaru, pesanGagal };
 }
-const hitungStok = (vs, profil = 'satir') => vs.filter((v) => v.status === 'antre' && profilDari(v) === profil).length;
+const hitungStok = (vs, profil = 'satir') => urutAntrean(vs, profil).length; // hanya yang benar-benar bisa tayang
+/** Bagian series yang pendahulunya gagal atau dihapus: tidak akan tayang sendiri, jadi pemilik diberi tahu caranya. */
+const kabarTertahan = (vs, profil) => { const n = vs.filter((v) => v.status === 'antre' && profilDari(v) === profil).length - hitungStok(vs, profil); return n ? `\n🧩 ${n} bagian series tertahan karena bagian sebelumnya belum tayang. Di studio: tekan Post pada bagian itu, atau hapus.` : ''; };
 
 /** Pemeriksa mutu akun selain Satir. Longgar pada irama suara (cerita memang naik turun), ketat pada durasi, waktu subtitle, dan sisa masalah naskah. */
 function lolosMutuAkun(v) {
@@ -390,21 +408,58 @@ async function produksiAkun(env, profil, jam) {
 
 /** Posting harian akun selain Satir: jam, antrean, dan tanda harinya sendiri. Tidak ada cadangan otomatis. */
 async function cronAkun(env, profil, jam) {
-  const s = await setelanAkun(env, profil); if (!s.aktif || jam !== Number(s.jamPosting)) return;
+  const s = await setelanAkun(env, profil); if (!s.aktif || !(await waktunyaPosting(env, s, profil, jam))) return;
   if (await kvGet(env, kunciHari('lewatiCron', profil)) || await kvGet(env, kunciHari('posting', profil))) return;
-  const a = AKUN[profil]; const antre = urutAntrean(await semuaVideo(env), profil);
-  if (!antre.length) { await kirimPesan(env, `⏰ ${a.ikon} <b>${a.nama}</b>: jam ${s.jamPosting}.00, tapi antreannya kosong.`); return; }
+  const a = AKUN[profil]; const vs = await semuaVideo(env), antre = urutAntrean(vs, profil);
+  if (!antre.length) { await kirimPesan(env, `⏰ ${a.ikon} <b>${a.nama}</b>: jam ${s.jamPosting}.00, tapi antreannya kosong.${kabarTertahan(vs, profil)}`); return; }
   try { await posting(env, antre[0], 'jadwal'); await kirimPesan(env, `📤 ${a.ikon} <b>${a.nama}</b> memposting: <b>${esc(antre[0].judul)}</b>\nStok tersisa ${antre.length - 1} video.`); }
-  catch (e) { await kirimPesan(env, `⚠️ ${a.ikon} <b>${a.nama}</b> batal posting: ${esc(e.message)}\nVideonya tetap di antrean.`); }
+  catch (e) { const k = kabarBatal(s, jam, e); if (k) await kirimPesan(env, `⚠️ ${a.ikon} <b>${a.nama}</b> batal posting: ${esc(e.message)}\n${k}`); }
+}
+
+/**
+ * Penjaga tiap jam: yang macet tanpa kabar dibereskan dan dikabarkan SEKALI (statusnya langsung diganti, jadi jam berikutnya diam).
+ * Posting: batas mesinnya 20 menit, produksi 90 menit; lewat 60 / 150 menit berarti dibatalkan atau mati.
+ */
+async function penjaga(env) {
+  const idx = await indeks(env), lewat = (t, menit) => Date.now() - (Number(t) || Date.parse(t) || 0) > menit * 60e3;
+  for (const e of idx.filter((x) => x.status === 'memposting')) {
+    const v = await kvGet(env, 'video:' + e.id); if (!v) continue;
+    if (v.status !== 'memposting') { await simpanVideo(env, v); continue; } // daftar tertinggal dari catatan videonya
+    if (!lewat(v.mulaiPosting, 60)) continue;
+    v.status = 'gagal_posting'; v.hasilPosting = { umum: { ok: false, pesan: 'mesin posting berhenti tanpa laporan' } }; await simpanVideo(env, v);
+    await kirimPesan(env, labelAkun(profilDari(v)) + `⚠️ <b>Posting berhenti tanpa kabar</b>\n${esc(v.judul)}\nBuka YouTube dan Facebook dulu. Kalau videonya BELUM ada: studio → Antrean → Terposting → ↻ Coba lagi. Kalau sudah ada: biarkan, jangan ditekan (nanti dobel).`);
+  }
+  const ada = new Set(idx.map((e) => e.id));
+  for (const id of (await kvGet(env, 'jobs', [])).slice(0, 12)) {
+    const j = await kvGet(env, 'job:' + id); if (!j) continue;
+    if (j.tahap === 'selesai') { const v = j.video && !ada.has(j.video) && lewat(j.diubah, 5) && (await kvGet(env, 'video:' + j.video)); if (v && v.status !== 'dihapus') await simpanVideo(env, v); continue; } // hilang dari daftar karena dua penulisan KV berdekatan
+    if (j.tahap === 'gagal' || !lewat(j.diubah || j.mulai, 150)) continue;
+    await kvPut(env, 'job:' + id, { ...j, tahap: 'gagal', pesan: 'Mesin GitHub berhenti tanpa laporan', diubah: Date.now() }, 7 * 86400);
+    await kirimPesan(env, labelAkun(j.profil) + `⚠️ <b>Pembuatan video berhenti tanpa kabar</b>${(j.topik || {}).judul ? '\n' + esc(j.topik.judul) : ''}\nTerakhir di tahap: ${esc(j.tahap)}. Tidak perlu apa-apa; jadwal berikutnya tetap jalan. Kalau berulang, lihat studio → Antrean → Proses → Mesin GitHub.`);
+  }
+}
+
+/** Pagi hari, jauh sebelum jam tayang: izin yang sudah putus atau hampir habis dikabarkan dengan cara membetulkannya. Diam bila semuanya sehat. */
+async function periksaKunci(env, s) {
+  const kabar = [];
+  for (const p of ['satir', ...Object.keys(AKUN)]) {
+    const sa = p === 'satir' ? s : await setelanAkun(env, p); if (!(p === 'satir' ? sa.postingAktif : sa.aktif) || (sa.platform || {}).youtube === false) continue;
+    await tokenYoutube(env, p).catch((e) => { if (/invalid_grant|belum dihubungkan/.test(e.message)) kabar.push(`▶️ Izin YouTube <b>${p === 'satir' ? 'Satir' : AKUN[p].nama}</b> putus. Buka studio → Setelan → YouTube → Ulangi, sebelum jam ${sa.jamPosting}.00.`); });
+  }
+  const r = await gh(env, `/repos/${env.GH_REPO}`).catch(() => null), cara = `\nCara: https://github.com/${env.GH_REPO}/blob/main/studio-v8/PERAWATAN.md`;
+  if (r && [401, 403].includes(r.status)) kabar.push('🔑 Kunci <b>GH_TOKEN</b> ditolak GitHub: studio tidak bisa membuat atau memposting video.' + cara);
+  for (const [nama, t, akibat] of [['GH_TOKEN', r && r.headers.get('github-authentication-token-expiration'), 'studio berhenti total'], ['GUDANG_TOKEN', await kvGet(env, 'gudangHabis'), 'video baru tidak bisa disimpan']]) { const n = Math.ceil((Date.parse(t || '') - Date.now()) / 86400e3); if ([14, 7, 3, 2, 1].includes(n)) kabar.push(`🔑 Kunci <b>${nama}</b> habis ${n} hari lagi. Sesudah itu ${akibat}.${cara}`); }
+  if (kabar.length) await kirimPesan(env, '⚠️ <b>Perlu dibetulkan hari ini</b>\n' + kabar.join('\n\n'));
 }
 
 async function cronJam(env) {
-  await rapikanBot(env).catch(() => {});
+  await rapikanBot(env).catch(() => {}); await penjaga(env).catch((e) => console.warn('[penjaga]', e.message));
   const s = await setelan(env); const jam = sekarangWib().getUTCHours(); const hari = tanggalWib();
   // bersih-bersih gudang tiap jam 03.00 WIB
-  if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await bersihGudang(env); }
+  if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await ingatKanalSatir(env).catch(() => {}); await bersihGudang(env); }
+  if (jam === 9) await periksaKunci(env, s).catch((e) => console.warn('[kunci]', e.message));
   // posting harian
-  if (s.postingAktif && jam === Number(s.jamPosting)) {
+  if (s.postingAktif && (await waktunyaPosting(env, s, 'satir', jam))) try { // galat posting Satir tidak menghentikan akun lain dan produksi
     const lewati = await kvGet(env, 'lewatiCron:' + hari);
     const sudah = await kvGet(env, 'posting:' + hari);
     if (!lewati && !sudah) {
@@ -414,10 +469,10 @@ async function cronJam(env) {
         // cadangan autopilot: video keseharian yang masih menunggu dan lolos pemeriksaan
         const cad = s.autopilot ? (await semuaVideo(env)).filter((v) => v.status === 'menunggu' && (!v.profil || v.profil === 'satir') && v.sumber === 'keseharian' && lolosMutu(v).ok).sort((a, b) => Date.parse(a.dibuat) - Date.parse(b.dibuat))[0] : null;
         if (cad) { await kirimPesan(env, labelAkun('satir') + `🛟 Antrean kosong, memakai cadangan: <b>${esc(cad.judul)}</b>`); await posting(env, cad, 'jadwal'); }
-        else await kirimPesan(env, labelAkun('satir') + `⏰ Jam posting ${s.jamPosting}.00, tapi antrean kosong${s.autopilot ? ' dan tidak ada cadangan yang lolos' : '. Setujui video dulu ya'}.`);
+        else await kirimPesan(env, labelAkun('satir') + `⏰ Jam posting ${s.jamPosting}.00, tapi antrean kosong${s.autopilot ? ' dan tidak ada cadangan yang lolos' : '. Setujui video dulu ya'}.${kabarTertahan(await semuaVideo(env), 'satir')}`);
       }
     }
-  }
+  } catch (e) { const k = kabarBatal(s, jam, e); if (k) await kirimPesan(env, labelAkun('satir') + `⚠️ Batal posting: ${esc(e.message)}\n${k}`); }
   for (const p of Object.keys(AKUN)) await cronAkun(env, p, jam).catch((e) => kirimPesan(env, `❌ ${AKUN[p].nama}: ${esc(e.message)}`)); // galat satu akun tidak menghentikan Satir
   for (const p of Object.keys(AKUN)) await produksiAkun(env, p, jam).catch((e) => kirimPesan(env, `❌ Produksi ${AKUN[p].nama}: ${esc(e.message)}`));
   // produksi otomatis harian
@@ -438,8 +493,19 @@ async function cronJam(env) {
         else if (stok + kj.jalan < target) { await mulaiProduksi(env, { judul: '' }, 'autopilot', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + `🤖 Autopilot mengisi stok: 🏠 keseharian. Stok ${stok}/${target}, sedang dibuat ${kj.jalan + 1}.`); }
         else await kirimPesan(env, labelAkun('satir') + `🤖 Autopilot: stok ${stok}/${target}, cukup. Tidak ada tambahan.`);
       }
+      await kvPut(env, tanda, 2, 2 * 86400); // 2 = tuntas; true = berhenti di tengah (susulanSatir)
     }
-  }
+  } else if (s.otomatis || s.autopilot) await susulanSatir(env, s, jam);
+}
+
+/** Produksi pagi yang berhenti di tengah (GitHub menolak, dua mesin masih sibuk, atau Worker kehabisan waktu) disusul sampai 3 jam sesudahnya, satu video. */
+async function susulanSatir(env, s, jam) {
+  const j = Number(s.jamOtomatis), hari = tanggalWib(), tanda = 'otomatis:' + hari; if (jam <= j || jam > j + 3 || (await kvGet(env, tanda)) !== true) return;
+  const jobs = (await Promise.all((await kvGet(env, 'jobs', [])).slice(0, 12).map((id) => kvGet(env, 'job:' + id)))).filter((x) => x && (x.profil || 'satir') === 'satir' && ['otomatis', 'autopilot'].includes(x.asal) && new Date(x.mulai + WIB).toISOString().slice(0, 10) === hari && !(x.tahap === 'gagal' && /^Gagal memicu/.test(x.pesan)));
+  try {
+    if (!jobs.length || (s.autopilot && jobs.length < 2 && hitungStok(await semuaVideo(env)) + (await keadaanJob(env)).jalan < (Number(s.targetStok) || 5))) { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + '🤖 Produksi pagi tadi terhenti, disusul sekarang\n🏠 Keseharian (ide dari bank)'); }
+    await kvPut(env, tanda, 2, 2 * 86400);
+  } catch (e) { if (jam === j + 3) await kirimPesan(env, labelAkun('satir') + `❌ Video hari ini tidak jadi dibuat: ${esc(e.message)}\nBesok dicoba lagi seperti biasa.`); }
 }
 
 // ====================================================================== laporan dari GitHub Actions
@@ -448,9 +514,9 @@ async function terimaLapor(env, d) {
     const v = await kvGet(env, 'video:' + d.id); if (!v) return;
     const tk = v.hasilPosting && v.hasilPosting.tiktok; if (tk && tk.ok && tk.manual && d.hasil && d.hasil.tiktok && d.hasil.tiktok.manual) d.hasil.tiktok = tk; // sudah ditandai lewat bot sebelum laporan ini sampai
     v.hasilPosting = d.hasil; v.status = d.ok ? 'terposting' : 'gagal_posting'; v.terposting = new Date().toISOString();
-    await simpanVideo(env, v);
+    await simpanVideo(env, v); const up = kunciHari('ulangPosting', profilDari(v)); if (await kvGet(env, up)) await env.KV.delete(up); // pemicunya ternyata sampai: jangan diulang
     const h = d.hasil || {};
-    if (h.umum) await kirimPesan(env, labelAkun(profilDari(v)) + `❌ <b>Posting gagal</b>\n${esc(v.judul)}\n${esc(String(h.umum.pesan || '').slice(0, 300))}`);
+    if (h.umum) await kirimPesan(env, labelAkun(profilDari(v)) + `${d.ok ? '⚠️ <b>Tayang sebagian</b>, jangan diposting ulang' : '❌ <b>Posting gagal</b>'}\n${esc(v.judul)}\n${esc(String(h.umum.pesan || '').slice(0, 300))}`);
     return;
   }
   if (d.jenis === 'rapikan') { // perapi antrean akun selain Satir; berkas videonya TIDAK dihapus dari gudang
@@ -465,7 +531,9 @@ async function terimaLapor(env, d) {
   const j = (await kvGet(env, 'job:' + d.job)) || { job: d.job, mulai: Date.now() };
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
   if (d.tahap === 'selesai' && d.video) {
-    j.video = d.video.id;
+    j.video = d.video.id; const th = (d.video.aset || {}).tokenHabis; if (th && th !== (await kvGet(env, 'gudangHabis'))) await kvPut(env, 'gudangHabis', th);
+    const ada = await kvGet(env, 'video:' + d.video.id); // laporan yang sama dikirim ulang karena balasannya hilang: tombol yang sudah ditekan tidak dibatalkan
+    if (ada && !['menunggu', 'uji_gaya'].includes(ada.status)) { await simpanVideo(env, ada); await kvPut(env, 'job:' + d.job, j, 7 * 86400); return { status: ada.status, alasan: '', stok: hitungStok(await semuaVideo(env), profilDari(ada)) }; }
     await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' }); let alasan = '';
     const st = await setelan(env); const kabar = d.bot ? async () => {} : (...x) => kirimPesan(env, ...x); // d.bot: produksi sendiri yang mengirim videonya ke bot
     if (st.autopilot && (!d.video.profil || d.video.profil === 'satir')) {
@@ -525,6 +593,11 @@ async function kanalYoutube(token) {
   const r = await fetch('https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true', { headers: { authorization: 'Bearer ' + token } });
   const j = await r.json().catch(() => ({})); const c = (j.items || [])[0]; return c ? { id: c.id, judul: (c.snippet || {}).title || '' } : null;
 }
+
+/** Kanal Satir diingat (akun lain sudah diingat sejak disambungkan), supaya tetap dikenali saat izinnya putus. */
+async function ingatKanalSatir(env) { if (!(await env.KV.get('yt_refresh')) || (await env.KV.get('yt_kanal:satir'))) return; const k = await kanalYoutube(await tokenYoutube(env)); if (k) await kvPut(env, 'yt_kanal:satir', k); }
+/** Nama akun lain yang sudah memakai kanal ini, atau ''. */
+async function pemakaiKanal(env, id, kecuali) { for (const p of ['satir', ...Object.keys(AKUN)]) if (p !== kecuali && ((await kvGet(env, 'yt_kanal:' + p)) || {}).id === id) return p === 'satir' ? 'Satir' : AKUN[p].nama; return ''; }
 
 // ====================================================================== bot Telegram (SATU ARAH: hanya notifikasi)
 /** Sekali saja: lepas webhook lama & pasang deskripsi bot. Dipanggil otomatis, tidak perlu tombol. */
@@ -666,8 +739,10 @@ async function api(req, env, ctx, url) {
   if (p === '/api/masuk' && m === 'POST') {
     const { pin } = await req.json().catch(() => ({}));
     if (!env.STUDIO_PIN) return json({ galat: 'STUDIO_PIN belum diisi di Worker' }, 500);
+    if (cobaPin.sampai <= Date.now()) cobaPin = { n: 0, sampai: Date.now() + 15 * 60000 };
+    if (++cobaPin.n > 12) return json({ galat: 'Terlalu banyak percobaan. Coba lagi ' + Math.ceil((cobaPin.sampai - Date.now()) / 60000) + ' menit lagi. HP yang sudah masuk tetap bisa dipakai.' }, 429);
     // batas percobaan: 5 PIN salah dari satu alamat = dikunci 15 menit (hitungan di KV, hanya ditulis saat salah)
-    const ip = req.headers.get('cf-connecting-ip') || 'x'; const kg = 'gagalMasuk:' + ip; const cat = await kvGet(env, kg, { n: 0, sampai: 0 });
+    let ip = req.headers.get('cf-connecting-ip') || 'x'; if (ip.includes(':')) ip = ip.split(':').slice(0, 4).join(':'); /* satu pelanggan IPv6 memegang jutaan alamat /64 */ const kg = 'gagalMasuk:' + ip; const cat = await kvGet(env, kg, { n: 0, sampai: 0 });
     if (cat.sampai > Date.now()) return json({ galat: 'Terlalu banyak percobaan. Coba lagi ' + Math.ceil((cat.sampai - Date.now()) / 60000) + ' menit lagi.' }, 429);
     if (!sama(await hmac('pin', String(pin)), await hmac('pin', String(env.STUDIO_PIN)))) {
       const n = (cat.sampai && cat.sampai <= Date.now() ? 0 : cat.n) + 1;
@@ -675,7 +750,7 @@ async function api(req, env, ctx, url) {
       return json({ galat: 'PIN salah' }, 401);
     }
     if (cat.n) await env.KV.delete(kg);
-    return json({ ok: true }, 200, { 'set-cookie': `sesi=${await buatSesi(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MASA_SESI}` });
+    cobaPin.n--; return json({ ok: true }, 200, { 'set-cookie': `sesi=${await buatSesi(env)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${MASA_SESI}` });
   }
   if (!(await sudahMasuk(req, env))) return json({ galat: 'belum masuk' }, 401);
   // --- dengan login ---
@@ -706,7 +781,7 @@ async function api(req, env, ctx, url) {
     const s = { v: 2, aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, autopilot: b.autopilot === undefined ? !!lama.autopilot : !!b.autopilot, jamProduksi: Number.isInteger(jp) && jp >= 0 && jp <= 23 ? jp : lama.jamProduksi, targetStok: ts >= 1 && ts <= 30 ? ts : lama.targetStok, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
     await kvPut(env, 'setelanAkun:' + mm[1], s); return json(s);
   }
-  if (p === '/api/putus-youtube' && m === 'POST') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); await env.KV.delete(kunciYt(pf)); if (pf !== 'satir') await env.KV.delete('yt_kanal:' + pf); return json({ ok: true }); }
+  if (p === '/api/putus-youtube' && m === 'POST') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); await env.KV.delete(kunciYt(pf)); await env.KV.delete('yt_kanal:' + pf); return json({ ok: true }); }
   return json({ galat: 'tidak ditemukan' }, 404);
 }
 
@@ -738,8 +813,9 @@ export default {
         const izin = String(j.scope || ''), kurang = ['youtube.upload', 'youtube.readonly'].filter((x) => !izin.includes(x)), analitik = izin.includes('yt-analytics.readonly') ? '✅ Izin baca analitik aktif' : '⚠️ Izin analitik belum dicentang (posting tetap jalan)';
         const gagal = (t) => teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>❌ Tidak diubah</h2><p>${esc(t)}</p><p>Sambungan yang lama tetap dipakai.</p><p><a style="color:#ffc93c" href="/oauth/youtube?profil=${pf}">Ulangi</a> &nbsp; <a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 400, 'text/html');
         if (j.scope && kurang.length) return gagal('Izin untuk mengunggah atau melihat YouTube belum dicentang. Centang semua izin.');
-        if (pf === 'satir' && (await env.KV.get('yt_refresh'))) {
-          const lama = await tokenYoutube(env).then(kanalYoutube).catch(() => null), baru = await kanalYoutube(j.access_token).catch(() => null);
+        if (pf === 'satir') {
+          const ada = await env.KV.get('yt_refresh'), lama = ada ? (await tokenYoutube(env).then(kanalYoutube).catch(() => null)) || (await kvGet(env, 'yt_kanal:satir')) : null, baru = await kanalYoutube(j.access_token).catch(() => null), lain = baru ? await pemakaiKanal(env, baru.id, 'satir') : '';
+          if (lain) return gagal(`Kanal "${baru.judul}" sudah dipakai akun ${lain}. Pilih akun Google milik Satir.`);
           if (lama && (!baru || baru.id !== lama.id)) return gagal(`Yang dipilih ${baru ? 'kanal "' + baru.judul + '"' : 'akun tanpa kanal YouTube'}, padahal Satir memakai kanal "${lama.judul}". Pilih akun yang benar.`);
         }
         if (pf !== 'satir') { // pastikan kanalnya benar: bukan kanal Setengah Sadar atau akun lain yang sudah tersambung
@@ -747,10 +823,11 @@ export default {
           if (!k) return tolak('Akun Google ini tidak punya kanal YouTube, atau kanalnya tidak bisa dibaca.');
           const utama = await tokenYoutube(env).then(kanalYoutube).catch(() => null);
           if (utama && utama.id === k.id) return tolak(`Yang dipilih kanal "${k.judul}", itu kanal Satir. Pilih akun ${AKUN[pf].nama}.`);
+          const lain = await pemakaiKanal(env, k.id, pf); if (lain) return tolak(`Kanal "${k.judul}" sudah dipakai akun ${lain}. Pilih akun ${AKUN[pf].nama}.`);
           await env.KV.put(kunciYt(pf), j.refresh_token); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */ await kvPut(env, 'yt_kanal:' + pf, k);
           return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ ${esc(AKUN[pf].nama)} terhubung</h2><p>Kanal: <b>${esc(k.judul)}</b></p><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
         }
-        await env.KV.put('yt_refresh', j.refresh_token); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */
+        await env.KV.put('yt_refresh', j.refresh_token); await env.KV.delete('yt_kanal:satir'); await ingatKanalSatir(env).catch(() => {}); await env.KV.delete('angka:' + pf).catch(() => {}); /* izin mungkin berubah: angka dibaca ulang */
         return teks(`<meta name=viewport content="width=device-width"><body style="font-family:sans-serif;padding:30px;background:#0d1224;color:#fff"><h2>✅ YouTube terhubung</h2><p>${analitik}</p><p><a style="color:#ffc93c" href="/">Kembali ke studio</a></p>`, 200, 'text/html');
       }
       if (p === '/' || p === '/index.html') return (await sudahMasuk(req, env)) ? halamanStudio(env, ctx) : teks(HALAMAN_MASUK, 200, 'text/html');

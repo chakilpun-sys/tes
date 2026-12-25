@@ -35,7 +35,7 @@ async function keYoutube(file, meta) {
   const r1 = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.token, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': 'video/mp4', 'x-upload-content-length': String(data.length) }, body: JSON.stringify(body) });
   if (!r1.ok) throw new Error('YouTube mulai unggah HTTP ' + r1.status + ' ' + (await r1.text()).slice(0, 300));
   const lokasi = r1.headers.get('location');
-  const r2 = await fetch(lokasi, { method: 'PUT', headers: { 'content-type': 'video/mp4', 'content-length': String(data.length) }, body: data });
+  const r2 = await fetch(lokasi, { method: 'PUT', headers: { 'content-type': 'video/mp4', 'content-length': String(data.length) }, body: data }).catch((e) => { throw new Error('sambungan putus saat mengunggah; periksa kanalnya dulu sebelum mencoba lagi, videonya mungkin sudah masuk (' + e.message + ')'); });
   const j = await r2.json();
   if (!j.id) throw new Error('YouTube unggah gagal: ' + JSON.stringify(j).slice(0, 300));
   return { ok: true, url: 'https://youtube.com/shorts/' + j.id, id: j.id };
@@ -56,13 +56,20 @@ async function keFacebook(file, meta) {
   return { ok: true, url: `https://www.facebook.com/reel/${r1.video_id}`, id: r1.video_id };
 }
 
+/** Galat kunci diterjemahkan jadi langkah yang bisa dikerjakan dari HP. */
+function ramah(nama, pesan, ak) {
+  if (nama === 'youtube' && /invalid_grant|belum dihubungkan/.test(pesan)) return `izin YouTube ${ak.nama} putus. Buka studio → Setelan → YouTube → Ulangi`;
+  if (nama === 'facebook' && /"code":190\b/.test(pesan)) return `kunci Facebook ${ak.nama} mati. Ganti FB_PAGE_TOKEN${ak.akhiran}, caranya di PERAWATAN.md bagian Kunci`;
+  return pesan;
+}
+
 const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** Satu pesan Telegram per posting: video siap dibagikan + hasil YouTube/FB + caption TikTok (ketuk untuk salin). */
 async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
-  const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 100)) + ')' : ''}`);
+  const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 160)) + ')' : ''}`);
   const ak = ambilAkun(meta.profil); const kepala = `${meta.uji ? `🧪 <b>UJI ${ak.nama} (YouTube Pribadi, tidak tayang untuk umum):</b>` : `📤 <b>Tayang di ${ak.nama}:</b>`} ${esc(meta.judul)}\n${baris.join('\n')}`;
   if (!kirimVideo) {
     const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, parse_mode: 'HTML', disable_web_page_preview: true }) })).json();
@@ -106,7 +113,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
   const klaim = await kirim.klaimPosting(id);
-  if (!klaim.boleh) { console.log(`[klaim] ${id} tidak diunggah oleh run ini: ${klaim.alasan || ''}`); return; }
+  if (!klaim.boleh) { console.log(`[klaim] ${id} tidak diunggah oleh run ini: ${klaim.alasan || ''}`); if (Number(env('GITHUB_RUN_ATTEMPT')) > 1) await kirim.pesanTelegram('ℹ️ Posting yang diulang dari GitHub tidak dijalankan, supaya tidak dobel. Pakai studio → Antrean → Terposting → ↻ Coba lagi.').catch(() => {}); return; }
   try {
     let file, meta;
     if (id === 'uji-panjang') {
@@ -130,19 +137,20 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
       try { hasil[nama] = await fn(file, meta); } catch (e) {
         // Facebook Reels lewat API mungkin menolak video >90 dtk: dicoba sekali, bila ditolak dicatat "dilewati" (tidak menggagalkan platform lain)
-        hasil[nama] = (nama === 'facebook' && Number(meta.durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: e.message };
+        hasil[nama] = (nama === 'facebook' && Number(meta.durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: ramah(nama, e.message, ambilAkun(meta.profil)) };
       }
-      console.log(nama, JSON.stringify(hasil[nama]));
+      console.log(nama, JSON.stringify(hasil[nama])); if (hasil[nama].ok) await kirim.lapor({ jenis: 'posting', id, ok: true, hasil }); // dicatat saat itu juga: kalau mesin mati sebelum selesai, video ini tidak akan diunggah dua kali
     }
     const tiktokAktif = platform.tiktok !== false && !meta.uji;
     hasil.tiktok = await kabariTelegram(file, meta, hasil, tiktokAktif).catch((e) => ({ ok: false, pesan: e.message }));
+    if (tiktokAktif && !hasil.tiktok.manual && !hasil.tiktok.lewati) { await kabariTelegram(file, meta, hasil, false).catch(() => {}); await kirim.pesanTelegram('⚠️ Video untuk TikTok gagal dikirim ke bot. Tonton di studio → Antrean → Terposting.').catch(() => {}); } // hasil posting tetap harus sampai ke pemilik
     if (!tiktokAktif) hasil.tiktok = { ok: false, lewati: true, pesan: meta.uji ? 'uji: tidak dikirim' : 'dimatikan di setelan' };
     const ok = Object.values(hasil).some((h) => h.ok && h.url);
     await kirim.lapor({ jenis: 'posting', id, ok, hasil });
     if (!ok) process.exitCode = 1;
   } catch (e) {
     console.error(e);
-    await kirim.lapor({ jenis: 'posting', id, ok: false, hasil: { umum: { ok: false, pesan: e.message } } });
+    await kirim.lapor({ jenis: 'posting', id, ok: Object.values(hasil).some((h) => h.ok && h.url), hasil: { ...hasil, umum: { ok: false, pesan: e.message } } });
     process.exit(1);
   }
 })();
