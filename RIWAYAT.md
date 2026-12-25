@@ -1251,3 +1251,12 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji di pohon gabungan**: 24 berkas uji lolos, ditambah mutu 12, gambar 11, waktu Gemini 8, penulis 36, topik 9, jam 12. `gemini.js` dipakai bersama Satir; tanpa batas waktu baru perilakunya sama (dibaca Claude).
 - **Bank ide lengkap** ditaruh Claude di CABANG KERJA repo privat saja, dan mode uji teks membaca cabang bernama sama. Menaruhnya di cabang utama repo privat masih menunggu izin pemilik.
 - **Berikutnya**: sesudah jatah Gemini pulih (±15.00), empat ide yang sama diuji ulang.
+
+## 25 Des 2026 14.18 WIB — Episode 6 Karin diproduksi, simulasi 45 hari tiga akun (cabang kerja)
+- **Episode 6 "Juara Kampung Kalah Sama Kakek"** (pencerita kok bulu tangkis, lapangan RT malam hari; Kakek menang 21-0 karena mengira koknya nyamuk). 37 potongan dilihat Claude; angka dua digit di papan skor keluar dari kotaknya, dibetulkan. Tembus 0, perabot 0 gagal 4 peringatan kecil. Run 51746145439 (`v2612251417kk6`) SEDANG BERJALAN. Naskah juga masuk `main` gudang (6ca3acd). Suara Kakek (Charon) baru pertama kali dipakai di produksi.
+- **Judul run `Produksi <nomor job>` terbukti** di Actions, jadi perbaikan batas 40 menit lengkap.
+- **Simulasi 45 hari** (`uji-worker/simulasi-45.mjs`, tiruan, angkanya perkiraan): tanpa gangguan semua akun 0 hari kosong. Dengan gangguan wajar dan 1 dari 10 produksi gagal: Satir 0, Sorot ±7, Karin ±4 hari kosong, dan series Sorot hampir berhenti. Sebab: Sorot dan Karin membuat satu video sehari dan menayangkan satu sehari, jadi stok yang terpakai karena gagal tidak pernah kembali. Dengan produksi kedua di hari yang sama bila stok di bawah target ("Kejar stok"), hari kosong jadi 0 dan series kembali ±50%. MENUNGGU izin pemilik; dibuat di cabang dengan bawaan mati.
+- **Ditemukan**: Satir cerita belum bisa tayang karena Worker menganggap satu gaya = satu akun. Dibereskan bersama langkah pertama pemisahan mesin dan wadah, sebelum 30 Des.
+- **Ditemukan**: ±30 episode Lebaran belum punya pembuat otomatis (tanggal tayangnya sudah beres). Sedang dirancang.
+- **Ditemukan dan dibetulkan**: dua series otomatis yang kebetulan bernama sama tayang dengan urutan salah.
+- **Perlu ditanyakan ke pemilik**: panduan pasang lama memuat CONTOH nilai `HOOK_SECRET` dan masih ada di riwayat git yang terbuka. Kalau dulu contohnya disalin apa adanya, nilainya harus diganti.
