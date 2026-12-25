@@ -331,7 +331,8 @@ function daftarTanggal(vs) {
 const NAMA_MUSIM = { hujan: 'musim hujan', ramadan: 'Ramadan', lebaran: 'mudik dan Lebaran', agustus: 'tujuh belasan', sekolah: 'tahun ajaran baru', akhirtahun: 'akhir tahun', tahunbaru: 'tahun baru' };
 const hariLagi = (tgl) => Math.round((Date.parse(String(tgl).slice(0, 10)) - Date.parse(tanggalWib())) / 86400e3);
 const punyaMusim = (v) => !!(v.musim && v.musim.selesai && !v.musimBebas && !bertanggal(v)); // tanggal tayang lebih tepat daripada musimnya
-const lewatMusim = (v, vs = []) => punyaMusim(v) && hariLagi(v.musim.selesai) < 0 && !(v.seri && v.seri.ke > 1 && vs.some((w) => w.seri && w.seri.nama === v.seri.nama && w.seri.ke < v.seri.ke && w.status === 'terposting')); // series yang sudah mulai tayang tidak diputus di tengah
+const satuSeri = (a, b) => !!(a.seri && b.seri) && (a.seri.id || b.seri.id ? a.seri.id === b.seri.id : a.seri.nama === b.seri.nama); // series otomatis dikenali dari nomornya: dua series bisa kebetulan bernama sama, dan dulu bagian 2 yang baru tayang sebelum bagian 1
+const lewatMusim = (v, vs = []) => punyaMusim(v) && hariLagi(v.musim.selesai) < 0 && !(v.seri && v.seri.ke > 1 && vs.some((w) => satuSeri(v, w) && w.seri.ke < v.seri.ke && w.status === 'terposting')); // series yang sudah mulai tayang tidak diputus di tengah
 const belumMusim = (v) => punyaMusim(v) && hariLagi(v.musim.mulai) > 3;
 /** Musimnya sudah lewat = keluar dari antrean ke Menunggu, dikabari sekali. Dibaca dari indeks saja, jadi murah dijalankan tiap jam. */
 async function tahanMusim(env) {
@@ -352,7 +353,7 @@ function urutAntrean(vs, profil = 'satir') {
   const urut = vs.filter((v) => v.status === 'antre' && profilDari(v) === profil && !lewatMusim(v, vs)).sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || jenis(a) - jenis(b) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
   if (!urut.some((v) => v.seri)) return urut;
   // series: bagian berikutnya tepat sesudah bagian sebelumnya; bagian yang pendahulunya belum tayang dan tidak ada di antrean ditahan dulu
-  const sama = (v, w) => v.seri && w.seri && v.seri.nama === w.seri.nama && w.seri.ke === v.seri.ke - 1; const hasil = [], sisa = [];
+  const sama = (v, w) => satuSeri(v, w) && w.seri.ke === v.seri.ke - 1; const hasil = [], sisa = [];
   const depan = urut.filter((v) => v.seri && v.seri.ke > 1 && vs.some((w) => sama(v, w) && w.status === 'terposting')); hasil.push(...depan);
   for (const v of urut) { if (depan.includes(v)) continue; if (v.seri && v.seri.ke > 1) sisa.push(v); else hasil.push(v); }
   sisa.sort((a, b) => a.seri.ke - b.seri.ke).forEach((v) => { const i = hasil.findIndex((w) => sama(v, w)); if (i >= 0) hasil.splice(i + 1, 0, v); });
