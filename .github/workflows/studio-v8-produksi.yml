@@ -51,6 +51,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ${{ env.GUDANG_REPO }}
+          ref: ${{ inputs.mode == 'naskah' && github.ref_name != 'main' && github.ref_name || '' }} # uji teks dari cabang kerja membaca cabang bernama sama; produksi selalu cabang utama
           token: ${{ secrets.GUDANG_TOKEN }}
           path: studio-v8/privat
           persist-credentials: false

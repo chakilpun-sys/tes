@@ -1244,3 +1244,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Saat menggabung `kerja/penulis`**: batas 40 menit di `ulangFilm` diganti `await jobHidup(env, j)`.
 - **Uji di pohon gabungan**: 24 berkas uji, banding2 3.106 langkah beda 0, tanggal-tayang 43, panduan 205; semuanya lolos. Uji layar sedang diulang.
 - **Paket v8.22.0** (izin pemasangan ditanyakan ke pemilik) TIDAK memuat perbaikan ini; menyusul bersama versi berikutnya.
+
+## 25 Des 2026 14.04 WIB — Pemeriksa mutu cerita Sorot Misteri digabung ke cabang kerja
+- **Ketahuan**: empat uji Gemini tadi pagi berjalan tanpa akhir cerita, karena bank ide lengkap belum ada di repo privat. Jadi mutunya belum bisa dinilai adil.
+- **Baru** (`kerja/topik` a9fc945): pemeriksa mutu dengan kode (petunjuk awal harus dibayar di akhir, kalimat pengisi dibatasi, bagian series tidak boleh mengulang dan wajib membawa fakta baru), ambang nilai dinaikkan (yang lemah ditahan untuk ditonton), gambar pembuka memperlihatkan orangnya, layar ponsel sesuai cerita, batas waktu solo 7 menit dan series 12 menit. Diputar ulang dengan jawaban asli: solo 1 dan 3 lolos, "Setrika" dan "Kopi Lembur" tertangkap.
+- **Uji di pohon gabungan**: 24 berkas uji lolos, ditambah mutu 12, gambar 11, waktu Gemini 8, penulis 36, topik 9, jam 12. `gemini.js` dipakai bersama Satir; tanpa batas waktu baru perilakunya sama (dibaca Claude).
+- **Bank ide lengkap** ditaruh Claude di CABANG KERJA repo privat saja, dan mode uji teks membaca cabang bernama sama. Menaruhnya di cabang utama repo privat masih menunggu izin pemilik.
+- **Berikutnya**: sesudah jatah Gemini pulih (±15.00), empat ide yang sama diuji ulang.
