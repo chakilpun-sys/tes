@@ -57,7 +57,7 @@
   const KAMAR = '#E6DDF2', TP = {};
   // ------------------------------------------------------------ kamar: kasur
   TP.kamar = {
-    dalam: true, tokoh: { x: 420 }, duduk: { x: 300, y: 1268, kaki: 'selimut' }, rebah: { x: 545, y: 1236 },
+    dalam: true, tokoh: { x: 420 }, duduk: { x: 300, y: 1268, kaki: 'selimut' }, rebah: { x: 612, y: 1236 },
     titik: { meja_kecil: { x: 955, y: 1182, lebar: 230, maks: 2, s: 0.85, tx: 700 }, laci: { x: 955, y: 1330, lebar: 190, maks: 3, s: 0.72, tx: 700 }, kasur: { x: 620, y: 1220, lebar: 330, maks: 3, depan: true, tx: 420 }, lantai: { x: 700, y: 1650, lebar: 620, maks: 5, depan: true, tx: 420 }, dinding: { x: 420, y: 760, lebar: 150, maks: 1, tx: 420 } },
     wadah: { laci: { x: 955, y: 1260 } },
     latar(c, q) {
@@ -66,15 +66,14 @@
       O(c, 480, 1740, 470, 86, '#F2A6B4'); O(c, 480, 1740, 390, 66, '#F7C2CB');
       // kasur menghadap kanan: papan kepala di kiri
       R(c, -90, 1010, 110, 520, 20, '#8A5A33'); R(c, -60, 1290, 880, 200, 14, '#A87344'); R(c, 790, 1200, 40, 330, 10, '#8A5A33'); R(c, -20, 1222, 820, 120, 28, '#F7F4EF');
-      c.save(); c.translate(120, 1176); c.rotate(-0.3); R(c, -92, -58, 184, 116, 40, '#fff'); R(c, -92, 18, 184, 40, 26, '#EAE6F2'); c.restore();
+      c.save(); c.translate(lerp(120, 178, q.rebah), lerp(1176, 1196, q.rebah)); c.rotate(lerp(-0.3, 0, q.rebah)); R(c, -92, -58, 184, 116, 40, '#fff'); R(c, -92, 18, 184, 40, 26, '#EAE6F2'); c.restore();
       if (q.kosong) { R(c, 190, 1206, 616, 190, 34, '#5B8DEF'); R(c, 190, 1206, 616, 40, 20, '#8FB1F5'); }
       laci(c, q); redup(c, q, 1020, 1090); lampuMeja(c, 1020, 1182, q);
     },
     /** selimut menutupi kaki; menggunduk mengikuti badan */
     depan(c, q) {
-      if (q.kosong) return; const a = q.rebah, x0 = lerp(196, 330, a), y0 = lerp(1226, 1130, a); c.beginPath(); c.moveTo(x0, y0 + 18); c.quadraticCurveTo(lerp(330, 470, a), lerp(1150, 1086, a), lerp(520, 600, a), lerp(1186, 1112, a)); c.quadraticCurveTo(lerp(640, 700, a), 1160, 780, 1206); c.quadraticCurveTo(812, 1220, 806, 1280); c.lineTo(806, 1380); c.quadraticCurveTo(806, 1398, 780, 1398); c.lineTo(x0 + 20, 1398); c.quadraticCurveTo(x0 - 26, 1330, x0, y0 + 18); c.closePath(); c.fillStyle = '#5B8DEF'; c.fill();
-      c.save(); c.clip(); L(c, [x0 - 10, y0 + 30, x0 + 26, 1400], 62, '#8FB1F5'); c.globalAlpha = 0.35; for (const [x, y] of [[430, 1290], [560, 1340], [660, 1270], [740, 1350], [500, 1240], [620, 1210]]) O(c, x + a * 40, y, 12, 12, '#fff'); c.restore();
-      if (q.malam > 0.02) { c.save(); c.globalAlpha = 0.2 * q.malam; c.fillStyle = '#141842'; c.fillRect(150, 1080, 670, 330); c.restore(); }
+      if (q.kosong) return; const a = q.rebah, x0 = lerp(196, 400, a), y0 = lerp(1226, 1130, a); c.beginPath(); c.moveTo(x0, y0 + 18); c.quadraticCurveTo(lerp(330, 520, a), lerp(1150, 1086, a), lerp(520, 640, a), lerp(1186, 1112, a)); c.quadraticCurveTo(lerp(640, 720, a), 1160, 780, 1206); c.quadraticCurveTo(812, 1220, 806, 1280); c.lineTo(806, 1380); c.quadraticCurveTo(806, 1398, 780, 1398); c.lineTo(x0 + 20, 1398); c.quadraticCurveTo(x0 - 26, 1330, x0, y0 + 18); c.closePath(); c.fillStyle = gelap('#5B8DEF', q); c.fill();
+      c.save(); c.clip(); L(c, [x0 - 10, y0 + 30, x0 + 26, 1400], 62, gelap('#8FB1F5', q)); c.globalAlpha = 0.35; for (const [x, y] of [[430, 1290], [560, 1340], [660, 1270], [740, 1350], [500, 1240], [620, 1210]]) O(c, x + a * 40, y, 12, 12, '#fff'); c.restore();
     }
   };
   /** lemari laci pendek di kanan; laci atas bisa ditarik */
@@ -165,7 +164,7 @@
   // ------------------------------------------------------------ depan rumah
   TP.teras = {
     luar: true, tokoh: { x: 350 }, duduk: { x: 330, turun: 96, kaki: 'tekuk' }, orang: { x: 830, y: 1586, s: 1.02 },
-    titik: { halaman: { x: 770, y: 1590, lebar: 560, maks: 3, tx: 470 }, pot: { x: 610, y: 1504, lebar: 260, maks: 2, s: 0.95, tx: 350 }, pintu: { x: 150, y: 1520, lebar: 180, maks: 1, tx: 350 }, lantai: { x: 640, y: 1660, lebar: 640, maks: 5, depan: true, tx: 350 }, gantungan: { x: 640, y: 1240, lebar: 150, maks: 1, s: 0.8, tx: 480 } },
+    titik: { halaman: { x: 770, y: 1596, lebar: 560, maks: 2, s: 1.35, tx: 380 }, pot: { x: 730, y: 1366, lebar: 420, maks: 5, tx: 380 }, pintu: { x: 150, y: 1520, lebar: 180, maks: 1, tx: 350 }, lantai: { x: 640, y: 1660, lebar: 640, maks: 5, depan: true, tx: 350 }, gantungan: { x: 640, y: 1240, lebar: 150, maks: 1, s: 0.8, tx: 480 } },
     wadah: { pintu: { x: 150, y: 1150 } },
     latar(c, q) {
       langit(c, q, 1300); for (const [x, y, s] of [[760, 1210, 1.2], [1040, 1230, 1]]) { R(c, x - 14 * s, y - 60, 28 * s, 330, 6, '#8A5A33'); O(c, x, y - 150 * s, 120 * s, 118 * s, '#3C9D5D'); O(c, x - 74 * s, y - 90 * s, 80 * s, 72 * s, '#358C53'); O(c, x + 76 * s, y - 94 * s, 82 * s, 74 * s, '#46AB68'); }
@@ -174,13 +173,14 @@
       R(c, X0, 640, 790, 860, 0, '#FBE7C6'); R(c, X0, 1300, 790, 200, 0, '#E7B98A'); poli(c, [[X0, 470], [440, 470], [560, 660], [X0, 660]], '#D0563F'); for (let i = 0; i < 4; i++) L(c, [X0, 510 + i * 44, 462 + i * 28, 510 + i * 44], 5, '#B54733'); R(c, 440, 660, 26, 840, 4, '#F7F9FB');
       R(c, 40, 786, 220, 716, 8, '#8A5A33'); R(c, 56, 802, 188, 700, 0, '#4A3426'); daunPintu(c, 56, 802, 1500, 188, q.buka('pintu'), 1, '#B97A48', (ex) => { O(c, ex - 26, 1160, 12, 12, '#FFC93C'); R(c, 84, 850, ex - 118, 220, 8, '#A2673A'); R(c, 84, 1210, ex - 118, 220, 8, '#A2673A'); });
       R(c, 300, 880, 110, 180, 6, '#fff'); R(c, 310, 890, 90, 160, 3, q.malam > 0.4 ? '#FFE08A' : '#BFE4F2'); lantai(c, '#D9CDB9', '#C2B49C', 1490); R(c, 40, 1512, 220, 34, 10, '#7B5CFF'); malamLuar(c, q, 356, 800);
+      if (q.pakai('pot')) { R(c, 480, 1366, 500, 24, 6, gelap('#C98F56', q)); for (const x of [506, 930]) R(c, x, 1390, 24, 150, 4, gelap('#A87344', q)); } // bangku teras
       if (q.duduk > 0.02) { R(c, 190, 1450, 280, 26, 8, '#C98F56'); for (const x of [212, 430]) R(c, x, 1476, 20, 104, 4, '#A87344'); }
     }
   };
   // ------------------------------------------------------------ pinggir jalan
   TP.jalan = {
     luar: true, tokoh: { x: 300 }, orang: { x: 800, y: 1590, s: 1.02 },
-    titik: { jalan: { x: 760, y: 1600, lebar: 560, maks: 3, s: 0.92, tx: 300 }, lantai: { x: 640, y: 1670, lebar: 620, maks: 5, depan: true, tx: 300 }, gerobak: { x: 760, y: 1190, lebar: 400, maks: 4, s: 0.85, tx: 360 } },
+    titik: { jalan: { x: 760, y: 1604, lebar: 560, maks: 2, s: 1.35, tx: 300 }, lantai: { x: 640, y: 1670, lebar: 620, maks: 5, depan: true, tx: 300 }, gerobak: { x: 760, y: 1190, lebar: 400, maks: 4, s: 0.85, tx: 360 } },
     latar(c, q) {
       langit(c, q, 1300); const r = M.acak(12); for (let x = X0; x < X1; x += 130) { const h = 260 + r() * 330; R(c, x, 1200 - h, 118, h + 300, 4, q.malam > 0.5 ? '#2C3A6B' : '#B9D3E4'); for (let y = 1230 - h; y < 1150; y += 54) for (const a of [22, 68]) R(c, x + a, y, 26, 28, 3, q.malam > 0.5 && r() > 0.45 ? '#FFE08A' : q.malam > 0.5 ? '#3B4B82' : '#D9E8F2'); }
       for (const [x, f, g, s] of [[-280, '#F4A261', '#E63946', 'FOTOKOPI'], [60, '#F7E1B5', '#2A9D8F', 'TOKO KUE'], [400, '#CFE3F2', '#7B5CFF', 'BENGKEL'], [740, '#F2C9C2', '#F6A21C', 'LAUNDRY'], [1080, '#D5EBCB', '#E63946', 'KONTER']]) { R(c, x, 960, 326, 540, 8, f); R(c, x + 30, 1180, 266, 320, 4, '#8D99A6'); for (let y = 1200; y < 1490; y += 28) L(c, [x + 34, y, x + 292, y], 4, '#7A8794'); R(c, x + 24, 990, 278, 70, 8, W.gelap(g, 0.1)); muat(c, s, x + 163, 1026, 240, 38, '#fff'); for (let i = 0; i < 6; i++) { poli(c, [[x + i * 54.4, 1090], [x + (i + 1) * 54.4, 1090], [x + (i + 1) * 54.4, 1150], [x + i * 54.4, 1150]], i % 2 ? '#fff' : g); O(c, x + (i + 0.5) * 54.4, 1150, 27, 16, i % 2 ? '#fff' : g); } }
@@ -216,11 +216,10 @@
   };
   // ------------------------------------------------------------ antrean: petugas di kanan, orang-orang berbaris ke kiri
   TP.antrean = {
-    tokoh: { x: 210 }, orang: { x: 930, y: 1560, s: 0.95, meja: true }, antre: { x: 690, jarak: 128, s: 0.93 },
-    titik: { meja: { x: 860, y: 1186, lebar: 160, maks: 1, tx: 210, depan: true }, lantai: { x: 420, y: 1670, lebar: 560, maks: 4, depan: true, tx: 210 } },
+    tokoh: { x: 186 }, orang: { x: 948, y: 1560, s: 0.95, meja: true }, antre: { x: 706, jarak: 108, s: 0.86 },
+    titik: { meja: { x: 860, y: 1186, lebar: 160, maks: 1, tx: 186, depan: true }, lantai: { x: 420, y: 1670, lebar: 560, maks: 4, depan: true, tx: 186 } },
     latar(c, q) {
-      dinding(c, '#E4EDF3'); lantai(c, '#DDE4E9', '#C2CCD4', 1490); R(c, X0, 300, LB, 70, 0, '#2F6FED'); R(c, X0, 370, LB, 14, 0, '#FFC93C'); for (let x = X0; x < X1; x += 260) R(c, x + 20, 470, 200, 300, 10, '#D3E0E8'); R(c, X0, 1000, LB, 14, 0, '#C2D2DC');
-      L(c, [760, 370, 760, 560], 8, '#5E6C79'); L(c, [1000, 370, 1000, 560], 8, '#5E6C79'); R(c, 700, 540, 360, 130, 18, '#22252D'); R(c, 714, 554, 332, 102, 10, '#1D4FB8'); muat(c, q.nama || 'KASIR 1', 880, 607, 300, 66, '#fff');
+      dinding(c, '#E4EDF3'); lantai(c, '#DDE4E9', '#C2CCD4', 1490); R(c, X0, 280, LB, 116, 0, '#2F6FED'); R(c, X0, 396, LB, 14, 0, '#FFC93C'); muat(c, q.nama || 'KASIR 1', 700, 340, 600, 80, '#fff'); for (let x = X0; x < X1; x += 260) R(c, x + 20, 480, 200, 300, 10, '#D3E0E8'); R(c, X0, 1000, LB, 14, 0, '#C2D2DC');
     },
     mejaOrang(c) { R(c, 780, 1180, 640, 44, 10, '#B98B5E'); R(c, 796, 1224, 620, 420, 0, '#D9B384'); R(c, 796, 1224, 620, 18, 0, 'rgba(0,0,0,.14)'); for (let x = 824; x < X1; x += 190) R(c, x, 1286, 150, 300, 10, '#CBA06E'); }
   };

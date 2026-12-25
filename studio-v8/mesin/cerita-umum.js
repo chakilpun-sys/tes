@@ -14,10 +14,11 @@
   /** reaksi tokoh: [gerak, muka] */
   const GAYA = {
     biasa: ['diam', 'netral'], senang: ['diam', 'senang'], semangat: ['sorak', 'senang'], bangga: ['pinggang', 'sombong'], kaget: ['panik', 'kaget'], bengong: ['diam', 'kaget'], panik: ['panik', 'panik'], mikir: ['mikir', 'netral'], licik: ['mikir', 'licik'],
-    bingung: ['angkat_bahu', 'bingung'], lelah: ['diam', 'lelah'], sedih: ['diam', 'sedih'], tepuk_jidat: ['tepuk_jidat', 'sedih'], malu: ['garuk', 'senang'], kesal: ['pinggang', 'marah'], nahan: ['sedekap', 'panik'], santai: ['sedekap', 'senang'], ide: ['tunjuk_atas', 'senang'], tunjuk: ['tunjuk', 'senang'], raih: ['raih', 'senang'], bayar: ['hitung_uang', 'sombong'], dadah: ['dadah', 'senang'], bicara: ['bicara', 'senang']
+    bingung: ['angkat_bahu', 'bingung'], lelah: ['diam', 'lelah'], sedih: ['diam', 'kecewa'], tepuk_jidat: ['jidat', 'kecewa'], malu: ['garuk', 'senang'], kesal: ['pinggang', 'geram'], nahan: ['sedekap', 'panik'], santai: ['sedekap', 'senang'], ide: ['tunjuk_atas', 'senang'], tunjuk: ['tunjuk', 'senang'], raih: ['raih', 'senang'], bayar: ['hitung_uang', 'sombong'], dadah: ['dadah', 'senang'], bicara: ['bicara', 'senang']
   };
-  M.POSE.garuk = { r: [-24, -196], l: [16, 226] }; M.POSE.pegang_satu = { r: [66, 92], l: [16, 226] }; M.POSE.pegang_atas = { r: [54, 26], l: [16, 226] };
-  for (let i = -5; i <= 1; i++) M.POSE['dua' + i] = { r: [i * 10, 84], l: [i * 10, 84] };
+  M.POSE.garuk = { r: [-24, -196], l: [16, 226] }; M.POSE.pegang_satu = { r: [100, -8], l: [16, 226] }; M.POSE.pegang_atas = { r: [88, -56], l: [16, 226] }; M.POSE.jidat = { r: [-24, -236], l: [16, 226] };
+  Object.assign(M.EKSPRESI, { kecewa: { ...M.EKSPRESI.sedih, alis: [-0.34, -0.34], alisY: -10 }, geram: { ...M.EKSPRESI.marah, alis: [0.36, 0.36], alisY: 8 } });
+  for (let i = -5; i <= 1; i++) M.POSE['dua' + i] = { r: [i * 10, 128], l: [i * 10, 128] }; // dua tangan memegang barang di depan perut, makin lebar makin ke samping
   /** orang lain: [kostum, benih, pengganti warna] */
   const ORANG = {
     penjual: ['pedagang', 5, { wKepala: '#E63946', kulit: '#C98A55', seed: 977 }], kasir: ['pedagang', 5, { wKepala: '#E63946', kulit: '#C98A55', seed: 977 }], kurir: ['mahasiswa', 4, { wAtas: '#FF8A3D', seed: 411, k: { kepala: 'topi' }, wKepala: '#FF8A3D' }], ojek: ['ojol', 2, { wAtas: '#FF8A3D', wKepala: '#FF8A3D', seed: 93, k: { dalam: '#8A3E10' } }],
@@ -92,10 +93,10 @@
   // ------------------------------------------------------------ keadaan pada saat t
   const nilai = (jalur, t, lama = 0.8) => { let v = jalur[0][1]; for (let i = 1; i < jalur.length; i++) v = lerp(v, jalur[i][1], halus(t, jalur[i][0], lama)); return v; };
   function letakX(K, t) { let x = K.x0, jalan = false, arah = 1; for (const s of K.x) { if (t < s.t0) { if (s === K.x[0]) x = s.a; break; } const q = inv(s.t0, s.t1, t); x = lerp(s.a, s.b, s.masuk ? E.outQ(q) : E.inOutS(q)); jalan = t < s.t1; arah = s.b >= s.a ? 1 : -1; } return { x, jalan, arah }; }
-  function sikapPada(K, t) { let dd = 0, rb = 0, tidur = false; for (const s of K.sikap) { if (t < s.t) break; const q = s.t < 0 ? 1 : halus(t, s.t, 0.42), kd = s.ke === 'berdiri' ? 0 : 1, kr = ['rebah', 'tidur'].includes(s.ke) ? 1 : 0; dd = lerp(dd, kd, q); rb = lerp(rb, kr, q); tidur = s.ke === 'tidur' && t > s.t + 0.35; } return { dd, rb, tidur }; }
+  function sikapPada(K, t) { let dd = 0, rb = 0, tidur = false; for (const s of K.sikap) { if (t < s.t) break; const q = s.t < 0 ? 1 : halus(t, s.t, 0.42), kd = s.ke === 'berdiri' ? 0 : 1, kr = ['rebah', 'tidur'].includes(s.ke) ? 1 : 0; dd = lerp(dd, kd, q); rb = lerp(rb, kr, q); tidur = s.ke === 'tidur' && t > s.t + 0.05; } return { dd, rb, tidur }; }
   function pegangPada(K, t) { let k = null; for (const g of K.pegang) if (t >= g.t) k = g; const n = K.pegang.find((g) => g.benda && t < g.t && t > g.t - 0.34 && g.dari); return { kini: k && k.benda ? k : null, lepas: k && !k.benda && k.bekas && t < k.t + 0.32 ? k : null, datang: n || null }; }
   const caraPegang = (n) => (n === 'payung_buka' ? 'atas' : n === 'hp' ? 'hp' : DUA.includes(n) ? 'dua' : 'satu');
-  const poseDua = (n) => 'dua' + clamp(Math.round((ukuran(n)[0] / 2.2 - 100) / 10), -5, 1);
+  const poseDua = (n) => (n === 'keranjang' ? 'bawa_keranjang' : 'dua' + clamp(Math.round((ukuran(n)[0] / 2.2 - 100) / 10), -5, 1));
 
   // ------------------------------------------------------------ kamera: tempat sama = mendekat sedikit tiap kalimat; puncak = mendekat ke yang dilihat
   function kamera(d, K, ad) {
@@ -103,7 +104,8 @@
     const titik = (e) => (PANEL.includes(e.apa) || e.apa === 'jalan' ? null : p.titik[e.di || e.dari || e.ke] || (p.wadah && p.wadah[e.apa_yang])); (d.awal || []).forEach((e) => { lihat = titik(e) || lihat; });
     d.kal.forEach(([a, b, diam], i) => {
       const x = letakX(K, b).x, ada = (q) => q.t < b - 0.1 && q.t1 > a + 0.1 && q.t1 > q.t, lebar = K.panel.some(ada) || K.gelembung.some(ada) || K.orang.some((o) => ada(o) && o.t > -1e5) || K.antre.length || Math.abs(letakX(K, a + 0.05).x - x) > 120; d.ev.forEach((e) => { if (e.t >= a - 0.1 && e.t <= b + 0.1) lihat = titik(e) || lihat; });
-      if (!i && d.panelMulai != null) return; const setengah = lihat ? Math.max(130, (lihat.lebar || 200) / 2) : 0, kiri = Math.min(x - 175, lihat ? lihat.x - setengah : 1e4), kanan = Math.max(x + 250, lihat ? lihat.x + setengah : 0), s = lebar ? 1 : clamp(1080 / (kanan - kiri + 30), 1, diam ? 1.28 : Math.min(1 + 0.05 * ++k, 1.12)), h = 540 / s;
+      const isi = lihat ? K.barang.filter((q) => p.titik[q.di] === lihat && q.x != null && q.t0 <= b && q.t1 > a) : [], tepi = (q, w) => q.x + w * ukuran(q.benda)[0] * q.s / 2;
+      if (!i && d.panelMulai != null) return; const kiri = Math.min(x - 175, lihat && !isi.length ? lihat.x - 130 : 1e4, ...isi.map((q) => tepi(q, -1) - 20)), kanan = Math.max(x + 250, lihat && !isi.length ? lihat.x + 130 : 0, ...isi.map((q) => tepi(q, 1) + 30)), s = lebar ? 1 : clamp(1080 / (kanan - kiri + 30), 1, diam ? 1.28 : Math.min(1 + 0.05 * ++k, 1.12)), h = 540 / s;
       semua.push([a - (diam ? 0.3 : 0.05), clamp((kiri + kanan) / 2, h, 1080 - h), diam && !lebar ? 1040 : lerp(960, 1000, clamp((s - 1) * 8, 0, 1)), s, diam ? 0.55 : 0.9]);
     });
     semua.forEach(([t, x, y, s, lama = 0.9], i) => { const l = kunci[kunci.length - 1]; if (i && l) { kunci.push([Math.max(t, l[0] + 0.01), l[1], l[2], l[3]]); } kunci.push([Math.max(t, l ? l[0] : -1e9) + (i ? lama : 0), x, y, s]); });
@@ -128,7 +130,7 @@
     if (n === 'keranjang' || n === 'piring' || n === 'kresek') {
       const isi = K.lekat.filter((b) => b.di === n);
       if (n === 'keranjang') { A.keranjang(c, xx, -371, s, (i) => (isi[i] ? (isi[i].t0 < 0 ? 1 : inv(isi[i].t0 - 0.42, isi[i].t0, t)) : 0), 360, -420, 0, isi.slice(0, 6).map((b, i) => ({ b: b.benda, x: [-78, -4, 82, -36, 44, -100][i], y: [40, 44, 40, -28, -34, -26][i], r: [-0.16, 0.05, 0.2, 0.12, -0.1, -0.34][i] }))); return; }
-      if (n === 'piring') { bar(c, 'piring', xx, -318, s); isi.slice(0, 7).forEach((b, i) => { const p = b.t0 < 0 ? 1 : inv(b.t0 - 0.4, b.t0, t); if (p <= 0) return; const [a, y] = [[0, -26], [-52, -34], [52, -34], [0, -74], [-34, -92], [36, -94], [0, -122]][i]; bar(c, b.benda, xx + a * s, -318 + y * s - (1 - p) * (1 - p) * 420, s * 0.74, (i % 2 ? 0.1 : -0.08) + (1 - p) * 2); }); for (const q of [pr, pl]) G.elips(c, q.x, q.y + 54, 22, 17, kulit); return; }
+      if (n === 'piring') { bar(c, 'piring', xx, -318, s); isi.slice(0, 7).forEach((b, i) => { const p = b.t0 < 0 ? 1 : inv(b.t0 - 0.4, b.t0, t); if (p <= 0) return; const [a, y] = [[0, -26], [-52, -34], [52, -34], [0, -74], [-34, -92], [36, -94], [0, -122]][i]; bar(c, b.benda, xx + a * s, -318 + y * s - (1 - p) * (1 - p) * 420, s * 0.74, (i % 2 ? 0.1 : -0.08) + (1 - p) * 2); }); for (const q of [pr, pl]) G.elips(c, q.x, q.y + 8, 20, 15, kulit); return; }
       bar(c, 'kresek', xx, -160, s, 0, t); return;
     }
     bar(c, n, xx, alas, s, 0, t); const lb = w * s / 2; for (const [q, a] of [[pr, 1], [pl, -1]]) G.elips(c, xx + a * Math.max(Math.abs(q.x - xx) - 4, lb - 6), clamp(q.y + 8, alas - h * s + 14, alas - 8), 19, 16, kulit);
@@ -246,7 +248,7 @@
     const jl2 = L0.jalan && n; const ay = jl2 ? Math.abs(Math.sin(u * 8.4)) * 9 : 0; let x = L0.x, kepala;
     if (zd.kaki === 'selimut' && sk.dd > 0.02) { // di kasur: duduk bersandar (rb 0) sampai berbaring (rb 1), berputar di pinggul
       const hx = lerp(lerp(x, zd.x, sk.dd), p.rebah.x, sk.rb), hy = lerp(LANTAI - 212 * SK, lerp(zd.y, p.rebah.y, sk.rb), sk.dd), a = lerp(0, lerp(-0.12, -Math.PI / 2 + 0.06, sk.rb), sk.dd); c.save(); c.translate(hx, hy); c.rotate(a); c.scale(SK, SK); c.translate(0, 212); M.gambarTokoh(c, tk, { ...st, hadap: hadap * (1 - sk.rb), miring: 0 }); c.restore(); kepala = { x: hx + Math.sin(a) * 388 * SK, y: hy - Math.cos(a) * 388 * SK };
-    } else { if (n === 'payung_buka') { const px = x + 154 * SK, py = LANTAI + turun - ay - 424 * SK; bar(c, 'payung_buka', px, py + 24, 1.12, -0.32, t); } A.orang(c, tk, x, jl2 ? { ...st, kaki: null, jalan: false } : st, env2, SK, LANTAI + turun - ay); kepala = { x: x + hadap * 6, y: LANTAI + turun - ay - 604 * SK }; if (wj.handuk) di(c, x - 124 + 36, LANTAI + turun - ay - 288, 0.76, 0, () => bar(c, 'handuk', 0, 0, 1.1)); }
+    } else { if (n === 'payung_buka') { bar(c, 'payung_buka', x + 186 * SK, LANTAI + turun - ay - 506 * SK, 1.14, -0.36, t); } A.orang(c, tk, x, jl2 ? { ...st, kaki: null, jalan: false } : st, env2, SK, LANTAI + turun - ay); kepala = { x: x + hadap * 6, y: LANTAI + turun - ay - 604 * SK }; if (wj.handuk) di(c, x - 124 + 36, LANTAI + turun - ay - 288, 0.76, 0, () => bar(c, 'handuk', 0, 0, 1.1)); }
     catat('kepala', [kepala.x - 128, kepala.y - 150, kepala.x + 128, kepala.y + 130]);
     // barang melayang: diambil atau ditaruh
     for (const [e, arah] of [[pg.datang, 1], [pg.lepas, -1]]) { if (!e || (arah < 0 && !e.ke)) continue; const nm = arah > 0 ? e.benda : e.bekas, z = arah > 0 && e.dari === 'orang' ? { x: (p.orang || {}).x, y: 1300 } : p.titik[arah > 0 ? e.dari : e.ke]; if (!z || !nm) continue; const pp = arah > 0 ? inv(e.t - 0.34, e.t, t) : 1 - inv(e.t, e.t + 0.32, t), dua = caraPegang(nm) === 'dua', tx = x + (dua ? 0 : 190), ty = LANTAI + turun + (dua ? -330 : -368); bar(c, nm, lerp(z.x, tx, E.inOutS(pp)), lerp(z.y, ty, E.inOutS(pp)) - Math.sin(Math.PI * pp) * 90, lerp(z.s || 1, 1, pp), 0, t); }
