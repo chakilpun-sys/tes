@@ -8,6 +8,7 @@ import { acak, cm, ha, kl, kain, kilap, tekstur, alat } from './bahan.js';
 import { bentukBenda, sandalSatu } from './pencerita.js';
 import { tutupKaleng, nastarBanyak, nastarBelah, gulungan, kancingSatu, kotakBulat, nilai, WARNA_BENANG } from './pencerita-lagi.js';
 import { PEGANG_LAGI, BAWA_LAGI } from './barang-lagi.js';
+import { REKAMAN } from './rekam.js';
 
 const B0 = { bayang: false, terima: false }, BT = { bayang: false }, krom = () => kilap('#D5DCDC', { halus: 100 }), H9 = (z) => `900 ${z}px "Archivo Black"`, PB = (z) => `${z}px "Poppins Bold"`;
 const gbr = (w, h, f, tepi = 0.1, sisi) => kain('', { map: tekstur(w, h, f), tepi, ...(sisi ? { sisi } : {}) });
@@ -38,8 +39,6 @@ const LAYAR = {
   mati(q, w, h) { q.fillStyle = '#1C2430'; q.fillRect(0, 0, w, h); },
   putih(q, w, h) { q.fillStyle = '#BFE4FF'; q.fillRect(0, 0, w, h); }
 };
-/** kanvas tempat panggung menyalin rekaman (potongan lain yang diputar ulang di layar ponsel) */
-export const REKAMAN = { c: null, versi: 0, siap() { if (!this.c) { this.c = document.createElement('canvas'); this.c.width = 324; this.c.height = 576; } return this.c; } };
 
 export const BARANG_LEBARAN = {
   // ---------------- benda pencerita tanpa muka, supaya bisa dibawa orang (pilihannya sama dengan versi bermuka)
