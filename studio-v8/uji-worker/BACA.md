@@ -10,4 +10,5 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node series.mjs` : giliran solo/series Sorot Misteri, simpanan naskah series, penahanan, gagal dan revisi, Porsi series. `node musim-antrean.mjs` : antrean musiman ketiga akun. `node tanggal-tayang.mjs` : tanggal tayang, tekan Post, geser Lebaran.
 - `node uji-penulis.js` : mode uji teks saja penulis Sorot Misteri (Gemini tiruan): isi cerita tidak tercetak, hanya kunci Sorot Misteri yang dipakai.
 - `node jam-cerita.js` : jam dinding di gambar ikut jam yang disebut cerita.
+- `node mutu-cerita.js` : mutu cerita yang dihitung kode (tanaman dibalik, kalimat pengisi, bagian series yang mengulang).
 - `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.
