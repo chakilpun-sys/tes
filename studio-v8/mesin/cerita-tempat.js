@@ -216,12 +216,19 @@
   };
   // ------------------------------------------------------------ antrean: petugas di kanan, orang-orang berbaris ke kiri
   TP.antrean = {
-    tokoh: { x: 214 }, orang: { x: 948, y: 1560, s: 0.95, meja: true }, antre: { x: 720, jarak: 104, s: 0.86 },
-    titik: { meja: { x: 860, y: 1186, lebar: 160, maks: 1, tx: 214, depan: true }, lantai: { x: 420, y: 1670, lebar: 560, maks: 4, depan: true, tx: 214 } },
+    tokoh: { x: 214 }, keluar: -260, geserPanel: [40, -78], orang: { x: 948, y: 1560, s: 0.95, meja: true }, antre: { x: 720, jarak: 104, s: 0.86, y: 1574 },
+    titik: { meja: { x: 860, y: 1186, lebar: 160, maks: 1, depan: true }, lantai: { x: 420, y: 1670, lebar: 560, maks: 4, depan: true } },
     latar(c, q) {
-      dinding(c, '#E4EDF3'); lantai(c, '#DDE4E9', '#C2CCD4', 1490); R(c, X0, 280, LB, 116, 0, '#2F6FED'); R(c, X0, 396, LB, 14, 0, '#FFC93C'); muat(c, q.nama || 'KASIR 1', 700, 340, 600, 80, '#fff'); for (let x = X0; x < X1; x += 260) R(c, x + 20, 480, 200, 300, 10, '#D3E0E8'); R(c, X0, 1000, LB, 14, 0, '#C2D2DC');
+      const nomor = (String(q.nama || 'KASIR 1').match(/\d+/) || [''])[0], nm = String(q.nama || 'KASIR 1');
+      dinding(c, '#E4EDF3'); c.fillStyle = '#DDE4E9'; c.fillRect(X0, 1600, LB, 700); lantai(c, '#DDE4E9', '#C2CCD4', q.sebelah ? 960 : 1490); R(c, X0, 280, LB, 116, 0, '#2F6FED'); R(c, X0, 396, LB, 14, 0, '#FFC93C'); muat(c, q.sebelah && nomor ? nm.replace(/\s*\d+/, '') : nm, q.sebelah ? 790 : 700, 340, 600, 80, '#fff'); for (let x = X0; x < X1; x += 260) R(c, x + 20, 480, 200, q.sebelah ? 230 : 300, 10, '#D3E0E8'); R(c, X0, q.sebelah ? 830 : 1000, LB, 14, 0, '#C2D2DC');
     },
-    mejaOrang(c) { R(c, 780, 1180, 640, 44, 10, '#B98B5E'); R(c, 796, 1224, 620, 420, 0, '#D9B384'); R(c, 796, 1224, 620, 18, 0, 'rgba(0,0,0,.14)'); for (let x = 824; x < X1; x += 190) R(c, x, 1286, 150, 300, 10, '#CBA06E'); }
+    /* kasir sebelah: lebih jauh, jadi lebih kecil dan lebih tinggi di layar; tetap terlihat di atas kepala barisan depan */
+    sebelah: {
+      x: 790, y: 1012, s: 0.5, jarak: 66, petugas: 940,
+      belakang(c, q) { const n = Number((String(q.nama || '').match(/\d+/) || [1])[0]) === 1 ? 2 : 1; for (const x of [900, 980]) R(c, x, 410, 6, 60, 0, '#6B7688'); R(c, 868, 466, 150, 118, 14, '#2F6FED'); R(c, 876, 474, 134, 102, 10, '#fff'); teks(c, String(n), 943, 528, 92, '#2F6FED'); },
+      meja(c) { R(c, 846, 806, 540, 24, 6, '#B98B5E'); R(c, 854, 830, 520, 220, 0, '#D9B384'); R(c, 854, 830, 520, 10, 0, 'rgba(0,0,0,.14)'); for (let x = 870; x < X1; x += 100) R(c, x, 860, 80, 160, 6, '#CBA06E'); }
+    },
+    mejaOrang(c, q) { R(c, 780, 1180, 640, 44, 10, '#B98B5E'); R(c, 796, 1224, 620, 420, 0, '#D9B384'); R(c, 796, 1224, 620, 18, 0, 'rgba(0,0,0,.14)'); for (let x = 824; x < X1; x += 190) R(c, x, 1286, 150, 300, 10, '#CBA06E'); const n = q && q.sebelah && (String(q.nama || 'KASIR 1').match(/\d+/) || [])[0]; if (n) { R(c, 842, 1256, 190, 130, 16, '#2F6FED'); R(c, 852, 1266, 170, 110, 11, '#fff'); teks(c, n, 937, 1325, 104, '#2F6FED'); } }
   };
   // ------------------------------------------------------------ dari contoh Sabun: kamar mandi, minimarket
   TP.kamar_mandi = {
