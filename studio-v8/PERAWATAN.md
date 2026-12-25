@@ -73,7 +73,8 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 | senter | Sorot Misteri | 21.00, Setelan > Sorot Misteri | `FB_PAGE_ID_SENTER`, `FB_PAGE_TOKEN_SENTER`, `GEMINI_API_KEY_SENTER` | Setelan > Sorot Misteri |
 
 - Akun baru mati sampai "Akun aktif" dinyalakan. Selama mati, tombol Terima hanya mencatat gaya diterima.
-- Menambah gaya: entri di `AKUN` (worker/worker.js), entri di `pipeline/akun.js`, secret di `studio-v8-posting.yml` dan `studio-v8-produksi.yml`, kartu di `ui/index.html`.
+- Menambah akun: entri di `AKUN` (worker/worker.js), entri di `pipeline/akun.js`, secret di `studio-v8-posting.yml` dan `studio-v8-produksi.yml`, kartu di `ui/index.html`.
+- Menambah jenis video ke akun yang sudah ada (seperti Satir cerita di akun Satir): `produk/BACA.md`.
 - TikTok Sorot Misteri sengaja mati (PR: unggah manual dua akun rawan tertukar).
 
 ## Tampilan Satir (sejak 23 Des 2026)

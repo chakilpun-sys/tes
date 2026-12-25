@@ -295,9 +295,11 @@ const simpanLokal = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {}
 // ---------- wadah: satu akun aktif, semua layar mengikuti akun ini
 let AKTIF = bacaLokal('akun') || 'satir';
 const IDE = { senter: { judul: '✍️ Ide cerita horor', ket: 'Kosongkan untuk ide yang belum pernah dipakai, atau tulis satu kejanggalan. Cerita sekitar 80 detik.', contoh: 'mis. Kasir minimarket yang tiap jam dua malam melayani pembeli yang sama' }, '3d': { judul: '✍️ Ide cerita keluarga', ket: 'Kosongkan untuk ide yang belum pernah dipakai, atau tulis satu kejadian lucu di rumah Karin. Cerita sekitar 80 detik.', contoh: 'mis. Bapak salah kirim pesan di grup RT' } };
-const profilVideo = (v) => (v && v.profil) || 'satir';
+/** produk yang menumpang di akun lain (Satir cerita tayang di akun Satir); daftarnya dari Worker, dan Worker lama yang belum mengirimnya berarti tidak ada */
+const produkTumpang = (p) => ((STATUS || {}).produk || {})[p];
+const wadahNama = (p) => (produkTumpang(p) || {}).wadah || p || 'satir', wadahVideo = (v) => wadahNama(v && v.profil);
 /** gaya yang belum punya akun ikut ditampilkan di Setengah Sadar supaya tidak hilang dari pandangan */
-const milik = (p) => { p = p || 'satir'; return p === AKTIF || (AKTIF === 'satir' && !((STATUS || {}).akun || {})[p]); };
+const milik = (p) => { p = wadahNama(p); return p === AKTIF || (AKTIF === 'satir' && !((STATUS || {}).akun || {})[p]); };
 /** data satu akun dengan bentuk yang sama untuk semua akun */
 function akunDari(p) {
   if (!STATUS) return null; const s = STATUS.setelan || {};
@@ -344,7 +346,7 @@ function pakaiAkun() { // warnai dan beri nama sesuai akun aktif; akun yang suda
   if ($('#lembarAkun').classList.contains('buka')) gambarDaftarAkun();
 }
 function gambarDaftarAkun() {
-  $('#daftarAkun').innerHTML = semuaAkun().map((a) => { const n = (JOBS || []).filter((j) => jobAktif(j) && (j.profil || 'satir') === a.p).length; return `<button class="akun${a.p === AKTIF ? ' on' : ''}" data-pilih="${esc(a.p)}"><span class="bulat">${a.ikon}</span><span class="isi"><b>${esc(a.nama)}</b><span class="redup">${a.aktif ? 'Siap tayang ' + a.hitung.antre + ' • jam ' + jam00(a.jam) : 'Belum aktif'}${n ? ' • ⚙️ ' + n + ' dibuat' : ''}</span></span><span class="lencana${a.cek + a.tiktok ? ' ada' : ''}">${a.cek + a.tiktok || ''}</span>${a.p === AKTIF ? '<b style="color:var(--aksen)">✓</b>' : ''}</button>`; }).join('') || '<div class="redup" style="padding:10px">Data akun belum termuat. Periksa internet, lalu coba lagi.</div>';
+  $('#daftarAkun').innerHTML = semuaAkun().map((a) => { const n = (JOBS || []).filter((j) => jobAktif(j) && wadahNama(j.profil) === a.p).length; return `<button class="akun${a.p === AKTIF ? ' on' : ''}" data-pilih="${esc(a.p)}"><span class="bulat">${a.ikon}</span><span class="isi"><b>${esc(a.nama)}</b><span class="redup">${a.aktif ? 'Siap tayang ' + a.hitung.antre + ' • jam ' + jam00(a.jam) : 'Belum aktif'}${n ? ' • ⚙️ ' + n + ' dibuat' : ''}</span></span><span class="lencana${a.cek + a.tiktok ? ' ada' : ''}">${a.cek + a.tiktok || ''}</span>${a.p === AKTIF ? '<b style="color:var(--aksen)">✓</b>' : ''}</button>`; }).join('') || '<div class="redup" style="padding:10px">Data akun belum termuat. Periksa internet, lalu coba lagi.</div>';
 }
 async function gantiAkun(p) {
   $('#lembarAkun').classList.remove('buka'); if (p === AKTIF || !akunDari(p)) return;
@@ -478,10 +480,10 @@ $('#bRuns').onclick = async () => {
 const MENUNGGU = ['menunggu', 'uji_gaya', 'gaya_diterima'];
 /** bagian tempat sebuah video ditampilkan; null = tidak ditampilkan (gaya tanpa akun) */
 function segDari(v) {
-  const p = profilVideo(v); if (p !== 'satir' && !((STATUS || {}).akun || {})[p]) return null;
+  const p = wadahVideo(v); if (p !== 'satir' && !((STATUS || {}).akun || {})[p]) return null;
   return MENUNGGU.includes(v.status) ? 'menunggu' : v.status === 'antre' ? 'antre' : ['terposting', 'memposting', 'gagal_posting'].includes(v.status) ? 'terposting' : null;
 }
-const videoSeg = (s) => ((ANTREAN || {}).video || []).filter((v) => profilVideo(v) === AKTIF && segDari(v) === s);
+const videoSeg = (s) => ((ANTREAN || {}).video || []).filter((v) => wadahVideo(v) === AKTIF && segDari(v) === s);
 function angkaSeg() {
   const isi = { proses: (JOBS || []).filter((j) => milik(j.profil) && jobAktif(j)).length, menunggu: videoSeg('menunggu').length, antre: videoSeg('antre').length, terposting: videoSeg('terposting').filter((v) => v.status === 'gagal_posting').length };
   document.querySelectorAll('#segAntrean button').forEach((b) => { const e = b.querySelector('em'), n = isi[b.dataset.s]; e.textContent = n || ''; e.className = b.dataset.s === 'terposting' ? 'awas' : b.dataset.s === 'proses' ? 'hidup' : ''; });
@@ -533,7 +535,7 @@ function gambarUrut(n) {
   e.querySelectorAll('button').forEach((b) => { b.onclick = () => { urutTayang = b.dataset.u; tampilAntrean(); }; });
 }
 // ---------- tanggal tayang
-const tglDari = (id) => ((ANTREAN || {}).tanggal || {})[id], videoIkut = () => ((ANTREAN || {}).video || []).filter((v) => profilVideo(v) === AKTIF && (tglDari(v.id) || {}).ikut);
+const tglDari = (id) => ((ANTREAN || {}).tanggal || {})[id], videoIkut = () => ((ANTREAN || {}).video || []).filter((v) => wadahVideo(v) === AKTIF && (tglDari(v.id) || {}).ikut);
 function chipTanggal(v) {
   const t = tglDari(v.id), isi = !t ? '📆 Tanggal' : t.lewat ? `⚠️ ${esc(t.teks)} sudah lewat` : `📆 ${t.hariIni ? 'Hari ini' : esc(t.teks)}${t.manual ? `${t.teks ? ', t' : 'T'}ekan Post` : ''}`;
   return `<button class="chip tgl${t ? (t.lewat ? ' lewat' : ' on') : ''}" onclick="aturTanggal('${esc(v.id)}')">${isi}</button>${t && t.bentrok ? '<span class="label sens">⚠️ tanggalnya dobel</span>' : ''}`;
@@ -568,7 +570,7 @@ function tampilAntrean() {
       <div class="sampul" style="background-image:url('/api/video/${esc(v.id)}/jpg')" onclick="putar('${esc(v.id)}')"></div>
       <div class="isi">
         <div class="jdl">${segAktif === 'antre' ? `${tglDari(v.id) && (tglDari(v.id).manual || !tglDari(v.id).hariIni) ? '' : `<span class="nomor">${i + 1}</span>`}${v.prioritas ? '⭐ ' : ''}` : ''}${esc(v.judul)}</div>
-        <div class="meta"><span class="chip">⏱ ${Number(v.durasi) || '-'} dtk</span>${AKTIF === 'satir' ? `<span class="chip">🎵 ${esc((v.suasana || '').replace('_', ' '))}</span>${v.sumber === 'keseharian' ? '<span class="chip">🏠 keseharian</span>' : '<span class="chip">📰 berita</span>'}` : `<span class="chip">🕒 ${lalu(Date.parse(v.dibuat))} lalu</span>`}${v.status === 'gaya_diterima' ? '<span class="label tren">✅ sudah kamu terima</span>' : ''}${(ANTREAN.tertahan || []).includes(v.id) ? '<span class="label sens">⏳ menunggu bagian lain</span>' : ''}${v.sensitif ? '<span class="label sens">⚠️ sensitif</span>' : ''}${basi(v) ? '<span class="label sens">⚠️ mulai basi</span>' : ''}${segAktif === 'terposting' ? '' : chipTanggal(v)}</div>
+        <div class="meta"><span class="chip">⏱ ${Number(v.durasi) || '-'} dtk</span>${AKTIF === 'satir' ? `<span class="chip">🎵 ${esc((v.suasana || '').replace('_', ' '))}</span>${produkTumpang(v.profil) ? `<span class="chip">🎭 ${esc(produkTumpang(v.profil).nama)}</span>` : v.sumber === 'keseharian' ? '<span class="chip">🏠 keseharian</span>' : '<span class="chip">📰 berita</span>'}` : `<span class="chip">🕒 ${lalu(Date.parse(v.dibuat))} lalu</span>`}${v.status === 'gaya_diterima' ? '<span class="label tren">✅ sudah kamu terima</span>' : ''}${(ANTREAN.tertahan || []).includes(v.id) ? '<span class="label sens">⏳ menunggu bagian lain</span>' : ''}${v.sensitif ? '<span class="label sens">⚠️ sensitif</span>' : ''}${basi(v) ? '<span class="label sens">⚠️ mulai basi</span>' : ''}${segAktif === 'terposting' ? '' : chipTanggal(v)}</div>
         ${tombolVideo(v)}
       </div>
     </div>`).join('') : `<div class="kosong"><b>${kosong[0]}</b>${kosong[1]}</div>`;
