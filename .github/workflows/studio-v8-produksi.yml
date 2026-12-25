@@ -1,4 +1,5 @@
 name: Studio v8 - Produksi video
+run-name: Produksi ${{ inputs.job_id }} # dipakai Worker (tanyaRun) untuk mengenali produksi yang masih antre: jangan diubah
 # Dipicu oleh Worker Cloudflare (tombol Produksi di studio / bot Telegram).
 # Bisa juga dijalankan manual dari tab Actions: isi "mode" = uji untuk tes render tanpa kunci apa pun.
 on:
@@ -25,10 +26,10 @@ permissions:
   contents: write
 
 concurrency:
-  # uji teks (mode naskah) punya antrean sendiri: GitHub hanya menyimpan satu yang menunggu, jadi uji teks bisa membatalkan produksi yang sedang antre
+  # uji teks (mode naskah) punya antrean sendiri, supaya produksi tidak menunggu uji teks
   group: studio-v8-produksi${{ inputs.mode == 'naskah' && '-naskah' || '' }}
   cancel-in-progress: false
-  queue: max # semua yang menunggu tetap antre; sedang dicoba 25 Des 2026
+  queue: max # semua yang menunggu tetap antre (terbukti di Actions 25 Des 2026); tanpa ini yang ketiga membatalkan yang kedua, dan batas di mulaiProduksi (worker.js) harus kembali 2
 
 jobs:
   produksi:
