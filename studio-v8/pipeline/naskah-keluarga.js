@@ -300,4 +300,6 @@ async function siapkanIde(prof, dipakai = [], log = console.log, alat = {}) {
   const t = await pilihTopik({ dipakai, log, buat: alat.buat, tayang: alat.tayang }); if (f) try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(t)); } catch { /* tidak apa */ } return t;
 }
 
-module.exports = { buatNaskahKeluarga, pilihTopik, siapkanIde, bacaIde, periksaMesin, bakuKerangka, bakuKalimat, bakuGambar, bakuJudul, terapkanPerbaikan, mintaKerangka, mintaDraf, mintaSunting, mintaPerbaiki, mintaGambar, mintaPerbaikiGambar, contohMutu, VERSI, MAKS_PANGGILAN, WATAK };
+const adaId = (id) => K.IDE.concat(K.LAMA).some((x) => x.id === id);
+
+module.exports = { buatNaskahKeluarga, pilihTopik, siapkanIde, adaId, bacaIde, periksaMesin, bakuKerangka, bakuKalimat, bakuGambar, bakuJudul, terapkanPerbaikan, mintaKerangka, mintaDraf, mintaSunting, mintaPerbaiki, mintaGambar, mintaPerbaikiGambar, contohMutu, VERSI, MAKS_PANGGILAN, WATAK };

@@ -32,7 +32,7 @@ const SETELAN_BAWAAN = {
 // bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi dini hari, karena sore server Gemini gratis sering penuh (503). jamLama = bawaan sebelum 23 Des 2026
 const AKUN = {
   senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4 }, jamLama: 16, durasi: [45, 90] },
-  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5 }, jamLama: 17, durasi: [25, 90] }
+  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5 }, jamLama: 17, durasi: [25, 62], durasiFilm: [60, 90] }
 };
 const AKUN_BAWAAN = { aktif: false, autopilot: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
 const labelAkun = (p) => (AKUN[p] ? `${AKUN[p].ikon} <b>${AKUN[p].nama}</b>\n` : p && p !== 'satir' ? '🧪 <b>Uji gaya</b>\n' : '😵 <b>Setengah Sadar</b>\n'); // satu bot untuk semua akun: tiap pesan menyebut akunnya
@@ -390,7 +390,7 @@ const hitungStok = (vs, profil = 'satir') => vs.filter((v) => v.status === 'antr
 
 /** Pemeriksa mutu akun selain Satir. Longgar pada irama suara (cerita memang naik turun), ketat pada durasi, waktu subtitle, dan sisa masalah naskah. */
 function lolosMutuAkun(v) {
-  const p = profilDari(v), a = [], [d0, d1] = (AKUN[p] || {}).durasi || [15, 90], m = v.mutu;
+  const p = profilDari(v), a = [], [d0, d1] = (v.film && (AKUN[p] || {}).durasiFilm) || (AKUN[p] || {}).durasi || [15, 90], m = v.mutu;
   if (v.sensitif) a.push('topik sensitif');
   if (!(v.durasi >= d0 && v.durasi <= d1)) a.push(`durasi ${v.durasi} dtk di luar ${d0}-${d1}`);
   if (!m) a.push('tanpa data mutu'); else { if (m.jumlahKalimat < 6) a.push('kalimat terlalu sedikit'); if (!m.sinkron || !m.sinkron.ok) a.push('waktu subtitle meragukan: ' + String((m.sinkron || {}).alasan || 'belum terperiksa').slice(0, 140)); }
