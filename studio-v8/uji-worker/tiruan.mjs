@@ -8,7 +8,7 @@ const W0 = await muat(process.env.WORKER || BARU);
 let KINI = Date.parse('2027-01-20T00:00:00+07:00'); const D0 = Date; globalThis.Date = class extends D0 { constructor(...a) { a.length ? super(...a) : super(KINI); } static now() { return KINI; } };
 export const jam = (t) => { KINI = D0.parse(t.length === 5 ? new D0(KINI + 7 * 3600e3).toISOString().slice(0, 11) + t + ':00+07:00' : t); }, maju = (menit) => { KINI += menit * 60e3; };
 globalThis.caches = { default: { match: async () => null, put: async () => {} } };
-/** rusak: { github: status HTTP, telegram: true, yt: { <refresh token>: true }, kvTulis: jumlah penulisan berikutnya yang ditolak, kvHabis: true, runs: () => daftar run produksi di GitHub (diisi mesin.mjs), daftar: isi stok/bertanggal.json di repo privat (objek), teks mentah, atau status HTTP, rss: (alamat) => isi berita, masa: true = masa berlaku KV ikut dihitung } */
+/** rusak: { github: status HTTP, telegram: true, yt: { <refresh token>: true }, kvTulis: jumlah penulisan berikutnya yang ditolak, kvHabis: true, runs: () => daftar run produksi di GitHub (diisi mesin.mjs), daftar: isi stok/bertanggal.json di repo privat (objek), teks mentah, atau status HTTP, rss: (alamat) => isi berita, masa: true = masa berlaku KV ikut dihitung, tunggu: true = setTimeout tidak dipercepat (bila satu proses dengan Chrome) } */
 export function dunia(rusak = {}) {
   let W = W0; const kv = new Map(), log = [], n = { baca: 0, tulis: 0, luar: 0 }, habis = new Map(); /* masa berlaku KV, dihitung hanya bila rusak.masa */
   const KV = {
@@ -25,7 +25,7 @@ export function dunia(rusak = {}) {
     if (/youtube\/v3\/channels/.test(u)) { const t = o.headers.authorization.slice(10); return Response.json({ items: [{ id: 'UC-' + t, snippet: { title: 'Kanal ' + t } }] }); }
     return new Response(rusak.rss ? rusak.rss(u) : '<rss></rss>');
   };
-  const jalan = async (fn) => { globalThis.fetch = f; const t0 = globalThis.setTimeout; globalThis.setTimeout = (g, ms, ...a) => t0(g, 0, ...a); try { const tunggu = [], r = await fn({ waitUntil: (p) => tunggu.push(p) }); await Promise.all(tunggu); return r; } finally { globalThis.setTimeout = t0; } };
+  const jalan = async (fn) => { globalThis.fetch = f; const t0 = globalThis.setTimeout; if (!rusak.tunggu) globalThis.setTimeout = (g, ms, ...a) => t0(g, 0, ...a); try { const tunggu = [], r = await fn({ waitUntil: (p) => tunggu.push(p) }); await Promise.all(tunggu); return r; } finally { globalThis.setTimeout = t0; } };
   let sesi = ''; const d = {
     kv, log, n, env, rusak, /** ganti Worker di tengah jalan, isi KV tetap (gladi pemasangan) */ pasang: async (berkas) => { W = await muat(berkas); }, cron: () => jalan((c) => W.scheduled({}, env, c)),
     minta: (p, body, h = {}) => jalan((c) => W.fetch(new Request('https://s.dev' + p, { redirect: 'manual', method: body === undefined ? 'GET' : 'POST', body: body === undefined ? undefined : JSON.stringify(body), headers: { 'content-type': 'application/json', cookie: sesi, 'x-kunci': 'h', ...h } }), env, c)),
