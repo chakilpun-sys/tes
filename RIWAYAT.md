@@ -1146,13 +1146,17 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Diproduksi ±15.37** sesudah kuota suara terisi, bukan sekarang, supaya jatah suara Satir 06.00 aman.
 - Pembantu kipas lanjut ke episode 4 (Ibu diam) dan 5 (Adik jadi pahlawan); `audit` dan `lebaran` jalan lagi.
 
-## 25 Des 2026 08.30 WIB — Satir 06.00, kunci Karin, v8.21.0 terpasang
+## 25 Des 2026 08.15 WIB — Satir 06.00, kunci Karin, v8.21.0 terpasang
 - **Kunci Gemini Karin**: pemilik memasang `GEMINI_API_KEY_3D` dari akun dasarnya. Sekarang tiap akun punya kunci sendiri (Satir, Sorot Misteri, Pojok Bersuara) + satu kunci akun utama (`GEMINI_API_KEY_CONTOH`, cadangan Satir). Akibatnya produksi Karin tidak lagi memakan jatah suara Satir, jadi boleh diproduksi kapan saja; Karin tidak punya cadangan bila kuncinya habis.
 - **Satir 06.00** (run 51682694760, `v2612250601py3`, "Prabowo Ajak Bersatu di Natal 2026, Toples Nastar Jadi Korban", 28,7 dtk): video harian PERTAMA yang ditulis penulis untuk bentuk berulang. Daftar periksa (a): irama lolos (tidak ada kata terpotong), sambungan "Padahal katanya, ... Bersatu itu gampang, bagi nastarnya yang susah" wajar, bingkai akhir dan awal sama tempat dan orangnya, pertanyaan penutup buatan penulis, singkron 66/73 kata, -14,2 LUFS. Isi: yang disindir rebutan kue, bukan agamanya. Suara tidak bisa didengar Claude. Kekurangan kecil: gambar "toples" tampil sebagai kardus (belum ada gambar toples).
 - **Berita Natal cepat basi**: perlu ditekan ⭐ oleh pemilik supaya tayang hari ini, karena antrean berita mendahulukan yang lebih lama.
 - **v8.21.0 digabung ke `main`** (5af3c63), sesudah Satir selesai diperiksa.
 - **Produksi kipas** dimulai (run 51700123107, job `film-kipas-1`, dari cabang kerja, kunci Karin).
-- **Worker v8.21.0 terpasang** (Workers Builds sukses 08.3x).
+- **Worker v8.21.0 terpasang** (Workers Builds sukses ±08.16).
 - **Pemeriksa perabot digabung ke cabang kerja** (`mesin3d/film/tembus-perabot.js`, `padat.js`, `alat/periksa-perabot.js`): orang/barang terhadap perabot, lantai, orang lain; kamera di dalam benda; tokoh tidak kelihatan; aturan kamera anak. Render film berhenti sendiri untuk temuan parah. Diulang sendiri sesudah digabung: kipas 0 gagal, sandal 4 gagal, 6-8 dtk per naskah.
   - Temuan di dua video lama (tidak menghalangi, tidak diubah): Kue Ibu, pintu kulkas mengayun lewat badan dan muka Ibu 0,3-0,5 dtk di 3 potongan (paling jelas potongan 42); Sandal, tiga permen terkubur di lantai (potongan 13) dan kucing yang tidak pernah kelihatan (26). Kue Ibu sudah diterima apa adanya oleh pemilik ("sudah direvisi, jadi biarin aja"). Menunggu pemilik: dirender ulang atau dibiarkan (tanpa jatah suara bila rekamannya masih tersimpan).
   - Cacat mesin lama: barang `letak` dengan `masuk` muncul 1 bingkai di [0,0]; ujung jari kaki masuk lantai 3-5 cm saat jalan. Dibetulkan bersama penggabungan tempat baru.
+- **Bahan seri Lebaran jadi** (teks; `studio-gudang/contoh/lebaran/`): 30 ide H-30 sampai H-1 + 5 sesudah Lebaran, naskah video minta maaf (±83 dtk, yang berucap Karin), 6 naskah lengkap, rekap 46 gambar baru (42 terpakai juga di luar musim). Dibaca: ide, video minta maaf, dan satu naskah; mutunya setara dua episode yang diterima. BELUM: suara, gambar, panjang sungguhan.
+  - Lelucon berjalan: kaleng biskuit yang isinya selalu benang jahit, terbayar di hari Lebaran (isinya nastar yang hilang).
+  - Ditahan selama seri tayang (topik sama di bank ide): `kotak-kue-kosong`, `thr-dititip`, `bukber-wacana`, `nawar-sampai-rugi`; lima lain di kolom `bentrokBank`.
+  - **Keputusan pemilik yang diperlukan** (tidak mendesak, sebelum 5 Jan): hari Minggu tetap rekap atau diisi episode; baju Lebaran (Ibu berkerudung? Bapak berpeci? sekarang batik biasa); Nenek dan Kakek menginap dari H-8; pencerita baru kaleng dan toples; video minta maaf ditekan tayang manual sesudah tanggal Lebaran ditetapkan.
