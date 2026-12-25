@@ -53,6 +53,7 @@ function lakonkan(R, a, t) {
   const u = t - a.mulai, d = a.selesai - a.mulai, amp = suaraDi(t); pose = []; Object.values(R.orang).forEach((q) => { q.g.visible = false; }); letakkan(R, a, u); hujan(R, a, t);
   // benda pencerita yang menetap di tempat ini: tanpa lakon ia benda biasa; bila ia pencerita kisah ini, mukanya selalu ada
   const tetap = R.h.benda || {}; for (const n of Object.keys(tetap)) { const f = tetap[n], L = (a.lakon || []).find((x) => x.siapa === n); f.obj.g.visible = !(L && (L.di || L.dari)) && !(a.tanpa || []).includes(n); if (!L) f.obj.gambar(t, { x: f.di[0], y: f.y, z: f.di[1], ry: f.ry, muka: S.pencerita === n, emosi: 'datar', ...((S.tetapan || {})[n]), jam: a.jam, _u: u, _d: d, acara: n === 'tv' ? a.acara : undefined, putar: n === 'kipas' ? a.kipas : undefined }); } if (R.h.tapakMotor) R.h.tapakMotor.visible = tetap.motor.obj.g.visible;
+  /* benda yang bergantian tempat (kaleng di rak ruang tamu): tampil hanya bila cerita ini memakainya */ for (const n of Object.keys(tetap)) { const f = tetap[n]; if (!f.tukar) continue; const L = (a.lakon || []).find((x) => x.siapa === n); f.obj.g.visible = f.obj.g.visible && !!(L || S.pencerita === n || (S.tetapan || {})[n]); f.tukar.visible = !f.obj.g.visible; }
   naikkan(a, R, t);
   for (const L of a.lakon || []) {
     if (L.masuk != null && u < L.masuk) continue; const k = kunciOrang(L), dua = L.ubah != null && u >= L.ubah, emosi = dua ? L.emosi2 || L.emosi : L.emosi || 'netral', ue = dua ? (u - L.ubah) / 0.18 : 1, bk = L.bicara ? amp : 0;

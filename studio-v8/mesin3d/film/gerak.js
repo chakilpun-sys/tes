@@ -8,6 +8,7 @@ import { BARANG_LAGI, gerakLagi } from './gerak-lagi.js';
 import { BARANG_TEMPAT } from './barang-lagi.js';
 import { BARANG_KIPAS, gerakKipas } from './barang-kipas.js';
 import { BARANG_CERITA, gerakCerita } from './barang-cerita.js';
+import { BARANG_LEBARAN } from './barang-lebaran.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a));
 const L3 = (a, b, u) => a.map((v, i) => cm(v, b[i], u));
@@ -23,6 +24,7 @@ const BARANG = {
 };
 Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA);
 Object.assign(BARANG, BARANG_TEMPAT);
+Object.assign(BARANG, BARANG_LEBARAN);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
 export const buatBarang = (nama) => { const g = new T.Group(); BARANG[nama](alat(g)); return g; };
 export const NAMA_BARANG = Object.keys(BARANG);

@@ -7,6 +7,7 @@ import * as T from 'three';
 import { kl, ha, cm, V, kain, kilap, rata, tekstur, alat } from './bahan.js';
 import { Muka, campur } from './muka.js';
 import { buatKipas } from './barang-kipas.js';
+import { buatKaleng, buatToples } from './pencerita-lagi.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -92,6 +93,10 @@ const BUAT = {
     return { di: [0, 1.36, 0.292], tinggi: 1.4, m: { ex: 0.2, ey: 0.03, rm: 0.088, my: -0.16, lm: 0.11, kulit: '#C98A52', alis: { warna: '#6B3A1C', tebal: 0.015, panjang: 0.14, naik: -0.1 }, bibir: '#6B3A1C', tebalBibir: 0.06, fase: 2.9, putarMata: 0 } };
   }
 };
+/** kaleng biskuit dan toples (bentuk dan pilihannya di pencerita-lagi.js) */
+BUAT.kaleng = buatKaleng; BUAT.toples = buatToples;
+/** bentuk benda tanpa muka, untuk dipakai sebagai barang yang dibawa orang */
+export const bentukBenda = (nama, K, B) => BUAT[nama](K, B);
 const NILAI = (v, u = 0, d = 1) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0)) / Math.max(0.01, (v[3] ?? d) - (v[2] ?? 0)))) : v ?? 0);
 
 export class Benda {
@@ -104,4 +109,5 @@ export class Benda {
 }
 export const PENCERITA = Object.keys(BUAT);
 export const TINGGI_BENDA = { tv: 0.42, jam: 0.05, kipas: 1.1, sandal: 0.24, motor: 0.99, tas: 0.23, celengan: 0.29, magicom: 0.15, sapu: 0.19, bantal: 0.19, hp: 0.2, lemari: 1.39 };
+Object.assign(TINGGI_BENDA, { kaleng: 0.09, toples: 0.1 });
 void kl; void rata;
