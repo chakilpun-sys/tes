@@ -1161,10 +1161,34 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Ditahan selama seri tayang (topik sama di bank ide): `kotak-kue-kosong`, `thr-dititip`, `bukber-wacana`, `nawar-sampai-rugi`; lima lain di kolom `bentrokBank`.
   - **Keputusan pemilik yang diperlukan** (tidak mendesak, sebelum 5 Jan): hari Minggu tetap rekap atau diisi episode; baju Lebaran (Ibu berkerudung? Bapak berpeci? sekarang batik biasa); Nenek dan Kakek menginap dari H-8; pencerita baru kaleng dan toples; video minta maaf ditekan tayang manual sesudah tanggal Lebaran ditetapkan.
 
-## 25 Des 2026 08.35 WIB — Topik, series, dan musim digabung ke cabang kerja (BELUM ke `main`)
+## 25 Des 2026 08.27 WIB — Topik, series, dan musim digabung ke cabang kerja (BELUM ke `main`)
 - **Isi:** kalender musim (menurut tanggal TAYANG), ide keseharian Satir diisi ulang sendiri, antrean musiman tiga akun (musimnya lewat = kembali ke Menunggu dan dikabari sekali), penulis otomatis Sorot Misteri (solo 3-5 panggilan Gemini, series 3 bagian 6-9 panggilan), giliran series/solo dengan Porsi series 0/25/50/75/100 (bawaan 50), series baru tayang sesudah semua bagian jadi dan diterima, enam tempat baru Sorot Misteri (dapur gelap, kamar mandi, lorong kos, tangga, dalam mobil malam, kantor lembur).
 - **Diuji ulang di pohon gabungan:** banding2 3.054 langkah beda 0 (Satir harian sama), auto 59, series 36, gudang 34, penulis 29, layar 69, awal 15, lainnya lolos. Karangan dibaca (Kursi Nenek 1-3 dan 3 solo) dan 3 lembar gambar dilihat.
 - **BELUM:** tulisan Gemini sungguhan (risiko terbesar; uji teks saja sedang disiapkan), suara asli, KV asli. Jam dinding di latar belum cocok dengan jam di cerita (sedang dibetulkan).
 - **Saat naik ke `main`:** Worker dan pipeline harus bersamaan (endpoint `/api/seri-sorot`). Butuh izin pemilik.
 - **Keputusan pemilik:** video otomatis pertama (solo dan series) ditonton dulu; 5 solo + series Kursi Nenek dijadikan stok atau tidak; `ide-sorot.json` versi lengkap (memuat akhir cerita) ditaruh di repo privat.
 - **Audit studio jalan sendiri** (masih dikerjakan): sudah ada 14 celah terbukti dan dibetulkan di cabang `kerja/audit`, termasuk video tayang dobel dari layar lama dan video yang hilang dari daftar. Belum diperiksa ulang.
+
+## 25 Des 2026 08.50 WIB — Kipas diterima pemilik, jeda "H....P" dibetulkan
+- **Pemilik**: "video kipas udah masuk tele, all bagus, cuma 01.03 masih terjadi jeda 'buat ngecas H....P'". Run 51700123107, video `v26122508155dq`.
+- **Sebab**: bukan Gemini, tapi penyisip jeda kita. Di rekaman asli hening akhir kalimat 0,69 dtk dan celah alami sebelum bunyi "P" 0,10 dtk. Sesudah jeda antar kalimat dirapatkan jadi 0,16 dtk keduanya nyaris sama, lalu `kunciBatas` memilih yang di dalam kata dan jeda 0,7 dtk disisipkan di situ. `periksaPotong` tidak menangkapnya.
+- **Perbaikan** (cabang kerja): `olahNarasi` mengembalikan `diamAsli` (panjang hening di rekaman asli) dan `kunciBatas` menilai dengan itu. Pemeriksa baru mencatat jeda yang jatuh di hening yang aslinya di bawah 0,2 dtk.
+- **Diuji dari rekaman tersimpan**: kejadian lama terulang persis (jeda di 64,31), versi baru benar di 34/34 batas (kipas) dan 40/40 (kue); "lain. | Baut" juga meleset di versi lama dan ikut betul. Celah di dalam "HP" sekarang 0,10 dtk. Dua rekaman (Satir 06.00 dan kue) lewat jalur Satir: sama persis dengan sebelumnya, jadi Satir harian tidak berubah. Satir memakai penyisip yang sama tanpa perbaikan ini; menyalakannya di Satir perlu izin.
+- **Belum**: didengar dari video jadi. Pengenal suara terpisah tidak tersedia di sesi ini (situs modelnya tidak diizinkan).
+- **Jatah Claude**: batas mingguan sempat tercapai ±08.29, pemilik menekan reset gratis, pembantu dilanjutkan 08.43. Kata pemilik: reset mingguan berikutnya tetap Senin, dan jatah naik 2x sampai 3 Jan 16.00 PST (4 Jan 07.00 WIB).
+- **Produksi**: `film-kipas-1` diulang (rekaman tersimpan, seharusnya tanpa jatah suara), lalu `film-ibu-diam-1` (1 jatah suara Karin).
+
+## 25 Des 2026 09.00 WIB — Jeda disempurnakan, audit digabung ke cabang kerja
+- **Jeda, perbaikan kedua**: versi pertama membuat serpihan kecil di tepi hening besar ikut bernilai besar (ketahuan saat diuji pada rekaman Satir: "dibeli. | Jadi", dan di kipas "Tuh kan. | Bapak"). Sekarang nilainya menurut bagian hening yang benar-benar ditempati. Film: 40/40 dan 34/34, ditambah tiga batas di kue dan dua di kipas yang kini jatuh di hening kalimat yang lebih panjang. Run 51704172841 dan 51704199376 (memakai versi pertama) dibatalkan Claude dan dijalankan ulang.
+- **Satir**: pemilik mengizinkan ("boleh, pasang juga di satir kalau lolos uji"). Diuji pada 4 rekaman Satir: hasilnya sama persis dengan atau tanpa perbaikan, karena Satir tidak merapatkan jeda dulu. Jadi TIDAK dipasang (tidak ada manfaat). Sebab "H....P" tidak ada di jalur Satir.
+- **Audit digabung ke cabang kerja** (sampai ff790dc): 23 berkas uji lolos. Perbaikan utama: video tayang dobel (layar lama, Re-run, mesin mati sesudah YouTube berhasil), video terkunci atau hilang, salah kanal YouTube, produksi pagi Satir disusul, kabar izin putus jam 09.00. Dua commit terakhir di `kerja/audit` (queue: max dan batas 3 produksi) belum dipakai, menunggu percobaan di Actions.
+- **Paket v8.22.0** (hanya audit, tanpa series/topik) disiapkan di atas `main`: 20 berkas uji lolos. BELUM dipasang, butuh izin pemilik karena menyentuh mesin posting.
+- **Keputusan pemilik dari audit**: PIN studio diganti jadi minimal 10 angka; satu pesan ringkasan tiap malam (kalau tidak datang = Worker mati); tombol "ulangi yang gagal saja" bila YouTube gagal tapi Facebook berhasil. Catatan: Facebook Graph v21.0 dihentikan 21 Jan 2027 menurut hasil pencarian pembantu, perlu dinaikkan dan diuji sebelum 12 Jan.
+- **Pemilik**: "sekarang hambatan sampai senin adalah batas sesi" (jatah 5 jam).
+
+## 25 Des 2026 08.56 WIB — Tempat, kendaraan, dan keadaan baru Karin digabung ke cabang kerja
+- **Jadi**: 4 tempat (kamar mandi, pos ronda + lapangan RT, rumah Nenek, pasar; total 13), angkot dan mobil sebagai barang dengan penumpang, 7 keadaan (`mati_lampu`, `lampu`, `bocor`, `berantakan`, `arisan`, `kondangan`, `tujuhbelasan`), baju kondangan sekeluarga, 33 barang. Panduan di `mesin3d/film/BACA.md`.
+- **Diperiksa**: delapan gambar besar dilihat Claude (semua tempat baru, dua kendaraan, mati lampu, 17-an). Naskah kipas dan ibu diam sesudah digabung: 0 gagal, 0 tembus. Laporan pembantu: 427 gambar 0 gagal, 126 gambar tempat lama sama persis.
+- **Belum**: dipakai di video utuh bersuara.
+- **Berikutnya**: perlengkapan puasa sampai Lebaran (46 gambar) dan fitur tanggal tayang.
+- Pemilik: "oke, kerjamu banyak, aku gak ganggu dulu, lanjutkan aja".
