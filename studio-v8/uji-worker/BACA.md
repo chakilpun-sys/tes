@@ -11,4 +11,9 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node series.mjs` : giliran solo/series Sorot Misteri, simpanan naskah series, penahanan, gagal dan revisi, Porsi series. `node musim-antrean.mjs` : antrean musiman ketiga akun. `node tanggal-tayang.mjs` : tanggal tayang, tekan Post, geser Lebaran.
 - `node uji-penulis.js` : mode uji teks saja penulis Sorot Misteri (Gemini tiruan): isi cerita tidak tercetak, hanya kunci Sorot Misteri yang dipakai.
 - `node jam-cerita.js` : jam dinding di gambar ikut jam yang disebut cerita.
+- `node gambar-sorot.js` : pemilih gambar Sorot Misteri (pembuka memperlihatkan orangnya, layar ponsel pesan atau telepon).
+- `node mutu-cerita.js` : mutu cerita yang dihitung kode (tanaman dibalik, kalimat pengisi, bagian series yang mengulang).
+- `node waktu-gemini.js` : batas waktu menulis saat server Gemini lambat, dengan jam tiruan; juga memastikan pemakai lain (tanpa tenggat) tidak berubah.
 - `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.
+- `node panduan.mjs` : tiap tombol dan pesan yang dikutip di PANDUAN.md masih ada di kode, tidak ada alamat, email, atau nama kunci di sana. Dengan `LAMA=<folder studio-v8 versi terpasang>`: yang belum terpasang harus bertanda 🔜.
+- `node darurat-antre.mjs` : produksi yang lama diam: antre di belakang film, laporannya tidak sampai, atau benar-benar mati. Memakai `mesin.mjs` (antrean GitHub tiruan: satu berjalan, sisanya menunggu, yang antre tidak melapor).
