@@ -27,6 +27,7 @@ function titikLengan(or, i, c) {
 }
 const pegangBarang = (or) => Object.entries(or.brg || {}).filter(([n, g]) => g.visible && n !== 'selimut');
 const MULUT = ['botol', 'potong', 'sendok', 'permen', 'es', 'gelas', 'kopi']; // memang menyentuh mulut
+MULUT.push('nastar', 'nastar_belah', 'gelas_teh', 'gelas_susu');
 /** titik-titik permukaan (dan sumbu batang) barang yang dipegang, ruang dunia */
 function titikBarang(g) {
   g.updateWorldMatrix(true, true); const w = []; g.traverse((m) => { if (!m.isMesh) return; const G = m.geometry, a = G.attributes.position; if (!G._titik) { const r = [], l = Math.max(1, Math.floor(a.count / 120)); for (let k = 0; k < a.count; k += l) r.push(new T.Vector3().fromBufferAttribute(a, k)); if (G.type === 'CapsuleGeometry') { G.computeBoundingBox(); const b = G.boundingBox; for (let k = 0; k <= 30; k++) r.push(V(0, cm(b.min.y, b.max.y, k / 30), 0)); } G._titik = r; } G._titik.forEach((v) => w.push(v.clone().applyMatrix4(m.matrixWorld))); }); return w;
