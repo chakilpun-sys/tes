@@ -6,6 +6,7 @@
 import * as T from 'three';
 import { kl, ha, cm, V, kain, kilap, rata, tekstur, alat } from './bahan.js';
 import { Muka, campur } from './muka.js';
+import { buatKipas } from './barang-kipas.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -26,16 +27,11 @@ const BUAT = {
     const r = 0.25; const bd = K.tabung(r, r, 0.07, '#B8573C', 0, 0, 0); bd.rotation.x = Math.PI / 2; const mk = tekstur(512, 512, (q) => { q.fillStyle = '#FFF3D6'; q.fillRect(0, 0, 512, 512); for (let i = 1; i <= 12; i++) { const a = i * Math.PI / 6; if (i % 3 === 0) tulis(q, String(i), 256 + Math.sin(a) * 212, 274 - Math.cos(a) * 212, '900 52px "Archivo Black"', '#7C2D1A'); else { q.fillStyle = '#B8573C'; q.beginPath(); q.arc(256 + Math.sin(a) * 214, 256 - Math.cos(a) * 214, 9, 0, 7); q.fill(); } } }); K.pasang(new T.CircleGeometry(r * 0.89, 48), kain('', { map: mk, tepi: 0 }), 0, 0, 0.072); K.cincin(r * 0.95, 0.022, '#9A4630', 0, 0, 0.062);
     const kt = K.kotak(0.17, 0.34, 0.06, 0.025, '#B8573C', 0, -0.37, 0.022); void kt; K.kotak(0.12, 0.28, 0.02, 0.012, '#FFE7BC', 0, -0.38, 0.05); B.bandul = K.grup(0, -0.24, 0.068); K.kapsul(0.005, 0.17, '#8A5A36', 0, -0.09, 0, { di: B.bandul }); K.bola(0.038, kilap('#F3C64B', { halus: 90 }), 0, -0.2, 0, [1, 1, 0.4], { di: B.bandul });
     B.jj = K.grup(0, -0.03, 0.077); B.jm = K.grup(0, -0.03, 0.08); K.kotak(0.02, 0.1, 0.006, 0.003, '#3A2016', 0, 0.045, 0, { di: B.jj }); K.kotak(0.013, 0.16, 0.006, 0.003, '#D8452F', 0, 0.07, 0, { di: B.jm }); K.bola(0.017, '#3A2016', 0, -0.03, 0.08, [1, 1, 0.5]);
-    B.setJam = (j, m) => { B.jm.rotation.z = -m / 60 * Math.PI * 2; B.jj.rotation.z = -(j % 12 + m / 60) / 12 * Math.PI * 2; }; B.hidup = (t) => { B.bandul.rotation.z = Math.sin(t * 5.2) * 0.2; };
+    B.setJam = (j, m) => { B.jm.rotation.z = -m / 60 * Math.PI * 2; B.jj.rotation.z = -(j % 12 + m / 60) / 12 * Math.PI * 2; }; B.hidup = (t, p) => { /* berhenti = detik di potongan saat bandulnya diam */ const h = p && p.berhenti != null ? Math.max(0, p._u - p.berhenti) : 0; B.bandul.rotation.z = Math.sin((t - h) * 5.2) * 0.2; };
     return { di: [0, 0.0, 0.074], tinggi: 0.05, m: { ex: 0.072, ey: 0.055, rm: 0.047, my: -0.125, lm: 0.055, kulit: '#E9C79A', alis: { warna: '#7C2D1A', tebal: 0.0075, panjang: 0.07, naik: -0.1 }, bibir: '#7C2D1A', tebalBibir: 0.07, fase: 2.1 } };
   },
-  /** kipas angin berdiri. L.putar = kecepatan 0..1 (bawaan pelan), L.nengok = 1 menoleh kiri-kanan */
-  kipas(K, B) {
-    K.tabung(0.2, 0.21, 0.05, '#F4EFE2', 0, 0, 0); K.kapsul(0.022, 0.72, '#C9D2D2', 0, 0.45, 0); K.kotak(0.13, 0.12, 0.09, 0.03, '#F4EFE2', 0, 0.72, 0); [['#D8452F', -0.036], ['#3E6FA8', 0], ['#5E9E45', 0.036]].forEach(([c, x]) => K.kotak(0.026, 0.026, 0.02, 0.006, c, x, 0.73, 0.047)); const H = (B.kp = K.grup(0, 1.08, 0)), A = alat(H); const mt = A.tabung(0.075, 0.09, 0.17, '#F4EFE2', 0, 0, -0.18); mt.rotation.x = Math.PI / 2; B.daun = A.grup(0, 0, 0.03); for (let i = 0; i < 4; i++) { const g = A.grup(0, 0, 0, B.daun); g.rotation.z = i * Math.PI / 2; const q = A.bola(1, kilap('#7FC4E8', { tembus: 0.8 }), 0, 0.17, 0, [0.075, 0.12, 0.012], { di: g }); q.rotation.y = 0.45; }
-    for (const z of [0.085, -0.03]) for (const r of [0.3, 0.24]) A.cincin(r, r > 0.25 ? 0.014 : 0.004, '#3E6FA8', 0, 0, z); for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, q = A.kapsul(0.0035, 0.15, '#3E6FA8', Math.cos(a) * 0.215, Math.sin(a) * 0.215, 0.098, { bayang: false, seg: 6 }); q.rotation.z = a + Math.PI / 2; } A.bola(0.15, '#F4EFE2', 0, 0, 0.085, [1, 1, 0.3]);
-    B.hidup = (t, p) => { B.daun.rotation.z = -t * 22 * (p.putar ?? 0.5); H.rotation.y = p.nengok ? Math.sin(t * 0.9) * 0.6 : 0; H.rotation.x = -(p.dongak || 0); };
-    return { induk: H, di: [0, 0, 0], surf: (x, y) => 0.085 + 0.045 * Math.sqrt(Math.max(0.03, 1 - (x * x + y * y) / 0.0225)), tinggi: 1.1, m: { ex: 0.055, ey: 0.03, rm: 0.041, my: -0.055, lm: 0.042, kulit: '#D9D2C2', alis: { warna: '#3E6FA8', tebal: 0.0065, panjang: 0.06 }, bibir: '#3E6FA8', fase: 0.6 } };
-  },
+  /** kipas angin berdiri; bisa dibongkar pasang (pilihannya di barang-kipas.js) */
+  kipas: buatKipas,
   /** sandal jepit sepasang; yang kiri bicara sambil menegakkan badan. L.tegak 0..1; L.satu = 'kiri' | 'kanan' = pasangannya hilang; L.apung = 1 mengapung di air; L.cermin = 1 jadi kembarannya */
   sandal(K, B) {
     const satu = sandalSatu;
