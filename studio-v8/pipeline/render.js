@@ -17,7 +17,7 @@ function muatMesin() {
   for (const [f, a] of [['ArchivoBlack-Regular.ttf', 'Archivo Black'], ['Anton-Regular.ttf', 'Anton'], ['Poppins-Bold.ttf', 'Poppins'], ['Poppins-Medium.ttf', 'Poppins'], ['SpecialElite-Regular.ttf', 'Special Elite']]) {
     const p = path.join(fontDir, f); if (fs.existsSync(p)) GlobalFonts.registerFromPath(p, a);
   }
-  for (const f of ['inti.js', 'tokoh.js', 'latar.js', 'benda.js', 'adegan.js', 'hidup.js', 'bayang.js', 'senter.js', 'senter-ruang.js', 'satir-benda.js', 'satir.js', 'cerita.js']) require(path.join(AKAR, 'mesin', f));
+  for (const f of ['inti.js', 'tokoh.js', 'latar.js', 'benda.js', 'adegan.js', 'hidup.js', 'bayang.js', 'senter.js', 'senter-ruang.js', 'satir-benda.js', 'satir.js', 'cerita.js', 'cerita-barang.js', 'cerita-tempat.js', 'cerita-umum.js']) require(path.join(AKAR, 'mesin', f));
   return globalThis.MESIN;
 }
 

@@ -5,6 +5,7 @@
  */
 import * as T from 'three';
 import { ha, kl, cm, acak, V, kain, alat } from './bahan.js';
+import { HIAS_TELINGA } from './barang-telinga.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a)), L3 = (a, b, u) => a.map((v, i) => cm(v, b[i], u)), daftar = (v) => (v == null ? [] : [].concat(v));
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -71,6 +72,7 @@ export function gerakRaket({ GERAK, taruh, uk }) {
 
 // ------------------------------------------------------------------ hiasan kepala
 const HIAS = {
+  ...HIAS_TELINGA,
   /* ikat kepala atlet: melingkar di dahi, simpulnya di belakang */
   ikat_kepala(or) { const g = new T.Group(), K = alat(g), n = 60, y = [0.085, 0.142], pita = (tb, y0, y1, w) => { const p = [], id = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= 4; j++) { const v = or.B.titik(i / n * Math.PI * 2, cm(y0, y1, j / 4), tb); p.push(v.x, v.y, v.z); } for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a = i * 5 + j, b = a + 5; id.push(a, b, a + 1, b, b + 1, a + 1); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(id); q.computeVertexNormals(); K.pasang(q, kain(w, { sisi: T.DoubleSide, tepi: 0.4 })); }; pita(0.03, ...y, '#D8322E'); pita(0.0325, 0.107, 0.12, '#FFFDF6'); const b = or.B.titik(Math.PI, 0.11, 0.035); K.bola(0.026, '#D8322E', b.x, b.y, b.z); [-1, 1].forEach((k) => { const q = K.kotak(0.032, 0.12, 0.006, 0.003, '#D8322E', b.x + k * 0.03, b.y - 0.07, b.z - 0.02); q.rotation.set(0.25, 0, k * 0.35); }); return g; },
   /* bentol bekas gigitan nyamuk di muka */
