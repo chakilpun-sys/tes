@@ -33,12 +33,13 @@ const KEADAAN = {
   hujan: { guna: 'hujan deras (di luar rumah, atau di balik jendela kamar, dapur, ruang tamu)', kata: /\b(hujan(?!-hujanan)|kehujanan|hujannya|hujan-hujanan)\b/, jadi: { cuaca: 'hujan' }, tampak: (v) => HUJAN.includes(v.cuaca) && cuacaTampak(v), henti: /\b(reda|berhenti hujan|hujan(nya)? berhenti|terang lagi|cerah)\b/ },
   gerimis: { guna: 'gerimis', kata: /\bgerimis/, jadi: { cuaca: 'gerimis' }, tampak: (v) => HUJAN.includes(v.cuaca) && cuacaTampak(v), henti: /\b(reda|berhenti|terang lagi|cerah)\b/ },
   mendung: { guna: 'langit mendung, awan hitam, belum hujan', kata: /\b(mendung|awan|langit\w* (\w+ )?(gelap|hitam|item))/, jadi: { cuaca: 'mendung' }, tampak: (v) => !!v.cuaca && cuacaTampak(v), henti: /\b(terang lagi|cerah)\b/ },
+  cerah: { guna: 'langit cerah, panas terik', sekali: 1, kata: /\b(cerah|terik|matahari\w*)\b/, tampak: (v) => !v.cuaca && !['malam', 'larut'].includes(v.waktu) && (['langit', 'jendela'].includes(v.s) || (LUAR(v.t) && ['jauh', 'utuh', 'lewat', 'berdua', 'bertiga', 'sekeluarga', 'jemur'].includes(v.s))), tampil: (k, x) => (LANGIT.includes(k.tempat) ? { bidikan: 'langit' } : BISA_JENDELA.includes(k.tempat) ? { bidikan: 'jendela' } : LUAR(k.tempat) && x.a ? { bidikan: 'utuh', a: x.a } : null) },
   matilampu: { guna: 'lampu serumah mati, gelap, satu lilin', kata: /\b(mati lampu|lampu(nya)? (\w+ )?mati|listrik(nya)? mati|gelap gulita|gelap-gelapan)\b/, jadi: { keadaan: 'mati_lampu', waktu: 'malam' }, bisa: (t) => B.KEADAAN.mati_lampu(t), tampak: (v) => v.keadaan === 'mati_lampu', henti: /\b(nyala lagi|lampu(nya)? nyala|menyala lagi)\b/ },
   berantakan: { guna: 'ruangan berantakan: barang berserakan di lantai', kata: /\b(berantakan|acak-acakan|berserakan|diberantakin|kapal pecah)\b/, jadi: { keadaan: 'berantakan' }, bisa: (t) => t !== 'pasar' && t !== 'warung', setempat: 1, tampak: (v) => v.keadaan === 'berantakan' || v.s === 'tabur', henti: /\b(beres|beres-beres|rapi|dirapikan|dirapiin|bersih)\b/ },
   agustusan: { guna: 'suasana tujuh belasan: bendera dan tali segitiga di halaman, teras, jalan, warung, pos ronda', kata: /\b(tujuh belasan|tujuhbelasan|agustusan)\b/, jadi: { keadaan: 'tujuhbelasan' }, bisa: (t) => B.KEADAAN.tujuhbelasan(t), tampak: (v) => v.keadaan === 'tujuhbelasan', henti: /$^/ },
   /* yang di bawah ini satu kejadian, bukan suasana yang berlanjut */
   bocor: { guna: 'atap bocor, air menetes dari plafon ke lantai atau ke ember', sekali: 1, kata: /\b(bocor|netes|menetes|tetesan\w*|rembes|merembes)\b/, tampak: (v) => ['bocor', 'atas_lemari'].includes(v.s), tampil: (k, x) => (['dapur', 'ruangtamu', 'kamar', 'kamarbapak'].includes(k.tempat) ? { bidikan: 'bocor', ...x } : null), orang: 2 },
-  ataslemari: { guna: 'selimut basah (atau barang lain) di atas lemari, ujungnya menjuntai dan menetes', sekali: 1, kata: /\b(atas lemari|puncakku)\b/, tampak: (v) => v.s === 'atas_lemari', tampil: (k, x) => (['kamar', 'kamarbapak'].includes(k.tempat) ? { bidikan: 'atas_lemari', ...(x.a && ['karin', 'adik'].includes(x.a.siapa) ? {} : { a: x.a }) } : null), orang: 1 },
+  ataslemari: { hanyaDi: ['kamar', 'kamarbapak'], guna: 'selimut basah (atau barang lain) di atas lemari, ujungnya menjuntai dan menetes', sekali: 1, kata: /\b(atas lemari\w*|puncakku|atasku|atas kepalaku)\b/, tampak: (v) => v.s === 'atas_lemari', tampil: (k, x) => (['kamar', 'kamarbapak'].includes(k.tempat) ? { bidikan: 'atas_lemari', ...(/sarung/.test(kecil(k.teks)) ? { barang: 'sarung' } : {}), ...(x.a && ['karin', 'adik'].includes(x.a.siapa) ? {} : { a: x.a }) } : null), orang: 1 },
   gosong: { guna: 'masakan gosong berasap hitam di kompor', sekali: 1, kata: /\b(gosong|hangus)\b/, tampak: (v) => v.s === 'masak' && v.q.gosong, tampil: (k, x) => (k.tempat === 'dapur' && x.a ? { bidikan: 'masak', gosong: true, a: dewasa(x.a) } : null), orang: 1 },
   pecah: { guna: 'piring atau gelas pecah berkeping-keping', sekali: 1, kata: /\b(pecah|pecahan\w*)\b(?! rekor)/, tampak: (v) => v.b.has('pecahan'), tampil: () => ({ bidikan: 'barang', barang: 'pecahan' }) }
 };
@@ -61,7 +62,7 @@ const PERBUATAN = [
   P('hentak', 'menghentakkan kaki karena kesal', /\b(\w*hentak\w*|jejak-jejak)\b/, { s: ['hentak'], bidikan: 'hentak' }),
   P('jatuh', 'jatuh terduduk (hanya bapak, adik, kurir, teman)', /\b(kepeleset|terpeleset|kejengkang|nyungsep|jatuh terduduk|jatuh duduk|jatuh telentang)\b/, { s: ['jatuh'], bidikan: 'jatuh' }),
   P('umpetin', 'menyembunyikan barang kecil di balik punggung', /\b(ngumpetin|umpetin|diumpetin|nyembunyiin|menyembunyikan|disembunyiin|disembunyikan)\b/, { s: ['umpet'], bidikan: 'umpet', perluBarang: 1 }),
-  P('beri', 'menyodorkan barang kecil kepada orang lain', /\b(ngasih|dikasih|kasih|nyodorin|menyodorkan|disodorin|menyerahkan|nyerahin)\b(?! (tahu|contoh|ampun|kesempatan|makan))/, { s: ['beri'], bidikan: 'beri', dua: 1, perluBarang: 1, longgar: (v) => v.o.size > 1 && [...v.b].length > 0 }),
+  P('beri', 'menyodorkan barang kecil kepada orang lain', /\b(ngasih|dikasih|kasih|nyodorin|menyodorkan|disodorin|menyerahkan|nyerahin)\b(?! (tahu|contoh|ampun|kesempatan|makan|tanda|aba-aba|nama|julukan|semangat|izin|alasan))/, { s: ['beri'], bidikan: 'beri', dua: 1, perluBarang: 1, longgar: (v) => v.o.size > 0 && v.b.size > 0 }),
   P('salim', 'karin atau adik mencium tangan orang dewasa', /\b(salim|disalimin|salimin|cium tangan)\b/, { s: ['salim'], bidikan: 'salim', dua: 1 }),
   P('telepon', 'menelepon', /\b(nelepon|menelepon|teleponan|ditelepon|telepon (?!video))\b/, { g: ['telepon', 'hp'] }),
   P('hp', 'main HP', /\b(main hp|mainan hp|lihat hp|ngetik|mengetik|scroll)\b/, { g: ['hp'] }),
@@ -109,7 +110,7 @@ const GANTI_HARI = /\b(besok(nya)?|paginya|lusanya|esoknya|minggu depan|hari ber
 function alur(kal, musim = '') {
   let c = '', kd = '', tpt = ''; return kal.map((k) => {
     const t = kecil(k.teks); if (GANTI_HARI.test(t) && !k.siapa) { c = ''; kd = ''; } if (!k.siapa) {
-      for (const [, K] of Object.entries(KEADAAN)) if (!K.sekali && ((c && K.jadi.cuaca === c) || (kd && K.jadi.keadaan === kd)) && K.henti.test(t)) { if (K.jadi.cuaca) c = ''; else kd = ''; }
+      if (terjadi(t, KEADAAN.cerah.kata)) c = ''; for (const [, K] of Object.entries(KEADAAN)) if (!K.sekali && ((c && K.jadi.cuaca === c) || (kd && K.jadi.keadaan === kd)) && K.henti.test(t)) { if (K.jadi.cuaca) c = ''; else kd = ''; }
       for (const n of ['mendung', 'gerimis', 'hujan', 'petir']) if (terjadi(t, KEADAAN[n].kata) && !KEADAAN[n].henti.test(t)) c = n === 'mendung' && HUJAN.includes(c) ? c : n === 'hujan' && c === 'petir' ? c : n;
       for (const n of ['matilampu', 'berantakan', 'agustusan']) if (terjadi(t, KEADAAN[n].kata) && !(n === 'matilampu' && /langit/.test(t)) && !(n === 'berantakan' && KEADAAN[n].henti.test(t))) { kd = KEADAAN[n].jadi.keadaan; tpt = k.tempat; }
     }
@@ -124,7 +125,7 @@ const waktuKata = (teks) => { const t = kecil(teks).replace(/^(terus|habis itu|n
 // ------------------------------------------------------------------ pemeriksa
 /** kejadian yang disebut satu kalimat pencerita: [{ jenis:'keadaan'|'perbuatan', id, kata, siapa }] */
 function sebut(k) {
-  if (!k || k.siapa) return []; const L = []; for (const [id, K] of Object.entries(KEADAAN)) { const m = terjadi(k.teks, K.kata); if (m && !(K.henti && K.henti.test(kecil(k.teks)))) L.push({ jenis: 'keadaan', id, kata: m[0].trim() }); }
+  if (!k || k.siapa) return []; const L = []; for (const [id, K] of Object.entries(KEADAAN)) { if (K.hanyaDi && !K.hanyaDi.includes(k.tempat)) continue; const m = terjadi(k.teks, K.kata); if (m && !(K.henti && K.henti.test(kecil(k.teks)))) L.push({ jenis: 'keadaan', id, kata: m[0].trim() }); }
   if (L.some((x) => x.id === 'petir') || L.some((x) => x.id === 'hujan')) for (const id of ['mendung', 'gerimis']) { const i = L.findIndex((x) => x.id === id); if (i >= 0) L.splice(i, 1); }
   if (L.some((x) => ['petir', 'mendung', 'hujan'].includes(x.id)) && !/lampu|listrik/.test(kecil(k.teks))) { const i = L.findIndex((x) => x.id === 'matilampu'); if (i >= 0) L.splice(i, 1); } /* langit gelap gulita bukan mati lampu */
   if (L.some((x) => x.id === 'petir')) { const i = L.findIndex((x) => x.id === 'hujan'); if (i >= 0) L.splice(i, 1); }
@@ -156,9 +157,8 @@ function bacaLihat(s) {
 /** "lihat" -> satu pilihan bidikan yang memperagakannya; null bila isinya tidak cukup */
 function bidikanLihat(L, k, emosi = 'datar') {
   const t = { tempat: k.tempat, waktu: k.waktu }, o = L.siapa.map((s) => ({ siapa: s, emosi })), p = PER[L.buat], T = B.TEMPAT[k.tempat] || {}, huruf = (q, d) => { d.slice(0, 4).forEach((x, i) => { q['abcd'[i]] = x; }); return q; };
-  if (L.kejadian && !o.length) { const r = tampilKeadaan(L.kejadian, k, {}); if (r) return { ...t, ...r }; }
-  if (L.kejadian && o.length) { const r = tampilKeadaan(L.kejadian, k, { a: o[0], ...(o[1] ? { b: o[1] } : {}) }); if (r) return { ...t, ...r }; }
-  if (p && o.length) { const r = tampilPerbuatan(p, { ...k, teks: '' }, o, L.barang); if (r) return { ...t, ...r }; }
+  if (L.kejadian) { const Kd = KEADAAN[L.kejadian], suasana = Kd.jadi && o.length && (L.buat || L.barang) && (!Kd.jadi.cuaca || LUAR(k.tempat)); if (suasana) Object.assign(t, Kd.jadi); else { const r = tampilKeadaan(L.kejadian, k, o.length ? { a: o[0], ...(o[1] ? { b: o[1] } : {}) } : {}); if (r) return { ...t, ...r }; } }
+  if (p && o.length) { const r = tampilPerbuatan(p, k, o, L.barang); if (r) return { ...t, ...r }; }
   if (!o.length) return L.barang ? { ...t, bidikan: 'barang', barang: L.barang } : L.aku ? { ...t, bidikan: 'pencerita', emosi } : null; void T;
   if (o.length === 1) { const g = B.GERAK.includes(L.buat) ? L.buat : ''; return { ...t, bidikan: L.barang && !g ? (B.TIDAK_DISOROT.includes(L.barang) || !(T.sorot) ? 'sendiri' : 'barang_dan') : g ? 'sendiri' : 'dekat', a: { ...o[0], ...(g ? { gerak: g } : {}), ...(L.barang && (g || B.PEGANG.includes(L.barang)) ? { barang: L.barang, gerak: g || 'pegang' } : {}) }, ...(L.barang && !g ? { barang: L.barang } : {}) }; }
   if (B.GERAK.includes(L.buat)) o[0].gerak = L.buat; return huruf({ ...t, bidikan: o.length === 2 ? 'berdua' : o.length === 3 ? 'bertiga' : 'sekeluarga' }, o);
@@ -168,6 +168,8 @@ function tampilKeadaan(id, k, x = {}) {
   const K = KEADAAN[id]; if (!K) return null; if (K.tampil) return K.tampil(k, x); if (K.jadi.cuaca) { if (LUAR(k.tempat) && x.a) return { bidikan: x.b ? 'berdua' : 'utuh', ...K.jadi, ...x }; if (LANGIT.includes(k.tempat)) return { bidikan: 'langit', ...K.jadi }; if (LUAR(k.tempat)) return null; return { tempat: BISA_JENDELA.includes(k.tempat) ? k.tempat : 'ruangtamu', bidikan: 'jendela', ...K.jadi }; }
   if (!K.bisa(k.tempat)) return null; return { ...K.jadi, bidikan: x.a ? (x.b ? 'berdua' : 'utuh') : 'jauh', ...x };
 }
+/** yang biasanya dilakukan bersama-sama: semua orang di "lihat" ikut melakukannya */
+const BARENG = new Set(['joget', 'lompat', 'nangis', 'ketawa', 'makan', 'minum', 'cari', 'tepuk', 'teriak']);
 /** potongan yang memperlihatkan perbuatan p oleh orang-orang o (yang pertama pelakunya) */
 function tampilPerbuatan(p, k, o, barang) {
   const [a, b] = o, teks = kecil(k.teks), T = k.tempat; if (!a) return null; if (p.dewasa && ['karin', 'adik', 'teman'].includes(a.siapa)) return null;
@@ -175,7 +177,7 @@ function tampilPerbuatan(p, k, o, barang) {
     const br = barang || p.barang1 || ''; if (p.perluBarang && !br) return p.dua && b ? null : null; if (p.dua && !b) return null; if (p.id === 'salim' && !['karin', 'adik'].includes(a.siapa)) return b && ['karin', 'adik'].includes(b.siapa) ? { bidikan: 'salim', a: b, b: a } : null; if (p.id === 'jatuh' && !['bapak', 'adik', 'kurir', 'teman'].includes(a.siapa)) return null; if (p.ramai && (o.length < 2 || o.some((x) => x.siapa === 'karin'))) return null;
     const al = p.alat ? Object.entries(p.alat).find(([, r]) => r.test(teks)) : null, q = { bidikan: p.bidikan, ...(al ? { barang: al[0] === 'tangga' && ['karin', 'adik'].includes(a.siapa) ? 'dingklik' : al[0] } : p.id === 'naik' && ['dingklik', 'tangga'].includes(barang) ? { barang } : br && !al && p.id !== 'naik' ? { barang: br } : {}), a: { ...a, ...(p.lari ? { gerak: 'lari' } : {}), ...(p.id === 'tidur' ? { emosi: 'tidur' } : {}) }, ...(b && (p.dua || p.ramai || ['duduk', 'nonton'].includes(p.id)) ? { b } : {}) }; if (p.ramai) o.slice(2, 4).forEach((x, i) => { q['cd'[i]] = x; }); return q;
   }
-  const g = (p.g || [])[0]; if (g) { let br = barang; if (p.barang) br = (Object.entries(p.barang).find(([, r]) => r.test(teks)) || [barang])[0]; const u = p.utuh; return { bidikan: b ? 'berdua' : u ? 'utuh' : 'sendiri', a: { ...a, gerak: g, ...(br ? { barang: br } : {}) }, ...(b ? { b } : {}) }; }
+  const g = (p.g || [])[0]; if (g) { let br = barang; if (p.barang) br = (Object.entries(p.barang).find(([, r]) => r.test(teks)) || [barang])[0]; const u = p.utuh; const isi = { gerak: g, ...(br ? { barang: br } : {}) }, c = o[2], semua = BARENG.has(p.id); return { bidikan: c && semua ? 'bertiga' : b ? 'berdua' : u ? 'utuh' : 'sendiri', a: { ...a, ...isi }, ...(b ? { b: semua ? { ...b, ...isi } : b } : {}), ...(c && semua ? { c: { ...c, ...isi } } : {}) }; }
   if (p.e) return { bidikan: b ? 'berdua' : 'dekat', a: { ...a, emosi: p.e[0] }, ...(b ? { b } : {}) }; return null;
 }
 
