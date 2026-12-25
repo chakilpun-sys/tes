@@ -145,11 +145,19 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 - Dua orang berhadapan: `lihat` diarahkan ke titik di antara lawan bicara dan kamera, supaya yang tampak mukanya, bukan tengkuknya. Kamera untuk dua orang di ruang tamu z 2.2 ke atas; di z 1.4 sampai 1.9 dekat x = 0 kamera masuk ke TV.
 - Emosi `curiga` dari atas atau dari depan dekat terbaca sebagai mengedip; untuk tatapan dingin pakai `datar`.
 
+## Kolong ranjang, petir (25 Des, `barang-pahlawan.js`, episode "Pahlawan Beres")
+- `tetapan: { "ranjangTinggi": 0.35 }` = semua ranjang naik 0,35 m sepanjang cerita, kakinya ikut memanjang (kasur jadi y 0,77, kolong 0,47). Tanpa pilihan ini ranjangnya sama persis dengan biasanya. Bantal pencerita di ranjang Adik: `di: [1.55, -1.35], y: kasur + 0.045`.
+- Gelap: `keadaan: [{ "nama": "mati_lampu", "lilin": 0 }]` di setiap potongan yang gelap, bersama `malam: true` (lihat bagian Keadaan).
+- `kam: { "kilat": [detik | "@kata", ...] }` = kilat petir dua kedip (±0,35 dtk); bunyinya `gemuruh` ditulis sendiri.
+- Barang: `pendar_kolong` (lampu hangat; `kuat`, `tinggi`, `tumpah: 0` = tanpa bercak cahaya di lantai, dipakai sebagai cahaya pantulan supaya muka terbaca di gelap), `selimut_mini` (menyelimuti barang kecil), `ujung_jubah`.
+- Gerak: `gaya_pahlawan` (satu kepalan ke atas; `mulai`), `dekap` (memeluk satu `barang` di dada, boleh `jalan` dan `lari`), `tengkurap` (kepala tegak menghadap `hadap`, tangan terjulur; titik tokoh = pinggul, muka ±0,65 m di depannya untuk dewasa, ±0,45 m untuk anak). Orang di kolong: tengkurap dengan muka di luar tepi ranjang; kaki yang menjulur dari kolong dalam gelap terbaca seram.
+- Tiga orang di kamar dilihat dari atas bantal Adik: kamera `[1.2, 1.42, -1.35]` ke `[-0.4, 0.7, 0.86]`, fov 54.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `barang-pahlawan.js` kolong ranjang, kilat petir, tengkurap; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah
