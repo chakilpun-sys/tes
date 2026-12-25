@@ -551,7 +551,7 @@ async function aksi(id, a, el) {
   if (a === 'post' && !(await tanya('Posting ke ' + ((akunDari(AKTIF) || {}).nama || 'akun ini') + '?', 'Video langsung diunggah, dan posting jadwal hari ini dilewati.', 'Posting'))) return;
   if (el) { el.disabled = true; el.innerHTML = '<span class="muat"></span>'; }
   try { await api(`/api/video/${id}/aksi`, { method: 'POST', body: JSON.stringify({ aksi: a }) }); toast(a === 'setujui' && !(akunDari(AKTIF) || {}).aktif ? '✅ Masuk Siap tayang. Tayang sesudah akun dinyalakan.' : PESAN_AKSI[a], 3000); tutupPutar(); if (a === 'ulang') { segAktif = 'proses'; mulaiPoll(); muatJobs(); } await muatStatus(); muatAntrean(true); }
-  catch (e) { toast('❌ ' + e.message, 4000); tampilAntrean(); tutupPutar(); }
+  catch (e) { toast('❌ ' + e.message, 4000); tampilAntrean(); tutupPutar(); if (/belum terbaru/.test(e.message)) muatAntrean(true); }
 }
 function putar(id) {
   const v = ANTREAN.video.find((x) => x.id === id); $('#vid').src = `/api/video/${id}/mp4`; $('#putar').classList.add('buka'); $('#vid').play().catch(() => {});
@@ -715,7 +715,7 @@ async function dengar() {
   } catch (e) { toast('❌ Gagal memutar: ' + e.message, 4000); DENGAR = null; btn.textContent = '▶ Dengar'; }
 }
 $('#bDengar').onclick = dengar;
-document.addEventListener('visibilitychange', () => { if (document.hidden) henti(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return henti(); if (ANTREAN && $('#t-antrean').classList.contains('aktif')) muatStatus().then(() => muatAntrean(true)); }); // dibuka lagi dari latar belakang: daftarnya disegarkan, bukan daftar kemarin
 $('#sSuara').addEventListener('change', () => { henti(); infoContoh(); siapkanDulu(); });
 $('#sSuasana').addEventListener('change', () => { siapkanDulu(); if (DENGAR) { henti(); dengar(); } });
 let jedaTempo = 0;

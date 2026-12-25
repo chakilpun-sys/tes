@@ -204,10 +204,10 @@ async function main() {
       log(`video berulang: "${teksKalimat[teksKalimat.length - 1]}" lalu kembali ke awal, jeda ${z.jeda.toFixed(2)} dtk, narasi ${nar.waktu.durasi.toFixed(1)} dtk${z.hening ? '' : '; PERLU DIDENGAR: tidak ada hening di sambungan'}`); if (!z.hening) hasil.catatan = [...(hasil.catatan || []), 'sambungan loop tanpa hening'];
     }
     if (naskah.film) { // cerita keluarga: waktu kata dirapatkan ke bunyi asli, lalu jeda disisipkan di hening. Batas Reels 90 dtk.
-      const SR3 = require('./suara-rumah'), w0 = SR3.rapatkan(nar.y, audio.SR, nar.waktu), w = SR3.kunciBatas(nar.y, audio.SR, w0), nk = SR3.naikkan(nar.y, audio.SR, w, naskah, dir), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
+      const SR3 = require('./suara-rumah'), w0 = SR3.rapatkan(nar.y, audio.SR, nar.waktu), w = SR3.kunciBatas(nar.y, audio.SR, w0, nar.diamAsli), nk = SR3.naikkan(nar.y, audio.SR, w, naskah, dir), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
       audio.tulisWav(path.join(dir, 'narasi.wav'), [j.y]); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, 'narasi.wav'), '-b:a', '96k', path.join(dir, 'narasi-diagnosis.mp3')]);
       if (nk) log(`suara anak: ${nk} ucapan dinaikkan`); log(`jeda cerita: ${j.jeda} titik (skala ${j.skala.toFixed(2)}), batas terkunci ke hening ${w.terkunci}/${w.batas}, geser terjauh ${w.geserKunci.toFixed(2)} dtk, narasi jadi ${nar.waktu.durasi.toFixed(1)} dtk`);
-      const ptg = SR3.periksaPotong(j.y, audio.SR); log(ptg.length ? `pemeriksa jeda: PERLU DIDENGAR di detik ${ptg.join(', ')}` : 'pemeriksa jeda: tidak ada kata yang terpotong');
+      const ptg = SR3.periksaPotong(j.y, audio.SR); if (w.ragu && w.ragu.length) log(`pemeriksa jeda: PERLU DIDENGAR, jeda jatuh di hening yang di rekaman aslinya pendek: ${w.ragu.join('; ')}`); log(ptg.length ? `pemeriksa jeda: PERLU DIDENGAR di detik ${ptg.join(', ')}` : 'pemeriksa jeda: tidak ada kata yang terpotong');
     }
     // batas keras durasi: Shorts maks 3 menit (180 dtk); video akhir = narasi + ±1,8 dtk
     if (nar.waktu.durasi + 1.8 > 170) throw new Error(`Video terlalu panjang: ${(nar.waktu.durasi + 1.8).toFixed(0)} dtk (batas 170 dtk). Produksi dibatalkan, buat ulang dengan naskah baru.`);

@@ -1,0 +1,6 @@
+// Bersih-bersih gudang: tidak melewati 50 permintaan keluar per jalan, dan berkas yang gagal dihapus tidak dicatat sudah terhapus.
+import { dunia, jam, maju, ok, selesai } from './tiruan.mjs';
+const siap = async (n, rusak) => { jam('2027-01-20T03:00:00+07:00'); const d = dunia(rusak); await d.masuk(); for (let i = 0; i < n; i++) d.taruh('t' + i, 'terposting', { terposting: '2027-01-01T12:00:00Z', aset: { mp4: { id: i * 3 + 1 }, jpg: { id: i * 3 + 2 }, json: { id: i * 3 + 3 } } }); d.kv.set('videos', JSON.stringify(d.indeks().map((e) => ({ ...e, terposting: '2027-01-01T12:00:00Z' })))); return d; }, sisa = (d, n) => Array.from({ length: n }, (_, i) => d.video('t' + i)).filter((v) => v.aset).length;
+{ const d = await siap(30); await d.cron(); ok('30 video sekaligus: di bawah 50 permintaan', d.n.luar < 50 && sisa(d, 30) === 18, [d.n.luar, sisa(d, 30)]); for (let i = 0; i < 2; i++) { maju(24 * 60); await d.cron(); } ok('habis dalam tiga malam', sisa(d, 30) === 0, sisa(d, 30)); }
+{ const d = await siap(3, { github: 401 }); await d.cron(); ok('GitHub menolak: berkasnya tetap tercatat', sisa(d, 3) === 3); d.rusak.github = 0; maju(24 * 60); await d.cron(); ok('besoknya terhapus sungguhan', sisa(d, 3) === 0); }
+selesai();
