@@ -1280,3 +1280,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **DISETUJUI pemilik** ("tiga hal tadi setuju masuk rencana"): (1) belajar dari penonton tiap minggu, per akun (rincian sudah disepakati 24 Des 16.47 poin 3); (2) kartu nilai per akun, sekitar lima pertanyaan yang berbeda untuk tiap akun; (3) alasan sekali tekan saat memilih Jelek: cerita, gambar, atau suara. Dikerjakan di cabang `kerja/belajar`.
 - **Tidak diambil**: puluhan "engine" terpisah; yang sudah ada tidak dibuat ulang.
 - **Gaya 4**: usul Claude mulai sesudah 13 Jan dari satu rekaman jadi video 15 menit, diunggah Pribadi, tanpa suara tambahan buatan. Belum dijawab tegas oleh pemilik; tidak dibangun sekarang.
+
+## 25 Des 2026 19.04 WIB — Satir tayang dengan v8.22.0; Satir cerita punya tempat tayang (cabang kerja)
+- **Satir 19.00 tayang** di YouTube dan Facebook (run 51781696918), tayangan pertama dengan v8.22.0, lancar.
+- **Satir cerita sekarang menumpang akun Setengah Sadar** (`kerja/audit` c9ef057, digabung): bisa diterima, antre di belakang berita, terpilih 19.00, satu video sehari. Selalu menunggu Terima dari pemilik, tidak pernah diterima sendiri. Revisi tetap disembunyikan. Langkah 0-2 rancangan pemisahan (`produk/daftar.js`, pembanding `alat/kembar.js`) ikut masuk. Belum dipakai sungguhan.
+- **Saat Satir cerita otomatis dinyalakan**: produksi pagi Satir di hari itu DIGANTI, bukan ditambah (kalau ditambah, stok menumpuk sampai 18 di simulasi).
+- **Worker dan pipeline harus dipasang ke `main` bersamaan**; kalau tidak, Satir cerita terpilih 19.00 lalu unggahannya ditolak.
+- **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, wadah 29, tanggal-tayang 43, panduan 205. Uji layar dan simulasi sedang berjalan.
