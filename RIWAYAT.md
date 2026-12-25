@@ -1303,3 +1303,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Seri bertanggal Lebaran**: rancangannya ada, mesinnya mulai dibuat di cabang, sakelar bawaan MATI.
 - **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, kejar 23, lepas 15, wadah 29, panduan 211. Layar dan simulasi sedang berjalan.
 - **Perlu pemilik**: kapan autopilot Sorot dan Karin dinyalakan. Di simulasi, tanpa itu stok habis sekitar 5 Jan (Sorot) dan 8 Jan (Karin).
+
+## 25 Des 2026 19.24 WIB — Penulis otomatis Karin diuji dengan Gemini asli: jalan, tapi BELUM layak
+- Run 51780641169 (dua naskah, tidak dikirim ke Telegram): selesai dengan 4 dan 6 panggilan walau server Gemini sering penuh. Tulang ceritanya bagus dan ada kejutannya.
+- **Belum layak tayang**: kejadian penting tidak kelihatan di gambar, banyak potongan ruangan kosong, beberapa barang salah, kalimatnya datar, satu judul membocorkan kejutan, dan ada tagar yang tidak pantas untuk akun keluarga. Penilainya memberi 9-10, jadi belum menyaring apa pun.
+- **Akibat untuk peta**: autopilot Karin jangan dinyalakan sebelum putaran mutu ini lolos uji ulang. Rencana tayang 1 Jan tetap bisa dengan episode buatan tangan yang diterima pemilik.
+- Perbaikan mulai dikerjakan di `kerja/penulis`; uji ulang dengan Gemini sesudah kuota reset.
