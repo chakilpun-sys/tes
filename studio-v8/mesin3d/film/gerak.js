@@ -37,7 +37,7 @@ Object.assign(BARANG, BARANG_LEBARAN);
 /** awalan 'rebah_' = berbaring datar, 'taruh_' = tegak; keduanya dasarnya pas menempel di y 0 (tidak tenggelam, tidak melayang) */
 export const buatBarang = (nama) => { const g = new T.Group(), m = /^(rebah|taruh)_(.+)$/.exec(nama); if (!m) { BARANG[nama](alat(g)); return g; } const d = new T.Group(); BARANG[m[2]](alat(d)); if (m[1] === 'rebah') d.rotation.x = -Math.PI / 2; d.updateMatrixWorld(true); d.position.y = -new T.Box3().setFromObject(d, true).min.y; g.add(d); Object.assign(g.userData, d.userData); /* barang yang bisa berubah (isi, buka, getar) tetap hidup */ return g; };
 export const NAMA_BARANG = Object.keys(BARANG);
-export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); BARANG[nama](alat(g)); or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
+export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); if (BARANG[nama]) BARANG[nama](alat(g)); else { const d = buatBarang(nama); g.add(d); Object.assign(g.userData, d.userData); } or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
 export const sembunyikan = (or) => Object.values(or.brg || {}).forEach((g) => { g.visible = false; });
 const taruh = (or, nama, p, r = [0, 0, 0]) => { const g = barang(or, nama); g.visible = true; g.position.set(...p); g.rotation.set(...r); return g; };
 
