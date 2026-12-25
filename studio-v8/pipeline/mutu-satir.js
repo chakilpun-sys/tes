@@ -29,8 +29,8 @@ const perkiraan = (naskah) => Math.round((waktuKira(naskah).durasi + (naskah.loo
 // ---------------------------------------------------------------- penutup menggantung
 /** jenis penutup: yang isinya jelas dulu, lalu kata pertamanya. Dua penutup sejenis terasa sama walau katanya lain. */
 const JENIS = [
-  ['ulang', /dari awal|ulang|seperti (tadi|biasa)|kayak (tadi|biasa)|(?:^| )lagi$|balik lagi/], ['jangka panjang', /(minggu|bulan|tahun|lebaran|kondangan|musim) (depan|berikut|besok|kemudian)|seminggu|sebulan|setahun/],
-  ['besok', /besok|lusa|paginya|siangnya|sorenya|malamnya|malam ini|nanti malam|hari berikutnya/], ['ya udah', /^(ya|yah|yo)? ?(udah|sudah)(?![a-z])/], ['siapa tahu', /siapa tahu/], ['sebab', /soalnya|gara-gara|^karena/], ['biar', /^biar|^supaya/], ['pokoknya', /pokoknya|yang penting/], ['untung', /untung|mumpung|daripada/],
+  ['ulang', /dari awal|(?:^| )(ulang|mengulang|diulang)|(seperti|kayak) (tadi|biasa)|balik lagi/], ['jangka panjang', /(minggu|bulan|tahun|lebaran|kondangan|musim) (depan|berikut|besok|kemudian)|seminggu|sebulan|setahun/],
+  ['besok', /besok|lusa|paginya|siangnya|sorenya|malamnya|malam ini|nanti malam|hari berikutnya/], ['ya udah', /^(ya|yah|yo) ?(udah|sudah)(?![a-z])/], ['siapa tahu', /siapa tahu/], ['sebab', /soalnya|gara-gara|^karena/], ['biar', /^biar|^supaya/], ['pokoknya', /pokoknya|yang penting/], ['untung', /untung|mumpung|daripada/],
   ['katanya', /katanya|kata orang/], ['akhirnya', /^akhirnya|ujung-ujungnya/], ['padahal', /^padahal|^tapi/], ['jadi', /^jadi|^makanya/], ['terus', /^terus|^habis itu|^sesudah itu|(?:^| )terus$/], ['begitu', /^begitu|^pas|^tiap|^setiap|^kalau/],
 ];
 const penutup = (teks) => { const s = kecil(teks).replace(/,/g, '').trim(); return (JENIS.find(([, r]) => r.test(s)) || ['lain'])[0]; };
@@ -41,6 +41,7 @@ function periksaPenutup(teks, lalu = []) {
   if (!w.length) return ['kalimat terakhir kosong']; if (/[.!?…]$/.test(t)) m.push(`kalimat terakhir "${t}" harus menggantung (tanpa titik) supaya disambung kalimat pertama`); if (w.length > 7) m.push(`kalimat terakhir "${t}" terlalu panjang (${w.length} kata), paling banyak 7`);
   if (/(?:^| )(yang|di|ke|dari|untuk|dengan|dan|atau)$/i.test(t.replace(/,$/, ''))) m.push(`kalimat terakhir berhenti di "${w[w.length - 1]}", tidak bisa disambung kalimat pertama`);
   if (j !== 'lain' && jenisLalu(lalu).includes(j)) m.push(`penutup "${t}" sejenis (${j}) dengan salah satu dari lima cerita terakhir: pakai sambungan jenis lain`);
+  const awal = kecil(w.slice(0, 2).join(' ')).replace(/,/g, ''); if (j === 'lain' && (lalu || []).filter(Boolean).slice(-5).some((x) => kecil(kata(x).slice(0, 2).join(' ')).replace(/,/g, '') === awal)) m.push(`penutup "${t}" diawali kata yang sama dengan salah satu dari lima cerita terakhir`);
   return m;
 }
 

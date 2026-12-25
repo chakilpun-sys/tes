@@ -11,6 +11,7 @@ const angka = (t) => t.toFixed(1).replace('.', ',');
 
 function periksaGambar(film, { langkah = LANGKAH } = {}) {
   M.siapkan(film); const kanvas = createCanvas(M.W * KECIL, M.H * KECIL), c = kanvas.getContext('2d'), temu = new Map(), jejak = [], T = M.ADEGAN.cerita_umum;
+  const pas = M.teks.pas(c, String(film.hook.teks || '').toUpperCase(), 820, 380, 96, 56, 'tebal', 1.12), tj = pas.baris.length * pas.u * 1.12 + 70, judul = [86, 520 - tj / 2, 994, 520 + tj / 2]; // kotak kartu judul (M.gambarHook)
   const catat = (tingkat, isi, t, i) => { const k = tingkat + isi + '|' + i, z = temu.get(k) || { tingkat, isi, t, n: 0, i }; z.n++; temu.set(k, z); };
   for (const [ke, ad] of film.adegan.entries()) {
     const d = ad.data; if (ad.templat !== 'cerita_umum') continue; const keluar = d.ev.filter((e) => e.apa === 'jalan' && e.ke === 'keluar').map((e) => e.t), mulai = ad.mulai + (d.masuk ? 1.1 : 0.2);
@@ -19,9 +20,10 @@ function periksaGambar(film, { langkah = LANGKAH } = {}) {
       M.CATAT_CERITA = []; c.setTransform(KECIL, 0, 0, KECIL, 0, 0); try { T.gambar(c, d, env); } finally { var isi = M.CATAT_CERITA; M.CATAT_CERITA = null; }
       const i = Math.max(0, d.kal.findIndex((k) => t < k[1] + 0.15)), kal = (ad.kalimat || [])[i] ?? ke, ambil = (j) => isi.filter((x) => x.jenis === j), kp = ambil('kepala')[0], bd = ambil('badan')[0], sk = ambil('sikap')[0], w = (s) => catat('wajib', s, t, kal), r = (s) => catat('ringan', s, t, kal), penutup = [...ambil('panel'), ...ambil('gelembung')];
       if (sk) jejak.push({ t, kal, adegan: ke, x: sk.kotak[0], sikap: sk.nama, s: f.s });
-      const kartu = t < film.hook.selesai ? [100, 330, 980, 710] : null, jalanKeluar = keluar.some((q) => t > q - 0.1);
+      const kartu = t < film.hook.selesai ? judul : null, jalanKeluar = keluar.some((q) => t > q - 0.1);
       if (kp && !jalanKeluar) {
         const lihat = luas(potong(layar(kp.kotak), [0, 0, 1080, 1920])) / luas(layar(kp.kotak)); if (lihat < 0.94 && !(f.s > 1.35 && lihat < 0.24)) w('kepala tokoh terpotong tepi layar'); /* di luar gambar karena kamera ke layar HP atau lawan bicara: boleh */
+        if (kartu && tutup(layar(kp.kotak), kartu) > 0.03) w(`kepala tokoh tertutup kartu judul (${pas.baris.length} baris): pakai judul yang lebih pendek`);
         for (const x of penutup) if (tutup(kp.kotak, x.kotak) > 0.05) w(`kepala tokoh tertutup ${x.nama}`);
         for (const x of ambil('barang')) if (x.depan && x.diam && tutup(kp.kotak, x.kotak) > 0.12) w(`kepala tokoh tertutup ${x.nama}`);
         for (const x of ambil('orang')) if (tutup(kp.kotak, x.kotak) > 0.2) w(`kepala tokoh bertumpuk dengan ${x.nama}`);

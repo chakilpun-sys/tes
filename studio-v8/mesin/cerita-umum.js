@@ -158,7 +158,7 @@
     }
   };
 
-  /** keranjang atau kresek berisi barang apa saja (asal = tengah bibir); isi jatuh satu-satu dari kanan atas */
+  /** keranjang atau kresek berisi barang apa saja (asal = tengah bibir); isi masuk satu-satu dari sebelah kanan, tidak melewati muka */
   const LETAK_ISI = { keranjang: [[-86, 44, -0.16], [0, 48, 0.05], [88, 44, 0.18], [-44, -26, 0.12], [48, -30, -0.1], [-108, -22, -0.3], [106, -20, 0.26]], kresek: [[-52, 30, -0.14], [52, 34, 0.14], [0, 16, 0.02], [-34, -36, 0.16], [40, -40, -0.12]] };
   function wadahIsi(c, x, y, s, isi, t, jenis) {
     const L0 = LETAK_ISI[jenis], maks = jenis === 'keranjang' ? 128 : 104, maju = (b) => (b.t0 < 0 ? 1 : inv(b.t0 - 0.42, b.t0, t)), ukur = (b) => { const [w, h] = ukuran(b.benda); return Math.min(1, maks / w, (maks + 34) / h); }; isi = isi.slice(-L0.length);
@@ -167,7 +167,7 @@
       isi.map((b, i) => [b, i]).sort((p, q) => L0[p[1]][1] - L0[q[1]][1]).forEach(([b, i]) => { if (maju(b) >= 1) bar(c, b.benda, L0[i][0], L0[i][1], ukur(b), L0[i][2], t); });
       if (jenis === 'keranjang') { poli(c, [[-172, 0], [172, 0], [142, 142], [-142, 142]], '#E63946'); R(c, -180, -10, 360, 26, 12, '#C62E3A'); for (let k = 0; k < 6; k++) R(c, -128 + k * 45, 34, 26, 84, 8, '#B8293A'); }
       else { poli(c, [[-104, 0], [104, 0], [128, 156], [96, 176], [-96, 176], [-128, 156]], '#F7F9FB'); G.garis(c, [-60, 36, -72, 146], 5, '#D5DCE4'); G.garis(c, [50, 26, 66, 136], 5, '#D5DCE4'); T.tulis(c, 'MAKASIH', 0, 98, { ukuran: 36, warna: '#E63946' }); }
-      isi.forEach((b, i) => { const p = maju(b); if (p <= 0 || p >= 1) return; bar(c, b.benda, lerp(360, L0[i][0], p * p), lerp(-360, L0[i][1] - 60, p) - Math.sin(Math.PI * p) * 170, ukur(b), L0[i][2] + (1 - p) * 4, t); });
+      isi.forEach((b, i) => { const p = maju(b); if (p <= 0 || p >= 1) return; bar(c, b.benda, lerp(400, L0[i][0], Math.pow(p, 2.6)), lerp(-40, L0[i][1], p) - Math.sin(Math.PI * p) * 96, ukur(b), L0[i][2] + (1 - p) * 2.4, t); });
     });
   }
   /** satu barang yang dipegang, digambar di atas tangan (koordinat tokoh); jari digambar lagi supaya terlihat menggenggam */
@@ -180,7 +180,7 @@
     if (n === 'keranjang' || n === 'piring' || n === 'kresek') {
       const isi = K.lekat.filter((b) => b.di === n);
       if (n === 'keranjang') { wadahIsi(c, xx, -371, s, isi, t, 'keranjang'); return; }
-      if (n === 'piring') { bar(c, 'piring', xx, -318, s); isi.slice(0, 7).forEach((b, i) => { const p = b.t0 < 0 ? 1 : inv(b.t0 - 0.4, b.t0, t); if (p <= 0) return; const [a, y] = [[0, -26], [-52, -34], [52, -34], [0, -74], [-34, -92], [36, -94], [0, -122]][i]; bar(c, b.benda, xx + a * s, -318 + y * s - (1 - p) * (1 - p) * 420, s * 0.74, (i % 2 ? 0.1 : -0.08) + (1 - p) * 2); }); for (const q of [pr, pl]) G.elips(c, q.x, q.y + 8, 20, 15, kulit); return; }
+      if (n === 'piring') { bar(c, 'piring', xx, -318, s); isi.slice(0, 7).forEach((b, i) => { const p = b.t0 < 0 ? 1 : inv(b.t0 - 0.4, b.t0, t); if (p <= 0) return; const [a, y] = [[0, -26], [-52, -34], [52, -34], [0, -74], [-34, -92], [36, -94], [0, -122]][i]; bar(c, b.benda, xx + a * s + (1 - Math.pow(p, 2.4)) * 330, -318 + y * s - Math.sin(Math.PI * p) * 60, s * 0.74, (i % 2 ? 0.1 : -0.08) + (1 - p) * 1.2); }); for (const q of [pr, pl]) G.elips(c, q.x, q.y + 8, 20, 15, kulit); return; }
       wadahIsi(c, xx, -336, s, isi, t, 'kresek'); return;
     }
     bar(c, n, xx, alas, s, 0, t); const lb = w * s / 2; for (const [q, a] of [[pr, 1], [pl, -1]]) G.elips(c, xx + a * Math.max(Math.abs(q.x - xx) - 4, lb - 6), clamp(q.y + 8, alas - h * s + 14, alas - 8), 19, 16, kulit);
@@ -188,12 +188,14 @@
 
   // ------------------------------------------------------------ barang di tempatnya
   function barangDi(c, K, t, d, saring) {
-    const p = K.p; for (const b of K.barang) {
-      if (b.x == null || b.kosong || !saring(b, p.titik[b.di])) continue; const a = b.cara === 'jatuh' ? b.t0 - 0.42 : b.cara === 'lempar' ? b.t0 - 0.3 : b.t0; if (t < a || t > b.t1 + 0.2) continue;
+    const p = K.p, tegak = sikapPada(K, t).dd < 0.5, titik = (n) => (n === 'kasur' && tegak && p.titik.kasur ? { ...p.titik.kasur, depan: false } : p.titik[n]); // berdiri = kasur ada di belakang tokoh
+    for (const b of K.barang) {
+      if (b.x == null || b.kosong) continue; const a = b.cara === 'jatuh' ? b.t0 - 0.42 : b.cara === 'lempar' ? b.t0 - 0.3 : b.t0; if (t < a || t > b.t1 + 0.2) continue;
+      const asal = b.cara === 'lempar' && t < a + 0.46 && titik(b.dari), di0 = titik(b.di); if (!saring(b, asal && !asal.depan && di0 ? { ...di0, depan: false } : di0)) continue; // terlempar dari kasur atau laci: masih di belakang tokoh
       const [, h] = ukuran(b.benda), keluar = b.t1 < Infinity ? 1 - inv(b.t1, b.t1 + 0.18, t) : 1; let { x, y, s, rot } = b, k = 1;
       if (b.cara === 'pop') k = E.outBack(inv(b.t0, b.t0 + 0.3, t)); else if (b.cara === 'jatuh') { const q = inv(a, b.t0, t); y -= (1 - q * q) * 640; rot += (1 - q) * 2.2; if (q >= 1) k = 1 + 0.12 * M.denyut(t - b.t0, 0.24); } else if (b.cara === 'lempar') { const q = inv(a, a + 0.62, t), z = p.titik[b.dari] || { x, y }; x = lerp(z.x, x, q); y = lerp(z.y - 60, y, q) - Math.sin(Math.PI * q) * 330; rot += (1 - q) * 6; }
       if (p.titik[b.di] && b.di === 'lantai' && k > 0.5) { c.save(); c.globalAlpha = 0.16; O(c, b.x, b.y - 2, ukuran(b.benda)[0] * s * 0.55, 10, '#000'); c.restore(); }
-      if (k * keluar < 0.02) continue; bar(c, b.benda, x, y, s * k * keluar, rot, t); if (M.CATAT_CERITA) M.CATAT_CERITA.push({ jenis: 'barang', nama: b.benda, di: b.di, kotak: [x - ukuran(b.benda)[0] * s / 2, y - h * s, x + ukuran(b.benda)[0] * s / 2, y], depan: !!(p.titik[b.di] && p.titik[b.di].depan), diam: t > b.t0 + 0.35 && t < b.t1 });
+      if (k * keluar < 0.02) continue; bar(c, b.benda, x, y, s * k * keluar, rot, t); if (M.CATAT_CERITA) M.CATAT_CERITA.push({ jenis: 'barang', nama: b.benda, di: b.di, kotak: [x - ukuran(b.benda)[0] * s / 2, y - h * s, x + ukuran(b.benda)[0] * s / 2, y], depan: !!(titik(b.di) && titik(b.di).depan), diam: t > b.t0 + 0.35 && t < b.t1 });
     }
   }
   /** garis putus-putus: seharusnya ada di sini */
