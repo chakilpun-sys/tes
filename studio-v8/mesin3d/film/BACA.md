@@ -25,7 +25,7 @@ Cerita keluarga lucu yang **dituturkan benda di rumah**. Acuan konsep: akun TikT
 
 ## Tamu dan baju ganti
 Tamu: `nenek`, `kakek`, `burt` (Bu RT), `buguru`, `warung` (Bu Warung), `kurir`, `teman`. Hewan: `kucing`, `ayam`.
-Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`; semuanya (juga `kakak`) punya `kondangan`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
+Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`; ditambah baju rumah (lihat Isi rumah); semuanya (juga `kakak`) punya `kondangan`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
 
 ## Pencerita
 Kulkas (dapur, lewat `kulkas`) dan 16 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari, kaleng (kaleng biskuit tanpa merek), toples, kok, anting.
@@ -75,6 +75,8 @@ Dipasang di tempat mana pun lewat satu kolom di potongan, boleh lebih dari satu:
 | `tujuhbelasan` | tali segitiga merah putih, bendera di tiang | `lomba: "kerupuk"` (halaman, warung, ronda, nenek; di tempat lain beri `di`), `jumlah`, `tinggi` = satu angka atau satu per kerupuk (setinggi mulut: Karin 0.72) |
 | `puasa` | malam = sahur: lampu rumah menyala, rumah tetangga di balik jendela menyala satu per satu; siang = menjelang buka: langit dan cahaya senja. Hidangan sahur atau takjil di tikar (dapur: di meja makan) | `saat: "sahur"\|"buka"` memaksa hidangannya, `sajian: 0`, `di: [x, z]`, `tikar: 1` = digelar walaupun tidak ada yang duduk, `menyala: 1` = tetangga sudah bangun semua, `senja: 0..1`; yang makan `{ "siapa": "ibu", "tikar": 1 }` (1-4), boleh `"sambil": "suap"` |
 | `lebaran` | sekeluarga berbaju kondangan, ketupat dan janur di tali, kue dan sirup di meja tamu (dapur: ketupat dan opor di meja; tempat lain di tikar); di luar janur di jalan masuk; malam: kembang api di langit atau di balik jendela | `baju: 0`, `hias: 0`, `sajian: 0`, `kembang: 0`, `di`, `tikar` seperti `puasa` |
+| `belang` | hanya ruangtamu: sofa digeser ke kanan 0,95 m, di tembok tertinggal warna lama berbentuk sofa, jam, foto, dan TV | `geser: [x, z]` (0 = sofa tetap), `sofa: 0` = sofanya sedang di luar; yang duduk ikut digeser: x + 0.95 |
+| `buat_tamu` | hanya ruangtamu: pintu ke dapur ditali rafia dua lapis dengan kertas BUAT TAMU | `tulisan`, `di: [x, y, z, hadap, lebar]` = pintu lain; yang dilarang masuk berdiri di balik tali `[-2.7, -0.05]`, `hadap: 90` |
 
 - Tikar `puasa`/`lebaran` hanya digelar bila ada yang duduk di situ (`tikar: 1`-`4`), diminta, atau tidak ada orang. Jadi foto keluarga yang berdiri tidak menginjak hidangan.
 - Baju Lebaran memakai `kondangan`. Kerudung Ibu dan peci Bapak MATI sampai ditulis: `"tetapan": { "ibu": { "pakai": ["kerudung"] }, "bapak": { "pakai": ["peci"] } }`.
@@ -166,6 +168,15 @@ Hampir semuanya terpakai di luar musim. Tanpa adegan ibadah dan tanpa tempat iba
 - `"bingkai": "hp"` = potongan tampak sedang direkam ponsel. `"rekaman": [{ tempat, kam, lakon, durasi }]` = potongan yang diputar di `hp_layar` ber-`layar: "rekaman"`.
 - Kucing berjalan: `dari`, `ke`, `jalan`, `lari: 1`.
 
+## Isi rumah (26 Des, `barang-isi-rumah.js`, `gerak-isi-rumah.js`, `plastik.js`, `keadaan-isi-rumah.js`)
+Terpakai sepanjang tahun.
+- Kertas dan foto (tengah gambar = titik nol, menghadap +z; bisa ditempel, dipegang, atau disodorkan): `gambar_anak` (`gambar: ibu_marah|bapak_tidur|mi|celana_bolong|keluarga`, `tulisan`, `magnet: 1`), `foto_cetak` (`foto: keluarga|adik_merem|bapak|jempol`, `magnet: 1`).
+- Barang: `kardus_oleh` (`lubang: 1`), `piala` (`tulisan`), `kaleng_cat` (`warna`, `tutup`), `kuas`, `rol_cat` (`warna`), `sapuan_cat` (cat di tembok; `isi: [0, 1, mulai, selesai]` = makin tinggi, `lebar`, `tinggi`, `warna`), `lakban` (`berdiri: 1`), `janur`, `anyaman` (`jadi: 0..1`), `meteran` (`tulisan`, `kedip: 1`, `mati: 1`), `spanduk` (`tulisan`, `lebar`, `warna`), `sandal_jejer` (`warna: [...]`, `jumlah`, `acak: 1`), `tali_tamu`, `semut` (`berhenti: 1`), `remot_plastik`, `kembang_api` (kawat; `mulai`, `nyala: 0`).
+- **Kembang api kawat selalu dipegang orang dewasa**, anak menonton dari samping, minimal setengah meter.
+- Gerak: `anyam` (bersila atau duduk + `sambil: "anyam"`; `jadi`, `berhenti`), `cat` (menghadap tembok; `barang: "rol_cat"|"kuas"`, `jarak` = jauh dari tembok, `laju`, `warna`). Pengecat membelakangi kamera: ambil dari samping belakang, `dari` di sisi tangan kanannya, supaya rolnya kelihatan.
+- Plastik yang tidak pernah dibuka: `{ "siapa": "motor", "plastik": 1 }` (atau lewat `tetapan`), `remot_plastik`, dan sandal terbungkus kresek saat dipakai: `"alas": [["#2F7FC4", 1, 1], ["#2F7FC4", 1, 1]]` (angka ketiga).
+- Baju: bapak `robek` (di dalamnya celana pendek kotak-kotak) dan `tambal` (tambalan hati), dua-duanya kelihatan dari BELAKANG; ibu `daster2` (kegedean, warnanya salah); adik `kebesaran` (lengan menutup tangan: jangan dipakai memegang barang); burt dan teman `seragam` (batik kembar dengan `kondangan`).
+
 ## Mencatat, mengaku, kertas dua muka (25 Des, `barang-cerita.js`, episode "Ibu Diam")
 - Barang: `buku_ibu` (papan catatan; dari depan hanya punggungnya yang kelihatan), `kertas_ibu` (muka 1 "IBU SARIAWAN", muka 2 daftar pengakuan; `balik: 0..1` atau `[0, 1, mulai, selesai]`), `lap_daster` (motif sama dengan daster Ibu).
 - Gerak: `catat` (berdiri atau `gerak: "duduk", sambil: "catat"`; `henti: 1` = berhenti menulis dan mengangkat muka), `tunjukkan` (mengangkat kertas; `mulai`, `balik`), `pegang_pipi` (sariawan, sakit gigi), `lap` (`sasaran: [x, y, z]`, `jauh` = lebar ayunan), `unjuk` (mengacungkan tangan, mengaku).
@@ -201,7 +212,7 @@ Hampir semuanya terpakai di luar musim. Tanpa adegan ibadah dan tanpa tempat iba
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `barang-pahlawan.js` kolong ranjang, kilat petir, tengkurap; `barang-raket.js` kok, raket, papan skor, nyamuk; `barang-telinga.js` anting, ponsel berisi telinga, gambar Adik, bingkai foto; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `barang-lebaran.js`, `gerak-lebaran.js`, `dandan.js`, `pencerita-lagi.js`, `rekam.js`, `hewan-lagi.js` puasa sampai Lebaran; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `barang-pahlawan.js` kolong ranjang, kilat petir, tengkurap; `barang-raket.js` kok, raket, papan skor, nyamuk; `barang-telinga.js` anting, ponsel berisi telinga, gambar Adik, bingkai foto; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `barang-lebaran.js`, `gerak-lebaran.js`, `dandan.js`, `pencerita-lagi.js`, `rekam.js`, `hewan-lagi.js` puasa sampai Lebaran; `barang-isi-rumah.js`, `gerak-isi-rumah.js`, `plastik.js`, `keadaan-isi-rumah.js` isi rumah; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah
