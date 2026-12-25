@@ -1207,3 +1207,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Ibu Diam** (run 51704864903, belum mulai) dibatalkan Claude lalu diantre ulang sebagai run 51707416378 supaya memakai mesin yang sudah dibetulkan. 41 potongan dilihat, 0 tembus, 0 gagal.
 - **Kipas** (run 51704842186) masih memakai mesin sebelum perbaikan kaki; perbedaannya kecil dan gambarnya sudah dinilai bagus oleh pemilik.
 - **Berikutnya**: jubah menembus papan kursi tipis, jam dinding di film Karin, dan mengukur kecepatan render.
+
+## 25 Des 2026 09.19 WIB — Tanggal tayang untuk seri Lebaran digabung ke cabang kerja
+- **Tanggal tayang** (`kerja/audit` ef4a014): ketuk 📆 di kartu Menunggu atau Siap tayang. Video hanya tayang pada tanggalnya dan didahulukan; bila lewat, kembali ke Menunggu dan dikabari sekali. Ada pilihan "Tunggu aku tekan Post" (untuk video minta maaf) dan "Hari Lebaran bergeser" satu hari untuk semua video seri Lebaran. Dari naskah: `tayangTanggal`, `tayangManual`, `tayangIkut: "lebaran"`. Tanpa tanggal, perilaku lama sama persis.
+- **Facebook Graph**: versinya di satu tempat (`pipeline/akun.js`), bawaan tetap v21.0, bisa diganti lewat GitHub Variables (`FB_GRAPH_VERSI`, dan `FB_GRAPH_VERSI_UJI` khusus uji). Pembantu menyarankan v25.0 dari ringkasan pencarian; halaman resmi Meta tidak terbaca dari sini, jadi harus diuji dengan draf dulu (langkah di PERAWATAN.md), sebelum 21 Jan 2027.
+- **Tab Proses**: pengecekan memanjang sampai 90 detik bila tidak disentuh dan berhenti saat layar mati. Perkiraan bacaan per jam turun dari 16.260 menjadi 381-543.
+- **Dicabut dari gabungan**: `queue: max` dan batas 3 produksi (357cfb2, aeb68e4), karena belum dicoba di Actions. Keduanya tetap ada di riwayat cabang.
+- **Uji di pohon gabungan**: 23 berkas uji, banding2 3.106 langkah beda 0, tanggal-tayang 43, graph, ulang, jam, penulis; semuanya lolos. Uji layar sedang diulang. Sembilan gambar layar dilihat Claude. BELUM dicoba dengan Facebook, Telegram, atau Cloudflare sungguhan.
+- **Keputusan pemilik (tidak mendesak)**: rancangan "ulangi yang gagal saja" dan "ringkasan malam" sudah ditulis, belum dibuat.
