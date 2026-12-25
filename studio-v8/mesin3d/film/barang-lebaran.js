@@ -9,7 +9,6 @@ import { bentukBenda, sandalSatu } from './pencerita.js';
 import { tutupKaleng, nastarBanyak, nastarBelah, gulungan, kancingSatu, kotakBulat, nilai, WARNA_BENANG } from './pencerita-lagi.js';
 import { PEGANG_LAGI, BAWA_LAGI } from './barang-lagi.js';
 import { REKAMAN } from './rekam.js';
-import { BARANG_HIDANG } from './barang-hidang.js';
 
 const B0 = { bayang: false, terima: false }, BT = { bayang: false }, krom = () => kilap('#D5DCDC', { halus: 100 }), H9 = (z) => `900 ${z}px "Archivo Black"`, PB = (z) => `${z}px "Poppins Bold"`;
 const gbr = (w, h, f, tepi = 0.1, sisi) => kain('', { map: tekstur(w, h, f), tepi, ...(sisi ? { sisi } : {}) });
@@ -122,7 +121,6 @@ export const BARANG_LEBARAN = {
 let _ul; function uangLama() { return (_ul = _ul || gbr(340, 170, (q, w, h) => { q.fillStyle = '#C9B98A'; q.fillRect(0, 0, w, h); q.strokeStyle = '#7A5A3A'; q.lineWidth = 5; q.strokeRect(9, 9, w - 18, h - 18); q.lineWidth = 2; for (let i = 0; i < 16; i++) { q.beginPath(); q.arc(w - 58, h / 2, 6 + i * 2.6, 0, 7); q.stroke(); } q.fillStyle = 'rgba(110,130,90,.35)'; q.fillRect(14, h * 0.66, w - 28, h * 0.26); q.fillStyle = '#5E4632'; q.beginPath(); q.ellipse(130, 92, 58, 30, 0, 0, 7); q.fill(); q.beginPath(); q.ellipse(196, 78, 24, 18, 0.35, 0, 7); q.fill(); for (const x of [88, 108, 150, 168]) q.fillRect(x, 104, 11, 34); q.lineWidth = 7; q.strokeStyle = '#EADFC2'; q.lineCap = 'round'; q.beginPath(); q.moveTo(190, 62); q.quadraticCurveTo(176, 36, 150, 42); q.moveTo(202, 62); q.quadraticCurveTo(216, 32, 238, 44); q.stroke(); q.strokeStyle = '#5E4632'; q.lineWidth = 4; q.beginPath(); q.moveTo(74, 84); q.quadraticCurveTo(58, 100, 64, 122); q.stroke(); q.fillStyle = '#FFFFFF'; q.beginPath(); q.arc(203, 74, 3, 0, 7); q.fill(); tl(q, 'TEMPO DULU', 116, 34, H9(18), '#7A5A3A'); })); }
 
 /* tanda untuk gerak-lebaran.js: pilihan barang di tangan (L.opsi) diteruskan ke hidup() */
-Object.assign(BARANG_LEBARAN, BARANG_HIDANG);
 for (const [n, f] of Object.entries(BARANG_LEBARAN)) BARANG_LEBARAN[n] = (K) => { f(K); K.g.userData.lebaran = 1; };
 /** cara dipegang satu tangan; dibaca gerak-lagi.js lewat PEGANG_LAGI */
 Object.assign(PEGANG_LAGI, {

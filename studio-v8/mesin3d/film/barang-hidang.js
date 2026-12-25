@@ -1,6 +1,6 @@
 /**
  * Studio v8 — mesin3d/film/barang-hidang.js (modul browser)
- * Hidangan rumah: sahur, buka puasa, Lebaran, dan makan bersama hari biasa. Titik nol = alas. Dipasang lewat barang-lebaran.js.
+ * Hidangan rumah: sahur, buka puasa, Lebaran, dan makan bersama hari biasa. Titik nol = alas. Dipasang oleh gerak.js.
  */
 import * as T from 'three';
 import { acak, kain, kilap } from './bahan.js';
