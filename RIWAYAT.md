@@ -1267,3 +1267,16 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Cabang kerja** sudah memuat `main` v8.22.0. Bentrok diselesaikan dengan versi cabang kerja sesudah diperiksa bahwa tidak ada baris `main` yang hilang; 24 berkas uji lolos, banding2 beda 0, tanggal-tayang 43, simulasi 42.
 - **Masukan pemilik** (folder `Pengembangan/`: `Peningkatan-Kualitas.md`, `Rancangan-Gaya4.md`; `IDE-GILA.md` ikut dipindah ke sana). Kata pemilik: "ini hanya saran, baik tidaknya kita bicarakan lagi". STATUS: DIBICARAKAN, belum ada yang disepakati atau dibangun.
 - **Aturan YouTube dicek lagi** (blog resmi YouTube, lewat ringkasan pencarian): mulai 1 Feb 2027 pendaftar baru perlu 1.000 subscriber + 8.000 jam tonton setahun, atau 20 juta tayangan Shorts dalam 90 hari.
+
+## 25 Des 2026 18.51 WIB — Episode 6 jadi, penulis Karin digabung, uji ulang penulis Sorot Misteri bagus
+- **Batas sesi** habis ±14.40 dan pulih 18.40; lima pembantu dilanjutkan 18.48. **Pemilik meralat soal jatah**: dobel itu ternyata reset gratis yang sudah diambil; boleh boros sampai Senin atau sampai batas mingguan tercapai.
+- **Episode 6 "Kalah Sama Kakek"** selesai 15.20 (run 51746145439, video `v2612251418ihk`, 80,6 dtk): jeda 41/41 di hening, tidak ada kata terpotong, singkron lolos (115/144 kata), -13,9 LUFS, tembus 0. Lembar dengan waktu suara asli dilihat Claude, rapi. MENUNGGU penilaian pemilik; suara Kakek baru pertama dipakai dan belum didengar Claude.
+- **Perhatian**: rendernya 60 menit (1,48 dtk/bingkai, dua kali biasanya); batas mesin 90 menit. Sebabnya sedang dicari.
+- **Penulis cerita keluarga otomatis** (`kerja/penulis` 3e0e3bb) digabung ke cabang kerja: 77 ide, bidikan siap pakai 13 tempat, pemeriksa, Revisi film yang aman (video lama baru dihapus sesudah penggantinya jadi). Uji di pohon gabungan: 24 berkas uji, banding2 beda 0, layar 103, awal 15, film 446 gambar 0 gagal, penulis 34. Enam naskah stok ditaruh di cabang kerja gudang. Uji pertama dengan Gemini sungguhan sedang berjalan (`uji-karin-a`).
+- **Uji ulang penulis Sorot Misteri dengan Gemini asli** (jam 15.06, empat ide yang sama): "Setrika", "Batuk Kecil Adik", dan series kantor lolos dengan nilai 7-9 dan akhirnya sekarang membayar petunjuk awal. "Spion" juga bagus, tetapi ditandai gagal karena waktu habis saat server Google penuh; pesannya keliru ("mutu lemah", seharusnya "belum sempat dinilai"), dititipkan ke pembantu. Semua permintaan memakai model cadangan karena model terbaik kena batas atau penuh.
+
+## 25 Des 2026 19.01 WIB — Hasil pembicaraan masukan pemilik (folder Pengembangan)
+- **Pojok Bersuara TETAP cerita keluarga Karin.** Kata pemilik, bagian "opini dan argumen" di `Peningkatan-Kualitas.md` "masih mengacu dokumen lama".
+- **DISETUJUI pemilik** ("tiga hal tadi setuju masuk rencana"): (1) belajar dari penonton tiap minggu, per akun (rincian sudah disepakati 24 Des 16.47 poin 3); (2) kartu nilai per akun, sekitar lima pertanyaan yang berbeda untuk tiap akun; (3) alasan sekali tekan saat memilih Jelek: cerita, gambar, atau suara. Dikerjakan di cabang `kerja/belajar`.
+- **Tidak diambil**: puluhan "engine" terpisah; yang sudah ada tidak dibuat ulang.
+- **Gaya 4**: usul Claude mulai sesudah 13 Jan dari satu rekaman jadi video 15 menit, diunggah Pribadi, tanpa suara tambahan buatan. Belum dijawab tegas oleh pemilik; tidak dibangun sekarang.
