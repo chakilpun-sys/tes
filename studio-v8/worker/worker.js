@@ -437,11 +437,25 @@ async function penjaga(env) {
   }
 }
 
+/** Pagi hari, jauh sebelum jam tayang: izin yang sudah putus atau hampir habis dikabarkan dengan cara membetulkannya. Diam bila semuanya sehat. */
+async function periksaKunci(env, s) {
+  const kabar = [];
+  for (const p of ['satir', ...Object.keys(AKUN)]) {
+    const sa = p === 'satir' ? s : await setelanAkun(env, p); if (!(p === 'satir' ? sa.postingAktif : sa.aktif) || (sa.platform || {}).youtube === false) continue;
+    await tokenYoutube(env, p).catch((e) => { if (/invalid_grant|belum dihubungkan/.test(e.message)) kabar.push(`▶️ Izin YouTube <b>${p === 'satir' ? 'Satir' : AKUN[p].nama}</b> putus. Buka studio → Setelan → YouTube → Ulangi, sebelum jam ${sa.jamPosting}.00.`); });
+  }
+  const r = await gh(env, `/repos/${env.GH_REPO}`).catch(() => null), cara = `\nCara: https://github.com/${env.GH_REPO}/blob/main/studio-v8/PERAWATAN.md`;
+  if (r && [401, 403].includes(r.status)) kabar.push('🔑 Kunci <b>GH_TOKEN</b> ditolak GitHub: studio tidak bisa membuat atau memposting video.' + cara);
+  else { const t = Date.parse((r && r.headers.get('github-authentication-token-expiration')) || ''), n = Math.ceil((t - Date.now()) / 86400e3); if ([14, 7, 3, 2, 1].includes(n)) kabar.push(`🔑 Kunci <b>GH_TOKEN</b> habis ${n} hari lagi. Sesudah itu studio berhenti total.${cara}`); }
+  if (kabar.length) await kirimPesan(env, '⚠️ <b>Perlu dibetulkan hari ini</b>\n' + kabar.join('\n\n'));
+}
+
 async function cronJam(env) {
   await rapikanBot(env).catch(() => {}); await penjaga(env).catch((e) => console.warn('[penjaga]', e.message));
   const s = await setelan(env); const jam = sekarangWib().getUTCHours(); const hari = tanggalWib();
   // bersih-bersih gudang tiap jam 03.00 WIB
   if (jam === 3 && !(await kvGet(env, 'bersih:' + hari))) { await kvPut(env, 'bersih:' + hari, true, 2 * 86400); await ingatKanalSatir(env).catch(() => {}); await bersihGudang(env); }
+  if (jam === 9) await periksaKunci(env, s).catch((e) => console.warn('[kunci]', e.message));
   // posting harian
   if (s.postingAktif && (await waktunyaPosting(env, s, 'satir', jam))) try { // galat posting Satir tidak menghentikan akun lain dan produksi
     const lewati = await kvGet(env, 'lewatiCron:' + hari);
