@@ -112,7 +112,7 @@
   // ------------------------------------------------------------ ruang tamu
   TP.ruang_tamu = {
     dalam: true, tokoh: { x: 330 }, duduk: { x: 270, turun: 104, kaki: 'tekuk' },
-    titik: { meja: { x: 690, y: 1296, lebar: 250, maks: 3, s: 0.9, depan: true, tx: 420 }, sofa: { x: 470, y: 1424, lebar: 120, maks: 1, s: 0.95, tx: 300 }, dinding: { x: 480, y: 760, lebar: 170, maks: 1, tx: 330 }, lantai: { x: 700, y: 1660, lebar: 620, maks: 5, depan: true, tx: 330 }, rak_tv: { x: 990, y: 1190, lebar: 90, maks: 1, s: 0.8, tx: 640 } },
+    titik: { meja: { x: 690, y: 1296, lebar: 250, maks: 3, s: 0.9, depan: true, tx: 420 }, sofa: { x: 470, y: 1424, lebar: 120, maks: 1, s: 0.95, tx: 300 }, dinding: { x: 480, y: 856, lebar: 170, maks: 1, tx: 330 }, lantai: { x: 700, y: 1660, lebar: 620, maks: 5, depan: true, tx: 330 }, rak_tv: { x: 990, y: 1190, lebar: 90, maks: 1, s: 0.8, tx: 640 } },
     wadah: { tv: { x: 850, y: 960 } },
     latar(c, q) {
       dinding(c, '#F6E7CF', '#FAEFDD'); plint(c, '#DDC49C'); lantai(c, '#CFA678', '#B98E62', 1490); jendela(c, q, 80, 430, 260, 270, '#7DBE9A'); O(c, 560, 1740, 520, 96, '#E98A6D'); O(c, 560, 1740, 440, 74, '#F2A98F');
@@ -126,14 +126,14 @@
   };
   // ------------------------------------------------------------ dapur
   TP.dapur = {
-    dalam: true, tokoh: { x: 400 },
-    titik: { kulkas: { x: 800, y: 1150, lebar: 270, maks: 6, s: 0.8, baris: 3, naik: 190, tx: 420 }, kompor: { x: 150, y: 1168, lebar: 220, maks: 1, s: 0.95, tx: 400 }, meja: { x: 60, y: 1190, lebar: 180, maks: 2, s: 0.9, tx: 400 }, laci: { x: 150, y: 1352, lebar: 180, maks: 5, s: 0.8, tx: 400, sesak: true }, lantai: { x: 560, y: 1660, lebar: 760, maks: 6, depan: true, tx: 400 } },
+    dalam: true, tokoh: { x: 440 },
+    titik: { kulkas: { x: 800, y: 1150, lebar: 270, maks: 6, s: 0.8, baris: 3, naik: 190, tx: 440 }, kompor: { x: 126, y: 1168, lebar: 190, maks: 1, s: 0.84, tx: 440 }, meja: { x: 280, y: 1192, lebar: 116, maks: 2, s: 0.86, tx: 440 }, laci: { x: 150, y: 1352, lebar: 180, maks: 5, s: 0.8, tx: 440, sesak: true }, lantai: { x: 560, y: 1660, lebar: 760, maks: 6, depan: true, tx: 440 } },
     wadah: { kulkas: { x: 800, y: 1040 }, laci: { x: 150, y: 1290 } },
     latar(c, q) {
       dinding(c, '#FBF1DC'); c.save(); c.beginPath(); c.rect(X0, 720, LB, 480); c.clip(); for (let y = 720; y < 1200; y += 80) for (let x = X0; x < X1; x += 80) R(c, x + 2, y + 2, 76, 76, 4, ((x + 300) / 80 + (y - 720) / 80) % 2 ? '#CDE8DF' : '#DDF1EA'); c.restore(); lantai(c, '#E3D9CB', '#CDBFAC', 1490);
       R(c, X0, 420, 860, 250, 8, '#C98F56'); for (let i = 0; i < 4; i++) { R(c, X0 + 14 + i * 212, 434, 198, 222, 8, '#D9A066'); O(c, X0 + (i % 2 ? 36 : 190) + i * 212, 610, 9, 9, '#8A5A33'); }
       R(c, X0, 1190, 860, 34, 6, '#8D99A6'); R(c, X0, 1224, 860, 270, 0, '#C98F56'); const p = q.buka('laci'); for (const [x, w] of [[-160, 190], [300, 250]]) { R(c, x, 1240, w, 230, 8, '#D9A066'); O(c, x + 26, 1350, 9, 9, '#8A5A33'); } R(c, 46, 1240, 238, 100, 8, p > 0.03 ? '#5A3818' : '#D9A066'); if (p < 0.03) R(c, 126, 1284, 78, 12, 6, '#8A5A33'); R(c, 46, 1354, 238, 116, 8, '#D9A066'); R(c, 126, 1404, 78, 12, 6, '#8A5A33');
-      R(c, 40, 1172, 230, 20, 6, '#2F343D'); for (const x of [98, 212]) R(c, x - 34, 1164, 68, 9, 3, '#4A5763'); // kompor
+      R(c, 26, 1172, 196, 20, 6, '#2F343D'); for (const x of [76, 172]) R(c, x - 32, 1164, 64, 9, 3, '#4A5763'); // kompor
       // kulkas: badan dan isinya; pintunya digambar sesudah barang di dalamnya
       R(c, 640, 640, 330, 850, 24, '#DDE6EC'); R(c, 660, 664, 290, 560, 10, '#F7FBFD'); for (const y of [770, 960, 1150]) R(c, 660, y, 290, 12, 0, '#B7CBD8'); R(c, 660, 1236, 290, 230, 10, '#EEF4F7'); if (q.buka('kulkas') > 0.05) { c.fillStyle = G.gradRadial(c, 805, 930, 40, 320, [[0, 'rgba(255,246,200,.8)'], [1, 'rgba(255,246,200,0)']]); c.fillRect(480, 610, 660, 640); } redup(c, q, 520, 300);
     },
@@ -164,7 +164,7 @@
   // ------------------------------------------------------------ depan rumah
   TP.teras = {
     luar: true, tokoh: { x: 350 }, duduk: { x: 330, turun: 96, kaki: 'tekuk' }, orang: { x: 830, y: 1586, s: 1.02 },
-    titik: { halaman: { x: 770, y: 1596, lebar: 560, maks: 2, s: 1.35, tx: 380 }, pot: { x: 730, y: 1366, lebar: 420, maks: 5, tx: 380 }, pintu: { x: 150, y: 1520, lebar: 180, maks: 1, tx: 350 }, lantai: { x: 640, y: 1660, lebar: 640, maks: 5, depan: true, tx: 350 }, gantungan: { x: 640, y: 1240, lebar: 150, maks: 1, s: 0.8, tx: 480 } },
+    titik: { halaman: { x: 770, y: 1596, lebar: 560, maks: 2, s: 1.35, tx: 380 }, pot: { x: 730, y: 1366, lebar: 420, maks: 5, tx: 380 }, pintu: { x: 130, y: 1622, lebar: 220, maks: 2, depan: true, tx: 380 }, lantai: { x: 640, y: 1660, lebar: 640, maks: 5, depan: true, tx: 350 }, gantungan: { x: 640, y: 1240, lebar: 150, maks: 1, s: 0.8, tx: 480 } },
     wadah: { pintu: { x: 150, y: 1150 } },
     latar(c, q) {
       langit(c, q, 1300); for (const [x, y, s] of [[760, 1210, 1.2], [1040, 1230, 1]]) { R(c, x - 14 * s, y - 60, 28 * s, 330, 6, '#8A5A33'); O(c, x, y - 150 * s, 120 * s, 118 * s, '#3C9D5D'); O(c, x - 74 * s, y - 90 * s, 80 * s, 72 * s, '#358C53'); O(c, x + 76 * s, y - 94 * s, 82 * s, 74 * s, '#46AB68'); }
@@ -183,7 +183,7 @@
     titik: { jalan: { x: 760, y: 1604, lebar: 560, maks: 2, s: 1.35, tx: 300 }, lantai: { x: 640, y: 1670, lebar: 620, maks: 5, depan: true, tx: 300 }, gerobak: { x: 760, y: 1190, lebar: 400, maks: 4, s: 0.85, tx: 360 } },
     latar(c, q) {
       langit(c, q, 1300); const r = M.acak(12); for (let x = X0; x < X1; x += 130) { const h = 260 + r() * 330; R(c, x, 1200 - h, 118, h + 300, 4, q.malam > 0.5 ? '#2C3A6B' : '#B9D3E4'); for (let y = 1230 - h; y < 1150; y += 54) for (const a of [22, 68]) R(c, x + a, y, 26, 28, 3, q.malam > 0.5 && r() > 0.45 ? '#FFE08A' : q.malam > 0.5 ? '#3B4B82' : '#D9E8F2'); }
-      for (const [x, f, g, s] of [[-280, '#F4A261', '#E63946', 'FOTOKOPI'], [60, '#F7E1B5', '#2A9D8F', 'TOKO KUE'], [400, '#CFE3F2', '#7B5CFF', 'BENGKEL'], [740, '#F2C9C2', '#F6A21C', 'LAUNDRY'], [1080, '#D5EBCB', '#E63946', 'KONTER']]) { R(c, x, 960, 326, 540, 8, f); R(c, x + 30, 1180, 266, 320, 4, '#8D99A6'); for (let y = 1200; y < 1490; y += 28) L(c, [x + 34, y, x + 292, y], 4, '#7A8794'); R(c, x + 24, 990, 278, 70, 8, W.gelap(g, 0.1)); muat(c, s, x + 163, 1026, 240, 38, '#fff'); for (let i = 0; i < 6; i++) { poli(c, [[x + i * 54.4, 1090], [x + (i + 1) * 54.4, 1090], [x + (i + 1) * 54.4, 1150], [x + i * 54.4, 1150]], i % 2 ? '#fff' : g); O(c, x + (i + 0.5) * 54.4, 1150, 27, 16, i % 2 ? '#fff' : g); } }
+      R(c, X0, 1190, LB, 310, 0, q.malam > 0.5 ? '#232F58' : '#8FA5B5'); /* di sela-sela toko */ for (const [x, f, g, s] of [[-280, '#F4A261', '#E63946', 'FOTOKOPI'], [60, '#F7E1B5', '#2A9D8F', 'TOKO KUE'], [400, '#CFE3F2', '#7B5CFF', 'BENGKEL'], [740, '#F2C9C2', '#F6A21C', 'LAUNDRY'], [1080, '#D5EBCB', '#E63946', 'KONTER']]) { R(c, x, 960, 326, 540, 8, f); R(c, x + 30, 1180, 266, 320, 4, '#8D99A6'); for (let y = 1200; y < 1490; y += 28) L(c, [x + 34, y, x + 292, y], 4, '#7A8794'); R(c, x + 24, 990, 278, 70, 8, W.gelap(g, 0.1)); muat(c, s, x + 163, 1026, 240, 38, '#fff'); for (let i = 0; i < 6; i++) { poli(c, [[x + i * 54.4, 1090], [x + (i + 1) * 54.4, 1090], [x + (i + 1) * 54.4, 1150], [x + i * 54.4, 1150]], i % 2 ? '#fff' : g); O(c, x + (i + 0.5) * 54.4, 1150, 27, 16, i % 2 ? '#fff' : g); } }
       R(c, X0, 1490, LB, 130, 0, '#CFC8BC'); for (let x = X0; x < X1; x += 110) L(c, [x, 1492, x - 26, 1618], 4, '#B9B1A3'); R(c, X0, 1612, LB, 22, 0, '#F2F2EE'); for (let x = X0; x < X1; x += 160) R(c, x, 1612, 80, 22, 0, '#3B4252'); R(c, X0, 1634, LB, 700, 0, '#59606E'); for (let x = X0; x < X1; x += 220) R(c, x, 1780, 130, 16, 4, '#F2F2EE');
       R(c, 1010, 660, 20, 850, 6, '#4A5763'); R(c, 900, 652, 130, 18, 8, '#4A5763'); O(c, 912, 676, 40, 14, q.malam > 0.4 ? '#FFE08A' : '#E8ECF1'); malamLuar(c, q, 912, 700, 640);
       if (q.basah > 0.02) { c.save(); c.globalAlpha = 0.5 * q.basah; for (const [x, y, a] of [[220, 1700, 120], [760, 1840, 170], [980, 1690, 90]]) O(c, x, y, a, a * 0.13, '#BFD9EA'); c.restore(); }
