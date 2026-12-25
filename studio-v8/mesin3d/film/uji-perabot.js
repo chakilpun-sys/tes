@@ -1,0 +1,55 @@
+'use strict';
+/**
+ * Studio v8 — mesin3d/film/uji-perabot.js: menguji pemeriksanya sendiri (tanpa suara, tanpa kuota).
+ * node mesin3d/film/uji-perabot.js [folder gambar]
+ *   1. contoh buruk yang disengaja (orang di dalam sofa, kaki tenggelam, kamera dalam kulkas, dua orang bertumpuk, ...) : semuanya harus tertangkap
+ *   2. semua tempat duduk/rebah/bersila/berdiri yang disediakan tiap tempat, untuk semua tokoh : tidak boleh ada yang salah tuduh. Tempat baru ikut teruji sendiri.
+ */
+const fs = require('fs'), path = require('path'), { buka } = require('../render3d'), P = require('./periksa-perabot');
+const KAM = { dari: [0, 1.4, 3.6], lihat: [0, 0.8, -0.5], fov: 40 }, S = (siapa, di, o = {}) => ({ siapa, di, emosi: 'netral', ...o });
+/** [nama, potongan, harus: { jenis, siapa?, benda? }] */
+const BURUK = [
+  ['orang berdiri di dalam sofa', { tempat: 'ruangtamu', kam: KAM, lakon: [S('bapak', [-0.55, -1.32])] }, { jenis: 'perabot', siapa: 'bapak', benda: /sofa/ }],
+  ['orang di dalam sofa sampai pinggang, duduk terlalu ke belakang', { tempat: 'ruangtamu', kam: KAM, lakon: [S('ibu', [-0.55, -1.62], { gerak: 'duduk' })] }, { jenis: 'perabot', siapa: 'ibu', benda: /sofa|dinding/ }],
+  ['kaki tenggelam di lantai', { tempat: 'kamar', kam: KAM, lakon: [S('ibu', [0, 0.5], { y: -0.1 })] }, { jenis: 'perabot', siapa: 'ibu', benda: /lantai/ }],
+  ['kaki tenggelam 4 cm', { tempat: 'kamar', kam: KAM, lakon: [S('kakak', [0, 0.5], { y: -0.045 })] }, { jenis: 'perabot', siapa: 'kakak', benda: /lantai/ }],
+  ['orang melayang', { tempat: 'kamar', kam: KAM, lakon: [S('bapak', [0, 0.5], { y: 0.15 })] }, { jenis: 'melayang', siapa: 'bapak' }],
+  ['duduk di udara', { tempat: 'halaman', kam: KAM, lakon: [S('bapak', [-0.6, 0.9], { gerak: 'duduk' })] }, { jenis: 'melayang', siapa: 'bapak' }],
+  ['tidur di udara', { tempat: 'kamar', kam: KAM, lakon: [S('adik', [0, 0.8], { gerak: 'rebah', y: 0.42, emosi: 'tidur' })] }, { jenis: 'melayang', siapa: 'adik' }],
+  ['dua orang bertumpuk', { tempat: 'kamar', kam: KAM, lakon: [S('ibu', [0, 0.4]), S('bapak', [0.12, 0.42])] }, { jenis: 'orang' }],
+  ['berjalan menembus orang lain', { tempat: 'kamar', kam: KAM, lakon: [S('ibu', [0, 0.5]), { siapa: 'bapak', dari: [-1, 0.5], ke: [1, 0.5], jalan: [0, 1.8], hadap: 90, emosi: 'netral' }] }, { jenis: 'orang' }],
+  ['berjalan menembus meja makan', { tempat: 'dapur', kam: { dari: [0.7, 1.7, 1.9], lihat: [-1, 0.6, 0.3], fov: 46 }, lakon: [{ siapa: 'ibu', dari: [-1.9, 0.45], ke: [0.2, 0.45], jalan: [0, 1.8], hadap: 90, emosi: 'netral' }] }, { jenis: 'perabot', siapa: 'ibu' }],
+  ['orang di dalam kulkas', { tempat: 'dapur', kam: { ...KAM, dari: [0.9, 1.3, 1.6], lihat: [1.1, 0.9, -1.2] }, lakon: [S('ibu', [1.2, -1.15])] }, { jenis: 'perabot', siapa: 'ibu', benda: /kulkas/ }],
+  ['orang menembus dinding samping', { tempat: 'kamar', kam: KAM, lakon: [S('bapak', [2.2, 0.6])] }, { jenis: 'perabot|tak-tampak', siapa: 'bapak' }],
+  ['orang di dalam motor', { tempat: 'teras', kam: { ...KAM, dari: [1.2, 1.3, 2.6], lihat: [1.7, 0.6, -0.4] }, lakon: [S('kakak', [1.75, -0.45])] }, { jenis: 'perabot', siapa: 'kakak', benda: /motor/ }],
+  ['orang berdiri di dalam bangku kelas', { tempat: 'kelas', kam: { dari: [1.5, 1.7, 1.5], lihat: [0.05, 0.5, 0.1], fov: 36 }, lakon: [S('karin', [0.05, 0.2])] }, { jenis: 'perabot', siapa: 'karin' }],
+  ['kucing di dalam meja/sofa', { tempat: 'ruangtamu', kam: KAM, lakon: [S('kucing', [-0.55, -1.3], { y: 0.2 })] }, { jenis: 'perabot', siapa: 'kucing' }],
+  ['kucing di dalam badan orang', { tempat: 'kamar', kam: KAM, lakon: [S('kucing', [0.05, 0.55]), S('ibu', [0, 0.5])] }, { jenis: 'orang' }],
+  ['bola mengapung', { tempat: 'kamar', kam: KAM, lakon: [], letak: [{ nama: 'bola', di: [0, 0.6], y: 0.5 }] }, { jenis: 'melayang', siapa: 'bola' }],
+  ['bola setengah tenggelam di lantai', { tempat: 'kamar', kam: KAM, lakon: [], letak: [{ nama: 'bola', di: [0, 0.6], y: -0.1 }] }, { jenis: 'letak', siapa: 'bola' }],
+  ['boneka di dalam sofa', { tempat: 'ruangtamu', kam: KAM, lakon: [], letak: [{ nama: 'boneka', di: [-0.55, -1.1], y: 0.3 }] }, { jenis: 'letak', siapa: 'boneka' }],
+  ['kamera di dalam kulkas tertutup', { tempat: 'dapur', kam: { dari: [1.22, 1.0, -1.35], lihat: [1.22, 0.9, 1], fov: 50 }, lakon: [S('bapak', [1.0, 0.4])] }, { jenis: 'kamera' }],
+  ['kamera di dalam sofa', { tempat: 'ruangtamu', kam: { dari: [-0.55, 0.32, -1.3], lihat: [0, 0.8, 1], fov: 50 }, lakon: [S('bapak', [0, 0.9], { hadap: 200 })] }, { jenis: 'kamera' }],
+  ['kamera di dalam kepala orang', { tempat: 'kamar', kam: { dari: [0, 1.2, 0.5], lihat: [0, 1.1, -1], fov: 45 }, lakon: [S('ibu', [0, 0.5]), S('bapak', [0.3, -0.6])] }, { jenis: 'kamera' }],
+  ['tokoh di luar bingkai', { tempat: 'kamar', kam: { ...KAM, lihat: [0, 0.8, -0.5] }, lakon: [S('ibu', [0, 0.4]), S('bapak', [0.6, 5.2])] }, { jenis: 'tak-tampak', siapa: 'bapak' }],
+  ['yang bicara mukanya terpotong tepi gambar', { tempat: 'kamar', kam: { dari: [0, 0.5, 2.4], lihat: [0, 0.35, 0], fov: 26 }, lakon: [S('bapak', [0, 0.4], { bicara: true })] }, { jenis: 'muka', siapa: 'bapak' }],
+  ['yang bicara mukanya tertutup orang lain', { tempat: 'kamar', kam: { dari: [0, 1.25, 2.6], lihat: [0, 1.0, 0], fov: 30 }, lakon: [S('ibu', [0, -0.4], { bicara: true }), S('bapak', [0, 0.9], { hadap: 180 })] }, { jenis: 'muka', siapa: 'ibu' }],
+  ['kamera anak: lebih rendah dari pinggang', { tempat: 'kamar', kam: { dari: [0, 0.22, 1.9], lihat: [0, 0.5, 0.3], fov: 40 }, lakon: [S('karin', [0, 0.4])] }, { jenis: 'aturan-anak', siapa: 'karin' }],
+  ['kamera anak: jongkok dari samping belakang', { tempat: 'kamar', kam: { dari: [0.4, 0.8, 2.2], lihat: [0, 0.3, 0.3], fov: 34 }, lakon: [S('karin', [0, 0.4], { gerak: 'jongkok', hadap: 170 })] }, { jenis: 'aturan-anak', siapa: 'karin' }],
+  ['kamera anak: duduk dari bawah lutut', { tempat: 'kamar', kam: { dari: [0.5, 0.25, -0.5], lihat: [-1.1, 0.5, -0.6], fov: 40 }, lakon: [S('karin', [-1.18, -0.6], { gerak: 'duduk', hadap: 90 })] }, { jenis: 'aturan-anak', siapa: 'karin' }],
+  ['kamera anak: adik (celana) dari bawah kaki', { tempat: 'kamar', kam: { dari: [0, 0.08, 1.5], lihat: [0, 0.6, 0.3], fov: 50 }, lakon: [S('adik', [0, 0.4])] }, { jenis: 'aturan-anak', siapa: 'adik' }]
+];
+(async () => {
+  const k = await buka(); let salah = 0; const isi = (daftar) => ({ versi: 'film-1', mesin: 'film', durasi: daftar.length * 2, kalimat: [], hook: null, amplop: Array(daftar.length * 60 + 60).fill(0.4), amplopFps: 30, efekSuara: [], syuting: daftar.map((a, i) => ({ ...JSON.parse(JSON.stringify(a)), mulai: i * 2, selesai: i * 2 + 2, _k: i })) });
+  try {
+    const story = isi(BURUK.map((b) => b[1])), p = await k.halaman(story, { skala: 0.25 }), r = await P.periksaHalaman(p), lolos = [];
+    BURUK.forEach(([nama, , h], i) => { const g = r.gagal.filter((x) => x.potongan === i + 1), c = g.find((x) => h.jenis.split('|').includes(x.jenis) && (!h.siapa || x.siapa === h.siapa) && (!h.benda || h.benda.test(x.benda))); if (c) console.log(`  tertangkap: ${nama} -> ${c.pesan}`); else { salah++; lolos.push(i); console.log(`LOLOS (SALAH): ${nama}; yang tercatat: ${[...g, ...r.peringatan.filter((x) => x.potongan === i + 1)].map((x) => `[${x.jenis}] ${x.pesan}`).join(' | ') || 'tidak ada'}`); } });
+    if (process.argv[2]) { fs.mkdirSync(process.argv[2], { recursive: true }); for (let i = 0; i < BURUK.length; i++) { const d = await p.evaluate((t) => M3.gambar(t, { tanpaTeks: true }) && M3.gambar(t, { tanpaTeks: true }).toDataURL('image/jpeg', 0.8), i * 2 + 1); fs.writeFileSync(path.join(process.argv[2], `buruk-${String(i + 1).padStart(2, '0')}.jpg`), Buffer.from(d.split(',')[1], 'base64')); } }
+    // posisi yang disediakan tempat: semua tokoh dan baju
+    const daftar = await p.evaluate(() => { const D = [], N = M3.NAMA; for (const t of N.tempat) { M3.ganti({ ...window.__s, syuting: [{ tempat: t, mulai: 0, selesai: 2, kam: { dari: [0, 1.4, 3.6], lihat: [0, 0.8, -0.5], fov: 40 }, lakon: [] }] }); M3.gambar(0.1, { hanyaPose: true }); const H = M3.dalam().ruang[t].h; for (const [jenis, gerak] of [['duduk', 'duduk'], ['rebah', 'rebah'], ['bersila', 'bersila'], ['berdiri', undefined]]) (H[jenis] || []).forEach((q, i) => { for (const o of N.tokoh) D.push([`${t} ${jenis} ke-${i + 1} ${o}`, { tempat: t, kam: { dari: [q[0] * 0.5, 1.7, q[1] + 3], lihat: [q[0], 0.6, q[1]], fov: 40 }, lakon: [{ siapa: o, di: [q[0], q[1]], hadap: q[2] || 0, gerak, emosi: 'netral', ...(q[3] != null ? (jenis === 'duduk' ? { tinggi: q[3] } : { y: q[3] }) : {}) }] }]); }); } return D; });
+    const s2 = isi(daftar.map((d) => d[1])); await p.evaluate((s) => { window.__s = s; M3.ganti(s); }, s2); const r2 = await P.periksaHalaman(p, { langkah: 0.65 }), ub = r2.gagal.filter((x) => ['perabot', 'melayang', 'orang'].includes(x.jenis)); const kel = {}; ub.forEach((x) => { const n = daftar[x.potongan - 1][0]; (kel[n] = kel[n] || []).push(x.pesan); });
+    Object.entries(kel).forEach(([n, x]) => console.log(`  posisi: ${n}: ${x.join(' | ')}`)); console.log(`${BURUK.length} contoh buruk, ${salah} lolos; ${daftar.length} posisi bawaan tempat, ${Object.keys(kel).length} dituduh menembus/melayang; ${(r.ukur.detik + r2.ukur.detik).toFixed(1)} dtk`); if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify({ s2, gagal: r2.gagal, peringatan: r2.peringatan, daftar: daftar.map((d) => d[0]) }));
+    (p.galat || []).forEach((g) => { salah++; console.log('GALAT ' + g); }); salah += Object.keys(kel).length;
+  } finally { await k.tutup(); }
+  process.exitCode = salah ? 1 : 0;
+})().catch((e) => { console.error(e); process.exit(2); });
