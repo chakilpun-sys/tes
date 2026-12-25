@@ -3,11 +3,11 @@
  * Studio v8 — pipeline/cek-akun.js: periksa sambungan tiap akun TANPA memposting (hanya membaca). Tidak pernah mencetak token.
  * Jalankan: workflow "Studio V8 - Posting" dengan video_id = cek-akun.
  */
-const { AKUN } = require('./akun');
+const { AKUN, graphFb } = require('./akun');
 const env = (k) => process.env[k] || '';
 const aman = (e) => { const x = (e && e.error) || e || {}; return `${x.code || ''} ${String(x.message || JSON.stringify(x)).replace(/EAA\w+/g, '[token]').slice(0, 160)}`; };
 async function cekAkun() {
-  const G = 'https://graph.facebook.com/v21.0'; const w = env('WORKER_URL').replace(/\/$/, ''); let baik = true; const hal = {};
+  const G = graphFb({ uji: true }); console.log('INFO  Facebook Graph ' + G.split('/').pop()); const w = env('WORKER_URL').replace(/\/$/, ''); let baik = true; const hal = {};
   for (const [p, a] of Object.entries(AKUN)) {
     const catat = (ok, t) => { if (!ok) baik = false; console.log(`${ok ? 'OK   ' : 'GAGAL'} ${a.nama} | ${t}`); };
     const page = env('FB_PAGE_ID' + a.akhiran).trim(), mentah = env('FB_PAGE_TOKEN' + a.akhiran), tok = mentah.trim();
