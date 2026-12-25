@@ -168,7 +168,7 @@ Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
    - “Kunci Gemini ditolak.”: panggil Claude, atau ikuti PERAWATAN.md bagian Kunci.
 2. Tidak ada pesan ❌? Buka “Antrean” → “Proses”. Masih berjalan berarti tunggu. Satir sekitar 5 menit, akun lain 10 sampai 25 menit atau lebih.
 3. Tertulis “Berhenti tanpa kabar”: buat satu lagi dari menu “Buat”.
-4. Muncul “Masih ada 2 produksi berjalan.”: memang dibatasi dua. Tunggu salah satunya selesai.
+4. Muncul “Masih ada … produksi berjalan”: memang dibatasi dua sekaligus (🔜 tiga). Tunggu salah satunya selesai.
 
 Tiga hari berturut-turut gagal dengan pesan yang sama: panggil Claude.
 
@@ -200,7 +200,7 @@ Jatah gratis pulih sekitar jam 15.00 WIB. Tidak ada yang rusak.
 
 ### Stok menipis
 1. Buka “Antrean” → “Menunggu”. Sering kali videonya ada, hanya belum diterima.
-2. Buat tambahan dari menu “Buat”, paling banyak dua sekali jalan:
+2. Buat tambahan dari menu “Buat”, satu atau dua sekali jalan:
    - Setengah Sadar: pilih berita lalu “🎬 Produksi video ini”, atau “🏠 Keseharian” lalu “🏠 Produksi keseharian”. Kotak idenya boleh dikosongkan.
    - Sorot Misteri: “🎬 Buat video”. Kotak idenya boleh dikosongkan.
 3. Supaya tidak terulang: nyalakan autopilot, atau naikkan target stoknya.
