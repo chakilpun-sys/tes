@@ -6,6 +6,7 @@
  *   menu()                       -> daftar kartu untuk permintaan ke Gemini
  *   susun(pilihan, kalimat, ops) -> { adegan, masalah, diganti }  satu gambar per kalimat, selalu lengkap dan sah
  */
+const JAM = require('./jam-cerita');
 const ORANG = ['aku', 'adik', 'ibu', 'kakak', 'bapak', 'anak', 'istri', 'nenek'];
 const KECIL = ['adik', 'anak'];
 /** Sebutan di naskah -> bentuk orang */
@@ -155,8 +156,7 @@ const isiTeks = (k) => Object.entries(k.isi).map(([f, v]) => `${f}: ${Array.isAr
 const menu = () => Object.entries(KARTU).map(([n, k]) => `- ${n}: ${k.ket}${isiTeks(k) ? ` {${isiTeks(k)}}` : ''}`).join('\n');
 
 // ---------------------------------------------------------------- pemeriksa dan pengganti
-const ANGKA = { satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11, 'dua belas': 12 };
-const pukul = (t) => { const m = String(t).toLowerCase().match(/\b(?:jam|pukul)\s+(dua belas|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas)\b/); return m ? ANGKA[m[1]] : 0; };
+const pukul = JAM.disebut;
 const polos = (t) => String(t).replace(/^[A-Z]{3,12}\s*:\s*/, '');
 const kataIsi = (t) => new Set(polos(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter((w) => w.length > 2));
 const nama = (o) => ({ aku: 'Aku', adik: 'Adik', ibu: 'Ibu', kakak: 'Kakak', bapak: 'Bapak', anak: 'Anak', istri: 'Istri', nenek: 'Nenek' }[o] || 'Ibu');
@@ -172,7 +172,7 @@ function rapikan(p, i, kal, ops) {
     else if (f === 'siapa') h.siapa = v.includes(p.siapa) ? p.siapa : v.includes('aku') && !disebut.length && /\b(aku|ku[a-z]{3,})\b/i.test(polos(kal[i])) ? 'aku' : dekat.find((x) => v.includes(x)) || v[0];
     else if (f === 'dari') { const d = String(p.dari || '').replace(/[^\p{L} ]/gu, '').trim(); h.dari = d && d.length <= 14 ? d.charAt(0).toUpperCase() + d.slice(1) : nama(dekat.find((x) => x !== 'aku') || 'ibu'); }
     else if (f === 'pesan') { const d = String(p.pesan || '').replace(/[<>{}\[\]"]/g, '').replace(/[.]+$/, '').trim(), A = kataIsi(d), B = kataIsi(kal.slice(Math.max(0, i - 1), i + 2).join(' ')); let n = 0; A.forEach((w) => { if (B.has(w)) n++; }); h.pesan = d && d.split(/\s+/).length <= 12 && d.length <= 70 && A.size && n / A.size >= 0.5 ? d.charAt(0).toUpperCase() + d.slice(1) : pesanDari(kal[i]); }
-    else if (f === 'pukul') h.pukul = pukul(kal[i]) || (v.includes(Number(p.pukul)) ? Number(p.pukul) : v[0]);
+    else if (f === 'pukul') h.pukul = ops.J ? ops.J[i] : pukul(kal[i]) || (v.includes(Number(p.pukul)) ? Number(p.pukul) : v[0]);
     else h[f] = v.includes(p[f]) ? p[f] : v[0];
   }
   return h;
@@ -236,11 +236,11 @@ function cahaya(pilihan, n) {
 }
 
 /**
- * pilihan = daftar dari penulis (boleh kurang, rusak, atau kosong); kalimat = teks naskah; ops = { tempat, tokoh }.
+ * pilihan = daftar dari penulis (boleh kurang, rusak, atau kosong); kalimat = teks naskah; ops = { tempat, tokoh, jam } (jam: lihat jam-cerita.js; semua jam dinding diatur dari kalimatnya, bukan dari kartu).
  * Kembali { adegan (siap dipakai naskah-manual.dariTeks), pilihan, diganti: ['3: alasan', …] }.
  */
 function susun(pilihan, kalimat, ops = {}) {
-  const P = Array.isArray(pilihan) ? pilihan : [], hasil = [], diganti = []; let akuWajah = 0;
+  ops = { ...ops, J: JAM.jam(kalimat, ops.jam) }; const P = Array.isArray(pilihan) ? pilihan : [], hasil = [], diganti = []; let akuWajah = 0;
   const deret = (k) => { let n = 0; for (let j = hasil.length - 1; j >= 0 && hasil[j].kartu === k; j--) n++; return n; };
   const boleh = (p, i) => { if (hasil.some((q, j) => j >= i - 1 && tanda(q) === tanda(p))) return 'gambar sama berturut-turut'; if (deret(p.kartu) >= 3) return 'kartu yang sama lebih dari tiga kali berturut-turut'; if (p.kartu === 'wajah' && p.siapa === 'aku' && akuWajah >= 6) return 'wajah aku terlalu sering'; return ''; };
   kalimat.forEach((t, i) => {
@@ -251,6 +251,6 @@ function susun(pilihan, kalimat, ops = {}) {
   });
   const c = cahaya(hasil, kalimat.length); let kedip = 0;
   const adegan = hasil.map((p, i) => { const { gambar, o, ...sisa } = KARTU[p.kartu].buat(p), kd = c[i] === 'merah' && (p.kedip || (KARTU[p.kartu].puncak && !kedip)) && kedip < 2; if (kd) kedip++; return { gambar, cahaya: c[i], o, ...sisa, ...(kd ? { kedip: true } : {}) }; });
-  return { adegan, pilihan: hasil, diganti };
+  JAM.pasang(adegan, kalimat, ops.jam); return { adegan, pilihan: hasil, diganti };
 }
 module.exports = { KARTU, TEMPAT, ORANG, menu, susun, calon, siapaDi, penutur, polos, tanda, pukul };
