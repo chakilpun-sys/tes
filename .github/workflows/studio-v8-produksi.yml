@@ -24,9 +24,11 @@ on:
 permissions:
   contents: write
 
+# queue: max = semua yang menunggu tetap antre (sampai 100). Tanpa ini GitHub hanya menampung satu yang menunggu, dan yang ketiga membatalkannya diam-diam.
 concurrency:
   group: studio-v8-produksi
   cancel-in-progress: false
+  queue: max
 
 jobs:
   produksi:
