@@ -1082,3 +1082,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji**: `uji-worker/kirim-tiktok.js` (baru), antrean, autopilot 58, layar 61, gudang 34, simulasi Satir beda 0.
 - **Pemasangan Worker v8.20.4 pertama GAGAL** di Cloudflare (build 237355d6, 24 Des 17.07 UTC). Log hanya terbaca di dasbor Cloudflare; `wrangler deploy --dry-run` di sini lolos, sintaks benar. Yang jalan tetap 8.20.3. Dipicu ulang lewat commit catatan ini.
 - **Pemilik menanyakan** kapan filter Terposting dan pemisahan mesin/produk/wadah. Keduanya BELUM dikerjakan. Usul: filter (Terbaru, Paling ramai, Paling lama ditonton, Paling cepat ditinggal) 25 Des karena kecil; pemisahan 30-31 Des untuk Karin dan Senter, Satir paling akhir dan pemilik dikabari sebelum digabung.
+
+## 25 Des 2026 23.44 WIB — v8.22.1: TikTok untuk Sorot Misteri dan Pojok Bersuara
+- **Sorot Misteri tayang perdana 21.00** (Piring Bapak bagian 1) di YouTube dan Facebook, run 51796283053.
+- **Pemilik**: "bagaimana upload ke tiktok sorot senter? bot ga kirim video dan caption." Sebabnya: TikTok kedua akun ini sengaja dimatikan sejak awal (dua akun rawan tertukar), dan sakelarnya tidak pernah ada di layar.
+- **Perbaikan (kecil, langsung ke main)**: sesudah tayang, bot mengirim video dan caption TikTok untuk Sorot dan Karin juga, dengan tulisan "TikTok: unggah ke akun ...". Sakelar TikTok ada di Setelan masing-masing akun.
+- **Video malam ini** sudah dikirim ulang ke bot (run 51816272178), tanpa memposting apa pun.
+- **Uji**: auto 64, sorot, kirim-tiktok, layar 66, 20 berkas uji lain lolos; Satir beda 0 dari 3.106 langkah. Cara kembali: `git revert` commit ini.
+- **Keputusan pemilik lain**: `HOOK_SECRET` buatan sendiri, jadi tidak perlu diganti. Gaya 4: "kamu atur saja setelah 3 gaya dan mesin stabil".
