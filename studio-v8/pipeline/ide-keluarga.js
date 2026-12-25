@@ -117,10 +117,13 @@ I('sinyal-kampung', 'bapak', 'hp', 'nenek ruangtamu', 'nenek kakek karin adik', 
 const LAMA = [
   { id: 'kue-ibu', tokoh: 'ibu', pencerita: 'kulkas', jenis: 'pelaku', masalah: 'Kue arisan Ibu hilang satu potong tiap malam.', kejutan: 'Yang makan Ibu sendiri sambil tidur berjalan.', ingat: 'Ibu pernah makan kuenya sendiri sambil tidur' },
   { id: 'sandal-bapak', tokoh: 'karin', pencerita: 'sandal', jenis: 'pelaku', masalah: 'Sandal kanan Bapak hilang dan Karin jadi detektif.', kejutan: 'Karin sendiri yang menjadikannya kapal di selokan.', ingat: 'Karin pernah menjadikan sandal Bapak kapal-kapalan' },
-  { id: 'kipas-gampang', tokoh: 'bapak', pencerita: 'kipas', jenis: 'sia', masalah: 'Kipas berhenti berputar dan Bapak membongkarnya sendiri.', kejutan: 'Kipasnya cuma belum dicolok, dan yang mencabut Bapak sendiri.', ingat: 'Bapak pernah membongkar kipas yang cuma belum dicolok' }
+  { id: 'kipas-gampang', tokoh: 'bapak', pencerita: 'kipas', jenis: 'sia', masalah: 'Kipas berhenti berputar dan Bapak membongkarnya sendiri.', kejutan: 'Kipasnya cuma belum dicolok, dan yang mencabut Bapak sendiri.', ingat: 'Bapak pernah membongkar kipas yang cuma belum dicolok' },
+  { id: 'juara-kakek', tokoh: 'bapak', pencerita: 'kok', jenis: 'salah', masalah: 'Bapak juara bulu tangkis kampung, tapi kalah telak dari Kakek yang bermain sambil duduk.', kejutan: 'Kakek tidak sedang bertanding, ia cuma memukul nyamuk dengan raketnya.', ingat: 'Bapak pernah kalah bulu tangkis dari Kakek yang cuma mengusir nyamuk' }
 ];
 /** ide bank yang sudah dibuat dengan tangan: dianggap episode lama, tidak ditawarkan lagi */
 for (const id of ['ibu-diam', 'pahlawan-beres']) { const n = IDE.findIndex((x) => x.id === id); if (n >= 0) LAMA.push(IDE.splice(n, 1)[0]); }
+/** ditahan: inti lucunya sama dengan draf Lebaran 2027 di repo privat (contoh/lebaran: nastar-kaleng, uang-lebaran). Hapus dari daftar ini bila drafnya batal */
+for (const id of ['kotak-kue-kosong', 'thr-dititip']) { const n = IDE.findIndex((x) => x.id === id); if (n >= 0) IDE.splice(n, 1); }
 /** porsi giliran tokoh: Karin 2 dari 6, sisanya bergiliran */
 const KELOMPOK = { bapak: 'bapak', ibu: 'ibu', karin: 'karin', adik: 'adik' }, kelompok = (t) => KELOMPOK[t] || 'tamu', PORSI = { karin: 2, bapak: 1, ibu: 1, adik: 1, tamu: 1 };
 
