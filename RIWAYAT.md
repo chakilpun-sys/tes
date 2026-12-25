@@ -1309,3 +1309,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Belum layak tayang**: kejadian penting tidak kelihatan di gambar, banyak potongan ruangan kosong, beberapa barang salah, kalimatnya datar, satu judul membocorkan kejutan, dan ada tagar yang tidak pantas untuk akun keluarga. Penilainya memberi 9-10, jadi belum menyaring apa pun.
 - **Akibat untuk peta**: autopilot Karin jangan dinyalakan sebelum putaran mutu ini lolos uji ulang. Rencana tayang 1 Jan tetap bisa dengan episode buatan tangan yang diterima pemilik.
 - Perbaikan mulai dikerjakan di `kerja/penulis`; uji ulang dengan Gemini sesudah kuota reset.
+
+## 25 Des 2026 23.44 WIB — v8.22.1: TikTok untuk Sorot Misteri dan Pojok Bersuara
+- **Sorot Misteri tayang perdana 21.00** (Piring Bapak bagian 1) di YouTube dan Facebook, run 51796283053.
+- **Pemilik**: "bagaimana upload ke tiktok sorot senter? bot ga kirim video dan caption." Sebabnya: TikTok kedua akun ini sengaja dimatikan sejak awal (dua akun rawan tertukar), dan sakelarnya tidak pernah ada di layar.
+- **Perbaikan (kecil, langsung ke main)**: sesudah tayang, bot mengirim video dan caption TikTok untuk Sorot dan Karin juga, dengan tulisan "TikTok: unggah ke akun ...". Sakelar TikTok ada di Setelan masing-masing akun.
+- **Video malam ini** sudah dikirim ulang ke bot (run 51816272178), tanpa memposting apa pun.
+- **Uji**: auto 64, sorot, kirim-tiktok, layar 66, 20 berkas uji lain lolos; Satir beda 0 dari 3.106 langkah. Cara kembali: `git revert` commit ini.
+- **Keputusan pemilik lain**: `HOOK_SECRET` buatan sendiri, jadi tidak perlu diganti. Gaya 4: "kamu atur saja setelah 3 gaya dan mesin stabil".
