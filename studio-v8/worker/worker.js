@@ -448,18 +448,30 @@ function lolosMutu(v) {
   if ((v.catatan || []).some((c) => /bahasa masih berat|gagal/i.test(String(c)))) a.push('catatan naskah: ' + (v.catatan || []).filter((c) => /bahasa masih berat|gagal/i.test(String(c))).join('; ').slice(0, 120));
   return { ok: a.length === 0, alasan: a.join('; ') };
 }
+// Produksi yang lama diam belum tentu mati: yang antre di GitHub tidak pernah melapor (satu film Pojok Bersuara memakan ±35 menit di depannya), dan laporan mesin bisa tidak sampai.
+// Sampai 40 menit dianggap hidup tanpa bertanya. Sesudah itu GitHub yang menentukan. GitHub tidak bisa ditanya: yang antre ditunggu 150 menit, yang sudah berjalan 90 menit (batas mesinnya). Lewat 6 jam tidak pernah ditunggu.
+const DIAM_WAJAR = 40, DIAM_MATI = 360, tamat = (j) => ['selesai', 'gagal'].includes(j.tahap), diamJob = (j) => (Date.now() - (j.diubah || j.mulai || 0)) / 60e3; // menit
+let RUNS = {}; // daftar run terakhir dari GitHub, hanya untuk satu panggilan Worker (env yang sama) dan paling lama semenit
+/** 'hidup' = berjalan atau antre di GitHub, 'mati' = sudah berakhir, '' = tidak diketahui. Dikenali dari judul run (run-name di studio-v8-produksi.yml). */
+async function tanyaRun(env, id) {
+  if (RUNS.env !== env || Math.abs(Date.now() - RUNS.waktu) > 60e3) { const b = await gh(env, `/repos/${env.GH_REPO}/actions/workflows/studio-v8-produksi.yml/runs?event=workflow_dispatch&per_page=50`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})); RUNS = { env, waktu: Date.now(), daftar: b.workflow_runs || [] }; }
+  const x = RUNS.daftar.find((r) => r.display_title === 'Produksi ' + id); return !x ? '' : x.status !== 'completed' || Date.now() - Date.parse(x.updated_at) < 5 * 60e3 ? 'hidup' : 'mati'; // baru saja berakhir: laporan terakhirnya mungkin sedang dicatat
+}
+async function jobHidup(env, j) {
+  if (!j || tamat(j)) return false; const m = diamJob(j); if (m < DIAM_WAJAR) return true; if (m >= DIAM_MATI) return false;
+  const k = await tanyaRun(env, j.job); return k ? k === 'hidup' : m < (j.tahap === 'antri' ? 150 : 90);
+}
 /** Jumlah produksi semua akun yang masih jalan atau menunggu giliran. */
 async function jumlahJobJalan(env) {
-  const js = await Promise.all((await kvGet(env, 'jobs', [])).slice(0, 8).map((id) => kvGet(env, 'job:' + id)));
-  return js.filter((j) => j && !['selesai', 'gagal'].includes(j.tahap) && Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3).length;
+  const js = await Promise.all((await kvGet(env, 'jobs', [])).slice(0, 8).map((id) => kvGet(env, 'job:' + id))); let n = 0;
+  for (const j of js) if (await jobHidup(env, j)) n++; return n;
 }
-/** Job produksi SATU gaya yang masih jalan (dalam 40 menit terakhir) dan apakah job terbarunya gagal. Gaya lain tidak ikut dihitung: kuncinya berbeda. */
+/** Job produksi SATU gaya yang masih jalan atau antre (jobHidup) dan apakah job terbarunya gagal. Gaya lain tidak ikut dihitung: kuncinya berbeda. */
 async function keadaanJob(env, profil = 'satir') {
   const ids = (await kvGet(env, 'jobs', [])).slice(0, 8); let jalan = 0, gagalTerbaru = false, pesanGagal = '', pertama = true;
   for (let i = 0; i < ids.length; i++) {
     const j = await kvGet(env, 'job:' + ids[i]); if (!j || (j.profil || 'satir') !== profil) continue;
-    const baru = Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3;
-    if (j.tahap !== 'selesai' && j.tahap !== 'gagal' && baru) jalan++;
+    if (await jobHidup(env, j)) jalan++;
     if (pertama && j.tahap === 'gagal') { gagalTerbaru = true; pesanGagal = j.pesan || ''; }
     pertama = false;
   }
@@ -571,7 +583,7 @@ async function cronAkun(env, profil, jam) {
 
 /**
  * Penjaga tiap jam: yang macet tanpa kabar dibereskan dan dikabarkan SEKALI (statusnya langsung diganti, jadi jam berikutnya diam).
- * Posting: batas mesinnya 20 menit, produksi 90 menit; lewat 60 / 150 menit berarti dibatalkan atau mati.
+ * Posting: batas mesinnya 20 menit; lewat 60 menit berarti dibatalkan atau mati. Produksi: menurut GitHub (tanyaRun); kalau tidak bisa ditanya, lewat 150 menit.
  */
 async function penjaga(env) {
   const idx = await indeks(env), lewat = (t, menit) => Date.now() - (Number(t) || Date.parse(t) || 0) > menit * 60e3;
@@ -586,7 +598,8 @@ async function penjaga(env) {
   for (const id of (await kvGet(env, 'jobs', [])).slice(0, 12)) {
     const j = await kvGet(env, 'job:' + id); if (!j) continue;
     if (j.tahap === 'selesai') { const v = j.video && !ada.has(j.video) && lewat(j.diubah, 5) && (await kvGet(env, 'video:' + j.video)); if (v && v.status !== 'dihapus') await simpanVideo(env, v); continue; } // hilang dari daftar karena dua penulisan KV berdekatan
-    if (j.tahap === 'gagal' || !lewat(j.diubah || j.mulai, 150)) continue;
+    if (j.tahap === 'gagal' || !lewat(j.diubah || j.mulai, DIAM_WAJAR)) continue;
+    if (!lewat(j.diubah || j.mulai, DIAM_MATI)) { const k = await tanyaRun(env, id); if (k === 'hidup' || (!k && !lewat(j.diubah || j.mulai, 150))) continue; } // masih antre atau berjalan di GitHub: bukan mati
     await kvPut(env, 'job:' + id, { ...j, tahap: 'gagal', pesan: 'Mesin GitHub berhenti tanpa laporan', diubah: Date.now() }, 7 * 86400);
     await kirimPesan(env, labelAkun(j.profil) + `⚠️ <b>Pembuatan video berhenti tanpa kabar</b>${(j.topik || {}).judul ? '\n' + esc(j.topik.judul) : ''}\nTerakhir di tahap: ${esc(j.tahap)}. Tidak perlu apa-apa; jadwal berikutnya tetap jalan. Kalau berulang, lihat studio → Antrean → Proses → Mesin GitHub.`);
   }
@@ -924,7 +937,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/contoh/buat' && m === 'POST') { await picuWorkflow(env, 'studio-v8-contoh.yml', { jenis: 'semua', maks: '10' }); return json({ ok: true }); }
   if (p === '/api/berita') return json(await kumpulkanBerita(env, url.searchParams.get('segar') === '1'));
   if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir', b.sumber === 'keseharian' ? 'keseharian' : 'berita') }); } catch (e) { return json({ galat: e.message }, 400); } }
-  if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []), lewati = (url.searchParams.get('lewati') || '').split(','); return json((await Promise.all(ids.slice(0, 20).map((id) => (lewati.includes(id) ? { job: id } : kvGet(env, 'job:' + id))))).filter(Boolean)); } // lewati = sudah selesai dan sudah dipegang layar: cukup id-nya, tanpa membaca KV
+  if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []), lewati = (url.searchParams.get('lewati') || '').split(','); const js = (await Promise.all(ids.slice(0, 20).map((id) => (lewati.includes(id) ? { job: id } : kvGet(env, 'job:' + id))))).filter(Boolean); for (const j of js) if (j.tahap && !tamat(j) && diamJob(j) >= DIAM_WAJAR && diamJob(j) < DIAM_MATI) j.hidup = await jobHidup(env, j); /* lama diam tetapi masih antre: studio jangan menyuruh membuat lagi */ return json(js); } // lewati = sudah selesai dan sudah dipegang layar: cukup id-nya, tanpa membaca KV
   if (p === '/api/angka') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 404); return json(await angkaPenonton(env, pf)); }
   if (p === '/api/runs') { const r = await gh(env, `/repos/${env.GH_REPO}/actions/runs?per_page=8`); const j = await r.json(); return json((j.workflow_runs || []).map((x) => ({ nama: x.name, status: x.status, hasil: x.conclusion, mulai: x.run_started_at, url: x.html_url }))); }
   if (p === '/api/antrean') { const vs = await semuaVideo(env); const urut = ['satir', ...Object.keys(AKUN)].flatMap((p2) => urutAntrean(vs, p2)).map((v) => v.id); const th = vs.filter((v) => v.status === 'antre' && tertahanSeri(v, vs)).map((v) => v.id); return json({ video: vs.filter((v) => v.status !== 'dihapus'), urutan: th.length ? [...urut.filter((id) => !th.includes(id)), ...urut.filter((id) => th.includes(id))] : urut, ...(th.length ? { tertahan: th } : {}), ...(vs.some((v) => bertanggal(v) && BELUM_TAYANG.includes(v.status)) ? { tanggal: daftarTanggal(vs), geser: GESER } : {}) }); } // yang masih ditahan ditaruh di bawah: nomor urut = urutan tayang

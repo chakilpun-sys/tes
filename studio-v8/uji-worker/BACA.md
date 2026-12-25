@@ -12,3 +12,4 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node jam-cerita.js` : jam dinding di gambar ikut jam yang disebut cerita.
 - `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.
 - `node panduan.mjs` : tiap tombol dan pesan yang dikutip di PANDUAN.md masih ada di kode, tidak ada alamat, email, atau nama kunci di sana. Dengan `LAMA=<folder studio-v8 versi terpasang>`: yang belum terpasang harus bertanda 🔜.
+- `node darurat-antre.mjs` : produksi yang lama diam: antre di belakang film, laporannya tidak sampai, atau benar-benar mati. Memakai `mesin.mjs` (antrean GitHub tiruan: satu berjalan, sisanya menunggu, yang antre tidak melapor).

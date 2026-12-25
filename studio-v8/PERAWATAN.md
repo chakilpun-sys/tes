@@ -128,6 +128,8 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Menu: Buat, Antrean (Proses, Menunggu, Siap tayang, Terposting), Setelan. Alamat lama `?tab=proses` tetap jalan.
 - "Menunggu" akun selain Satir memuat status `uji_gaya` dan `gaya_diterima` juga. Gaya tanpa akun (Sketsa) tampil prosesnya di Setengah Sadar, videonya hanya di Telegram.
 - Paling banyak 3 produksi berjalan atau menunggu untuk semua akun (`jumlahJobJalan`); yang keempat ditolak dengan pesan. Bergantung pada `queue: max` di workflow produksi: tanpa itu GitHub membatalkan yang ketiga diam-diam, dan batasnya harus kembali 2.
+- Produksi yang diam belum tentu mati: yang antre di GitHub tidak pernah melapor. Sampai 40 menit dianggap hidup; sesudah itu Worker melihat keadaannya di GitHub lewat judul run (`Produksi <nomor job>`, dari `run-name` di workflow produksi: jangan diubah). GitHub tidak menjawab: yang antre ditunggu 150 menit, yang sudah berjalan 90 menit. Yang sudah berakhir tanpa laporan langsung berhenti menahan yang lain dan dikabarkan dalam sejam.
+- Produksi yang dijalankan tangan dari halaman Actions tidak ikut dihitung dalam batas 3, tetapi tetap ikut antre.
 - Facebook selalu tayang publik. Untuk uji tertutup: privasi YouTube = Pribadi dan matikan Facebook di Platform akun itu.
 - Uji layar: `node uji-worker/layar.js /tmp/layar` (Chrome ukuran HP + Worker sungguhan di memori).
 - Angka penonton (v8.18.0): `/api/angka?profil=` dibaca saat Terposting dibuka, disimpan 3 jam di KV `angka:<profil>`, tidak memakai cron. Gagal = angka lama tetap dipakai, dicoba lagi setelah 10 menit. Hanya YouTube; Facebook belum (tokennya di GitHub, bukan di Worker).

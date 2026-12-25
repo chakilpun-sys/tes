@@ -306,7 +306,7 @@ function akunDari(p) {
   return { p, nama: a.nama, ikon: a.ikon, aktif: a.setelan.aktif, jam: a.setelan.jamPosting, otomatis: !!a.setelan.autopilot, youtube: a.youtube, kanal: a.kanal, hitung: a.hitung, cek: a.hitung.perluCek ?? a.hitung.menunggu, tiktok: a.hitung.tiktokMenunggu || 0, hariIni: a.postingHariIni, lewati: a.lewatiHariIni };
 }
 const semuaAkun = () => ['satir', ...Object.keys((STATUS || {}).akun || {})].map(akunDari).filter(Boolean);
-const jobAktif = (j) => !['selesai', 'gagal'].includes(j.tahap) && Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3;
+const jobAktif = (j) => !['selesai', 'gagal'].includes(j.tahap) && (j.hidup === true || Date.now() - (j.diubah || j.mulai || 0) < 40 * 60e3); // hidup = lama diam, tetapi menurut GitHub masih antre atau berjalan
 const jam00 = (j) => String(j).padStart(2, '0') + '.00';
 const lencana = (id, n) => { const e = $(id); e.textContent = n > 99 ? '99+' : n || ''; e.classList.toggle('ada', n > 0); };
 
@@ -454,7 +454,7 @@ function gambarJobs() {
     const idx = TAHAP.indexOf(j.tahap), selesai = j.tahap === 'selesai', diam = !selesai && j.tahap !== 'gagal' && !jobAktif(j), gagal = j.tahap === 'gagal' || diam; const t = j.topik || {};
     return `<div class="kartu job"><div class="jdl">${esc(t.judul || (t.keseharian ? '🏠 Ide keseharian dari bank' : '💡 Ide otomatis'))}</div>
       <div class="langkah">${TAHAP.slice(1).map((_, i) => `<span class="${gagal ? (i < Math.max(1, idx) ? 'ok' : 'no') : i + 1 < idx || selesai ? 'ok' : i + 1 === idx ? 'on' : ''}"></span>`).join('')}</div>
-      <div class="redup">${gagal ? '❌' : selesai ? '✅' : '<span class="muat"></span>'} <b>${diam ? 'Berhenti tanpa kabar' : NAMA_TAHAP[j.tahap] || esc(j.tahap)}</b> ${!gagal && !selesai && j.persen != null ? '• ' + Number(j.persen) + '%' : ''} • ${lalu(j.mulai)} lalu<br>${esc(diam ? 'Lebih dari 40 menit tidak ada kabar dari mesin. Coba buat lagi.' : j.pesan || '')}</div>
+      <div class="redup">${gagal ? '❌' : selesai ? '✅' : '<span class="muat"></span>'} <b>${diam ? 'Berhenti tanpa kabar' : NAMA_TAHAP[j.tahap] || esc(j.tahap)}</b> ${!gagal && !selesai && j.persen != null ? '• ' + Number(j.persen) + '%' : ''} • ${lalu(j.mulai)} lalu<br>${esc(diam ? 'Lebih dari 40 menit tidak ada kabar dari mesin. Coba buat lagi.' : j.hidup ? (j.tahap === 'antri' ? 'Masih antre, menunggu video lain selesai. Tidak perlu dibuat lagi.' : 'Mesin masih bekerja, kabarnya terlambat.') : j.pesan || '')}</div>
       ${selesai && j.video && milik(j.profil) ? `<div class="baris" style="margin-top:10px"><button class="tombol kecil" data-lihat="${esc(j.video)}">Lihat video →</button></div>` : ''}</div>`;
   }).join('') : '<div class="kosong"><b>💤</b>Tidak ada video yang sedang dibuat.</div>';
 }

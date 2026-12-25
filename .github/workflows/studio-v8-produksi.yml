@@ -1,4 +1,5 @@
 name: Studio v8 - Produksi video
+run-name: Produksi ${{ inputs.job_id }} # dipakai Worker (tanyaRun) untuk mengenali produksi yang masih antre: jangan diubah
 # Dipicu oleh Worker Cloudflare (tombol Produksi di studio / bot Telegram).
 # Bisa juga dijalankan manual dari tab Actions: isi "mode" = uji untuk tes render tanpa kunci apa pun.
 on:
