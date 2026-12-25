@@ -1221,3 +1221,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Penulis Sorot Misteri, solo 1** (Gemini sungguhan, run 51706914888): lolos, 4 panggilan, 0 sisa masalah, nilai penilai 8-10. Naskah dan 18 gambarnya dibaca dan dilihat Claude: runtut, akhirnya mengena, jam cocok. Kekurangan kecil: gambar pembuka hanya pintu kosong tanpa tokohnya, dan ponsel menampilkan panggilan padahal ceritanya pesan. Model Pro kena 429 (jatah gratis), yang menulis gemini-3.6-flash; server sempat 503.
 - **`queue: max` diterima GitHub**: satu berjalan dan dua menunggu tanpa ada yang dibatalkan (uji teks 51706934620, 51708492700, 51708509268). Menunggu ketiganya selesai sebelum dinyatakan terbukti; sesudah itu batas 3 produksi boleh dikembalikan.
 - **Uji layar** sesudah gabungan tanggal tayang: 101 uji, 0 gagal.
+
+## 25 Des 2026 09.23 WIB — Episode 5 Karin "Pahlawan Beres" siap, produksinya antre
+- **Naskah dan gambar** (`kerja/kipas`, `studio-gudang/contoh/film-pahlawan.json`): 38 potongan dilihat Claude, 0 tembus, 0 gagal perabot, 2 peringatan kecil yang tidak terlihat di gambar. Jam dinding dibetulkan Claude (9 pagi dan 8 malam; tadinya selalu 12).
+- **Produksi**: run 51708862186 (`film-pahlawan-1`), menunggu Ibu Diam (51707416378). Suara asli belum pernah didengar, terutama nada baru `pahlawan` untuk Adik dan bagian "Lampu mati" yang gambarnya cepat.
+- **Dengan ini lima episode Karin lengkap**: Kue Ibu dan Sandal sudah diterima, Kipas dinilai bagus (versi betul terkirim), Ibu Diam sedang dirender, Pahlawan antre. Syarat tayang harian (5 episode diterima) tinggal menunggu penilaian pemilik.
+- **Berikutnya**: dua episode cadangan (6 dan 7) di tempat baru.
