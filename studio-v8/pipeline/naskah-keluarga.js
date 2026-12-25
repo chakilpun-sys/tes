@@ -162,11 +162,11 @@ Jawab JSON: {"ganti":[{"no":3,"teks":"","lihat":"","siapa":"","nada":"","tempat"
 const PANDUAN_GAMBAR = (kr) => `BIDIKAN SIAP PAKAI (posisi orang dan kamera sudah diatur, kamu hanya memilih):
 ${B.daftarUntukPenulis(kr.tempat, kr.pencerita)}
 
-ISIAN tiap potongan: {"bidikan":"","kata":"","a":{"siapa":"","gerak":"","emosi":"","emosi2":"","saat":"","barang":""},"b":{...},"c":{...},"d":{...},"barang":"","jumlah":1,"cuaca":"","keadaan":"","gosong":false,"emosi":"","emosi2":"","saat":"","bunyi":"","jam":"23:00"}
+ISIAN tiap potongan: {"bidikan":"","kata":"","a":{"siapa":"","gerak":"","emosi":"","emosi2":"","saat":"","barang":""},"b":{...},"c":{...},"d":{...},"barang":"","barang2":"","jumlah":1,"cuaca":"","keadaan":"","gosong":false,"emosi":"","emosi2":"","saat":"","bunyi":"","jam":"23:00"}
 - a, b, c, d: orang di gambar (hanya sebanyak yang diminta bidikannya). Isian yang tidak perlu DIHAPUS saja, jangan ditulis kosong.
 - gerak: ${B.GERAK.join(', ')}. "pegang" perlu "barang": ${B.PEGANG.join(', ')}. "bawa" perlu "barang": ${B.BAWA.join(', ')}. "minum" boleh "barang": ${Object.keys(B.MINUM).join(', ')}. "makan" boleh "barang": ${B.SANTAP.join(', ')}.
 - emosi: ${B.EMOSI.join(', ')}. emosi2 = wajah yang berubah pada kata "saat" (satu kata dari kalimat itu).
-- emosi/emosi2/saat di luar orang = wajah pencerita. barang (untuk bidikan barang): ${B.BARANG.filter((b) => !B.TIDAK_DISOROT.includes(b)).join(', ')}.
+- emosi/emosi2/saat di luar orang = wajah pencerita. barang (untuk bidikan barang dan barang_dan; "barang2" = benda lain di sampingnya, "jumlah" = berapa banyak): ${B.BARANG.filter((b) => !B.TIDAK_DISOROT.includes(b)).join(', ')}.
 - cuaca: ${Object.keys(B.CUACA).join(', ')} (di luar rumah atau di bidikan jendela). keadaan: ${Object.keys(B.KEADAAN).join(', ')}. Yang sudah mulai di cerita berlanjut sendiri, tidak perlu diulang.
 - bunyi (boleh kosong): ${Object.keys(B.BUNYI).join(', ')}.
 - kata: untuk potongan kedua dan ketiga, SATU kata dari kalimat itu tempat gambarnya berganti.`;
@@ -175,7 +175,7 @@ const ATURAN_GAMBAR = (kr) => `ATURAN:
 - Kalau ada bidikan khusus untuk perbuatannya (naik, tabur, umpet, beri, salim, jatuh, masak, taruh, atas_lemari, langit, bocor, …), pakai itu, bukan "dekat".
 - TIDAK BOLEH ada ruangan kosong. Kucing atau ayam hanya bila disebut. Benda yang tidak disebut jangan disorot.
 - Orang yang cuma berdiri atau berhadapan paling banyak 8 kalimat, tidak dua kalimat berurutan.
-- Satu potongan untuk kalimat pendek (1-5 kata). Dua potongan hanya bila kalimatnya berisi dua kejadian. Rata-rata gambar berganti tiap 2-3 detik.
+- Satu potongan untuk kalimat pendek (1-5 kata). Dua potongan untuk kalimat yang berisi dua kejadian atau lebih dari 6 kata: kejadiannya, lalu akibatnya atau reaksi orang lain. Seluruhnya 32-40 potongan, rata-rata gambar berganti tiap 2-3 detik.
 - Jangan membocorkan kejutan: yang belum ketahuan pelakunya jangan diperlihatkan sebelum kalimatnya.
 - Kalimat yang diucapkan tokoh: tokoh itu harus ada di gambar, biasanya "dekat" atau "berdua".
 - Kalimat jatuh (jeda lucu): akibatnya, wajah datar dari dekat, atau wajah pencerita.

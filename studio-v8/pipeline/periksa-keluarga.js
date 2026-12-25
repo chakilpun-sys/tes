@@ -126,7 +126,7 @@ function periksaFilm(kal, gambar, info = {}) {
     if (!k.siapa && !TIDAK_ADA.test(k.teks)) { const s = disebut(k.teks), L = pendek ? V[i].concat(lalu) : V[i]; if (s.length && !s.some((o) => L.some((v) => v.o.has(o)))) add(i, `${s.join(' dan ')} disebut tetapi tidak kelihatan`, { jenis: 'orang', apa: s[0] }); }
     const dekat = [t[i - 1], t[i], t[i + 1]].filter(Boolean).join(' '); V[i].forEach((v, j) => {
       const h = [...v.o].find((o) => HEWAN[o] && !HEWAN[o].test(dekat)); if (h) add(i, `${h} muncul di gambar padahal tidak dibicarakan`, { j, jenis: 'kosong' });
-      else if (v.s === 'jam_dinding' ? !WAKTU_DISEBUT.test(t[i]) && !/\bjam/.test(dekat) && info.pencerita !== 'jam' : !v.o.size && !KOSONG_BOLEH.test(v.s) && !v.b.size && !v.cuaca && !(['langit', 'jendela'].includes(v.s) && J.KEADAAN.cerah.kata.test(dekat)) && v.s !== 'bocor' && v.s !== 'atas_lemari') add(i, `potongan ${j + 1} (${v.s}) hanya ruangan kosong: isi dengan orang yang melakukan sesuatu`, { j, jenis: 'kosong' });
+      else if (v.s === 'jam_dinding' ? !WAKTU_DISEBUT.test(t[i]) && !/\bjam/.test(dekat) && info.pencerita !== 'jam' : !v.o.size && !KOSONG_BOLEH.test(v.s) && !v.b.size && !v.cuaca && !(['langit', 'jendela'].includes(v.s) && (J.KEADAAN.cerah.kata.test(dekat) || /\b(berhenti|reda)\b/.test(t[i]))) && v.s !== 'bocor' && v.s !== 'atas_lemari') add(i, `potongan ${j + 1} (${v.s}) hanya ruangan kosong: isi dengan orang yang melakukan sesuatu`, { j, jenis: 'kosong' });
       else if (v.s === 'barang' && !kataBarang(v.q.barang).some((r) => r.test(t[i] + ' ' + (t[i - 1] || '')))) add(i, `"${v.q.barang}" disorot padahal kalimatnya tidak menyebutnya`, { j, jenis: 'kosong' });
     });
   });
