@@ -32,7 +32,7 @@ const taruh = (or, nama, p, r = [0, 0, 0]) => { const g = barang(or, nama); g.vi
 
 /** ukuran tokoh: S = tinggi bahu, H = pusat kepala, B = lebar bahu, P = panggul */
 /** telapak miring `a` radian bertumpu di ujung jari (a > 0) atau di tumit (a < 0), bukan menembus lantai: setinggi apa mata kaki harus naik (ruang tokoh); i = 0 kanan, 1 kiri */
-const naikTumpu = (or, i, a) => { const s = or.d.kaki[2] / 0.066, al = or.o.alas && or.o.alas[i], [depan, tumit, tb] = al ? [0.188, 0.09, 0.08] : [0.163, 0.072, a > 0 ? 0.033 : 0.05]; return Math.max(0, (a > 0 ? depan : tumit) * Math.sin(Math.abs(a)) - tb * (1 - Math.cos(a))) * s; };
+export const naikTumpu = (or, i, a) => { const s = or.d.kaki[2] / 0.066, al = or.o.alas && or.o.alas[i], [depan, tumit, tb] = al ? [0.188, 0.09, 0.08] : [0.163, 0.072, a > 0 ? 0.033 : 0.05]; return Math.max(0, (a > 0 ? depan : tumit) * Math.sin(Math.abs(a)) - tb * (1 - Math.cos(a))) * s; };
 const uk = (or) => { const d = or.d; return { S: d.panggul + d.bahu[1], H: d.panggul + d.leher + d.kepala.h * 0.9, B: d.bahu[0], P: d.panggul, k: d.panggul / 0.62, h: d.kepala.h, z: (d.badan[3] || d.badan[2])[0] }; };
 const santai = (or, t) => { const q = uk(or), a = Math.sin(t * 1.7 + or.fase) * 0.006; return [{ p: [-q.B - 0.06, q.P - 0.03 + a, 0.05] }, { p: [q.B + 0.06, q.P - 0.03 - a, 0.05] }]; };
 
