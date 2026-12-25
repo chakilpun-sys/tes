@@ -640,7 +640,7 @@ async function terimaLapor(env, d) {
   if (d.tahap === 'selesai' && d.video) {
     j.video = d.video.id; const th = (d.video.aset || {}).tokenHabis; if (th && th !== (await kvGet(env, 'gudangHabis'))) await kvPut(env, 'gudangHabis', th);
     const ada = await kvGet(env, 'video:' + d.video.id); // laporan yang sama dikirim ulang karena balasannya hilang: tombol yang sudah ditekan tidak dibatalkan
-    if (ada && !['menunggu', 'uji_gaya'].includes(ada.status)) { await simpanVideo(env, ada); if (seriOtomatis(ada)) await bagianJadi(env, ada, ''); await kvPut(env, 'job:' + d.job, j, 7 * 86400); return { status: ada.status, alasan: '', stok: hitungStok(await semuaVideo(env), profilDari(ada)) }; }
+    if (ada && !['menunggu', 'uji_gaya'].includes(ada.status)) { await simpanVideo(env, ada); if (seriOtomatis(ada)) await bagianJadi(env, ada, ''); if (j.ganti && ada.status !== 'dihapus') await gantiVideoLama(env, j.ganti, ada.id); await kvPut(env, 'job:' + d.job, j, 7 * 86400); return { status: ada.status, alasan: '', stok: hitungStok(await semuaVideo(env), profilDari(ada)) }; }
     await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' }); let alasan = '';
     const st = await setelan(env); const kabar = d.bot ? async () => {} : (...x) => kirimPesan(env, ...x); // d.bot: produksi sendiri yang mengirim videonya ke bot
     if (st.autopilot && (!d.video.profil || d.video.profil === 'satir')) {
