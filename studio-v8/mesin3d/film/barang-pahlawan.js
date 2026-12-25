@@ -47,11 +47,13 @@ function lampuTempat(R) { if (R.lampuCerita) return R.lampuCerita; const L = { t
 const PADAM = new T.Color('#5A5248');
 /** listrik padam, bentuk paling sederhana: "keadaan": [{ "nama": "mati_lampu", "lilin": 0 }] (nama dan bentuknya sama dengan keadaan.js di cabang tempat; di sana lengkap dengan lilin dan "mulai") */
 function matiLampu(R, a) { const m = !!a.malam, L = lampuTempat(R), z = (q, k, f) => ubah(q, k, q[k] * f); z(R.sek, 'intensity', m ? 0.4 : 0.74); z(R.utama, 'intensity', m ? 0.36 : 0.8); z(tepi(R), 'intensity', m ? 0.5 : 1); L.titik.forEach((q) => z(q, 'intensity', 0)); L.nyala.forEach((q) => z(q, 'emissiveIntensity', 0)); L.bola.forEach((q) => ubah(q, 'color', PADAM)); }
-/** kilat petir: "kam": { "kilat": [detik, ...] }; dua kedipan dalam ±0,35 detik */
-function kilat(R, a, u) { let f = 0; for (const k of [].concat(a.kam.kilat)) { const s = u - k; if (s >= 0 && s < 0.42) f = Math.max(f, s < 0.07 ? 1 : s < 0.13 ? 0.15 : s < 0.2 ? 0.9 : kl(1 - (s - 0.2) / 0.22)); } if (f <= 0) return; ubah(R.sek, 'intensity', R.sek.intensity + 2.1 * f); ubah(R.utama, 'intensity', R.utama.intensity + 1.5 * f); }
+/** kilat petir: "kam": { "kilat": [detik, ...] }; dua kedipan dalam ±0,35 detik. x = pengali bila sesudah ini cahayanya masih akan diredupkan keadaan.js */
+function kilat(R, a, u, x) { let f = 0; for (const k of [].concat(a.kam.kilat)) { const s = u - k; if (s >= 0 && s < 0.42) f = Math.max(f, s < 0.07 ? 1 : s < 0.13 ? 0.15 : s < 0.2 ? 0.9 : kl(1 - (s - 0.2) / 0.22)); } if (f <= 0) return; ubah(R.sek, 'intensity', R.sek.intensity + 2.1 * f * x); ubah(R.utama, 'intensity', R.utama.intensity + 1.5 * f * x); }
+/** keadaan.js (cabang tempat) sudah terpasang? Kalau ya, mati_lampu yang lengkap dikerjakan di sana dan yang sederhana ini diam */
+const lengkap = () => !!(globalThis.M3 && globalThis.M3.NAMA && globalThis.M3.NAMA.keadaan);
 /** dipanggil tiap bingkai sesudah tokoh diatur */
 export function aturPahlawan(R, a, t, S) {
   pulihkan(); tinggikanRanjang(R, (S.tetapan || {}).ranjangTinggi || 0);
-  if ((a.keadaan || []).some((k) => (k.nama || k) === 'mati_lampu')) matiLampu(R, a);
-  if (a.kam && a.kam.kilat != null) kilat(R, a, t - a.mulai);
+  const padam = (a.keadaan || []).some((k) => (k.nama || k) === 'mati_lampu'); if (padam && !lengkap()) matiLampu(R, a);
+  if (a.kam && a.kam.kilat != null) kilat(R, a, t - a.mulai, padam && lengkap() ? 2.5 : 1);
 }
