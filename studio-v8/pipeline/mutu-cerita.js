@@ -3,6 +3,7 @@
  * Pemeriksa MUTU cerita Sorot Misteri yang bisa dihitung kode (tanpa Gemini): tanaman yang dibalik, kalimat pengisi, kalimat berulang, bagian series yang tidak membawa hal baru.
  *   satu(kalimat, ops)     -> [masalah]          satu cerita
  *   seri([kalimat, ...])   -> [[masalah], ...]   tiap bagian, termasuk dibandingkan dengan bagian sebelumnya
+ *   bahasa(kalimat)        -> [catatan]          benda yang diulang canggung, kata kerja aku yang tidak lisan (diperbaiki bila sempat, tidak menahan)
  *   rancangan(R)           -> [catatan]          bagian yang belum punya fakta baru
  *   juri(jawaban, batas)   -> { rendah, masalah } nilai di bawah batas, tanaman yang tidak dibayar, fakta kosong
  * Masalah di sini diperbaiki dulu; yang tetap tersisa membuat videonya ditahan untuk ditonton. Patokannya: semua cerita yang sudah diterima pemilik 0 tuduhan (uji-worker/mutu-cerita.js).
@@ -40,6 +41,20 @@ function dibalik(K) {
 /** hubungan yang tidak masuk akal: orang dekat pasti tahu rumahku */
 const JANGGAL = [[/(?<![a-z])(tidak|belum)( pernah)? (memberi ?tahu|kasih tahu|ngasih tahu|bilang|memberikan|menyebut)[a-z ]*(alamat|rumahku|tempat tinggalku)/, 'orang dekat pasti tahu rumahku: pakai alasan lain kenapa kejadian ini tidak mungkin']];
 
+// ---------------------------------------------------------------- bahasa: benda yang diulang canggung dan kata kerja aku yang tidak pernah diucapkan orang
+const KU_JANGGAL = [[/(?<![a-z])(napas|nafas)(ku)? (ku(?!tahan|hela|hembus|tarik|atur|buang)[a-z]+)/, 'Aku menahan napas'], [/(?<![a-z])ku(berikan|serahkan)(?![a-z])/, 'kukasih'], [/(?<![a-z])ku(letakkan|tempatkan)(?![a-z])/, 'kutaruh'], [/(?<![a-z])ku(katakan|ucapkan|ujarkan)(?![a-z])/, 'kubilang'], [/(?<![a-z])ku(dapati|saksikan|pandangi|pandang)(?![a-z])/, 'kulihat'], [/(?<![a-z])kutelepon nomor/, 'aku telepon temanku']];
+const pangkal = (w) => w.replace(/(?<=[a-z]{3})(nya|ku|mu)$/, '');
+/** pasangan kata bermakna yang berurutan tanpa tanda baca di antaranya, misalnya "cangkir kopi"; sebutan orang tidak dihitung */
+const pasangan = (t) => new Set(kecil(t).split(',').flatMap((b) => { const w = b.trim().split(' '); return w.slice(1).map((x, i) => [w[i], pangkal(x)]); }).filter((p) => p.every((x) => x.length > 3 && !UMUM.has(x) && ![...akar(x)].some((y) => ORANG.has(y)))).map((p) => p.join(' ')));
+function bahasa(K) {
+  const m = [], ucapan = (t) => /^[A-Z]{3,12}\s*:/.test(t), GANTI = 'pakai situ, sana, dia, atau akhiran nya'; K.forEach((t, i) => {
+    if (ucapan(t)) return; KU_JANGGAL.forEach(([r, s]) => { const x = kecil(t).match(r); if (x) m.push(`kalimat ${i + 1}: "${x[0].trim()}" tidak pernah diucapkan orang, pakai kalimat lisan seperti "${s}"`); });
+    const w = kecil(t).replace(/,/g, ' ').split(/ +/), dua = w.find((x, k) => k > 1 && x.length > 3 && !UMUM.has(x) && /^(di|ke|dari|pada)$/.test(w[k - 1]) && w.slice(0, k - 1).some((y) => pangkal(y) === x)); if (dua) m.push(`kalimat ${i + 1} menyebut "${dua}" dua kali: yang kedua ${GANTI}`);
+    if (i && !ucapan(K[i - 1])) { const L = pasangan(K[i - 1]), x = [...pasangan(t)].find((y) => L.has(y)); if (x) m.push(`kalimat ${i} dan ${i + 1} sama-sama menyebut "${x}": di kalimat ${i + 1} ${GANTI}`); }
+  });
+  return m;
+}
+
 /** ops: { gantung: bagian series yang belum tuntas, lalu: kalimat bagian sebelumnya } */
 function satu(K, { gantung = false, lalu = [] } = {}) {
   const m = dibalik(K), awal = lalu.concat(K.slice(0, Math.ceil(K.length * 0.45))), p = K.map((t, i) => (pengisi(t) && !(!gantung && i >= K.length - 4 && awal.some((x) => irisan(akar(t), akar(x)).length >= Math.max(2, akar(t).size))) ? i + 1 : 0)).filter(Boolean) /* membayar tanaman di akhir bukan pengisi */, semua = (L) => new Set(L.flatMap((t) => [...akar(t)]).filter((x) => !ORANG.has(x)));
@@ -76,4 +91,4 @@ function juri(nilai, batas, J = {}) {
   const kurang = Array.isArray(J.fakta) ? faktaKurang([0, 1, 2].map((i) => J.fakta[i])) : []; kurang.forEach((i) => masalah.push(`bagian ${i}: belum ada fakta baru yang mengubah arti bagian sebelumnya: tambahkan satu, dan buang kejadian yang mengulang`));
   return { rendah: rendah.map((k) => NAMA[k]).concat(kurang.length ? ['fakta baru di bagian ' + kurang.join(' dan ')] : []), masalah };
 }
-module.exports = { satu, seri, rancangan, juri, pengisi, mirip, faktaKurang, BATAS_PENGISI };
+module.exports = { satu, seri, bahasa, rancangan, juri, pengisi, mirip, faktaKurang, BATAS_PENGISI };
