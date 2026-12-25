@@ -12,6 +12,10 @@ const NADA = {
   tegang: 'mock-suspense, slow and quiet, like a detective story',
   pasrah: 'resigned sigh, a little sad and funny',
   marah: 'an angry Indonesian mother shouting across the kitchen, sharp and loud, comic',
+  /* Bapak: percaya diri, lalu berkelit, lalu mengaku berjasa. Lucu, bukan galak */
+  gengsi: 'an Indonesian father, offended but overconfident, chest puffed, waving off the problem, warm deep voice, natural casual Indonesian',
+  ngeles: 'an Indonesian father, caught out but pretending it was planned, flat, quick and very serious, comic, natural casual Indonesian',
+  jumawa: 'an Indonesian father, smug and satisfied, taking all the credit, slow and self-assured, comic, natural casual Indonesian',
   igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow',
   /* anak-anak: kecil, polos, sungguh-sungguh; bukan suara kartun */
   komando: 'a small girl about five, bossy and dead serious, giving orders like a police chief, high light child voice, natural Indonesian',
