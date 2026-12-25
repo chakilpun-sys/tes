@@ -108,8 +108,9 @@ const TAK_BISA = /\b(lempar\w*|melempar\w*|ngelempar\w*|dilempar\w*|nendang|mene
 /** kalimat -> [{ cuaca, keadaan }] per kalimat: hujan yang sudah turun tetap turun di gambar berikutnya sampai ceritanya bilang berhenti atau hari berganti */
 const GANTI_HARI = /\b(besok(nya)?|paginya|lusanya|esoknya|minggu depan|hari berikutnya)\b/;
 function alur(kal, musim = '') {
-  let c = '', kd = '', tpt = ''; return kal.map((k) => {
+  let c = '', kd = '', tpt = '', kering = false; return kal.map((k) => {
     const t = kecil(k.teks); if (GANTI_HARI.test(t) && !k.siapa) { c = ''; kd = ''; } if (!k.siapa) {
+      if (/\b(reda|hujan(nya)? (sudah )?berhenti|berhenti hujan|cerah|terang lagi|nggak hujan|padahal kemarau)\b/.test(t)) kering = true; if (!kering && !c && terjadi(t, KEADAAN.bocor.kata) && /\b(atap|plafon|kamar|dapur|ruang|genteng|langit-langit)/.test(t)) c = 'hujan'; /* atap bocor berarti di luar sedang hujan, sampai ceritanya bilang berhenti */
       if (terjadi(t, KEADAAN.cerah.kata)) c = ''; for (const [, K] of Object.entries(KEADAAN)) if (!K.sekali && ((c && K.jadi.cuaca === c) || (kd && K.jadi.keadaan === kd)) && K.henti.test(t)) { if (K.jadi.cuaca) c = ''; else kd = ''; }
       for (const n of ['mendung', 'gerimis', 'hujan', 'petir']) if (terjadi(t, KEADAAN[n].kata) && !KEADAAN[n].henti.test(t)) c = n === 'mendung' && HUJAN.includes(c) ? c : n === 'hujan' && c === 'petir' ? c : n;
       for (const n of ['matilampu', 'berantakan', 'agustusan']) if (terjadi(t, KEADAAN[n].kata) && !(n === 'matilampu' && /langit/.test(t)) && !(n === 'berantakan' && KEADAAN[n].henti.test(t))) { kd = KEADAAN[n].jadi.keadaan; tpt = k.tempat; }
@@ -142,6 +143,7 @@ function lakukan(p, v, s, teks) {
 function periksaKejadian(kal, V) {
   const M = []; kal.forEach((k, i) => { for (const x of sebut(k)) {
     if (x.jenis === 'keadaan') { if (!V[i].some((v) => KEADAAN[x.id].tampak(v))) M.push({ no: i, jenis: 'kejadian', id: x.id, kata: x.kata, m: `kalimatnya bilang "${x.kata}", tetapi gambarnya tidak memperlihatkan ${KEADAAN[x.id].guna}` }); }
+    else if (!x.siapa && String(k.teks).trim().split(/\s+/).length <= 3) continue; /* celetukan pendek tanpa pelaku ("Minum, pakai piring.") menanggapi kalimat sebelumnya */
     else if (!V[i].some((v) => lakukan(PER[x.id], v, x.siapa, k.teks))) M.push({ no: i, jenis: 'perbuatan', id: x.id, kata: x.kata, siapa: x.siapa, m: `kalimatnya bilang ${x.siapa ? x.siapa + ' ' : ''}"${x.kata}", tetapi di gambar tidak ada yang ${PER[x.id].guna}` });
   } }); return M;
 }

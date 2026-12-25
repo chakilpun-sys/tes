@@ -22,7 +22,7 @@ function baku(q0, k, info, catat) {
   for (const o of orang) { const s = String(o.siapa || '').toLowerCase().trim(); if (!s || !B.TOKOH[s] || ada.has(s)) { if (s && !B.TOKOH[s] && s !== info.pencerita) catat(`tokoh "${s}" tidak dikenal`); continue; } if (n > 4) break; ada.add(s); const r = { siapa: s };
     const baca = (e) => (TERBACA[e] && !(k.jeda === 'lucu' && ['dekat', 'sendiri', 'umpet'].includes(id)) ? TERBACA[e] : e), ge = gerakSah(o.gerak), e1 = baca(emosiSah(o.emosi)), e2 = baca(emosiSah(o.emosi2)); if (ge) r.gerak = ge; else if (o.gerak) catat(`gerak "${o.gerak}" tidak dikenal`); if (e1) r.emosi = e1; else if (o.emosi) catat(`emosi "${o.emosi}" tidak dikenal`); if (e2) { r.emosi2 = e2; if (o.saat) r.saat = o.saat; }
     if (B.BARANG.includes(o.barang)) r.barang = o.barang; if (o.lihat && (B.TOKOH[o.lihat] || o.lihat === 'kamera')) r.lihat = o.lihat; if (o.baju) r.baju = o.baju; q[HURUF[n++]] = r; }
-  if (B.BARANG.includes(q0.barang)) q.barang = q0.barang; for (const f of ['jumlah', 'hilang']) if (q0[f] != null && q0[f] !== '' && Number.isFinite(+q0[f])) q[f] = +q0[f];
+  if (B.BARANG.includes(q0.barang)) q.barang = q0.barang; if (B.BARANG.includes(q0.barang2) && ['barang', 'barang_dan'].includes(id)) q.barang2 = q0.barang2; for (const f of ['jumlah', 'hilang']) if (q0[f] != null && q0[f] !== '' && Number.isFinite(+q0[f])) q[f] = +q0[f];
   if (emosiSah(q0.emosi)) q.emosi = emosiSah(q0.emosi); if (emosiSah(q0.emosi2)) { q.emosi2 = emosiSah(q0.emosi2); if (q0.saat) q.saat = q0.saat; } if (q0.acara) q.acara = q0.acara; if (B.BUNYI[q0.bunyi]) { q.bunyi = q0.bunyi; if (q0.saatBunyi) q.saatBunyi = q0.saatBunyi; }
   if (q0.jam) { const j = Array.isArray(q0.jam) ? q0.jam : String(q0.jam).split(/[:.]/); q.jam = [(+j[0] || 0) % 24, (+j[1] || 0) % 60]; } if (q0.kata) q.kata = String(q0.kata); return q;
 }
@@ -78,6 +78,9 @@ function rapikanKata(L, k) {
 /** "masih sarungan" di kalimat mana pun = Bapak (atau Kakek) memakai sarung di semua gambar hari itu, sampai dia ganti baju */
 const HARI_BARU = /\b(besoknya|besok paginya|paginya|lusanya|malamnya|seminggu)\b/i;
 function pakaianHari(kal, G) { let awal = 0; for (let i = 0; i <= kal.length; i++) if (i === kal.length || (i && !kal[i].siapa && HARI_BARU.test(kal[i].teks))) { const L = kal.slice(awal, i), a = L.findIndex((k) => P.SARUNGAN.test(k.teks)); if (a >= 0) { const g = L.findIndex((k, n) => n > a && /\bganti baju\b/i.test(k.teks)), s = P.disebut(L[a].teks).includes('kakek') ? 'kakek' : 'bapak'; for (let n = awal; n < (g < 0 ? i : awal + g); n++) G[n].forEach((q) => P.peran(q).forEach((o) => { if (o.siapa === s) o.baju = 'sarung'; })); } awal = i; } }
+/** "embernya jadi tiga", "dua gelas" -> sebanyak itu pula di gambar */
+const ANGKA = { dua: 2, tiga: 3, empat: 4, lima: 5, sepasang: 2 }, BUKAN_JUMLAH = /\b(jam|kali|hari|menit|malam|orang|puluh|belas|ratus|ribu)\b/;
+function hitungBarang(kal, G) { G.forEach((L, i) => L.forEach((q) => { if (!['barang', 'barang_dan'].includes(q.bidikan) || q.jumlah || q.barang2) return; const r = P.KATA_BENDA.find(([, c]) => (c.b || []).includes(q.barang)), t = kal[i].teks.toLowerCase(), m = r && /\b(dua|tiga|empat|lima|sepasang)\b( \w+)?/.exec(t); if (m && r[0].test(t) && !BUKAN_JUMLAH.test(m[0])) q.jumlah = ANGKA[m[1]]; })); }
 const paling = (n) => (n <= 4 ? 1 : n <= 9 ? 2 : 3);
 /** pilihan mentah -> pilihan baku yang jumlah dan urutannya masuk akal */
 function bakukan(kal, gambar, info, catat = () => {}) {
@@ -116,6 +119,8 @@ function betulkanGambar(kal, G, info, catat) {
       else if (m.jenis === 'benda') { const c = m.apa; let q = null;
         if (c.o) q = { ...t, bidikan: c.o === 'kucing' ? 'kucing' : 'dekat', ...(c.o === 'kucing' ? {} : { a: { siapa: c.o, emosi: 'datar' } }) };
         else { const br = (c.b || []).filter((b) => B.BARANG.includes(b)), pg = br.find((b) => B.PEGANG.includes(b)) || br.find((b) => B.BAWA.includes(b)), o = L.flatMap((x) => P.peran(x).map((y) => [x, y])).find(([x, y]) => !B.hewan(y.siapa) && (!y.gerak || GERAK_LEPAS.has(y.gerak)) && !y.barang && ['dekat', 'sendiri', 'utuh', 'berdua', 'bertiga', 'pencerita_dan'].includes(x.bidikan));
+          /* benda kedua ditaruh di samping benda yang sudah disorot */
+          const di = L.find((x) => ['barang', 'barang_dan'].includes(x.bidikan) && !x.barang2 && !(c.b || []).includes(x.barang)), dua = di && br.filter((b) => !B.TIDAK_DISOROT.includes(b)).map((b) => ({ ...salin(di), barang2: b })).find((x) => bisa(x, k, info)); if (dua) { Object.assign(di, dua); di._tetap = 1; ubah++; catat(`kalimat ${i + 1}: ${dua.barang2} ditaruh di samping ${di.barang}`); continue; }
           if (pg && o) { const y = salin(o[0]), oy = P.peran(y).find((x) => x.siapa === o[1].siapa); oy.gerak = B.PEGANG.includes(pg) ? 'pegang' : 'bawa'; oy.barang = pg; if (y.bidikan === 'dekat') y.bidikan = 'sendiri'; if (bisa(y, k, info)) { Object.assign(o[0], y); o[0]._tetap = 1; ubah++; catat(`kalimat ${i + 1}: ${oy.siapa} memegang ${pg}`); continue; } }
           const C = []; for (const s of c.s || []) if (B.bolehDi(k.tempat, info.pencerita).includes(s)) C.push({ ...t, bidikan: s, ...(O[0] ? { a: wajah(O[0]) } : {}) }, { ...t, bidikan: s });
           br.filter((b) => !B.TIDAK_DISOROT.includes(b)).slice(0, 2).forEach((b) => { O.slice(0, 2).forEach((s) => C.push({ ...t, bidikan: 'barang_dan', barang: b, a: wajah(s) })); }); if (pg) O.slice(0, 1).forEach((s) => C.push({ ...t, bidikan: 'sendiri', a: { ...wajah(s), gerak: B.PEGANG.includes(pg) ? 'pegang' : 'bawa', barang: pg } })); br.filter((b) => !B.TIDAK_DISOROT.includes(b)).slice(0, 1).forEach((b) => C.push({ ...t, bidikan: 'barang', barang: b, jumlah: 1 })); if (c.p && c.p === info.pencerita) C.unshift({ ...t, bidikan: 'pencerita', emosi: emosiTeks(k.teks) }); if (c.g && O[0]) C.push({ ...t, bidikan: 'sendiri', a: { ...wajah(O[0]), gerak: c.g[0] } });
@@ -141,7 +146,7 @@ function aturCelah(kal) {
 function rakit(bahan) {
   const kal = salin(bahan.kalimat), info = { pencerita: bahan.pencerita, ucap: bahan.ucap, tokoh: bahan.tokoh || (bahan.ide || {}).tokoh || 'ibu', larang: bahan.larang }, catatan = [], catat = (m) => catatan.push(m), masalah = [];
   kal.forEach((k, i) => { k._no = i; }); aturWaktu(kal); J.alur(kal, (bahan.ide || {}).musim).forEach((x, i) => { kal[i].cuaca = x.cuaca; kal[i].keadaan = x.keadaan; }); aturCelah(kal);
-  const G = bakukan(kal, bahan.gambar, info, catat); betulkanGambar(kal, G, info, catat); pakaianHari(kal, G);
+  const G = bakukan(kal, bahan.gambar, info, catat); betulkanGambar(kal, G, info, catat); pakaianHari(kal, G); hitungBarang(kal, G);
   const susunKal = () => { const hit = {}; return kal.map((k, i) => { const sy = []; G[i].forEach((q, j) => { const c = q.bidikan + '|' + q.tempat, v = (hit[c] = (hit[c] ?? -1) + 1) + (q.balik || 0), r = cobaBuat(q, k, info, v, (m) => catat(`kalimat ${i + 1}: ${m}`)); if (!r) { masalah.push({ no: i, m: `bidikan "${q.bidikan}" tidak bisa dibuat di ${q.tempat}` }); return; } if (r.q !== q) G[i][j] = { ...r.q, ...(q.kata ? { kata: q.kata } : {}) }; const s = r.s; s.pada = j ? q.kata || Math.round((j / G[i].length) * 100) / 100 : 0; sy.push(s); }); if (k.jeda === 'lucu' && sy.length) sy[sy.length - 1].hening = true; return { teks: k.teks, ...(k.siapa ? { siapa: k.siapa } : {}), nada: k.nada, celah: k.celah, syuting: sy }; }); };
   let kalimat = susunKal(), n = null;
   // potongan yang terlalu lama dipecah, yang terlalu singkat dibuang
@@ -149,7 +154,7 @@ function rakit(bahan) {
     const L = P.lamaPotongan({ kalimat, ekor: P.EKOR }); let ubah = 0;
     for (const x of L.potongan.slice().reverse()) { const k = kal[x.i], q = G[x.i][x.j], nk = kt(k.teks).length; if (!q) continue; if (x.lama < 0.95 && G[x.i].length > 1) { /* yang dibuang potongan yang paling tidak dibutuhkan kalimatnya */ const cacat = (j) => { const H = G.slice(); H[x.i] = G[x.i].filter((_, n) => n !== j); return P.periksaFilm(kal, H, info).filter((m) => m.no === x.i).length; }, d = G[x.i].map((_, j) => [cacat(j), Math.abs(j - (x.j || 1)), j]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; if (d[0] && x.lama > 0.7) continue; G[x.i].splice(d[2], 1); delete G[x.i][0].kata; ubah++; catat(`kalimat ${x.i + 1}: potongan ${x.lama.toFixed(1)} dtk dibuang`); }
       else if (x.lama > (x.i === kal.length - 1 ? 7 : P.BATAS.potongan - 0.6) && G[x.i].length === 1 && nk >= 5) { const w = kt(k.teks), pt = w.findIndex((y, i) => i > 0 && i < w.length - 1 && /[.,?!]$/.test(w[i]) ) , at = pt > 0 ? pt + 1 : Math.round(nk / 2), c = [bawaan(kal, x.i, info, [P.kunci(q)]), ...pengganti(q, info)].find((y) => y.bidikan !== 'jauh' && P.kunci(y) !== P.kunci(q) && bisa(y, k, info, 1)); if (c) { c.kata = bersih(w[at]); G[x.i].push(c); ubah++; catat(`kalimat ${x.i + 1}: potongan ${x.lama.toFixed(1)} dtk dipecah`); } } }
-    if (!ubah) break; betulkanGambar(kal, G, info, catat); pakaianHari(kal, G); kalimat = susunKal();
+    if (!ubah) break; betulkanGambar(kal, G, info, catat); pakaianHari(kal, G); hitungBarang(kal, G); kalimat = susunKal();
   }
   masalah.push(...P.periksaFilm(kal, G, info).map(({ no, m }) => ({ no, m })));
   if (!masalah.length || kalimat.every((k) => k.syuting.length)) {
