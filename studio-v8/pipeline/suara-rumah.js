@@ -19,6 +19,9 @@ const NADA = {
   cemas: 'an Indonesian father, nervous and very careful, testing whether his wife is angry, soft deep voice, short pauses, natural casual Indonesian',
   ngaku: 'an Indonesian father, blurting out a confession he cannot hold any longer, fast, guilty, deep voice, comic, natural casual Indonesian',
   lega: 'an Indonesian father, hardly daring to believe he is safe, hesitant, then relieved, warm deep voice, natural casual Indonesian',
+  /* Kakek: tidak sadar sedang bertanding; puas menepok, lalu bingung ditanya */
+  puas: 'an old Indonesian grandfather, quietly triumphant over a tiny chore, short and satisfied, warm raspy voice, natural casual Indonesian',
+  lugu: 'an old Indonesian grandfather, honestly puzzled by the question, complaining mildly, slow, warm raspy voice, comic, natural casual Indonesian',
   igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow',
   /* anak-anak: kecil, polos, sungguh-sungguh; bukan suara kartun */
   komando: 'a small girl about five, bossy and dead serious, giving orders like a police chief, high light child voice, natural Indonesian',
