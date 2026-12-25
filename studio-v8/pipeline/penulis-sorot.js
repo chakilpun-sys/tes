@@ -23,7 +23,7 @@ function rapikanKalimat(mentah) {
   const hasil = [];
   for (const x of Array.isArray(mentah) ? mentah : []) {
     let s = String(typeof x === 'string' ? x : (x && (x.teks || x.kalimat)) || '').replace(/[“”"«»*_`]/g, '').replace(/\s*[—–]\s*/g, ', ').replace(/!+/g, '.').replace(/\.{2,}|…/g, '.').replace(/\s+/g, ' ').replace(/^\d+[.)]\s*/, '').trim(); if (!s) continue;
-    s = s.replace(/(?<![\w.,])(\d{1,2})(?![\w]|[.,]\d)/g, (m, d) => SATUAN[Number(d)] || m);
+    s = s.replace(/tel(?:pon|fon|epun|efon)(?![a-z])/gi, 'telepon').replace(/(?<![\w.,])(\d{1,2})(?![\w]|[.,]\d)/g, (m, d) => SATUAN[Number(d)] || m);
     const u = s.match(/^([\p{L}]{3,12})\s*:\s*(.+)$/u);
     if (u) { const isi = u[2].replace(/([.?])\s+(\p{Lu})/gu, (m, t, h) => (t === '?' ? '? ' : ', ') + h.toLowerCase()); s = `${u[1].toUpperCase()}: ${isi.charAt(0).toUpperCase() + isi.slice(1)}`; if (!/[.?]$/.test(s)) s += '.'; hasil.push(s); continue; }
     s.split(/(?<=[.?])\s+(?=\p{Lu})/u).forEach((k) => { k = k.trim(); if (!k) return; k = k.charAt(0).toUpperCase() + k.slice(1); hasil.push(/[.?]$/.test(k) ? k : k.replace(/[,;:]$/, '') + '.'); });
@@ -63,7 +63,7 @@ function periksa(n, ops = {}) {
   if (kata(polos(K[0] || '')).length > 12) r.push('kalimat pertama paling banyak sebelas kata');
   if (ops.tokoh && !K.slice(0, 3).some((t) => G.siapaDi(t).includes(ops.tokoh === 'teman' ? 'kakak' : ops.tokoh))) r.push(`${SEBUT[ops.tokoh]} harus sudah disebut di dua kalimat pertama`);
   const pendek = K.filter((t) => kata(polos(t)).length <= 4).length; if (pendek < 2) r.push('buat minimal tiga kalimat sangat pendek (dua sampai empat kata) di saat yang seram'); const rata = jml / (K.length || 1); if (rata > 7.6) r.push(`kalimat rata-rata ${rata.toFixed(1)} kata, buat rata-rata lima sampai enam`);
-  const N = require('./naskah'); const kk = N.cekKaku(K.map(polos)); if (kk.length > 1) r.push(...kk.slice(0, 3)); const jam = N.waktuDisebut(semua); if (jam.length > 2) r.push(`terlalu banyak jam disebut (${jam.join(', ')}), paling banyak dua`); r.push(...JAM.periksaTeks(K));
+  const N = require('./naskah'); const kk = N.cekKaku(K.map(polos)); if (kk.length > 1) r.push(...kk.slice(0, 3)); r.push(...M.bahasa(K)); const jam = N.waktuDisebut(semua); if (jam.length > 2) r.push(`terlalu banyak jam disebut (${jam.join(', ')}), paling banyak dua`); r.push(...JAM.periksaTeks(K));
   const smb = K.slice(1).filter((t) => /^(padahal|tapi|terus|jadi|makanya|soalnya|kupikir|habis itu|ternyata|pas|begitu|lalu|akhirnya|waktu|sampai|dan|karena|malam|malamnya|pagi|paginya|besok\w*|sejak|sekarang|tadi|kali|kalau|tiap|jam|bulan|minggu|minggunya|seminggu|dulu|pelan)(?![a-z])|, (padahal|tapi|jadi|soalnya|terus|dan|karena|sampai|waktu)(?![a-z])/i.test(t)).length; if (smb < Math.floor(K.length / 5)) r.push('kalimatnya berdiri sendiri-sendiri: tiap pindah waktu atau tempat diberi kata sambung (terus, habis itu, padahal, jadi, malamnya)');
   K.forEach((t, i) => { if (i && polos(t).toLowerCase() === polos(K[i - 1]).toLowerCase()) r.push(`kalimat ${i + 1} sama dengan kalimat sebelumnya`); });
   const tg = {}; K.forEach((t) => (polos(t).match(TAK_TERGAMBAR) || []).forEach((b) => { const x = b.toLowerCase().replace(/(ku|mu|nya)$/, ''); tg[x] = (tg[x] || 0) + 1; })); const berat = Object.entries(tg).filter(([, c]) => c >= 2).map(([b]) => b); if (berat.length) r.push(`benda ini tidak punya gambar, jadi jangan dijadikan inti: ${berat.join(', ')}. Ganti dengan benda dari daftar`);
@@ -109,7 +109,9 @@ const ATURAN = (tokoh) => { const L = String(tokoh || 'ibu').toUpperCase(); retu
 13. Tanpa agama, doa, ibadah, tokoh agama, makhluk bernama (hantu, setan, dan sejenisnya), dukun, darah, luka, pembunuhan, bunuh diri, kekerasan ke anak, nama kota, dan merek. Orang yang sudah tidak ada cukup disebut "meninggal" sekali, tanpa sebabnya.
 14. Angka ditulis huruf. Tanpa tanda seru, tanda kutip, singkatan, dan emoji.
 15. TIAP KALIMAT MEMBAWA HAL BARU. Kalimat yang cuma suasana, keadaan badan, atau sifat benda ("Gelap sekali." "Lututku lemas." "Baunya manis." "Udara terasa dingin.") paling banyak DUA dalam satu cerita. Gambaran yang sama tidak disebut dua kali.
-16. Hubungan orangnya masuk akal: keluarga dan teman dekat tahu rumahku, nomorku, dan kebiasaanku.`; };
+16. Hubungan orangnya masuk akal: keluarga dan teman dekat tahu rumahku, nomorku, dan kebiasaanku.
+17. KALIMAT LISAN YANG WAJAR. Ucapkan tiap kalimat keras-keras: kalau temanmu tidak akan ngomong begitu, ganti. Kata kerja ku- hanya yang biasa diucapkan (kubuka, kulihat, kutahan, kumatikan, kudorong, kubilang, kutaruh, kukasih). Contoh BURUK dan gantinya: "Napas kukunci." jadi "Aku menahan napas."; "Kutelpon nomor temanku dari ponselku." jadi "Aku telepon temanku."; "Setrika kuberikan begitu saja dari meja." jadi "Kuambil setrika di meja, terus kukasih."; "Kopi mengendap di dasar." jadi "Kopinya tinggal sedikit.".
+18. BENDA YANG BARU DISEBUT TIDAK DIULANG LENGKAP di kalimat yang sama atau kalimat berikutnya: pakai situ, sana, dia, atau akhiran nya. BURUK: "Kubuka celah pintu, tangan temanku muncul dari celah." jadi "Kubuka pintu sedikit, tangannya langsung masuk." BURUK: "Cangkir kopi ada di meja. Asap keluar dari cangkir kopi." jadi "Cangkir kopi ada di meja. Masih mengepul.".`; };
 const ideTeks = (ide) => `IDE: ${ide.inti}${ide.kunci ? `\nYANG TERJADI DI AKHIR: ${ide.kunci}` : ''}${ide.tempat ? `\nTempat utama: ${T.TEMPAT[ide.tempat]}. Kejanggalannya jenis: ${T.KEJANGGALAN[ide.kejanggalan]}. Akhirnya jenis: ${T.AKHIR[ide.akhir]}.` : ''}`;
 const musimTeks = (tayang) => { const s = T.suasana(tayang); return s.length ? `\nBoleh memakai suasana ini bila cocok dengan ceritanya (tidak wajib, jangan dipaksakan): ${s.join('; ')}.` : ''; };
 
@@ -228,9 +230,9 @@ Jawab HANYA JSON: {"gambar":[{"no":1,"kartu":"","cahaya":"hangat", ...keterangan
 const WAKTU = { solo: 7 * 60e3, series: 12 * 60e3, gambar: 45e3 }; let jamDinding = () => Date.now();
 function jatah(maks, buat, log, waktuMs, gambarMs) {
   const mulai = jamDinding(), habis = mulai + waktuMs, f = async (nama, prompt, ops = {}) => {
-    if (f.n >= maks) throw new Error(`jatah ${maks} panggilan untuk satu cerita habis`); const tenggat = /^gambar /.test(nama) ? habis : habis - gambarMs; if (tenggat - jamDinding() < 15e3) throw new Error(`waktu menulis habis (${Math.round(waktuMs / 60e3)} menit), server Gemini sedang lambat`); f.n++; f.rinci.push(nama); log(`penulis: ${nama} (panggilan ${f.n} dari paling banyak ${maks})`); const r = await buat(prompt, { json: true, suhu: 0.9, maks: 12000, pro: true, batasMs: 110000, ...ops, tenggat }); if (!r || !r.json || typeof r.json !== 'object') throw new Error(`jawaban ${nama} tidak terbaca`); f.model = r.model || f.model; return r.json;
+    if (f.n >= maks) throw new Error(`jatah ${maks} panggilan untuk satu cerita habis`); const tenggat = /^gambar /.test(nama) ? habis : habis - gambarMs; if (tenggat - jamDinding() < 15e3) { f.penuh = true; throw new Error(`waktu menulis habis (${Math.round(waktuMs / 60e3)} menit), server Gemini sedang lambat`); } f.n++; f.rinci.push(nama); log(`penulis: ${nama} (panggilan ${f.n} dari paling banyak ${maks})`); const r = await buat(prompt, { json: true, suhu: 0.9, maks: 12000, pro: true, batasMs: 110000, ...ops, tenggat }).catch((e) => { f.penuh = f.penuh || !/JSON/i.test(e.message); throw e; }); if (!r || !r.json || typeof r.json !== 'object') throw new Error(`jawaban ${nama} tidak terbaca`); f.model = r.model || f.model; return r.json;
   };
-  f.n = 0; f.rinci = []; f.sisa = () => maks - f.n; f.sempat = (cadang) => f.sisa() > cadang && habis - gambarMs - jamDinding() > 40e3; f.lama = () => Math.round((jamDinding() - mulai) / 1000); return f;
+  f.n = 0; f.penuh = false; /* pernah tidak dijawab atau kehabisan waktu */ f.rinci = []; f.sisa = () => maks - f.n; f.sempat = (cadang) => f.sisa() > cadang && habis - gambarMs - jamDinding() > 40e3; f.lama = () => Math.round((jamDinding() - mulai) / 1000); return f;
 }
 const galatBerat = (e) => /HTTP (401|403)|API key|kuota|quota|429/i.test(String(e && e.message));
 const bacaBagian = (j, jml) => { const a = Array.isArray(j.bagian) ? j.bagian : Array.isArray(j.versi) ? j.versi : Array.isArray(j) ? j : [j]; return a.slice(0, jml).map((b) => ({ judul: rapikanJudul(b && b.judul), caption: rapikanCaption(b && b.caption), kalimat: rapikanKalimat(b && b.kalimat) })); };
@@ -264,7 +266,7 @@ async function matangkan(P, B, o) {
   return { B, nilai, rendah: N.rendah.length || nilai ? N.rendah : null };
 }
 /** Catatan yang membuat video ditahan untuk ditonton dulu. */
-const sisaMutu = (p, rendah) => [].concat(!rendah ? ['sisa: naskah belum sempat dinilai'] : rendah.length ? [`sisa: penilai memberi nilai rendah pada ${rendah.join(', ')}`] : [], p.mutu.length ? [`sisa: ${p.mutu[0]}${p.mutu.length > 1 ? ` (dan ${p.mutu.length - 1} lagi)` : ''}`] : [], p.ringan.length > 3 ? [`sisa: ${p.ringan.length} catatan naskah belum beres`] : [], p.mutu.slice(1).concat(p.ringan).map((x) => 'catatan naskah: ' + x));
+const sisaMutu = (p, rendah, penuh) => [].concat(!rendah ? [`sisa: naskah belum sempat dinilai${penuh ? ', server penuh' : ', jawaban penilai rusak'}`] : rendah.length ? [`sisa: penilai memberi nilai rendah pada ${rendah.join(', ')}`] : [], p.mutu.length ? [`sisa: ${p.mutu[0]}${p.mutu.length > 1 ? ` (dan ${p.mutu.length - 1} lagi)` : ''}`] : [], p.ringan.length > 3 ? [`sisa: ${p.ringan.length} catatan naskah belum beres`] : [], p.mutu.slice(1).concat(p.ringan).map((x) => 'catatan naskah: ' + x));
 async function gambari(P, ide, b, log, jam) {
   let pilihan = [], sebab = ''; try { const j = await P('gambar ' + b.judul, promptGambar(ide, b), { suhu: 0.3, batasMs: 80000 }); const a = Array.isArray(j) ? j : j.gambar || j.adegan || []; pilihan = b.kalimat.map((_, i) => (Array.isArray(a) ? a.find((x) => x && Number(x.no) === i + 1) || (a.some((x) => x && x.no) ? null : a[i]) : null)); } catch (e) { sebab = String(e.message).slice(0, 100); }
   const r = G.susun(pilihan, b.kalimat, { tempat: T.LATAR[ide.tempat], tokoh: ide.tokoh === 'teman' ? 'kakak' : ide.tokoh, jam }); if (r.diganti.length) log(`gambar ${b.judul}: ${r.diganti.length} dari ${b.kalimat.length} diganti pemeriksa`);
@@ -282,7 +284,7 @@ async function tulisSolo({ ide, tayang, buat, log = () => {}, batasWaktu }) {
   try { juri = await P('penilai', promptJuri(ide, V), { suhu: 0.2, maks: 5000, batasMs: 70000 }); const p = angka(juri.pilih); if (p >= 1 && p <= V.length && bobot(V[p - 1].cek) <= bobot(V[i].cek) + 6) { i = p - 1; dipilih = true; } } catch (e) { if (galatBerat(e)) throw e; log('penilai dilewati: ' + String(e.message).slice(0, 100)); }
   const J = juri && { ...juri, nilai: Array.isArray(juri.nilai) ? juri.nilai[Math.min(i, juri.nilai.length - 1)] : null, ...(dipilih ? {} : { masalah: [], tanam: [] }) }; /* saran penilai hanya berlaku untuk versi pilihannya */
   const { B, nilai, rendah } = await matangkan(P, [{ judul: V[i].judul, caption: V[i].caption, kalimat: V[i].kalimat }], { ide, cek, log, batas: AMBANG.solo, juri: J, nilai: (j) => j.nilai || null, saran: (j) => masalahJuri(j.masalah), cadang: 1, judul: [V[1 - i] && V[1 - i].judul], ulang: async (b) => { const j = await P('penilai ulang', promptJuri(ide, b), { suhu: 0.2, maks: 5000, batasMs: 70000 }); return { ...j, nilai: Array.isArray(j.nilai) ? j.nilai[0] : j.nilai }; } });
-  const c = cek(B); gagalWajib(c); const catatan = sisaMutu(c[0], rendah);
+  const c = cek(B); gagalWajib(c); const catatan = sisaMutu(c[0], rendah, P.penuh);
   const x = await gambari(P, ide, B[0], log); x.catatan = catatan.concat(x.catatan);
   return { jenis: 'solo', ide, bagian: [jadikan(B[0], ide, B[0].judul + ' | Sorot Misteri', B[0].caption || 'Kalau kamu di posisi itu, kamu buka atau diam?', x)], nilai, panggilan: P.n, lama: P.lama(), rinci: P.rinci, model: P.model };
 }
@@ -299,7 +301,7 @@ async function tulisSeries({ ide, tayang, buat, log = () => {} }) {
   const h = await matangkan(P, B, { ide, cek, log, batas: AMBANG.series, juri, nilai: (j) => (j.nilai && !Array.isArray(j.nilai) ? j.nilai : null), saran: (j) => masalahJuri(j.masalah, true), cadang: 3, judul: R.bagian.map((b) => rapikanJudul(b.judul)), ulang: (b) => nilaiTiga(b, 'pemeriksa ulang') }), { nilai, rendah } = h; B = h.B;
   const c = cek(B); gagalWajib(c); const nama = B[0].judul, J = ' | Sorot Misteri', bagian = [], jam = { utama: JAM.utama(B.flatMap((b) => b.kalimat)), awal: 0 }; // jam dinding ketiga bagian satu aturan
   for (let i = 0; i < 3; i++) {
-    const x = await gambari(P, ide, B[i], log, { ...jam }); jam.awal = JAM.jam(B[i].kalimat, jam).pop(); x.catatan = sisaMutu(c[i], rendah).concat(x.catatan);
+    const x = await gambari(P, ide, B[i], log, { ...jam }); jam.awal = JAM.jam(B[i].kalimat, jam).pop(); x.catatan = sisaMutu(c[i], rendah, P.penuh).concat(x.catatan);
     const cp = [`${B[0].caption} Sambungannya: ${B[1].judul}.`.trim(), `Lanjutan dari ${nama}. Sambungannya: ${B[2].judul}.`, `Akhir dari ${nama}. ${B[2].caption}`.trim()][i];
     bagian.push(jadikan(B[i], ide, i ? `${B[i].judul}, ${i === 1 ? 'Lanjutan' : 'Akhir'} ${nama}${J}` : nama + J, cp, x));
   }

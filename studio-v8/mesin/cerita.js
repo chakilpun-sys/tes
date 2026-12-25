@@ -33,14 +33,14 @@
   /** isi: [{b, x, y, r, s}] letak barang di dalam keranjang (relatif bibir keranjang) */
   const ISI = [{ b: 'keripik', x: -78, y: 40, r: -0.16 }, { b: 'minuman', x: -4, y: 44, r: 0.05 }, { b: 'sandal', x: 82, y: 40, r: 0.2 }, { b: 'mi', x: -36, y: -28, r: 0.12 }, { b: 'tisu', x: 44, y: -34, r: -0.1 }, { b: 'biskuit', x: -100, y: -26, r: -0.34 }];
   /** keranjang belanja, asal = tengah bibir atas. n(i) = 0..1 kemajuan barang i jatuh; asal barang di (ax, ay) */
-  function keranjang(c, x, y, s, n, ax = 360, ay = -420, goyang = 0) {
+  function keranjang(c, x, y, s, n, ax = 360, ay = -420, goyang = 0, isi = ISI) {
     di(c, x, y, s, goyang, () => {
       R(c, -166, -12, 332, 40, 14, '#8E1F2B'); // sisi belakang
       const urut = [3, 4, 5, 0, 1, 2];
-      urut.forEach((i) => { const p = n(i); if (p < 1) return; const b = ISI[i]; di(c, b.x, b.y, 1, b.r, BARANG[b.b]); });
+      urut.forEach((i) => { const p = n(i); if (p < 1 || !isi[i]) return; const b = isi[i]; di(c, b.x, b.y, 1, b.r, BARANG[b.b]); });
       poli(c, [[-172, 0], [172, 0], [142, 142], [-142, 142]], '#E63946'); R(c, -180, -10, 360, 26, 12, '#C62E3A');
       for (let k = 0; k < 6; k++) R(c, -128 + k * 45, 34, 26, 84, 8, '#B8293A');
-      ISI.forEach((b, i) => { const p = n(i); if (p <= 0 || p >= 1) return; const e = p, qx = lerp(ax, b.x, E.inQ(e)), qy = lerp(ay, b.y - 60, e) - Math.sin(Math.PI * e) * 190; di(c, qx, qy, 1.05, b.r + (1 - e) * 5, (k) => { k.translate(0, 60); BARANG[b.b](k); }); });
+      isi.forEach((b, i) => { const p = n(i); if (p <= 0 || p >= 1) return; const e = p, qx = lerp(ax, b.x, E.inQ(e)), qy = lerp(ay, b.y - 60, e) - Math.sin(Math.PI * e) * 190; di(c, qx, qy, 1.05, b.r + (1 - e) * 5, (k) => { k.translate(0, 60); BARANG[b.b](k); }); });
     });
   }
   const kresek = (c, x, y, s, t = 0) => di(c, x, y, s, 0, () => { di(c, -34, -150, 0.8, -0.2, BARANG.keripik); di(c, 46, -140, 0.8, 0.24, BARANG.sandal); for (const k of [-56, 56]) { c.beginPath(); c.ellipse(k, -176, 26, 54, 0, 0, 7); c.lineWidth = 12; c.strokeStyle = '#E8ECF1'; c.stroke(); } poli(c, [[-104, -176], [104, -176], [128, -20], [96, 0], [-96, 0], [-128, -20]], '#F7F9FB'); G.garis(c, [-60, -140, -72, -30], 5, '#D5DCE4'); G.garis(c, [50, -150, 66, -40], 5, '#D5DCE4'); T.tulis(c, 'MAKASIH', 0, -78, { ukuran: 36, warna: '#E63946' }); });
@@ -55,21 +55,40 @@
     const r = M.acak(31); ys.forEach((y, k) => { for (let x = x0 + 14; x < x1 - 70;) { const lb = 46 + r() * 46, tt = 86 + r() * 74, w = RAK[Math.floor(r() * 7)], kosong = bolong.some(([p, a, b]) => p === k && x + lb > a && x < b); if (!kosong) { R(c, x, y - tt, lb, tt, 9, w); R(c, x + 7, y - tt * 0.64, lb - 14, tt * 0.28, 4, 'rgba(255,255,255,.72)'); } x += lb + 9; } R(c, x0, y, x1 - x0, 24, 4, '#93A1AD'); R(c, x0, y + 24, x1 - x0, 12, 0, 'rgba(0,0,0,.12)'); for (let x = x0 + 70; x < x1; x += 220) R(c, x, y + 1, 76, 30, 4, '#FFF4E0'); });
   }
 
+  // ------------------------------------------------------------ latar (dipakai juga oleh kisah yang disusun dari potongan umum, mesin/cerita-umum.js)
+  const LATAR = {
+    /** b = lebar pintu geser yang terbuka */
+    pintu(c, u, b) {
+      c.fillStyle = G.gradLinear(c, 0, 0, 0, 900, [[0, '#8FD0F5'], [1, '#D8F0FB']]); c.fillRect(X0, -300, X1 - X0, 1300);
+      for (const [x, y, s] of [[180, 330, 1], [860, 250, 0.8]]) { const q = x + Math.sin(u * 0.25 + x) * 14; O(c, q, y, 90 * s, 34 * s, '#fff'); O(c, q + 50 * s, y - 24 * s, 56 * s, 34 * s, '#fff'); }
+      R(c, X0, 716, X1 - X0, 804, 0, '#F2F5F7'); R(c, X0, 716, X1 - X0, 116, 0, '#E63946'); R(c, X0, 832, X1 - X0, 20, 0, '#FFC93C'); T.tulis(c, 'MINIMARKET SEBELAH', 540, 780, { ukuran: 60 });
+      c.save(); c.beginPath(); c.rect(X0, 860, X1 - X0, 640); c.clip(); c.fillStyle = '#CFE6EF'; c.fillRect(X0, 860, X1 - X0, 640); rak(c, [1050, 1230, 1410]); c.fillStyle = 'rgba(214,236,245,.55)'; c.fillRect(X0, 860, X1 - X0, 640); c.restore();
+      for (const x of [-60, 300]) R(c, x - 8, 850, 16, 650, 0, '#7D8B98');
+      c.save(); c.beginPath(); c.rect(520, 860, 520, 640); c.clip(); R(c, 520, 860, 520, 640, 0, '#E7EEF2'); rak(c, [1050, 1230, 1410], 520, 1040); for (const s of [-1, 1]) { const x = s < 0 ? 520 - b : 780 + b; R(c, x, 860, 260, 640, 0, 'rgba(178,220,238,.82)'); G.garis(c, [x + 60, 930, x + 150, 900], 10, 'rgba(255,255,255,.7)'); c.lineWidth = 14; c.strokeStyle = '#5E6C79'; c.strokeRect(x + 7, 867, 246, 640); R(c, s < 0 ? x + 218 : x + 24, 1150, 16, 120, 8, '#3B4652'); } c.restore();
+      c.lineWidth = 16; c.strokeStyle = '#4A5763'; c.strokeRect(520, 856, 520, 650); lantai(c, '#C9CED4', '#AEB5BD', 1500);
+      R(c, 545, 1508, 470, 46, 10, '#3F7D58'); T.tulis(c, 'SELAMAT DATANG', 780, 1532, { ukuran: 32, warna: '#DDF3E4' });
+    },
+    lorong(c, bolong) {
+      c.fillStyle = '#EDF3F6'; c.fillRect(X0, -300, X1 - X0, 1850); for (const x of [60, 640]) { R(c, x, 60, 380, 26, 10, '#fff'); R(c, x + 10, 84, 360, 8, 4, '#FFF3C4'); }
+      rak(c, [700, 890, 1080, 1270, 1460], X0, X1, bolong); lantai(c, '#DDE4E9', '#C2CCD4', 1490);
+    },
+    kasir(c) { c.fillStyle = '#F4EFE6'; c.fillRect(X0, -300, X1 - X0, 1850); R(c, X0, 300, X1 - X0, 70, 0, '#E63946'); R(c, X0, 370, X1 - X0, 16, 0, '#FFC93C'); rak(c, [880, 1060], 640, X1); lantai(c, '#DDE4E9', '#C2CCD4', 1490); },
+    mejaKasir(c) { R(c, 440, 1180, 1000, 46, 10, '#B98B5E'); R(c, 460, 1226, 960, 420, 0, '#D9B384'); R(c, 460, 1226, 960, 20, 0, 'rgba(0,0,0,.14)'); for (let x = 500; x < 1380; x += 190) R(c, x, 1286, 150, 300, 10, '#CBA06E'); },
+    mandi(c) {
+      c.fillStyle = '#BFE4EA'; c.fillRect(X0, -300, X1 - X0, 1800); c.save(); c.globalAlpha = 0.75; for (let x = X0; x < X1; x += 120) G.garis(c, [x, -300, x, 1490], 5, '#E3F5F8'); for (let y = -300; y < 1490; y += 120) G.garis(c, [X0, y, X1, y], 5, '#E3F5F8'); c.restore(); R(c, X0, 1130, X1 - X0, 20, 0, '#6FB7C4'); lantai(c, '#9CC7D1', '#7FB0BC', 1490);
+      R(c, 60, 400, 300, 260, 14, '#fff'); R(c, 78, 418, 264, 224, 8, '#CDEBFF'); G.garis(c, [210, 418, 210, 642], 10, '#fff'); // jendela
+      // pancuran
+      G.garis(c, [1010, 1130, 1010, 470, 900, 470], 20, '#9AA7B2'); poli(c, [[850, 482], [950, 482], [976, 530], [824, 530]], '#7D8B98');
+    }
+  };
+
   // ------------------------------------------------------------ tempat
   const TEMPAT = {
     /** depan minimarket; dipakai untuk pembuka dan penutup dengan susunan sama supaya video berulang mulus */
     pintu: {
       fokus: (t, d) => ({ x: 540, y: 960, s: d.tutup ? 1 : kunci(t, [[d.w.jalan1 - 0.5, 1], [d.w.akhir, 1.06]]) }),
       gambar(c, d, env) {
-        const t = env.t, w = d.w, u = d.ulang ? t - d.ulang : t /* video berulang: semua ayunan di adegan penutup bersambung ke detik 0 */; c.fillStyle = G.gradLinear(c, 0, 0, 0, 900, [[0, '#8FD0F5'], [1, '#D8F0FB']]); c.fillRect(X0, -300, X1 - X0, 1300);
-        for (const [x, y, s] of [[180, 330, 1], [860, 250, 0.8]]) { const q = x + Math.sin(u * 0.25 + x) * 14; O(c, q, y, 90 * s, 34 * s, '#fff'); O(c, q + 50 * s, y - 24 * s, 56 * s, 34 * s, '#fff'); }
-        R(c, X0, 716, X1 - X0, 804, 0, '#F2F5F7'); R(c, X0, 716, X1 - X0, 116, 0, '#E63946'); R(c, X0, 832, X1 - X0, 20, 0, '#FFC93C'); T.tulis(c, 'MINIMARKET SEBELAH', 540, 780, { ukuran: 60 });
-        c.save(); c.beginPath(); c.rect(X0, 860, X1 - X0, 640); c.clip(); c.fillStyle = '#CFE6EF'; c.fillRect(X0, 860, X1 - X0, 640); rak(c, [1050, 1230, 1410]); c.fillStyle = 'rgba(214,236,245,.55)'; c.fillRect(X0, 860, X1 - X0, 640); c.restore();
-        for (const x of [-60, 300]) R(c, x - 8, 850, 16, 650, 0, '#7D8B98');
-        const b = d.tutup ? 0 : E.inOutC(inv(w.buka, w.buka + 0.55, t)) * 190; // pintu geser
-        c.save(); c.beginPath(); c.rect(520, 860, 520, 640); c.clip(); R(c, 520, 860, 520, 640, 0, '#E7EEF2'); rak(c, [1050, 1230, 1410], 520, 1040); for (const s of [-1, 1]) { const x = s < 0 ? 520 - b : 780 + b; R(c, x, 860, 260, 640, 0, 'rgba(178,220,238,.82)'); G.garis(c, [x + 60, 930, x + 150, 900], 10, 'rgba(255,255,255,.7)'); c.lineWidth = 14; c.strokeStyle = '#5E6C79'; c.strokeRect(x + 7, 867, 246, 640); R(c, s < 0 ? x + 218 : x + 24, 1150, 16, 120, 8, '#3B4652'); } c.restore();
-        c.lineWidth = 16; c.strokeStyle = '#4A5763'; c.strokeRect(520, 856, 520, 650); lantai(c, '#C9CED4', '#AEB5BD', 1500);
-        R(c, 545, 1508, 470, 46, 10, '#3F7D58'); T.tulis(c, 'SELAMAT DATANG', 780, 1532, { ukuran: 32, warna: '#DDF3E4' });
+        const t = env.t, w = d.w, u = d.ulang ? t - d.ulang : t /* video berulang: semua ayunan di adegan penutup bersambung ke detik 0 */; LATAR.pintu(c, u, d.tutup ? 0 : E.inOutC(inv(w.buka, w.buka + 0.55, t)) * 190);
         const x = d.tutup ? lerp(-190, 300, E.outQ(inv(w.jalan0, w.jalan1, t))) : lerp(300, 372, inv(w.jalan0, w.jalan1, t)), jln = d.ulang || t < w.jalan1;
         orang(c, kamu(), x, { pose: 'diam', ekspresi: 'senang', hadap: 0.55, lihatX: 0.6, jalan: jln, faseJalan: u * 8.4 }, { ...env, t: u }, 0.95);
         pikiran(c, x + 420, 1010, 0.9 * (d.tutup ? E.outBack(inv(w.niat, w.niat + 0.35, t)) : 1), u);
@@ -79,8 +98,7 @@
     lorong: {
       fokus: (t, d) => { const w = d.w; return { x: kunci(t, [[w.dekat, 540], [w.dekat + 0.9, 560]]), y: kunci(t, [[w.dekat, 960], [w.dekat + 0.9, 1080]]), s: kunci(t, [[w.dekat, 1], [w.dekat + 0.9, 1.2], [w.jatuh[2] || w.dekat + 5, 1.28]]) }; },
       gambar(c, d, env) {
-        const t = env.t, w = d.w; c.fillStyle = '#EDF3F6'; c.fillRect(X0, -300, X1 - X0, 1850); for (const x of [60, 640]) { R(c, x, 60, 380, 26, 10, '#fff'); R(c, x + 10, 84, 360, 8, 4, '#FFF3C4'); }
-        rak(c, [700, 890, 1080, 1270, 1460], X0, X1, [[2, 752, 950]]); lantai(c, '#DDE4E9', '#C2CCD4', 1490);
+        const t = env.t, w = d.w; LATAR.lorong(c, [[2, 752, 950]]);
         di(c, 800, 1080, 0.8, 0, BARANG.sabun); di(c, 902, 1080, 0.8, 0, BARANG.sabun); // si sabun, menunggu diambil
         // papan promo turun saat disebut, berayun lalu diam
         const p = E.outBack(inv(w.promo - 0.12, w.promo + 0.4, t)), ay = Math.exp(-1.6 * Math.max(0, t - w.promo)) * Math.sin((t - w.promo) * 7) * 0.07;
@@ -95,7 +113,7 @@
     kasir: {
       fokus: (t, d) => { const w = d.w; return { x: kunci(t, [[w.kaget - 0.1, 540], [w.kaget + 0.45, 500]]), y: kunci(t, [[w.kaget - 0.1, 960], [w.kaget + 0.45, 980]]), s: kunci(t, [[w.kaget - 0.1, 1], [w.kaget + 0.45, 1.09], [w.gengsi + 2.5, 1.12]]) }; },
       gambar(c, d, env) {
-        const t = env.t, w = d.w; c.fillStyle = '#F4EFE6'; c.fillRect(X0, -300, X1 - X0, 1850); R(c, X0, 300, X1 - X0, 70, 0, '#E63946'); R(c, X0, 370, X1 - X0, 16, 0, '#FFC93C'); rak(c, [880, 1060], 640, X1); lantai(c, '#DDE4E9', '#C2CCD4', 1490);
+        const t = env.t, w = d.w; LATAR.kasir(c);
         orang(c, kasir(), 905, { pose: 'tangan_terbuka', ekspresi: 'senang', hadap: -0.55, lihatX: -0.8 }, env, 0.98, 1560);
         // layar total di tiang
         R(c, 566, 760, 20, 420, 6, '#4A5763'); const gt = t >= w.kaget ? Math.exp(-6 * (t - w.kaget)) * Math.sin((t - w.kaget) * 60) * 10 : 0; R(c, 318 + gt, 458, 528, 318, 26, '#2B3340'); R(c, 340 + gt, 480, 484, 274, 16, '#0E1A14');
@@ -104,7 +122,7 @@
         orang(c, kamu(), 236, { ...st, hadap: 0.6, lihatX: 0.9, lihatY: t < w.gengsi ? -0.7 : 0, kejut: t >= w.kaget && t < w.gengsi ? t - w.kaget : 0 }, env);
         if (t >= w.gengsi) { const p = ((t - w.gengsi) * 0.8) % 1; c.save(); c.globalAlpha = 1 - p; O(c, 372, 860 + p * 90, 11, 17, '#7EC8FF'); c.restore(); } // keringat, mukanya tetap gaya
         // meja kasir
-        R(c, 440, 1180, 1000, 46, 10, '#B98B5E'); R(c, 460, 1226, 960, 420, 0, '#D9B384'); R(c, 460, 1226, 960, 20, 0, 'rgba(0,0,0,.14)'); for (let x = 500; x < 1380; x += 190) R(c, x, 1286, 150, 300, 10, '#CBA06E');
+        LATAR.mejaKasir(c);
         keranjang(c, 625, 1046, 0.9, () => 1); R(c, 850, 1090, 150, 94, 12, '#3B4652'); R(c, 868, 1082, 114, 14, 5, '#1D2433');
         // struk keluar terus sampai menjuntai ke lantai
         const pj = lerp(0, 440, inv(w.total - 0.3, w.kaget + 0.5, t)); if (pj > 4) { c.save(); c.beginPath(); c.rect(860, 1084, 130, 700); c.clip(); const y1 = 1092 + pj; R(c, 876, 1092, 98, pj, 2, '#fff'); for (let y = y1 - 26; y > 1100; y -= 24) { R(c, 888, y, 44, 7, 2, '#B4BDC7'); R(c, 944, y, 20, 7, 2, '#8A94A6'); } c.restore(); }
@@ -114,10 +132,7 @@
     mandi: {
       fokus: (t, d) => { const w = d.w; return { x: kunci(t, [[w.eh - 0.35, 540], [w.eh + 0.2, 640]]), y: kunci(t, [[w.eh - 0.35, 960], [w.eh + 0.2, 1000]]), s: kunci(t, [[w.eh - 0.35, 1], [w.eh + 0.2, 1.3], [w.akhir, 1.36]]) }; },
       gambar(c, d, env) {
-        const t = env.t, w = d.w; c.fillStyle = '#BFE4EA'; c.fillRect(X0, -300, X1 - X0, 1800); c.save(); c.globalAlpha = 0.75; for (let x = X0; x < X1; x += 120) G.garis(c, [x, -300, x, 1490], 5, '#E3F5F8'); for (let y = -300; y < 1490; y += 120) G.garis(c, [X0, y, X1, y], 5, '#E3F5F8'); c.restore(); R(c, X0, 1130, X1 - X0, 20, 0, '#6FB7C4'); lantai(c, '#9CC7D1', '#7FB0BC', 1490);
-        R(c, 60, 400, 300, 260, 14, '#fff'); R(c, 78, 418, 264, 224, 8, '#CDEBFF'); G.garis(c, [210, 418, 210, 642], 10, '#fff'); // jendela
-        // pancuran
-        G.garis(c, [1010, 1130, 1010, 470, 900, 470], 20, '#9AA7B2'); poli(c, [[850, 482], [950, 482], [976, 530], [824, 530]], '#7D8B98');
+        const t = env.t, w = d.w; LATAR.mandi(c);
         // wadah sabun kosong
         R(c, 762, 1066, 236, 24, 10, '#8CA0AE'); poli(c, [[784, 1022], [976, 1022], [950, 1068], [810, 1068]], '#fff'); O(c, 880, 1022, 96, 17, '#D4DEE6'); T.tulis(c, 'SABUN', 880, 1118, { ukuran: 32, warna: '#fff', tepi: '#3D7C8A', tepiLebar: 8 });
         if (t >= w.eh) { const a = E.outBack(inv(w.eh, w.eh + 0.25, t)); di(c, 880, 1012, 1.15 * a, -0.05, () => { c.setLineDash([16, 12]); c.lineWidth = 7; c.strokeStyle = '#E63946'; G.rr(c, -66, -78, 132, 78, 26); c.stroke(); c.setLineDash([]); }); }
@@ -135,5 +150,6 @@
   /** pindah tempat: gambar bergeser searah jalan tokoh, tanpa pita warna */
   M.TRANSISI.pindah = (ctx, a, b, p) => { const dx = M.W * E.inOutC(p); ctx.drawImage(a, -dx, 0); ctx.drawImage(b, M.W - dx, 0); const k = Math.sin(Math.PI * p); ctx.save(); ctx.globalAlpha = 0.3 * k; const r = M.acak(7); for (let i = 0; i < 18; i++) { ctx.fillStyle = '#fff'; ctx.fillRect(0, r() * M.H, M.W, (3 + r() * 12) * k); } ctx.restore(); };
   M.TEMPAT_CERITA = Object.keys(TEMPAT);
+  M.ALAT_CERITA = { X0, X1, LANTAI, SK, kamu, kasir, R, O, poli, di, kunci, BARANG, ISI, keranjang, kresek, orang, lantai, RAK, rak, LATAR };
   if (typeof module === 'object' && module.exports) module.exports = M;
 })(typeof window !== 'undefined' ? window : globalThis);

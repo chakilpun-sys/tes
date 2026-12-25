@@ -1280,3 +1280,32 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **DISETUJUI pemilik** ("tiga hal tadi setuju masuk rencana"): (1) belajar dari penonton tiap minggu, per akun (rincian sudah disepakati 24 Des 16.47 poin 3); (2) kartu nilai per akun, sekitar lima pertanyaan yang berbeda untuk tiap akun; (3) alasan sekali tekan saat memilih Jelek: cerita, gambar, atau suara. Dikerjakan di cabang `kerja/belajar`.
 - **Tidak diambil**: puluhan "engine" terpisah; yang sudah ada tidak dibuat ulang.
 - **Gaya 4**: usul Claude mulai sesudah 13 Jan dari satu rekaman jadi video 15 menit, diunggah Pribadi, tanpa suara tambahan buatan. Belum dijawab tegas oleh pemilik; tidak dibangun sekarang.
+
+## 25 Des 2026 19.04 WIB — Satir tayang dengan v8.22.0; Satir cerita punya tempat tayang (cabang kerja)
+- **Satir 19.00 tayang** di YouTube dan Facebook (run 51781696918), tayangan pertama dengan v8.22.0, lancar.
+- **Satir cerita sekarang menumpang akun Setengah Sadar** (`kerja/audit` c9ef057, digabung): bisa diterima, antre di belakang berita, terpilih 19.00, satu video sehari. Selalu menunggu Terima dari pemilik, tidak pernah diterima sendiri. Revisi tetap disembunyikan. Langkah 0-2 rancangan pemisahan (`produk/daftar.js`, pembanding `alat/kembar.js`) ikut masuk. Belum dipakai sungguhan.
+- **Saat Satir cerita otomatis dinyalakan**: produksi pagi Satir di hari itu DIGANTI, bukan ditambah (kalau ditambah, stok menumpuk sampai 18 di simulasi).
+- **Worker dan pipeline harus dipasang ke `main` bersamaan**; kalau tidak, Satir cerita terpilih 19.00 lalu unggahannya ditolak.
+- **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, wadah 29, tanggal-tayang 43, panduan 205. Uji layar dan simulasi sedang berjalan.
+
+## 25 Des 2026 19.14 WIB — Episode 7 Karin diproduksi, Satir cerita tahap 1 digabung (cabang kerja)
+- **Episode 7 Karin** "Adik Nggak Kenal Neneknya Sendiri" (pencerita anting Nenek): 37 potongan dilihat, tembus 0, perabot 0 gagal. Sedang dirender (run 51782740691); suara Nenek dan kokok ayam belum didengar siapa pun.
+- **Satir cerita tahap 1**: 16 tempat, 82 barang, dan 28 kejadian umum, jadi cerita baru cukup dari naskah, tanpa kode khusus. Bank 35 ide dan 16 karangan contoh ada di repo privat (cabang kerja). Belum memakai suara asli. Catatan: contoh "antre" terlalu diam, diperbaiki di tahap 2.
+- **Tahap 2 (penulis otomatis Satir cerita) dimulai.** Tahap 3 (sambungan ke jadwal) nanti bawaannya MATI.
+- **Penulis Sorot Misteri**: cerita yang belum sempat dinilai karena server penuh sekarang ditulis begitu, benda yang diulang canggung dan kata kerja yang janggal diperiksa kode.
+- **Uji di pohon gabungan**: 24 berkas uji lolos; Satir harian sama persis dengan `main` (60 susunan dan bingkainya); satir-umum 10, mutu 15, penulis Sorot 36; mesin film 460 gambar 0 gagal, perabot 34 contoh buruk 0 lolos.
+- **Penyuntingan enam cerita stok Karin dimulai**, supaya kelemahan yang berulang masuk ke aturan penulis otomatis.
+
+## 25 Des 2026 19.23 WIB — Kejar stok dan akun yang bisa "dilepas" (cabang kerja, belum dipasang)
+- **Kejar stok** (disetujui pemilik: "kejar stok setuju"): satu video tambahan 4 jam sesudah jam produksi (Sorot 08.00, Karin 09.00) selama stok di bawah target. Paling banyak sekali sehari, hanya bila mesin kosong, tidak jalan sesudah gagal karena kuota. Bawaan nyala, tetapi baru bekerja kalau autopilot akunnya menyala. Menggantikan sakelar "susulan".
+- **Simulasi 25 Des - 13 Feb**: hari kosong turun dari 2 (atau 6 bila 1 dari 10 produksi gagal) menjadi 0 sampai 0,2; series Sorot naik dari 8% menjadi 50%. Suara terbanyak 3 dari sekitar 10 sehari per kunci. Pemakaian kuota teks belum terukur.
+- **"Posting harian" dan "Autopilot" berdiri sendiri** untuk Sorot dan Karin: akun yang postingnya mati tetap bisa menabung video. Autopilot lama yang tersimpan di akun mati tetap diam sampai pemilik menyalakannya sendiri.
+- **Seri bertanggal Lebaran**: rancangannya ada, mesinnya mulai dibuat di cabang, sakelar bawaan MATI.
+- **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, kejar 23, lepas 15, wadah 29, panduan 211. Layar dan simulasi sedang berjalan.
+- **Perlu pemilik**: kapan autopilot Sorot dan Karin dinyalakan. Di simulasi, tanpa itu stok habis sekitar 5 Jan (Sorot) dan 8 Jan (Karin).
+
+## 25 Des 2026 19.24 WIB — Penulis otomatis Karin diuji dengan Gemini asli: jalan, tapi BELUM layak
+- Run 51780641169 (dua naskah, tidak dikirim ke Telegram): selesai dengan 4 dan 6 panggilan walau server Gemini sering penuh. Tulang ceritanya bagus dan ada kejutannya.
+- **Belum layak tayang**: kejadian penting tidak kelihatan di gambar, banyak potongan ruangan kosong, beberapa barang salah, kalimatnya datar, satu judul membocorkan kejutan, dan ada tagar yang tidak pantas untuk akun keluarga. Penilainya memberi 9-10, jadi belum menyaring apa pun.
+- **Akibat untuk peta**: autopilot Karin jangan dinyalakan sebelum putaran mutu ini lolos uji ulang. Rencana tayang 1 Jan tetap bisa dengan episode buatan tangan yang diterima pemilik.
+- Perbaikan mulai dikerjakan di `kerja/penulis`; uji ulang dengan Gemini sesudah kuota reset.

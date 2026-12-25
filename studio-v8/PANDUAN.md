@@ -34,6 +34,7 @@ Tiga akun, masing-masing punya jam sendiri. Ini jam bawaan; bisa kamu ganti di �
 - Satu akun menayangkan satu video per hari, diambil dari “Siap tayang” paling atas.
 - Video yang dibuat hari ini biasanya tayang di hari lain. Jadi selalu ada tabungan.
 - Akun yang sakelarnya belum dinyalakan tidak membuat dan tidak menayangkan apa pun.
+- 🔜 Video bertanda 🎭 Satir cerita ikut tayang di Setengah Sadar, bergiliran dengan Satir biasa. Video ini selalu menunggu kamu terima dulu, dan belum punya tombol 🔁. Perbaikannya ditulis di chat Claude.
 
 **Isi studio:** menu bawah ada “Buat”, “Antrean”, dan “Setelan”. Di “Antrean” ada empat bagian: “Proses” (sedang dibuat), “Menunggu” (butuh keputusanmu), “Siap tayang” (tinggal menunggu giliran), “Terposting” (sudah tayang).
 
@@ -101,8 +102,10 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 
 ### Sorot Misteri dan Pojok Bersuara
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
-- “Akun aktif”: menayangkan satu video tiap hari.
-- “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”. Baru bisa dinyalakan kalau “Akun aktif” menyala.
+- 🔜 “Posting harian” (di versi lama tertulis Akun aktif): menayangkan satu video tiap hari.
+- “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”.
+- 🔜 “Kejar stok”: kalau stok masih di bawah “Target stok”, dibuat satu video tambahan, 4 jam sesudah jam membuat video. Paling banyak sekali sehari, dan tidak jalan kalau kuota Gemini habis. Bawaannya menyala, tapi hanya bekerja selama “🤖 Autopilot” menyala.
+- 🔜 “Posting harian” dan “🤖 Autopilot” berdiri sendiri. Kalau “Posting harian” mati dan “🤖 Autopilot” menyala, akun itu menabung video sampai “Target stok” tanpa menayangkannya. Di versi lama autopilot baru jalan kalau akunnya aktif.
 
 **Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
 
@@ -110,7 +113,8 @@ Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
 
 ### Mau berhenti dulu
 - **Berhenti membuat, stok tetap tayang:** matikan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
-- **Berhenti total satu akun:** matikan “🤖 Autopilot” dan “Akun aktif”. Untuk Setengah Sadar: matikan “Posting harian”, “Produksi otomatis”, dan “🤖 Autopilot”.
+- 🔜 **Berhenti menayangkan, stok tetap dibuat:** matikan “Posting harian” saja.
+- **Berhenti total satu akun:** matikan “Posting harian” dan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
 - **Satu video saja:** tekan “✋ Tahan” pada video itu.
 
 Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
@@ -118,7 +122,7 @@ Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
 ### Cerita bersambung Sorot Misteri 🔜
 “Porsi series (cerita bersambung 3 bagian)” mengatur seberapa sering cerita tiga bagian. Series baru tayang sesudah ketiga bagiannya jadi dan diterima, tiga malam berturut-turut. Tanda “⏳ menunggu bagian lain” berarti bagian itu sedang menunggu temannya. Biarkan saja.
 
-“Tambah cerita bila stok kurang” menambah satu cerita hari itu kalau stok terlalu tipis untuk memulai series. Bawaannya mati, karena memakai jatah lebih banyak.
+Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala menjaga cadangan itu.
 
 ---
 
@@ -137,7 +141,7 @@ Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
 | 🔜 “🤖 Produksi pagi tadi terhenti, disusul sekarang” | Tadi pagi gagal mulai, sekarang dicoba lagi. |
 | 🔜 “⚠️ Pembuatan video berhenti tanpa kabar” | Satu video batal dibuat. Jadwal berikutnya tetap jalan. |
 | 🔜 “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
-| 🔜 “menambah satu cerita supaya stok cukup untuk memulai series” | Tambahan hari itu, sesuai setelanmu. |
+| 🔜 “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
 
 ### Butuh kamu
 | Pesan | Yang dilakukan |

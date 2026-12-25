@@ -22,6 +22,10 @@ const NADA = {
   /* Kakek: tidak sadar sedang bertanding; puas menepok, lalu bingung ditanya */
   puas: 'an old Indonesian grandfather, quietly triumphant over a tiny chore, short and satisfied, warm raspy voice, natural casual Indonesian',
   lugu: 'an old Indonesian grandfather, honestly puzzled by the question, complaining mildly, slow, warm raspy voice, comic, natural casual Indonesian',
+  /* Nenek: menelepon sambil berseru, mencari cucunya, lalu mengenali suaranya. Hangat, bukan bahan ejekan */
+  sahut: 'an old Indonesian grandmother on a bad phone line, cheerfully calling out louder to be heard, warm soft aged voice, comic, natural casual Indonesian',
+  cari: 'an old Indonesian grandmother, smiling but puzzled, looking around for someone, warm soft aged voice, short pauses, natural casual Indonesian',
+  haru: 'an old Indonesian grandmother, suddenly recognising a beloved voice, surprised then overjoyed, warm soft aged voice, natural casual Indonesian',
   igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow',
   /* anak-anak: kecil, polos, sungguh-sungguh; bukan suara kartun */
   komando: 'a small girl about five, bossy and dead serious, giving orders like a police chief, high light child voice, natural Indonesian',
