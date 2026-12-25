@@ -78,9 +78,17 @@ const PERBUATAN = [
   P('intip', 'mengintip', /\b(ngintip|mengintip|intip|ngumpet|sembunyi|bersembunyi)\b/, { g: ['intip', 'jongkok'], s: ['buka_kulkas'] }),
   P('tulis', 'menulis atau menggambar di kertas', /\b(nulis|menulis|ditulis|mencatat|nyatat|dicatat|menggambar|ngegambar)\b/, { g: ['tulis'], b: ['kertas', 'buku', 'buku_buka', 'buku_pr'] }),
   P('baca', 'membaca', /\b(baca|membaca|dibaca)\b/, { g: ['baca'], b: ['kertas', 'buku', 'buku_buka', 'koran', 'struk', 'rapor'] }),
+  P('taruh', 'menaruh barang kecil di atas bangku', /\b(naruh|menaruh|ditaruh|taruh)\b/, { s: ['taruh', 'tanam', 'umpet'], bidikan: 'taruh', perluBarang: 1, longgar: (v) => v.o.size > 0 && v.b.size > 0 }),
+  P('ambil', 'mengambil barang kecil dari atas bangku', /\b(ambil|diambil|ngambil|nyomot|dicomot|nyolong|dicolong)\b(?! (kesimpulan|untung|pusing))/, { s: ['ambil_barang', 'buka_kulkas', 'panggul_tangga'], g: ['ambil'], bidikan: 'ambil_barang', perluBarang: 1, longgar: (v) => v.o.size > 0 && v.b.size > 0 }),
+  P('tanam', 'menancapkan permen, uang, atau sayur ke bak tanaman', /\b(nanam|menanam|ditanam|tanam)\b/, { s: ['tanam', 'siram'], bidikan: 'tanam', tempat: ['halaman'], hanyaDi: ['halaman'] }),
+  P('siram', 'menyiram bak tanaman dengan gembor', /\b(nyiram|menyiram|disiram|nyiramin|siram)\b/, { s: ['siram'], bidikan: 'siram', tempat: ['halaman'] }),
+  P('bongkar', 'membongkar sofa sampai bantalnya beterbangan', /\b(bongkar|dibongkar|ngebongkar|membongkar)\b/, { s: ['bongkar_sofa', 'masuk'], g: ['ambil', 'cari'], bidikan: 'bongkar_sofa', tempat: ['ruangtamu'] }),
+  P('geledah', 'orang yang digeledah angkat tangan', /\b(geledah|digeledah|ngegeledah|menggeledah)\b/, { s: ['geledah'], g: ['cari', 'detektif'], bidikan: 'geledah' }),
+  P('pencet', 'menodongkan remot atau botol ke TV sambil dipencet', /\b(mencet|dipencet|pencet|mencetin)\b/, { s: ['pencet'], bidikan: 'pencet', tempat: ['ruangtamu'], hanyaDi: ['ruangtamu'] }),
+  P('tepuk_tv', 'orang dewasa menepuk-nepuk TV', /\b(ditepuk-tepuk|ditepuk|nepuk-nepuk|nepukin)\b/, { s: ['tepuk_tv'], g: ['tepuk'], bidikan: 'tepuk_tv', tempat: ['ruangtamu'], hanyaDi: ['ruangtamu'], dewasa: 1 }),
   P('geleng', 'menggeleng', /\b(geleng|menggeleng|geleng-geleng)\b/, { g: ['geleng'] }),
   P('angguk', 'mengangguk', /\b(angguk|ngangguk|mengangguk|manggut-manggut|manggut)\b/, { g: ['angguk'] }),
-  P('cari', 'mencari-cari', /\b(nyari-nyari|cari-cari|nyari|mencari|ngobrak-abrik|geledah|digeledah|ngecek|meriksa|memeriksa|diperiksa|selidik|menyelidiki|nyelidikin)\b/, { g: ['cari', 'detektif', 'intip', 'ambil', 'jongkok'], s: ['buka_kulkas', 'barang_dan'] }),
+  P('cari', 'mencari-cari', /\b(nyari-nyari|cari-cari|nyari|mencari|ngobrak-abrik|ngecek|meriksa|memeriksa|diperiksa|selidik|menyelidiki|nyelidikin)\b/, { g: ['cari', 'detektif', 'intip', 'ambil', 'jongkok'], s: ['buka_kulkas', 'barang_dan', 'geledah', 'bongkar_sofa', 'masuk'] }),
   P('tunjuk', 'menunjuk atau menuduh', /\b(nunjuk|menunjuk|ditunjuk|nuduh|menuduh|dituduh)\b/, { g: ['tunjuk'], s: ['tuduh', 'barang', 'barang_dan', 'kucing'] }),
   P('tepuk', 'bertepuk tangan', /\b(tepuk tangan)\b/, { g: ['tepuk'] }),
   P('garuk', 'menggaruk kepala', /\b(garuk|garuk-garuk|menggaruk|ngegaruk)\b/, { g: ['garuk'] }),
@@ -93,7 +101,7 @@ const PERBUATAN = [
 ];
 const PER = Object.fromEntries(PERBUATAN.map((x) => [x.id, x]));
 /** perbuatan yang belum ada gambarnya sama sekali */
-const TAK_BISA = /\b(lempar\w*|melempar\w*|ngelempar\w*|dilempar\w*|nendang|menendang|ditendang|berenang|renang|nyelam|menyelam|gulung|menggulung|digulung|dilipat|melipat|ngelipat|nyetrika|menyetrika|disetrika|motong\w*|memotong\w*|dipotong|ngupas|mengupas|nyiram|menyiram|disiram|keramas|ngecat|mengecat|gali|menggali|nanam|menanam|jahit|menjahit|nyetir|menyetir|bonceng|dibonceng|ngebut|gelantungan|bergelantungan|terbang|melayang|meledak|kebakaran|banjir|tenggelam|merayap|merangkak|guling-guling|berguling|berguling-guling|jungkir balik|salto|tersedak|keselek|nyembur|menyembur|muntah|bersin|menyala-nyala|meleleh)\b/;
+const TAK_BISA = /\b(lempar\w*|melempar\w*|ngelempar\w*|dilempar\w*|nendang|menendang|ditendang|berenang|renang|nyelam|menyelam|gulung|menggulung|digulung|dilipat|melipat|ngelipat|nyetrika|menyetrika|disetrika|motong\w*|memotong\w*|dipotong|ngupas|mengupas|keramas|ngecat|mengecat|gali|menggali|jahit|menjahit|nyetir|menyetir|bonceng|dibonceng|ngebut|gelantungan|bergelantungan|terbang|melayang|meledak|kebakaran|banjir|tenggelam|merayap|merangkak|guling-guling|berguling|berguling-guling|jungkir balik|salto|tersedak|keselek|nyembur|menyembur|muntah|bersin|menyala-nyala|meleleh)\b/;
 
 // ------------------------------------------------------------------ keadaan yang berlanjut
 /** kalimat -> [{ cuaca, keadaan }] per kalimat: hujan yang sudah turun tetap turun di gambar berikutnya sampai ceritanya bilang berhenti atau hari berganti */
