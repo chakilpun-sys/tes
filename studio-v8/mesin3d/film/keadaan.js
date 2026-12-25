@@ -10,6 +10,7 @@ import * as T from 'three';
 import { acak, cm, kain, kilap, tekstur, alat, V } from './bahan.js';
 import { buatBarang } from './gerak.js';
 import { KOSTUM } from './tamu.js';
+import { keadaanLebaran } from './keadaan-lebaran.js';
 
 /** titik tiap tempat. gantung: lampu; lilin/serak: [x, z, tinggi pencarian alas]; bocor: [x, z, tinggi plafon]; tikar: [x, z, skala]; tali: [x0,y0,z0,x1,y1,z1]; tiang, janur, lomba: [x, z] */
 const TITIK = {
@@ -112,6 +113,7 @@ export const KEADAAN = {
     hidup(A) { const { t, h } = A; h.tali.forEach(({ g, bedaFase }) => { g.position.z = Math.sin(t * 1.7 + bedaFase * 2) * 0.012; g.position.y = Math.sin(t * 2.3 + bedaFase) * 0.006; }); if (h.tiang) h.tiang.gerak(t); h.krupuk.forEach((g, i) => { g.rotation.z = Math.sin(t * 2.1 + i * 1.7) * 0.05; g.rotation.x = Math.sin(t * 1.6 + i) * 0.03; }); }
   }
 };
+Object.assign(KEADAAN, keadaanLebaran({ ubah, ubahWarna, alas, taruh, lampuNyala, tepi, KEADAAN })); // puasa, lebaran
 export const NAMA_KEADAAN = Object.keys(KEADAAN), KURSI_TIKAR = KURSI.length;
 /** keadaan yang punya isi di tempat itu (untuk penguji dan BACA.md) */
 export const adaDi = (nama, tempat) => { const q = TITIK[tempat] || {}, k = { lampu: 'gantung', bocor: 'bocor', berantakan: 'serak', arisan: 'tikar', tujuhbelasan: 'tali' }[nama]; return !k || !!q[k]; };
@@ -124,6 +126,6 @@ export function sebelum(R, a, t) { pulihkan(); if (R.kd) Object.values(R.kd).for
 export function terapkan(R, a, t) {
   if (!a.keadaan) return; const u = t - a.mulai; R.kd = R.kd || {}; for (const { o, D, T: T0 } of isian(a)) {
     const A = { R, T: T0, o, a, t, u: u - (o.mulai || 0), m: !!a.malam }; if (!berlaku(o, u)) { if (D.sebelumMulai && u < (o.mulai || 0)) D.sebelumMulai(A); continue; } if (o.nama === 'mati_lampu') lampuKeadaan(R).g.visible = true;
-    if (D.buat) { const { mulai, selesai, nyala, ...isi } = o, k = JSON.stringify(isi) + (a.tanpaMeja ? ':tm' : ''); let q = R.kd[k]; if (!q) { const G = new T.Group(); G.userData.keadaan = 1; q = R.kd[k] = { G, K: alat(G) }; R.set.add(G); q.h = D.buat({ ...A, G, K: q.K }); } q.G.visible = true; A.G = q.G; A.K = q.K; A.h = q.h; } if (D.hidup) D.hidup(A);
+    if (D.buat) { const { mulai, selesai, nyala, ...isi } = o, k = JSON.stringify(isi) + (a.tanpaMeja ? ':tm' : '') + ((a.lakon || []).some((L) => L.tikar) ? ':tk' : ''); let q = R.kd[k]; if (!q) { const G = new T.Group(); G.userData.keadaan = 1; q = R.kd[k] = { G, K: alat(G) }; R.set.add(G); q.h = D.buat({ ...A, G, K: q.K }); } q.G.visible = true; A.G = q.G; A.K = q.K; A.h = q.h; } if (D.hidup) D.hidup(A);
   }
 }
