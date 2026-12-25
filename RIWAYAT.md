@@ -1152,3 +1152,7 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Berita Natal cepat basi**: perlu ditekan ⭐ oleh pemilik supaya tayang hari ini, karena antrean berita mendahulukan yang lebih lama.
 - **v8.21.0 digabung ke `main`** (5af3c63), sesudah Satir selesai diperiksa.
 - **Produksi kipas** dimulai (run 51700123107, job `film-kipas-1`, dari cabang kerja, kunci Karin).
+- **Worker v8.21.0 terpasang** (Workers Builds sukses 08.3x).
+- **Pemeriksa perabot digabung ke cabang kerja** (`mesin3d/film/tembus-perabot.js`, `padat.js`, `alat/periksa-perabot.js`): orang/barang terhadap perabot, lantai, orang lain; kamera di dalam benda; tokoh tidak kelihatan; aturan kamera anak. Render film berhenti sendiri untuk temuan parah. Diulang sendiri sesudah digabung: kipas 0 gagal, sandal 4 gagal, 6-8 dtk per naskah.
+  - Temuan di dua video lama (tidak menghalangi, tidak diubah): Kue Ibu, pintu kulkas mengayun lewat badan dan muka Ibu 0,3-0,5 dtk di 3 potongan (paling jelas potongan 42); Sandal, tiga permen terkubur di lantai (potongan 13) dan kucing yang tidak pernah kelihatan (26). Kue Ibu sudah diterima apa adanya oleh pemilik ("sudah direvisi, jadi biarin aja"). Menunggu pemilik: dirender ulang atau dibiarkan (tanpa jatah suara bila rekamannya masih tersimpan).
+  - Cacat mesin lama: barang `letak` dengan `masuk` muncul 1 bingkai di [0,0]; ujung jari kaki masuk lantai 3-5 cm saat jalan. Dibetulkan bersama penggabungan tempat baru.
