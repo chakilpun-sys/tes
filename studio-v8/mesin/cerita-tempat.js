@@ -58,7 +58,7 @@
   // ------------------------------------------------------------ kamar: kasur
   TP.kamar = {
     dalam: true, tokoh: { x: 420 }, duduk: { x: 300, y: 1268, kaki: 'selimut' }, rebah: { x: 612, y: 1236 },
-    titik: { meja_kecil: { x: 955, y: 1182, lebar: 230, maks: 2, s: 0.85, tx: 700 }, laci: { x: 955, y: 1330, lebar: 190, maks: 3, s: 0.72, tx: 700 }, kasur: { x: 620, y: 1220, lebar: 330, maks: 3, depan: true, tx: 420 }, lantai: { x: 700, y: 1650, lebar: 620, maks: 5, depan: true, tx: 420 }, dinding: { x: 420, y: 760, lebar: 150, maks: 1, tx: 420 } },
+    titik: { meja_kecil: { x: 955, y: 1182, lebar: 230, maks: 2, s: 0.85, tx: 650 }, laci: { x: 955, y: 1322, lebar: 170, maks: 5, s: 0.8, tx: 650, sesak: true }, kasur: { x: 620, y: 1220, lebar: 330, maks: 3, depan: true, tx: 420 }, lantai: { x: 700, y: 1650, lebar: 620, maks: 5, depan: true, tx: 420 }, dinding: { x: 420, y: 760, lebar: 150, maks: 1, tx: 420 } },
     wadah: { laci: { x: 955, y: 1260 } },
     latar(c, q) {
       dinding(c, KAMAR, '#EFE8F7'); plint(c, '#C9BBDD'); lantai(c, '#D8B48C', '#C49E74', 1490); jendela(c, q, 690, 440, 270, 270, '#8FB8E8');
@@ -127,7 +127,7 @@
   // ------------------------------------------------------------ dapur
   TP.dapur = {
     dalam: true, tokoh: { x: 400 },
-    titik: { kulkas: { x: 800, y: 1150, lebar: 270, maks: 6, s: 0.8, baris: 3, naik: 190, tx: 420 }, kompor: { x: 150, y: 1168, lebar: 220, maks: 1, s: 0.95, tx: 400 }, meja: { x: 60, y: 1190, lebar: 180, maks: 2, s: 0.9, tx: 400 }, laci: { x: 150, y: 1360, lebar: 200, maks: 4, s: 0.75, tx: 400 }, lantai: { x: 560, y: 1660, lebar: 760, maks: 6, depan: true, tx: 400 } },
+    titik: { kulkas: { x: 800, y: 1150, lebar: 270, maks: 6, s: 0.8, baris: 3, naik: 190, tx: 420 }, kompor: { x: 150, y: 1168, lebar: 220, maks: 1, s: 0.95, tx: 400 }, meja: { x: 60, y: 1190, lebar: 180, maks: 2, s: 0.9, tx: 400 }, laci: { x: 150, y: 1352, lebar: 180, maks: 5, s: 0.8, tx: 400, sesak: true }, lantai: { x: 560, y: 1660, lebar: 760, maks: 6, depan: true, tx: 400 } },
     wadah: { kulkas: { x: 800, y: 1040 }, laci: { x: 150, y: 1290 } },
     latar(c, q) {
       dinding(c, '#FBF1DC'); c.save(); c.beginPath(); c.rect(X0, 720, LB, 480); c.clip(); for (let y = 720; y < 1200; y += 80) for (let x = X0; x < X1; x += 80) R(c, x + 2, y + 2, 76, 76, 4, ((x + 300) / 80 + (y - 720) / 80) % 2 ? '#CDE8DF' : '#DDF1EA'); c.restore(); lantai(c, '#E3D9CB', '#CDBFAC', 1490);
@@ -216,8 +216,8 @@
   };
   // ------------------------------------------------------------ antrean: petugas di kanan, orang-orang berbaris ke kiri
   TP.antrean = {
-    tokoh: { x: 186 }, orang: { x: 948, y: 1560, s: 0.95, meja: true }, antre: { x: 706, jarak: 108, s: 0.86 },
-    titik: { meja: { x: 860, y: 1186, lebar: 160, maks: 1, tx: 186, depan: true }, lantai: { x: 420, y: 1670, lebar: 560, maks: 4, depan: true, tx: 186 } },
+    tokoh: { x: 214 }, orang: { x: 948, y: 1560, s: 0.95, meja: true }, antre: { x: 720, jarak: 104, s: 0.86 },
+    titik: { meja: { x: 860, y: 1186, lebar: 160, maks: 1, tx: 214, depan: true }, lantai: { x: 420, y: 1670, lebar: 560, maks: 4, depan: true, tx: 214 } },
     latar(c, q) {
       dinding(c, '#E4EDF3'); lantai(c, '#DDE4E9', '#C2CCD4', 1490); R(c, X0, 280, LB, 116, 0, '#2F6FED'); R(c, X0, 396, LB, 14, 0, '#FFC93C'); muat(c, q.nama || 'KASIR 1', 700, 340, 600, 80, '#fff'); for (let x = X0; x < X1; x += 260) R(c, x + 20, 480, 200, 300, 10, '#D3E0E8'); R(c, X0, 1000, LB, 14, 0, '#C2D2DC');
     },

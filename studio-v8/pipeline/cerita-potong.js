@@ -44,12 +44,12 @@ function suara(e, hujanSampai) {
   return SUARA[e.apa] ? [o(...SUARA[e.apa])] : [];
 }
 
-/** keadaan yang terbawa sesudah satu gambar: barang di tempatnya, yang dipegang, yang dipakai */
+/** keadaan yang terbawa sesudah satu gambar: barang di tempatnya, yang dipegang, yang dipakai (barang yang berhamburan karena dicari dianggap sudah dirapikan) */
 function terbawa(awal, ev) {
   let barang = [], pegang = null, pakai = [], isi = [], tv = false; const ambil = (di, benda, n = Infinity) => { for (let i = barang.length - 1; i >= 0 && n > 0; i--) if (barang[i].di === di && (!benda || barang[i].benda === benda)) { barang.splice(i, 1); n--; } };
   for (const e of [...awal, ...ev]) {
     if (e.apa === 'muncul') for (let i = 0; i < (e.jumlah || 1); i++) barang.push({ benda: e.benda, di: e.di }); if (e.apa === 'numpuk') { const b = [e.benda].flat(); (e.ts || b).forEach((_, i) => (WADAH_TANGAN.includes(e.di) ? isi : barang).push({ benda: b[i % b.length], di: e.di })); }
-    if (e.apa === 'cari') barang.push({ benda: 'kaos_kaki', di: 'lantai' }, { benda: 'buku', di: 'lantai' }); if (e.apa === 'hilang') ambil(e.di, e.benda, e.jumlah); if (e.apa === 'pegang') { if (e.dari) ambil(e.dari, e.benda, 1); pegang = e.benda; isi = []; } if (e.apa === 'lepas') { if (pegang && e.ke) barang.push({ benda: pegang, di: e.ke }); pegang = null; isi = []; }
+    if (e.apa === 'hilang') ambil(e.di, e.benda, e.jumlah); if (e.apa === 'pegang') { if (e.dari) ambil(e.dari, e.benda, 1); pegang = e.benda; isi = []; } if (e.apa === 'lepas') { if (pegang && e.ke) barang.push({ benda: pegang, di: e.ke }); pegang = null; isi = []; }
     if (e.apa === 'pakai') pakai = [...pakai.filter((x) => x !== e.benda), e.benda]; if (e.apa === 'copot') pakai = pakai.filter((x) => x !== e.benda); if (['buka', 'tutup'].includes(e.apa) && e.apa_yang === 'tv') tv = e.apa === 'buka';
   }
   return { barang, tv, tangan: [...(pegang ? [{ apa: 'pegang', benda: pegang }] : []), ...isi.map((b) => ({ apa: 'numpuk', ...b })), ...pakai.map((b) => ({ apa: 'pakai', benda: b }))] };
