@@ -102,8 +102,9 @@ async function urlAset(env, a) {
   const r = await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
   return r.headers.get('location');
 }
-async function hapusAset(env, a) { if (!a || !a.id) return; try { await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { method: 'DELETE' }); } catch (e) { /* abaikan */ } }
-async function hapusBerkas(env, aset) { for (const k of ['mp4', 'jpg', 'json']) await hapusAset(env, (aset || {})[k]); }
+async function hapusAset(env, a) { if (!a || !a.id) return true; try { return [204, 404].includes((await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { method: 'DELETE' })).status); } catch (e) { return false; } }
+/** true bila semua berkasnya sudah tidak ada */
+async function hapusBerkas(env, aset) { let ok = true; for (const k of ['mp4', 'jpg', 'json']) ok = (await hapusAset(env, (aset || {})[k])) && ok; return ok; }
 
 // ====================================================================== Telegram
 async function tg(env, metode, body) {
@@ -301,8 +302,9 @@ async function bersihGudang(env) {
   const idx = await indeks(env); const kini = Date.now(); let hapusFile = 0;
   for (const e of idx) {
     if (e.status !== 'terposting' || e.bersih || !e.terposting || kini - Date.parse(e.terposting) < 14 * 86400e3) continue;
+    if (hapusFile >= 12) break; // Cloudflare gratis: 50 permintaan keluar sekali jalan; sisanya malam berikutnya
     const v = await kvGet(env, 'video:' + e.id);
-    if (v && v.aset) { await hapusBerkas(env, v.aset); v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); hapusFile++; }
+    if (v && v.aset) { hapusFile++; if (!(await hapusBerkas(env, v.aset))) continue; /* GitHub menolak: dicoba lagi besok, jangan dicatat terhapus */ v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); }
     e.bersih = true;
   }
   const sisa = idx.filter((e) => !(e.status === 'dihapus' && e.dibuat && kini - Date.parse(e.dibuat) > 7 * 86400e3));
