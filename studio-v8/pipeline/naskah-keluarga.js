@@ -285,19 +285,20 @@ async function periksaMesin(bahan, r, log, render) {
 const ringkas = (M, n) => M.map((m) => `${m.no >= 0 ? `kalimat ${m.no + 1}: ` : ''}${m.m}`).join('; ').slice(0, n), bobot = (M) => M.reduce((a, m) => a + (m.no < 0 ? 3 : 1), 0);
 /** topik dari produksi -> ide lengkap: isi ide sudah menempel, id dari bank, atau ketikan pemilik */
 function bacaIde(topik, dipakai) {
-  if (topik.masalah && topik.tokoh && topik.pencerita) return { ...topik, id: topik.id || topik.ideId };
+  if (topik.masalah && topik.tokoh && topik.pencerita) return { ...topik, id: topik.id || topik.ideId, musim: topik.musimIde || '' };
   const b = K.IDE.concat(K.LAMA).find((x) => x.id === topik.ideId); if (b) return { ...b };
   const p = String(topik.ideId || '').split('~'), [m, kj] = String(topik.ringkas || '').split(/\s*Kejutan:\s*/); if (p.length === 3 && B.TOKOH[p[0]] && B.PENCERITA.includes(p[1])) return { id: topik.ideId, judul: topik.judul, tokoh: p[0], pencerita: p[1], tempat: B.rumahPencerita(p[1]).slice(0, 1), lain: [], masalah: rapi(m || topik.judul || p[2].replace(/-/g, ' ')), kejutan: rapi(kj), jenis: '' };
   const d = K.dariKetikan(rapi([topik.judul, topik.ringkas].filter(Boolean).join('. '), 600), dipakai); if (topik.ideId && !d.dariBank) d.id = topik.ideId; return d;
 }
 /** ide berikutnya untuk produksi: isinya ditempel ke topik supaya ikut tersimpan di riwayat pekerjaan */
-async function pilihTopik({ dipakai = [], tayang, log = console.log, buat } = {}) { const x = await K.pilihIde({ dipakai, tayang, log, buat }); return { ...x, ideId: x.id, judul: K.judulIde(x), ringkas: `${x.masalah}${x.kejutan ? ` Kejutan: ${x.kejutan}` : ''}` }; }
+async function pilihTopik({ dipakai = [], tayang, log = console.log, buat } = {}) { const x = await K.pilihIde({ dipakai, tayang, log, buat }); const { musim, ...isi } = x; return { ...isi, ...(musim ? { musimIde: musim } : {}) /* topik.musim dipakai jalur produksi untuk hal lain */, ideId: x.id, judul: K.judulIde(x), ringkas: `${x.masalah}${x.kejutan ? ` Kejutan: ${x.kejutan}` : ''}` }; }
 
 /** dipanggil produksi bila topik kosong. Ide yang terpilih ikut disimpan: pekerjaan yang diulang memakai ide yang sama, bukan ide acak baru */
-async function siapkanIde(prof, dipakai = [], log = console.log, alat = {}) {
+async function siapkanIde(prof, setelan = {}, log = console.log, alat = {}) {
   const jobId = String(alat.jobId || process.env.JOB_ID || '').replace(/[^\w-]/g, '_'), f = jobId ? path.join(alat.cache || path.join(AKAR, '.cache'), `keluarga-ide-${jobId}.json`) : '';
   if (f) try { const t = JSON.parse(fs.readFileSync(f, 'utf8')); if (t.ideId && t.masalah) { log(`ide yang tadi dipakai lagi: ${t.judul}`); return t; } } catch { /* belum ada */ }
-  const t = await pilihTopik({ dipakai, log, buat: alat.buat, tayang: alat.tayang }); if (f) try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(t)); } catch { /* tidak apa */ } return t;
+  let tayang = alat.tayang; if (!tayang) try { const j = setelan.jadwal || {}; tayang = require('./kalender-musim').perkiraanTayang({ jamPosting: j.jam, antre: j.antre }); } catch { /* kalender belum ada: tanpa musim */ }
+  const t = await pilihTopik({ dipakai: setelan.ideDipakai || [], log, buat: alat.buat, tayang }); if (f) try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(t)); } catch { /* tidak apa */ } return t;
 }
 
 const adaId = (id) => K.IDE.concat(K.LAMA).some((x) => x.id === id);

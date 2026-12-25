@@ -79,7 +79,7 @@ async function main() {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache; if (!topik.judul && hasil.topik) Object.assign(topik, hasil.topik);
         if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./sutradara-senter').sutradarai(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru
       } else {
-        if (cariIde) { Object.assign(topik, await (prof.penulis === 'keluarga' ? require('./naskah-keluarga').siapkanIde : require('./pilih-ide').pilihIde)(prof, setelan.ideDipakai || [], log)); }
+        if (cariIde) { Object.assign(topik, prof.penulis === 'keluarga' ? await require('./naskah-keluarga').siapkanIde(prof, setelan, log) : await require('./pilih-ide').pilihIde(prof, setelan.ideDipakai || [], log)); }
         else if (['senter', '3d'].includes(prof.nama) && !topik.ideId) topik.ideId = require('./pilih-ide').idDari(prof, topik.judul); // topik ketikan pemilik ikut dicatat supaya tidak terulang
         await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
         const { buatNaskah } = require('./naskah');
