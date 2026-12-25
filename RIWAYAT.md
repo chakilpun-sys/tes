@@ -1287,3 +1287,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Saat Satir cerita otomatis dinyalakan**: produksi pagi Satir di hari itu DIGANTI, bukan ditambah (kalau ditambah, stok menumpuk sampai 18 di simulasi).
 - **Worker dan pipeline harus dipasang ke `main` bersamaan**; kalau tidak, Satir cerita terpilih 19.00 lalu unggahannya ditolak.
 - **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, wadah 29, tanggal-tayang 43, panduan 205. Uji layar dan simulasi sedang berjalan.
+
+## 25 Des 2026 19.14 WIB — Episode 7 Karin diproduksi, Satir cerita tahap 1 digabung (cabang kerja)
+- **Episode 7 Karin** "Adik Nggak Kenal Neneknya Sendiri" (pencerita anting Nenek): 37 potongan dilihat, tembus 0, perabot 0 gagal. Sedang dirender (run 51782740691); suara Nenek dan kokok ayam belum didengar siapa pun.
+- **Satir cerita tahap 1**: 16 tempat, 82 barang, dan 28 kejadian umum, jadi cerita baru cukup dari naskah, tanpa kode khusus. Bank 35 ide dan 16 karangan contoh ada di repo privat (cabang kerja). Belum memakai suara asli. Catatan: contoh "antre" terlalu diam, diperbaiki di tahap 2.
+- **Tahap 2 (penulis otomatis Satir cerita) dimulai.** Tahap 3 (sambungan ke jadwal) nanti bawaannya MATI.
+- **Penulis Sorot Misteri**: cerita yang belum sempat dinilai karena server penuh sekarang ditulis begitu, benda yang diulang canggung dan kata kerja yang janggal diperiksa kode.
+- **Uji di pohon gabungan**: 24 berkas uji lolos; Satir harian sama persis dengan `main` (60 susunan dan bingkainya); satir-umum 10, mutu 15, penulis Sorot 36; mesin film 460 gambar 0 gagal, perabot 34 contoh buruk 0 lolos.
+- **Penyuntingan enam cerita stok Karin dimulai**, supaya kelemahan yang berulang masuk ke aturan penulis otomatis.
