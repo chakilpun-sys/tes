@@ -5,4 +5,5 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node ide.js` : pemilih ide.
 - `node awal.js` : layar pembuka (cepat, lambat, putus, macet); `layar.js` : seluruh menu studio.
 - `node series.mjs` : giliran solo/series Sorot Misteri, simpanan naskah series, penahanan, gagal dan revisi, Porsi series. `node musim-antrean.mjs` : antrean musiman ketiga akun.
+- `node jam-cerita.js` : jam dinding di gambar ikut jam yang disebut cerita.
 - `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.
