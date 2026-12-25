@@ -446,7 +446,7 @@ async function periksaKunci(env, s) {
   }
   const r = await gh(env, `/repos/${env.GH_REPO}`).catch(() => null), cara = `\nCara: https://github.com/${env.GH_REPO}/blob/main/studio-v8/PERAWATAN.md`;
   if (r && [401, 403].includes(r.status)) kabar.push('🔑 Kunci <b>GH_TOKEN</b> ditolak GitHub: studio tidak bisa membuat atau memposting video.' + cara);
-  else { const t = Date.parse((r && r.headers.get('github-authentication-token-expiration')) || ''), n = Math.ceil((t - Date.now()) / 86400e3); if ([14, 7, 3, 2, 1].includes(n)) kabar.push(`🔑 Kunci <b>GH_TOKEN</b> habis ${n} hari lagi. Sesudah itu studio berhenti total.${cara}`); }
+  for (const [nama, t, akibat] of [['GH_TOKEN', r && r.headers.get('github-authentication-token-expiration'), 'studio berhenti total'], ['GUDANG_TOKEN', await kvGet(env, 'gudangHabis'), 'video baru tidak bisa disimpan']]) { const n = Math.ceil((Date.parse(t || '') - Date.now()) / 86400e3); if ([14, 7, 3, 2, 1].includes(n)) kabar.push(`🔑 Kunci <b>${nama}</b> habis ${n} hari lagi. Sesudah itu ${akibat}.${cara}`); }
   if (kabar.length) await kirimPesan(env, '⚠️ <b>Perlu dibetulkan hari ini</b>\n' + kabar.join('\n\n'));
 }
 
@@ -518,7 +518,7 @@ async function terimaLapor(env, d) {
   const j = (await kvGet(env, 'job:' + d.job)) || { job: d.job, mulai: Date.now() };
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
   if (d.tahap === 'selesai' && d.video) {
-    j.video = d.video.id;
+    j.video = d.video.id; const th = (d.video.aset || {}).tokenHabis; if (th && th !== (await kvGet(env, 'gudangHabis'))) await kvPut(env, 'gudangHabis', th);
     const ada = await kvGet(env, 'video:' + d.video.id); // laporan yang sama dikirim ulang karena balasannya hilang: tombol yang sudah ditekan tidak dibatalkan
     if (ada && !['menunggu', 'uji_gaya'].includes(ada.status)) { await simpanVideo(env, ada); await kvPut(env, 'job:' + d.job, j, 7 * 86400); return { status: ada.status, alasan: '', stok: hitungStok(await semuaVideo(env), profilDari(ada)) }; }
     await simpanVideo(env, { ...d.video, status: d.video.profil && d.video.profil !== 'satir' ? 'uji_gaya' : 'menunggu' }); let alasan = '';
