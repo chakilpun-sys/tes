@@ -13,7 +13,7 @@ async function panggilWorker(cara, isi, kueri = '') {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(`Worker HTTP ${r.status}: ${j.galat || ''}`); return j;
 }
 /** Tiga kali percobaan; penyimpanan yang gagal menggagalkan job, supaya series tidak pernah tayang tanpa lanjutannya. */
-async function ulangi(f, log, jeda = 4000) { let g; for (let i = 0; i < 3; i++) { try { return await f(); } catch (e) { g = e; log('simpanan series: ' + e.message); if (i < 2) await tidur(jeda * (i + 1)); } } throw g; }
+async function ulangi(f, log, jeda = 4000) { let g; for (let i = 0; i < 3; i++) { try { return await f(); } catch (e) { g = e; log('simpanan series: ' + e.message); if (i < 2) await tidur(jeda * (i + 1)); } } throw Object.assign(new Error('Simpanan naskah series di Worker tidak bisa dihubungi. Produksi dihentikan supaya series tidak terputus.'), { sebab: g }); /* tanpa angka kode: pesanRamah mengira 500 dan 429 dari Gemini */ }
 
 /**
  * ops: { topik, setelan, tayang, benih, jobId, fCache, log, buat?, worker?, jeda? }
