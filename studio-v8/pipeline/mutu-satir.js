@@ -4,6 +4,7 @@
  *   perkiraan(naskah)        -> detik, dari laju suara Satir yang diukur (lihat LAJU)
  *   waktuKira(naskah)        -> { kata, kalimat, durasi } untuk menyusun film tanpa suara
  *   gerak(film, jejak)       -> [masalah] gambar yang diam: letak dan pose sama lebih dari dua kalimat, kalimat tanpa kejadian, ukuran gambar tidak berganti
+ *   masukAkal(naskah, film, jejak) -> { mutu, ringan } barang terbawa atau dobel tanpa sebab, tidur sambil berdiri, barang disebut tetapi tidak kelihatan
  *   penutup(teks)            -> jenis kalimat menggantung ("besok", "ulang", "yaudah", ...)
  *   angkaUcap(teks)          -> jumlah uang yang disebut kalimat, untuk dicocokkan dengan angka di layar
  *   tulisan(naskah, ops)     -> { wajib, mutu } kalimat, durasi, penutup, larangan isi
@@ -94,9 +95,31 @@ function gerak(film, jejak) {
   const P = [...perubahan(film), film.durasi], kalDi = (t) => Math.max(0, film.kalimat.findIndex((k) => t < k.selesai + 0.2)) + 1; for (let i = 1; i < P.length; i++) if (P[i] - P[i - 1] > LAMA_SAMA) m.push(`detik ${Math.round(P[i - 1])} sampai ${Math.round(P[i])} (kalimat ${kalDi(P[i - 1] + 0.3)} sampai ${kalDi(P[i] - 0.3)}) ukuran gambar dan tempatnya tidak berganti: pindah tempat atau buang kejadian yang memaksa gambar lebar`);
   return m;
 }
+// ---------------------------------------------------------------- masuk akal: gambar tidak boleh membantah kalimatnya
+const DIBAWA = new Set(['hp', 'kunci', 'dompet', 'amplop', 'payung', 'payung_buka', 'kresek', 'paket', 'kertas', 'kotak_sepatu', 'uang']), TOKO = ['minimarket', 'kasir', 'toko', 'minimarket_depan'], BAJU = ['kaos', 'kaos_kuning', 'kaos_hitam', 'kemeja', 'jaket', 'celana'];
+/** barang yang dianggap sama waktu mencari "disebut tetapi tidak kelihatan" */
+const SEPADAN = { mi: ['mangkuk_mi'], mangkuk_mi: ['mi'], telur: ['nasi_telur'], nasi: ['nasi_piring', 'nasi_telur'], nasi_piring: ['nasi', 'nasi_telur', 'piring'], payung: ['payung_buka'], gelas: ['kopi', 'es_teh', 'es_buah'], uang: ['dompet', 'amplop', 'celengan'], jam_weker: ['hp', 'jam'], kotak_sepatu: ['sepatu'], sepatu: ['kotak_sepatu'], soto: ['mangkuk_mi'], kardus: ['paket'], paket: ['kardus'], ...Object.fromEntries(BAJU.map((b) => [b, BAJU])) };
+const MAKANAN = new Set(['nasi_piring', 'sambal', 'es_teh', 'telur', 'gorengan', 'sate', 'rendang', 'nasi', 'kerupuk', 'nasi_telur', 'soto', 'mangkuk_mi', 'es_buah', 'kolak', 'martabak', 'apel', 'kopi']), BAWAH = ['lantai', 'jalan', 'halaman'];
+function masukAkal(naskah, film, jejak) {
+  const mutu = [], ringan = [], { barangDi } = require('./gambar-satir'), TU = require('./render').muatMesin().TEMPAT_UMUM, pegang = (L) => L.reduce((a, e) => (e.apa === 'pegang' ? e.benda : e.apa === 'lepas' ? '' : a), ''), nama = (b) => String(b).replace(/_/g, ' ');
+  film.adegan.forEach((ad, gi) => {
+    const d = ad.data, lalu = film.adegan[gi - 1]; if (d.ulang) return; const ks = ad.kalimat, no = ks[0] + 1, tulis = ks.flatMap((i) => [...(naskah.kalimat[i].awal || []), ...(naskah.kalimat[i].kejadian || []).filter((e) => e.saat === 'awal')]), sebut = new Set(ks.flatMap((i) => barangDi(naskah.kalimat[i].teks).flatMap((x) => [x.benda, ...(SEPADAN[x.benda] || [])])));
+    if (lalu && lalu.data.tempat !== d.tempat) { const b = pegang([...lalu.data.awal, ...lalu.data.ev]); if (b && pegang(d.awal) === b && !tulis.some((e) => e.apa === 'pegang') && !d.ev.some((e) => e.apa === 'lepas') && !DIBAWA.has(b) && !sebut.has(b) && !(['keranjang', 'piring'].includes(b) && TOKO.includes(d.tempat))) mutu.push(`kalimat ${no}: ${nama(b)} masih dipegang sampai ke ${nama(d.tempat)} padahal tidak disebut: lepas dulu`); }
+    const ada = d.awal.filter((e) => e.apa === 'muncul').map((e) => ({ ...e })); for (const e of tulis) if (e.apa === 'muncul') { const j = ada.map((x) => x.benda === e.benda && x.di === e.di).lastIndexOf(true); if (j >= 0) ada.splice(j, 1); }
+    for (const i of ks) for (const e of [...(naskah.kalimat[i].awal || []), ...(naskah.kalimat[i].kejadian || [])]) if (['muncul', 'numpuk', 'lepas'].includes(e.apa) && BAWAH.includes(e.di || e.ke)) { const b = [e.benda].flat().find((x) => MAKANAN.has(x)); if (b && !/jatuh|tumpah|kucing|lantai|piknik|lesehan/.test(kecil(naskah.kalimat[i].teks))) mutu.push(`kalimat ${i + 1}: makanan (${nama(b)}) ditaruh di ${e.di || e.ke}: pindahkan ke meja`); }
+    for (const e of tulis) { if (e.apa === 'hilang') { for (let j = ada.length - 1; j >= 0; j--) if (ada[j].di === e.di && (!e.benda || ada[j].benda === e.benda)) ada.splice(j, 1); } const x = e.apa === 'muncul' && ada.find((y) => y.benda === e.benda); if (x) mutu.push(`kalimat ${no}: ada dua ${nama(e.benda)}, satu di ${x.di} dari gambar sebelumnya`); }
+    const isi = new Set([...(d.isi || []), ...[...d.awal, ...d.ev].flatMap((e) => [e.benda, e.bawa, e.apa === 'hp' ? 'hp' : '', e.apa === 'jam' ? 'jam' : '', e.apa === 'angka' ? 'uang' : '']).flat().filter(Boolean)]);
+    const ucap = kecil([...d.awal, ...d.ev].map((e) => e.teks || '').join(' ')); for (const i of ks) {
+      const teks = kecil(naskah.kalimat[i].teks), J = jejak.filter((j) => j.kal === i), akhir = J.slice(Math.floor(J.length * 0.7)), tidur = d.ev.some((e) => e.apa === 'tanda' && e.jenis === 'zzz' && !e.di && e.t >= film.kalimat[i].mulai - 0.1 && e.t < film.kalimat[i].selesai + 0.1) || /(^| )(ketiduran|tertidur)( |$)/.test(teks);
+      if (tidur && akhir.length && akhir.every((j) => /\|berdiri\|/.test(j.sikap))) mutu.push(`kalimat ${i + 1}: kamu tidur sambil berdiri: beri sikap ${TU[d.tempat].rebah ? 'tidur' : 'duduk'}`);
+      for (const b of barangDi(naskah.kalimat[i].teks)) if (![b.benda, ...(SEPADAN[b.benda] || [])].some((x) => isi.has(x)) && !ucap.includes(b.saat) && !(b.benda === 'kursi' && (TU[d.tempat].duduk || d.tempat === 'lemari')) && !(b.benda === 'bantal' && TU[d.tempat].rebah) && !(b.benda === 'laptop' && d.tempat === 'meja') && !new RegExp(`(nggak|tanpa|bukan|belum) ([a-z]+ )?${b.saat}`).test(teks)) ringan.push(`kalimat ${i + 1}: ${b.benda} disebut ("${b.saat}") tetapi tidak kelihatan`);
+    }
+  });
+  return { mutu, ringan };
+}
 /** Semua pemeriksa kode untuk satu naskah lengkap (dengan kejadian). */
 function semua(naskah, ops = {}) {
   const CS = require('./cerita-satir'), P = require('./cerita-potong'), rusak = P.masalah(naskah), t = tulisan(naskah, ops); if (rusak.length) return { ...t, wajib: [...t.wajib, ...rusak], ringan: [], film: null };
-  const film = CS.susun(naskah, waktuKira(naskah), { id: 'periksa' }), g = require('./cerita-gambar').periksaGambar(film); return { ...t, wajib: [...t.wajib, ...g.wajib], mutu: [...t.mutu, ...gerak(film, g.jejak)], ringan: g.ringan, film };
+  const film = CS.susun(naskah, waktuKira(naskah), { id: 'periksa' }), g = require('./cerita-gambar').periksaGambar(film), a = masukAkal(naskah, film, g.jejak); return { ...t, wajib: [...t.wajib, ...g.wajib], mutu: [...t.mutu, ...gerak(film, g.jejak), ...a.mutu], ringan: [...a.ringan, ...g.ringan], film };
 }
-module.exports = { LAJU, SASARAN, suku, waktuKira, perkiraan, penutup, periksaPenutup, angkaUcap, tulisan, perubahan, gerak, semua, larangan, SAMBUNG };
+module.exports = { LAJU, SASARAN, suku, waktuKira, perkiraan, penutup, periksaPenutup, angkaUcap, tulisan, perubahan, gerak, masukAkal, semua, larangan, SAMBUNG };

@@ -55,6 +55,10 @@ function terbawa(awal, ev) {
   return { barang, tv, tangan: [...(pegang ? [{ apa: 'pegang', benda: pegang }] : []), ...isi.map((b) => ({ apa: 'numpuk', ...b })), ...pakai.map((b) => ({ apa: 'pakai', benda: b }))] };
 }
 
+/** muka dan sikap di awal gambar berikutnya: yang tadi sedih atau kesal tidak mendadak tertawa hanya karena pindah gambar; di tempat yang sama, yang duduk tetap duduk */
+const SISA_MUKA = { kesal: 'kesal', sedih: 'sedih', tepuk_jidat: 'sedih', lelah: 'lelah', nahan: 'lelah', panik: 'biasa', kaget: 'biasa', bengong: 'biasa', bingung: 'biasa', mikir: 'biasa', malu: 'biasa', biasa: 'biasa' };
+function sisaTokoh(adegan) { let muka = '', sikap = 'berdiri'; for (const e of [...adegan.data.awal, ...adegan.data.ev]) { if (e.apa === 'gaya') muka = e.jadi; if (e.apa === 'jalan') sikap = 'berdiri'; if (e.apa === 'sikap') sikap = e.jadi === 'bangun' ? 'duduk' : e.jadi; } return { muka: SISA_MUKA[muka] || '', sikap }; }
+
 function susun(naskah, waktu, opsi = {}) {
   const ks = naskah.kalimat, kal = waktu.kalimat, kataK = ks.map((_, i) => waktu.kata.filter((w) => w.kalimat === i)), lerp = (a, b, t) => a + (b - a) * t;
   const saat = (i, p) => { if (p === 'akhir') return kal[i].selesai - 0.12; if (!p) return kal[i].mulai; const kt = ks[i].teks.split(/\s+/), j = letak(kt, p), w = kataK[i][j]; return w ? w.mulai : lerp(kal[i].mulai, kal[i].selesai, Math.max(0, j) / kt.length); };
@@ -62,7 +66,7 @@ function susun(naskah, waktu, opsi = {}) {
   const grup = []; let wk = 'siang'; ks.forEach((k, i) => { const z = grup[grup.length - 1]; if (k.waktu) wk = k.waktu; const penutup = naskah.loop && i && i === ks.length - 1; if (z && z.tempat === k.tempat && z.waktu === wk && !k.baru && !penutup) z.kalimat.push(i); else grup.push({ tempat: k.tempat, waktu: wk, nama: k.nama, isi: k.isi, kalimat: [i] }); for (const e of k.kejadian || []) if (e.apa === 'waktu') wk = e.jadi; });
   const ingat = {}, kunci = (g) => g.tempat + '|' + (g.nama || ''); let tangan = [], dasar = null; // dua kasir di toko yang sama punya mejanya sendiri
   const adaSebelah = ks.some((k) => [...(k.awal || []), ...(k.kejadian || [])].some((e) => e.apa === 'antre' && e.baris));
-  const adegan = grup.map((g, gi) => {
+  const adegan = []; grup.forEach((g, gi) => {
     const a = g.kalimat[0], mulai = gi ? bulat((kal[a - 1].selesai + kal[a].mulai) / 2) : 0, b = grup[gi + 1], selesai = b ? bulat((kal[b.kalimat[0] - 1].selesai + kal[b.kalimat[0]].mulai) / 2) : durasi, tutup = !!(naskah.loop && gi && gi === grup.length - 1), lalu = grup[gi - 1];
     let awal, ev = [];
     if (tutup) awal = dasar.awal; else {
@@ -70,10 +74,11 @@ function susun(naskah, waktu, opsi = {}) {
       g.kalimat.forEach((i) => (ks[i].kejadian || []).forEach((e) => { if (e.saat === 'awal') return; const { saat: p, ...x } = e, ts = Array.isArray(p) ? p.map((q) => bulat(saat(i, q))) : null; let t = ts ? ts[0] : saat(i, p); if (!i && ['papan', 'angka', 'jam', 'hp', 'bilang'].includes(e.apa)) t = Math.max(t, hookSelesai + 0.12); ev.push({ t: bulat(Math.max(t, mulai + 0.05)), ...x, ...(ts ? { ts } : {}) }); }));
       ev = ev.map((e, i) => [e, i]).sort((x, y) => x[0].t - y[0].t || x[1] - y[1]).map((x) => x[0]);
     }
+    if (gi && !tutup) { const s = sisaTokoh(adegan[gi - 1]); if (s.muka && !awal.some((e) => e.apa === 'gaya')) awal = [...awal, { apa: 'gaya', jadi: s.muka }]; if (s.sikap !== 'berdiri' && lalu.tempat === g.tempat && (lalu.nama || '') === (g.nama || '') && !awal.some((e) => ['sikap', 'jalan'].includes(e.apa))) awal = [...awal, { apa: 'sikap', jadi: s.sikap }]; }
     if (!gi) dasar = { awal }; const z = terbawa(awal, ev); ingat[kunci(g)] = z; tangan = z.tangan;
     const pindah = gi > 0 && (lalu.tempat !== g.tempat || (g.nama && g.nama !== lalu.nama)), diam = (t) => g.kalimat.find((i) => ks[i].diam && t > kal[i].mulai - 0.2 && t < kal[i].selesai + 0.4);
     if (!tutup) for (const e of ev) for (const s of suara(e, selesai)) if (diam(s.t) == null || ['dering', 'notif', 'jatuh_keranjang'].includes(s.jenis)) sfx.push(s); if (gi) sfx.push({ t: mulai - 0.21, jenis: 'whoosh', vol: 0.8 });
-    return { templat: 'cerita_umum', mulai, selesai, kamera: 'statis', transisi: 'pindah', kalimat: g.kalimat, data: { tempat: g.tempat, waktu: g.waktu, ...(g.nama ? { nama: g.nama } : {}), ...(g.isi ? { isi: g.isi } : {}), ...(pindah ? { masuk: true } : {}), awal, ev, kal: g.kalimat.map((i) => [bulat(kal[i].mulai), bulat(kal[i].selesai), ks[i].diam ? 1 : 0]), ...(gi ? {} : { panelMulai: bulat(hookSelesai) }), ...(tutup ? { ulang: durasi } : {}) } };
+    adegan.push({ templat: 'cerita_umum', mulai, selesai, kamera: 'statis', transisi: 'pindah', kalimat: g.kalimat, data: { tempat: g.tempat, waktu: g.waktu, ...(g.nama ? { nama: g.nama } : {}), ...(g.isi ? { isi: g.isi } : {}), ...(pindah ? { masuk: true } : {}), awal, ev, kal: g.kalimat.map((i) => [bulat(kal[i].mulai), bulat(kal[i].selesai), ks[i].diam ? 1 : 0]), ...(gi ? {} : { panelMulai: bulat(hookSelesai) }), ...(tutup ? { ulang: durasi } : {}) } });
   });
   if (naskah.loop) { const a = adegan[adegan.length - 1].data; a.waktu = adegan[0].data.waktu; a.nama = adegan[0].data.nama; a.isi = adegan[0].data.isi; if (adegan[0].data.awal.some((e) => e.apa === 'pikir')) sfx.push({ t: durasi - 0.5, jenis: 'pop', vol: 0.4 }); }
   const diam = []; ks.forEach((k, i) => { if (!k.diam) return; const t0 = kal[i - 1] ? kal[i - 1].selesai + 0.05 : 0, t1 = kal[i + 1] ? kal[i + 1].mulai - 0.12 : durasi; diam.push([bulat(t0), bulat(t1)]); sfx.push({ t: Math.max(t0 + 0.12, kal[i].mulai - 0.42), jenis: 'tetes_satu', vol: 0.9 }); });

@@ -117,7 +117,7 @@ ATURAN:
 - "awal" = yang sudah ada sebelum gambar tempat itu mulai (barang di meja, kamu sudah duduk, orang sudah di sana). Hanya di kalimat pertama tempat itu.
 - Kamu tidak boleh berdiri di letak dan pose yang sama lebih dari dua kalimat: beri jalan, sikap duduk, atau pegang barang.
 - Layar HP, papan, angka, jam, dan gelembung memaksa gambar lebar: jangan dipakai di lebih dari dua kalimat berurutan, dan hanya satu macam per kalimat.
-- Barang yang ditaruh tetap ada sampai diambil. Barang yang dipegang terbawa ke tempat berikutnya sampai dilepas.
+- Barang yang disebut kalimat harus terlihat saat kata itu diucapkan. Barang yang ditaruh tetap ada sampai diambil, jadi jangan dimunculkan dua kali. Barang yang dipegang terbawa ke tempat berikutnya: beri lepas bila sudah tidak dibawa. Makanan ditaruh di meja atau dipegang, bukan di lantai. Tidur harus sambil rebah atau duduk.
 - Angka di layar sama dengan yang diucapkan. Tulisan di layar pendek, tanpa merek.
 - "tekan" = satu kata terpenting di kalimat itu.
 ${masalah.length ? `\nJAWABANMU SEBELUMNYA:\n[${ringkas({ kalimat: lama })}]\nMASALAHNYA (perbaiki ini, yang lain biarkan):\n${masalah.map((x) => '- ' + x).join('\n')}\n` : ''}
