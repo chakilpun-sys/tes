@@ -40,7 +40,7 @@ function perkiraanDetik(kalimat) { const S = require('./suara-senter'), k = kali
 const RASA = /(?<![a-z])(ketakutan|menakutkan|panik|gemetar|ngeri|cemas|tegang|merinding|gelisah|kaget|terkejut|khawatir|seram|mencekam|misterius)(?![a-z])/i;
 const PUITIS = /(?<![a-z])(membekukan|pekat|merayap|menyelimuti|mistis|kelam|suram|semerbak|rintihan|anyir|lirih|temaram|gulita|meremang|mencengkeram|legam|hampa|menjalar|bergema|bagaikan|laksana|ibarat|sosok (gelap|hitam|misterius))(?![a-z])/i;
 /** benda yang tidak ada gambarnya: boleh disebut sekali, tidak boleh jadi inti cerita */
-const TAK_TERGAMBAR = /(?<![a-z])(lemari|cermin|boneka|mainan|sepeda|kucing|anjing|ayam jago|payung|televisi|tv|radio|sumur|kolam|sungai|sawah|hutan|buku|sepatu|topi|kacamata|kipas|cangkir|laptop|kamera|cctv|kalung|cincin|gelang|lift|pasar|sekolah|rumah sakit|kereta|bus|kapal)(ku|mu|nya)?(?![a-z])/gi;
+const TAK_TERGAMBAR = /(?<![a-z])(lemari|cermin|boneka|mainan|sepeda|kucing|anjing|ayam jago|payung|televisi|tv|radio|sumur|kolam|sungai|sawah|hutan|buku|sepatu|topi|kacamata|kipas|laptop|kamera|cctv|kalung|cincin|gelang|lift|pasar|sekolah|rumah sakit|kereta|bus|kapal)(ku|mu|nya)?(?![a-z])/gi;
 const JELAS = /(?<![a-z])(ternyata (dia|itu) (adalah|memang)|berarti selama ini|jadi selama ini|sejak saat itu|sampai sekarang aku|begitulah|itulah)(?![a-z])/i;
 /** sebutan yang punya suara dan gambar */
 const SUARA = new Set(['ADIK', 'ANAK', 'IBU', 'BAPAK', 'AYAH', 'NENEK', 'KAKEK', 'KAKAK', 'ISTRI', 'TEMAN']);
@@ -105,7 +105,7 @@ const ATURAN = (tokoh) => { const L = String(tokoh || 'ibu').toUpperCase(); retu
 9. Kalimat terakhir satu kejadian, satu ucapan, atau satu bunyi, lalu BERHENTI. Jangan menjelaskan, menyimpulkan, atau menyebut dia itu apa.
 10. Perasaan diperlihatkan lewat perbuatan ("Selimut kutarik sampai mulut", "Aku pura-pura tidur, napas kutahan"), tidak disebut. Dilarang: takut (kecuali di ucapan), panik, merinding, ngeri, mencekam, sosok misterius, dan perumpamaan puitis.
 11. Ucapan ditulis sebagai kalimat sendiri: "${L}: Nak, sini." Hanya ${L} yang boleh berucap begitu, satu sampai empat kali, paling panjang sembilan kata. Ucapanku dan orang lain diceritakan biasa ("Belum, kubilang.").
-12. Benda dan tempat yang bisa digambar (pakai ini saja sebagai inti): kasur, selimut, pintu, lubang kunci, celah bawah pintu, jendela dan gorden, dinding, lampu, jam dinding, ponsel (pesan dan telepon), meja makan, kursi, piring nasi, sendok, kompor, foto bapak di dinding, sofa, tangan, ujung baju, motor dan pagar, teras, halaman, lorong kos dan pintu kamar kos, sandal di depan pintu, kamar mandi (keran, bak, pintunya), tangga rumah, mobil malam (setir, spion, sabuk, kursi belakang, jalan sepi), kantor malam (meja dan layar), dapur gelap, kulkas, keran. Jangan memakai lemari, cermin, boneka, hewan, payung, kamera.
+12. Benda dan tempat yang bisa digambar (pakai ini saja sebagai inti): kasur, selimut, pintu, lubang kunci, celah bawah pintu, jendela dan gorden, dinding, lampu, jam dinding, ponsel (pesan dan telepon), meja makan, kursi, piring nasi, sendok, cangkir kopi atau teh, kompor, foto bapak di dinding, sofa, tangan, ujung baju, motor dan pagar, teras, halaman, lorong kos dan pintu kamar kos, sandal di depan pintu, kamar mandi (keran, bak, pintunya), tangga rumah, mobil malam (setir, spion, sabuk, kursi belakang, jalan sepi), kantor malam (meja dan layar), dapur gelap, kulkas, keran. Jangan memakai lemari, cermin, boneka, hewan, payung, kamera.
 13. Tanpa agama, doa, ibadah, tokoh agama, makhluk bernama (hantu, setan, dan sejenisnya), dukun, darah, luka, pembunuhan, bunuh diri, kekerasan ke anak, nama kota, dan merek. Orang yang sudah tidak ada cukup disebut "meninggal" sekali, tanpa sebabnya.
 14. Angka ditulis huruf. Tanpa tanda seru, tanda kutip, singkatan, dan emoji.
 15. TIAP KALIMAT MEMBAWA HAL BARU. Kalimat yang cuma suasana, keadaan badan, atau sifat benda ("Gelap sekali." "Lututku lemas." "Baunya manis." "Udara terasa dingin.") paling banyak DUA dalam satu cerita. Gambaran yang sama tidak disebut dua kali.
@@ -211,7 +211,9 @@ ${nomor(b.kalimat)}
 
 ATURAN:
 - Satu entri per kalimat, berurutan, jumlahnya tepat ${b.kalimat.length}.
-- Kalimat menyebut benda atau perbuatan: pilih kartu yang menggambarkannya (telepon = ponsel_telepon, pesan = ponsel_pesan dengan isi pesannya, ketukan = mengetuk atau ketukan_dinding, tidur = berbaring).
+- Kalimat PERTAMA wajib memperlihatkan ORANG yang disebut di kalimat itu (di_pintu, menyetir, berbaring, orang, hadap, dan sebagainya), bukan pintu, spion, atau meja yang kosong, dan bukan sosok gelap.
+- Kalimat menyebut benda atau perbuatan: pilih kartu yang menggambarkannya (ketukan = mengetuk atau ketukan_dinding, tidur = berbaring, kopi atau teh = cangkir, hujan = jendela kosong).
+- Layar ponsel mengikuti kata di ceritanya: pesan = ponsel_pesan, menelepon atau diangkat = ponsel_telepon. "Ponselku bergetar" yang kalimat berikutnya tentang pesan = ponsel_pesan dengan "pesan" dikosongkan. Isi "pesan" adalah kata-kata pengirimnya, bukan kalimat narator.
 - Ucapan ("IBU: ...") : hadap untuk orang yang wajar; kartu puncak (sosok_di_pintu, lubang_kunci, di_telingaku) atau jendela bila suaranya datang dari yang salah.
 - Yang salah atau belum jelas digambar GELAP (sosok, sosok_di_pintu, kasur_sebelah isi duduk), bukan dengan wajah terang.
 - Dua kalimat berturut-turut tidak boleh memakai gambar yang sama; boleh kartu sama dengan "dekat" lebih besar. Kartu wajah paling banyak lima kali.
