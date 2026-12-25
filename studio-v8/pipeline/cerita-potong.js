@@ -12,6 +12,8 @@ const M = require('./render').muatMesin(), K = M.KATA_CERITA, TEMPAT = M.TEMPAT_
 const TITIK = Object.fromEntries(Object.entries(TEMPAT).map(([n, t]) => [n, t.titik])), UKURAN = Object.fromEntries(Object.entries(M.BARANG_CERITA).map(([n, b]) => [n, [b[0], b[1]]]));
 const bulat = (v) => Math.round(v * 1000) / 1000, bersih = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 function letak(kata, pola) { const [w, n] = String(pola).split('#'); let ke = 0; for (let i = 0; i < kata.length; i++) if (bersih(kata[i]) === bersih(w) && ++ke === (Number(n) || 1)) return i; return -1; }
+/** kejadian yang tidak memperlihatkan benda */
+const RIASAN = ['gaya', 'tanda', 'sikap', 'waktu', 'cuaca', 'lampu', 'jalan', 'hp_tutup', 'orang_pergi', 'tutup', 'copot'];
 const WADAH_TANGAN = ['keranjang', 'piring', 'kresek'];
 
 /** pemeriksa naskah: tempat, barang, letak, kata, dan isian tiap potongan. Mengembalikan daftar masalah (kosong = siap digambar). */
@@ -71,7 +73,8 @@ function susun(naskah, waktu, opsi = {}) {
     let awal, ev = [];
     if (tutup) awal = dasar.awal; else {
       const m = ingat[kunci(g)] || { barang: [] }, tulis = g.kalimat.flatMap((i) => [...(ks[i].awal || []), ...(ks[i].kejadian || []).filter((e) => e.saat === 'awal')]).map(({ saat: _, ...e }) => e), beda = tulis.some((e) => ['pegang', 'lepas'].includes(e.apa)); awal = [...m.barang.map((x) => ({ apa: 'muncul', ...x })), ...(m.tv ? [{ apa: 'buka', apa_yang: 'tv' }] : []), ...tangan.filter((e) => !beda || e.apa === 'pakai'), ...(adaSebelah && g.tempat === 'antrean' && !tulis.some((e) => e.apa === 'antre' && e.baris) ? [{ apa: 'antre', jumlah: 1, baris: 'sebelah' }] : []), ...tulis];
-      g.kalimat.forEach((i) => (ks[i].kejadian || []).forEach((e) => { if (e.saat === 'awal') return; const { saat: p, ...x } = e, ts = Array.isArray(p) ? p.map((q) => bulat(saat(i, q))) : null; let t = ts ? ts[0] : saat(i, p); if (!i && ['papan', 'angka', 'jam', 'hp', 'bilang'].includes(e.apa)) t = Math.max(t, hookSelesai + 0.12); ev.push({ t: bulat(Math.max(t, mulai + 0.05)), ...x, ...(ts ? { ts } : {}) }); }));
+      g.kalimat.forEach((i) => (ks[i].kejadian || []).forEach((e) => { if (e.saat === 'awal') return; const { saat: p, ...x } = e, ts = Array.isArray(p) ? p.map((q) => bulat(saat(i, q))) : null; let t = ts ? ts[0] : saat(i, p); if (!i && ['papan', 'angka', 'jam', 'hp', 'bilang'].includes(e.apa)) t = Math.max(t, hookSelesai + 0.12); ev.push({ t: bulat(Math.max(t, mulai + 0.05)), ...x, ...(ts ? { ts } : {}), ...(ks[i].diam && e.apa === 'muncul' && e.jumlah > 1 ? { jeda: bulat(Math.max(0.12, Math.min(0.3, (kal[i].selesai - t) / e.jumlah))), ...(e.jumlah > 2 ? { rapat: true } : {}) } : {}) }); /* pukulan akhir: muncul satu per satu, berimpit supaya tidak mengecil */ }));
+      for (const i of g.kalimat) if (ks[i].diam && !(ks[i].kejadian || []).some((e) => !RIASAN.includes(e.apa))) { const G = require('./gambar-satir'), S = require('./mutu-satir').SEPADAN, sebut = new Set(G.barangDi(ks[i].teks).flatMap((x) => [x.benda, ...(S[x.benda] || [])])), ada = [...new Set(terbawa(awal, ev).barang.filter((b) => sebut.has(b.benda)).map((b) => b.benda))]; if (ada.length) ev.push({ t: bulat(kal[i].mulai), apa: 'sorot', benda: ada }); } // pukulan akhirnya barang yang sudah ada: kamera mendekatinya
       ev = ev.map((e, i) => [e, i]).sort((x, y) => x[0].t - y[0].t || x[1] - y[1]).map((x) => x[0]);
     }
     if (gi && !tutup) { const s = sisaTokoh(adegan[gi - 1]); if (s.muka && !awal.some((e) => e.apa === 'gaya')) awal = [...awal, { apa: 'gaya', jadi: s.muka }]; if (s.sikap !== 'berdiri' && lalu.tempat === g.tempat && (lalu.nama || '') === (g.nama || '') && !awal.some((e) => ['sikap', 'jalan'].includes(e.apa))) awal = [...awal, { apa: 'sikap', jadi: s.sikap }]; }
@@ -89,4 +92,4 @@ function susun(naskah, waktu, opsi = {}) {
     kalimat: kal.map((w, i) => ({ teks: ks[i].teks, mulai: w.mulai, selesai: w.selesai })), amplop: waktu.amplop || [], amplopFps: waktu.amplopFps || 30, efekSuara: sfx.map((s) => ({ ...s, t: Math.max(0, bulat(s.t)) })).sort((a, b) => a.t - b.t), diam
   };
 }
-module.exports = { masalah, susun, KATA: K, TITIK, UKURAN };
+module.exports = { masalah, susun, RIASAN, KATA: K, TITIK, UKURAN };
