@@ -1295,3 +1295,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Penulis Sorot Misteri**: cerita yang belum sempat dinilai karena server penuh sekarang ditulis begitu, benda yang diulang canggung dan kata kerja yang janggal diperiksa kode.
 - **Uji di pohon gabungan**: 24 berkas uji lolos; Satir harian sama persis dengan `main` (60 susunan dan bingkainya); satir-umum 10, mutu 15, penulis Sorot 36; mesin film 460 gambar 0 gagal, perabot 34 contoh buruk 0 lolos.
 - **Penyuntingan enam cerita stok Karin dimulai**, supaya kelemahan yang berulang masuk ke aturan penulis otomatis.
+
+## 25 Des 2026 19.23 WIB — Kejar stok dan akun yang bisa "dilepas" (cabang kerja, belum dipasang)
+- **Kejar stok** (disetujui pemilik: "kejar stok setuju"): satu video tambahan 4 jam sesudah jam produksi (Sorot 08.00, Karin 09.00) selama stok di bawah target. Paling banyak sekali sehari, hanya bila mesin kosong, tidak jalan sesudah gagal karena kuota. Bawaan nyala, tetapi baru bekerja kalau autopilot akunnya menyala. Menggantikan sakelar "susulan".
+- **Simulasi 25 Des - 13 Feb**: hari kosong turun dari 2 (atau 6 bila 1 dari 10 produksi gagal) menjadi 0 sampai 0,2; series Sorot naik dari 8% menjadi 50%. Suara terbanyak 3 dari sekitar 10 sehari per kunci. Pemakaian kuota teks belum terukur.
+- **"Posting harian" dan "Autopilot" berdiri sendiri** untuk Sorot dan Karin: akun yang postingnya mati tetap bisa menabung video. Autopilot lama yang tersimpan di akun mati tetap diam sampai pemilik menyalakannya sendiri.
+- **Seri bertanggal Lebaran**: rancangannya ada, mesinnya mulai dibuat di cabang, sakelar bawaan MATI.
+- **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, kejar 23, lepas 15, wadah 29, panduan 211. Layar dan simulasi sedang berjalan.
+- **Perlu pemilik**: kapan autopilot Sorot dan Karin dinyalakan. Di simulasi, tanpa itu stok habis sekitar 5 Jan (Sorot) dan 8 Jan (Karin).
