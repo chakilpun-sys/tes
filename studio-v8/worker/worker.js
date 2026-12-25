@@ -218,8 +218,8 @@ async function riwayatVisual(env) {
 /** Bahan perkiraan hari tayang untuk pemilih topik musiman: jam posting dan jumlah video yang mengantre di depannya. */
 async function jadwalTayang(env, profil) { const s = profil === 'satir' ? await setelan(env) : await setelanAkun(env, profil); return { jam: Number(s.jamPosting), antre: (await indeks(env)).filter((e) => e.status === 'antre' && (e.profil || 'satir') === profil).length }; }
 async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumber = 'berita') {
-  // GitHub hanya menampung satu produksi berjalan + satu menunggu; yang ketiga membatalkan yang menunggu tanpa kabar. Jadi ditolak di sini dengan pesan jelas.
-  if ((await jumlahJobJalan(env)) >= 2) throw new Error('Masih ada 2 produksi berjalan. Tunggu salah satunya selesai (±10-25 menit), lalu coba lagi.');
+  // Satu berjalan + dua menunggu (workflow produksi memakai queue: max). Cukup untuk jam 06.00: film Pojok Bersuara yang belum selesai + dua video Satir. Lebih dari itu antreannya terlalu lama, jadi ditolak dengan pesan jelas.
+  if ((await jumlahJobJalan(env)) >= 3) throw new Error('Masih ada 3 produksi berjalan atau menunggu. Tunggu salah satunya selesai (±10-25 menit), lalu coba lagi.');
   const s = await setelan(env);
   const job = 'j' + Date.now().toString(36);
   const t = { judul: String(topik.judul || '').slice(0, 300), ringkas: String(topik.ringkas || '').slice(0, 600), cuplikan: (topik.cuplikan || []).slice(0, 4), link: topik.link || '', kunci: topik.kunci || '' };
