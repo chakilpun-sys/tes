@@ -41,7 +41,10 @@ async function simpanKe(t, id, f) {
  */
 async function simpan(id, f, profil) {
   const p = privat(); if (!p) return simpanKe(publik(), id, f);
-  try { return await simpanKe(p, id, f); } catch (e) {
+  try {
+    const aset = await simpanKe(p, id, f), habis = await fetch(`${kirim.GH}/repos/${p.repo}/releases/tags/${TAG}`, { headers: kepala(p) }).then((r) => r.headers.get('github-authentication-token-expiration')).catch(() => null);
+    return habis ? { ...aset, tokenHabis: habis } : aset; // ikut ke Worker bersama videonya: pemilik diingatkan sebelum GUDANG_TOKEN habis
+  } catch (e) {
     console.warn('[gudang] repo privat gagal:', e.message);
     for (const a of await daftar(p).catch(() => [])) if (a.name.startsWith(id + '.')) await buang(p, a.id).catch(() => {}); // sisa setengah jadi
     if (profil && profil !== 'satir') throw new Error('Gudang privat tidak bisa dipakai: ' + e.message + '. Periksa GUDANG_TOKEN.');

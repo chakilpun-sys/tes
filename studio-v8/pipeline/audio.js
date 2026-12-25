@@ -279,7 +279,9 @@ function olahNarasi(pcm, rate, kalimat, opsi = {}) {
     fs.writeFileSync(path.join(dir, 'selaras-diagnosis.json'), JSON.stringify({ ...sel.diag, diam: sel.diam.map((d) => [d.a, d.b]), awal: sel.awal, akhir: sel.akhir, kalimatMentah: sel.kalimat, kalimatAkhir: kal, teks: kalimat }));
     ff(['-i', bersih, '-ac', '1', '-b:a', '48k', path.join(dir, 'narasi-diagnosis.mp3')]);
   } catch (e) { console.warn('[selaras] diagnosis gagal disimpan: ' + e.message); }
-  return { file: fileNarasi, y, waktu: { kalimat: kal, kata, durasi: y.length / SR, amplop: amplopDari(y, 30), amplopFps: 30 } };
+  // panjang hening di rekaman asli, dipetakan ke narasi yang sudah dirapatkan (dipakai kunciBatas cerita keluarga)
+  const diamAsli = sel.diam.map((d) => ({ a: map(d.a), b: map(d.b), asli: d.b - d.a }));
+  return { file: fileNarasi, y, diamAsli, waktu: { kalimat: kal, kata, durasi: y.length / SR, amplop: amplopDari(y, 30), amplopFps: 30 } };
 }
 
 // ---------------------------------------------------------------- sintesis dasar

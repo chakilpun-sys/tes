@@ -110,3 +110,4 @@ export function jalan(sc, o = {}) {
 }
 export * from './tempat-rumah.js';
 export * from './tempat-luar.js';
+export * from './tempat-lagi.js';
