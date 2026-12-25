@@ -118,11 +118,19 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 - Kalimat pendek tanpa sambungan hanya untuk bagian lucu (jawaban atau akibat yang sengaja dipatahkan), paling banyak dua berturut-turut.
 - Uji: baca naskah tanpa gambar. Kalau ada kalimat yang membuat orang bertanya "ini siapa, kapan, kenapa?", sambungannya kurang.
 
+## Kipas bongkar pasang dan alat listrik (25 Des, `barang-kipas.js`)
+- Kipas (`lakon`): `laju` = kecepatan baling yang boleh berubah, mis. `[1, 0, 0.3, 1.6]`; `lepas` 0 utuh .. 1 terbongkar di lantai (boleh `[0, 1, mulai, selesai]`), satu bagian saja lewat `bagian: { "kap": { "di", "putar", "u" } }` (kap, baling, kepala, badan, alas); `serong` = kap terpasang miring; `baut` 0..4 di leher (dilihat dari belakang); `miring`, `tunduk` = kepala oleng (derajat); `tepok: [detik]`; `jatuh` = detik kepala lepas dari leher, `jatuhKe` = tempatnya. Muka ikut kap dan tetap hidup. Tanpa satu pun pilihan ini gambarnya sama persis dengan kipas lama. Kipas yang mati sepanjang cerita: `"tetapan": { "kipas": { "laju": 0 } }`.
+- Barang (`letak`): `baut`, `baut_jejer` (`jumlah` 0..20), `obeng`, `kotak_alat`, `koran_lantai`, `stopkontak` (`isi: kipas|charger`, `cabut` = jarak dari dinding), `colokan`, `charger`, `hp_cas` (`persen`), `hp_mancing`, `kipas_sate`, `angin` (`kuat`), `kabel` (`di: [0, 0]`, `titik: [[x, z] atau [x, y, z], ...]`, `ujung: "karin"` = menyambung ke colokan di tangannya, `denyut: [mulai, selesai]` = cahaya listrik lewat).
+- Gerak: `raih` (tangan ke titik `sasaran: [x, y, z]`; `barang`, `arahBarang`, `condong`, `turun`, `mulai`, `lepas`, `tepok`, `tangan: "kiri"`), `obeng` (sendiri atau `sambil` bersila), `acung`, `bungkuk`, `telusur` (Karin membungkuk dengan kaca pembesar, boleh `jalan`), `ngipas`, `tonton`. Emosi baru: `gerah`.
+- `kam.blur` hanya mempertajam orang dan benda yang diberi `di`; kipas/tv/jam di tempat tetapnya ikut kabur, jadi jangan pakai `blur` untuk gambar dekat benda itu.
+- Nada Bapak di `suara-rumah.js`: `gengsi`, `ngeles`, `jumawa`. Bunyi baru: `tepuk_tangan`, `kipas_muter`, `baut`, `gedubrak`.
+- Barang baru yang punya keadaan cukup menaruh fungsi `K.g.userData.hidup = (L, u, d) => {...}`; panggung memanggilnya tiap gambar.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah
