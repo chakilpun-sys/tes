@@ -7,6 +7,7 @@ import * as T from 'three';
 import { kl, ha, cm, V, kain, kilap, rata, tekstur, alat } from './bahan.js';
 import { Muka, campur } from './muka.js';
 import { buatKipas } from './barang-kipas.js';
+import { PENCERITA_RAKET } from './barang-raket.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -102,6 +103,7 @@ export class Benda {
   /** p: { x, y, z, ry, muka, emosi, emosiLama, u, buka, lirik, ...khusus benda } */
   gambar(t, p) { this.g.position.set(p.x || 0, p.y || 0, p.z || 0); this.g.rotation.y = p.ry || 0; const m = p.muka !== false && !(this.nama === 'lemari' && NILAI(p.buka, p._u, p._d) > 0.12); p._muka = m; this.mk.visible = m; const a = p.bk || 0; this.dl.scale.set(1 + a * 0.012, 1 - a * 0.016 + (m ? Math.sin(t * 2.3) * 0.004 : 0), 1); if (p.cermin) this.dl.scale.x *= -1; if (p.apung) { this.g.position.y += Math.sin(t * 3.4) * 0.009 * p.apung; this.dl.rotation.set(Math.sin(t * 2.6 + 1) * 0.05 * p.apung, Math.sin(t * 1.1) * 0.12 * p.apung, Math.sin(t * 2.9) * 0.08 * p.apung); } else this.dl.rotation.set(0, 0, 0); if (this.b.hidup) this.b.hidup(t, p, m); if (p.jam && this.b.setJam) this.b.setJam(p.jam[0], p.jam[1] + (p._u || 0) / 60); if (m) this.muka.gambar(campur(p.emosiLama || p.emosi || 'datar', p.emosi || 'datar', ha(p.u ?? 1)), t, { buka: a, lirik: p.lirik }); }
 }
+Object.assign(BUAT, PENCERITA_RAKET);
 export const PENCERITA = Object.keys(BUAT);
-export const TINGGI_BENDA = { tv: 0.42, jam: 0.05, kipas: 1.1, sandal: 0.24, motor: 0.99, tas: 0.23, celengan: 0.29, magicom: 0.15, sapu: 0.19, bantal: 0.19, hp: 0.2, lemari: 1.39 };
+export const TINGGI_BENDA = { tv: 0.42, jam: 0.05, kipas: 1.1, sandal: 0.24, motor: 0.99, tas: 0.23, celengan: 0.29, magicom: 0.15, sapu: 0.19, bantal: 0.19, hp: 0.2, lemari: 1.39, kok: 0.186 };
 void kl; void rata;
