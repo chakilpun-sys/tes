@@ -72,7 +72,7 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 | satir | Setengah Sadar | Setelan utama (19.00) | `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `GEMINI_API_KEY` | Setelan > Sambungan |
 | senter | Sorot Misteri | 21.00, Setelan > Sorot Misteri | `FB_PAGE_ID_SENTER`, `FB_PAGE_TOKEN_SENTER`, `GEMINI_API_KEY_SENTER` | Setelan > Sorot Misteri |
 
-- Akun baru mati sampai "Akun aktif" dinyalakan. Selama mati, tombol Terima hanya mencatat gaya diterima.
+- Akun baru tidak menayangkan apa pun sampai "Posting harian" dinyalakan. Selama mati, video yang diterima menunggu di Siap tayang.
 - Menambah akun: entri di `AKUN` (worker/worker.js), entri di `pipeline/akun.js`, secret di `studio-v8-posting.yml` dan `studio-v8-produksi.yml`, kartu di `ui/index.html`.
 - Menambah jenis video ke akun yang sudah ada (seperti Satir cerita di akun Satir): `produk/BACA.md`.
 - TikTok Sorot Misteri sengaja mati (PR: unggah manual dua akun rawan tertukar).
@@ -103,7 +103,7 @@ Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta
 - Modul `three` dan `puppeteer-core` dipasang sendiri ke folder sementara saat gaya ini dipakai (versi dikunci di `render3d.js`), sengaja tidak ditaruh di `package.json` bersama.
 - Menambah benda/latar/adegan: tambahkan di berkasnya, lalu `node mesin3d/uji-3d.js /tmp/uji3d`. Penguji memperbarui `kosakata.json` (daftar yang dibaca penulis naskah), menggambar semuanya, dan gagal bila ada yang rusak. Lihat lembar gambarnya sebelum commit.
 - Uji: workflow produksi, setelan `{"profil":"3d"}`; naskah tetap: tambah `"naskahFile":"contoh/contoh-naskah-3d.json"` (tanpa Gemini teks, tetap 1 jatah suara).
-- Akun: terdaftar sebagai `3d` (akhiran rahasia `_3D`), tetapi mati sampai pemilik menghubungkan YouTube dan menyalakan Akun aktif. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
+- Akun: terdaftar sebagai `3d` (akhiran rahasia `_3D`), tetapi mati sampai pemilik menghubungkan YouTube dan menyalakan Posting harian. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
 
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
@@ -116,11 +116,12 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Isi tanggal sebelum digeser. Contoh perkiraan Lebaran 10 Maret 2027: H-30 = 8 Februari, H-1 = 9 Maret, minta maaf = 10 Maret dengan `tayangManual`.
 
 ## Autopilot akun selain Satir (Worker v8.16.0)
-- Setelan > kartu akun: Akun aktif, Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Autopilot butuh akun aktif.
+- Setelan > kartu akun: Posting harian (`aktif`), Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Keduanya berdiri sendiri: posting perlu `aktif` + YouTube tersambung, produksi hanya perlu `autopilot`. Setelan yang disimpan sebelum `v: 3` tetap seperti dulu (autopilot tidak bekerja selama akunnya mati) sampai disimpan ulang.
 - Alur: jam produksi (Senter 04.00, 3D 05.00; sore server Gemini gratis sering penuh) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.
+- Kejar stok (`kejar`, bawaan menyala untuk Sorot dan Karin, hanya bekerja bila autopilotnya menyala): jam produksi + 4, bila stok masih di bawah target, satu video tambahan. Paling banyak sekali sehari (KV `kejar:<akun>:<tanggal>`), hanya bila mesin kosong, tidak jalan bila kegagalan terakhir akun itu karena kuota. Menggantikan `susulan`, yang belum pernah terpasang.
 - Jam produksi tiap akun sebaiknya berjarak: GitHub menjalankan satu produksi sekaligus, sisanya antre (`queue: max`). Film Karin memakan 26-35 menit di mesin.
 - Ide: `pipeline/pilih-ide.js`. Bank dihabiskan dulu tanpa ulang, lalu Gemini diminta 12 ide baru dan yang mirip dibuang. Catatan ide ada di KV `ideDipakai:<profil>` (400 terakhir).
-- `keadaanJob` dihitung per gaya: kegagalan satu akun tidak menghentikan pengisian stok akun lain.
+- `keadaanJob` dihitung per akun: kegagalan satu akun tidak menghentikan pengisian stok akun lain.
 - Rahasia akun 3D di GitHub: `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`. Sebelum `GEMINI_API_KEY_3D` diisi, 3D memakai kunci bersama milik Satir: jangan nyalakan autopilotnya.
 - Uji: folder `uji-worker/`.
 
