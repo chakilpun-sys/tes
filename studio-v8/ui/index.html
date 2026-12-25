@@ -341,12 +341,12 @@ function pakaiAkun() { // warnai dan beri nama sesuai akun aktif; akun yang suda
   if (STATUS && !akunDari(AKTIF)) { AKTIF = 'satir'; simpanLokal('akun', AKTIF); }
   document.body.dataset.akun = AKTIF; const a = akunDari(AKTIF); if (!a) return;
   $('#cNama').textContent = a.nama; $('#cIkon').textContent = a.ikon; document.title = a.nama + ' • Studio v8';
-  $('#cSub').textContent = !a.youtube ? '⚠️ YouTube belum terhubung' : !a.aktif ? 'Belum aktif' : (a.hariIni ? 'Hari ini sudah tayang' : a.lewati ? 'Hari ini dilewati' : 'Tayang ' + jam00(a.jam)) + (a.otomatis ? ' • 🤖' : '');
+  $('#cSub').textContent = !a.aktif && a.otomatis ? 'Posting mati • 🤖 menabung' : !a.youtube ? '⚠️ YouTube belum terhubung' : !a.aktif ? 'Belum aktif' : (a.hariIni ? 'Hari ini sudah tayang' : a.lewati ? 'Hari ini dilewati' : 'Tayang ' + jam00(a.jam)) + (a.otomatis ? ' • 🤖' : '');
   lencana('#lAntre', a.cek + a.tiktok); lencana('#lAkun', semuaAkun().filter((x) => x.p !== AKTIF).reduce((n, x) => n + x.cek + x.tiktok, 0));
   if ($('#lembarAkun').classList.contains('buka')) gambarDaftarAkun();
 }
 function gambarDaftarAkun() {
-  $('#daftarAkun').innerHTML = semuaAkun().map((a) => { const n = (JOBS || []).filter((j) => jobAktif(j) && wadahNama(j.profil) === a.p).length; return `<button class="akun${a.p === AKTIF ? ' on' : ''}" data-pilih="${esc(a.p)}"><span class="bulat">${a.ikon}</span><span class="isi"><b>${esc(a.nama)}</b><span class="redup">${a.aktif ? 'Siap tayang ' + a.hitung.antre + ' • jam ' + jam00(a.jam) : 'Belum aktif'}${n ? ' • ⚙️ ' + n + ' dibuat' : ''}</span></span><span class="lencana${a.cek + a.tiktok ? ' ada' : ''}">${a.cek + a.tiktok || ''}</span>${a.p === AKTIF ? '<b style="color:var(--aksen)">✓</b>' : ''}</button>`; }).join('') || '<div class="redup" style="padding:10px">Data akun belum termuat. Periksa internet, lalu coba lagi.</div>';
+  $('#daftarAkun').innerHTML = semuaAkun().map((a) => { const n = (JOBS || []).filter((j) => jobAktif(j) && wadahNama(j.profil) === a.p).length; return `<button class="akun${a.p === AKTIF ? ' on' : ''}" data-pilih="${esc(a.p)}"><span class="bulat">${a.ikon}</span><span class="isi"><b>${esc(a.nama)}</b><span class="redup">${a.aktif ? 'Siap tayang ' + a.hitung.antre + ' • jam ' + jam00(a.jam) : a.otomatis ? 'Posting mati • stok ' + a.hitung.antre : 'Belum aktif'}${n ? ' • ⚙️ ' + n + ' dibuat' : ''}</span></span><span class="lencana${a.cek + a.tiktok ? ' ada' : ''}">${a.cek + a.tiktok || ''}</span>${a.p === AKTIF ? '<b style="color:var(--aksen)">✓</b>' : ''}</button>`; }).join('') || '<div class="redup" style="padding:10px">Data akun belum termuat. Periksa internet, lalu coba lagi.</div>';
 }
 async function gantiAkun(p) {
   $('#lembarAkun').classList.remove('buka'); if (p === AKTIF || !akunDari(p)) return;
@@ -362,7 +362,7 @@ function isiBuat() {
   if (AKTIF === 'satir') { if (!BERITA) muatBerita(); return; }
   const a = akunDari(AKTIF), k = IDE[AKTIF] || { judul: '✍️ Ide sendiri', ket: 'Kosongkan untuk ide otomatis.', contoh: '' }, d = ((STATUS || {}).akun || {})[AKTIF] || {};
   $('#jIde').textContent = k.judul; $('#kIde').textContent = k.ket; $('#ideAkun').placeholder = k.contoh;
-  $('#iIde').textContent = (d.ideDipakai ? `${d.ideDipakai} ide sudah dipakai dan tidak akan diulang. ` : '') + (a && a.aktif ? (a.otomatis ? 'Video yang lolos pemeriksaan masuk Siap tayang sendiri.' : 'Hasilnya masuk Menunggu dan dikirim ke Telegram.') : 'Hasilnya masuk Menunggu dan dikirim ke Telegram. Akun ini belum aktif, jadi belum bisa diposting.');
+  $('#iIde').textContent = (d.ideDipakai ? `${d.ideDipakai} ide sudah dipakai dan tidak akan diulang. ` : '') + (a && a.otomatis ? 'Video yang lolos pemeriksaan masuk Siap tayang sendiri.' : 'Hasilnya masuk Menunggu dan dikirim ke Telegram.') + (a && a.aktif ? '' : ' Posting harian akun ini mati, jadi belum tayang.');
 }
 document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => buka(b.dataset.t)));
 
@@ -514,7 +514,7 @@ function infoAngka() { const d = ANGKA[AKTIF]; if (!d) return ''; return (d.diam
 function infoAntrean() {
   const a = akunDari(AKTIF); if (!a) return ''; if (segAktif === 'proses') return '';
   const st = STATUS.stok; const kaki = segAktif === 'terposting' && st ? `File video dihapus dari gudang 14 hari setelah tayang. Total semua akun ${st.total}/${st.batas}.${infoAngka() ? '<br>' + infoAngka() : ''}` : '';
-  if (!a.aktif) return `<div class="catatan">${AKTIF === 'satir' ? 'Posting harian sedang mati. Nyalakan di Setelan → Jadwal.' : `Akun ini belum aktif, jadi videonya belum akan tayang. ${a.youtube ? 'Nyalakan' : 'Hubungkan YouTube, lalu nyalakan'} di Setelan.`}</div>${kaki}`;
+  if (!a.aktif) return `<div class="catatan">${AKTIF === 'satir' ? 'Posting harian sedang mati. Nyalakan di Setelan → Jadwal.' : `Posting harian akun ini mati, jadi videonya belum akan tayang. ${a.youtube ? 'Nyalakan' : 'Hubungkan YouTube, lalu nyalakan'} di Setelan.`}</div>${kaki}`;
   const h = a.hariIni ? ` • hari ini sudah diposting (${esc(a.hariIni.cara)})` : a.lewati ? ' • jadwal hari ini dilewati' : '';
   return `📅 Tayang otomatis tiap ${jam00(a.jam)} WIB${h}${a.tiktok ? `<br><b style="color:var(--kuning)">📱 ${a.tiktok} belum diunggah ke TikTok</b>` : ''}${kaki ? '<br>' + kaki : ''}`;
 }
@@ -638,7 +638,7 @@ function gambarSetelanAkun() {
   const pil = (v) => [['public', 'Publik'], ['unlisted', 'Tidak publik'], ['private', 'Pribadi (uji)']].map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
   $('#setelanAkun').dataset.p = p;
   $('#setelanAkun').innerHTML = bagian('📅 Jadwal', `
-      <div class="sakelar"><div><b>Akun aktif</b><div class="redup">Satu video dari Siap tayang diposting tiap hari.</div></div><input type="checkbox" data-a="aktif"${cek(s.aktif)}></div>
+      <div class="sakelar"><div><b>Posting harian</b><div class="redup">Satu video dari Siap tayang diposting tiap hari. Kalau dimatikan, Autopilot tetap boleh menabung stok.</div></div><input type="checkbox" data-a="aktif"${cek(s.aktif)}></div>
       <label class="f" style="margin:12px 0"><span>Jam tayang (WIB)</span><select data-a="jamPosting">${jam(s.jamPosting)}</select></label>
       <div class="sakelar"><div><b>🤖 Autopilot</b><div class="redup">Membuat satu video per hari sampai stok cukup, memeriksa mutunya, lalu menerimanya sendiri. Yang meragukan menunggu kamu.</div></div><input type="checkbox" data-a="autopilot"${cek(s.autopilot)}></div>
       <label class="f" style="margin:12px 0"><span>Jam membuat video (WIB, sebaiknya 03.00-05.00, server sepi)</span><select data-a="jamProduksi">${jam(s.jamProduksi)}</select></label>
@@ -658,7 +658,6 @@ async function simpanAkun(p) {
   const k = $('#setelanAkun'), a = (STATUS.akun || {})[p]; if (!a || k.dataset.p !== p) return; const n = (x) => k.querySelector(`[data-a="${x}"]`), b = $('#bSimpanAkun');
   if (n('aktif').checked && !a.youtube && n('youtube').checked) return toast('Hubungkan YouTube ' + a.nama + ' dulu (bagian Sambungan)', 3500);
   if (n('aktif').checked && !n('youtube').checked && !n('facebook').checked) return toast('Pilih minimal satu platform', 3500);
-  if (n('autopilot').checked && !n('aktif').checked) return toast('Autopilot butuh akun yang aktif', 3500);
   b.disabled = true;
   try { await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ aktif: n('aktif').checked, autopilot: n('autopilot').checked, jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value, ...(n('porsiSeries') ? { porsiSeries: +n('porsiSeries').value, susulan: n('susulan').checked } : {}), platform: { youtube: n('youtube').checked, facebook: n('facebook').checked } }) }); KOTOR = false; toast('💾 ' + a.nama + ' tersimpan'); await muatStatus(); } catch (e) { toast('❌ ' + e.message, 4000); } finally { b.disabled = false; }
 }

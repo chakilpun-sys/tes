@@ -6,8 +6,8 @@ const v3=(id,x={})=>vid(id,{profil:'3d',durasi:42,sumber:'pengetahuan',ideId:'id
 // bawaan: semua mati
 setKini('2026-12-24T00:00:00+07:00');let d=await buat();for(let i=0;i<48;i++){await d.cron();maju(1)}ok('bawaan: tidak ada produksi/posting apa pun',!prod(d).length&&!post(d).length);
 let s=await(await d.minta('/api/status')).json();ok('bawaan jam terpisah',s.akun.senter.setelan.jamProduksi===4&&s.akun['3d'].setelan.jamProduksi===5&&s.akun['3d'].setelan.jamPosting===20&&s.akun.senter.setelan.jamPosting===21&&!s.akun['3d'].setelan.autopilot,JSON.stringify(s.akun));
-// autopilot tanpa aktif tidak jalan
-await akun(d,'3d',{autopilot:true});for(let i=0;i<24;i++){await d.cron();maju(1)}ok('autopilot tanpa akun aktif: diam',!prod(d).length);
+// autopilot tanpa posting harian: menabung stok saja (disengaja sejak setelan v 3; setelan lama di lepas.mjs)
+await akun(d,'3d',{autopilot:true});for(let i=0;i<24;i++){await d.cron();maju(1)}ok('autopilot tanpa posting harian: membuat, tidak menayangkan',prod(d,'3d').length===1&&!post(d).length);
 // aktif + autopilot
 setKini('2026-12-26T00:00:00+07:00');d=await buat();let r=await(await akun(d,'3d',{aktif:true,autopilot:true,targetStok:2,jamProduksi:17})).json();ok('setelan tersimpan',r.aktif&&r.autopilot&&r.targetStok===2&&r.jamPosting===20,JSON.stringify(r));
 for(let i=0;i<17;i++){await d.cron();maju(1)}ok('sebelum jam 17: belum',!prod(d).length);await d.cron();ok('jam 17: satu produksi 3d',prod(d).length===1&&/3d/.test(prod(d)[0]),prod(d).join());await d.cron();ok('jam sama dua kali: tetap satu',prod(d).length===1);ok('Senter tidak ikut',!/senter/.test(prod(d).join()));

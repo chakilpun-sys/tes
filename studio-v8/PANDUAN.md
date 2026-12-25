@@ -98,8 +98,9 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 
 ### Sorot Misteri dan Pojok Bersuara
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
-- “Akun aktif”: menayangkan satu video tiap hari.
-- “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”. Baru bisa dinyalakan kalau “Akun aktif” menyala.
+- 🔜 “Posting harian” (di versi lama tertulis Akun aktif): menayangkan satu video tiap hari.
+- “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”.
+- 🔜 Keduanya berdiri sendiri. Kalau “Posting harian” mati dan “🤖 Autopilot” menyala, akun itu menabung video sampai “Target stok” tanpa menayangkannya. Di versi lama autopilot baru jalan kalau akunnya aktif.
 
 **Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
 
@@ -107,7 +108,8 @@ Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
 
 ### Mau berhenti dulu
 - **Berhenti membuat, stok tetap tayang:** matikan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
-- **Berhenti total satu akun:** matikan “🤖 Autopilot” dan “Akun aktif”. Untuk Setengah Sadar: matikan “Posting harian”, “Produksi otomatis”, dan “🤖 Autopilot”.
+- 🔜 **Berhenti menayangkan, stok tetap dibuat:** matikan “Posting harian” saja.
+- **Berhenti total satu akun:** matikan “Posting harian” dan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
 - **Satu video saja:** tekan “✋ Tahan” pada video itu.
 
 Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
