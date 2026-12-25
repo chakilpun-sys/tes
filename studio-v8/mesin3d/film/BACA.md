@@ -28,10 +28,10 @@ Tamu: `nenek`, `kakek`, `burt` (Bu RT), `buguru`, `warung` (Bu Warung), `kurir`,
 Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`; semuanya (juga `kakak`) punya `kondangan`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
 
 ## Pencerita
-Kulkas (dapur, lewat `kulkas`) dan 13 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari, kok.
+Kulkas (dapur, lewat `kulkas`) dan 14 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari, kok, anting.
 - Tulis `"pencerita": "tv"` di tingkat naskah supaya mukanya selalu ada. Dalam potongan ia ditulis di `lakon` seperti tokoh: `{ "siapa": "tv", "emosi": "kaget", "bicara": true, "lihat": "karin" }`.
 - Benda yang menetap di sebuah tempat tidak perlu `di`: ruangtamu (tv, jam, kipas), kamar (celengan, lemari, tas), kamarbapak (lemari), teras (sandal, motor). Di tempat lain beri `di: [x, z]`.
-- Khusus: tv `acara: dangdut|bola|berita|semut`; jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`; kok `terbang`, `rebah`, `miring` (lihat bagian Bulu tangkis).
+- Khusus: tv `acara: dangdut|bola|berita|semut`; jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`; kok `terbang`, `rebah`, `miring` (lihat bagian Bulu tangkis); anting `layar`, `pakai` (lihat bagian Anting dan telinga).
 - Suara pencerita tetap satu untuk semua benda (penonton mengenali suaranya, bendanya boleh ganti).
 
 ## Tempat
@@ -161,11 +161,19 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 - Bunyi: `raket`, `nging` (`dur` = panjangnya). Nada Kakek: `puas`, `lugu`.
 - Kamera di pos ronda: pita net (1,28) mudah menutup muka; dari seberang net pakai y kamera 1,5 ke atas. Kamera di antara net dan kursi (z 0,44) cuma muat satu orang, fov 56 sampai 68.
 
+## Anting dan telinga (25 Des, `barang-telinga.js`, episode "Adik Nggak Kenal Neneknya Sendiri")
+- Pencerita `anting`, tiga keadaan: `"layar": 1` = di layar ponsel yang bersandar (tinggi 0,34 m, di meja pendek `y: 0.4`), menggantung di telinga Nenek; `"tekan": [0, 1, mulai, selesai]` = telinganya makin nempel, antingnya gepeng. `"pakai": "nenek", "melayang": true` (dengan `di` = tempat Nenek, `y: 1.1`) = menempel di telinga kanan Nenek dan ikut kepalanya. Tanpa keduanya: tergeletak.
+- Supaya telinga di layar dan telinga asli sama bentuknya, beri tokohnya `"hias": ["telinga"]`. Padanan: layar `[-0.5, 0.585, 1.1]` ke `[-0.5, 0.54, 0.1]` fov 25; telinga asli kamera ±1,05 m tegak lurus, fov 20, tokohnya `hadap: 90`.
+- Barang: `gambar_nenek` (gambar buatan Adik), `foto_bayi`, `bayi` (untuk `dekap`), `tulisan_kelas` (`teks`; menutup papan tulis kelas: `di: [0, -1.935]`, `y: 1.55`, `melayang`), `bingkai_foto` (`lebar`, `tinggi` lubangnya; dipasang ±1,1 m di depan kamera, yang di belakangnya jadi isi foto).
+- Gerak: `rentang` (membuka tangan), `pamer` (kertas di depan dada; `barang`, `ukuran`, `angkat`, `samping`, `balik: 1` = gambarnya ke dirinya), `sodor` (mengulurkan `barang`; `angkat`), `jauhkan` (dua telapak mendorong; `tunda`).
+- Nenek memeluk Adik tanpa tembus: jarak 0,45 m, Nenek `peluk` dengan `tinggiTangan: 0.48, lebar: 0.19`, Adik `peluk` dengan `lebar: 0.21`.
+- Nada Nenek: `sahut` (berseru di telepon), `cari` (bingung manis), `haru` (mengenali suara cucu).
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `barang-pahlawan.js` kolong ranjang, kilat petir, tengkurap; `barang-raket.js` kok, raket, papan skor, nyamuk; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `barang-pahlawan.js` kolong ranjang, kilat petir, tengkurap; `barang-raket.js` kok, raket, papan skor, nyamuk; `barang-telinga.js` anting, ponsel berisi telinga, gambar Adik, bingkai foto; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah
