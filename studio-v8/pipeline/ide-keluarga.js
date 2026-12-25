@@ -119,6 +119,8 @@ const LAMA = [
   { id: 'sandal-bapak', tokoh: 'karin', pencerita: 'sandal', jenis: 'pelaku', masalah: 'Sandal kanan Bapak hilang dan Karin jadi detektif.', kejutan: 'Karin sendiri yang menjadikannya kapal di selokan.', ingat: 'Karin pernah menjadikan sandal Bapak kapal-kapalan' },
   { id: 'kipas-gampang', tokoh: 'bapak', pencerita: 'kipas', jenis: 'sia', masalah: 'Kipas berhenti berputar dan Bapak membongkarnya sendiri.', kejutan: 'Kipasnya cuma belum dicolok, dan yang mencabut Bapak sendiri.', ingat: 'Bapak pernah membongkar kipas yang cuma belum dicolok' }
 ];
+/** ide bank yang sudah dibuat dengan tangan: dianggap episode lama, tidak ditawarkan lagi */
+for (const id of ['ibu-diam', 'pahlawan-beres']) { const n = IDE.findIndex((x) => x.id === id); if (n >= 0) LAMA.push(IDE.splice(n, 1)[0]); }
 /** porsi giliran tokoh: Karin 2 dari 6, sisanya bergiliran */
 const KELOMPOK = { bapak: 'bapak', ibu: 'ibu', karin: 'karin', adik: 'adik' }, kelompok = (t) => KELOMPOK[t] || 'tamu', PORSI = { karin: 2, bapak: 1, ibu: 1, adik: 1, tamu: 1 };
 
@@ -129,7 +131,7 @@ function baca(id) {
   const p = String(id).split('~'); if (p.length === 3) return { id, tokoh: p[0], pencerita: p[1], jenis: '', masalah: p[2].replace(/-/g, ' '), kejutan: '' };
   return { id, tokoh: '', pencerita: '', jenis: '', masalah: String(id).replace(/[-_]/g, ' '), kejutan: '' };
 }
-const riwayat = (dipakai) => { const d = dipakai.map(baca); return d.some((x) => x.tokoh) ? d.filter((x) => x.tokoh) : LAMA.slice(); }; // belum ada episode dari penulis ini: anggap tiga episode tangan yang terakhir
+const riwayat = (dipakai) => { const d = dipakai.map(baca); return d.some((x) => x.tokoh) ? d.filter((x) => x.tokoh) : LAMA.slice(); }; // belum ada episode dari penulis ini: anggap episode tangan yang terakhir
 /** paling banyak `n` hal yang pernah terjadi; yang tokohnya sama dengan episode ini didahulukan */
 function ingatan(dipakai, ide, n = 5) {
   const d = [...new Map(LAMA.concat(dipakai.map(baca)).filter((x) => x.ingat && x.id !== (ide || {}).id).map((x) => [x.id, x])).values()].reverse();

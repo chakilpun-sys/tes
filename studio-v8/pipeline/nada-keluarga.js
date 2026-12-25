@@ -24,7 +24,7 @@ const NADA = {
   adik_senang: `a little boy about four, giggling and proud, tiny high voice, ${D}`
 };
 const NADA_TOKOH = {
-  bapak: ['bapak_biasa', 'bapak_gengsi', 'bapak_kesal', 'bapak_panik', 'bapak_pelan'],
+  bapak: ['bapak_biasa', 'bapak_gengsi', 'bapak_kesal', 'bapak_panik', 'bapak_pelan', 'gengsi', 'ngeles', 'jumawa'],
   ibu: ['marah', 'ibu_biasa', 'ibu_manis', 'ibu_curiga', 'ibu_panik', 'igau'],
   karin: ['komando', 'selidik', 'kaget', 'semangat', 'karin_pelan'],
   adik: ['panik', 'polos', 'keceplosan', 'adik_senang'],
