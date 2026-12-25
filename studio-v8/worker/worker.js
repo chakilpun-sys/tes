@@ -491,8 +491,19 @@ async function cronJam(env) {
         else if (stok + kj.jalan < target) { await mulaiProduksi(env, { judul: '' }, 'autopilot', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + `🤖 Autopilot mengisi stok: 🏠 keseharian. Stok ${stok}/${target}, sedang dibuat ${kj.jalan + 1}.`); }
         else await kirimPesan(env, labelAkun('satir') + `🤖 Autopilot: stok ${stok}/${target}, cukup. Tidak ada tambahan.`);
       }
+      await kvPut(env, tanda, 2, 2 * 86400); // 2 = tuntas; true = berhenti di tengah (susulanSatir)
     }
-  }
+  } else if (s.otomatis || s.autopilot) await susulanSatir(env, s, jam);
+}
+
+/** Produksi pagi yang berhenti di tengah (GitHub menolak, dua mesin masih sibuk, atau Worker kehabisan waktu) disusul sampai 3 jam sesudahnya, satu video. */
+async function susulanSatir(env, s, jam) {
+  const j = Number(s.jamOtomatis), hari = tanggalWib(), tanda = 'otomatis:' + hari; if (jam <= j || jam > j + 3 || (await kvGet(env, tanda)) !== true) return;
+  const jobs = (await Promise.all((await kvGet(env, 'jobs', [])).slice(0, 12).map((id) => kvGet(env, 'job:' + id)))).filter((x) => x && (x.profil || 'satir') === 'satir' && ['otomatis', 'autopilot'].includes(x.asal) && new Date(x.mulai + WIB).toISOString().slice(0, 10) === hari && !(x.tahap === 'gagal' && /^Gagal memicu/.test(x.pesan)));
+  try {
+    if (!jobs.length || (s.autopilot && jobs.length < 2 && hitungStok(await semuaVideo(env)) + (await keadaanJob(env)).jalan < (Number(s.targetStok) || 5))) { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + '🤖 Produksi pagi tadi terhenti, disusul sekarang\n🏠 Keseharian (ide dari bank)'); }
+    await kvPut(env, tanda, 2, 2 * 86400);
+  } catch (e) { if (jam === j + 3) await kirimPesan(env, labelAkun('satir') + `❌ Video hari ini tidak jadi dibuat: ${esc(e.message)}\nBesok dicoba lagi seperti biasa.`); }
 }
 
 // ====================================================================== laporan dari GitHub Actions
