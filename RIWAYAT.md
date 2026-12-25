@@ -1192,3 +1192,18 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Belum**: dipakai di video utuh bersuara.
 - **Berikutnya**: perlengkapan puasa sampai Lebaran (46 gambar) dan fitur tanggal tayang.
 - Pemilik: "oke, kerjamu banyak, aku gak ganggu dulu, lanjutkan aja".
+
+## 25 Des 2026 09.09 WIB — Penulis Sorot Misteri: jam dinding cocok, uji teks sungguhan dijalankan
+- **Digabung ke cabang kerja** (sampai 4dc9233): jam dinding di gambar mengikuti jam di cerita (`pipeline/jam-cerita.js`; yang salah, mundur, atau berubah membuat video ditahan), tombol ulang pada video keseharian tetap membuat keseharian, dan uji teks penulis Sorot Misteri dengan Gemini sungguhan (`mode=naskah`, hasil hanya ke repo privat).
+- **Uji**: 23 berkas uji, banding2 3.106 langkah beda 0, layar 71, jam 12, penulis 6, ulang 5; semuanya lolos.
+- **Antrean**: mode `naskah` sekarang punya antrean sendiri, karena GitHub hanya menyimpan satu yang menunggu dan uji teks bisa membatalkan produksi yang antre (baru di cabang kerja).
+- **Sedang berjalan**: uji teks solo (run 51706914888) dan series (run 51706934620), memakai kunci Gemini Sorot Misteri. Hasilnya dinilai Claude sebelum dilaporkan.
+- **Keputusan pemilik (tidak mendesak)**: sakelar "Tambah cerita bila stok kurang", bawaan mati. Menurut simulasi 60 hari dengan stok 11: bila produksi sesekali gagal, series berhenti sesudah 5 kali kalau sakelar mati, dan tetap jalan (41% hari) kalau nyala. Saran: biarkan mati, tinjau saat stok mendekati 2.
+- **Koreksi pemilik**: "ternyata tombol reset gratis tak menambah waktu mingguan, reset mingguan berikutnya masih hari senin".
+
+## 25 Des 2026 09.12 WIB — Kaki tidak masuk lantai, pemeriksa tambahan, Ibu Diam pakai mesin terbaru
+- **Digabung ke cabang kerja** (`kerja/perabot` 7bba9f1): jari kaki dan tumit tidak lagi masuk lantai saat jalan, lari, jinjit, dan mendorong (dulu 3-9 cm); barang tidak lagi muncul sekejap di lantai; pemeriksa baru untuk jubah, kuncir, dan muka yang tertutup tulisan (semuanya peringatan).
+- **Kue Ibu dan Sandal**: naskah dengan gambar yang dibetulkan sudah siap, suara dan kalimat sama. Potongan yang berubah dilihat Claude, rapi. Belum dirender, menunggu keputusan pemilik: dirender ulang atau dibiarkan.
+- **Ibu Diam** (run 51704864903, belum mulai) dibatalkan Claude lalu diantre ulang sebagai run 51707416378 supaya memakai mesin yang sudah dibetulkan. 41 potongan dilihat, 0 tembus, 0 gagal.
+- **Kipas** (run 51704842186) masih memakai mesin sebelum perbaikan kaki; perbedaannya kecil dan gambarnya sudah dinilai bagus oleh pemilik.
+- **Berikutnya**: jubah menembus papan kursi tipis, jam dinding di film Karin, dan mengukur kecepatan render.

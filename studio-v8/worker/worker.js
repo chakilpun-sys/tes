@@ -31,7 +31,7 @@ const SETELAN_BAWAAN = {
 // Satir = akun utama: memakai setelan, kunci KV, dan token lama tanpa akhiran (jangan diubah). Gaya lain punya setelan, jadwal, stok, dan token sendiri.
 // bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi dini hari, karena sore server Gemini gratis sering penuh (503). jamLama = bawaan sebelum 23 Des 2026
 const AKUN = {
-  senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50 }, jamLama: 16, durasi: [45, 90] },
+  senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50, susulan: false }, jamLama: 16, durasi: [45, 90] },
   '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5 }, jamLama: 17, durasi: [25, 90], durasiFilm: [60, 90] }
 };
 const AKUN_BAWAAN = { aktif: false, autopilot: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: false }, privasiYoutube: 'public' }; // tiktok: ditunda (PR pemilik, unggah manual dua akun rancu)
@@ -226,7 +226,7 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   profil = profil || 'satir'; if (lain.ideId) t.ideId = String(lain.ideId).slice(0, 120);
   const keseharian = sumber === 'keseharian' && profil === 'satir';
   if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
-  if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
+  if (keseharian) { t.keseharian = true; if (t.judul) for (const k of ['ideId', 'musim']) if (topik[k]) t[k] = topik[k]; } // judul kosong = pipeline memilih ide dari bank; tombol ulang membawa ide dan musim video lamanya
   const gs = profil === 'senter' ? await giliranSorot(env, topik, t) : null; // Sorot Misteri: solo, series baru, atau bagian series berikutnya
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
   const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []), jadwal: await jadwalTayang(env, profil) } : {}), ...(AKUN[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []), jadwal: await jadwalTayang(env, profil), ...(gs ? gs.kirim : {}) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek, ...(lain.setelan || {}) };
@@ -361,7 +361,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
   else if (aksi === 'tahan') { if (v.status !== 'antre') throw new Error('Video ini sudah tidak ada di Siap tayang.'); v.status = 'menunggu'; delete v.disetujui; delete v.prioritas; } // kembali ke Menunggu, berkas tetap
   else if (aksi === 'hapus') { v.status = 'dihapus'; await hapusBerkas(env, v.aset); }
-  else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
+  else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir', v.sumber === 'keseharian' ? 'keseharian' : 'berita'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
   else if (aksi === 'tiktok_batal') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: false, manual: true, pesan: 'menunggu unggah manual' }; }
   else if (aksi === 'post') { if (seriOtomatis(v) && tertahanSeri(v, await semuaVideo(env).then((x) => x.map((w) => (w.id === v.id ? { ...w, status: 'antre' } : w))))) throw new Error('Bagian lain dari series ini belum jadi atau belum kamu terima. Series tayang sesudah semua bagiannya siap.'); const lw = kunciHari('lewatiCron', profilDari(v)); await kvPut(env, lw, true, 2 * 86400); try { return { v: await posting(env, v, 'manual') }; } catch (e) { await env.KV.delete(lw); throw e; } } // gagal: jadwal malam ini tetap jalan
@@ -445,10 +445,11 @@ function lolosMutuAkun(v) {
 async function produksiAkun(env, profil, jam) {
   const s = await setelanAkun(env, profil); if (s.aktif && s.autopilot && profil === 'senter' && jam === (Number(s.jamProduksi) + 4) % 24) return susulanSorot(env, s); if (!s.aktif || !s.autopilot || jam !== Number(s.jamProduksi)) return;
   const tanda = kunciHari('otomatis', profil); if (await kvGet(env, tanda)) return; await kvPut(env, tanda, true, 2 * 86400);
-  const a = AKUN[profil], stok = hitungStok(await semuaVideo(env), profil), kj = await keadaanJob(env, profil), target = Math.min(30, Math.max(1, Number(s.targetStok) || 3));
+  const a = AKUN[profil], vs = await semuaVideo(env), stok = hitungStok(vs, profil), kj = await keadaanJob(env, profil), target = Math.min(30, Math.max(1, Number(s.targetStok) || 3));
   const sr = profil === 'senter' ? (await kvGet(env, 'seriSorot', [])).find((x) => x.status === 'jalan') : null; // series yang sudah mulai dibuat diselesaikan dulu walau stok cukup
   if (!sr && stok + kj.jalan >= target) { await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b>: stok ${stok}/${target}, cukup. Hari ini tidak membuat video.`); return; }
-  await mulaiProduksi(env, { judul: '' }, 'autopilot', profil); await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> ${sr ? `melanjutkan series <b>${esc(sr.nama)}</b>` : 'membuat video baru'}. Stok ${stok}/${target}.`);
+  const { kurang, T } = profil === 'senter' && !sr && s.susulan !== true ? await stokSeries(env, waktunyaSeries(vs, s)) : {}, tunggu = kurang ? ` Series ${T ? `<b>${esc(T.nama)}</b>` : 'berikutnya'} menunggu ada ${kurang} video di Siap tayang.` : ''; // tanpa cerita tambahan, stok yang tipis tidak naik sendiri: pemilik perlu tahu
+  await mulaiProduksi(env, { judul: '' }, 'autopilot', profil); await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> ${sr ? `melanjutkan series <b>${esc(sr.nama)}</b>` : 'membuat video baru'}. Stok ${stok}/${target}.${tunggu}`);
 }
 
 // ---------------------------------------------------------------------- Sorot Misteri: giliran solo dan series (alur disetujui pemilik 25 Des 2026)
@@ -461,14 +462,19 @@ const tertahanSeri = (v, vs) => seriOtomatis(v) && ![...Array(v.seri.dari).keys(
 const jarakSeries = (porsi) => { const p = Number(porsi); return !(p > 0) ? Infinity : p >= 100 ? 0 : Math.round(3 * (100 - p) / p); };
 /** Cerita terakhir (lama ke baru); satu series dihitung satu cerita. */
 function ceritaSorot(vs) { const h = []; vs.filter((v) => profilDari(v) === 'senter').sort((a, b) => Date.parse(a.dibuat) - Date.parse(b.dibuat)).forEach((v) => { const k = v.seri ? 'seri:' + (v.seri.id || v.seri.nama) : v.id, i = h.findIndex((x) => x.k === k); if (i >= 0) h.splice(i, 1); h.push({ k, ideId: v.ideId || '', judul: v.seri ? v.seri.nama : String(v.judul || '').split(' | ')[0], ...(v.cerita ? { cerita: v.cerita } : {}), ...(v.seri ? { seri: v.seri.nama } : {}) }); }); return h.map(({ k, ...x }) => x); }
-/** Sudah waktunya series baru? stokCukup = ada video lain untuk hari-hari selama tiga bagiannya dibuat. */
-function waktunyaSeries(vs, s) { const c = ceritaSorot(vs); let solo = 0; for (let i = c.length - 1; i >= 0 && !c[i].seri; i--) solo++; const stok = hitungStok(vs, 'senter'), perlu = Math.min(2, Math.max(0, (Number(s.targetStok) || 3) - 1)); return { waktunya: solo >= jarakSeries(s.porsiSeries), stokCukup: stok >= perlu, stok, perlu, cerita: c }; }
+/** Sudah waktunya series baru? perlu = jumlah video lain untuk hari-hari selama tiga bagiannya dibuat. */
+function waktunyaSeries(vs, s) { const c = ceritaSorot(vs); let solo = 0; for (let i = c.length - 1; i >= 0 && !c[i].seri; i--) solo++; const stok = hitungStok(vs, 'senter'), perlu = Math.min(2, Math.max(0, (Number(s.targetStok) || 3) - 1)); return { waktunya: solo >= jarakSeries(s.porsiSeries), stok, perlu, cerita: c }; }
 async function ubahSeri(env, id, f) { const L = await kvGet(env, 'seriSorot', []), S = L.find((x) => x.id === id); if (!S) return null; const lama = JSON.stringify(S); f(S); if (JSON.stringify(S) !== lama) await kvPut(env, 'seriSorot', L).catch(() => new Promise((r) => setTimeout(r, 1500)).then(() => kvPut(env, 'seriSorot', L))); return S; } // KV menerima satu tulisan per detik untuk kunci yang sama: hanya ditulis bila berubah, dan diulang sekali
 const tandaiBagian = (env, id, ke, isi) => ubahSeri(env, id, (S) => { Object.assign(S.bagian[ke - 1] || {}, isi); if (isi.status === 'dibuat' && S.status !== 'batal') S.status = 'jalan'; }); // Revisi: bagian yang dibuat ulang membuka lagi seriesnya
 /** Satu bagian gagal dibuat: dicoba sekali lagi dengan naskah yang sama; gagal lagi = series ditahan dan solo yang mengisi. */
 async function bagianGagal(env, S0, i) {
   const S = await ubahSeri(env, S0.id, (x) => { const b = x.bagian[i]; b.status = 'gagal'; b.coba = (b.coba || 0) + 1; if (b.coba >= 2) { x.status = 'ditahan'; x.ditahanSejak = Date.now(); } });
   if (S && S.status === 'ditahan') await kirimPesan(env, `⏸️ 🔦 <b>Sorot Misteri</b>: series <b>${esc(S.nama)}</b> ditahan, bagian ${i + 1} gagal dibuat ${S.bagian[i].coba} kali. Cerita solo yang mengisi dulu.${S.bagian[i].coba < 4 ? ' Beberapa hari lagi dicoba ulang dengan naskah yang sama.' : ''}`); return S;
+}
+/** Naskah series yang tertahan karena mesin gagal (T) dicoba lagi sesudah 3 hari, sebelum menulis yang baru. butuh = video lain di Siap tayang supaya tidak ada hari kosong selama bagian yang tersisa dibuat. */
+async function stokSeries(env, w) {
+  if (!w.waktunya) return { siap: false, kurang: 0 }; const T = (await kvGet(env, 'seriSorot', [])).find((x) => x.status === 'ditahan' && Date.now() - (x.ditahanSejak || Infinity) > 3 * 86400e3 && x.bagian.some((b) => b.status === 'gagal') && x.bagian.every((b) => (b.coba || 0) < 4));
+  const butuh = T ? Math.min(w.perlu, T.bagian.filter((b) => b.status !== 'jadi').length - 1) : w.perlu; return { T, siap: w.stok >= butuh, kurang: w.stok >= butuh ? 0 : butuh };
 }
 /** Dipanggil mulaiProduksi. Mengisi t.seriId/t.seriKe bila yang dibuat adalah bagian series, dan mengembalikan bahan pemilih topik untuk pipeline. */
 async function giliranSorot(env, topik, t) {
@@ -479,16 +485,16 @@ async function giliranSorot(env, topik, t) {
     let S = S0; const macet = S.bagian.findIndex((b) => b.status === 'dibuat'); if (macet >= 0) S = (await bagianGagal(env, S, macet)) || S; // tercatat sedang dibuat, padahal tidak ada produksi yang berjalan
     const i = S.status === 'jalan' ? S.bagian.findIndex((b) => b.status !== 'jadi') : -1; if (i >= 0) { t.seriId = S.id; t.seriKe = i + 1; return { kirim: { ...kirim, giliran: 'lanjutan' } }; }
   }
-  if (w.waktunya && w.stokCukup) { // naskah series yang tertahan karena mesin gagal dicoba lagi sesudah 3 hari, sebelum menulis yang baru
-    const T = (await kvGet(env, 'seriSorot', [])).find((x) => x.status === 'ditahan' && Date.now() - (x.ditahanSejak || Infinity) > 3 * 86400e3 && x.bagian.some((b) => b.status === 'gagal') && x.bagian.every((b) => (b.coba || 0) < 4));
+  const { T, siap } = await stokSeries(env, w);
+  if (siap) {
     if (T) { t.seriId = T.id; t.seriKe = T.bagian.findIndex((b) => b.status !== 'jadi') + 1; return { kirim: { ...kirim, giliran: 'lanjutan' } }; }
     kirim.giliran = 'series';
   }
   return { kirim };
 }
-/** Series sudah waktunya tapi stok kurang untuk menunggu tiga hari: satu solo tambahan, empat jam sesudah jam produksi, hanya bila mesin sedang kosong. */
+/** Hanya bila setelan "susulan" dinyalakan pemilik (bawaan mati, karena memakai jatah tambahan). Series sudah waktunya tapi stok kurang untuk menunggu tiga hari: satu solo tambahan, empat jam sesudah jam produksi, hanya bila mesin sedang kosong. */
 async function susulanSorot(env, s) {
-  if (!(Number(s.porsiSeries) > 0) || (await jumlahJobJalan(env)) || (await kvGet(env, 'seriSorot', [])).some((x) => x.status === 'jalan')) return;
+  if (s.susulan !== true || !(Number(s.porsiSeries) > 0) || (await jumlahJobJalan(env)) || (await kvGet(env, 'seriSorot', [])).some((x) => x.status === 'jalan')) return;
   const tanda = kunciHari('susulan', 'senter'); if (await kvGet(env, tanda)) return; const w = waktunyaSeries(await semuaVideo(env), s); if (!w.waktunya || w.stok >= w.perlu + 1 || (await keadaanJob(env, 'senter')).gagalTerbaru) return;
   await kvPut(env, tanda, true, 2 * 86400); await mulaiProduksi(env, { judul: '' }, 'autopilot', 'senter'); await kirimPesan(env, `🤖 🔦 <b>Sorot Misteri</b> menambah satu cerita supaya stok cukup untuk memulai series. Stok ${w.stok}.`);
 }
@@ -890,7 +896,7 @@ async function api(req, env, ctx, url) {
     if (!AKUN[mm[1]]) return json({ galat: 'akun tidak dikenal' }, 404);
     const b = await req.json(); const lama = await setelanAkun(env, mm[1]); const jam = Number(b.jamPosting), jp = b.jamProduksi === undefined ? NaN : Number(b.jamProduksi), ts = Math.round(Number(b.targetStok));
     const s = { v: 2, aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, autopilot: b.autopilot === undefined ? !!lama.autopilot : !!b.autopilot, jamProduksi: Number.isInteger(jp) && jp >= 0 && jp <= 23 ? jp : lama.jamProduksi, targetStok: ts >= 1 && ts <= 30 ? ts : lama.targetStok, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
-    if (mm[1] === 'senter') s.porsiSeries = [0, 25, 50, 75, 100].includes(Number(b.porsiSeries)) && b.porsiSeries !== '' && b.porsiSeries !== null ? Number(b.porsiSeries) : lama.porsiSeries;
+    if (mm[1] === 'senter') s.porsiSeries = [0, 25, 50, 75, 100].includes(Number(b.porsiSeries)) && b.porsiSeries !== '' && b.porsiSeries !== null ? Number(b.porsiSeries) : lama.porsiSeries, s.susulan = b.susulan === undefined ? lama.susulan === true : b.susulan === true;
     await kvPut(env, 'setelanAkun:' + mm[1], s); return json(s);
   }
   if (p === '/api/putus-youtube' && m === 'POST') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); await env.KV.delete(kunciYt(pf)); await env.KV.delete('yt_kanal:' + pf); return json({ ok: true }); }
