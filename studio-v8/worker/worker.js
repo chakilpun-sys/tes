@@ -32,7 +32,7 @@ const SETELAN_BAWAAN = {
 // bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi dini hari, karena sore server Gemini gratis sering penuh (503). jamLama = bawaan sebelum 23 Des 2026
 const AKUN = {
   senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50, kejar: true }, jamLama: 16, durasi: [45, 90] },
-  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5, kejar: true }, jamLama: 17, durasi: [25, 90], durasiFilm: [60, 90] }
+  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5, kejar: true, seriTanggal: false }, jamLama: 17, durasi: [25, 90], durasiFilm: [60, 90] }
 };
 const AKUN_BAWAAN = { aktif: false, autopilot: false, kejar: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: true }, privasiYoutube: 'public' }; // tiktok: video + caption dikirim ke bot, pemilik yang mengunggah
 // Produk (jenis video) yang menumpang di akun lain. Yang tidak tertulis di sini memakai akun bernama sama. Daftar lengkapnya produk/daftar.js; uji-worker/wadah.mjs memastikan keduanya sepakat.
@@ -232,9 +232,10 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   const keseharian = sumber === 'keseharian' && profil === 'satir';
   if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
   if (keseharian) { t.keseharian = true; if (t.judul) for (const k of ['ideId', 'musim']) if (topik[k]) t[k] = topik[k]; } // judul kosong = pipeline memilih ide dari bank; tombol ulang membawa ide dan musim video lamanya
+  const seriTgl = 'seriTanggal' in ((AKUN[profil] || {}).bawaan || {}) && (await setelanAkun(env, profil)).seriTanggal === true; // pipeline menahan ide bank yang bentrok dan mengenali episode seri dari repo privat
   const gs = profil === 'senter' ? await giliranSorot(env, topik, t) : null; // Sorot Misteri: solo, series baru, atau bagian series berikutnya
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
-  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []), jadwal: await jadwalTayang(env, profil) } : {}), ...(AKUN[profil] || PRODUK[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []), jadwal: await jadwalTayang(env, profil), ...(gs ? gs.kirim : {}) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek, ...(lain.setelan || {}) };
+  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []), jadwal: await jadwalTayang(env, profil) } : {}), ...(AKUN[profil] || PRODUK[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []), jadwal: await jadwalTayang(env, profil), ...(gs ? gs.kirim : {}) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek, ...(seriTgl ? { seriTanggal: true } : {}), ...(lain.setelan || {}) };
   // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, ...(lain.ganti ? { ganti: lain.ganti } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
@@ -264,7 +265,7 @@ async function simpanVideo(env, v) {
   const idx = await indeks(env);
   const tkt = v.hasilPosting && v.hasilPosting.tiktok; const e = { id: v.id, status: v.status, dibuat: v.dibuat, prioritas: v.prioritas || 0, terposting: v.terposting || null, tiktok: tkt && tkt.manual ? (tkt.ok ? 'selesai' : 'menunggu') : null };
   if (profilDari(v) !== 'satir') e.profil = v.profil;
-  if (punyaMusim(v)) e.musim = v.musim.selesai; if (bertanggal(v)) e.tayang = v.tayangTanggal || 'manual';
+  if (punyaMusim(v)) e.musim = v.musim.selesai; if (bertanggal(v)) e.tayang = v.tayangTanggal || 'manual'; if (v.seriTanggal && v.ideId) e.episode = v.ideId;
   const i = idx.findIndex((x) => x.id === v.id);
   if (i >= 0) idx[i] = e; else idx.unshift(e);
   // kalau penuh, yang dibuang lebih dulu: dihapus, lalu terposting paling lama. Menunggu/antre tidak pernah dibuang.
@@ -406,7 +407,8 @@ async function ulangFilm(env, v, asal) {
   if (['terposting', 'memposting', 'dihapus'].includes(v.status)) throw new Error('Video ini sudah tidak bisa direvisi.');
   const j = v.revisi && (await kvGet(env, 'job:' + v.revisi)); if (j && await jobHidup(env, j)) throw new Error('Versi baru video ini sedang dibuat. Tunggu selesai dulu.');
   const berkas = /^contoh\/[\w.-]+\.json$/.test(v.naskahFile || '') ? v.naskahFile : '', tp = v.topik || {};
-  const job = await mulaiProduksi(env, { judul: tp.judul || v.judul, ringkas: tp.ringkas || '', ...Object.fromEntries(KUNCI_TANGGAL.map((k) => [k, v[k]])) }, asal, '3d', 'berita', { ganti: v.id, ideId: v.ideId || tp.ideId, setelan: berkas ? { naskahFile: berkas } : { ulangDari: String(v.judul || '').slice(0, 120) } });
+  const st = !!v.seriTanggal; // episode seri: hanya id-nya yang dikirim, judul dan isinya tidak lewat catatan Actions yang terbuka
+  const job = await mulaiProduksi(env, { judul: st ? '' : tp.judul || v.judul, ringkas: st ? '' : tp.ringkas || '', ...Object.fromEntries(KUNCI_TANGGAL.map((k) => [k, v[k]])) }, asal, '3d', 'berita', { ganti: v.id, ideId: v.ideId || tp.ideId, setelan: st ? { seriTanggal: true, ...(berkas ? { naskahFile: berkas } : { ulang: true }) } : berkas ? { naskahFile: berkas } : { ulangDari: String(v.judul || '').slice(0, 120) } });
   v.revisi = job; await kvPut(env, 'video:' + v.id, v); return { v, job };
 }
 /** pengganti sudah jadi: video lama yang belum tayang dihapus */
@@ -493,14 +495,14 @@ async function jumlahJobJalan(env) {
 }
 /** Job produksi SATU akun (semua produknya) atau satu produk yang masih jalan atau antre (jobHidup), dan apakah job terbarunya gagal. Akun lain tidak ikut dihitung: kuncinya berbeda. */
 async function keadaanJob(env, profil = 'satir') {
-  const ids = (await kvGet(env, 'jobs', [])).slice(0, 8); let jalan = 0, gagalTerbaru = false, pesanGagal = '', pertama = true;
+  const ids = (await kvGet(env, 'jobs', [])).slice(0, 8); let jalan = 0, gagalTerbaru = false, pesanGagal = '', pertama = true; const episode = [];
   for (let i = 0; i < ids.length; i++) {
     const j = await kvGet(env, 'job:' + ids[i]); if (!j || ![j.profil || 'satir', wadahNama(j.profil)].includes(profil)) continue;
-    if (await jobHidup(env, j)) jalan++;
+    if (await jobHidup(env, j)) { jalan++; if ((j.topik || {}).ideId) episode.push(j.topik.ideId); }
     if (pertama && j.tahap === 'gagal') { gagalTerbaru = true; pesanGagal = j.pesan || ''; }
     pertama = false;
   }
-  return { jalan, gagalTerbaru, pesanGagal };
+  return { jalan, gagalTerbaru, pesanGagal, episode };
 }
 const hitungStok = (vs, profil = 'satir') => siapPosting(vs, profil).filter((v) => !bertanggal(v)).length; // hanya yang benar-benar bisa tayang sekarang: bukan bagian series yang tertahan, bukan yang musimnya belum mulai, bukan yang punya tanggal sendiri
 /** Bagian series yang tidak akan tayang sendiri, dengan caranya: tulisan tangan yang pendahulunya hilang, atau series otomatis yang salah satu bagiannya gagal diposting. Yang bagiannya memang belum lengkap diurus bagianGagal/seriBerubah. */
@@ -525,6 +527,7 @@ async function produksiAkun(env, profil, jam) {
   const s = await setelanAkun(env, profil); if (!s.autopilot) return; if (jam === (Number(s.jamProduksi) + 4) % 24) return kejarStok(env, profil, s); if (jam !== Number(s.jamProduksi)) return;
   const tanda = kunciHari('otomatis', profil); if (await kvGet(env, tanda)) return; await kvPut(env, tanda, true, 2 * 86400);
   const a = AKUN[profil], vs = await semuaVideo(env), stok = hitungStok(vs, profil), kj = await keadaanJob(env, profil), target = targetAkun(s);
+  if (s.seriTanggal && (await pagiSeri(env, profil, s, vs, kj))) return;
   const sr = profil === 'senter' ? (await kvGet(env, 'seriSorot', [])).find((x) => x.status === 'jalan') : null; // series yang sudah mulai dibuat diselesaikan dulu walau stok cukup
   if (!sr && stok + kj.jalan >= target) { await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b>: stok ${stok}/${target}, cukup. Hari ini tidak membuat video.`); return; }
   const { kurang, T } = profil === 'senter' && !sr && !s.kejar ? await stokSeries(env, waktunyaSeries(vs, s)) : {}, tunggu = kurang ? ` Series ${T ? `<b>${esc(T.nama)}</b>` : 'berikutnya'} menunggu ada ${kurang} video di Siap tayang.` : ''; // tanpa Kejar stok, stok yang tipis tidak naik sendiri: pemilik perlu tahu
@@ -532,12 +535,60 @@ async function produksiAkun(env, profil, jam) {
 }
 /**
  * "Kejar stok" (disetujui pemilik 25 Des 2026): satu video tambahan, empat jam sesudah jam produksi, bila stoknya masih di bawah target. Membuat satu dan menayangkan satu sehari berarti
- * satu kegagalan tidak pernah terkejar. Paling banyak sekali sehari, hanya bila mesin sedang kosong, dan tidak sesudah gagal karena kuota.
+ * satu kegagalan tidak pernah terkejar. Paling banyak sekali sehari, hanya bila mesin sedang kosong, dan tidak sesudah gagal karena kuota. Episode seri yang tertinggal (tayang paling lama dua hari lagi) didahulukan.
  */
 async function kejarStok(env, profil, s) {
   const tanda = kunciHari('kejar', profil), a = AKUN[profil], target = targetAkun(s); if (!s.kejar || (await kvGet(env, tanda)) || (await jumlahJobJalan(env))) return;
-  const stok = hitungStok(await semuaVideo(env), profil), kj = await keadaanJob(env, profil); if (stok >= target || (kj.gagalTerbaru && /kuota|habis/i.test(kj.pesanGagal))) return;
-  await kvPut(env, tanda, true, 2 * 86400); await mulaiProduksi(env, { judul: '' }, 'autopilot', profil); await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> mengejar stok: satu video tambahan hari ini. Stok ${stok}/${target}.`);
+  const vs = await semuaVideo(env), stok = hitungStok(vs, profil), kj = await keadaanJob(env, profil); if (kj.gagalTerbaru && /kuota|habis/i.test(kj.pesanGagal)) return;
+  const D = s.seriTanggal ? await bacaSeri(env, profil) : null, e = D && (await seriJatuhTempo(env, profil, s, D, vs, kj, JARAK_SERI - 1))[0]; if (!e && stok >= target) return;
+  await kvPut(env, tanda, true, 2 * 86400); if (e && (e.tgl !== tanggalWib() || siapPosting(vs, profil).length)) return buatSeri(env, profil, D, e, 'mengejar seri: '); // episode untuk malam ini yang belum jadi juga sudah gagal berkali-kali: kesempatan terakhir dipakai video biasa supaya malamnya tidak kosong
+  await mulaiProduksi(env, { judul: '' }, 'autopilot', profil); await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> mengejar stok: satu video tambahan hari ini. Stok ${stok}/${target}.`);
+}
+
+// ---------------------------------------------------------------------- seri bertanggal (hitung mundur Lebaran); sakelar per akun, bawaan mati
+// Daftarnya stok/bertanggal.json di repo privat, dibaca sekali sehari pada jam produksi, hanya bila sakelarnya menyala. Worker cuma memegang id, hari, dan nama berkas; isi ceritanya diambil pipeline
+// (pipeline/seri-tanggal.js) supaya tidak lewat di Actions yang terbuka. Kegagalan tidak dicatat: episode yang jatuh tempo dan belum punya video terpilih lagi pada kesempatan berikutnya.
+const JARAK_SERI = 3, kunciSeri = (profil) => 'seriTanggal:' + profil, repoGudang = (env) => env.GUDANG_REPO || String(env.GH_REPO).split('/')[0] + '/studio-gudang';
+function susunSeri(j, profil) {
+  const d = ((j || {}).akun || {})[profil]; if (!d || !tanggalSah(d.acuan) || !Array.isArray(d.episode)) throw new Error('isinya tidak lengkap'); const id = new Set(), hari = new Set();
+  const episode = d.episode.filter((e) => e && /^[\w-]{3,40}$/.test(e.id || '') && Number.isInteger(e.hari) && Math.abs(e.hari) <= 90 && (!e.naskah || /^contoh\/[\w.-]+\.json$/.test(e.naskah)) && !id.has(e.id) && !hari.has(e.hari) && id.add(e.id) && hari.add(e.hari)).sort((a, b) => a.hari - b.hari);
+  return { acuan: d.acuan, ikut: d.ikut === 'lebaran' ? 'lebaran' : '', abai: d.episode.length - episode.length, episode: episode.map((e) => ({ id: e.id, hari: e.hari, ...(e.naskah ? { naskah: e.naskah } : {}), ...(e.manual ? { manual: true } : {}), ...(e.butuhNaskah && !e.naskah ? { tunggu: true } : {}) })) };
+}
+/** Daftar satu akun. segar = baca ulang dari GitHub; bila gagal dipakai salinan terakhir di KV, dan pemilik dikabari sekali sampai terbaca lagi. */
+async function bacaSeri(env, profil, segar) {
+  const lama = await kvGet(env, kunciSeri(profil)); if (!segar) return lama; const hari = tanggalWib(); let D, galat = '';
+  try { const r = await gh(env, `/repos/${repoGudang(env)}/contents/stok/bertanggal.json`, { headers: { accept: 'application/vnd.github.raw' } }); if (!r.ok) throw new Error('HTTP ' + r.status); D = { ...susunSeri(await r.json().catch(() => null), profil), dibaca: hari }; }
+  catch (e) { galat = String(e.message).slice(0, 80); D = { ...(lama || { episode: [] }), galat }; }
+  D.sejak = (lama || {}).sejak || hari; await kvPut(env, kunciSeri(profil), D); const a = AKUN[profil];
+  if (galat && !(lama || {}).galat) await kirimPesan(env, `⚠️ ${a.ikon} <b>${a.nama}</b>: daftar seri bertanggal tidak terbaca (${esc(galat)}). ${D.episode.length ? `Dipakai salinan ${namaTanggal(D.dibaca)}, seri tetap jalan.` : 'Selama itu yang dibuat video biasa.'} Kalau serinya memang sudah selesai, matikan “Seri bertanggal” di Setelan.`);
+  return D;
+}
+/** Semua episode dengan tanggal tayangnya: asli = sebelum digeser (yang disimpan di video), tgl = yang berlaku; ada = pernah punya video. Yang dihapus pemilik ikut dihitung ada, jadi tidak dibuat lagi. */
+async function jadwalSeri(env, D) {
+  if (D.ikut) await bacaGeser(env); const g = D.ikut === 'lebaran' ? GESER : 0, ada = new Set((await indeks(env)).map((e) => e.episode).filter(Boolean));
+  return D.episode.map((e, i) => ({ ...e, no: i + 1, asli: tambahHari(D.acuan, e.hari), tgl: tambahHari(D.acuan, e.hari + g), ada: ada.has(e.id) }));
+}
+/** Yang harus dibuat sekarang, paling dekat dulu. Kosong juga bila malam ini belum ada video sama sekali dan episodenya untuk hari lain: malam ini didahulukan. */
+async function seriJatuhTempo(env, profil, s, D, vs, kj, jarak) {
+  const hari = tanggalWib(), dari = sekarangWib().getUTCHours() + 2 <= Number(s.jamPosting) ? hari : tambahHari(hari, 1); // hari ini masih sempat dibuat?
+  const L = (await jadwalSeri(env, D)).filter((e) => !e.ada && !e.tunggu && !kj.episode.includes(e.id) && e.tgl >= dari && e.tgl <= tambahHari(hari, jarak)); return L.length && s.aktif && dari === hari && L[0].tgl > hari && !siapPosting(vs, profil).length ? [] : L;
+}
+async function buatSeri(env, profil, D, e, awal = '') {
+  const a = AKUN[profil]; await mulaiProduksi(env, { judul: '', tayangTanggal: e.asli, ...(D.ikut ? { tayangIkut: D.ikut } : {}), ...(e.manual ? { tayangManual: true } : {}) }, 'autopilot', profil, 'berita', { ideId: e.id, ...(e.naskah ? { setelan: { naskahFile: e.naskah } } : {}) });
+  await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> ${awal}membuat episode seri nomor ${e.no}, ${e.manual ? 'untuk' : 'tayang'} ${e.tgl === tanggalWib() ? 'malam ini' : namaTanggal(e.tgl)}.`);
+}
+/** true = pagi ini sudah dipakai membuat episode seri. */
+async function pagiSeri(env, profil, s, vs, kj) {
+  const D = await bacaSeri(env, profil, true); if (!D.episode.length) return false; const a = AKUN[profil], hari = tanggalWib(), J = await jadwalSeri(env, D);
+  const gagal = J.find((e) => !e.ada && !e.tunggu && e.tgl === tambahHari(hari, -1) && e.tgl > D.sejak), tunggu = J.find((e) => !e.ada && e.tunggu && e.tgl === tambahHari(hari, JARAK_SERI));
+  if (gagal) await kirimPesan(env, `⚠️ ${a.ikon} <b>${a.nama}</b>: episode seri nomor ${gagal.no} (${namaTanggal(gagal.tgl)}) tidak sempat jadi dan dilewati. Episode berikutnya tetap jalan.`);
+  if (tunggu) await kirimPesan(env, `📆 ${a.ikon} <b>${a.nama}</b>: episode seri nomor ${tunggu.no} untuk ${namaTanggal(tunggu.tgl)} menunggu naskahnya, jadi tidak dibuat sendiri.`);
+  const [e] = await seriJatuhTempo(env, profil, s, D, vs, kj, JARAK_SERI); if (!e) return false; await buatSeri(env, profil, D, e); return true;
+}
+/** Satu baris untuk layar Setelan. */
+async function ringkasSeri(env, profil) {
+  const D = await bacaSeri(env, profil); if (!D) return 'Daftarnya dibaca pada jam membuat video berikutnya.'; const J = await jadwalSeri(env, D), hari = tanggalWib(), b = J.find((e) => e.tgl >= hari), n = J.filter((e) => e.tunggu && !e.ada && e.tgl >= hari).length;
+  return `${D.galat ? `⚠️ Daftar tidak terbaca (${D.galat})${D.dibaca ? `, memakai salinan ${namaTanggal(D.dibaca)}` : ''}. ` : ''}${J.length ? `${J.length} episode. ${b ? `Berikutnya nomor ${b.no}, ${namaTanggal(b.tgl)}${b.ada ? ' (videonya sudah ada)' : ''}.` : 'Semuanya sudah lewat, sakelar ini boleh dimatikan.'}` : ''}${n ? ` ${n} menunggu naskah.` : ''}${D.abai ? ` ⚠️ ${D.abai} baris salah tulis dan dilewati.` : ''}`.trim();
 }
 
 // ---------------------------------------------------------------------- Sorot Misteri: giliran solo dan series (alur disetujui pemilik 25 Des 2026)
@@ -975,7 +1026,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/status') {
     ctx.waitUntil(rapikanBot(env).then(() => pasangWebhook(env, url.origin)).catch(() => {}));
     const idx = await indeks(env); const s = await setelan(env); const akun = {}, milik = (p2) => idx.filter((e) => wadahNama(e.profil) === p2), perluCek = (p2) => milik(p2).filter((e) => ['menunggu', 'uji_gaya', 'gaya_diterima'].includes(e.status)).length;
-    for (const p2 of Object.keys(AKUN)) akun[p2] = { ...AKUN[p2], setelan: await setelanAkun(env, p2), youtube: !!(await env.KV.get(kunciYt(p2))), kanal: await kvGet(env, 'yt_kanal:' + p2), hitung: { ...hitungStatus(milik(p2)), perluCek: perluCek(p2) }, ideDipakai: (await kvGet(env, 'ideDipakai:' + p2, [])).length, lewatiHariIni: !!(await kvGet(env, kunciHari('lewatiCron', p2))), postingHariIni: await kvGet(env, kunciHari('posting', p2)) };
+    for (const p2 of Object.keys(AKUN)) akun[p2] = { ...AKUN[p2], setelan: await setelanAkun(env, p2), youtube: !!(await env.KV.get(kunciYt(p2))), kanal: await kvGet(env, 'yt_kanal:' + p2), hitung: { ...hitungStatus(milik(p2)), perluCek: perluCek(p2) }, ideDipakai: (await kvGet(env, 'ideDipakai:' + p2, [])).length, lewatiHariIni: !!(await kvGet(env, kunciHari('lewatiCron', p2))), postingHariIni: await kvGet(env, kunciHari('posting', p2)) }; for (const p2 of Object.keys(akun)) if (akun[p2].setelan.seriTanggal) akun[p2].seri = await ringkasSeri(env, p2);
     return json({ versi: VERSI, setelan: s, akun, produk: PRODUK, youtube: !!(await env.KV.get('yt_refresh')), telegram: !!env.TELEGRAM_BOT_TOKEN, github: !!env.GH_TOKEN, repo: env.GH_REPO, google: !!env.GOOGLE_CLIENT_ID, hitung: { ...hitungStatus(milik('satir')), menunggu: perluCek('satir') }, stok: { total: idx.filter((v) => v.status !== 'dihapus').length, batas: BATAS_INDEKS }, postingHariIni: await kvGet(env, 'posting:' + tanggalWib()), lewatiHariIni: !!(await kvGet(env, 'lewatiCron:' + tanggalWib())), jamWib: sekarangWib().toISOString().slice(11, 16) });
   }
   if (p === '/api/contoh') return json(await indeksContoh(env));
@@ -1006,7 +1057,9 @@ async function api(req, env, ctx, url) {
     const b = await req.json(); const lama = await setelanAkun(env, mm[1]); const jam = Number(b.jamPosting), jp = b.jamProduksi === undefined ? NaN : Number(b.jamProduksi), ts = Math.round(Number(b.targetStok));
     const s = { v: 3, tt: true, aktif: b.aktif === undefined ? lama.aktif : !!b.aktif, autopilot: b.autopilot === undefined ? !!lama.autopilot : !!b.autopilot, kejar: b.kejar === undefined ? !!lama.kejar : !!b.kejar, jamProduksi: Number.isInteger(jp) && jp >= 0 && jp <= 23 ? jp : lama.jamProduksi, targetStok: ts >= 1 && ts <= 30 ? ts : lama.targetStok, jamPosting: Number.isInteger(jam) && jam >= 0 && jam <= 23 ? jam : lama.jamPosting, privasiYoutube: ['public', 'unlisted', 'private'].includes(b.privasiYoutube) ? b.privasiYoutube : lama.privasiYoutube, platform: { ...lama.platform, ...(b.platform || {}) } };
     if (mm[1] === 'senter') s.porsiSeries = [0, 25, 50, 75, 100].includes(Number(b.porsiSeries)) && b.porsiSeries !== '' && b.porsiSeries !== null ? Number(b.porsiSeries) : lama.porsiSeries;
-    await kvPut(env, 'setelanAkun:' + mm[1], s); return json(s);
+    if ('seriTanggal' in AKUN[mm[1]].bawaan) s.seriTanggal = b.seriTanggal === undefined ? lama.seriTanggal === true : b.seriTanggal === true;
+    await kvPut(env, 'setelanAkun:' + mm[1], s); if (!s.seriTanggal === !lama.seriTanggal) return json(s);
+    if (!s.seriTanggal) { await env.KV.delete(kunciSeri(mm[1])); return json(s); } await bacaSeri(env, mm[1], true); return json({ ...s, seri: await ringkasSeri(env, mm[1]) }); // baru dinyalakan: langsung kelihatan daftarnya terbaca atau tidak
   }
   if (p === '/api/putus-youtube' && m === 'POST') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); await env.KV.delete(kunciYt(pf)); await env.KV.delete('yt_kanal:' + pf); return json({ ok: true }); }
   return json({ galat: 'tidak ditemukan' }, 404);
