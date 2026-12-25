@@ -50,7 +50,7 @@ function mintaKerangka(ide, ingatan, ulang) {
 
 ${dasar(ide)}
 ${bebas ? `IDE DARI PEMILIK CERITA: ${ide.masalah}${ide.ringkas ? `\n${ide.ringkas}` : ''}\nPilih sendiri tokoh utama (${Object.keys(WATAK).filter((t) => !B.hewan(t)).join(', ')}), pencerita, dan kejutannya. Pencerita harus benda yang wajar menyaksikan kejadian: ${B.PENCERITA.map((p) => `${p} (${B.rumahPencerita(p).join('/')})`).join(', ')}.${(ide.hindari || []).length ? ` Jangan ${ide.hindari.join(', ')} (baru dipakai).` : ''}\nWatak:\n${Object.values(WATAK).slice(0, 7).map((x) => '- ' + x).join('\n')}` : `TOKOH UTAMA: ${ide.tokoh}\nMASALAH: ${ide.masalah}\nKEJUTAN: ${ide.kejutan || 'tentukan sendiri'}${ide.jenis ? ` (jenis: ${JELAS_JENIS[ide.jenis] || ide.jenis})` : ''}`}
-TEMPAT yang boleh: ${ide.tempat && ide.tempat.length ? namaTempat([...new Set([...ide.tempat, ...B.rumahPencerita(ide.pencerita)])].filter((t) => B.TEMPAT[t])) + '. Boleh tambah satu dari: ' + T.join(', ') : namaTempat(T)}. Paling banyak 4 tempat, sebagian besar di rumah.
+TEMPAT yang boleh: ${ide.tempat && ide.tempat.length ? namaTempat([...new Set([...ide.tempat, ...B.rumahPencerita(ide.pencerita)])].filter((t) => B.TEMPAT[t])) + '. Boleh tambah satu dari: ' + T.join(', ') : namaTempat(T)}. Paling banyak 4 tempat, sebagian besar di rumah. Di kamar mandi tidak ada yang mandi atau buang air: hanya antre, bercermin, sikat gigi, mencari barang, atau mengurus keran.
 BENDA yang ada gambarnya: ${namaBarang()}; perabot: kulkas, TV, jam dinding, kipas, sofa, lemari, sandal, motor, celengan, tas sekolah, penanak nasi, bantal, jemuran. Benda lain belum bisa digambar, jangan dipakai.
 ${ingatan.length ? `INGATAN KELUARGA (hal yang pernah terjadi di episode lain; boleh disebut SATU kali sekilas kalau pas, tidak wajib):\n${ingatan.map((x) => '- ' + x).join('\n')}\n` : ''}${ulang ? `Ini penulisan ULANG episode "${ulang}": jalan cerita, bukti, dan leluconnya harus berbeda dari yang biasa terpikir pertama kali.\n` : ''}
 SYARAT KERANGKA:
@@ -237,7 +237,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
 
   // 1. kerangka
   if (!C.kerangka) { log(`menyusun kerangka cerita: ${K.judulIde(ide)}…`); C.kerangka = await mintaSah('kerangka', mintaKerangka(ide, K.ingatan(dipakai, ide), topik.ulangDari || setelan.ulangDari), { suhu: 0.95 }, (j) => bakuKerangka(j, ide)); simpan(); }
-  const kr = C.kerangka, info = { pencerita: kr.pencerita, ucap: kr.ucap };
+  const kr = C.kerangka, info = { pencerita: kr.pencerita, ucap: kr.ucap, luar: kr.tempat.filter((t) => B.TEMPAT[t].rumah).length * 2 <= kr.tempat.length };
 
   // 2. dua draf, 3. penyunting, lalu perbaikan terarah
   if (!C.sunting) {

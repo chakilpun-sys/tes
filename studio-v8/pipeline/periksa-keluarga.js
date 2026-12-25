@@ -77,7 +77,7 @@ function periksaTeks(kal, info = {}) {
     if (!B.TEMPAT[k.tempat]) add(i, `tempat "${k.tempat}" tidak ada`); else if (i) { const p = kal[i - 1]; if (p.tempat !== k.tempat && !k.siapa && !(k.nada === 'datar' && w.length < 4) && !adaDi(t, PINDAH)) add(i, `pindah dari ${(B.TEMPAT[p.tempat] || {}).label || p.tempat} ke ${B.TEMPAT[k.tempat].label} tanpa kata penghubung: jelaskan kenapa atau kapan pindah`); }
   });
   const tp = [...new Set(kal.map((k) => k.tempat).filter((t) => B.TEMPAT[t]))]; if (tp.length > BATAS.tempat) add(-1, `memakai ${tp.length} tempat (${tp.join(', ')}), paling banyak ${BATAS.tempat}`);
-  const rm = kal.filter((k) => B.TEMPAT[k.tempat] && B.TEMPAT[k.tempat].rumah).length / n; if (rm < 0.55) add(-1, `hanya ${Math.round(rm * 100)}% cerita terjadi di rumah, seharusnya sekitar 70%`);
+  const rm = kal.filter((k) => B.TEMPAT[k.tempat] && B.TEMPAT[k.tempat].rumah).length / n; if (rm < (info.luar ? 0.3 : 0.55) /* luar = separuh tempat idenya memang di luar rumah */) add(-1, `hanya ${Math.round(rm * 100)}% cerita terjadi di rumah, seharusnya sekitar 70%`);
   if (kal.filter((k) => !k.siapa && /\b(aku|\w{2,}ku)\b/i.test(k.teks)).length < 2) add(1, `pencerita (${NAMA_BENDA[info.pencerita] || info.pencerita || 'benda'}) harus menyebut dirinya "aku" sejak awal`);
   const dua = {}; kal.forEach((k, i) => { const s = kecil(k.teks).replace(/[^a-z ]/g, ''); if (dua[s] !== undefined && kt(s).length > 2 && !k.siapa) add(i, `sama persis dengan kalimat ${dua[s] + 1}`); else dua[s] = i; });
   return M;
