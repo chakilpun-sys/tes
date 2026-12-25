@@ -23,13 +23,14 @@ const mata = (s) => TOKOH[s][0], anak = (s) => TOKOH[s][1] === 'anak', hewan = (
 // ------------------------------------------------------------------ gerak yang boleh dipilih penulis
 const G_TUBUH = ['diam', 'pinggang', 'lipat', 'garuk', 'angkat_bahu', 'kaget', 'pegang_kepala', 'mikir', 'tutup_mulut', 'teriak', 'suruh', 'tepuk', 'lambai', 'tangis', 'tunjuk', 'bisik'];
 const G_BENDA = ['hp', 'telepon', 'minum', 'makan', 'sapu', 'tulis', 'baca', 'suap', 'kotak', 'dompet', 'pegang', 'bawa', 'detektif', 'ketuk', 'ambil', 'intip'];
+G_BENDA.push('cari', 'pel', 'geleng', 'angguk'); /* cari = mencari-cari, pel = mengepel, geleng dan angguk = kepala saja */
 const G_BADAN = ['lompat', 'joget', 'jongkok', 'bersila', 'angkat_kaki'];
 const GERAK = [...G_TUBUH, ...G_BENDA, ...G_BADAN];
-const PEGANG = ['payung', 'kaca', 'senter', 'belanja', 'permen', 'struk', 'boneka', 'kunci', 'uang', 'sandal_biru', 'sandal_pink', 'remot', 'es', 'balon', 'gayung', 'baju', 'amplop', 'kertas', 'buku', 'gorengan', 'gelas', 'obat', 'dompet_kosong', 'pensil', 'sendok', 'botol', 'telur', 'garam', 'cabai', 'sirup', 'gelas_sirup', 'termos', 'rantang', 'setrika', 'bohlam', 'kacamata', 'lilin', 'dingklik', 'mobilan', 'raket', 'kok', 'kerupuk', 'buku_pr', 'rapor', 'tas_sekolah', 'jas_hujan']; // bendera tidak: kainnya menutupi mata
+const PEGANG = ['payung', 'kaca', 'senter', 'belanja', 'permen', 'struk', 'boneka', 'kunci', 'uang', 'sandal_biru', 'sandal_pink', 'remot', 'es', 'balon', 'gayung', 'baju', 'amplop', 'kertas', 'buku', 'gorengan', 'gelas', 'obat', 'dompet_kosong', 'pensil', 'sendok', 'botol', 'telur', 'garam', 'cabai', 'sirup', 'gelas_sirup', 'termos', 'rantang', 'setrika', 'bohlam', 'kacamata', 'lilin', 'dingklik', 'mobilan', 'raket', 'kok', 'kerupuk', 'buku_pr', 'rapor', 'tas_sekolah', 'jas_hujan', 'payung_tutup', 'cangkir']; // bendera tidak: kainnya menutupi mata
 const BAWA = ['paket', 'ember', 'boneka', 'piring', 'mangkuk', 'kardus', 'selimut', 'bola', 'buku', 'galon', 'panci', 'telur_rak', 'toples', 'nampan', 'piring_kue'];
 const EMOSI = ['netral', 'senang', 'tertawa', 'marah', 'murka', 'kaget', 'curiga', 'datar', 'malas', 'takut', 'panik', 'sedih', 'licik', 'bingung', 'nyengir', 'nangis', 'malu', 'ngantuk', 'mikir', 'lega', 'menguap', 'pasrah', 'tidur', 'jijik', 'bangga'];
 const BARANG = ['sapu', 'hp', 'botol', 'potong', 'kotak', 'dompet', 'bola', 'buku', 'buku_buka', 'pensil', 'kertas', 'piring', 'mangkuk', 'sendok', 'remot', 'payung', 'uang', 'dompet_kosong', 'belanja', 'amplop', 'permen', 'es', 'gorengan', 'balon', 'senter', 'kaca', 'ember', 'gayung', 'koran', 'paket', 'boneka', 'gelas', 'kopi', 'kunci', 'obat', 'baju', 'selimut', 'buku_tabungan', 'kursi', 'kardus', 'sandal_biru', 'sandal_pink', 'struk', 'jejak', 'ranting', 'genangan',
-  'telur', 'telur_rak', 'garam', 'cabai', 'galon', 'panci', 'toples', 'sirup', 'gelas_sirup', 'termos', 'rantang', 'nampan', 'piring_kue', 'setrika', 'bohlam', 'kacamata', 'lilin', 'dingklik', 'mobilan', 'raket', 'kok', 'kerupuk', 'bendera', 'buku_pr', 'rapor', 'tas_sekolah', 'tangga', 'jas_hujan'];
+  'telur', 'telur_rak', 'garam', 'cabai', 'galon', 'panci', 'toples', 'sirup', 'gelas_sirup', 'termos', 'rantang', 'nampan', 'piring_kue', 'setrika', 'bohlam', 'kacamata', 'lilin', 'dingklik', 'mobilan', 'raket', 'kok', 'kerupuk', 'bendera', 'buku_pr', 'rapor', 'tas_sekolah', 'tangga', 'jas_hujan', 'pecahan'];
 const BUNYI = { kulkas_buka: 0.7, kulkas_tutup: 0.7, hentak: 0.28, pop: 0.45, stempel: 0.5, boing: 0.38, meong: 0.45, jangkrik: 0.28, seret: 0.3, ding: 0.32, tok: 0.5, langkah: 0.32, teguk: 0.5, sapu: 0.55, kunyah: 0.6, tekan: 0.35, jatuh: 0.35, detak: 0.32, dengkur: 0.45, gemuruh: 0.45, tetes: 0.4, derit: 0.3, ketuk: 0.5, dering: 0.4, getar: 0.45, notif: 0.4, klik: 0.4, ayam: 0.4, bip: 0.35, angin: 0.3, dentang: 0.45 };
 
 // ------------------------------------------------------------------ tempat
@@ -115,8 +116,10 @@ function bingkai(o) {
 }
 
 // ------------------------------------------------------------------ orang
+const TERBUKA = ['halaman', 'jalan', 'pasar']; // tanpa atap: hujannya kena orangnya
 const LARANG_KARIN = ['jongkok', 'angkat_kaki', 'bersila', 'intip', 'ambil']; // aturan kamera tokoh anak: Karin memeriksa sambil berdiri (detektif)
 const GANTI_GERAK = { jongkok: 'detektif', angkat_kaki: 'diam', bersila: 'diam', intip: 'detektif', ambil: 'detektif' };
+const MINUM = { kopi: 'cangkir', cangkir: 'cangkir', gelas: 'gelas', sirup: 'gelas_sirup', gelas_sirup: 'gelas_sirup' }, SANTAP = ['permen', 'es', 'gorengan', 'kerupuk', 'telur', 'cabai'];
 /** arahan satu orang. o = pilihan penulis; d = letak & hadap dari bidikan */
 function orang(o, d, k) {
   const s = o.siapa, w = k.waktu, L = { siapa: s };
@@ -128,12 +131,14 @@ function orang(o, d, k) {
   if (g === 'pegang' || g === 'bawa') { const D = g === 'pegang' ? PEGANG : BAWA; L.barang = D.includes(o.barang) ? o.barang : D.includes(k.barang) ? k.barang : null; if (!L.barang) { if (g === 'bawa' && PEGANG.includes(o.barang)) { L.gerak = 'pegang'; L.barang = o.barang; } else if (g === 'pegang' && BAWA.includes(o.barang)) { L.gerak = 'bawa'; L.barang = o.barang; } else throw new Error(`${s}: gerak "${g}" perlu barang yang bisa dipegang (bukan "${o.barang || '-'}")`); } }
   if (g === 'tunjuk' || g === 'suruh') { const t = d.arah || d.lihat; if (g === 'tunjuk') { L.arahTunjuk = t && t !== 'kamera' ? t : 'kamera'; L.mulai = 0.15; if (d.kiri) L.tangan = 'kiri'; } }
   if (g === 'intip') L.condong = 0.4;
+  /* minum dan makan memakai barang yang disebut ceritanya, bukan selalu botol dan kue */
+  const bs = o.barang || k.barang; if (g === 'minum' && MINUM[bs]) { L.gerak = 'seruput'; L.barang = MINUM[bs]; } if (g === 'makan' && SANTAP.includes(bs)) { L.gerak = 'santap'; L.barang = bs; } if (g === 'geleng' || g === 'angguk') { delete L.gerak; L[g] = true; } if (L.gerak === 'pegang' && L.barang === 'kopi') L.barang = 'cangkir'; if (L.gerak === 'bawa' && L.barang === 'selimut') L.barang = 'selimut_lipat';
   if (d.sambil) L.sambil = d.sambil; if (d.tinggi) L.tinggi = d.tinggi;
   L.emosi = o.emosi || 'netral'; if (o.emosi2) { L.ubah = o.saat ? '@' + o.saat : 0.6; L.emosi2 = o.emosi2; }
   const lh = o.lihat || d.lihat; if (lh) L.lihat = lh; if (o.emosi === 'tidur') { L.tidur = true; delete L.lihat; }
   if (k.siapa === s) L.bicara = true;
   // baju menurut waktu dan tempat
-  if (o.baju) L.baju = o.baju; else if (s === 'karin' && k.hujan && !TEMPAT[k.tempat].dalam) L.baju = 'hujan'; else if (w === 'larut' && (s === 'karin' || s === 'adik')) L.baju = 'tidur'; else if (s === 'karin' && k.tempat === 'kelas') L.baju = 'sekolah'; else if (s === 'ibu' && (k.tempat === 'kelas' || k.tempat === 'pasar')) L.baju = 'pergi'; if (s === 'ibu' && w === 'larut') { delete L.baju; L.rol = true; }
+  if (o.baju) L.baju = o.baju; else if (s === 'karin' && k.hujan && TERBUKA.includes(k.tempat)) L.baju = 'hujan'; else if (w === 'larut' && (s === 'karin' || s === 'adik')) L.baju = 'tidur'; else if (s === 'karin' && k.tempat === 'kelas') L.baju = 'sekolah'; else if (s === 'ibu' && (k.tempat === 'kelas' || k.tempat === 'pasar')) L.baju = 'pergi'; if (s === 'ibu' && w === 'larut') { delete L.baju; L.rol = true; }
   return L;
 }
 /** tangan di pinggang: sikunya butuh ruang lebih */
@@ -245,10 +250,18 @@ bid('murid', { orang: [1, 1], tempat: ['kelas'], guna: 'a duduk di bangku kelas 
 bid('depan_kelas', { orang: [1, 2], tempat: ['kelas'], guna: 'a (guru atau anak) berdiri di depan papan tulis, b di sampingnya', buat(q, k, T) { const d = peran(q), J = jajar(d, T.pusat, k, { jarak: 0.24, condong: 40 }), m = tinggiMuka(d); return { kam: { ...bingkai({ x: T.pusat[0], z: T.pusat[1], y: (m.atas + m.bawah) / 2, lebar: Math.max(1.2, J[0].lebar + 0.5), atas: 0.05, naik: 0.12, sisi: k.cermin ? 8 : -6 }) }, lakon: J.map((j, i) => orang(j.o, { ...j, lihat: j.o.lihat || (i && d.length > 1 ? d[0].siapa : 'kamera') }, k)) }; } });
 bid('naik_motor', { orang: [1, 1], tempat: ['teras'], guna: 'a duduk di atas motor yang diparkir di teras', buat(q, k) { const [a] = peran(q), L = orang({ ...a, gerak: 'diam' }, { di: [1.68, -0.72], hadap: -20, lihat: a.lihat || 'kamera' }, k); L.gerak = 'duduk'; L.tinggi = 0.71; L.sambil = 'setir'; const pc = k.pencerita === 'motor'; return { kam: { dari: [0.5, 1.45, 2.6], ke: [0.55, 1.42, 2.4], lihat: [1.62, 1.0, -0.5], fov: 38 }, lakon: [...(pc ? [lakonBenda(k, emosiDua(q))] : []), L] }; } });
 
+require('./bidikan-kejadian')({ bid, BIDIKAN, TEMPAT, TOKOH, orang, bingkai, jajar, tinggiMuka, sisiKe, peran, mata, anak, hewan, b2, siku, kenaPerabot, posPencerita, lakonBenda, emosiDua });
+
 // ------------------------------------------------------------------ pintu masuk
 const WAKTU = ['pagi', 'siang', 'sore', 'malam', 'larut'];
+/** cuaca berlaku untuk bidikan apa pun: di luar rumah langit dan hujannya kelihatan, di dalam rumah kelihatan di kaca jendela */
+const CUACA = { mendung: { jenis: 'mendung' }, hujan: {}, gerimis: { rintik: 1, gelap: 0.6 }, petir: { kilat: [0.35] } };
+/** keadaan ruangan yang berlaku untuk bidikan apa pun di tempat itu */
+const KEADAAN = { berantakan: () => true, mati_lampu: (t) => TEMPAT[t].dalam && t !== 'kelas', tujuhbelasan: (t) => ['halaman', 'jalan', 'warung', 'ronda', 'teras'].includes(t) };
+const ADA_LAMPU = ['dapur', 'ruangtamu', 'kamar', 'kamarbapak', 'kamarmandi', 'kelas'];
+const tambahKeadaan = (s, k) => { s.keadaan = [...(s.keadaan || []), k]; };
 /** bidikan yang boleh dipakai di tempat ini dengan pencerita ini */
-function bolehDi(tempat, pencerita) { return Object.values(BIDIKAN).filter((B) => (!B.tempat || B.tempat.includes(tempat)) && !(B.bukanPencerita || []).includes(pencerita) && (!B.benda || rumahPencerita(pencerita).includes(tempat)) && !(B.barang && !TEMPAT[tempat].sorot)).map((B) => B.id); }
+function bolehDi(tempat, pencerita) { return Object.values(BIDIKAN).filter((B) => (!B.tempat || B.tempat.includes(tempat)) && !(B.bukanTempat || []).includes(tempat) && !(B.bukanPencerita || []).includes(pencerita) && (!B.benda || rumahPencerita(pencerita).includes(tempat)) && !(B.barang && !TEMPAT[tempat].sorot)).map((B) => B.id); }
 function periksaPeran(q, B, T) {
   const d = peran(q), sah = (o) => { if (!TOKOH[o.siapa]) throw new Error(`tokoh "${o.siapa}" tidak dikenal`); if (o.gerak && !GERAK.includes(o.gerak) && !['jemur', 'lari', 'jalan'].includes(o.gerak)) throw new Error(`gerak "${o.gerak}" tidak dikenal`); for (const e of ['emosi', 'emosi2']) if (o[e] && !EMOSI.includes(o[e])) throw new Error(`emosi "${o[e]}" tidak dikenal`); };
   d.forEach(sah); void T; const nama = d.map((o) => o.siapa); if (new Set(nama).size < nama.length) throw new Error(`tokoh yang sama dua kali dalam bidikan "${B.id}"`);
@@ -259,11 +272,15 @@ function masukPandangan(kam, t) { return ['dari', 'ke'].some((q) => { const a = 
 /** pilihan penulis -> satu potongan gambar yang sah */
 function buat(q0, ktx = {}) {
   const q = JSON.parse(JSON.stringify(q0)), B = BIDIKAN[q.bidikan], tempat = q.tempat; if (!B) throw new Error(`bidikan "${q.bidikan}" tidak ada`); const T = TEMPAT[tempat]; if (!T) throw new Error(`tempat "${tempat}" tidak ada`);
+  if (B.bukanTempat && B.bukanTempat.includes(tempat)) throw new Error(`bidikan "${B.id}" tidak bisa di ${tempat}`);
   if (!bolehDi(tempat, ktx.pencerita).includes(B.id)) throw new Error(`bidikan "${B.id}" tidak bisa dipakai di ${tempat}${B.benda ? ` untuk pencerita ${ktx.pencerita}` : ''}`);
   periksaPeran(q, B, T); for (const e of ['emosi', 'emosi2']) if (q[e] && !EMOSI.includes(q[e])) throw new Error(`emosi "${q[e]}" tidak dikenal`);
   ['a', 'b', 'c', 'd', 'e'].slice(B.orang[1]).forEach((h) => { delete q[h]; });
-  const waktu = WAKTU.includes(q.waktu) ? q.waktu : 'siang', v = ktx.variasi || 0, k = { ...ktx, pencerita: ktx.pencerita || 'kulkas', siapa: ktx.siapa || '', tempat, waktu, hujan: !!q.hujan && !T.dalam, variasi: v, cermin: v % 2 === 1, barang: q.barang };
+  const waktu = WAKTU.includes(q.waktu) ? q.waktu : 'siang', v = ktx.variasi || 0, cuaca = CUACA[q.cuaca] ? q.cuaca : q.hujan ? 'hujan' : '', k = { ...ktx, pencerita: ktx.pencerita || 'kulkas', siapa: ktx.siapa || '', tempat, waktu, cuaca, hujan: !!cuaca && cuaca !== 'mendung' && !T.dalam, variasi: v, cermin: v % 2 === 1, barang: q.barang };
   const s = B.buat(q, k, T); s.tempat = tempat; if (!s.kamTetap) amankanKam(s.kam, tempat); delete s.kamTetap; if (waktu === 'malam' || waktu === 'larut') s.malam = true; if (k.hujan) { s.hujan = true; if (tempat === 'jalan') s.air = 1; }
+  if (q.keadaan && !KEADAAN[q.keadaan]) throw new Error(`keadaan "${q.keadaan}" tidak dikenal (pilihan: ${Object.keys(KEADAAN).join(', ')})`); if (q.keadaan && !KEADAAN[q.keadaan](tempat)) throw new Error(`keadaan "${q.keadaan}" tidak bisa di ${tempat}`);
+  if (q.keadaan) tambahKeadaan(s, q.keadaan === 'berantakan' ? { nama: 'berantakan', hindari: (s.lakon || []).flatMap((L) => [L.di, L.dari, L.ke].filter((p) => Array.isArray(p) && p.length === 2)) } : q.keadaan); if (cuaca) { tambahKeadaan(s, { nama: 'cuaca', ...JSON.parse(JSON.stringify(CUACA[cuaca])) }); if (cuaca === 'petir') s.bunyi = [...(s.bunyi || []), { jenis: 'gemuruh', pada: 0.5, vol: BUNYI.gemuruh }]; }
+  if (waktu === 'malam' && T.dalam && q.keadaan !== 'mati_lampu' && ADA_LAMPU.includes(tempat)) tambahKeadaan(s, 'lampu'); /* malam = lampu rumah menyala; larut = sudah gelap */
   // pencerita yang bukan perabot tetap ikut hadir di tempatnya supaya tidak muncul-hilang antar potongan
   const pc = (POS[k.pencerita] || {})[tempat]; if (pc && !pc.tetap && !(s.tanpa || []).includes(k.pencerita) && !s.lakon.some((L) => L.siapa === k.pencerita) && !(k.pencerita === 'sapu' && s.lakon.some((L) => L.gerak === 'sapu')) && !(k.pencerita === 'hp' && s.lakon.some((L) => ['hp', 'telepon'].includes(L.gerak))) && masukPandangan(s.kam, [pc.di[0], pc.y + 0.1, pc.di[1]])) s.lakon.push({ siapa: k.pencerita, di: pc.di, y: pc.y, hadap: pc.hadap, emosi: 'datar' });
   for (const L of s.lakon) if (TOKOH[L.siapa] && !L.y && L.gerak !== 'duduk' && (T.alas || L.gerak === 'lari')) L.y = b2((T.alas || 0) + (L.gerak === 'lari' ? 0.02 : 0));
@@ -281,4 +298,4 @@ function amankanKam(kam, tempat) { const jauh = Math.max(kam.dari[2], kam.ke[2])
 /** daftar singkat untuk perintah penulis: bidikan yang sah di tempat-tempat ini */
 function daftarUntukPenulis(tempat, pencerita) { const per = {}; for (const t of tempat) for (const id of bolehDi(t, pencerita)) (per[id] = per[id] || []).push(t); return Object.entries(per).map(([id, t]) => { const B = BIDIKAN[id], n = B.orang; return `- ${id}${n[1] ? ` (${n[0] === n[1] ? n[0] : n[0] + '-' + n[1]} tokoh${B.barang ? ' + barang' : ''})` : B.barang ? ' (barang)' : ''}${t.length < tempat.length ? ` [hanya: ${t.join(', ')}]` : ''}: ${B.guna}`; }).join('\n'); }
 
-module.exports = { TOKOH, SUARA, GERAK, PEGANG, BAWA, EMOSI, BARANG, TIDAK_DISOROT, namaBarang, BUNYI, TEMPAT, RINTANG, POS, MUKA, PENCERITA, BIDIKAN, WAKTU, buat, bolehDi, daftarUntukPenulis, kenaPerabot, rumahPencerita, bingkai, orang, jajar, mata, anak, hewan, peran, G_TUBUH, G_BENDA, G_BADAN };
+module.exports = { CUACA, KEADAAN, MINUM, SANTAP, TOKOH, SUARA, GERAK, PEGANG, BAWA, EMOSI, BARANG, TIDAK_DISOROT, namaBarang, BUNYI, TEMPAT, RINTANG, POS, MUKA, PENCERITA, BIDIKAN, WAKTU, buat, bolehDi, daftarUntukPenulis, kenaPerabot, rumahPencerita, bingkai, orang, jajar, mata, anak, hewan, peran, G_TUBUH, G_BENDA, G_BADAN };
