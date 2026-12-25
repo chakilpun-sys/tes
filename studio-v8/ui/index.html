@@ -127,7 +127,7 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
 .lembar.buka{display:flex}
 .lembar .panel{background:var(--kartu);width:100%;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;animation:naik .2s ease}
 @keyframes naik{from{transform:translateY(40px);opacity:.4}}
-.lembar h3{margin:0 0 6px}
+.lembar h3{margin:0 0 6px}#aPilih{flex-wrap:nowrap}#aPilih .tombol{padding:11px 4px;min-height:62px}
 /* layar pembuka: menyambung layar pembuka Android (gambar dan warna sama). Kalau skrip macet, hilang sendiri sesudah 25 detik */
 #awal{position:fixed;inset:0;z-index:50;background:#0b1020;display:grid;place-items:center;animation:awalPergi .3s 25s forwards}
 #awal svg{display:block;width:min(277px,77vw);height:auto}
@@ -284,6 +284,8 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
   <div class="sakelar"><div><b>Tunggu aku tekan Post</b><div class="redup">Tidak tayang sendiri. Pada harinya bot mengingatkan.</div></div><input type="checkbox" id="tManual"></div>
   <div class="sakelar" id="tBarisIkut"><div><b>🌙 Seri Lebaran</b><div class="redup">Ikut bergeser kalau hari Lebarannya bergeser.</div></div><input type="checkbox" id="tIkut"></div>
   <div class="baris" style="margin-top:14px"><button class="tombol" id="tBatal">Batal</button><button class="tombol utama" id="tSimpan">Simpan</button></div><button class="tombol" id="tHapus" style="width:100%;margin-top:8px">Tanpa tanggal, antre seperti biasa</button></div></div>
+<div class="lembar" id="lembarAlasan"><div class="panel" role="dialog" aria-label="Alasan menghapus"><h3>Apa yang paling kurang?</h3><p class="redup" id="aJudul" style="margin-top:0"></p>
+  <div class="baris" id="aPilih"><button class="tombol" data-a="cerita">📖 Cerita</button><button class="tombol" data-a="gambar">🖼 Gambar</button><button class="tombol" data-a="suara">🔊 Suara</button></div><button class="tombol" id="aLewati" style="width:100%;margin-top:8px;background:none;color:var(--redup)">Lewati</button></div></div>
 <div class="lembar" id="lembarAkun"><div class="panel" role="dialog" aria-label="Ganti akun"><h3>Ganti akun</h3><div id="daftarAkun" style="margin:10px -6px 12px"></div><div class="baris"><button class="tombol" id="bTutupAkun">Tutup</button></div></div></div>
 <div id="toast"></div>
 
@@ -591,13 +593,18 @@ function tombolVideo(v) {
   return `${barisAngka(v)}<div class="redup" style="margin-top:8px">${baris}</div>${tk}${ulang}`;
 }
 document.querySelectorAll('#segAntrean button').forEach((b) => (b.onclick = () => { segAktif = b.dataset.s; tampilAntrean(); if (segAktif === 'proses') muatJobs(); }));
-const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk Siap tayang', hapus: '🗑 Dihapus', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama', tahan: '✋ Kembali ke Menunggu' };
+const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk Siap tayang', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama', tahan: '✋ Kembali ke Menunggu' };
+/** Sesudah video terhapus: satu ketukan alasan, boleh dilewati. Tidak menahan apa pun; yang dicatat hanya pilihannya. */
+function tanyaAlasan(id, judul) {
+  const tutup = () => $('#lembarAlasan').classList.remove('buka'); $('#aJudul').textContent = `Sudah dihapus: ${String(judul || 'video ini').split(' | ')[0]}. Satu ketukan saja, atau lewati.`; $('#lembarAlasan').classList.add('buka'); $('#aLewati').onclick = tutup; $('#lembarAlasan').onclick = (ev) => { if (ev.target === $('#lembarAlasan')) tutup(); };
+  $('#aPilih').querySelectorAll('button').forEach((b) => { b.onclick = async () => { tutup(); try { await api(`/api/video/${id}/alasan`, { method: 'POST', body: JSON.stringify({ alasan: b.dataset.a }) }); toast('📝 Dicatat: ' + b.textContent); } catch (e) { toast('❌ Alasan tidak tercatat: ' + e.message, 4000); } }; });
+}
 async function aksi(id, a, el) {
   if (a === 'hapus' && !(await tanya('Hapus video?', 'Video dan filenya di gudang akan dihapus.', 'Hapus'))) return;
   const t = tglDari(id), lain = videoSeg('antre').find((v) => v.id !== id && (tglDari(v.id) || {}).hariIni && !tglDari(v.id).manual); // yang bertanggal hari ini tetap tayang walau ada Post manual
   if (a === 'post' && !(await tanya('Posting ke ' + ((akunDari(AKTIF) || {}).nama || 'akun ini') + '?', (t && t.t && !t.hariIni ? `Tanggalnya ${t.teks}, bukan hari ini. ` : '') + (lain ? `Video langsung diunggah. "${lain.judul}" tetap tayang hari ini sesuai tanggalnya.` : 'Video langsung diunggah, dan posting jadwal hari ini dilewati.'), 'Posting'))) return;
-  if (el) { el.disabled = true; el.innerHTML = '<span class="muat"></span>'; }
-  try { await api(`/api/video/${id}/aksi`, { method: 'POST', body: JSON.stringify({ aksi: a }) }); toast(a === 'setujui' && !(akunDari(AKTIF) || {}).aktif ? '✅ Masuk Siap tayang. Tayang sesudah akun dinyalakan.' : a === 'setujui' && t ? `✅ Masuk Siap tayang. ${t.manual ? 'Tekan Post pada harinya' : 'Tayang ' + t.teks}` : PESAN_AKSI[a], 3000); tutupPutar(); if (a === 'ulang') { segAktif = 'proses'; mulaiPoll(); muatJobs(); } await muatStatus(); muatAntrean(true); }
+  const judul = (ANTREAN.video.find((x) => x.id === id) || {}).judul; if (el) { el.disabled = true; el.innerHTML = '<span class="muat"></span>'; }
+  try { await api(`/api/video/${id}/aksi`, { method: 'POST', body: JSON.stringify({ aksi: a }) }); if (a === 'hapus') tanyaAlasan(id, judul); else toast(a === 'setujui' && !(akunDari(AKTIF) || {}).aktif ? '✅ Masuk Siap tayang. Tayang sesudah akun dinyalakan.' : a === 'setujui' && t ? `✅ Masuk Siap tayang. ${t.manual ? 'Tekan Post pada harinya' : 'Tayang ' + t.teks}` : PESAN_AKSI[a], 3000); tutupPutar(); if (a === 'ulang') { segAktif = 'proses'; mulaiPoll(); muatJobs(); } await muatStatus(); muatAntrean(true); }
   catch (e) { toast('❌ ' + e.message, 4000); tampilAntrean(); tutupPutar(); if (/belum terbaru/.test(e.message)) muatAntrean(true); }
 }
 function putar(id) {

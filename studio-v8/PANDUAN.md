@@ -57,6 +57,8 @@ Buka Telegram. Untuk tiap video baru, tonton sampai habis.
 
 Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
 
+🔜 Sesudah “👎 Jelek (hapus)” (atau 🗑 di studio) kamu ditanya “Apa yang paling kurang?”. Tekan satu: “📖 Cerita”, “🖼 Gambar”, “🔊 Suara”, atau “Lewati”. Videonya sudah terhapus lebih dulu, jadi tidak menjawab juga tidak apa-apa. Jawabanmu dicatat supaya kelihatan apa yang paling sering kurang.
+
 ### Malam, sesudah jam 19.15
 Bot mengirim “📤 Tayang di …” untuk Setengah Sadar, beserta videonya. Untuk TikTok:
 1. Simpan videonya ke HP.
