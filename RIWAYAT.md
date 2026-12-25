@@ -1251,3 +1251,19 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji di pohon gabungan**: 24 berkas uji lolos, ditambah mutu 12, gambar 11, waktu Gemini 8, penulis 36, topik 9, jam 12. `gemini.js` dipakai bersama Satir; tanpa batas waktu baru perilakunya sama (dibaca Claude).
 - **Bank ide lengkap** ditaruh Claude di CABANG KERJA repo privat saja, dan mode uji teks membaca cabang bernama sama. Menaruhnya di cabang utama repo privat masih menunggu izin pemilik.
 - **Berikutnya**: sesudah jatah Gemini pulih (±15.00), empat ide yang sama diuji ulang.
+
+## 25 Des 2026 14.18 WIB — Episode 6 Karin diproduksi, simulasi 45 hari tiga akun (cabang kerja)
+- **Episode 6 "Juara Kampung Kalah Sama Kakek"** (pencerita kok bulu tangkis, lapangan RT malam hari; Kakek menang 21-0 karena mengira koknya nyamuk). 37 potongan dilihat Claude; angka dua digit di papan skor keluar dari kotaknya, dibetulkan. Tembus 0, perabot 0 gagal 4 peringatan kecil. Run 51746145439 (`v2612251417kk6`) SEDANG BERJALAN. Naskah juga masuk `main` gudang (6ca3acd). Suara Kakek (Charon) baru pertama kali dipakai di produksi.
+- **Judul run `Produksi <nomor job>` terbukti** di Actions, jadi perbaikan batas 40 menit lengkap.
+- **Simulasi 45 hari** (`uji-worker/simulasi-45.mjs`, tiruan, angkanya perkiraan): tanpa gangguan semua akun 0 hari kosong. Dengan gangguan wajar dan 1 dari 10 produksi gagal: Satir 0, Sorot ±7, Karin ±4 hari kosong, dan series Sorot hampir berhenti. Sebab: Sorot dan Karin membuat satu video sehari dan menayangkan satu sehari, jadi stok yang terpakai karena gagal tidak pernah kembali. Dengan produksi kedua di hari yang sama bila stok di bawah target ("Kejar stok"), hari kosong jadi 0 dan series kembali ±50%. MENUNGGU izin pemilik; dibuat di cabang dengan bawaan mati.
+- **Ditemukan**: Satir cerita belum bisa tayang karena Worker menganggap satu gaya = satu akun. Dibereskan bersama langkah pertama pemisahan mesin dan wadah, sebelum 30 Des.
+- **Ditemukan**: ±30 episode Lebaran belum punya pembuat otomatis (tanggal tayangnya sudah beres). Sedang dirancang.
+- **Ditemukan dan dibetulkan**: dua series otomatis yang kebetulan bernama sama tayang dengan urutan salah.
+
+## 25 Des 2026 14.26 WIB — v8.22.0 TERPASANG; "Kejar stok" disetujui; masukan pemilik di folder Pengembangan
+- **Izin pemilik**: "kejar stok setuju, v8.22.0 pasang aja."
+- **v8.22.0 dipasang ke `main`** pukul 14.22 (`22ae1bf`, sebelumnya `28d4507`); Workers Builds sukses 14.23. Isinya hasil audit: posting tidak dobel, video tidak hilang, kegagalan dikabarkan, produksi pagi yang terhenti disusul. Uji sebelum dipasang: 20 berkas uji lolos, banding2 3.106 langkah beda 0. Belum terbukti di pemakaian nyata; dilihat saat posting 19.00 dan 21.00. Cara kembali: `git revert -m 1 22ae1bf`.
+- **"Kejar stok"** (produksi kedua di hari yang sama bila stok di bawah target) untuk Sorot Misteri dan Karin: bawaan nyala, hanya bekerja bila autopilot akunnya menyala. Sedang dibuat di cabang.
+- **Cabang kerja** sudah memuat `main` v8.22.0. Bentrok diselesaikan dengan versi cabang kerja sesudah diperiksa bahwa tidak ada baris `main` yang hilang; 24 berkas uji lolos, banding2 beda 0, tanggal-tayang 43, simulasi 42.
+- **Masukan pemilik** (folder `Pengembangan/`: `Peningkatan-Kualitas.md`, `Rancangan-Gaya4.md`; `IDE-GILA.md` ikut dipindah ke sana). Kata pemilik: "ini hanya saran, baik tidaknya kita bicarakan lagi". STATUS: DIBICARAKAN, belum ada yang disepakati atau dibangun.
+- **Aturan YouTube dicek lagi** (blog resmi YouTube, lewat ringkasan pencarian): mulai 1 Feb 2027 pendaftar baru perlu 1.000 subscriber + 8.000 jam tonton setahun, atau 20 juta tayangan Shorts dalam 90 hari.

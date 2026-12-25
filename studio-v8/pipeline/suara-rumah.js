@@ -37,6 +37,7 @@ const NADA = {
   polos: 'a little boy about four, innocently telling a secret he should keep, tiny high voice, natural Indonesian',
   keceplosan: 'a little boy about four, realising he said too much, tiny quiet voice, a pause, natural Indonesian'
 };
+Object.assign(NADA, require('./nada-keluarga').NADA); // nada tambahan untuk penulis otomatis; nada lama tidak tertimpa
 /** suara tokoh yang berucap */
 const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', karin: 'Leda', adik: 'Achernar', nenek: 'Gacrux', kakek: 'Charon' };
 /** pemeriksa sebelum render: tidak boleh ada hening buatan yang memotong bunyi. Mengembalikan daftar detik yang terpotong */
