@@ -8,6 +8,7 @@ import { kl, ha, cm, acak, V, kain, kilap, rata, tekstur, alat } from './bahan.j
 import { Muka, campur } from './muka.js';
 import { lengkapi, KOSTUM, badanSarung } from './tamu.js';
 import { sandalSatu } from './pencerita.js';
+import { kantongKaki } from './plastik.js';
 import { Rok, profilRapat } from './rok.js';
 import { dandani, pasangDandan } from './dandan.js';
 
@@ -74,9 +75,9 @@ export class Orang {
     const [k1, k2, kr] = d.kaki, pj = d.bentukCelana === 'panjang'; this.kaki = [-1, 1].map((k) => { const a = K.grup(), b = K.grup(), f = K.grup(); K.kapsul(kr, k1, pj ? d.celana : ku, 0, k1 / 2, 0, { di: a }); K.kapsul(kr * 0.88, k2 - 0.05, ku, 0, k2 / 2 - 0.028, 0, { di: b }); if (d.celana && !pj) K.putar([[kr * 1.35, -0.03], [kr * 1.5, k1 * 0.4], [kr * 1.6, k1 * 0.8], [kr * 1.55, k1 * 0.83], [kr * 0.98, k1 * 0.83]], d.celana, 0, 0, 0, { di: a, seg: 24 }); if (pj) K.putar([[kr * 1.02, -0.02], [kr * 1.1, k2 * 0.45], [kr * 1.2, k2 * 0.6], [kr * 0.9, k2 * 0.62]], d.celana, 0, 0, 0, { di: b, seg: 22 });
       const s = kr / 0.066, bw = o.kakiPutih ? kain('#FBF8F2', { tepi: 0.3 }) : ku; const tlp = (sk2, tb, bv) => { const p = new T.Shape(); p.setFromPoints(new T.CatmullRomCurve3([[0.036, -0.045], [0.043, 0.0], [0.047, 0.05], [0.056, 0.105], [0.046, 0.142], [0.0, 0.152], [-0.044, 0.142], [-0.053, 0.108], [-0.04, 0.05], [-0.035, 0.0], [-0.034, -0.045], [0, -0.068]].map(([x, z]) => V(x * -k * s * sk2, z * s * sk2, 0)), true).getPoints(48).map((q) => new T.Vector2(q.x, q.y))); const e = new T.ExtrudeGeometry(p, { depth: tb * s, bevelEnabled: true, bevelSize: bv * s, bevelThickness: bv * s, bevelSegments: 3, curveSegments: 5 }); e.rotateX(Math.PI / 2); return e; };
       K.pasang(tlp(0.9, 0.02, 0.011), bw, 0, 0.04 * s, 0, { di: f }); K.pasang(tlp(0.86, 0.003, 0.004), tl, 0, 0.0085 * s, 0.002, { di: f }); K.kotak(0.066 * s, 0.018 * s, 0.17 * s, 0.008 * s, tl, 0, 0.0145 * s, 0.035 * s, { di: f }); K.bola(0.05 * s, ku, 0, 0.055 * s, -0.012, [0.95, 0.9, 1.1], { di: f }); K.bola(0.05 * s, bw, 0, 0.04 * s, 0.05 * s, [0.9, 0.62, 1.5], { di: f }); for (let i = 0; i < 5; i++) { const r = (i === 0 ? 0.023 : 0.0165 - i * 0.0009) * s, x = -k * (0.038 - i * 0.0205) * s, z = (0.163 - [0, -0.002, 0.004, 0.014, 0.028][i]) * s; K.bola(r, bw, x, 0.022 * s, z, [1, 0.95, 1.2], { di: f, seg: 14, seg2: 10 }); K.bola(r * 0.8, tl, x, 0.0135 * s, z, [1, 0.85, 1.15], { di: f, seg: 12, seg2: 8 }); } if (o.kakiPutih) K.kapsul(kr * 0.93, 0.05, bw, 0, 0.075, -0.012, { di: f }); return { k, a, b, f }; });
-    // alas kaki: o.alas = [kanan, kiri], tiap isinya null atau [warna, ukuran]
-    if (o.alas) this.kaki.forEach((q, i) => { if (!o.alas[i]) return; const s = d.kaki[2] / 0.066, [w, u] = o.alas[i], z = sandalSatu(q.k, w); z.rotation.set(-Math.PI / 2, 0, Math.PI); z.scale.setScalar(0.86 * s * (u || 1)); z.position.set(0, -0.006 * s, (0.045 + (1 - (u || 1)) * 0.1) * s); q.f.add(z); });
-    this.bawaan = K.grup();
+    // alas kaki: o.alas = [kanan, kiri], tiap isinya null atau [warna, ukuran, 1 = terbungkus kantong plastik]
+    if (o.alas) this.kaki.forEach((q, i) => { if (!o.alas[i]) return; const s = d.kaki[2] / 0.066, [w, u] = o.alas[i], z = sandalSatu(q.k, w); z.rotation.set(-Math.PI / 2, 0, Math.PI); z.scale.setScalar(0.86 * s * (u || 1)); z.position.set(0, -0.006 * s, (0.045 + (1 - (u || 1)) * 0.1) * s); q.f.add(z); if (o.alas[i][2]) kantongKaki(q.f, s, q.k, q.b, d.kaki); });
+    if (d.tambahan) d.tambahan(this, K); /* jahitan khusus baju ini (baju-rumah.js) */ this.bawaan = K.grup();
   }
   /** rambut, hijab, peci, helm, kacamata tokoh tamu */
   buatKepalaTamu(s, B, H, K) {

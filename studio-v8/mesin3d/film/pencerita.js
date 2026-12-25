@@ -11,6 +11,7 @@ import { buatKaleng, buatToples } from './pencerita-lagi.js';
 import { filmLama } from './rekam.js';
 import { PENCERITA_RAKET } from './barang-raket.js';
 import { PENCERITA_TELINGA } from './barang-telinga.js';
+import { jokPlastik } from './plastik.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -43,14 +44,14 @@ const BUAT = {
     B.hidup = (t, p, muka) => { const u = p.tegak ?? (muka ? 1 : 0); a.position.set(-0.085, cm(0.024, 0.0, u), cm(0.14, 0.0, u)); a.rotation.x = cm(-Math.PI / 2, -0.12, u); a.rotation.z = muka ? Math.sin(t * 2.2) * 0.05 : 0; a.visible = p.satu !== 'kanan'; b.visible = p.satu !== 'kiri'; };
     return { induk: k1, di: [0, 0.088, 0.024], tinggi: 0.25, m: { ex: 0.026, ey: 0.018, rm: 0.0195, my: -0.0285, lm: 0.021, kulit: '#E3DECF', alis: { warna: '#1E5A8E', tebal: 0.0032, panjang: 0.03 }, bibir: '#1E5A8E', fase: 2.7 }, geserMuka: 0.004 };
   },
-  /** motor bebek Bapak. L.jalan memutar roda; L.lampu = 1 */
+  /** motor bebek Bapak. L.jalan memutar roda; L.lampu = 1; L.plastik = 1 joknya masih berplastik */
   motor(K, B) {
     const M = '#D8452F', G2 = '#3A3D44'; B.roda = [0.56, -0.56].map((z) => { const g = K.grup(0, 0.25, z), A = alat(g); const q = A.cincin(0.205, 0.048, '#2B2B2E', 0, 0, 0); q.rotation.y = Math.PI / 2; const c = A.cincin(0.15, 0.012, '#C9D2D2', 0, 0, 0); c.rotation.y = Math.PI / 2; for (let i = 0; i < 6; i++) { const s = A.kapsul(0.006, 0.28, '#C9D2D2', 0, 0, 0, { seg: 6 }); s.rotation.x = i * Math.PI / 6; } A.bola(0.04, '#8C9A9B', 0, 0, 0, [1.3, 1, 1]); return g; });
     [-1, 1].forEach((k) => { const q = K.kapsul(0.02, 0.36, '#8C9A9B', k * 0.075, 0.43, 0.5); q.rotation.x = -0.34; }); K.bola(0.13, M, 0, 0.48, 0.53, [0.75, 0.55, 1.5]);
     K.bola(1, M, 0, 0.72, 0.33, [0.2, 0.33, 0.13]); [-1, 1].forEach((k) => { const q = K.bola(1, '#F3E3C3', k * 0.19, 0.52, 0.3, [0.05, 0.28, 0.16]); q.rotation.x = -0.2; }); K.kotak(0.17, 0.16, 0.6, 0.06, G2, 0, 0.36, 0.0); K.kotak(0.3, 0.05, 0.3, 0.02, G2, 0, 0.27, 0.06); [-1, 1].forEach((k) => K.kapsul(0.016, 0.1, '#2B2B2E', k * 0.19, 0.27, 0.05).rotation.set(0, 0, Math.PI / 2)); K.bola(1, M, 0, 0.53, -0.36, [0.15, 0.13, 0.42]); K.kotak(0.23, 0.09, 0.72, 0.045, '#33363C', 0, 0.665, -0.32); K.kotak(0.09, 0.05, 0.1, 0.02, '#D8322E', 0, 0.56, -0.8); const kn = K.kapsul(0.035, 0.42, kilap('#C9D2D2', { halus: 90 }), 0.14, 0.25, -0.45); kn.rotation.x = Math.PI / 2 - 0.1;
     const S = (B.st = K.grup(0, 0.98, 0.33)), A = alat(S); A.bola(1, M, 0, 0, 0.03, [0.155, 0.125, 0.13]); B.lampu = A.bola(0.085, new T.MeshBasicMaterial({ color: '#FFF3CF' }), 0, -0.012, 0.09, [1, 0.85, 0.72], { bayang: false }); [-1, 1].forEach((k) => { A.selang([[k * 0.1, 0.03, 0], [k * 0.22, 0.06, -0.03], [k * 0.36, 0.05, -0.13]], 0.014, '#8C9A9B'); const g = A.kapsul(0.022, 0.08, '#2B2B2E', k * 0.33, 0.053, -0.105); g.rotation.set(0, k * 0.7, Math.PI / 2); A.selang([[k * 0.2, 0.05, -0.02], [k * 0.24, 0.2, -0.02]], 0.006, '#8C9A9B'); A.bola(0.05, kilap('#BFE6F5'), k * 0.25, 0.23, -0.02, [1.2, 0.85, 0.3]); A.bola(0.028, '#F6B73C', k * 0.165, -0.02, 0.09); });
     const pl = K.bidang(0.2, 0.09, kain('', { map: tekstur(256, 116, (q) => { q.fillStyle = '#1E1E22'; q.fillRect(0, 0, 256, 116); q.strokeStyle = '#FFFFFF'; q.lineWidth = 5; q.strokeRect(6, 6, 244, 104); tulis(q, 'POJOK 1', 128, 78, '900 50px "Archivo Black"', '#FFFFFF'); }), tepi: 0 }), 0, 0.465, 0.76); void pl;
-    B.hidup = (t, p) => { const s = p._jarak ? p._jarak / 0.25 : 0; B.roda.forEach((q) => { q.rotation.x = s; }); S.rotation.y = p.belok || (p.muka2 ? 0 : 0); B.lampu.visible = !p._muka; };
+    B.hidup = (t, p) => { if (p.plastik || B.pl) { B.pl = B.pl || jokPlastik(K); B.pl.visible = !!p.plastik; } const s = p._jarak ? p._jarak / 0.25 : 0; B.roda.forEach((q) => { q.rotation.x = s; }); S.rotation.y = p.belok || (p.muka2 ? 0 : 0); B.lampu.visible = !p._muka; };
     return { induk: S, di: [0, 0, 0], surf: (x, y) => 0.03 + 0.13 * Math.sqrt(Math.max(0.03, 1 - (x / 0.155) ** 2 - (y / 0.125) ** 2)), tinggi: 0.99, m: { ex: 0.062, ey: 0.024, rm: 0.047, my: -0.06, lm: 0.052, kulit: '#B93825', alis: { warna: '#5A1810', tebal: 0.0075, panjang: 0.065 }, bibir: '#5A1810', fase: 3.3, putarMata: 0.4 } };
   },
   /** tas sekolah Karin */
