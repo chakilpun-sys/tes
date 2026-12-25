@@ -10,8 +10,8 @@ let pendar0; const pendar = () => pendar0 || (pendar0 = tekstur(128, 128, (q) =>
 const lembar = (K, w, d, warna, naik) => { const g = new T.PlaneGeometry(w, d, 14, 14); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, naik(p.getX(i) / w * 2, p.getZ(i) / d * 2)); g.computeVertexNormals(); return K.pasang(g, warna); };
 
 export const BARANG_PAHLAWAN = {
-  /* cahaya hangat dari kolong: lampu titik + tumpahan cahaya di lantai (ke +z). L.kuat */
-  pendar_kolong: (K) => { const p = new T.PointLight('#FFD58E', 2.4, 2.6, 1.2); p.position.set(0, 0.17, 0); K.g.add(p); const m = new T.MeshBasicMaterial({ map: pendar(), transparent: true, depthWrite: false, blending: T.AdditiveBlending }), q = K.pasang(new T.PlaneGeometry(1.9, 1.5), m, 0, 0.012, 0.42, { bayang: false, terima: false }); q.rotation.x = -Math.PI / 2; q.renderOrder = 3; K.g.userData.hidup = (L) => { p.intensity = 2.4 * (L.kuat ?? 1); m.opacity = Math.min(1, 0.8 * (L.kuat ?? 1)); }; },
+  /* cahaya hangat dari kolong: lampu titik + tumpahan cahaya di lantai (ke +z). L.kuat; L.tinggi = tinggi lampunya; L.tumpah = 0 tanpa bercak cahaya di lantai (cahaya pantulan untuk muka) */
+  pendar_kolong: (K) => { const p = new T.PointLight('#FFD58E', 2.4, 2.6, 1.2); p.position.set(0, 0.17, 0); K.g.add(p); const m = new T.MeshBasicMaterial({ map: pendar(), transparent: true, depthWrite: false, blending: T.AdditiveBlending }), q = K.pasang(new T.PlaneGeometry(1.9, 1.5), m, 0, 0.012, 0.42, { bayang: false, terima: false }); q.rotation.x = -Math.PI / 2; q.renderOrder = 3; K.g.userData.hidup = (L) => { p.intensity = 2.4 * (L.kuat ?? 1); p.position.y = L.tinggi ?? 0.17; m.opacity = Math.min(1, 0.8 * (L.kuat ?? 1)) * (L.tumpah ?? 1); q.visible = m.opacity > 0; }; },
   /* selimut kecil kotak-kotak untuk barang yang "ditidurkan"; titik nol = tengah, di lantai, panjang ke z */
   selimut_mini: (K) => { const m = kain('', { map: tekstur(256, 256, (q) => { q.fillStyle = '#F9B4CB'; q.fillRect(0, 0, 256, 256); q.fillStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 4; i++) { q.fillRect(i * 64, 0, 26, 256); q.fillRect(0, i * 64, 256, 26); } }), sisi: T.DoubleSide, tepi: 0.3 }); lembar(K, 0.2, 0.2, m, (x, z) => 0.075 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(x), 2.6))) + 0.004 + Math.sin(z * 5) * 0.002); },
   /* ujung jubah merah yang tertinggal di luar kolong; tepinya bergelombang di lantai */
@@ -23,12 +23,14 @@ export function gerakPahlawan({ GERAK, taruh, uk, santai }) {
   return {
     /** gaya pahlawan: satu kepalan ke atas, satu di pinggang. L.mulai */
     gaya_pahlawan(or, t, u, L) { const q = uk(or), d = or.d, m = L.mulai ?? 0, e = mulus(u, m, m + 0.26), g = Math.sin(t * 2.4) * 0.006, r = GERAK.pinggang(or, t); r.tk[0] = { p: L3(r.tk[0].p, [-d.kepala.a - 0.1 * q.k, q.S + (d.lengan[0] + d.lengan[1]) * 0.8 + g, 0.07], e), jari: 'genggam', arah: [0, 1, 0.1], telapak: [0.3, 0, 1], siku: [-1, -0.2, 0.1] }; return { ...r, badan: [-0.05 * e, 0.06 * e, 0], kepala: [-0.05 * e, 0, 0.04 * e] }; },
+    /** tengkurap di lantai: kepala tegak menghadap ke depan (+z), dua tangan terjulur di depan dagu, badan dan kaki rebah di belakang. Titik tokoh = pinggul; muka ada ±0,65 m (dewasa) atau ±0,45 m (anak) di depannya */
+    tengkurap(or, t, u, L) { const q = uk(or), d = or.d, [k1, k2] = d.kaki, hip = 0.13 * q.k, l = d.leher + d.kepala.h * 0.9, c = Math.acos((d.kepala.h * 1.24 - hip) / l), z = l * Math.sin(c), n = Math.sin(t * 1.9 + or.fase) * 0.012; void u; void L; return { turun: q.P - hip, badan: [c, 0, 0], kepala: [-c + 0.02 + n, 0, 0], kaki: [-1, 1].map((k) => ({ p: [k * 0.16 * q.k, 0.02, -(k1 + k2) * 0.7], angkat: 1.2, ry: k * 0.3, lutut: [k, 0.05, -0.1] })), tk: [-1, 1].map((k) => ({ p: [k * d.kepala.a * 0.42, 0.03, z + d.kepala.b * 0.72], jari: 'santai', arah: [-k * 0.12, 0, 1], telapak: [0, -1, 0], siku: [k, 0.2, -0.3] })) }; },
     /** mendekap satu barang di dada dengan dua tangan; boleh L.jalan dan L.lari. L.barang */
     dekap(or, t, u, L, B) { const q = uk(or), n = L.barang || 'boneka', w = L.jalan ? GERAK[L.lari ? 'lari' : 'jalan'](or, t, u, L, B) : {}, c = DEKAP[n] || {}, y = q.S - 0.13 * q.k + (c.y || 0), z = q.z + 0.13 * q.k + (c.z || 0); taruh(or, n, [c.x || 0, y, z], c.r || [0, 0, 0]); void santai; return { ...w, tk: [-1, 1].map((k) => ({ p: [k * 0.075 * q.k, y - 0.045 * q.k, z - 0.005], jari: 'santai', arah: [-k * 0.85, 0.25, 0.3], telapak: [0, 0.35, -1], siku: [k * 1.2, -0.5, -0.2] })), kepala: [0.08, 0, 0] }; }
   };
 }
 /** letak barang di dekapan (geser dan putar) */
-const DEKAP = { remot: { r: [0.1, 0, 0.35] }, kunci: { y: 0.03, z: 0.02 }, senter: { r: [0, 0, 0.5], y: -0.02 }, sandal_biru: { r: [Math.PI / 2 - 0.2, 0, 0.2], z: 0.0 }, sendok: { r: [0, 0, 0.3] } };
+const DEKAP = { remot: { r: [0.1, 0, 0.35] }, kunci: { y: 0.03, z: 0.02 }, senter: { r: [1.3, 0, 0.12], y: 0, z: -0.02 }, boneka: { y: -0.1, z: 0.02 }, sandal_biru: { r: [Math.PI / 2 - 0.2, 0, 0.2], z: 0.0 }, sendok: { r: [0, 0, 0.3] } };
 
 // ------------------------------------------------------------------ tempat
 /** kaki ranjang disambung ke bawah: naskah "tetapan": { "ranjangTinggi": 0.16 } = semua ranjang naik sekian meter sepanjang cerita */
