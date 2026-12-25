@@ -3,6 +3,7 @@
  * Bank ide Keluarga Karin (akun Pojok Bersuara): masalah kecil di rumah yang akrab bagi orang dewasa, dituturkan sebuah benda.
  *   pilihIde({ dipakai, tayang, log, buat, benih }) -> satu ide; yang belum dipakai didahulukan, giliran tokoh dan pencerita dijaga,
  *                                                     ide musiman didahulukan bila musimnya sedang berjalan pada tanggal tayang.
+ *                                                     tahan = id yang tidak boleh dipilih sekarang (topiknya bentrok dengan seri bertanggal)
  *   dariKetikan(teks, dipakai)               -> ide dari kotak ide pemilik (tokoh dan pencerita dipilih saat kerangka ditulis)
  *   ingatan(dipakai)                         -> catatan kecil "yang pernah terjadi" untuk disebut lagi di cerita berikutnya
  * Bank menipis (sisa < BATAS_ISI): 12 ide baru diminta ke Gemini, yang mirip dibuang (ukuran mirip dari pilih-ide.js).
@@ -130,7 +131,7 @@ const KELOMPOK = { bapak: 'bapak', ibu: 'ibu', karin: 'karin', adik: 'adik' }, k
 // ------------------------------------------------------------------ membaca catatan yang sudah dipakai
 /** id apa pun -> { id, tokoh, pencerita, jenis, masalah, ingat }; id baru berbentuk tokoh~pencerita~judul */
 function baca(id) {
-  const x = IDE.concat(LAMA).find((y) => y.id === id); if (x) return x;
+  const x = IDE.concat(LAMA).find((y) => y.id === id) || require('./seri-tanggal').ide(id); if (x) return x; // yang tidak ada di bank: mungkin episode seri bertanggal di repo privat
   const p = String(id).split('~'); if (p.length === 3) return { id, tokoh: p[0], pencerita: p[1], jenis: '', masalah: p[2].replace(/-/g, ' '), kejutan: '' };
   return { id, tokoh: '', pencerita: '', jenis: '', masalah: String(id).replace(/[-_]/g, ' '), kejutan: '' };
 }
@@ -186,8 +187,8 @@ function saring(calon, lama) {
 }
 
 /** pilih satu ide untuk episode berikutnya. buat = pemanggil teks (tiruan saat diuji) */
-async function pilihIde({ dipakai = [], tayang, log = console.log, buat, benih } = {}) {
-  const D = new Set(dipakai), musim = musimAktif(tayang), R = riwayat(dipakai), acak = benih == null ? Math.random() : benih;
+async function pilihIde({ dipakai = [], tahan = [], tayang, log = console.log, buat, benih } = {}) {
+  const D = new Set([...dipakai, ...tahan]), musim = musimAktif(tayang), R = riwayat(dipakai), acak = benih == null ? Math.random() : benih;
   const sisa = IDE.filter((x) => !D.has(x.id) && adaTempat(x) && (!x.musim || musim.includes(x.musim))), urut = (d) => d.map((x) => [x, nilai(x, R, musim)]).sort((a, b) => b[1] - a[1]);
   let calon = sisa;
   if (sisa.length < BATAS_ISI) { // bank menipis: isi ulang, supaya giliran tetap bisa dijaga

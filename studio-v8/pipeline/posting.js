@@ -79,14 +79,14 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   // caption TikTok dalam format kode: di Telegram cukup diketuk untuk menyalin
   const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
   let capTiktok = `${meta.caption || meta.judul}\n\n${tag}`;
-  const sisa = 1000 - kepala.length - 60;
+  const sisa = 1000 - kepala.length - 100;
   if (capTiktok.length > sisa) capTiktok = capTiktok.slice(0, Math.max(100, sisa));
   // tombol salin Telegram maksimal 256 huruf; caption yang lebih panjang tetap disalin dengan mengetuk teksnya
   const tanda = [{ text: '☑️ Sudah diunggah ke TikTok', callback_data: 't:tiktok:' + meta.id }], salin = capTiktok.length <= 256 ? [[{ text: '📋 Salin caption', copy_text: { text: capTiktok } }]] : [];
   let j = {};
   for (const tombol of [...(salin.length ? [[...salin, tanda]] : []), [tanda], null]) { // tombol ditolak Telegram: videonya tetap harus terkirim
     const fd = new FormData(); fd.append('chat_id', chat); fd.append('parse_mode', 'HTML'); fd.append('supports_streaming', 'true');
-    fd.append('caption', `${kepala}\n\n📱 <b>Caption TikTok</b> (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
+    fd.append('caption', `${kepala}\n\n📱 <b>TikTok: unggah ke akun ${ak.nama}</b>\nCaption (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
     if (tombol) fd.append('reply_markup', JSON.stringify({ inline_keyboard: tombol }));
     fd.append('video', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
     j = await (await fetch(`https://api.telegram.org/bot${token}/sendVideo`, { method: 'POST', body: fd })).json();

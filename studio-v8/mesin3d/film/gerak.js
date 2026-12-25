@@ -8,6 +8,8 @@ import { BARANG_LAGI, gerakLagi } from './gerak-lagi.js';
 import { BARANG_TEMPAT } from './barang-lagi.js';
 import { BARANG_KIPAS, gerakKipas } from './barang-kipas.js';
 import { BARANG_CERITA, gerakCerita } from './barang-cerita.js';
+import { BARANG_LEBARAN } from './barang-lebaran.js';
+import { gerakLebaran } from './gerak-lebaran.js';
 import { BARANG_PAHLAWAN, gerakPahlawan } from './barang-pahlawan.js';
 import { BARANG_RAKET, gerakRaket } from './barang-raket.js';
 import { BARANG_TELINGA, gerakTelinga } from './barang-telinga.js';
@@ -28,9 +30,10 @@ const BARANG = {
 };
 Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA, BARANG_PAHLAWAN, BARANG_RAKET, BARANG_TELINGA, BARANG_KEBUN, BARANG_REMOT);
 Object.assign(BARANG, BARANG_TEMPAT);
+Object.assign(BARANG, BARANG_LEBARAN);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
 /** awalan 'rebah_' = berbaring datar, 'taruh_' = tegak; keduanya dasarnya pas menempel di y 0 (tidak tenggelam, tidak melayang) */
-export const buatBarang = (nama) => { const g = new T.Group(), m = /^(rebah|taruh)_(.+)$/.exec(nama); if (!m) { BARANG[nama](alat(g)); return g; } const d = new T.Group(); BARANG[m[2]](alat(d)); if (m[1] === 'rebah') d.rotation.x = -Math.PI / 2; d.updateMatrixWorld(true); d.position.y = -new T.Box3().setFromObject(d, true).min.y; g.add(d); return g; };
+export const buatBarang = (nama) => { const g = new T.Group(), m = /^(rebah|taruh)_(.+)$/.exec(nama); if (!m) { BARANG[nama](alat(g)); return g; } const d = new T.Group(); BARANG[m[2]](alat(d)); if (m[1] === 'rebah') d.rotation.x = -Math.PI / 2; d.updateMatrixWorld(true); d.position.y = -new T.Box3().setFromObject(d, true).min.y; g.add(d); Object.assign(g.userData, d.userData); /* barang yang bisa berubah (isi, buka, getar) tetap hidup */ return g; };
 export const NAMA_BARANG = Object.keys(BARANG);
 export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); BARANG[nama](alat(g)); or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
 export const sembunyikan = (or) => Object.values(or.brg || {}).forEach((g) => { g.visible = false; });
@@ -80,3 +83,4 @@ export const GERAK = {
   tidur_jalan(or, t, u, L) { const q = uk(or), w = GERAK.jalan(or, t, u, L), a = Math.sin(t * 2.1) * 0.02; return { ...w, tk: [-1, 1].map((k) => ({ p: [k * q.B * 0.75, q.S - 0.02 + a * k, 0.36 * q.k], jari: 'santai', arah: [0, -0.25, 1], telapak: [0, -1, 0] })), kepala: [0.1, 0, 0.12 + a], tidur: 1 }; }
 };
 Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai, naikTumpu }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }), gerakPahlawan({ GERAK, taruh, uk, santai }), gerakRaket({ GERAK, taruh, uk }), gerakTelinga({ taruh, uk }), gerakKebun({ taruh, uk, santai }), gerakRemot({ GERAK, taruh, uk, santai }));
+Object.assign(GERAK, gerakLebaran({ GERAK, taruh, uk, santai }));

@@ -1,6 +1,7 @@
 # Alat bantu pengembang (tanpa kuota, kecuali jalan-senter.sh)
 - `node alat/lembar-adegan.js contoh/naskah-manual-X.adegan.json keluar.jpg 7` : lembar semua gambar satu cerita Senter.
 - `node alat/uji-kering.js X 1.5,30,60` : susun cerita dengan waktu perkiraan, tampilkan bunyi dan jumlah gambar; bingkai di `/tmp/kering.jpg`.
+- `node alat/uji-cerita-satir.js naskah.json keluar.jpg [detik,detik]` : lembar gambar Satir cerita dengan waktu perkiraan (tanpa suara). Naskah berpotongan (`kejadian`/`awal`, kosakatanya di `pipeline/cerita-potong.js` dan `M.KATA_CERITA`) sekaligus diperiksa gambarnya: muka tertutup, barang keluar layar, barang di balik tulisan.
 - `node alat/satir-beda.js <folder studio-v8> keluar.txt` : sidik 60 susunan + 16 bingkai Satir. Jalankan pada `main` dan cabang, hasilnya harus sama persis.
 - `bash alat/jalan-senter.sh X job-id "Judul"` : produksi penuh satu cerita dari cabang (memakai 1 jatah suara). `bash alat/periksa-senter.sh X` : tunggu, unduh, lembar gambar di `/tmp/P-X.jpg`.
 - `MODUL3D=... node alat/lembar-film.js naskah.json keluar.jpg [dari] [sampai]` : lembar gambar cerita keluarga, dua gambar per potongan, tanpa suara.
@@ -8,3 +9,4 @@
 - Penguji 3D butuh `MODUL3D` = folder yang berisi node_modules three + puppeteer (lihat langkah pemasangan di workflow produksi).
 - `python3 alat/cek-jeda.py narasi-diagnosis.mp3 story.json keluar.json` (butuh `pip install faster-whisper`): pemeriksa jeda terpisah dari mesin. Mencetak hening yang jatuh di dalam kata dan ucapan yang terdengar. Koma di tengah kalimat bisa ikut tercetak; cocokkan dengan naskah.
 - `node alat/kembar.js [--lama main] [--hanya senter]` : menjalankan produksi lama dan baru untuk 21 kasus (semua gaya, stok, series, ketikan, gagal karena kuota) dengan suara dan jaringan tiruan, lalu membandingkan data cerita, suara akhir, sampul, bingkai, permintaan suara, laporan ke Worker, dan pesan bot. Harus `beda 0` sebelum bagian produk dipindah. ±3 menit, tanpa kuota. Bingkai gaya 3D tidak ikut dibandingkan (pakai `lembar-film.js`).
+- `STUDIO_PRIVAT=<repo privat> node alat/periksa-bertanggal.js [akun]` : memeriksa daftar seri bertanggal (`stok/bertanggal.json`): id ganda, hari dobel, berkas naskah yang tidak ada, ide yang belum lengkap, pencerita dan gambar yang belum ada di mesin. Hanya id dan tanggal yang dicetak.

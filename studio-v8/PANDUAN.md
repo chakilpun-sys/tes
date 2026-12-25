@@ -58,15 +58,19 @@ Buka Telegram. Untuk tiap video baru, tonton sampai habis.
 
 Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
 
+🔜 Sesudah “👎 Jelek (hapus)” (atau 🗑 di studio) kamu ditanya “Apa yang paling kurang?”. Tekan satu: “📖 Cerita”, “🖼 Gambar”, “🔊 Suara”, atau “Lewati”. Videonya sudah terhapus lebih dulu, jadi tidak menjawab juga tidak apa-apa. Jawabanmu dicatat supaya kelihatan apa yang paling sering kurang.
+
+🔜 Di studio, tiap video baru punya baris 📝 kecil: berapa yang baik, apa yang perlu dicek (tulisan kuning “cek:”), dan berapa yang “belum dinilai”. Ketuk barisnya untuk melihat rinciannya. Pertanyaannya beda tiap akun: Setengah Sadar soal lucu dan pertanyaan penutup, Sorot Misteri soal seram dan petunjuk cerita, Pojok Bersuara soal peran tokoh dan akhir cerita. Ini hanya bantuan sebelum kamu menonton. Nilainya dari mesin, jadi bisa salah, dan tidak pernah menahan atau meloloskan video.
+
 ### Malam, sesudah jam 19.15
-Bot mengirim “📤 Tayang di …” untuk Setengah Sadar, beserta videonya. Untuk TikTok:
+Bot mengirim “📤 Tayang di …” untuk setiap akun, beserta videonya. Pesannya menyebut akun TikTok yang harus dipakai. Untuk TikTok:
 1. Simpan videonya ke HP.
 2. Tekan “📋 Salin caption”. Kalau tombolnya tidak ada, ketuk tulisan captionnya, otomatis tersalin.
-3. Unggah di TikTok, tempel captionnya.
+3. Pastikan TikTok sedang memakai akun yang disebut di pesan, unggah, lalu tempel captionnya.
 4. Tekan “☑️ Sudah diunggah ke TikTok”.
 
 ### Malam, sesudah jam 21.15
-Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap akun yang aktif. ✅ berarti berhasil, ❌ berarti gagal, ⏭ berarti memang dilewati.
+Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap akun yang aktif. ✅ berarti berhasil, ❌ berarti gagal, ⏭ berarti memang dilewati. Untuk TikTok, langkahnya sama seperti di atas, tapi pakai akun TikTok yang disebut di pesannya.
 
 **Tanda studio masih hidup:** tiap jam 06.00 ada pesan dari Setengah Sadar (selama “Produksi otomatis” atau “🤖 Autopilot”-nya menyala). Kalau seharian tidak ada pesan sama sekali, baca [Bot diam seharian](#bot-diam-seharian).
 
@@ -98,8 +102,10 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 
 ### Sorot Misteri dan Pojok Bersuara
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
-- “Akun aktif”: menayangkan satu video tiap hari.
-- “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”. Baru bisa dinyalakan kalau “Akun aktif” menyala.
+- 🔜 “Posting harian” (di versi lama tertulis Akun aktif): menayangkan satu video tiap hari.
+- “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”.
+- 🔜 “Kejar stok”: kalau stok masih di bawah “Target stok”, dibuat satu video tambahan, 4 jam sesudah jam membuat video. Paling banyak sekali sehari, dan tidak jalan kalau kuota Gemini habis. Bawaannya menyala, tapi hanya bekerja selama “🤖 Autopilot” menyala.
+- 🔜 “Posting harian” dan “🤖 Autopilot” berdiri sendiri. Kalau “Posting harian” mati dan “🤖 Autopilot” menyala, akun itu menabung video sampai “Target stok” tanpa menayangkannya. Di versi lama autopilot baru jalan kalau akunnya aktif.
 
 **Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
 
@@ -107,7 +113,8 @@ Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
 
 ### Mau berhenti dulu
 - **Berhenti membuat, stok tetap tayang:** matikan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
-- **Berhenti total satu akun:** matikan “🤖 Autopilot” dan “Akun aktif”. Untuk Setengah Sadar: matikan “Posting harian”, “Produksi otomatis”, dan “🤖 Autopilot”.
+- 🔜 **Berhenti menayangkan, stok tetap dibuat:** matikan “Posting harian” saja.
+- **Berhenti total satu akun:** matikan “Posting harian” dan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
 - **Satu video saja:** tekan “✋ Tahan” pada video itu.
 
 Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
@@ -115,7 +122,7 @@ Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
 ### Cerita bersambung Sorot Misteri 🔜
 “Porsi series (cerita bersambung 3 bagian)” mengatur seberapa sering cerita tiga bagian. Series baru tayang sesudah ketiga bagiannya jadi dan diterima, tiga malam berturut-turut. Tanda “⏳ menunggu bagian lain” berarti bagian itu sedang menunggu temannya. Biarkan saja.
 
-“Tambah cerita bila stok kurang” menambah satu cerita hari itu kalau stok terlalu tipis untuk memulai series. Bawaannya mati, karena memakai jatah lebih banyak.
+Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala menjaga cadangan itu.
 
 ---
 
@@ -134,7 +141,8 @@ Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
 | 🔜 “🤖 Produksi pagi tadi terhenti, disusul sekarang” | Tadi pagi gagal mulai, sekarang dicoba lagi. |
 | 🔜 “⚠️ Pembuatan video berhenti tanpa kabar” | Satu video batal dibuat. Jadwal berikutnya tetap jalan. |
 | 🔜 “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
-| 🔜 “menambah satu cerita supaya stok cukup untuk memulai series” | Tambahan hari itu, sesuai setelanmu. |
+| 🔜 “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
+| 🔜 “membuat episode seri nomor …” | Satu episode seri Lebaran sedang dibuat. Hari tayangnya tertulis di pesannya. |
 
 ### Butuh kamu
 | Pesan | Yang dilakukan |
@@ -156,6 +164,9 @@ Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
 | 🔜 “🗓️ Tidak diposting karena waktunya sudah lewat” | Cerita musiman (Lebaran, hujan, akhir tahun) kelewat musimnya. Hapus, atau setujui lagi kalau tetap mau. |
 | 🔜 “perlu kamu tonton dulu. Terima = series dilanjutkan.” | Satu bagian cerita bersambung diragukan mesin. Tonton, lalu terima atau hapus. Menghapus satu bagian berarti seluruh series batal. |
 | 🔜 “Series … tertahan karena bagian … gagal diposting.” | Buka “Terposting”, tekan “↻ Coba lagi” pada bagian itu. |
+| 🔜 “daftar seri bertanggal tidak terbaca” | Serinya tetap jalan memakai salinan terakhir, atau diganti video biasa kalau salinannya belum ada. Besoknya lihat “Setelan” akun itu. Kalau masih tertulis “Daftar tidak terbaca”, panggil Claude. |
+| 🔜 “tidak sempat jadi dan dilewati” | Satu episode seri gagal dibuat sampai harinya lewat. Malam itu tayang video biasa. Tidak perlu apa-apa. |
+| 🔜 “menunggu naskahnya, jadi tidak dibuat sendiri” | Episode itu (misalnya minta maaf) perlu naskah. Panggil Claude, masih ada tiga hari. |
 | 🔜 pesan berawalan 📆 | Baca [Tanggal tayang](#tanggal-tayang-dan-seri-lebaran-). |
 
 ---
@@ -257,6 +268,11 @@ Yang terjadi:
 ### Seri Lebaran
 Video serinya sudah membawa tanggal sendiri. Tugasmu:
 1. **Sebelum seri mulai:** tonton dan terima episodenya. Yang belum diterima tidak akan tayang.
+   - 🔜 (sesudah versi 8.22.1) Seri bisa dibuat sendiri tiap hari: pilih akun Pojok Bersuara → “Setelan” → “📅 Jadwal” → nyalakan “📆 Seri bertanggal” → “💾 Simpan setelan”. Bawaannya mati. Perlu “🤖 Autopilot” menyala; biarkan “Kejar stok” juga menyala. Nyalakan sekitar awal Februari.
+   - Sesudah disimpan, di bawah sakelarnya tertulis jumlah episode dan yang berikutnya. Kalau tertulis “Daftar tidak terbaca”, panggil Claude.
+   - Tiap episode dibuat tiga hari sebelum tayang. Kalau gagal, dicoba lagi sendiri. Tetap gagal: malam itu tayang video biasa.
+   - Tidak suka satu episode? Hapus. Tidak dibuat lagi, malamnya video biasa.
+   - Sesudah serinya selesai, matikan lagi sakelarnya.
 2. **Sesudah pemerintah menetapkan hari Lebaran:** kalau berbeda dari perkiraan, buka kotak “🌙 Hari Lebaran bergeser” di “Siap tayang”, pilih “1 hari lebih awal” atau “1 hari lebih lambat”. Semua tanggal ikut bergeser. Salah pilih? Tekan “Sesuai rencana”.
 3. **Hari Lebaran:** buka “Siap tayang”, tekan “📤 Post” pada video minta maaf.
 

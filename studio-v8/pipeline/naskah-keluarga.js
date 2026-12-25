@@ -49,7 +49,7 @@ function mintaKerangka(ide, ingatan, ulang) {
   return `Kamu penulis cerita komedi keluarga. Buat KERANGKA satu episode.
 
 ${dasar(ide)}
-${bebas ? `IDE DARI PEMILIK CERITA: ${ide.masalah}${ide.ringkas ? `\n${ide.ringkas}` : ''}\nPilih sendiri tokoh utama (${Object.keys(WATAK).filter((t) => !B.hewan(t)).join(', ')}), pencerita, dan kejutannya. Pencerita harus benda yang wajar menyaksikan kejadian: ${B.PENCERITA.map((p) => `${p} (${B.rumahPencerita(p).join('/')})`).join(', ')}.${(ide.hindari || []).length ? ` Jangan ${ide.hindari.join(', ')} (baru dipakai).` : ''}\nWatak:\n${Object.values(WATAK).slice(0, 7).map((x) => '- ' + x).join('\n')}` : `TOKOH UTAMA: ${ide.tokoh}\nMASALAH: ${ide.masalah}\nKEJUTAN: ${ide.kejutan || 'tentukan sendiri'}${ide.jenis ? ` (jenis: ${JELAS_JENIS[ide.jenis] || ide.jenis})` : ''}`}
+${bebas ? `IDE DARI PEMILIK CERITA: ${ide.masalah}${ide.ringkas ? `\n${ide.ringkas}` : ''}\nPilih sendiri tokoh utama (${Object.keys(WATAK).filter((t) => !B.hewan(t)).join(', ')}), pencerita, dan kejutannya. Pencerita harus benda yang wajar menyaksikan kejadian: ${B.PENCERITA.map((p) => `${p} (${B.rumahPencerita(p).join('/')})`).join(', ')}.${(ide.hindari || []).length ? ` Jangan ${ide.hindari.join(', ')} (baru dipakai).` : ''}\nWatak:\n${Object.values(WATAK).slice(0, 7).map((x) => '- ' + x).join('\n')}` : `TOKOH UTAMA: ${ide.tokoh}\nMASALAH: ${ide.masalah}\nKEJUTAN: ${ide.kejutan || 'tentukan sendiri'}${ide.jenis ? ` (jenis: ${JELAS_JENIS[ide.jenis] || ide.jenis})` : ''}${ide.bahan ? `\nBAHAN (pakai yang cocok, jangan disalin mentah):\n${ide.bahan}` : ''}`}
 TEMPAT yang boleh: ${ide.tempat && ide.tempat.length ? namaTempat([...new Set([...ide.tempat, ...B.rumahPencerita(ide.pencerita)])].filter((t) => B.TEMPAT[t])) + '. Boleh tambah satu dari: ' + T.join(', ') : namaTempat(T)}. Paling banyak 4 tempat, sebagian besar di rumah. Di kamar mandi tidak ada yang mandi atau buang air: hanya antre, bercermin, sikat gigi, mencari barang, atau mengurus keran.
 BENDA yang ada gambarnya: ${namaBarang()}; perabot: kulkas, TV, jam dinding, kipas, sofa, lemari, sandal, motor, celengan, tas sekolah, penanak nasi, bantal, jemuran. Benda lain belum bisa digambar, jangan dipakai.
 ${ingatan.length ? `INGATAN KELUARGA (hal yang pernah terjadi di episode lain; boleh disebut SATU kali sekilas kalau pas, tidak wajib):\n${ingatan.map((x) => '- ' + x).join('\n')}\n` : ''}${ulang ? `Ini penulisan ULANG episode "${ulang}": jalan cerita, bukti, dan leluconnya harus berbeda dari yang biasa terpikir pertama kali.\n` : ''}
@@ -102,11 +102,11 @@ TUGAS:
 1. Pilih draf yang ceritanya paling gampang diikuti dan paling lucu. Kalimat bagus dari draf lain boleh dipindahkan.
 2. Baca kalimat demi kalimat dan betulkan: kalimat yang membuat orang bertanya "kok tiba-tiba?", sebab yang hilang, siapa yang dimaksud tidak jelas, lelucon yang dijelaskan, kejutan yang bocor terlalu awal, petunjuk yang tidak kelihatan di awal.
 3. Pastikan akhir ceritanya terasa selesai dan penutupnya mengulang awal cerita dengan lucu.
-4. Beri judul, tulisan sampul, caption, dan tagar. Judul dan sampul bikin penasaran tanpa membocorkan kejutan.
+4. Beri judul, tulisan sampul, caption, dan tagar. Judul dan sampul bikin penasaran tanpa membocorkan kejutan. Isi "nilai" dengan jujur; "kejutan" = seberapa susah akhirnya ditebak penonton.
 Hasil akhir 25-31 kalimat, 150-175 kata.
 ${BENTUK_KALIMAT}
 ${nadaUntuk(kr.ucap)}
-Jawab JSON: {"kalimat":[...],"judul":"4-8 kata","judulSampul":"2 baris dipisah \\n, tiap baris maks 18 huruf","caption":"1 kalimat pertanyaan yang memancing komentar penonton","tagar":["5 kata tanpa #"],"nilai":{"sebabAkibat":1-10,"lucu":1-10,"aman":true},"ragu":"bagian yang masih kurang, boleh kosong"}`;
+Jawab JSON: {"kalimat":[...],"judul":"4-8 kata","judulSampul":"2 baris dipisah \\n, tiap baris maks 18 huruf","caption":"1 kalimat pertanyaan yang memancing komentar penonton","tagar":["5 kata tanpa #"],"nilai":{"sebabAkibat":1-10,"lucu":1-10,"kejutan":1-10,"aman":true},"ragu":"bagian yang masih kurang, boleh kosong"}`;
 }
 function mintaPerbaiki(ide, kr, kal, M) {
   return `Betulkan HANYA kalimat yang salah dari naskah komedi keluarga ini. Kalimat lain tidak boleh berubah.
@@ -286,19 +286,19 @@ const ringkas = (M, n) => M.map((m) => `${m.no >= 0 ? `kalimat ${m.no + 1}: ` : 
 /** topik dari produksi -> ide lengkap: isi ide sudah menempel, id dari bank, atau ketikan pemilik */
 function bacaIde(topik, dipakai) {
   if (topik.masalah && topik.tokoh && topik.pencerita) return { ...topik, id: topik.id || topik.ideId, musim: topik.musimIde || '' };
-  const b = K.IDE.concat(K.LAMA).find((x) => x.id === topik.ideId); if (b) return { ...b };
+  const b = K.IDE.concat(K.LAMA).find((x) => x.id === topik.ideId) || require('./seri-tanggal').ide(topik.ideId); if (b) return { ...b };
   const p = String(topik.ideId || '').split('~'), [m, kj] = String(topik.ringkas || '').split(/\s*Kejutan:\s*/); if (p.length === 3 && B.TOKOH[p[0]] && B.PENCERITA.includes(p[1])) return { id: topik.ideId, judul: topik.judul, tokoh: p[0], pencerita: p[1], tempat: B.rumahPencerita(p[1]).slice(0, 1), lain: [], masalah: rapi(m || topik.judul || p[2].replace(/-/g, ' ')), kejutan: rapi(kj), jenis: '' };
   const d = K.dariKetikan(rapi([topik.judul, topik.ringkas].filter(Boolean).join('. '), 600), dipakai); if (topik.ideId && !d.dariBank) d.id = topik.ideId; return d;
 }
 /** ide berikutnya untuk produksi: isinya ditempel ke topik supaya ikut tersimpan di riwayat pekerjaan */
-async function pilihTopik({ dipakai = [], tayang, log = console.log, buat } = {}) { const x = await K.pilihIde({ dipakai, tayang, log, buat }); const { musim, ...isi } = x; return { ...isi, ...(musim ? { musimIde: musim } : {}) /* topik.musim dipakai jalur produksi untuk hal lain */, ideId: x.id, judul: K.judulIde(x), ringkas: `${x.masalah}${x.kejutan ? ` Kejutan: ${x.kejutan}` : ''}` }; }
+async function pilihTopik({ dipakai = [], tahan = [], tayang, log = console.log, buat } = {}) { const x = await K.pilihIde({ dipakai, tahan, tayang, log, buat }); const { musim, ...isi } = x; return { ...isi, ...(musim ? { musimIde: musim } : {}) /* topik.musim dipakai jalur produksi untuk hal lain */, ideId: x.id, judul: K.judulIde(x), ringkas: `${x.masalah}${x.kejutan ? ` Kejutan: ${x.kejutan}` : ''}` }; }
 
 /** dipanggil produksi bila topik kosong. Ide yang terpilih ikut disimpan: pekerjaan yang diulang memakai ide yang sama, bukan ide acak baru */
 async function siapkanIde(prof, setelan = {}, log = console.log, alat = {}) {
   const jobId = String(alat.jobId || process.env.JOB_ID || '').replace(/[^\w-]/g, '_'), f = jobId ? path.join(alat.cache || path.join(AKAR, '.cache'), `keluarga-ide-${jobId}.json`) : '';
   if (f) try { const t = JSON.parse(fs.readFileSync(f, 'utf8')); if (t.ideId && t.masalah) { log(`ide yang tadi dipakai lagi: ${t.judul}`); return t; } } catch { /* belum ada */ }
   let tayang = alat.tayang; if (!tayang) try { const j = setelan.jadwal || {}; tayang = require('./kalender-musim').perkiraanTayang({ jamPosting: j.jam, antre: j.antre }); } catch { /* kalender belum ada: tanpa musim */ }
-  const t = await pilihTopik({ dipakai: setelan.ideDipakai || [], log, buat: alat.buat, tayang }); if (f) try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(t)); } catch { /* tidak apa */ } return t;
+  const t = await pilihTopik({ dipakai: setelan.ideDipakai || [], tahan: setelan.seriTanggal ? require('./seri-tanggal').tahan('3d', tayang) : [], log, buat: alat.buat, tayang }); if (f) try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(t)); } catch { /* tidak apa */ } return t;
 }
 
 const adaId = (id) => K.IDE.concat(K.LAMA).some((x) => x.id === id);
