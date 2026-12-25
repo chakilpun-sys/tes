@@ -7,8 +7,8 @@ setKini('2026-12-23T10:00:00+07:00');
 {const d=dunia(lama);await d.masuk();d.kv.set('setelan','{}');await lapor(d,vid('s1',{profil:'senter',durasi:84}));await aksi(d,'s1','setujui');setKini('2026-12-23T19:00:00+07:00');await d.cron();console.log('(celah di Worker lama: video Senter terposting ke Satir =',post(d).length===1,')')}
 setKini('2026-12-23T10:00:00+07:00');const d=dunia(baru);await d.masuk();d.kv.set('yt_refresh','RTsatir');
 await lapor(d,vid('s1',{profil:'senter',durasi:84}));ok('video Senter berstatus uji_gaya',st(d,'s1')==='uji_gaya');
-let r=await aksi(d,'s1','setujui');ok('belum aktif: tidak bisa diantrekan',r.status===400&&st(d,'s1')==='uji_gaya');r=await aksi(d,'s1','post');ok('belum aktif: tidak bisa diposting',r.status===400&&!post(d).length);
-await tombol(d,tok,'terima','s1');ok('belum aktif: Terima = gaya_diterima (seperti dulu)',st(d,'s1')==='gaya_diterima');
+let r=await aksi(d,'s1','setujui');ok('belum aktif: boleh diantrekan',r.status===200&&st(d,'s1')==='antre');r=await aksi(d,'s1','post');ok('belum aktif: tidak bisa diposting',r.status===400&&!post(d).length);
+await aksi(d,'s1','tahan');ok('Tahan mengeluarkannya lagi',st(d,'s1')==='menunggu');await tombol(d,tok,'terima','s1');ok('belum aktif: Terima = masuk Siap tayang',st(d,'s1')==='antre');await aksi(d,'s1','tahan');
 await lapor(d,vid('b1',{profil:'bayang'}));r=await aksi(d,'b1','setujui');ok('gaya tanpa akun ditolak',r.status===400);
 // sambung youtube
 r=await d.minta('/oauth/youtube?profil=senter');const loc=new URL(r.headers.get('location'));ok('tautan masuk memilih akun',/select_account/.test(loc.searchParams.get('prompt'))&&/\.senter$/.test(loc.searchParams.get('state')));
