@@ -86,6 +86,15 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 ## Facebook: aplikasi Meta harus mode LIVE
 Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Development, posting lewat API tampak sukses tetapi tidak tersebar ke publik (tayangan 0-3). Setelah menyambungkan halaman baru, selalu pastikan sakelar App Mode = Live. Satu aplikasi dipakai semua halaman (Setengah Sadar dan Sorot Misteri).
 
+## Facebook: ganti versi Graph API (sebelum 21 Januari 2027)
+Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, sekarang v21.0) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Meta menghapus v21.0 pada 21 Januari 2027. Sesudah itu panggilannya dialihkan sendiri ke versi tertua yang masih ada (v22.0), jadi posting kemungkinan tetap jalan, tetapi tanpa sempat diuji.
+Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta berlaku sampai 29 Juli 2028).
+1. Buat variable `FB_GRAPH_VERSI_UJI` = `v25.0`. Posting harian belum terpengaruh.
+2. Actions → *Studio v8 - Posting video* → Run workflow → `video_id` = `cek-akun`. Lognya harus menulis `Facebook Graph v25.0` dan `SEMUA SAMBUNGAN BAIK`. Hanya membaca.
+3. Jalankan lagi dengan `video_id` = `uji-video-<id video yang masih ada di gudang>` dan `platform` = `{"youtube":false,"tiktok":false}`. Hasilnya draf Facebook, tidak terlihat umum. Lognya harus menulis `facebook {"ok":true`. Ulangi untuk satu video tiap akun, lalu lihat drafnya di Meta Business Suite dan hapus.
+4. Kalau ketiganya baik: buat `FB_GRAPH_VERSI` = `v25.0`. Malamnya periksa Reels yang tayang benar-benar terlihat umum.
+5. Bermasalah: hapus `FB_GRAPH_VERSI`, langsung kembali ke bawaan. Isian yang salah bentuk (bukan seperti `v25.0`) diabaikan.
+
 ## Gaya 3D "Benda Bercerita" (sejak 23 Des 2026)
 
 - Mesin terpisah total di `mesin3d/`: `benda.js` (81 tokoh), `tokoh.js` (muka, tangan, kaki, emosi, pose), `latar.js` (11 latar), `pentas.js` (13 jenis adegan, kamera, subtitle), `bangun.js` (naskah + waktu suara -> story, sekaligus pemeriksa arahan), `render3d.js` (Chrome tanpa layar). Gaya lain tidak memuat satu pun berkas ini.
@@ -97,6 +106,13 @@ Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Developm
 
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
+
+## Tanggal tayang (ketiga akun)
+- Di naskah (JSON film atau stok cerita): `"tayangTanggal": "2027-02-08"` (WIB) = hanya tayang hari itu, didahulukan dari yang lain, tidak dihitung stok. `"tayangManual": true` = hanya lewat tombol Post, pada harinya diingatkan sekali. `"tayangIkut": "lebaran"` = ikut setelan geser satu hari. Tanpa ketiganya, semua seperti biasa.
+- Di HP: Antrean, ketuk 📆 di kartu video. Kotak "🌙 Hari Lebaran bergeser?" muncul selama ada video seri Lebaran; satu setelan untuk semua akun, hilang sendiri sesudah 120 hari.
+- Tanggalnya lewat: kembali ke Menunggu dan dikabari sekali (mulai 07.00). Yang ditekan manual diberi kelonggaran 3 hari. Yang belum diterima pada harinya diingatkan sekali.
+- Post manual untuk video lain tidak menghilangkan video yang tanggalnya hari itu: hari itu tayang dua.
+- Isi tanggal sebelum digeser. Contoh perkiraan Lebaran 10 Maret 2027: H-30 = 8 Februari, H-1 = 9 Maret, minta maaf = 10 Maret dengan `tayangManual`.
 
 ## Autopilot akun selain Satir (Worker v8.16.0)
 - Setelan > kartu akun: Akun aktif, Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Autopilot butuh akun aktif.

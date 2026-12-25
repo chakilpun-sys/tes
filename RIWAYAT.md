@@ -1207,3 +1207,23 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Ibu Diam** (run 51704864903, belum mulai) dibatalkan Claude lalu diantre ulang sebagai run 51707416378 supaya memakai mesin yang sudah dibetulkan. 41 potongan dilihat, 0 tembus, 0 gagal.
 - **Kipas** (run 51704842186) masih memakai mesin sebelum perbaikan kaki; perbedaannya kecil dan gambarnya sudah dinilai bagus oleh pemilik.
 - **Berikutnya**: jubah menembus papan kursi tipis, jam dinding di film Karin, dan mengukur kecepatan render.
+
+## 25 Des 2026 09.19 WIB — Tanggal tayang untuk seri Lebaran digabung ke cabang kerja
+- **Tanggal tayang** (`kerja/audit` ef4a014): ketuk 📆 di kartu Menunggu atau Siap tayang. Video hanya tayang pada tanggalnya dan didahulukan; bila lewat, kembali ke Menunggu dan dikabari sekali. Ada pilihan "Tunggu aku tekan Post" (untuk video minta maaf) dan "Hari Lebaran bergeser" satu hari untuk semua video seri Lebaran. Dari naskah: `tayangTanggal`, `tayangManual`, `tayangIkut: "lebaran"`. Tanpa tanggal, perilaku lama sama persis.
+- **Facebook Graph**: versinya di satu tempat (`pipeline/akun.js`), bawaan tetap v21.0, bisa diganti lewat GitHub Variables (`FB_GRAPH_VERSI`, dan `FB_GRAPH_VERSI_UJI` khusus uji). Pembantu menyarankan v25.0 dari ringkasan pencarian; halaman resmi Meta tidak terbaca dari sini, jadi harus diuji dengan draf dulu (langkah di PERAWATAN.md), sebelum 21 Jan 2027.
+- **Tab Proses**: pengecekan memanjang sampai 90 detik bila tidak disentuh dan berhenti saat layar mati. Perkiraan bacaan per jam turun dari 16.260 menjadi 381-543.
+- **Dicabut dari gabungan**: `queue: max` dan batas 3 produksi (357cfb2, aeb68e4), karena belum dicoba di Actions. Keduanya tetap ada di riwayat cabang.
+- **Uji di pohon gabungan**: 23 berkas uji, banding2 3.106 langkah beda 0, tanggal-tayang 43, graph, ulang, jam, penulis; semuanya lolos. Uji layar sedang diulang. Sembilan gambar layar dilihat Claude. BELUM dicoba dengan Facebook, Telegram, atau Cloudflare sungguhan.
+- **Keputusan pemilik (tidak mendesak)**: rancangan "ulangi yang gagal saja" dan "ringkasan malam" sudah ditulis, belum dibuat.
+
+## 25 Des 2026 09.20 WIB — Kipas versi betul jadi, penulis Sorot Misteri lolos uji pertama, antrean terbukti
+- **Kipas versi betul** (run 51704842186, video v26122508521m6): rekaman suara lama dipakai lagi (tanpa jatah), 78,2 detik, singkron lolos (geser 0), jeda terkunci 34/34, tidak ada kata terpotong, -14,3 LUFS. "ngecas HP" diukur Claude dari berkas suara: di dalam "HP" hanya ada 0,08 detik (letupan P yang alami), jeda panjangnya sesudah kata itu. Dua titik "perlu didengar" (satu-satu | Semuanya; kan | Bapak) diukur juga, jatuhnya di akhir kata. Belum didengar manusia. Render 26 menit.
+- **Penulis Sorot Misteri, solo 1** (Gemini sungguhan, run 51706914888): lolos, 4 panggilan, 0 sisa masalah, nilai penilai 8-10. Naskah dan 18 gambarnya dibaca dan dilihat Claude: runtut, akhirnya mengena, jam cocok. Kekurangan kecil: gambar pembuka hanya pintu kosong tanpa tokohnya, dan ponsel menampilkan panggilan padahal ceritanya pesan. Model Pro kena 429 (jatah gratis), yang menulis gemini-3.6-flash; server sempat 503.
+- **`queue: max` diterima GitHub**: satu berjalan dan dua menunggu tanpa ada yang dibatalkan (uji teks 51706934620, 51708492700, 51708509268). Menunggu ketiganya selesai sebelum dinyatakan terbukti; sesudah itu batas 3 produksi boleh dikembalikan.
+- **Uji layar** sesudah gabungan tanggal tayang: 101 uji, 0 gagal.
+
+## 25 Des 2026 09.23 WIB — Episode 5 Karin "Pahlawan Beres" siap, produksinya antre
+- **Naskah dan gambar** (`kerja/kipas`, `studio-gudang/contoh/film-pahlawan.json`): 38 potongan dilihat Claude, 0 tembus, 0 gagal perabot, 2 peringatan kecil yang tidak terlihat di gambar. Jam dinding dibetulkan Claude (9 pagi dan 8 malam; tadinya selalu 12).
+- **Produksi**: run 51708862186 (`film-pahlawan-1`), menunggu Ibu Diam (51707416378). Suara asli belum pernah didengar, terutama nada baru `pahlawan` untuk Adik dan bagian "Lampu mati" yang gambarnya cepat.
+- **Dengan ini lima episode Karin lengkap**: Kue Ibu dan Sandal sudah diterima, Kipas dinilai bagus (versi betul terkirim), Ibu Diam sedang dirender, Pahlawan antre. Syarat tayang harian (5 episode diterima) tinggal menunggu penilaian pemilik.
+- **Berikutnya**: dua episode cadangan (6 dan 7) di tempat baru.

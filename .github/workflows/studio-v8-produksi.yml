@@ -28,6 +28,7 @@ concurrency:
   # uji teks (mode naskah) punya antrean sendiri: GitHub hanya menyimpan satu yang menunggu, jadi uji teks bisa membatalkan produksi yang sedang antre
   group: studio-v8-produksi${{ inputs.mode == 'naskah' && '-naskah' || '' }}
   cancel-in-progress: false
+  queue: max # semua yang menunggu tetap antre; sedang dicoba 25 Des 2026
 
 jobs:
   produksi:

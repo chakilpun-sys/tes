@@ -26,6 +26,7 @@ const NADA = {
   kaget: 'a small girl about five, shocked by her own discovery, breathless and completely sincere, high light child voice, natural Indonesian',
   semangat: 'a small girl about five, excited and hurrying everyone along, high light child voice, natural Indonesian',
   panik: 'a little boy about four, panicking and denying too fast, tiny high voice, natural Indonesian',
+  pahlawan: 'a little boy about four playing superhero, puffed up, loud, brave and completely serious, tiny high voice, natural Indonesian',
   polos: 'a little boy about four, innocently telling a secret he should keep, tiny high voice, natural Indonesian',
   keceplosan: 'a little boy about four, realising he said too much, tiny quiet voice, a pause, natural Indonesian'
 };
