@@ -58,6 +58,10 @@ Buka Telegram. Untuk tiap video baru, tonton sampai habis.
 
 Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
 
+🔜 Sesudah “👎 Jelek (hapus)” (atau 🗑 di studio) kamu ditanya “Apa yang paling kurang?”. Tekan satu: “📖 Cerita”, “🖼 Gambar”, “🔊 Suara”, atau “Lewati”. Videonya sudah terhapus lebih dulu, jadi tidak menjawab juga tidak apa-apa. Jawabanmu dicatat supaya kelihatan apa yang paling sering kurang.
+
+🔜 Di studio, tiap video baru punya baris 📝 kecil: berapa yang baik, apa yang perlu dicek (tulisan kuning “cek:”), dan berapa yang “belum dinilai”. Ketuk barisnya untuk melihat rinciannya. Pertanyaannya beda tiap akun: Setengah Sadar soal lucu dan pertanyaan penutup, Sorot Misteri soal seram dan petunjuk cerita, Pojok Bersuara soal peran tokoh dan akhir cerita. Ini hanya bantuan sebelum kamu menonton. Nilainya dari mesin, jadi bisa salah, dan tidak pernah menahan atau meloloskan video.
+
 ### Malam, sesudah jam 19.15
 Bot mengirim “📤 Tayang di …” untuk setiap akun, beserta videonya. Pesannya menyebut akun TikTok yang harus dipakai. Untuk TikTok:
 1. Simpan videonya ke HP.
@@ -138,6 +142,7 @@ Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala
 | 🔜 “⚠️ Pembuatan video berhenti tanpa kabar” | Satu video batal dibuat. Jadwal berikutnya tetap jalan. |
 | 🔜 “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
 | 🔜 “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
+| 🔜 “membuat episode seri nomor …” | Satu episode seri Lebaran sedang dibuat. Hari tayangnya tertulis di pesannya. |
 
 ### Butuh kamu
 | Pesan | Yang dilakukan |
@@ -159,6 +164,9 @@ Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala
 | 🔜 “🗓️ Tidak diposting karena waktunya sudah lewat” | Cerita musiman (Lebaran, hujan, akhir tahun) kelewat musimnya. Hapus, atau setujui lagi kalau tetap mau. |
 | 🔜 “perlu kamu tonton dulu. Terima = series dilanjutkan.” | Satu bagian cerita bersambung diragukan mesin. Tonton, lalu terima atau hapus. Menghapus satu bagian berarti seluruh series batal. |
 | 🔜 “Series … tertahan karena bagian … gagal diposting.” | Buka “Terposting”, tekan “↻ Coba lagi” pada bagian itu. |
+| 🔜 “daftar seri bertanggal tidak terbaca” | Serinya tetap jalan memakai salinan terakhir, atau diganti video biasa kalau salinannya belum ada. Besoknya lihat “Setelan” akun itu. Kalau masih tertulis “Daftar tidak terbaca”, panggil Claude. |
+| 🔜 “tidak sempat jadi dan dilewati” | Satu episode seri gagal dibuat sampai harinya lewat. Malam itu tayang video biasa. Tidak perlu apa-apa. |
+| 🔜 “menunggu naskahnya, jadi tidak dibuat sendiri” | Episode itu (misalnya minta maaf) perlu naskah. Panggil Claude, masih ada tiga hari. |
 | 🔜 pesan berawalan 📆 | Baca [Tanggal tayang](#tanggal-tayang-dan-seri-lebaran-). |
 
 ---
@@ -260,6 +268,11 @@ Yang terjadi:
 ### Seri Lebaran
 Video serinya sudah membawa tanggal sendiri. Tugasmu:
 1. **Sebelum seri mulai:** tonton dan terima episodenya. Yang belum diterima tidak akan tayang.
+   - 🔜 (sesudah versi 8.22.1) Seri bisa dibuat sendiri tiap hari: pilih akun Pojok Bersuara → “Setelan” → “📅 Jadwal” → nyalakan “📆 Seri bertanggal” → “💾 Simpan setelan”. Bawaannya mati. Perlu “🤖 Autopilot” menyala; biarkan “Kejar stok” juga menyala. Nyalakan sekitar awal Februari.
+   - Sesudah disimpan, di bawah sakelarnya tertulis jumlah episode dan yang berikutnya. Kalau tertulis “Daftar tidak terbaca”, panggil Claude.
+   - Tiap episode dibuat tiga hari sebelum tayang. Kalau gagal, dicoba lagi sendiri. Tetap gagal: malam itu tayang video biasa.
+   - Tidak suka satu episode? Hapus. Tidak dibuat lagi, malamnya video biasa.
+   - Sesudah serinya selesai, matikan lagi sakelarnya.
 2. **Sesudah pemerintah menetapkan hari Lebaran:** kalau berbeda dari perkiraan, buka kotak “🌙 Hari Lebaran bergeser” di “Siap tayang”, pilih “1 hari lebih awal” atau “1 hari lebih lambat”. Semua tanggal ikut bergeser. Salah pilih? Tekan “Sesuai rencana”.
 3. **Hari Lebaran:** buka “Siap tayang”, tekan “📤 Post” pada video minta maaf.
 
