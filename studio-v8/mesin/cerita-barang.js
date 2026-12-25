@@ -24,7 +24,7 @@
     sabun: [132, 74, A.BARANG.sabun], keripik: [122, 160, A.BARANG.keripik], minuman: [62, 184, A.BARANG.minuman], sandal: [134, 156, A.BARANG.sandal], tisu: [88, 112, A.BARANG.tisu], biskuit: [68, 130, A.BARANG.biskuit], mi: [100, 84, A.BARANG.mi],
     // dari benda Satir harian
     uang: [124, 72, pakai('uang', 0.5)], buku: [132, 114, pakai('buku', 0.5)], sepatu: [168, 108, pakai('sepatu', 0.6, 4)], payung_buka: [420, 420, null], kado: [124, 132, pakai('kado', 0.5)], celengan: [168, 158, pakai('celengan', 0.6)],
-    kucing: [172, 186, pakai('kucing', 0.66)], jam_weker: [118, 135, (c, t) => { pakai('jam_weker', 0.36, -20)(c, t); L(c, [0, -64, 0, -92], 7, '#1D1A2B'); L(c, [0, -64, 18, -54], 7, '#1D1A2B'); O(c, 0, -64, 5, 5, '#1D1A2B'); }], nasi_piring: [210, 108, pakai('nasi_piring', 0.7)], sambal: [118, 102, pakai('sambal', 0.42)], es_teh: [78, 163, pakai('es_teh', 0.55)],
+    kucing: [172, 186, pakai('kucing', 0.66)], jam_weker: [118, 135, (c, t, menit = 240) => { pakai('jam_weker', 0.36, -20)(c, t); const a = menit / 30 * Math.PI, b = menit / 360 * Math.PI; L(c, [0, -64, Math.sin(a) * 28, -64 - Math.cos(a) * 28], 6, '#1D1A2B'); L(c, [0, -64, Math.sin(b) * 20, -64 - Math.cos(b) * 20], 8, '#1D1A2B'); O(c, 0, -64, 5, 5, '#1D1A2B'); }], nasi_piring: [210, 108, pakai('nasi_piring', 0.7)], sambal: [118, 102, pakai('sambal', 0.42)], es_teh: [78, 163, pakai('es_teh', 0.55)],
     telur: [140, 96, pakai('telur', 0.5)], obat: [68, 105, pakai('obat', 0.4)], galon: [104, 195, pakai('galon', 0.65)], lampu: [140, 152, (c) => pakai('lampu', 0.5, 17)(c, 0.1)], minyak: [76, 145, pakai('minyak_goreng', 0.5)], beras: [152, 198, pakai('karung_beras', 0.65)],
     motor: [420, 268, null], dompet: [126, 77, pakai('dompet', 0.45)],
     // belanja
