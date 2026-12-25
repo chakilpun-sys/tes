@@ -15,6 +15,8 @@ import { campur, EMOSI } from './muka.js';
 import * as TEMPAT from './tempat.js';
 import { tahan, periksa } from './tembus.js';
 import { PEGANG_LAGI, BAWA_LAGI } from './barang-lagi.js';
+import './baju-lagi.js';
+import { sebelum, terapkan, NAMA_KEADAAN, adaDi } from './keadaan.js';
 import { Kendaraan, KENDARAAN, TINGGI_KENDARAAN, tempatKendaraan, naikkan, periksaNaik } from './kendaraan.js';
 
 const W = 1080, H = 1920; let ren, S, kv, cx, sk = 1, kecil, kx; const ruang = {}, cam = new T.PerspectiveCamera(30, W / H, 0.03, 40);
@@ -46,6 +48,7 @@ const NILAI = (v, u, d) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0
 
 let pose = [], tanpaTahan = false;
 function lakonkan(R, a, t) {
+  a = sebelum(R, a, t);
   const u = t - a.mulai, d = a.selesai - a.mulai, amp = suaraDi(t); pose = []; Object.values(R.orang).forEach((q) => { q.g.visible = false; }); letakkan(R, a, u); hujan(R, a, t);
   // benda pencerita yang menetap di tempat ini: tanpa lakon ia benda biasa; bila ia pencerita kisah ini, mukanya selalu ada
   const tetap = R.h.benda || {}; for (const n of Object.keys(tetap)) { const f = tetap[n], L = (a.lakon || []).find((x) => x.siapa === n); f.obj.g.visible = !(L && (L.di || L.dari)) && !(a.tanpa || []).includes(n); if (!L) f.obj.gambar(t, { x: f.di[0], y: f.y, z: f.di[1], ry: f.ry, muka: S.pencerita === n, emosi: 'datar', ...((S.tetapan || {})[n]), jam: a.jam, _u: u, _d: d, acara: n === 'tv' ? a.acara : undefined, putar: n === 'kipas' ? a.kipas : undefined }); } if (R.h.tapakMotor) R.h.tapakMotor.visible = tetap.motor.obj.g.visible;
@@ -67,6 +70,7 @@ function lakonkan(R, a, t) {
   // kulkas
   const Kk = R.h.kulkas; if (Kk) { const k = a.kulkas || {}, bu = NILAI(k.buka, u, d); Kk.kuat = R.h.malam ? 1.7 : 0.45; Kk.buka(bu); const kue = Array.isArray(k.kue) ? (u >= k.kue[2] ? k.kue[1] : k.kue[0]) : k.kue ?? 8; Kk.kue.ada(kue); if (k.hilang) { const [n0, n1, t0, sl] = k.hilang; let n = n0; for (let i = 0; i < n0 - n1; i++) { const w = (u - t0 - i * sl) / 0.22; if (w > 0) { const p = Kk.kue.p[n0 - 1 - i]; if (w < 1) { p.scale.setScalar(1 - ha(w)); p.position.y = 0.014 + ha(w) * 0.12; } else p.visible = false; n--; } } } Kk.dariDalam(cam.position.z < -1.7); Kk.kue.g.visible = !k.tanpaKue; Kk.botol.visible = !k.tanpaBotol; const dua = k.ubah != null && u >= k.ubah; const e = campur(k.muka || 'datar', dua ? k.muka2 : k.muka || 'datar', dua ? ha((u - k.ubah) / 0.2) : 1); const tg = k.lihat ? titikNama(R, a, k.lihat, t) : null; let lr = k.lirik ? k.lirik.slice() : [0, 0]; if (dua && k.lirik2) lr = lr.map((v, i) => cm(v, k.lirik2[i], ha((u - k.ubah) / 0.22))); if (tg) { const dx = tg[0] - 1.25, dz = Math.max(0.3, tg[2] + 1.0), dy = tg[1] - 1.68; lr = [kl(dx / Math.hypot(dx, dz), -1, 1), kl(dy / Math.hypot(dx, dz) * 0.8, -1, 0.8)]; } Kk.muka.gambar(e, t, { buka: k.bicara ? amp : 0, lirik: lr }); Kk.g.position.x = 1.22 + (k.getar ? Math.sin(t * 60) * 0.004 : 0); }
   if (R.h.depanG) R.h.depanG.visible = cam.position.z < (R.h.batas ?? 1.9); if (R.h.meja) R.h.meja.visible = !a.tanpaMeja; if (R.h.setJam && a.jam) R.h.setJam(a.jam[0], a.jam[1] + u / 60); if (R.h.tirai) R.h.tirai.forEach((q, i) => { q.rotation.x = Math.sin(t * 1.6 + i * 0.5) * 0.03; }); if (R.h.hidup) R.h.hidup(t, u, a);
+  terapkan(R, a, t);
   if (R.tepung) lukisTepung(R, NILAI(a.tepung, u, d), NILAI(a.sapu, u, d));
   // debu: {di:[x,y,z], ke:'jatuh'|'kepul', mulai, padat}
   const D = a.debu; R.debu.forEach((m, i) => { m.visible = false; if (!D) return; const pr = D.jenis === 'jatuh' ? 0.75 : 1.1, f = ((u - (D.mulai || 0)) / pr + acak(i)) % 1; if (u < (D.mulai || 0) + acak(i) * 0.4 || (D.sampai && u > D.sampai)) return; const o = D.ikut ? titikIkut(R, a, D) : D.di; m.visible = true; const a1 = acak(i + 9) * 6.28, r = acak(i + 21); if (D.jenis === 'jatuh') { m.position.set(o[0] + (acak(i + 3) - 0.5) * 0.16, o[1] * (1 - f * f), o[2] + (acak(i + 5) - 0.5) * 0.16); m.scale.setScalar(0.035 + r * 0.04); m.material.opacity = 0.85 * (1 - f * 0.4); } else { m.position.set(o[0] + Math.cos(a1) * f * (0.25 + r * 0.35), 0.04 + f * (0.12 + r * 0.3), o[2] + Math.sin(a1) * f * (0.2 + r * 0.25)); m.scale.setScalar((0.09 + r * 0.16) * (0.4 + f)); m.material.opacity = 0.42 * (1 - f); } });
@@ -124,5 +128,6 @@ export const matikanTahan = (v) => { tanpaTahan = v; };
 export const dalam = () => ({ ren, T, ruang });
 export const NAMA = { gerak: Object.keys(GERAK), emosi: Object.keys(EMOSI), tokoh: Object.keys(KELUARGA), hewan: ['kucing', 'ayam'], pencerita: ['kulkas', ...PENCERITA], barang: NAMA_BARANG, tempat: Object.keys(TEMPAT).filter((k) => typeof TEMPAT[k] === 'function' && /^[a-z]/.test(k) && k !== 'tetap'), baju: Object.fromEntries(Object.entries(KOSTUM).map(([k, v]) => [k, Object.keys(v)])) };
 NAMA.kendaraan = KENDARAAN;
+NAMA.keadaan = NAMA_KEADAAN; export { adaDi };
 NAMA.dipegang = Object.keys(PEGANG_LAGI); NAMA.dibawa = BAWA_LAGI;
 export { kain, alat };
