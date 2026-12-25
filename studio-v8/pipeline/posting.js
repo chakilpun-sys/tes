@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const kirim = require('./kirim');
-const { ambilAkun } = require('./akun');
+const { ambilAkun, graphFb } = require('./akun');
 const gudang = require('./gudang');
 
 const env = (k) => process.env[k] || '';
@@ -44,7 +44,7 @@ async function keYoutube(file, meta) {
 async function keFacebook(file, meta) {
   const ak = ambilAkun(meta.profil).akhiran; const page = env('FB_PAGE_ID' + ak), tok = env('FB_PAGE_TOKEN' + ak);
   if (!page || !tok) return { ok: false, lewati: true, pesan: `FB_PAGE_ID${ak} / FB_PAGE_TOKEN${ak} belum diisi` };
-  const G = 'https://graph.facebook.com/v21.0';
+  const G = graphFb({ uji: meta.uji }); if (meta.uji) console.log('[uji] Facebook ' + G.split('/').pop());
   const r1 = await (await fetch(`${G}/${page}/video_reels`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ upload_phase: 'start', access_token: tok }) })).json();
   if (!r1.video_id) throw new Error('FB start: ' + JSON.stringify(r1).slice(0, 300));
   const data = fs.readFileSync(file);
