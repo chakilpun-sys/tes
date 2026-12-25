@@ -121,6 +121,8 @@ export const BARANG_LEBARAN = {
 };
 let _ul; function uangLama() { return (_ul = _ul || gbr(340, 170, (q, w, h) => { q.fillStyle = '#C9B98A'; q.fillRect(0, 0, w, h); q.strokeStyle = '#7A5A3A'; q.lineWidth = 5; q.strokeRect(9, 9, w - 18, h - 18); q.lineWidth = 2; for (let i = 0; i < 16; i++) { q.beginPath(); q.arc(w - 58, h / 2, 6 + i * 2.6, 0, 7); q.stroke(); } q.fillStyle = 'rgba(110,130,90,.35)'; q.fillRect(14, h * 0.66, w - 28, h * 0.26); q.fillStyle = '#5E4632'; q.beginPath(); q.ellipse(130, 92, 58, 30, 0, 0, 7); q.fill(); q.beginPath(); q.ellipse(196, 78, 24, 18, 0.35, 0, 7); q.fill(); for (const x of [88, 108, 150, 168]) q.fillRect(x, 104, 11, 34); q.lineWidth = 7; q.strokeStyle = '#EADFC2'; q.lineCap = 'round'; q.beginPath(); q.moveTo(190, 62); q.quadraticCurveTo(176, 36, 150, 42); q.moveTo(202, 62); q.quadraticCurveTo(216, 32, 238, 44); q.stroke(); q.strokeStyle = '#5E4632'; q.lineWidth = 4; q.beginPath(); q.moveTo(74, 84); q.quadraticCurveTo(58, 100, 64, 122); q.stroke(); q.fillStyle = '#FFFFFF'; q.beginPath(); q.arc(203, 74, 3, 0, 7); q.fill(); tl(q, 'TEMPO DULU', 116, 34, H9(18), '#7A5A3A'); })); }
 
+/* tanda untuk gerak-lebaran.js: pilihan barang di tangan (L.opsi) diteruskan ke hidup() */
+for (const [n, f] of Object.entries(BARANG_LEBARAN)) BARANG_LEBARAN[n] = (K) => { f(K); K.g.userData.lebaran = 1; };
 /** cara dipegang satu tangan; dibaca gerak-lagi.js lewat PEGANG_LAGI */
 Object.assign(PEGANG_LAGI, {
   nastar: { p: [0.02, -0.04, 0.32], b: [0.0, 0.082, 0.035] }, benang: { p: [0.02, -0.06, 0.32], b: [0.0, 0.05, 0.035] }, jarum: { p: [0.03, 0.0, 0.33], b: [0.0, 0.06, 0.035] }, kancing: { p: [0.03, 0.0, 0.33], b: [0.0, 0.1, 0.035], r: [1.45, 0, 0] }, tutup_kaleng: { p: [-0.05, -0.12, 0.33], b: [0.05, 0.07, 0.07], r: [1.15, 0, 0] },

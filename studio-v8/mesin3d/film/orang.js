@@ -9,6 +9,7 @@ import { Muka, campur } from './muka.js';
 import { lengkapi, KOSTUM, badanSarung } from './tamu.js';
 import { sandalSatu } from './pencerita.js';
 import { Rok, profilRapat } from './rok.js';
+import { dandani, pasangDandan } from './dandan.js';
 
 const bunga = (dasar, w, isi, sk = 1) => tekstur(256, 256, (q) => { q.fillStyle = dasar; q.fillRect(0, 0, 256, 256); const f = (x, y, r, c) => { for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { q.fillStyle = c; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + x; q.beginPath(); q.arc(x + dx + Math.cos(a) * r * 0.62, y + dy + Math.sin(a) * r * 0.62, r * 0.5, 0, 7); q.fill(); } q.fillStyle = isi; q.beginPath(); q.arc(x + dx, y + dy, r * 0.34, 0, 7); q.fill(); } }; [[40, 50, 30], [150, 30, 20], [215, 110, 32], [95, 135, 24], [30, 190, 22], [165, 200, 32], [235, 225, 18]].forEach((b, i) => f(...b, w[i % w.length])); q.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 26; i++) { q.beginPath(); q.arc(acak(i) * 256, acak(i + 50) * 256, 3, 0, 7); q.fill(); } }, { ulang: [sk * 3, sk * 1.6] });
 const kaos = (dasar, gambar) => tekstur(1024, 512, (q) => { q.fillStyle = dasar; q.fillRect(0, 0, 1024, 512); gambar(q); });
@@ -51,7 +52,7 @@ function sendi(S, H, l1, l2, tiang) { const d0 = H.clone().sub(S), d = Math.min(
 
 export class Orang {
   constructor(siapa, o = {}) {
-    const d = (this.d = { ...KELUARGA[siapa], ...((KOSTUM[siapa] || {})[o.baju] || {}) }); if (!d.badan) d.badan = badanSarung(KELUARGA.bapak); this.siapa = siapa; this.o = o; this.g = new T.Group(); this.g.scale.setScalar(d.skala || 1); this.fase = d.fase; const K = alat(this.g), ku = kain(d.kulit, { tepi: 0.7 }), tl = kain(o.kakiPutih ? '#FBF8F2' : d.telapak); this.ku = ku;
+    const d = (this.d = { ...KELUARGA[siapa], ...((KOSTUM[siapa] || {})[o.baju] || {}) }); if (o.pakai) Object.assign(d, dandani(d, siapa, o.pakai)); if (!d.badan) d.badan = badanSarung(KELUARGA.bapak); this.siapa = siapa; this.o = o; this.g = new T.Group(); this.g.scale.setScalar(d.skala || 1); this.fase = d.fase; const K = alat(this.g), ku = kain(d.kulit, { tepi: 0.7 }), tl = kain(o.kakiPutih ? '#FBF8F2' : d.telapak); this.ku = ku;
     // badan
     this.badan = K.grup(0, d.panggul, 0); const bj = d.baju(), profil = d.celana ? d.badan : profilRapat(d.badan), by = K.putar(profil, bj, 0, 0, 0, { di: this.badan, seg: 48 }); { const p = by.geometry.attributes.position, uv = by.geometry.attributes.uv; const y0 = d.badan[0][1], y1 = d.badan[d.badan.length - 1][1]; for (let i = 0; i < p.count; i++) { let z = p.getZ(i) * 0.84; const y = p.getY(i); uv.setY(i, (y - y0) / (y1 - y0)); if (d.perut) z += d.perut[0] * Math.exp(-(((y - d.perut[1]) / d.perut[2]) ** 2)) * Math.max(0, p.getZ(i) / 0.24) ** 1.3; p.setZ(i, z); } by.geometry.computeVertexNormals(); }
     const w0 = d.badan[0][0]; if (!d.celana) { const m = (this.alas = K.pasang(new T.CircleGeometry(w0 * 0.955, 32), kain(d.dalamRok, { sisi: T.DoubleSide }), 0, d.badan[0][1] + 0.02, 0, { di: this.badan })); m.rotation.x = Math.PI / 2; m.scale.y = 0.84; }
@@ -62,7 +63,7 @@ export class Orang {
     this.kepala = K.grup(0, d.leher + d.kepala.h * 0.9, 0.012, this.badan); const B = (this.B = bentukKepala(d.kepala)), H = alat(this.kepala), hk = d.kepala;
     H.pasang(kulitan(B, (u, v) => B.titik(Math.PI + u * Math.PI * 2, -Math.cos(v * Math.PI) * hk.h * 0.9995), 56, 34, true), ku); const [nr, ny, ns] = d.hidung; H.bola(nr, kain(new T.Color(d.kulit).lerp(new T.Color('#D8563F'), 0.16).getStyle()), 0, ny, B.depan(0, ny) + nr * 0.35, ns);
     if (!d.hijab) [-1, 1].forEach((k) => { const e = H.bola(0.045, ku, k * hk.a * 0.985, -0.012, -0.005, [0.42, 1.12, 0.82]); e.rotation.y = k * 0.35; H.bola(0.026, kain(new T.Color(d.kulit).multiplyScalar(0.8).getStyle()), k * (hk.a + 0.012), -0.012, 0.006, [0.34, 1.05, 0.8]); if (d.anting) H.bola(0.011, kilap('#F3C64B', { halus: 90 }), k * (hk.a + 0.006), -0.068, 0.006); });
-    this.muka = new Muka(this.kepala, B.depan, { ...d.muka, ...o.muka, kulit: new T.Color(d.kulit).multiplyScalar(0.9).getStyle(), fase: d.fase }); this.buatRambut(d.tamu ? '' : siapa, B, H, o); this.buatKepalaTamu(siapa, B, H, K); if (!d.celana) this.rok = new Rok(this.baju, profil.length, 48, d.kaki, this.alas);
+    this.muka = new Muka(this.kepala, B.depan, { ...d.muka, ...o.muka, kulit: new T.Color(d.kulit).multiplyScalar(0.9).getStyle(), fase: d.fase }); this.buatRambut(d.tamu || d.tanpaRambut ? '' : siapa, B, H, o); this.buatKepalaTamu(d.tanpaRambut ? '' : siapa, B, H, K); if (d.dandan || d.gaya) pasangDandan(this, siapa, B, H, K, { rambut, kulitan, sudut }); if (!d.celana) this.rok = new Rok(this.baju, profil.length, 48, d.kaki, this.alas);
     // lengan
     const [l1, l2, lr] = d.lengan;
     this.tangan = [-1, 1].map((k) => { const a = K.grup(), b = K.grup(), h = K.grup(), warna = kain(d.warnaLengan || WARNA_LENGAN[siapa]);
@@ -104,8 +105,8 @@ export class Orang {
         return e; });
     }
   }
-  /** jari: 'santai' | 'genggam' | 'tunjuk' | 'buka' */
-  jari(t, gaya) { const G = { santai: [0.35, 0.4, 0.45, 0.5], genggam: [1.45, 1.5, 1.5, 1.5], tunjuk: [0.02, 1.5, 1.55, 1.6], buka: [0.04, 0.02, 0.02, 0.05], pegang: [0.85, 0.9, 0.95, 1] }[gaya] || [0.35, 0.4, 0.45, 0.5], sp = gaya === 'buka' ? 0.16 : 0.02, urut = t.k < 0 ? [0, 1, 2, 3] : [3, 2, 1, 0]; urut.forEach((z, i) => { const [j, j2] = t.jr[z]; j.rotation.set(G[i], 0, -(z - 1.5) * sp); j2.rotation.x = G[i] * 0.95; }); t.ib.rotation.set(gaya === 'genggam' || gaya === 'tunjuk' ? 0.9 : 0.25, 0, t.k * (gaya === 'genggam' || gaya === 'tunjuk' ? -0.35 : gaya === 'buka' ? 0.95 : 0.6)); }
+  /** jari: 'santai' | 'genggam' | 'tunjuk' (= satu) | 'dua' | 'tiga' | 'empat' | 'buka' | 'pegang' | 'rapat' (telapak menyatu) */
+  jari(t, gaya) { const G = { santai: [0.35, 0.4, 0.45, 0.5], genggam: [1.45, 1.5, 1.5, 1.5], tunjuk: [0.02, 1.5, 1.55, 1.6], buka: [0.04, 0.02, 0.02, 0.05], pegang: [0.85, 0.9, 0.95, 1], dua: [0.02, 0.02, 1.5, 1.55], tiga: [0.02, 0.02, 0.02, 1.55], empat: [0.02, 0.02, 0.02, 0.04], rapat: [0.05, 0.04, 0.05, 0.07] }[gaya] || [0.35, 0.4, 0.45, 0.5], sp = gaya === 'buka' ? 0.16 : 0.02, urut = t.k < 0 ? [0, 1, 2, 3] : [3, 2, 1, 0]; urut.forEach((z, i) => { const [j, j2] = t.jr[z]; j.rotation.set(G[i], 0, -(z - 1.5) * sp); j2.rotation.x = G[i] * 0.95; }); const angka = ['dua', 'tiga', 'empat'].includes(gaya), lipat = angka || gaya === 'genggam' || gaya === 'tunjuk'; if (angka) t.jr.forEach(([j], z) => { j.rotation.z = -(z - 1.5) * 0.09; }); t.ib.rotation.set(lipat ? 0.9 : 0.25, 0, t.k * (lipat ? -0.35 : gaya === 'buka' ? 0.95 : gaya === 'rapat' ? 0.2 : 0.6)); }
   /**
    * p: { x, y, z, ry, turun, badan:[condong, putar, miring], kepala:[angguk, toleh, miring], tk:[kanan, kiri] = { p:[x,y,z] (ruang tokoh), jari, arah:[..], telapak:[..], siku:[..] }, kaki:[{p:[x,y,z], ry, angkat}], emosi, emosiLama, u, buka, lirik, kunyah, tidur }
    */
@@ -119,7 +120,7 @@ export class Orang {
     this.badan.updateMatrix();
     this.tangan.forEach((q, i) => { const c = (p.tk || [])[i] || { p: [q.k * (d.bahu[0] + 0.07), hip - 0.02, 0.05] }, { S, E, H, fy, fz, fx } = this.hitungLengan(i, c); arah(q.a, S, E); arah(q.b, E, H); q.h.position.copy(H); q.h.quaternion.setFromRotationMatrix(_m.makeBasis(fx, fy, fz)); this.jari(q, c.jari); });
     const [k1, k2] = d.kaki, sendiKaki = []; this.kaki.forEach((q, i) => { const c = (p.kaki || [])[i] || { p: [q.k * d.badan[1][0] * 0.48, 0, 0] }, s = d.kaki[2] / 0.066, S = V(q.k * d.badan[1][0] * 0.42 + (p.geser || 0), hip - 0.05, p.mundur || 0), mt = 0.055 * s, H = V(c.p[0], c.p[1] + mt, c.p[2]), r = sendi(S, H, k1, k2, c.lutut ? V(...c.lutut) : V(q.k * 0.12, 0, 1)); sendiKaki.push({ S, E: r.E, H: r.H }); arah(q.a, S, r.E); arah(q.b, r.E, r.H); q.f.position.set(r.H.x, r.H.y - mt, r.H.z); q.f.rotation.set(c.angkat || 0, (c.ry ?? q.k * 0.16), 0, 'YXZ'); if (c.angkat) q.f.position.copy(r.H).add(V(0, -mt, 0).applyQuaternion(q.f.quaternion)); });
-    if (this.rok) this.rok.atur(sendiKaki, this.badan.matrix);
+    if (this.rok) this.rok.atur(sendiKaki, this.badan.matrix, p.lentur);
   }
   /** bahu, siku, pergelangan, dan arah jari satu lengan (ruang tokoh) untuk badan yang sedang dipakai; juga dipakai tembus.js */
   hitungLengan(i, c) { const d = this.d, k = i ? 1 : -1, [l1, l2] = d.lengan, S = V(k * d.bahu[0], d.bahu[1], 0).applyMatrix4(this.badan.matrix), r = sendi(S, V(...c.p), l1, l2, c.siku ? V(...c.siku) : V(k * 0.55, -0.55, -0.65)), fy = c.arah ? V(...c.arah).normalize() : r.H.clone().sub(r.E).normalize(), n0 = c.telapak ? V(...c.telapak) : V(-k, 0, 0.25), fz = n0.addScaledVector(fy, -n0.dot(fy)).normalize(); return { S, E: r.E, H: r.H, fy, fz, fx: fy.clone().cross(fz) }; }

@@ -9,6 +9,7 @@ import { BARANG_TEMPAT } from './barang-lagi.js';
 import { BARANG_KIPAS, gerakKipas } from './barang-kipas.js';
 import { BARANG_CERITA, gerakCerita } from './barang-cerita.js';
 import { BARANG_LEBARAN } from './barang-lebaran.js';
+import { gerakLebaran } from './gerak-lebaran.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a));
 const L3 = (a, b, u) => a.map((v, i) => cm(v, b[i], u));
@@ -74,3 +75,4 @@ export const GERAK = {
   tidur_jalan(or, t, u, L) { const q = uk(or), w = GERAK.jalan(or, t, u, L), a = Math.sin(t * 2.1) * 0.02; return { ...w, tk: [-1, 1].map((k) => ({ p: [k * q.B * 0.75, q.S - 0.02 + a * k, 0.36 * q.k], jari: 'santai', arah: [0, -0.25, 1], telapak: [0, -1, 0] })), kepala: [0.1, 0, 0.12 + a], tidur: 1 }; }
 };
 Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }));
+Object.assign(GERAK, gerakLebaran({ GERAK, taruh, uk, santai }));
