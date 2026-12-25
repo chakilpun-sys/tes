@@ -1185,3 +1185,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Paket v8.22.0** (hanya audit, tanpa series/topik) disiapkan di atas `main`: 20 berkas uji lolos. BELUM dipasang, butuh izin pemilik karena menyentuh mesin posting.
 - **Keputusan pemilik dari audit**: PIN studio diganti jadi minimal 10 angka; satu pesan ringkasan tiap malam (kalau tidak datang = Worker mati); tombol "ulangi yang gagal saja" bila YouTube gagal tapi Facebook berhasil. Catatan: Facebook Graph v21.0 dihentikan 21 Jan 2027 menurut hasil pencarian pembantu, perlu dinaikkan dan diuji sebelum 12 Jan.
 - **Pemilik**: "sekarang hambatan sampai senin adalah batas sesi" (jatah 5 jam).
+
+## 25 Des 2026 08.56 WIB — Tempat, kendaraan, dan keadaan baru Karin digabung ke cabang kerja
+- **Jadi**: 4 tempat (kamar mandi, pos ronda + lapangan RT, rumah Nenek, pasar; total 13), angkot dan mobil sebagai barang dengan penumpang, 7 keadaan (`mati_lampu`, `lampu`, `bocor`, `berantakan`, `arisan`, `kondangan`, `tujuhbelasan`), baju kondangan sekeluarga, 33 barang. Panduan di `mesin3d/film/BACA.md`.
+- **Diperiksa**: delapan gambar besar dilihat Claude (semua tempat baru, dua kendaraan, mati lampu, 17-an). Naskah kipas dan ibu diam sesudah digabung: 0 gagal, 0 tembus. Laporan pembantu: 427 gambar 0 gagal, 126 gambar tempat lama sama persis.
+- **Belum**: dipakai di video utuh bersuara.
+- **Berikutnya**: perlengkapan puasa sampai Lebaran (46 gambar) dan fitur tanggal tayang.
+- Pemilik: "oke, kerjamu banyak, aku gak ganggu dulu, lanjutkan aja".
