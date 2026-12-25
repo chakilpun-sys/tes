@@ -551,7 +551,7 @@ async function aksi(id, a, el) {
   if (a === 'post' && !(await tanya('Posting ke ' + ((akunDari(AKTIF) || {}).nama || 'akun ini') + '?', 'Video langsung diunggah, dan posting jadwal hari ini dilewati.', 'Posting'))) return;
   if (el) { el.disabled = true; el.innerHTML = '<span class="muat"></span>'; }
   try { await api(`/api/video/${id}/aksi`, { method: 'POST', body: JSON.stringify({ aksi: a }) }); toast(a === 'setujui' && !(akunDari(AKTIF) || {}).aktif ? '✅ Masuk Siap tayang. Tayang sesudah akun dinyalakan.' : PESAN_AKSI[a], 3000); tutupPutar(); if (a === 'ulang') { segAktif = 'proses'; mulaiPoll(); muatJobs(); } await muatStatus(); muatAntrean(true); }
-  catch (e) { toast('❌ ' + e.message, 4000); tampilAntrean(); tutupPutar(); }
+  catch (e) { toast('❌ ' + e.message, 4000); tampilAntrean(); tutupPutar(); if (/belum terbaru/.test(e.message)) muatAntrean(true); }
 }
 function putar(id) {
   const v = ANTREAN.video.find((x) => x.id === id); $('#vid').src = `/api/video/${id}/mp4`; $('#putar').classList.add('buka'); $('#vid').play().catch(() => {});
@@ -595,7 +595,8 @@ function gambarSetelanAkun() {
       <label class="f" style="margin:12px 0"><span>Jam membuat video (WIB, sebaiknya 03.00-05.00, server sepi)</span><select data-a="jamProduksi">${jam(s.jamProduksi)}</select></label>
       <label class="f" style="margin:0"><span>Target stok (1-30 video)</span><input type="number" data-a="targetStok" min="1" max="30" step="1" inputmode="numeric" value="${Number(s.targetStok) || 3}"></label>${p === 'senter' ? `
       <label class="f" style="margin:12px 0 0"><span>Porsi series (cerita bersambung 3 bagian)</span><select data-a="porsiSeries">${[[0, '0%: semua cerita solo'], [25, '25%'], [50, '50%: solo, series 3 hari, solo, solo'], [75, '75%'], [100, '100%: semua series']].map(([k, t]) => `<option value="${k}"${k === Number(s.porsiSeries ?? 50) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
-      <div class="redup" style="margin-top:8px">Series baru tayang sesudah ketiga bagiannya jadi, tiga hari berturut-turut. Selama dibuat, cerita solo yang mengisi.</div>` : ''}`)
+      <div class="redup" style="margin-top:8px">Series baru tayang sesudah ketiga bagiannya jadi, tiga hari berturut-turut. Selama dibuat, cerita solo yang mengisi, jadi series baru dimulai bila sudah ada 2 video lain di Siap tayang.</div>
+      <div class="sakelar" style="margin-top:12px"><div><b>Tambah cerita bila stok kurang</b><div class="redup">Saat waktunya series tapi stok belum cukup, dibuat satu cerita solo tambahan hari itu. Memakai jatah Gemini lebih banyak.</div></div><input type="checkbox" data-a="susulan"${cek(s.susulan)}></div>` : ''}`)
     + bagian('📤 Platform', `
       <div class="sakelar"><div><b>YouTube Shorts</b><div class="redup">otomatis</div></div><input type="checkbox" data-a="youtube"${cek(s.platform.youtube)}></div>
       <div class="sakelar"><div><b>Facebook Reels</b><div class="redup">otomatis, selalu tayang publik</div></div><input type="checkbox" data-a="facebook"${cek(s.platform.facebook)}></div>
@@ -610,7 +611,7 @@ async function simpanAkun(p) {
   if (n('aktif').checked && !n('youtube').checked && !n('facebook').checked) return toast('Pilih minimal satu platform', 3500);
   if (n('autopilot').checked && !n('aktif').checked) return toast('Autopilot butuh akun yang aktif', 3500);
   b.disabled = true;
-  try { await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ aktif: n('aktif').checked, autopilot: n('autopilot').checked, jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value, ...(n('porsiSeries') ? { porsiSeries: +n('porsiSeries').value } : {}), platform: { youtube: n('youtube').checked, facebook: n('facebook').checked } }) }); KOTOR = false; toast('💾 ' + a.nama + ' tersimpan'); await muatStatus(); } catch (e) { toast('❌ ' + e.message, 4000); } finally { b.disabled = false; }
+  try { await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ aktif: n('aktif').checked, autopilot: n('autopilot').checked, jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value, ...(n('porsiSeries') ? { porsiSeries: +n('porsiSeries').value, susulan: n('susulan').checked } : {}), platform: { youtube: n('youtube').checked, facebook: n('facebook').checked } }) }); KOTOR = false; toast('💾 ' + a.nama + ' tersimpan'); await muatStatus(); } catch (e) { toast('❌ ' + e.message, 4000); } finally { b.disabled = false; }
 }
 $('#t-setelan').addEventListener('input', () => { KOTOR = true; }); $('#t-setelan').addEventListener('change', () => { KOTOR = true; });
 $('#bSimpan').onclick = async () => {
@@ -715,7 +716,7 @@ async function dengar() {
   } catch (e) { toast('❌ Gagal memutar: ' + e.message, 4000); DENGAR = null; btn.textContent = '▶ Dengar'; }
 }
 $('#bDengar').onclick = dengar;
-document.addEventListener('visibilitychange', () => { if (document.hidden) henti(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return henti(); if (ANTREAN && $('#t-antrean').classList.contains('aktif')) muatStatus().then(() => muatAntrean(true)); }); // dibuka lagi dari latar belakang: daftarnya disegarkan, bukan daftar kemarin
 $('#sSuara').addEventListener('change', () => { henti(); infoContoh(); siapkanDulu(); });
 $('#sSuasana').addEventListener('change', () => { siapkanDulu(); if (DENGAR) { henti(); dengar(); } });
 let jedaTempo = 0;

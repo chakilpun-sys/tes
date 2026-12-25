@@ -1,0 +1,8 @@
+// Telegram putus: kabar boleh hilang, posting dan produksi tidak.
+import { dunia, jam, maju, ok, selesai } from './tiruan.mjs';
+const siap = async (rusak) => { jam('2027-01-20T00:00:00+07:00'); const d = dunia(rusak); await d.masuk(); d.kv.set('setelan', JSON.stringify({ autopilot: true, postingAktif: true, targetStok: 5 })); return d; };
+const hasil = {}; for (const [nama, rusak] of [['sehat', {}], ['putus', { telegram: true }]]) { const d = await siap(rusak); d.taruh('s1', 'antre'); d.taruh('k1', 'antre', { profil: '3d' }); d.taruh('m1', 'antre', { profil: 'senter' }); let g = ''; for (let i = 0; i < 24; i++) { await d.cron().catch((e) => { g = e.message; }); maju(60); } hasil[nama] = [d.picu('produksi').length, d.picu('posting').map((x) => x.video_id).sort().join(), g]; }
+ok('Telegram putus seharian: produksi dan posting sama dengan hari sehat', hasil.sehat.join('|') === hasil.putus.join('|') && hasil.sehat[1] === 'k1,m1,s1' && hasil.sehat[0] >= 2, hasil);
+{ const d = await siap(); let n = 0; const f = d.minta; d.taruh('s1', 'antre'); jam('19:00'); const asli = Response.json; Response.json = (o, ...a) => { if (o && o.ok && 'result' in o && n++ === 0) return new Response('{"ok":false}', { status: 429 }); return asli(o, ...a); }; await d.cron(); Response.json = asli; const k = d.pesan().filter((x) => /Memposting/.test(x)); ok('ditolak 429 sekali: pesan yang sama dikirim lagi, hanya sekali', k.length === 2 && n === 2, [k.length, n]); }
+{ const d = await siap({ telegram: true }); d.taruh('s1', 'antre'); const r = await d.minta('/api/lapor', { jenis: 'posting', id: 's1', ok: false, hasil: { umum: { ok: false, pesan: 'x' } } }); ok('laporan mesin tetap diterima', r.status === 200 && d.video('s1').status === 'gagal_posting', r.status); }
+selesai();

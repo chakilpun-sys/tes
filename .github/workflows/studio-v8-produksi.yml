@@ -25,7 +25,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: studio-v8-produksi
+  # uji teks (mode naskah) punya antrean sendiri: GitHub hanya menyimpan satu yang menunggu, jadi uji teks bisa membatalkan produksi yang sedang antre
+  group: studio-v8-produksi${{ inputs.mode == 'naskah' && '-naskah' || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -71,7 +72,7 @@ jobs:
       - name: Pasang pengenal suara (pemeriksa singkron; bila gagal video ditahan, bukan dibatalkan)
         if: inputs.mode == 'penuh'
         continue-on-error: true
-        run: pip install --quiet faster-whisper
+        run: pip install --quiet faster-whisper==1.2.1 # versi dikunci: rilis baru yang berubah perilakunya tidak membuat semua video ditahan
       - name: Pulihkan naskah tersimpan (jika job ini diulang)
         uses: actions/cache/restore@v4
         with:

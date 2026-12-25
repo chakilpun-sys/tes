@@ -1,10 +1,10 @@
 /**
  * Studio v8 — mesin3d/film/barang-pahlawan.js (modul browser)
- * Untuk episode "Pahlawan Beres" (25 Des 2026): barang dan gerak pahlawan kecil, ranjang yang ditinggikan, mati lampu sederhana, dan kilat petir.
+ * Untuk episode "Pahlawan Beres" (25 Des 2026): barang dan gerak pahlawan kecil, ranjang yang ditinggikan, dan kilat petir.
  * Semua pilihan di sini opsional: tanpa pilihan itu gambarnya sama persis dengan sebelum berkas ini ada.
  */
 import * as T from 'three';
-import { kl, ha, cm, V, kain, tekstur, alat } from './bahan.js';
+import { kl, ha, cm, kain, tekstur, alat } from './bahan.js';
 
 let pendar0; const pendar = () => pendar0 || (pendar0 = tekstur(128, 128, (q) => { const g = q.createRadialGradient(64, 64, 2, 64, 64, 64); g.addColorStop(0, 'rgba(255,214,130,.85)'); g.addColorStop(0.45, 'rgba(255,190,90,.36)'); g.addColorStop(1, 'rgba(255,170,60,0)'); q.fillStyle = g; q.fillRect(0, 0, 128, 128); }));
 const lembar = (K, w, d, warna, naik) => { const g = new T.PlaneGeometry(w, d, 14, 14); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, naik(p.getX(i) / w * 2, p.getZ(i) / d * 2)); g.computeVertexNormals(); return K.pasang(g, warna); };
@@ -42,18 +42,11 @@ export function tinggikanRanjang(R, v = 0) {
 const pulih = []; const ubah = (o, k, v) => { pulih.push([o, k, o[k], v]); o[k] = v; };
 /** nilai yang sudah diatur ulang oleh bagian lain (mis. hujan) dibiarkan */
 function pulihkan() { while (pulih.length) { const [o, k, v, s] = pulih.pop(); if (o[k] === s) o[k] = v; } }
-const tepi = (R) => R.tepiL || (R.tepiL = R.sc.children.find((q) => q.isDirectionalLight && q !== R.utama));
-function lampuTempat(R) { if (R.lampuCerita) return R.lampuCerita; const L = { titik: [], bola: [], nyala: new Set() }, benda = Object.values(R.h.benda || {}).map((b) => b.obj.g), p = V(0, 0, 0); R.set.updateMatrixWorld(true); const jalan = (q) => { if (benda.includes(q)) return; if (q.isPointLight) L.titik.push(q); const m = q.material; if (q.isMesh && m && !Array.isArray(m)) { if (m.isMeshBasicMaterial && !m.map && !m.transparent) { q.getWorldPosition(p); if (p.length() < 7 && m.color.r + m.color.g + m.color.b > 0.25) L.bola.push(m); } else if (m.emissiveIntensity > 0 && m.emissive && m.emissive.r + m.emissive.g > 0.1 && m.emissive.getHexString() !== 'ffffff') L.nyala.add(m); } q.children.forEach(jalan); }; jalan(R.set); return (R.lampuCerita = L); }
-const PADAM = new T.Color('#5A5248');
-/** listrik padam, bentuk paling sederhana: "keadaan": [{ "nama": "mati_lampu", "lilin": 0 }] (nama dan bentuknya sama dengan keadaan.js di cabang tempat; di sana lengkap dengan lilin dan "mulai") */
-function matiLampu(R, a) { const m = !!a.malam, L = lampuTempat(R), z = (q, k, f) => ubah(q, k, q[k] * f); z(R.sek, 'intensity', m ? 0.4 : 0.74); z(R.utama, 'intensity', m ? 0.36 : 0.8); z(tepi(R), 'intensity', m ? 0.5 : 1); L.titik.forEach((q) => z(q, 'intensity', 0)); L.nyala.forEach((q) => z(q, 'emissiveIntensity', 0)); L.bola.forEach((q) => ubah(q, 'color', PADAM)); }
-/** kilat petir: "kam": { "kilat": [detik, ...] }; dua kedipan dalam ±0,35 detik. x = pengali bila sesudah ini cahayanya masih akan diredupkan keadaan.js */
+/** kilat petir: "kam": { "kilat": [detik, ...] }; dua kedipan dalam ±0,35 detik. x = pengali saat mati lampu, karena sesudah ini cahayanya masih diredupkan keadaan.js */
 function kilat(R, a, u, x) { let f = 0; for (const k of [].concat(a.kam.kilat)) { const s = u - k; if (s >= 0 && s < 0.42) f = Math.max(f, s < 0.07 ? 1 : s < 0.13 ? 0.15 : s < 0.2 ? 0.9 : kl(1 - (s - 0.2) / 0.22)); } if (f <= 0) return; ubah(R.sek, 'intensity', R.sek.intensity + 2.1 * f * x); ubah(R.utama, 'intensity', R.utama.intensity + 1.5 * f * x); }
-/** keadaan.js (cabang tempat) sudah terpasang? Kalau ya, mati_lampu yang lengkap dikerjakan di sana dan yang sederhana ini diam */
-const lengkap = () => !!(globalThis.M3 && globalThis.M3.NAMA && globalThis.M3.NAMA.keadaan);
 /** dipanggil tiap bingkai sesudah tokoh diatur */
 export function aturPahlawan(R, a, t, S) {
   pulihkan(); tinggikanRanjang(R, (S.tetapan || {}).ranjangTinggi || 0);
-  const padam = (a.keadaan || []).some((k) => (k.nama || k) === 'mati_lampu'); if (padam && !lengkap()) matiLampu(R, a);
-  if (a.kam && a.kam.kilat != null) kilat(R, a, t - a.mulai, padam && lengkap() ? 2.5 : 1);
+  const padam = (a.keadaan || []).some((k) => (k.nama || k) === 'mati_lampu');
+  if (a.kam && a.kam.kilat != null) kilat(R, a, t - a.mulai, padam ? 2.5 : 1);
 }

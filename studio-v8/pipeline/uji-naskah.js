@@ -1,6 +1,7 @@
 'use strict';
 /**
  * Uji NASKAH saja (tanpa suara dan render): tulis N cerita dengan jalur bertahap lalu kirim isinya ke Telegram.
+ * SETELAN {"profil":"senter","ujiPenulisSorot":"solo"|"series"} = penulis otomatis Sorot Misteri, hasilnya hanya ke repo privat (uji-penulis-sorot.js).
  * Env: GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SETELAN (JSON, {profil:'bayang'}), JUMLAH (bawaan 3).
  */
 const prof0 = require('./profil');
@@ -34,6 +35,7 @@ async function kirimTele(teks) {
   }
   if (set.cekGudang) { console.log('[cek gudang]', JSON.stringify(await require('./gudang').periksa())); return; }
   if (set.pindahGudang) { await require('./gudang').pindah(String(set.pindahGudang)); return; } // 'salin' lalu 'hapus'
+  if (set.ujiPenulisSorot) { try { if (!(await require('./uji-penulis-sorot').jalankan(set))) process.exitCode = 1; } catch (e) { console.log('[uji penulis] DIBATALKAN: ' + e.message); process.exitCode = 1; } return; } // penulis otomatis Sorot Misteri, teks saja
   if (Array.isArray(set.ujiTokoh)) return require('./uji-tokoh')(set); // calon suara tokoh keluarga
   if (Array.isArray(set.ujiSuara)) return require('./uji-suara')(set); // bandingkan suara narator saja
   const prof = prof0.ambil(set.profil || 'bayang');

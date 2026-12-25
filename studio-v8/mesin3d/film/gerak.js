@@ -5,6 +5,7 @@
 import * as T from 'three';
 import { kl, ha, cm, V, kain, kilap, alat, tekstur } from './bahan.js';
 import { BARANG_LAGI, gerakLagi } from './gerak-lagi.js';
+import { BARANG_TEMPAT } from './barang-lagi.js';
 import { BARANG_KIPAS, gerakKipas } from './barang-kipas.js';
 import { BARANG_CERITA, gerakCerita } from './barang-cerita.js';
 import { BARANG_PAHLAWAN, gerakPahlawan } from './barang-pahlawan.js';
@@ -22,6 +23,7 @@ const BARANG = {
   dompet: (K) => { [-1, 1].forEach((k) => { const q = K.grup(k * 0.052, 0, 0); q.rotation.y = -k * 0.35; K.kotak(0.108, 0.08, 0.01, 0.006, '#6B3A22', 0, 0, 0, { di: q }); K.kotak(0.094, 0.066, 0.006, 0.004, '#C08A5A', 0, 0, 0.005, { di: q }); K.kotak(0.09, 0.03, 0.006, 0.003, '#8A5231', 0, -0.016, 0.009, { di: q }); }); }
 };
 Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA, BARANG_PAHLAWAN);
+Object.assign(BARANG, BARANG_TEMPAT);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
 export const buatBarang = (nama) => { const g = new T.Group(); BARANG[nama](alat(g)); return g; };
 export const NAMA_BARANG = Object.keys(BARANG);
@@ -30,6 +32,8 @@ export const sembunyikan = (or) => Object.values(or.brg || {}).forEach((g) => { 
 const taruh = (or, nama, p, r = [0, 0, 0]) => { const g = barang(or, nama); g.visible = true; g.position.set(...p); g.rotation.set(...r); return g; };
 
 /** ukuran tokoh: S = tinggi bahu, H = pusat kepala, B = lebar bahu, P = panggul */
+/** telapak miring `a` radian bertumpu di ujung jari (a > 0) atau di tumit (a < 0), bukan menembus lantai: setinggi apa mata kaki harus naik (ruang tokoh); i = 0 kanan, 1 kiri */
+export const naikTumpu = (or, i, a) => { const s = or.d.kaki[2] / 0.066, al = or.o.alas && or.o.alas[i], [depan, tumit, tb] = al ? [0.188, 0.09, 0.08] : [0.163, 0.072, a > 0 ? 0.033 : 0.05]; return Math.max(0, (a > 0 ? depan : tumit) * Math.sin(Math.abs(a)) - tb * (1 - Math.cos(a))) * s; };
 const uk = (or) => { const d = or.d; return { S: d.panggul + d.bahu[1], H: d.panggul + d.leher + d.kepala.h * 0.9, B: d.bahu[0], P: d.panggul, k: d.panggul / 0.62, h: d.kepala.h, z: (d.badan[3] || d.badan[2])[0] }; };
 const santai = (or, t) => { const q = uk(or), a = Math.sin(t * 1.7 + or.fase) * 0.006; return [{ p: [-q.B - 0.06, q.P - 0.03 + a, 0.05] }, { p: [q.B + 0.06, q.P - 0.03 - a, 0.05] }]; };
 
@@ -37,9 +41,9 @@ export const GERAK = {
   diam: (or, t) => ({ tk: santai(or, t) }),
   /** jalan: L.dari -> L.ke dalam selang L.jalan (detik awal, akhir); jinjit = mengendap */
   jalan(or, t, u, L) {
-    const q = uk(or), a = L.dari || L.di, b = L.ke || L.di, [t0, t1] = L.jalan || [0, 99], w = kl((u - t0) / Math.max(0.01, t1 - t0)), e = L.rata ? w : cm(w, ha(w), 0.5), x = cm(a[0], b[0], e), z = cm(a[1], b[1], e), jr = Math.hypot(b[0] - a[0], b[1] - a[1]) * e, st = (L.langkah || 0.62) * q.k, f = jr / (st * (or.d.skala || 1)) * Math.PI * 2, gr = w > 0 && w < 1 ? Math.min(1, Math.min(w, 1 - w) * 8) : 0, jj = L.jinjit ? 1 : 0; const kk = [-1, 1].map((k, i) => { const p = f + i * Math.PI; return { p: [k * 0.085 * q.k * (jj ? 0.7 : 1), (Math.max(0, Math.cos(p)) * (jj ? 0.15 : 0.085) * gr + jj * 0.028) * q.k, Math.sin(p) * st * 0.3 * gr], angkat: (jj ? 0.42 : 0) + -Math.sin(p) * 0.3 * gr }; });
+    const q = uk(or), a = L.dari || L.di, b = L.ke || L.di, [t0, t1] = L.jalan || [0, 99], w = kl((u - t0) / Math.max(0.01, t1 - t0)), e = L.rata ? w : cm(w, ha(w), 0.5), x = cm(a[0], b[0], e), z = cm(a[1], b[1], e), jr = Math.hypot(b[0] - a[0], b[1] - a[1]) * e, st = (L.langkah || 0.62) * q.k, f = jr / (st * (or.d.skala || 1)) * Math.PI * 2, gr = w > 0 && w < 1 ? Math.min(1, Math.min(w, 1 - w) * 8) : 0, jj = L.jinjit ? 1 : 0, [k1, k2, kr] = or.d.kaki, tegak = jj ? 0 : Math.max(0, Math.min(0.018 * q.k, k1 + k2 - q.P + 0.034 + 0.83 * kr)); /* tegak: pinggul naik sedikit supaya lutut belakang tidak terlalu menekuk, sejauh kaki sampai ke lantai */ const kk = [-1, 1].map((k, i) => { const p = f + i * Math.PI, angkat = (jj ? 0.42 : 0) + -Math.sin(p) * 0.3 * gr; return { p: [k * 0.085 * q.k * (jj ? 0.7 : 1), Math.max(0, Math.cos(p)) * (jj ? 0.15 : 0.085) * gr * q.k + naikTumpu(or, i, angkat), Math.sin(p) * st * 0.3 * gr], angkat }; });
     const s = Math.sin(f) * gr, tk = jj ? [{ p: [-q.B - 0.03, q.S - 0.06 + Math.cos(f) * 0.02, 0.24], jari: 'santai', arah: [0.1, 0.35, 1], telapak: [0, -1, 0.2] }, { p: [q.B + 0.03, q.S - 0.06 - Math.cos(f) * 0.02, 0.24], jari: 'santai', arah: [-0.1, 0.35, 1], telapak: [0, -1, 0.2] }] : [{ p: [-q.B - 0.07, q.P + 0.0 + Math.abs(s) * 0.03, 0.05 - s * 0.2 * q.k] }, { p: [q.B + 0.07, q.P + 0.0 + Math.abs(s) * 0.03, 0.05 + s * 0.2 * q.k] }];
-    return { x, z, tk, kaki: kk, turun: (jj ? 0.055 : 0.012) * q.k * (0.4 + gr * 0.6) - Math.abs(Math.cos(f)) * 0.018 * gr, badan: [jj ? 0.24 : 0.04 * gr, s * 0.1, Math.cos(f) * 0.03 * gr], kepala: [jj ? -0.16 : 0, 0, 0], jalan: gr };
+    return { x, z, tk, kaki: kk, turun: (jj ? 0.055 : 0.012) * q.k * (0.4 + gr * 0.6) - (Math.abs(Math.cos(f)) * 0.018 + tegak) * gr, badan: [jj ? 0.24 : 0.04 * gr, s * 0.1, Math.cos(f) * 0.03 * gr], kepala: [jj ? -0.16 : 0, 0, 0], jalan: gr };
   },
   /** tunjuk: L.arahTunjuk = titik dunia */
   tunjuk(or, t, u, L, B) { const q = uk(or), m = L.mulai ?? 0.12, e = ha((u - m) / 0.22), lb = 1 + Math.sin(kl((u - m) / 0.4) * Math.PI) * 0.06, i = L.tangan === 'kiri' ? 1 : 0, k = i ? 1 : -1, tg = B.keRuang(L.arahTunjuk || [0, 1, 1]), S = [k * q.B, q.S, 0], v = V(tg[0] - S[0], tg[1] - S[1], tg[2] - S[2]).normalize().multiplyScalar((or.d.lengan[0] + or.d.lengan[1]) * 0.97 * lb), tk = santai(or, t), r = tk[i].p, atas = [k * (q.B + 0.12), q.S + 0.12, 0.16], p1 = [S[0] + v.x, S[1] + v.y, S[2] + v.z], p = e < 0.5 ? L3(r, atas, e * 2) : L3(atas, p1, e * 2 - 1); tk[i] = { p, jari: e > 0.35 ? 'tunjuk' : 'santai', telapak: [0, -1, 0], siku: [k * 0.4, -0.6, -0.4] }; if (L.lain === 'pinggang') tk[1 - i] = GERAK.pinggang(or, t).tk[1 - i]; return { tk, badan: [0.02, k * -0.12 * e, 0] }; },
@@ -70,4 +74,4 @@ export const GERAK = {
   pegang_kepala(or, t) { const q = uk(or), g = Math.sin(t * 20) * 0.003; return { tk: [-1, 1].map((k) => ({ p: [k * 0.235 * q.k + g, q.H + 0.02, 0.07], jari: 'buka', arah: [-k * 0.15, 1, -0.1], telapak: [-k, 0, 0], siku: [k, 0.1, 0.2] })), kepala: [0.03, 0, g * 8] }; },
   tidur_jalan(or, t, u, L) { const q = uk(or), w = GERAK.jalan(or, t, u, L), a = Math.sin(t * 2.1) * 0.02; return { ...w, tk: [-1, 1].map((k) => ({ p: [k * q.B * 0.75, q.S - 0.02 + a * k, 0.36 * q.k], jari: 'santai', arah: [0, -0.25, 1], telapak: [0, -1, 0] })), kepala: [0.1, 0, 0.12 + a], tidur: 1 }; }
 };
-Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }), gerakPahlawan({ GERAK, taruh, uk, santai }));
+Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai, naikTumpu }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }), gerakPahlawan({ GERAK, taruh, uk, santai }));

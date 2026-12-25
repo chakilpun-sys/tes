@@ -12,7 +12,7 @@ const fs = require('fs'), { buka } = require('../mesin3d/render3d'), F = require
     const p = await k.halaman(story, { skala: 0.1 }), r = await p.evaluate((film, lama) => {
       M3.matikanTahan(lama); const H = {}, N = M3.NAMA, catat = (awal, t) => { for (const x of M3.tembus()) { const kc = `${awal} | ${x.siapa} ${x.gerak}: ${x.apa} -> ${x.bagian} ${x.ke}`; if (!H[kc] || H[kc].mm < x.mm) H[kc] = { mm: x.mm, t }; } };
       if (film) return M3.periksaCerita(0.1);
-      const G = N.gerak.flatMap((g) => (g === 'pegang' ? ['payung', 'kaca', 'senter', 'belanja', 'permen', 'struk', 'boneka', 'kunci', 'uang', 'sandal_biru'].map((b) => [g, b]) : g === 'bawa' ? ['paket', 'boneka', 'ember'].map((b) => [g, b]) : [[g]]));
+      const G = N.gerak.flatMap((g) => (g === 'pegang' ? ['payung', 'kaca', 'senter', 'belanja', 'permen', 'struk', 'boneka', 'kunci', 'uang', 'sandal_biru', ...(N.dipegang || [])].map((b) => [g, b]) : g === 'bawa' ? ['paket', 'boneka', 'ember', ...(N.dibawa || [])].map((b) => [g, b]) : [[g]]));
       for (const o of N.tokoh) for (const baju of [undefined, ...(N.baju[o] || [])]) for (const [g, barang] of G) { try { M3.ganti({ ...window.__s, syuting: [{ ...window.__s.syuting[0], lakon: [{ siapa: o, baju, di: [0, 0.4], dari: [-0.4, 0.4], ke: [0.4, 0.5], jalan: /jalan|lari/.test(g) ? [0, 2] : undefined, gerak: g, barang, jejak: g === 'injak' ? [-0.08, 0, 0.62] : undefined, arahTunjuk: [0.2, 1, 3], emosi: 'netral' }] }] }); for (let t = 0.05; t < 2; t += 0.13) { M3.gambar(t, { hanyaPose: true }); catat(`${o}${baju ? ':' + baju : ''}${barang ? ' ' + barang : ''}`, t); } } catch (e) { H[`${o} ${g} ${barang || ''}: ${e.message}`] = { mm: 0, t: 0 }; } }
       return H;
     }, !!arg[0], lama);
