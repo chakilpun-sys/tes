@@ -102,11 +102,11 @@ TUGAS:
 1. Pilih draf yang ceritanya paling gampang diikuti dan paling lucu. Kalimat bagus dari draf lain boleh dipindahkan.
 2. Baca kalimat demi kalimat dan betulkan: kalimat yang membuat orang bertanya "kok tiba-tiba?", sebab yang hilang, siapa yang dimaksud tidak jelas, lelucon yang dijelaskan, kejutan yang bocor terlalu awal, petunjuk yang tidak kelihatan di awal.
 3. Pastikan akhir ceritanya terasa selesai dan penutupnya mengulang awal cerita dengan lucu.
-4. Beri judul, tulisan sampul, caption, dan tagar. Judul dan sampul bikin penasaran tanpa membocorkan kejutan.
+4. Beri judul, tulisan sampul, caption, dan tagar. Judul dan sampul bikin penasaran tanpa membocorkan kejutan. Isi "nilai" dengan jujur; "kejutan" = seberapa susah akhirnya ditebak penonton.
 Hasil akhir 25-31 kalimat, 150-175 kata.
 ${BENTUK_KALIMAT}
 ${nadaUntuk(kr.ucap)}
-Jawab JSON: {"kalimat":[...],"judul":"4-8 kata","judulSampul":"2 baris dipisah \\n, tiap baris maks 18 huruf","caption":"1 kalimat pertanyaan yang memancing komentar penonton","tagar":["5 kata tanpa #"],"nilai":{"sebabAkibat":1-10,"lucu":1-10,"aman":true},"ragu":"bagian yang masih kurang, boleh kosong"}`;
+Jawab JSON: {"kalimat":[...],"judul":"4-8 kata","judulSampul":"2 baris dipisah \\n, tiap baris maks 18 huruf","caption":"1 kalimat pertanyaan yang memancing komentar penonton","tagar":["5 kata tanpa #"],"nilai":{"sebabAkibat":1-10,"lucu":1-10,"kejutan":1-10,"aman":true},"ragu":"bagian yang masih kurang, boleh kosong"}`;
 }
 function mintaPerbaiki(ide, kr, kal, M) {
   return `Betulkan HANYA kalimat yang salah dari naskah komedi keluarga ini. Kalimat lain tidak boleh berubah.

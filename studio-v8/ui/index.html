@@ -94,6 +94,7 @@ textarea:focus,select:focus,input:focus{border-color:var(--aksen)}
 .video .jdl{font-weight:700;font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .video .baris{margin-top:9px;gap:6px}.video .baris>.tombol{flex:1 1 44px;padding:7px 8px;white-space:nowrap}.video .baris>.tombol:first-child:not(:last-child){flex:2.2 1 auto}
 .video .baris.dua{display:grid;grid-template-columns:1fr 60px}
+.nilai{margin-top:7px;font-size:12.8px;color:var(--redup)}.nilai summary{cursor:pointer;list-style:none;padding:3px 0}.nilai summary::-webkit-details-marker{display:none}.nilai summary::after{content:" ▾"}.nilai[open] summary::after{content:" ▴"}.nilai summary b{color:var(--kuning);font-weight:700}.nilai div{padding:2px 0;color:var(--teks)}.video:has(.nilai[open])>.sampul{align-self:flex-start}
 .angka{margin-top:7px;font-size:13.5px}.angka+.angka{margin-top:2px;font-size:12.5px}.angka span{margin-left:9px}
 .nomor{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;background:var(--aksen);color:#141414;font-weight:900;font-size:12.5px;margin-right:6px}
 .kosong{text-align:center;color:var(--redup);padding:34px 16px}
@@ -560,6 +561,17 @@ function aturTanggal(id) {
   $('#tHapus').onclick = () => kirim({}, '📋 Kembali jadi video biasa');
 }
 $('#lembarTgl').onclick = (ev) => { if (ev.target === $('#lembarTgl')) $('#lembarTgl').classList.remove('buka'); };
+// ---------- kartu nilai (pipeline/kartu-nilai.js): tiap akun pertanyaannya beda. Kunci: [judul, sebutan pendek]
+const NILAI = {
+  lucu: ['Lucu', 'lucu'], serang: ['Tidak mengejek orang atau kelompok', 'kata kasar'], angka: ['Angkanya sesuai berita', 'angka'], ingat: ['Bikin ingat seorang teman', 'teman'], tanya: ['Penutupnya mengundang komentar', 'penutup'], sambung: ['Sambung mulus ke awal', 'sambungan'],
+  paham: ['Mudah dimengerti', 'jelas'], peduli: ['Bikin peduli pada orangnya', 'peduli'], penasaran: ['Bikin penasaran lanjutannya', 'penasaran'], petunjuk: ['Petunjuk di awal terjawab', 'petunjuk'], seram: ['Seram tanpa sadis', 'seram'], akhir: ['Akhirnya kena', 'akhir'],
+  jelas: ['Ceritanya nyambung', 'alur'], peran: ['Tiap tokoh punya peran', 'peran'], kejutan: ['Akhirnya susah ditebak', 'kejutan'], keluarga: ['Wajar untuk sekeluarga', 'kata-kata']
+};
+let nilaiBuka = new Set();
+function barisNilai(v) {
+  const L = Object.entries(v.nilai || {}).filter(([k, x]) => NILAI[k] && x); if (!L.length) return ''; const kurang = L.filter(([, x]) => x.ok === false), belum = L.filter(([, x]) => x.ok !== true && x.ok !== false).length, baik = L.length - kurang.length - belum;
+  return `<details class="nilai"${nilaiBuka.has(v.id) ? ' open' : ''} ontoggle="nilaiBuka[this.open?'add':'delete']('${esc(v.id)}')"><summary>📝 ${baik === L.length ? 'Semua baik' : `${baik} baik`}${kurang.length ? ` • <b>cek: ${kurang.map(([k]) => NILAI[k][1]).join(', ')}</b>` : ''}${belum ? ` • ${belum} belum dinilai` : ''}</summary>${L.map(([k, x]) => `<div>${x.ok === true ? '✅' : x.ok === false ? '⚠️' : '▫️'} ${NILAI[k][0]}${x.n != null ? ` <b>${Number(x.n)}/10</b>` : ''}${x.ok == null ? ': belum dinilai' : ''}${x.c ? `<span class="redup"> (${esc(x.c)})</span>` : ''}</div>`).join('')}</details>`;
+}
 function tampilAntrean() {
   document.querySelectorAll('#segAntrean button').forEach((b) => b.classList.toggle('on', b.dataset.s === segAktif));
   if (segAktif === 'terposting') muatAngka(); $('#infoPosting').innerHTML = infoAntrean() + kotakLebaran(); angkaSeg(); const pr = segAktif === 'proses'; $('#paneProses').style.display = pr ? '' : 'none'; $('#daftarVideo').style.display = pr ? 'none' : ''; if (pr) { gambarUrut(0); return gambarJobs(); } if (!ANTREAN) { $('#daftarVideo').innerHTML = '<div class="kosong"><span class="muat"></span></div>'; return; }
@@ -571,7 +583,7 @@ function tampilAntrean() {
       <div class="isi">
         <div class="jdl">${segAktif === 'antre' ? `${tglDari(v.id) && (tglDari(v.id).manual || !tglDari(v.id).hariIni) ? '' : `<span class="nomor">${i + 1}</span>`}${v.prioritas ? '⭐ ' : ''}` : ''}${esc(v.judul)}</div>
         <div class="meta"><span class="chip">⏱ ${Number(v.durasi) || '-'} dtk</span>${AKTIF === 'satir' ? `<span class="chip">🎵 ${esc((v.suasana || '').replace('_', ' '))}</span>${v.sumber === 'keseharian' ? '<span class="chip">🏠 keseharian</span>' : '<span class="chip">📰 berita</span>'}` : `<span class="chip">🕒 ${lalu(Date.parse(v.dibuat))} lalu</span>`}${v.status === 'gaya_diterima' ? '<span class="label tren">✅ sudah kamu terima</span>' : ''}${(ANTREAN.tertahan || []).includes(v.id) ? '<span class="label sens">⏳ menunggu bagian lain</span>' : ''}${v.sensitif ? '<span class="label sens">⚠️ sensitif</span>' : ''}${basi(v) ? '<span class="label sens">⚠️ mulai basi</span>' : ''}${segAktif === 'terposting' ? '' : chipTanggal(v)}</div>
-        ${tombolVideo(v)}
+        ${barisNilai(v)}${tombolVideo(v)}
       </div>
     </div>`).join('') : `<div class="kosong"><b>${kosong[0]}</b>${kosong[1]}</div>`;
 }
