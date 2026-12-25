@@ -2,7 +2,7 @@
 /**
  * Studio v8 — pipeline/penulis-satir-cerita.js: penulis otomatis SATIR CERITA (profil satir_cerita).
  *   tulis({ ide, tayang, setelan, buat, log, batasWaktu }) -> { naskah, catatan[], nilai, panggilan, permintaan, rinci, lama, model, cerita:{ tema, tempat, penutup, inti } }
- *   siapkan({ topik, setelan, tayang, ... })               -> memilih ide lalu: karangan siap pakai bila ada dan masih lolos pemeriksa (tanpa Gemini), kalau tidak tulis()
+ *   siapkan({ topik, setelan, tayang, ... })               -> memilih ide lalu: karangan siap pakai bila ada dan masih lolos pemeriksa (tanpa Gemini), kalau tidak tulis(); tulis() gagal = karangan lain
  * Urutan: dua versi tulisan -> penilai (memilih versi, menilai, menunjuk masalah tanpa akibat) -> perbaikan bila perlu -> kejadian yang digambar -> kode memeriksa dan memperbaiki.
  * JATAH (kunci Gemini-nya sama dengan Satir harian): biasanya 3 panggilan, PALING BANYAK 6 per cerita (7 bila bank ide habis), dan paling banyak 12 permintaan ke server,
  * 5 per model. Satir harian memakai 3 sampai 4 per video; berita + keseharian + satu cerita = paling banyak 13 per model sehari (batas gratis yang terbaca di lapangan sekitar 20, bukan angka resmi).
@@ -135,7 +135,7 @@ function dariJuri(J, nilai, jml) {
 }
 const singkat = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 110), kunciDitolak = (e) => /HTTP (401|403)|API key|belum diisi/i.test(String(e && e.message));
 
-async function tulis({ ide, tayang, setelan = {}, buat, log = () => {}, batasWaktu, anggaran = anggaranBaru(), terpakai = 0 }) {
+async function tulis({ ide, tayang, setelan = {}, buat, log = () => {}, batasWaktu, anggaran = anggaranBaru() }) {
   const lalu = T.penutupLalu(setelan), P = S.jatah(JATAH.panggilan, buat || require('./gemini').buatTeks, log, Math.min(WAKTU.tulis, batasWaktu || Infinity), WAKTU.gambar, { pro: false, anggaran, maks: 8000, batasMs: 80000 }), cek = (v) => periksa(v, lalu); let V = [];
   for (let c = 0; c < 2 && !V.length; c++) { try { const j = await P('menulis dua versi', promptTulis(ide, tayang, lalu), { suhu: 1 }); V = (Array.isArray(j.versi) ? j.versi : Array.isArray(j) ? j : [j]).slice(0, 2).map((v) => versi(v, ide)).filter(Boolean); if (!V.length) log('penulis: jawaban tidak berisi naskah'); } catch (e) { if (c || kunciDitolak(e) || e.jatahHabis || /kuota|quota/i.test(e.message)) throw e; log('penulis: ' + singkat(e)); } }
   if (!V.length) throw new Error('Penulis tidak menghasilkan cerita (jawaban kosong atau rusak dua kali)');
@@ -156,16 +156,30 @@ async function tulis({ ide, tayang, setelan = {}, buat, log = () => {}, batasWak
   if (mentah && (g.h.wajib.length || g.h.mutu.length > p.mutu.length) && P.sisa() > 0) { const j = bacaGambar(await P('gambar ulang', promptGambar(ide, v, [...g.h.wajib, ...g.h.mutu].slice(0, 8), g.naskah.kalimat), { suhu: 0.3 }).catch(lewat('gambar ulang'))); if (j) { const b = susun(j); if (G.nilai(b.h) < G.nilai(g.h)) g = b; } }
   if (g.h.wajib.length) throw new Error('Gambar naskah otomatis belum memenuhi syarat, tidak diproduksi: ' + g.h.wajib.slice(0, 3).join('; ')); require('./cerita-satir').periksa(g.naskah);
   const catatan = [...(!nilai ? ['sisa: naskah belum sempat dinilai' + (P.penuh ? ', server penuh' : ', jawaban penilai rusak')] : N.rendah.length ? [`sisa: penilai memberi nilai rendah pada ${N.rendah.join(', ')}`] : []), ...(!mentah || g.diganti.length > v.kalimat.length * 0.5 ? ['sisa: gambar dipilih kode, lihat dulu videonya'] : []), ...(g.h.mutu.length ? [`sisa: ${g.h.mutu[0]}${g.h.mutu.length > 1 ? ` (dan ${g.h.mutu.length - 1} lagi)` : ''}`] : []), ...g.h.mutu.slice(1).concat(g.h.ringan).map((x) => 'catatan naskah: ' + x)];
-  return { naskah: g.naskah, catatan, nilai, durasi: g.h.durasi, kata: g.h.kata, panggilan: P.n + terpakai, permintaan: { ...anggaran.pakai }, rinci: P.rinci, lama: P.lama(), model: P.model, ide, cerita: label(ide, g.naskah) };
+  return { naskah: g.naskah, catatan, nilai, durasi: g.h.durasi, kata: g.h.kata, panggilan: P.n, permintaan: { ...anggaran.pakai }, rinci: P.rinci, lama: P.lama(), model: P.model, ide, cerita: label(ide, g.naskah) };
 }
 /** label yang disimpan Worker supaya cerita berikutnya tidak sama temanya, tempatnya, dan penutupnya */
 const label = (ide, n) => ({ tema: ide.tema || '', tempat: n.kalimat[0].tempat, penutup: n.kalimat[n.kalimat.length - 1].teks, inti: String(ide.inti || '').slice(0, 300) });
 
-/** Memilih ide lalu menyiapkan naskahnya. topik: { judul?, ideId? }; setelan.tulisUlang = jangan memakai karangan siap pakai. */
+/** karangan tangan milik satu ide, bila ada dan masih lolos semua pemeriksa kode */
+function siapPakai(ide, setelan, log) {
+  const n = ide.contoh && karangan(ide.contoh); if (!n) return null; const h = M.semua(n, { penutupLalu: T.penutupLalu(setelan) }); if (h.wajib.length || h.mutu.length) { log(`karangan siap pakai tidak dipakai (${h.wajib.length + h.mutu.length} catatan)`); return null; }
+  return { naskah: { ...n, ideId: ide.id }, catatan: [], nilai: null, durasi: h.durasi, kata: h.kata, rinci: [], lama: 0, model: 'karangan', ide, cerita: label(ide, n) };
+}
+/**
+ * Memilih ide lalu menyiapkan naskahnya. topik: { judul?, ideId? }; setelan.tulisUlang = selalu menulis baru.
+ * Gemini gagal (kuota, server, naskah tidak lolos) dan topiknya bukan pilihan pemilik: diganti karangan siap pakai yang belum pernah dipakai, supaya hari itu tetap ada video.
+ */
 async function siapkan({ topik = {}, setelan = {}, tayang, benih, buat, log = () => {}, batasWaktu } = {}) {
-  const anggaran = anggaranBaru(); let topikPakai = 0; const hitung = async (p, o) => { topikPakai++; return (buat || require('./gemini').buatTeks)(p, o); };
-  const ide = topik.ideId ? T.BANK().find((x) => x.id === topik.ideId) || T.dariJudul(topik.judul || topik.ideId) : topik.judul ? T.dariJudul(topik.judul) : await T.pilih({ setelan, tayang, benih, log, buat: hitung, anggaran });
-  const jadi = !setelan.tulisUlang && ide.contoh && karangan(ide.contoh); if (jadi) { const h = M.semua(jadi, { penutupLalu: T.penutupLalu(setelan) }); if (!h.wajib.length && !h.mutu.length) { log('memakai karangan siap pakai, tanpa Gemini'); return { naskah: { ...jadi, ideId: ide.id }, catatan: [], nilai: null, durasi: h.durasi, kata: h.kata, panggilan: topikPakai, permintaan: { ...anggaran.pakai }, rinci: [], lama: 0, model: 'karangan', ide, cerita: label(ide, jadi) }; } log(`karangan siap pakai tidak dipakai (${h.wajib.length + h.mutu.length} catatan), ditulis baru`); }
-  return tulis({ ide, tayang, setelan, buat, log, batasWaktu, anggaran, terpakai: topikPakai });
+  const anggaran = anggaranBaru(), khusus = !!(topik.ideId || topik.judul); let n = 0; const hitung = async (p, o) => { n++; return (buat || require('./gemini').buatTeks)(p, o); }, angkaPakai = () => ({ panggilan: n, permintaan: { ...anggaran.pakai } });
+  try {
+    const ide = topik.ideId ? T.BANK().find((x) => x.id === topik.ideId) || T.dariJudul(topik.judul || topik.ideId) : topik.judul ? T.dariJudul(topik.judul) : await T.pilih({ setelan, tayang, benih, log, buat: hitung, anggaran });
+    const jadi = !setelan.tulisUlang && siapPakai(ide, setelan, log); if (jadi) { log('memakai karangan siap pakai, tanpa menulis'); return { ...jadi, ...angkaPakai() }; }
+    return { ...(await tulis({ ide, tayang, setelan, buat: hitung, log, batasWaktu, anggaran })), ...angkaPakai() };
+  } catch (e) {
+    if (khusus || setelan.tulisUlang) throw e; log(`penulis tidak selesai: ${singkat(e)}`);
+    for (const ide of T.cadangan({ setelan, tayang })) { const jadi = siapPakai(ide, setelan, log); if (jadi) { log('diganti karangan siap pakai'); return { ...jadi, catatan: ['catatan naskah: penulis otomatis tidak selesai, memakai karangan tangan'], ...angkaPakai() }; } }
+    throw e;
+  }
 }
 module.exports = { JATAH, WAKTU, AMBANG, TAGAR, versi, jadiNaskah, periksa, dariJuri, promptTulis, promptJuri, promptPerbaiki, promptGambar, contoh, karangan, anggaranBaru, tulis, siapkan };

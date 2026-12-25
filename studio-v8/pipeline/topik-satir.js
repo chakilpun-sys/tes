@@ -1,6 +1,7 @@
 'use strict';
 /**
  * Studio v8 — pipeline/topik-satir.js: memilih IDE SATIR CERITA (stok/ide-satir-cerita.json di folder privat).
+ *   cadangan({ setelan, tayang }) -> [ide] yang punya karangan siap pakai (tanpa Gemini)
  *   pilih({ setelan, tayang, benih, log, buat, anggaran }) -> ide { id, tema, judul, tempat[], inti, puncak, sambung, contoh? }
  *   penutupLalu(setelan)  -> kalimat penutup lima cerita terakhir, lama ke baru (dipakai supaya penutupnya tidak sejenis)
  * Aturan: ide yang sudah dipakai dibuang; ide bermusim hanya di musimnya pada HARI TAYANG, dan saat itu didahulukan; tema dua cerita terakhir dan
@@ -57,6 +58,12 @@ function saringIde(mentah, r, dipakai) {
   return hasil;
 }
 
+/** Ide yang punya karangan siap pakai dan belum pernah dipakai, dari yang paling berbeda dengan cerita terakhir: pengganti bila Gemini gagal. */
+function cadangan({ setelan = {}, tayang } = {}) {
+  const r = riwayat(setelan), dipakai = setelan.ideDipakai || [], aktif = tayang ? require('./kalender-musim').aktif(tayang) : [], bank = BANK().filter((x) => x.contoh && sah(x) && !dipakai.includes(x.id) && (!x.musim || aktif.includes(x.musim))), t = (x) => ATURAN.findIndex((_, i) => !terlaluMirip(x, r, i));
+  return bank.map((x) => [x, t(x)]).filter(([, n]) => n >= 0).sort((a, b) => a[1] - b[1]).map(([x]) => x);
+}
+
 async function pilih({ setelan = {}, tayang, benih = Math.random(), log = () => {}, buat, anggaran } = {}) {
   const r = riwayat(setelan), dipakai = setelan.ideDipakai || [], aktif = tayang ? require('./kalender-musim').aktif(tayang) : [], bank = BANK().filter((x) => sah(x) && !dipakai.includes(x.id) && (!x.musim || aktif.includes(x.musim)));
   const ambil = (t) => { const c = bank.filter((x) => !terlaluMirip(x, r, t)), m = c.filter((x) => x.musim), k = m.length ? m : c; return k.length ? { ...k[Math.min(k.length - 1, Math.floor(benih * k.length))] } : null; };
@@ -66,4 +73,4 @@ async function pilih({ setelan = {}, tayang, benih = Math.random(), log = () => 
 }
 /** Topik ketikan pemilik: tanpa label, tidak disaring kemiripannya. */
 const dariJudul = (judul) => ({ id: slug(judul), tema: '', judul: rapi(judul), tempat: [], inti: rapi(judul), puncak: '', sambung: '', milikPemilik: true });
-module.exports = { TEMA, BANK, sah, riwayat, penutupLalu, terlaluMirip, suasana, promptIde, saringIde, pilih, dariJudul };
+module.exports = { TEMA, BANK, sah, riwayat, penutupLalu, terlaluMirip, suasana, promptIde, saringIde, cadangan, pilih, dariJudul };

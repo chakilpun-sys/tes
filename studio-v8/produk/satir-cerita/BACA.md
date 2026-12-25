@@ -4,7 +4,7 @@ Wadahnya sudah siap: video `profil: 'satir_cerita'` tampil di Menunggu akun Sati
 
 Penulis otomatisnya sudah ada tetapi BELUM disambungkan: `pipeline/penulis-satir-cerita.js`.
 
-- `siapkan({ topik, setelan, tayang, log, batasWaktu })` memilih ide (`topik-satir.js`: musim, tema, dan penutup tidak berulang), memakai karangan siap pakai bila ide itu punya (`contoh/karangan-satir/` di repo privat, tanpa Gemini), atau menulis baru. `setelan.tulisUlang` = selalu menulis baru.
+- `siapkan({ topik, setelan, tayang, log, batasWaktu })` memilih ide (`topik-satir.js`: musim, tema, dan penutup tidak berulang), memakai karangan siap pakai bila ide itu punya (`contoh/karangan-satir/` di repo privat, tanpa Gemini), atau menulis baru. `setelan.tulisUlang` = selalu menulis baru. Bila Gemini gagal dan topiknya bukan ketikan pemilik, diganti karangan lain yang belum dipakai.
 - Menulis baru: dua versi → penilai → perbaikan bila perlu → kejadian yang digambar → kode memeriksa dan membetulkan (`mutu-satir.js`, `gambar-satir.js`). Biasanya 3 panggilan Gemini, paling banyak 6 (7 bila bank ide habis), 12 permintaan ke server, 5 per model, 8 menit.
 - Catatan berawalan `sisa:` = ada yang kurang, videonya harus ditahan untuk ditonton. Larangan isi atau gambar rusak = galat, tidak jadi video.
 - `cerita: { tema, tempat, penutup, inti }` di hasilnya disimpan Worker sebagai `ceritaTerakhir` (lima terakhir), supaya cerita berikutnya tidak sama.
