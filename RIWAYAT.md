@@ -1192,3 +1192,11 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Belum**: dipakai di video utuh bersuara.
 - **Berikutnya**: perlengkapan puasa sampai Lebaran (46 gambar) dan fitur tanggal tayang.
 - Pemilik: "oke, kerjamu banyak, aku gak ganggu dulu, lanjutkan aja".
+
+## 25 Des 2026 09.09 WIB — Penulis Sorot Misteri: jam dinding cocok, uji teks sungguhan dijalankan
+- **Digabung ke cabang kerja** (sampai 4dc9233): jam dinding di gambar mengikuti jam di cerita (`pipeline/jam-cerita.js`; yang salah, mundur, atau berubah membuat video ditahan), tombol ulang pada video keseharian tetap membuat keseharian, dan uji teks penulis Sorot Misteri dengan Gemini sungguhan (`mode=naskah`, hasil hanya ke repo privat).
+- **Uji**: 23 berkas uji, banding2 3.106 langkah beda 0, layar 71, jam 12, penulis 6, ulang 5; semuanya lolos.
+- **Antrean**: mode `naskah` sekarang punya antrean sendiri, karena GitHub hanya menyimpan satu yang menunggu dan uji teks bisa membatalkan produksi yang antre (baru di cabang kerja).
+- **Sedang berjalan**: uji teks solo (run 51706914888) dan series (run 51706934620), memakai kunci Gemini Sorot Misteri. Hasilnya dinilai Claude sebelum dilaporkan.
+- **Keputusan pemilik (tidak mendesak)**: sakelar "Tambah cerita bila stok kurang", bawaan mati. Menurut simulasi 60 hari dengan stok 11: bila produksi sesekali gagal, series berhenti sesudah 5 kali kalau sakelar mati, dan tetap jalan (41% hari) kalau nyala. Saran: biarkan mati, tinjau saat stok mendekati 2.
+- **Koreksi pemilik**: "ternyata tombol reset gratis tak menambah waktu mingguan, reset mingguan berikutnya masih hari senin".
