@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const kirim = require('./kirim');
-const { ambilAkun } = require('./akun');
+const { ambilAkun, graphFb } = require('./akun');
 const gudang = require('./gudang');
 
 const env = (k) => process.env[k] || '';
@@ -44,7 +44,7 @@ async function keYoutube(file, meta) {
 async function keFacebook(file, meta) {
   const ak = ambilAkun(meta.profil).akhiran; const page = env('FB_PAGE_ID' + ak), tok = env('FB_PAGE_TOKEN' + ak);
   if (!page || !tok) return { ok: false, lewati: true, pesan: `FB_PAGE_ID${ak} / FB_PAGE_TOKEN${ak} belum diisi` };
-  const G = 'https://graph.facebook.com/v21.0';
+  const G = graphFb({ uji: meta.uji }); if (meta.uji) console.log('[uji] Facebook ' + G.split('/').pop());
   const r1 = await (await fetch(`${G}/${page}/video_reels`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ upload_phase: 'start', access_token: tok }) })).json();
   if (!r1.video_id) throw new Error('FB start: ' + JSON.stringify(r1).slice(0, 300));
   const data = fs.readFileSync(file);
@@ -70,7 +70,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
   const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 160)) + ')' : ''}`);
-  const ak = ambilAkun(meta.profil); const kepala = `${meta.uji ? `🧪 <b>UJI ${ak.nama} (YouTube Pribadi, tidak tayang untuk umum):</b>` : `📤 <b>Tayang di ${ak.nama}:</b>`} ${esc(meta.judul)}\n${baris.join('\n')}`;
+  const ak = ambilAkun(meta.profil), dicoba = ['youtube', 'facebook'].filter((p) => hasil[p] && !hasil[p].lewati), gagalSemua = dicoba.length > 0 && !dicoba.some((p) => hasil[p].ok); // tidak ada yang tayang: jangan ditulis "Tayang"
+  const kepala = `${meta.uji ? `🧪 <b>UJI ${ak.nama} (YouTube Pribadi, tidak tayang untuk umum):</b>` : gagalSemua ? `❌ <b>Gagal tayang di ${ak.nama}:</b>` : `📤 <b>Tayang di ${ak.nama}:</b>`} ${esc(meta.judul)}\n${baris.join('\n')}`;
   if (!kirimVideo) {
     const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, parse_mode: 'HTML', disable_web_page_preview: true }) })).json();
     return { ok: !!j.ok };

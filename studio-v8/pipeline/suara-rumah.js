@@ -19,6 +19,9 @@ const NADA = {
   cemas: 'an Indonesian father, nervous and very careful, testing whether his wife is angry, soft deep voice, short pauses, natural casual Indonesian',
   ngaku: 'an Indonesian father, blurting out a confession he cannot hold any longer, fast, guilty, deep voice, comic, natural casual Indonesian',
   lega: 'an Indonesian father, hardly daring to believe he is safe, hesitant, then relieved, warm deep voice, natural casual Indonesian',
+  /* Kakek: tidak sadar sedang bertanding; puas menepok, lalu bingung ditanya */
+  puas: 'an old Indonesian grandfather, quietly triumphant over a tiny chore, short and satisfied, warm raspy voice, natural casual Indonesian',
+  lugu: 'an old Indonesian grandfather, honestly puzzled by the question, complaining mildly, slow, warm raspy voice, comic, natural casual Indonesian',
   igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow',
   /* anak-anak: kecil, polos, sungguh-sungguh; bukan suara kartun */
   komando: 'a small girl about five, bossy and dead serious, giving orders like a police chief, high light child voice, natural Indonesian',
@@ -26,6 +29,7 @@ const NADA = {
   kaget: 'a small girl about five, shocked by her own discovery, breathless and completely sincere, high light child voice, natural Indonesian',
   semangat: 'a small girl about five, excited and hurrying everyone along, high light child voice, natural Indonesian',
   panik: 'a little boy about four, panicking and denying too fast, tiny high voice, natural Indonesian',
+  pahlawan: 'a little boy about four playing superhero, puffed up, loud, brave and completely serious, tiny high voice, natural Indonesian',
   polos: 'a little boy about four, innocently telling a secret he should keep, tiny high voice, natural Indonesian',
   keceplosan: 'a little boy about four, realising he said too much, tiny quiet voice, a pause, natural Indonesian'
 };

@@ -86,6 +86,15 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 ## Facebook: aplikasi Meta harus mode LIVE
 Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Development, posting lewat API tampak sukses tetapi tidak tersebar ke publik (tayangan 0-3). Setelah menyambungkan halaman baru, selalu pastikan sakelar App Mode = Live. Satu aplikasi dipakai semua halaman (Setengah Sadar dan Sorot Misteri).
 
+## Facebook: ganti versi Graph API (sebelum 21 Januari 2027)
+Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, sekarang v21.0) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Meta menghapus v21.0 pada 21 Januari 2027. Sesudah itu panggilannya dialihkan sendiri ke versi tertua yang masih ada (v22.0), jadi posting kemungkinan tetap jalan, tetapi tanpa sempat diuji.
+Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta berlaku sampai 29 Juli 2028).
+1. Buat variable `FB_GRAPH_VERSI_UJI` = `v25.0`. Posting harian belum terpengaruh.
+2. Actions → *Studio v8 - Posting video* → Run workflow → `video_id` = `cek-akun`. Lognya harus menulis `Facebook Graph v25.0` dan `SEMUA SAMBUNGAN BAIK`. Hanya membaca.
+3. Jalankan lagi dengan `video_id` = `uji-video-<id video yang masih ada di gudang>` dan `platform` = `{"youtube":false,"tiktok":false}`. Hasilnya draf Facebook, tidak terlihat umum. Lognya harus menulis `facebook {"ok":true`. Ulangi untuk satu video tiap akun, lalu lihat drafnya di Meta Business Suite dan hapus.
+4. Kalau ketiganya baik: buat `FB_GRAPH_VERSI` = `v25.0`. Malamnya periksa Reels yang tayang benar-benar terlihat umum.
+5. Bermasalah: hapus `FB_GRAPH_VERSI`, langsung kembali ke bawaan. Isian yang salah bentuk (bukan seperti `v25.0`) diabaikan.
+
 ## Gaya 3D "Benda Bercerita" (sejak 23 Des 2026)
 
 - Mesin terpisah total di `mesin3d/`: `benda.js` (81 tokoh), `tokoh.js` (muka, tangan, kaki, emosi, pose), `latar.js` (11 latar), `pentas.js` (13 jenis adegan, kamera, subtitle), `bangun.js` (naskah + waktu suara -> story, sekaligus pemeriksa arahan), `render3d.js` (Chrome tanpa layar). Gaya lain tidak memuat satu pun berkas ini.
@@ -98,10 +107,17 @@ Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Developm
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
 
+## Tanggal tayang (ketiga akun)
+- Di naskah (JSON film atau stok cerita): `"tayangTanggal": "2027-02-08"` (WIB) = hanya tayang hari itu, didahulukan dari yang lain, tidak dihitung stok. `"tayangManual": true` = hanya lewat tombol Post, pada harinya diingatkan sekali. `"tayangIkut": "lebaran"` = ikut setelan geser satu hari. Tanpa ketiganya, semua seperti biasa.
+- Di HP: Antrean, ketuk 📆 di kartu video. Kotak "🌙 Hari Lebaran bergeser?" muncul selama ada video seri Lebaran; satu setelan untuk semua akun, hilang sendiri sesudah 120 hari.
+- Tanggalnya lewat: kembali ke Menunggu dan dikabari sekali (mulai 07.00). Yang ditekan manual diberi kelonggaran 3 hari. Yang belum diterima pada harinya diingatkan sekali.
+- Post manual untuk video lain tidak menghilangkan video yang tanggalnya hari itu: hari itu tayang dua.
+- Isi tanggal sebelum digeser. Contoh perkiraan Lebaran 10 Maret 2027: H-30 = 8 Februari, H-1 = 9 Maret, minta maaf = 10 Maret dengan `tayangManual`.
+
 ## Autopilot akun selain Satir (Worker v8.16.0)
 - Setelan > kartu akun: Akun aktif, Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Autopilot butuh akun aktif.
 - Alur: jam produksi (Senter 04.00, 3D 05.00; sore server Gemini gratis sering penuh) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.
-- Jam produksi tiap akun harus berjarak: GitHub hanya menjalankan satu produksi dan menyimpan satu yang menunggu; yang ketiga dibatalkan.
+- Jam produksi tiap akun sebaiknya berjarak: GitHub menjalankan satu produksi sekaligus, sisanya antre (`queue: max`). Film Karin memakan 26-35 menit di mesin.
 - Ide: `pipeline/pilih-ide.js`. Bank dihabiskan dulu tanpa ulang, lalu Gemini diminta 12 ide baru dan yang mirip dibuang. Catatan ide ada di KV `ideDipakai:<profil>` (400 terakhir).
 - `keadaanJob` dihitung per gaya: kegagalan satu akun tidak menghentikan pengisian stok akun lain.
 - Rahasia akun 3D di GitHub: `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`. Sebelum `GEMINI_API_KEY_3D` diisi, 3D memakai kunci bersama milik Satir: jangan nyalakan autopilotnya.
@@ -111,7 +127,9 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Logo di kanan atas = ganti akun. Semua layar mengikuti `AKTIF` (tersimpan di HP). Akun baru yang ditambahkan di `AKUN` (Worker) otomatis muncul; teks kotak idenya di `IDE`, warnanya `body[data-akun=...]{--aksen}` di `ui/index.html`.
 - Menu: Buat, Antrean (Proses, Menunggu, Siap tayang, Terposting), Setelan. Alamat lama `?tab=proses` tetap jalan.
 - "Menunggu" akun selain Satir memuat status `uji_gaya` dan `gaya_diterima` juga. Gaya tanpa akun (Sketsa) tampil prosesnya di Setengah Sadar, videonya hanya di Telegram.
-- Paling banyak 2 produksi sekaligus untuk semua akun (`jumlahJobJalan`); yang ketiga ditolak dengan pesan, karena GitHub akan membatalkannya diam-diam.
+- Paling banyak 3 produksi berjalan atau menunggu untuk semua akun (`jumlahJobJalan`); yang keempat ditolak dengan pesan. Bergantung pada `queue: max` di workflow produksi: tanpa itu GitHub membatalkan yang ketiga diam-diam, dan batasnya harus kembali 2.
+- Produksi yang diam belum tentu mati: yang antre di GitHub tidak pernah melapor. Sampai 40 menit dianggap hidup; sesudah itu Worker melihat keadaannya di GitHub lewat judul run (`Produksi <nomor job>`, dari `run-name` di workflow produksi: jangan diubah). GitHub tidak menjawab: yang antre ditunggu 150 menit, yang sudah berjalan 90 menit. Yang sudah berakhir tanpa laporan langsung berhenti menahan yang lain dan dikabarkan dalam sejam.
+- Produksi yang dijalankan tangan dari halaman Actions tidak ikut dihitung dalam batas 3, tetapi tetap ikut antre.
 - Facebook selalu tayang publik. Untuk uji tertutup: privasi YouTube = Pribadi dan matikan Facebook di Platform akun itu.
 - Uji layar: `node uji-worker/layar.js /tmp/layar` (Chrome ukuran HP + Worker sungguhan di memori).
 - Angka penonton (v8.18.0): `/api/angka?profil=` dibaca saat Terposting dibuka, disimpan 3 jam di KV `angka:<profil>`, tidak memakai cron. Gagal = angka lama tetap dipakai, dicoba lagi setelah 10 menit. Hanya YouTube; Facebook belum (tokennya di GitHub, bukan di Worker).

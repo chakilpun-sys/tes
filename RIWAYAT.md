@@ -1192,3 +1192,70 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Belum**: dipakai di video utuh bersuara.
 - **Berikutnya**: perlengkapan puasa sampai Lebaran (46 gambar) dan fitur tanggal tayang.
 - Pemilik: "oke, kerjamu banyak, aku gak ganggu dulu, lanjutkan aja".
+
+## 25 Des 2026 09.09 WIB — Penulis Sorot Misteri: jam dinding cocok, uji teks sungguhan dijalankan
+- **Digabung ke cabang kerja** (sampai 4dc9233): jam dinding di gambar mengikuti jam di cerita (`pipeline/jam-cerita.js`; yang salah, mundur, atau berubah membuat video ditahan), tombol ulang pada video keseharian tetap membuat keseharian, dan uji teks penulis Sorot Misteri dengan Gemini sungguhan (`mode=naskah`, hasil hanya ke repo privat).
+- **Uji**: 23 berkas uji, banding2 3.106 langkah beda 0, layar 71, jam 12, penulis 6, ulang 5; semuanya lolos.
+- **Antrean**: mode `naskah` sekarang punya antrean sendiri, karena GitHub hanya menyimpan satu yang menunggu dan uji teks bisa membatalkan produksi yang antre (baru di cabang kerja).
+- **Sedang berjalan**: uji teks solo (run 51706914888) dan series (run 51706934620), memakai kunci Gemini Sorot Misteri. Hasilnya dinilai Claude sebelum dilaporkan.
+- **Keputusan pemilik (tidak mendesak)**: sakelar "Tambah cerita bila stok kurang", bawaan mati. Menurut simulasi 60 hari dengan stok 11: bila produksi sesekali gagal, series berhenti sesudah 5 kali kalau sakelar mati, dan tetap jalan (41% hari) kalau nyala. Saran: biarkan mati, tinjau saat stok mendekati 2.
+- **Koreksi pemilik**: "ternyata tombol reset gratis tak menambah waktu mingguan, reset mingguan berikutnya masih hari senin".
+
+## 25 Des 2026 09.12 WIB — Kaki tidak masuk lantai, pemeriksa tambahan, Ibu Diam pakai mesin terbaru
+- **Digabung ke cabang kerja** (`kerja/perabot` 7bba9f1): jari kaki dan tumit tidak lagi masuk lantai saat jalan, lari, jinjit, dan mendorong (dulu 3-9 cm); barang tidak lagi muncul sekejap di lantai; pemeriksa baru untuk jubah, kuncir, dan muka yang tertutup tulisan (semuanya peringatan).
+- **Kue Ibu dan Sandal**: naskah dengan gambar yang dibetulkan sudah siap, suara dan kalimat sama. Potongan yang berubah dilihat Claude, rapi. Belum dirender, menunggu keputusan pemilik: dirender ulang atau dibiarkan.
+- **Ibu Diam** (run 51704864903, belum mulai) dibatalkan Claude lalu diantre ulang sebagai run 51707416378 supaya memakai mesin yang sudah dibetulkan. 41 potongan dilihat, 0 tembus, 0 gagal.
+- **Kipas** (run 51704842186) masih memakai mesin sebelum perbaikan kaki; perbedaannya kecil dan gambarnya sudah dinilai bagus oleh pemilik.
+- **Berikutnya**: jubah menembus papan kursi tipis, jam dinding di film Karin, dan mengukur kecepatan render.
+
+## 25 Des 2026 09.19 WIB — Tanggal tayang untuk seri Lebaran digabung ke cabang kerja
+- **Tanggal tayang** (`kerja/audit` ef4a014): ketuk 📆 di kartu Menunggu atau Siap tayang. Video hanya tayang pada tanggalnya dan didahulukan; bila lewat, kembali ke Menunggu dan dikabari sekali. Ada pilihan "Tunggu aku tekan Post" (untuk video minta maaf) dan "Hari Lebaran bergeser" satu hari untuk semua video seri Lebaran. Dari naskah: `tayangTanggal`, `tayangManual`, `tayangIkut: "lebaran"`. Tanpa tanggal, perilaku lama sama persis.
+- **Facebook Graph**: versinya di satu tempat (`pipeline/akun.js`), bawaan tetap v21.0, bisa diganti lewat GitHub Variables (`FB_GRAPH_VERSI`, dan `FB_GRAPH_VERSI_UJI` khusus uji). Pembantu menyarankan v25.0 dari ringkasan pencarian; halaman resmi Meta tidak terbaca dari sini, jadi harus diuji dengan draf dulu (langkah di PERAWATAN.md), sebelum 21 Jan 2027.
+- **Tab Proses**: pengecekan memanjang sampai 90 detik bila tidak disentuh dan berhenti saat layar mati. Perkiraan bacaan per jam turun dari 16.260 menjadi 381-543.
+- **Dicabut dari gabungan**: `queue: max` dan batas 3 produksi (357cfb2, aeb68e4), karena belum dicoba di Actions. Keduanya tetap ada di riwayat cabang.
+- **Uji di pohon gabungan**: 23 berkas uji, banding2 3.106 langkah beda 0, tanggal-tayang 43, graph, ulang, jam, penulis; semuanya lolos. Uji layar sedang diulang. Sembilan gambar layar dilihat Claude. BELUM dicoba dengan Facebook, Telegram, atau Cloudflare sungguhan.
+- **Keputusan pemilik (tidak mendesak)**: rancangan "ulangi yang gagal saja" dan "ringkasan malam" sudah ditulis, belum dibuat.
+
+## 25 Des 2026 09.20 WIB — Kipas versi betul jadi, penulis Sorot Misteri lolos uji pertama, antrean terbukti
+- **Kipas versi betul** (run 51704842186, video v26122508521m6): rekaman suara lama dipakai lagi (tanpa jatah), 78,2 detik, singkron lolos (geser 0), jeda terkunci 34/34, tidak ada kata terpotong, -14,3 LUFS. "ngecas HP" diukur Claude dari berkas suara: di dalam "HP" hanya ada 0,08 detik (letupan P yang alami), jeda panjangnya sesudah kata itu. Dua titik "perlu didengar" (satu-satu | Semuanya; kan | Bapak) diukur juga, jatuhnya di akhir kata. Belum didengar manusia. Render 26 menit.
+- **Penulis Sorot Misteri, solo 1** (Gemini sungguhan, run 51706914888): lolos, 4 panggilan, 0 sisa masalah, nilai penilai 8-10. Naskah dan 18 gambarnya dibaca dan dilihat Claude: runtut, akhirnya mengena, jam cocok. Kekurangan kecil: gambar pembuka hanya pintu kosong tanpa tokohnya, dan ponsel menampilkan panggilan padahal ceritanya pesan. Model Pro kena 429 (jatah gratis), yang menulis gemini-3.6-flash; server sempat 503.
+- **`queue: max` diterima GitHub**: satu berjalan dan dua menunggu tanpa ada yang dibatalkan (uji teks 51706934620, 51708492700, 51708509268). Menunggu ketiganya selesai sebelum dinyatakan terbukti; sesudah itu batas 3 produksi boleh dikembalikan.
+- **Uji layar** sesudah gabungan tanggal tayang: 101 uji, 0 gagal.
+
+## 25 Des 2026 09.23 WIB — Episode 5 Karin "Pahlawan Beres" siap, produksinya antre
+- **Naskah dan gambar** (`kerja/kipas`, `studio-gudang/contoh/film-pahlawan.json`): 38 potongan dilihat Claude, 0 tembus, 0 gagal perabot, 2 peringatan kecil yang tidak terlihat di gambar. Jam dinding dibetulkan Claude (9 pagi dan 8 malam; tadinya selalu 12).
+- **Produksi**: run 51708862186 (`film-pahlawan-1`), menunggu Ibu Diam (51707416378). Suara asli belum pernah didengar, terutama nada baru `pahlawan` untuk Adik dan bagian "Lampu mati" yang gambarnya cepat.
+- **Dengan ini lima episode Karin lengkap**: Kue Ibu dan Sandal sudah diterima, Kipas dinilai bagus (versi betul terkirim), Ibu Diam sedang dirender, Pahlawan antre. Syarat tayang harian (5 episode diterima) tinggal menunggu penilaian pemilik.
+- **Berikutnya**: dua episode cadangan (6 dan 7) di tempat baru.
+
+## 25 Des 2026 13.44 WIB — Ibu Diam dan Pahlawan Beres jadi, uji penulis lengkap, temuan pemilik soal batas 40 menit
+- **Batas sesi** tercapai sekitar 09.25, pulih 13.40. Semua pembantu dilanjutkan.
+- **Ibu Diam** (run 51707416378, v2612250919n3a): 88 detik, singkron lolos, jeda terkunci 40/40 (dirapatkan ke skala 0,44 supaya muat), tidak ada kata terpotong, -14,2 LUFS. **Pahlawan Beres** (run 51708862186, v2612250955jou): 84,5 detik, singkron lolos, jeda 31/31, -14,2 LUFS. Keduanya sudah terkirim; belum dinilai pemilik.
+- **Uji penulis Sorot Misteri dengan Gemini sungguhan**: 3 solo dan 1 series, semuanya lolos pemeriksa, 4 sampai 7 panggilan. Penilaian Claude: "Sembunyi Di Pintu" dan "Spion Tengah Mobil" bagus; "Setrika Malam Kos" akhirnya tidak membayar petunjuk awal; series "Kopi Lembur" datar dan kalimatnya berulang (dan memakan 20 menit karena server sibuk). Perbaikan pemeriksanya sedang dikerjakan; diuji ulang sesudah jatah pulih 15.00. Jadi penulis otomatis BELUM siap menyala.
+- **`queue: max` terbukti** di Actions: satu berjalan, dua menunggu, ketiganya selesai.
+- **Temuan pemilik**: "Batas deteksi job berjalan 40 menit berisiko salah menganggap render panjang sudah selesai. Ini dapat menyebabkan antrean produksi menumpuk... gaperlu buru buru, prioritaskan yang utama dulu". Diperiksa Claude: benar. Yang sedang render aman karena melapor tiap ±7 menit, tetapi yang MENUNGGU tidak pernah melapor; hari ini Pahlawan menunggu 31 menit, dan film Karin memakan 26-35 menit. Sekarang belum berbahaya (hanya Satir yang otomatis), menjadi nyata sesudah Karin dan Sorot Misteri otomatis. Dikerjakan pembantu audit, harus selesai sebelum autopilot kedua dan ketiga menyala.
+
+## 25 Des 2026 13.53 WIB — Batas 40 menit dibetulkan, buku panduan pemilik jadi (cabang kerja)
+- **Temuan pemilik terbukti**: di kode lama, job yang antre lebih dari 40 menit membuat tombol Buat dan ulang tetap diterima, Satir pagi membuat satu video lebih, bagian series dihitung gagal lalu dibuat dua kali, dan studio menyuruh "coba buat lagi". 14 dari 22 uji baru gagal di kode lama, sekarang 0.
+- **Perbaikan**: sampai 40 menit sama seperti dulu. Sesudah itu Worker melihat keadaan run di GitHub: masih antre atau berjalan = tetap dihitung; sudah berakhir tanpa laporan = langsung bebas dan dikabarkan. Kalau GitHub tidak menjawab: yang antre ditunggu 150 menit, yang berjalan 90 menit. Lewat 6 jam tidak pernah ditunggu. Batas produksi kembali 3 karena `queue: max` terbukti.
+- **Belum terbukti di Actions**: run dikenali dari judul `Produksi <nomor job>` (`run-name` baru di workflow). Diperiksa pada run berikutnya. Workflow, Worker, dan `ui/index.html` harus naik ke `main` bersamaan.
+- **Buku panduan pemilik** (`studio-v8/PANDUAN.md`): rutinitas harian dan Senin, arti pesan bot, kalau ada masalah, tanggal penting, dan kalimat siap salin untuk memanggil Claude. Dibaca Claude, tidak memuat rahasia. Tanda 🔜 = baru berlaku sesudah versi cabang kerja dipasang. Langkah pasang pertama kali dipindah ke `PASANG.md`.
+- **Kabar posting**: bila YouTube dan Facebook sama-sama gagal, judulnya "Gagal tayang", bukan "Tayang".
+- **Saat menggabung `kerja/penulis`**: batas 40 menit di `ulangFilm` diganti `await jobHidup(env, j)`.
+- **Uji di pohon gabungan**: 24 berkas uji, banding2 3.106 langkah beda 0, tanggal-tayang 43, panduan 205; semuanya lolos. Uji layar sedang diulang.
+- **Paket v8.22.0** (izin pemasangan ditanyakan ke pemilik) TIDAK memuat perbaikan ini; menyusul bersama versi berikutnya.
+
+## 25 Des 2026 14.04 WIB — Pemeriksa mutu cerita Sorot Misteri digabung ke cabang kerja
+- **Ketahuan**: empat uji Gemini tadi pagi berjalan tanpa akhir cerita, karena bank ide lengkap belum ada di repo privat. Jadi mutunya belum bisa dinilai adil.
+- **Baru** (`kerja/topik` a9fc945): pemeriksa mutu dengan kode (petunjuk awal harus dibayar di akhir, kalimat pengisi dibatasi, bagian series tidak boleh mengulang dan wajib membawa fakta baru), ambang nilai dinaikkan (yang lemah ditahan untuk ditonton), gambar pembuka memperlihatkan orangnya, layar ponsel sesuai cerita, batas waktu solo 7 menit dan series 12 menit. Diputar ulang dengan jawaban asli: solo 1 dan 3 lolos, "Setrika" dan "Kopi Lembur" tertangkap.
+- **Uji di pohon gabungan**: 24 berkas uji lolos, ditambah mutu 12, gambar 11, waktu Gemini 8, penulis 36, topik 9, jam 12. `gemini.js` dipakai bersama Satir; tanpa batas waktu baru perilakunya sama (dibaca Claude).
+- **Bank ide lengkap** ditaruh Claude di CABANG KERJA repo privat saja, dan mode uji teks membaca cabang bernama sama. Menaruhnya di cabang utama repo privat masih menunggu izin pemilik.
+- **Berikutnya**: sesudah jatah Gemini pulih (±15.00), empat ide yang sama diuji ulang.
+
+## 25 Des 2026 14.18 WIB — Episode 6 Karin diproduksi, simulasi 45 hari tiga akun (cabang kerja)
+- **Episode 6 "Juara Kampung Kalah Sama Kakek"** (pencerita kok bulu tangkis, lapangan RT malam hari; Kakek menang 21-0 karena mengira koknya nyamuk). 37 potongan dilihat Claude; angka dua digit di papan skor keluar dari kotaknya, dibetulkan. Tembus 0, perabot 0 gagal 4 peringatan kecil. Run 51746145439 (`v2612251417kk6`) SEDANG BERJALAN. Naskah juga masuk `main` gudang (6ca3acd). Suara Kakek (Charon) baru pertama kali dipakai di produksi.
+- **Judul run `Produksi <nomor job>` terbukti** di Actions, jadi perbaikan batas 40 menit lengkap.
+- **Simulasi 45 hari** (`uji-worker/simulasi-45.mjs`, tiruan, angkanya perkiraan): tanpa gangguan semua akun 0 hari kosong. Dengan gangguan wajar dan 1 dari 10 produksi gagal: Satir 0, Sorot ±7, Karin ±4 hari kosong, dan series Sorot hampir berhenti. Sebab: Sorot dan Karin membuat satu video sehari dan menayangkan satu sehari, jadi stok yang terpakai karena gagal tidak pernah kembali. Dengan produksi kedua di hari yang sama bila stok di bawah target ("Kejar stok"), hari kosong jadi 0 dan series kembali ±50%. MENUNGGU izin pemilik; dibuat di cabang dengan bawaan mati.
+- **Ditemukan**: Satir cerita belum bisa tayang karena Worker menganggap satu gaya = satu akun. Dibereskan bersama langkah pertama pemisahan mesin dan wadah, sebelum 30 Des.
+- **Ditemukan**: ±30 episode Lebaran belum punya pembuat otomatis (tanggal tayangnya sudah beres). Sedang dirancang.
+- **Ditemukan dan dibetulkan**: dua series otomatis yang kebetulan bernama sama tayang dengan urutan salah.

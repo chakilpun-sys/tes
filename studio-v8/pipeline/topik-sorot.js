@@ -81,9 +81,9 @@ async function pilih({ jenis = 'solo', setelan = {}, tayang, benih = Math.random
   const r = riwayat(setelan), dipakai = setelan.ideDipakai || [], aktif = tayang ? require('./kalender-musim').aktif(tayang) : [];
   const bank = BANK().filter((x) => sah(x) && x.jenis === jenis && !dipakai.includes(x.id) && bisaDigambar(x.tempat) && (!x.musim || aktif.includes(x.musim)));
   const ambil = (t) => { const c = bank.filter((x) => !terlaluMirip(x, r, t)), m = c.filter((x) => x.musim), k = m.length ? m : c; return k.length ? { ...k[Math.min(k.length - 1, Math.floor(benih * k.length))] } : null; };
-  let x = ambil(0); if (x) { log(`ide ${jenis} dari bank: ${x.id} (${x.tempat}, ${x.kejanggalan}, ${x.akhir}), sisa ${bank.length - 1}`); return x; }
+  let x = ambil(0); if (x) { log(`ide ${jenis} dari bank: ${x.id}, sisa ${bank.length - 1}`); return x; }
   let galat = '';
-  try { const j = await (buat || require('./gemini').buatTeks)(promptIde(jenis, r, dipakai), { json: true, suhu: 1.1, maks: 4096, batasMs: 100000 }), h = saringIde(jenis, j.json && (j.json.ide || j.json), r, dipakai); if (h.length) { log(`ide ${jenis} baru: ${h[0].id} (${h.length} calon lolos)`); return h[0]; } galat = 'tidak ada calon yang cukup berbeda'; }
+  try { const j = await (buat || require('./gemini').buatTeks)(promptIde(jenis, r, dipakai), { json: true, suhu: 1.1, maks: 4096, batasMs: 80000, tenggat: Date.now() + 150000 }), h = saringIde(jenis, j.json && (j.json.ide || j.json), r, dipakai); if (h.length) { log(`ide ${jenis} baru: ${h.length} calon lolos`); return h[0]; } galat = 'tidak ada calon yang cukup berbeda'; }
   catch (e) { galat = String(e.message || e).split('\n')[0].slice(0, 160); }
   for (const t of [1, 2, 3]) { x = ambil(t); if (x) { log(`ide baru gagal (${galat}); memakai ide bank yang agak mirip: ${x.id}`); return x; } }
   throw new Error(`Tidak ada ide ${jenis} yang cukup berbeda (${galat}). Coba lagi besok atau tambah stok/ide-sorot.json.`);
