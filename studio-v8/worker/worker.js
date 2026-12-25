@@ -218,7 +218,7 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   profil = profil || 'satir';
   const keseharian = sumber === 'keseharian' && profil === 'satir';
   if (!t.judul && profil === 'satir' && !keseharian) throw new Error('Topik kosong');
-  if (keseharian) t.keseharian = true; // judul kosong = pipeline memilih ide dari bank
+  if (keseharian) { t.keseharian = true; if (t.judul) for (const k of ['ideId', 'musim']) if (topik[k]) t[k] = topik[k]; } // judul kosong = pipeline memilih ide dari bank; tombol ulang membawa ide dan musim video lamanya
   const gs = profil === 'senter' ? await giliranSorot(env, topik, t) : null; // Sorot Misteri: solo, series baru, atau bagian series berikutnya
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
   const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []), jadwal: await jadwalTayang(env, profil) } : {}), ...(AKUN[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []), jadwal: await jadwalTayang(env, profil), ...(gs ? gs.kirim : {}) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
@@ -333,7 +333,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
   else if (aksi === 'tahan') { if (v.status !== 'antre') throw new Error('Video ini sudah tidak ada di Siap tayang.'); v.status = 'menunggu'; delete v.disetujui; delete v.prioritas; } // kembali ke Menunggu, berkas tetap
   else if (aksi === 'hapus') { v.status = 'dihapus'; await hapusBerkas(env, v.aset); }
-  else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
+  else if (aksi === 'ulang') { const job = await mulaiProduksi(env, v.topik || { judul: v.judul }, asal, v.profil || 'satir', v.sumber === 'keseharian' ? 'keseharian' : 'berita'); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
   else if (aksi === 'tiktok_batal') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: false, manual: true, pesan: 'menunggu unggah manual' }; }
   else if (aksi === 'post') { if (seriOtomatis(v) && tertahanSeri(v, await semuaVideo(env).then((x) => x.map((w) => (w.id === v.id ? { ...w, status: 'antre' } : w))))) throw new Error('Bagian lain dari series ini belum jadi atau belum kamu terima. Series tayang sesudah semua bagiannya siap.'); await kvPut(env, kunciHari('lewatiCron', profilDari(v)), true, 2 * 86400); return { v: await posting(env, v, 'manual') }; }
