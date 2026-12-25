@@ -28,10 +28,11 @@ Tamu: `nenek`, `kakek`, `burt` (Bu RT), `buguru`, `warung` (Bu Warung), `kurir`,
 Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`; semuanya (juga `kakak`) punya `kondangan`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
 
 ## Pencerita
-Kulkas (dapur, lewat `kulkas`) dan 12 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari.
+Kulkas (dapur, lewat `kulkas`) dan 14 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari, kaleng (kaleng biskuit tanpa merek), toples.
 - Tulis `"pencerita": "tv"` di tingkat naskah supaya mukanya selalu ada. Dalam potongan ia ditulis di `lakon` seperti tokoh: `{ "siapa": "tv", "emosi": "kaget", "bicara": true, "lihat": "karin" }`.
 - Benda yang menetap di sebuah tempat tidak perlu `di`: ruangtamu (tv, jam, kipas), kamar (celengan, lemari, tas), kamarbapak (lemari), teras (sandal, motor). Di tempat lain beri `di: [x, z]`.
-- Khusus: tv `acara: dangdut|bola|berita|semut`; jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`.
+- Kaleng biskuit tinggal di rak ruang tamu, tetapi hanya tampil bila dipakai potongan itu, jadi penceritanya, atau disebut di `tetapan`; di potongan lain raknya tetap seperti dulu.
+- Khusus: tv `acara: dangdut|bola|berita|film|semut` (di tingkat potongan: `"acara": "film"`); jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`.
 - Suara pencerita tetap satu untuk semua benda (penonton mengenali suaranya, bendanya boleh ganti).
 
 ## Tempat
@@ -137,6 +138,20 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 - Nada Bapak di `suara-rumah.js`: `gengsi`, `ngeles`, `jumawa`. Bunyi baru: `tepuk_tangan`, `kipas_muter`, `baut`, `gedubrak`.
 - Barang baru yang punya keadaan cukup menaruh fungsi `K.g.userData.hidup = (L, u, d) => {...}`; panggung memanggilnya tiap gambar.
 
+## Puasa sampai Lebaran (25 Des, `barang-lebaran.js`, `gerak-lebaran.js`, `dandan.js`, `pencerita-lagi.js`, `rekam.js`)
+Hampir semuanya terpakai di luar musim. Tanpa adegan ibadah dan tanpa tempat ibadah.
+- Kaleng: `tutup: 0..1` atau `[0, 1, mulai, selesai]`, `isi: "benang"|"nastar"|"kosong"`, `jumlah` 0..45, `tanpaTutup: 1`, `cahaya: 1`. Toples: `isi: "penuh"|"separuh"|"satu"|"belah"|"kosong"` atau angka 0..28, `tutup`, `lakban: 1`. Sebagai barang tanpa muka namanya `kaleng` dan `toples_nastar`. Kamera boleh di dalam kaleng yang terbuka.
+- Semua pencerita: `tunduk: 1` (ikut minta maaf; boleh `[0, 1, mulai, selesai]`), `guling: 180` (dibalik), `ikut: "karin"` = benda bermuka itu dibawa tangan tokoh: `{ "siapa": "karin", "gerak": "sodor", "barang": "kaleng", "opsi": { "isi": "nastar", "jumlah": 3 } }, { "siapa": "kaleng", "ikut": "karin", "emosi": "senang" }`.
+- Pilihan barang yang DIPEGANG ditulis di `opsi`; barang kedua di tangan kiri lewat `kiri: "celengan"` dan `opsiKiri`.
+- **Minta maaf**: `"gerak": "maaf"` = dua telapak menyatu di dada lalu menunduk. `mulai`, `dalam` (bawaan 0.42), `tahan` (detik), `kali`, `tetap: 1` (tidak tegak lagi), `telapak: 1` (sudah menyatu sejak awal). Duduk: `"gerak": "duduk", "sambil": "maaf"`; bersila dan jongkok juga bisa.
+- **Salaman mencium tangan**: yang muda `"gerak": "salim", "kepada": "nenek"`, yang tua `"gerak": "ulur", "kepada": "bapak"` (atau `duduk` + `sambil: "ulur"`; yang muda boleh `jongkok` + `sambil: "salim"`). Letak dan bungkuk yang muda dihitung sendiri di garis antara keduanya; `mulai`, `lepas`. Tanpa `kepada` = gerak lama.
+- Gerak lain: `sodor`, `kocok` (`berhenti`), `tuang`, `buka_tutup` (`buka`), `dekap`, `cemil` (`sekali`), `teguk` (`habis`), `angka` (`angka: 4` atau `[1, 3]`), `tadah` (`angkat: 1` = di atas dahi), `jinjing` (ember berat), `gosok_tangan`, `jinjit`, `tameng`, `lipat_baju`, `ngakak`, `tarik_struk`, `girang`, `usap_rambut`, `dicukur` + `mencukur` (`kepada`).
+- Barang (`letak`): nastar, nastar_belah, nastar_piring, benang, jarum, kancing (`putar`), tutup_kaleng, wadah_es_krim (`isi: benang|es_krim|kosong`), ketupat (`gantung`, `matang`, `getar`, `hp: 1`), ketupat_tumpuk, kolak_plastik, gelas_teh, gelas_susu, piring_kosong, nasi_butir, papan_nama dan catatan (`tulisan`), hp_layar (`layar: jam|pesan|panggilan|uang|rekaman|mati`, `tulisan`), gunting, sisir, cermin_cukur, baterai, ember_air (`isi`, `bocor`, `balik`), air_lantai, cipratan, keran, sandal_putus, daun, koin, amplop_lama, uang_lama, amplop_tumpuk, dompet_lipat, struk_panjang, cahaya, uap.
+- Dandanan, terpisah dari baju dan MATI bila tidak ditulis: `pakai: ["peci"]`, `"kerudung"`, `"helm"`, `"tudung"`, `"rapi"`, `"kusut"`, `"sendok"`, `"kain_cukur"`; warna `["kerudung", "#BFE8DE"]`. Untuk satu cerita penuh: `"tetapan": { "ibu": { "pakai": ["kerudung"] } }`. Tempelan muka: `tempel: { nasi, gembung, permen, remah, susu, bedak }`.
+- Baju: `kondangan` kini juga untuk kakek dan nenek; bapak `kondangan_copot` (satu kancing lepas, kaus dalam putih). Orang lewat: `"siapa": "warga"`, `baju` `1`..`8`, `ibu1`..`ibu3`, `cukur`.
+- `"bingkai": "hp"` = potongan tampak sedang direkam ponsel. `"rekaman": [{ tempat, kam, lakon, durasi }]` = potongan yang diputar di `hp_layar` ber-`layar: "rekaman"`.
+- Kucing berjalan: `dari`, `ke`, `jalan`, `lari: 1`.
+
 ## Mencatat, mengaku, kertas dua muka (25 Des, `barang-cerita.js`, episode "Ibu Diam")
 - Barang: `buku_ibu` (papan catatan; dari depan hanya punggungnya yang kelihatan), `kertas_ibu` (muka 1 "IBU SARIAWAN", muka 2 daftar pengakuan; `balik: 0..1` atau `[0, 1, mulai, selesai]`), `lap_daster` (motif sama dengan daster Ibu).
 - Gerak: `catat` (berdiri atau `gerak: "duduk", sambil: "catat"`; `henti: 1` = berhenti menulis dan mengangkat muka), `tunjukkan` (mengangkat kertas; `mulai`, `balik`), `pegang_pipi` (sariawan, sakit gigi), `lap` (`sasaran: [x, y, z]`, `jauh` = lebar ayunan), `unjuk` (mengacungkan tangan, mengaku).
@@ -148,7 +163,7 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `barang-lebaran.js`, `gerak-lebaran.js`, `dandan.js`, `pencerita-lagi.js`, `rekam.js`, `hewan-lagi.js` puasa sampai Lebaran; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah
