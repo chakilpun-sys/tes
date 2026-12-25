@@ -10,7 +10,7 @@
 const fs = require('fs');
 const path = require('path');
 const kirim = require('./kirim');
-const { ambilAkun, graphFb } = require('./akun');
+const { ambilAkun, wadahDari, graphFb } = require('./akun');
 const gudang = require('./gudang');
 
 const env = (k) => process.env[k] || '';
@@ -21,13 +21,13 @@ function deskripsi(meta) {
   const tag = (meta.tagar || []).map((t) => '#' + t).join(' ');
   // profil cerita (senter/bayang) = fiksi; selain itu (satir, profil lama tanpa nama) tetap kalimat satir yang lama
   const fiksi = meta.profil === 'senter' || meta.profil === 'bayang';
-  const catatan = meta.film ? 'ℹ️ Cerita dan tokoh dalam video adalah rekaan.' : meta.profil === '3d' ? 'ℹ️ Tokoh dalam video adalah rekaan, faktanya dirangkum dari sumber umum. Untuk keluhan kesehatan, tanyakan ke tenaga kesehatan.' : fiksi ? '⚠️ Cerita fiksi. Tokoh dan kejadian dalam video adalah rekaan.' : '⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.';
+  const catatan = meta.film ? 'ℹ️ Cerita dan tokoh dalam video adalah rekaan.' : meta.profil === '3d' ? 'ℹ️ Tokoh dalam video adalah rekaan, faktanya dirangkum dari sumber umum. Untuk keluhan kesehatan, tanyakan ke tenaga kesehatan.' : fiksi ? '⚠️ Cerita fiksi. Tokoh dan kejadian dalam video adalah rekaan.' : meta.profil === 'satir_cerita' ? '⚠️ Cerita satir. Tokoh dan kejadian dalam video adalah rekaan.' : '⚠️ Konten ini SATIR/parodi. Tokoh dan kutipan dalam video adalah rekaan; fakta berita merujuk pada pemberitaan media.';
   return `${meta.caption || meta.judul}\n\n${catatan}\n\n${tag} #shorts`;
 }
 
 async function keYoutube(file, meta) {
   const w = env('WORKER_URL').replace(/\/$/, '');
-  const t = await (await fetch(w + '/api/token/youtube' + (ambilAkun(meta.profil).akhiran ? '?profil=' + meta.profil : ''), { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
+  const t = await (await fetch(w + '/api/token/youtube' + (ambilAkun(meta.profil).akhiran ? '?profil=' + wadahDari(meta.profil) : ''), { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
   if (!t.token) throw new Error(t.galat || 'token YouTube tidak didapat');
   const judul = (meta.judul || (ambilAkun(meta.profil) || { nama: 'Setengah Sadar' }).nama).replace(/[<>]/g, '').slice(0, 95);
   const body = { snippet: { title: judul, description: deskripsi(meta).slice(0, 4900), tags: (meta.tagar || []).slice(0, 15), categoryId: meta.profil === '3d' ? '23' : meta.profil === 'senter' || meta.profil === 'bayang' ? '24' : '23', defaultLanguage: 'id', defaultAudioLanguage: 'id' }, status: { privacyStatus: env('PRIVASI') || 'public', selfDeclaredMadeForKids: false } };
