@@ -115,6 +115,17 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Post manual untuk video lain tidak menghilangkan video yang tanggalnya hari itu: hari itu tayang dua.
 - Isi tanggal sebelum digeser. Contoh perkiraan Lebaran 10 Maret 2027: H-30 = 8 Februari, H-1 = 9 Maret, minta maaf = 10 Maret dengan `tayangManual`.
 
+### Seri bertanggal yang dibuat sendiri
+- Sakelar per akun (`seriTanggal`, sekarang hanya Pojok Bersuara), bawaan MATI, bekerja selama autopilotnya menyala. Mati = tidak ada satu pun permintaan tambahan ke GitHub.
+- Daftarnya `stok/bertanggal.json` di repo privat (bukan di sini: isi cerita tidak boleh terbuka). Bentuknya: `{ "akun": { "3d": { "acuan": "2027-03-10", "ikut": "lebaran", "ide": "contoh/lebaran/daftar-ide.json", "tahan": ["id ide bank yang bentrok"], "episode": [{ "id": "lb27-01", "ide": "id di berkas ide", "hari": -30, "naskah": "contoh/film-nama.json" }] } } }`.
+  - `hari` = jarak dari acuan. `naskah` hanya bila berkas filmnya sudah jadi, dan harus langsung di `contoh/`; tanpa itu penulis keluarga menulisnya dari idenya. `manual: true` = menunggu tombol Post. `butuhNaskah: true` = jangan dibuat sendiri, pemilik diingatkan tiga hari sebelumnya.
+  - `id` dipakai di nama berkas dan catatan Actions yang terbuka: pakai yang netral. Jangan diganti sesudah videonya dibuat, nanti dibuat dua kali.
+  - `tahan` berlaku dari 14 hari sebelum episode pertama sampai 14 hari sesudah yang terakhir.
+- Periksa sebelum di-push: `STUDIO_PRIVAT=/jalur/repo-privat node alat/periksa-bertanggal.js`. Harus "0 berat".
+- Alur: jam produksi, Worker membaca daftarnya sekali (`GH_TOKEN`; repo lain lewat env `GUDANG_REPO`), lalu membuat episode terdekat yang tayang dalam 3 hari dan belum punya video, walau stok penuh. Gagal = terpilih lagi besok, atau jam Kejar stok bila tayangnya paling lama 2 hari lagi. Malam ini belum ada video sama sekali = video biasa didahulukan. Yang dihapus pemilik tidak dibuat lagi.
+- Salinan terakhir ada di KV `seriTanggal:<akun>`, dipakai bila GitHub atau daftarnya rusak; mematikan sakelar membuangnya.
+- Pemilik menghapus episode lalu ingin dibuat lagi: beri `id` baru di daftarnya.
+
 ## Autopilot akun selain Satir (Worker v8.16.0)
 - Setelan > kartu akun: Posting harian (`aktif`), Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Keduanya berdiri sendiri: posting perlu `aktif` + YouTube tersambung, produksi hanya perlu `autopilot`. Setelan yang disimpan sebelum `v: 3` tetap seperti dulu (autopilot tidak bekerja selama akunnya mati) sampai disimpan ulang.
 - Alur: jam produksi (Senter 04.00, 3D 05.00; sore server Gemini gratis sering penuh) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.

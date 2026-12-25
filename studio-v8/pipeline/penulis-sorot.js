@@ -228,9 +228,9 @@ Jawab HANYA JSON: {"gambar":[{"no":1,"kartu":"","cahaya":"hangat", ...keterangan
  * Waktu untuk gambar (gambarMs) disisihkan: langkah tulisan berhenti lebih dulu, dan gambar yang kehabisan waktu dipilih kode.
  */
 const WAKTU = { solo: 7 * 60e3, series: 12 * 60e3, gambar: 45e3 }; let jamDinding = () => Date.now();
-function jatah(maks, buat, log, waktuMs, gambarMs) {
+function jatah(maks, buat, log, waktuMs, gambarMs, bawaan = {}) {
   const mulai = jamDinding(), habis = mulai + waktuMs, f = async (nama, prompt, ops = {}) => {
-    if (f.n >= maks) throw new Error(`jatah ${maks} panggilan untuk satu cerita habis`); const tenggat = /^gambar /.test(nama) ? habis : habis - gambarMs; if (tenggat - jamDinding() < 15e3) { f.penuh = true; throw new Error(`waktu menulis habis (${Math.round(waktuMs / 60e3)} menit), server Gemini sedang lambat`); } f.n++; f.rinci.push(nama); log(`penulis: ${nama} (panggilan ${f.n} dari paling banyak ${maks})`); const r = await buat(prompt, { json: true, suhu: 0.9, maks: 12000, pro: true, batasMs: 110000, ...ops, tenggat }).catch((e) => { f.penuh = f.penuh || !/JSON/i.test(e.message); throw e; }); if (!r || !r.json || typeof r.json !== 'object') throw new Error(`jawaban ${nama} tidak terbaca`); f.model = r.model || f.model; return r.json;
+    if (f.n >= maks) throw new Error(`jatah ${maks} panggilan untuk satu cerita habis`); const tenggat = /^gambar /.test(nama) ? habis : habis - gambarMs; if (tenggat - jamDinding() < 15e3) { f.penuh = true; throw new Error(`waktu menulis habis (${Math.round(waktuMs / 60e3)} menit), server Gemini sedang lambat`); } f.n++; f.rinci.push(nama); log(`penulis: ${nama} (panggilan ${f.n} dari paling banyak ${maks})`); const r = await buat(prompt, { json: true, suhu: 0.9, maks: 12000, pro: true, batasMs: 110000, ...bawaan, ...ops, tenggat }).catch((e) => { f.penuh = f.penuh || !/JSON/i.test(e.message); throw e; }); if (!r || !r.json || typeof r.json !== 'object') throw new Error(`jawaban ${nama} tidak terbaca`); f.model = r.model || f.model; return r.json;
   };
   f.n = 0; f.penuh = false; /* pernah tidak dijawab atau kehabisan waktu */ f.rinci = []; f.sisa = () => maks - f.n; f.sempat = (cadang) => f.sisa() > cadang && habis - gambarMs - jamDinding() > 40e3; f.lama = () => Math.round((jamDinding() - mulai) / 1000); return f;
 }
@@ -307,4 +307,4 @@ async function tulisSeries({ ide, tayang, buat, log = () => {} }) {
   }
   return { jenis: 'series', nama, ide, rancangan: R, bagian, nilai, panggilan: P.n, lama: P.lama(), rinci: P.rinci, model: P.model };
 }
-module.exports = { AMBANG, WAKTU, aturJam: (f) => { jamDinding = f || (() => Date.now()); }, /* aturJam: untuk penguji */ betulkanJudul, tulisSolo, tulisSeries, periksa, periksaSeri, rapikanKalimat, perkiraanDetik, promptSolo, promptJuri, promptRancang, promptTiga, promptPeriksaTiga, promptPerbaiki, promptGambar, contohStok, namaOrang, BATAS, TAGAR };
+module.exports = { AMBANG, WAKTU, aturJam: (f) => { jamDinding = f || (() => Date.now()); }, /* aturJam: untuk penguji */ jatah, sisaMutu, betulkanJudul, tulisSolo, tulisSeries, periksa, periksaSeri, rapikanKalimat, perkiraanDetik, promptSolo, promptJuri, promptRancang, promptTiga, promptPeriksaTiga, promptPerbaiki, promptGambar, contohStok, namaOrang, BATAS, TAGAR };

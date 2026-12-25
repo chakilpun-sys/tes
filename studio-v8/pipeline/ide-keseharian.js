@@ -164,4 +164,4 @@ function faktaKeseharian(ide) {
   return `- KEBIASAAN SEHARI-HARI (bukan berita): ${ide}\n(Ini bukan kejadian nyata. Laporkan kebiasaan ini seolah berita penting oleh penyiar yang setengah sadar, dengan detail spesifik dan akrab yang dialami banyak orang. Yang disindir adalah KEBIASAANNYA, bukan kelompok orang tertentu. Dilarang menyebut SARA, kelas sosial, fisik, korban, atau nama orang/lembaga nyata. Jangan menambah angka statistik palsu yang terdengar seperti data resmi.)\nSENSITIF: tidak`;
 }
 
-module.exports = { IDE, pilihIde, pilihIdeSegar, saringIsi, promptIsi, musimIde, faktaKeseharian };
+module.exports = { IDE, LARANG, pilihIde, pilihIdeSegar, saringIsi, promptIsi, musimIde, faktaKeseharian };
