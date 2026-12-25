@@ -126,7 +126,7 @@ export function periksaCerita(langkah = 0.1) { const H = {}; S.syuting.forEach((
 /** untuk penguji: penumpang yang menembus kendaraannya pada bingkai terakhir potongan ke-i */
 export const tembusNaik = (i = 0) => { const a = S.syuting[i]; return periksaNaik(a, ruang[(a.tempat || 'dapur') + (a.malam ? ':malam' : '')]); };
 export const matikanTahan = (v) => { tanpaTahan = v; };
-export const dalam = () => ({ ren, T, ruang });
+export const dalam = () => ({ ren, T, ruang, cam, S, kunciOrang });
 export const NAMA = { gerak: Object.keys(GERAK), emosi: Object.keys(EMOSI), tokoh: Object.keys(KELUARGA), hewan: ['kucing', 'ayam'], pencerita: ['kulkas', ...PENCERITA], barang: NAMA_BARANG, tempat: Object.keys(TEMPAT).filter((k) => typeof TEMPAT[k] === 'function' && /^[a-z]/.test(k) && k !== 'tetap'), baju: Object.fromEntries(Object.entries(KOSTUM).map(([k, v]) => [k, Object.keys(v)])) };
 NAMA.kendaraan = KENDARAAN;
 NAMA.keadaan = NAMA_KEADAAN; export { adaDi };

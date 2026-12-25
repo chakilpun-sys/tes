@@ -93,7 +93,7 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 ## Aturan kamera untuk tokoh anak (wajib)
 - Kamera tidak pernah lebih rendah daripada pinggang Karin bila roknya masuk gambar, dan tidak pernah mengarah ke atas dari kakinya. Sudut pandang benda di lantai dipakai untuk melihat bendanya, bukan Karin.
 - Karin jongkok atau duduk hanya dari depan dengan kamera lebih tinggi dari lututnya; untuk memeriksa sesuatu pakai `detektif` berdiri.
-- Penulis otomatis harus menolak susunan yang melanggar ini.
+- Penulis otomatis harus menolak susunan yang melanggar ini. Diperiksa mesin (`alat/periksa-perabot.js`) dan selalu GAGAL; render tidak akan jalan.
 
 ## Barang dan pilihan baru (24 Des malam)
 - `"tetapan": { "sandal": { "satu": "kiri" } }` = keadaan benda sepanjang cerita. Sandal: `satu`, `apung`, `cermin`; kembarannya ditulis `"siapa": "sandal", "kembar": 1, "cermin": 1`.
@@ -111,7 +111,17 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 ## Tidak boleh ada yang menembus (24 Des malam, temuan pemilik: gagang sapu menembus perut Bapak, tangan yang menunjuk tembus ke belakang kepala Adik)
 - `tembus.js` bekerja sendiri di semua gerak: tangan dan barang didorong keluar dari badan, kepala, dan hidung pemiliknya; tangan yang akan mengenai ORANG LAIN ditekuk sampai berhenti di depannya. Pengecualian: `peluk`, `salim`, `ulur` (memang bersentuhan).
 - Wajib 0 temuan sebelum produksi: `node alat/periksa-tembus.js` (semua gerak, semua tokoh dan baju) dan `node alat/periksa-tembus.js naskah.json` (satu cerita). Render juga memeriksanya sendiri dan berhenti bila ada yang masuk 3 cm ke atas.
-- Yang belum diperiksa: orang atau barang dengan perabot (meja, kulkas, dinding), rambut, jubah, dan hewan. Itu tetap dilihat dengan mata di lembar gambar.
+
+### Perabot, dinding, lantai, orang lain, dan kamera (`tembus-perabot.js`)
+- `node alat/periksa-perabot.js naskah.json [--gambar folder] [--json hasil.json] [--betulkan naskah-baru.json]` (±10 detik untuk ±45 potongan). GAGAL = wajib dibetulkan sebelum tayang; tanda `*` = cukup parah untuk menghentikan render; peringatan = lihat gambarnya.
+- Yang diperiksa tiap 0,1 detik: badan, kepala, tangan, kaki, rok, dan barang yang dipegang terhadap SEMUA benda di tempat itu; orang dengan orang dan hewan; barang `letak`; kaki melayang atau tenggelam; duduk/tidur tanpa alas; barang mengapung; kamera di dalam benda atau kepala; tokoh di lakon yang tidak kelihatan; muka yang tertutup atau terpotong (GAGAL bila ia sedang `bicara`); dan aturan kamera tokoh anak di atas.
+- Perabot dibaca langsung dari geometri adegan (`padat.js`). Tempat, kendaraan, atau barang baru langsung ikut diperiksa tanpa daftar. Supaya namanya jelas di laporan: simpan di `H` (mis. `H.sofa = grup`) atau isi `userData.nama`. Permukaan air: `userData.air = true` (selokan sudah dikenali lewat `H.arus`).
+- Yang memang boleh: duduk di sofa/kursi/tepi ranjang, rebah di kasur dan bantal, bersandar, memegang meja, naik motor/angkot, tangan masuk kulkas yang terbuka, `peluk`/`salim`/`ulur`. Barang yang sengaja di udara: `"melayang": true` pada `letak`-nya.
+- Sentuhan yang tidak kelihatan di gambar (tertutup badan sendiri, di luar bingkai) hanya peringatan. Ujung jari kaki yang masuk lantai saat melangkah juga peringatan: itu cacat gerak jalan, bukan salah naskah.
+- Untuk penulis otomatis: `const { periksaPerabot, terapkan, betulkan } = require('./mesin3d/film/periksa-perabot')`. `periksaPerabot(naskah)` -> `{ gagal, peringatan, saran }`; tiap temuan punya `potongan`, `kalimat`, `syuting` (urutan di kalimat itu), `detik`, `jenis`, `siapa`, `bagian`, `benda`, `cm`, `lama`, `terlihat`, `henti`, `pesan`. `betulkan(naskah)` menerapkan sarannya dan memeriksa ulang sampai bersih (paling banyak 3 putaran); syarat tayang `hasil.gagal.length === 0`.
+- Render penuh menjalankannya sendiri dan berhenti sebelum mulai bila ada temuan `henti` (menembus 3 cm lebih selama 0,6 detik ke atas, melayang, kamera di dalam benda, yang bicara tidak kelihatan, aturan kamera anak). `PERABOT_BOLEH=1` melewatinya, KECUALI aturan kamera anak.
+- `node mesin3d/film/uji-perabot.js [folder]` menguji pemeriksanya: 29 contoh buruk harus tertangkap semua, dan semua tempat duduk/rebah/bersila/berdiri dari tiap tempat untuk semua tokoh tidak boleh dituduh. Jalankan setiap kali menambah tempat atau perabot.
+- Yang belum diperiksa: jubah/kerudung dan rambut kuncir terhadap benda (jubah Adik tembus sandaran kursi), muka yang tertutup tulisan subtitle atau judul, dan benda yang bergerak sangat cepat di antara dua pemeriksaan (0,1 detik).
 
 ## Aturan kalimat (24 Des malam, temuan pemilik: "tiap adegan berganti tanpa kata penyambung, jadi bikin mikir")
 - Setiap kalimat yang pindah adegan, waktu, atau tersangka WAJIB dibuka atau disambung kata hubung yang menjelaskan hubungannya dengan kalimat sebelumnya: terus, habis itu, nah, padahal, soalnya, makanya, gara-gara itu, ternyata, sementara itu, akhirnya, tapi, eh.
@@ -127,11 +137,18 @@ Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang
 - Nada Bapak di `suara-rumah.js`: `gengsi`, `ngeles`, `jumawa`. Bunyi baru: `tepuk_tangan`, `kipas_muter`, `baut`, `gedubrak`.
 - Barang baru yang punya keadaan cukup menaruh fungsi `K.g.userData.hidup = (L, u, d) => {...}`; panggung memanggilnya tiap gambar.
 
+## Mencatat, mengaku, kertas dua muka (25 Des, `barang-cerita.js`, episode "Ibu Diam")
+- Barang: `buku_ibu` (papan catatan; dari depan hanya punggungnya yang kelihatan), `kertas_ibu` (muka 1 "IBU SARIAWAN", muka 2 daftar pengakuan; `balik: 0..1` atau `[0, 1, mulai, selesai]`), `lap_daster` (motif sama dengan daster Ibu).
+- Gerak: `catat` (berdiri atau `gerak: "duduk", sambil: "catat"`; `henti: 1` = berhenti menulis dan mengangkat muka), `tunjukkan` (mengangkat kertas; `mulai`, `balik`), `pegang_pipi` (sariawan, sakit gigi), `lap` (`sasaran: [x, y, z]`, `jauh` = lebar ayunan), `unjuk` (mengacungkan tangan, mengaku).
+- Jam: `berhenti: detik` = bandulnya diam sejak detik itu di potongan.
+- Dua orang berhadapan: `lihat` diarahkan ke titik di antara lawan bicara dan kamera, supaya yang tampak mukanya, bukan tengkuknya. Kamera untuk dua orang di ruang tamu z 2.2 ke atas; di z 1.4 sampai 1.9 dekat x = 0 kamera masuk ke TV.
+- Emosi `curiga` dari atas atau dari depan dekat terbaca sebagai mengedip; untuk tatapan dingin pakai `datar`.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah
