@@ -1200,3 +1200,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Sedang berjalan**: uji teks solo (run 51706914888) dan series (run 51706934620), memakai kunci Gemini Sorot Misteri. Hasilnya dinilai Claude sebelum dilaporkan.
 - **Keputusan pemilik (tidak mendesak)**: sakelar "Tambah cerita bila stok kurang", bawaan mati. Menurut simulasi 60 hari dengan stok 11: bila produksi sesekali gagal, series berhenti sesudah 5 kali kalau sakelar mati, dan tetap jalan (41% hari) kalau nyala. Saran: biarkan mati, tinjau saat stok mendekati 2.
 - **Koreksi pemilik**: "ternyata tombol reset gratis tak menambah waktu mingguan, reset mingguan berikutnya masih hari senin".
+
+## 25 Des 2026 09.12 WIB — Kaki tidak masuk lantai, pemeriksa tambahan, Ibu Diam pakai mesin terbaru
+- **Digabung ke cabang kerja** (`kerja/perabot` 7bba9f1): jari kaki dan tumit tidak lagi masuk lantai saat jalan, lari, jinjit, dan mendorong (dulu 3-9 cm); barang tidak lagi muncul sekejap di lantai; pemeriksa baru untuk jubah, kuncir, dan muka yang tertutup tulisan (semuanya peringatan).
+- **Kue Ibu dan Sandal**: naskah dengan gambar yang dibetulkan sudah siap, suara dan kalimat sama. Potongan yang berubah dilihat Claude, rapi. Belum dirender, menunggu keputusan pemilik: dirender ulang atau dibiarkan.
+- **Ibu Diam** (run 51704864903, belum mulai) dibatalkan Claude lalu diantre ulang sebagai run 51707416378 supaya memakai mesin yang sudah dibetulkan. 41 potongan dilihat, 0 tembus, 0 gagal.
+- **Kipas** (run 51704842186) masih memakai mesin sebelum perbaikan kaki; perbedaannya kecil dan gambarnya sudah dinilai bagus oleh pemilik.
+- **Berikutnya**: jubah menembus papan kursi tipis, jam dinding di film Karin, dan mengukur kecepatan render.
