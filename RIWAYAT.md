@@ -1161,7 +1161,7 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Ditahan selama seri tayang (topik sama di bank ide): `kotak-kue-kosong`, `thr-dititip`, `bukber-wacana`, `nawar-sampai-rugi`; lima lain di kolom `bentrokBank`.
   - **Keputusan pemilik yang diperlukan** (tidak mendesak, sebelum 5 Jan): hari Minggu tetap rekap atau diisi episode; baju Lebaran (Ibu berkerudung? Bapak berpeci? sekarang batik biasa); Nenek dan Kakek menginap dari H-8; pencerita baru kaleng dan toples; video minta maaf ditekan tayang manual sesudah tanggal Lebaran ditetapkan.
 
-## 25 Des 2026 08.35 WIB — Topik, series, dan musim digabung ke cabang kerja (BELUM ke `main`)
+## 25 Des 2026 08.27 WIB — Topik, series, dan musim digabung ke cabang kerja (BELUM ke `main`)
 - **Isi:** kalender musim (menurut tanggal TAYANG), ide keseharian Satir diisi ulang sendiri, antrean musiman tiga akun (musimnya lewat = kembali ke Menunggu dan dikabari sekali), penulis otomatis Sorot Misteri (solo 3-5 panggilan Gemini, series 3 bagian 6-9 panggilan), giliran series/solo dengan Porsi series 0/25/50/75/100 (bawaan 50), series baru tayang sesudah semua bagian jadi dan diterima, enam tempat baru Sorot Misteri (dapur gelap, kamar mandi, lorong kos, tangga, dalam mobil malam, kantor lembur).
 - **Diuji ulang di pohon gabungan:** banding2 3.054 langkah beda 0 (Satir harian sama), auto 59, series 36, gudang 34, penulis 29, layar 69, awal 15, lainnya lolos. Karangan dibaca (Kursi Nenek 1-3 dan 3 solo) dan 3 lembar gambar dilihat.
 - **BELUM:** tulisan Gemini sungguhan (risiko terbesar; uji teks saja sedang disiapkan), suara asli, KV asli. Jam dinding di latar belum cocok dengan jam di cerita (sedang dibetulkan).
