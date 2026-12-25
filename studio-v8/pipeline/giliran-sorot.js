@@ -29,8 +29,9 @@ async function siapkan(ops) {
   }
   const diketik = !!topik.judul, bank = diketik && topik.ideId ? T.labelId(topik.ideId) : null; let jenis = !diketik && setelan.giliran === 'series' ? 'series' : 'solo';
   const ideBaru = (j) => T.pilih({ jenis: j, setelan, tayang, benih, log, buat }), meta = (ide) => ({ ideId: ide.id, cerita: ide.tempat ? T.ringkas(ide) : null, musim: ide.musim || null });
+  let sisaWaktu;
   if (jenis === 'series') {
-    let r = null; try { r = await P.tulisSeries({ ide: await ideBaru('series'), tayang, buat, log }); } catch (e) { if (/HTTP (401|403|429)|kuota|quota|API key/i.test(e.message)) throw e; log('series batal: ' + e.message + ' -> menulis cerita solo'); jenis = 'solo'; }
+    let r = null; const t0 = Date.now(); try { r = await P.tulisSeries({ ide: await ideBaru('series'), tayang, buat, log }); } catch (e) { if (/HTTP (401|403|429)|kuota|quota|API key/i.test(e.message)) throw e; log('series batal: ' + e.message + ' -> menulis cerita solo'); jenis = 'solo'; sisaWaktu = Math.max(4 * 60e3, P.WAKTU.series + 3 * 60e3 - (Date.now() - t0)); /* series yang lama lalu gagal tidak boleh menahan antrean dua kali lipat */ }
     if (r) {
       const id = 's' + String(jobId).replace(/[^\w-]/g, '').slice(-40) + '-' + Math.random().toString(36).slice(2, 6), m = meta(r.ide); log(`series baru: tiga naskah jadi dengan ${r.panggilan} panggilan`);
       await ulangi(() => worker('POST', { id, job: jobId, nama: r.nama, ...m, bagian: r.bagian.map((b) => ({ ...b, model: r.model })) }), log, jeda); topik.seriId = id; topik.seriKe = 1;
@@ -38,7 +39,7 @@ async function siapkan(ops) {
     }
   }
   const ide = diketik ? (bank && bank.inti ? { ...bank } : T.dariJudul(topik.judul, topik.cerita)) : await ideBaru('solo'); if (!T.TOKOH.includes(ide.tokoh)) ide.tokoh = tokohDari(ide.inti);
-  const r = await P.tulisSolo({ ide, tayang, buat, log }); log(`cerita solo jadi dengan ${r.panggilan} panggilan`); return simpan({ ...r.bagian[0], ...meta(ide), model: r.model });
+  const r = await P.tulisSolo({ ide, tayang, buat, log, batasWaktu: sisaWaktu }); log(`cerita solo jadi dengan ${r.panggilan} panggilan`); return simpan({ ...r.bagian[0], ...meta(ide), model: r.model });
 }
 /** Topik ketikan pemilik: orang yang berucap ditebak dari kalimatnya, bawaannya ibu. */
 function tokohDari(t) { const o = require('./gambar-sorot').siapaDi(t).find((x) => x !== 'aku'); return o || 'ibu'; }

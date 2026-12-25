@@ -11,7 +11,7 @@ const T = require('./topik-sorot'), P = require('./penulis-sorot'), G = require(
 const AKAR = path.join(__dirname, '..');
 
 /** Sebab gagal yang aman dicetak: tanpa kutipan naskah. */
-const sebabUmum = (e) => { const m = String((e && e.message) || e), h = m.match(/HTTP (\d{3})/); return h ? 'Gemini HTTP ' + h[1] : /jatah/.test(m) ? 'jatah panggilan habis' : /belum memenuhi syarat/.test(m) ? 'naskah belum memenuhi syarat' : /ide/i.test(m) && /Tidak ada/.test(m) ? 'tidak ada ide yang cocok' : /rusak|terbaca|terbentuk|lengkap/.test(m) ? 'jawaban rusak' : /tidak menjawab|fetch|abort/i.test(m) ? 'Gemini tidak menjawab' : 'galat lain'; };
+const sebabUmum = (e) => { const m = String((e && e.message) || e), h = m.match(/HTTP (\d{3})/); return h ? 'Gemini HTTP ' + h[1] : /waktu (menulis|untuk Gemini) habis/.test(m) ? 'waktu habis, Gemini lambat' : /jatah/.test(m) ? 'jatah panggilan habis' : /belum memenuhi syarat/.test(m) ? 'naskah belum memenuhi syarat' : /ide/i.test(m) && /Tidak ada/.test(m) ? 'tidak ada ide yang cocok' : /rusak|terbaca|terbentuk|lengkap/.test(m) ? 'jawaban rusak' : /tidak menjawab|fetch|abort/i.test(m) ? 'Gemini tidak menjawab' : 'galat lain'; };
 
 async function satu(jenis, set, ke, ops) {
   const dir = path.join(ops.keluaran, `${jenis}-${ke}`); fs.mkdirSync(dir, { recursive: true }); const t0 = Date.now(), catatan = [], panggilan = [], minta = [], http = {}, dtk = () => Math.round((Date.now() - t0) / 1000);

@@ -12,4 +12,5 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node jam-cerita.js` : jam dinding di gambar ikut jam yang disebut cerita.
 - `node gambar-sorot.js` : pemilih gambar Sorot Misteri (pembuka memperlihatkan orangnya, layar ponsel pesan atau telepon).
 - `node mutu-cerita.js` : mutu cerita yang dihitung kode (tanaman dibalik, kalimat pengisi, bagian series yang mengulang).
+- `node waktu-gemini.js` : batas waktu menulis saat server Gemini lambat, dengan jam tiruan; juga memastikan pemakai lain (tanpa tenggat) tidak berubah.
 - `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.
