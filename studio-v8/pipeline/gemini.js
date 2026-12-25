@@ -115,6 +115,7 @@ function pesanRamah(e) {
 const SIBUK = new Map(), waktuHabis = () => Object.assign(new Error('waktu untuk Gemini habis, server terlalu lambat atau ramai'), { waktuHabis: true });
 /** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search) } */
 /** Server Google kadang penuh (503) di semua model sekaligus: tunggu lalu coba satu putaran lagi (maks 2 putaran tambahan).
+ *  opsi.anggaran = { sisa, perModel, pakai: {} }: jatah PERMINTAAN ke server untuk satu video (dihitung per model, dipakai bersama semua panggilannya). Habis = galat, bukan menunggu. Tanpa anggaran perilakunya seperti biasa.
  *  opsi.tenggat (Date.now() + ms): batas waktu keseluruhan. Model yang baru saja penuh atau tidak menjawab dilewati 10 menit, dan tidak ada tunggu yang melewati tenggat. Tanpa tenggat perilakunya seperti biasa. */
 async function buatTeks(prompt, opsi = {}) {
   for (let putaran = 0; ; putaran++) {
@@ -134,20 +135,23 @@ async function buatTeks1(prompt, opsi = {}) {
   // model yang kuotanya sudah habis (429) dilewati selama proses ini berjalan, supaya tidak menunggu sia-sia
   const sisa = models.filter((m) => !HABIS.has(m)); if (sisa.length) models = sisa;
   if (opsi.tenggat) { const luang = models.filter((m) => !(SIBUK.get(m) > Date.now())); if (luang.length) models = luang; }
+  const J = opsi.anggaran, sisaModel = (m) => !J || (J.pakai[m] || 0) < J.perModel; if (J) models = models.filter(sisaModel);
   for (const m of models) {
+    if (J) { if (J.sisa <= 0) break; J.sisa--; J.pakai[m] = (J.pakai[m] || 0) + 1; }
     const batas = Math.min(opsi.batasMs || 150000, opsi.tenggat ? Math.floor((opsi.tenggat - Date.now()) / 1000) * 1000 : Infinity); if (batas < 8000) throw galat && galat.status !== 429 ? galat : waktuHabis();
     const body = { contents: [{ role: 'user', parts: [{ text: prompt }] }], generationConfig: { temperature: opsi.suhu ?? 0.9, maxOutputTokens: opsi.maks || 8192 } };
     if (opsi.sistem) body.systemInstruction = { parts: [{ text: opsi.sistem }] };
     if (opsi.json) { body.generationConfig.responseMimeType = 'application/json'; if (opsi.skema) body.generationConfig.responseSchema = opsi.skema; }
     if (opsi.cari) body.tools = [{ google_search: {} }];
     try {
-      const j = await panggil(m, body, 'teks', opsi.cari || (opsi.tenggat && m !== models[models.length - 1]) ? 1 : 2, batas);
+      const j = await panggil(m, body, 'teks', opsi.cari || J || (opsi.tenggat && m !== models[models.length - 1]) ? 1 : 2, batas);
       const c = j.candidates && j.candidates[0];
       const teks = ((c && c.content && c.content.parts) || []).map((p) => p.text || '').join('').trim();
       if (!teks) throw new Error(`teks ${m}: jawaban kosong (${(c && c.finishReason) || 'tanpa alasan'})`);
       return { teks, model: m, json: opsi.json ? bacaJson(teks) : undefined };
     } catch (e) { galat = e; console.warn('[gemini]', e.message); if (/HTTP 429|exceeded your current quota/i.test(e.message || '') && /pro/.test(m)) HABIS.add(m); if (opsi.tenggat && /HTTP (429|500|503|504)|tidak menjawab/.test(e.message || '')) SIBUK.set(m, Date.now() + 600000); }
   }
+  if (J && (J.sisa <= 0 || !models.some(sisaModel))) throw Object.assign(new Error('jatah permintaan untuk satu cerita habis' + (galat ? ` (terakhir: ${String(galat.message).slice(0, 80).replace(/HTTP (\d+)/, 'kode $1')})` : '')), { jatahHabis: true });
   throw galat || new Error('Semua model teks gagal');
 }
 
