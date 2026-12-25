@@ -5,6 +5,7 @@
  *   waktuKira(naskah)        -> { kata, kalimat, durasi } untuk menyusun film tanpa suara
  *   gerak(film, jejak)       -> [masalah] gambar yang diam: letak dan pose sama lebih dari dua kalimat, kalimat tanpa kejadian, ukuran gambar tidak berganti
  *   penutup(teks)            -> jenis kalimat menggantung ("besok", "ulang", "yaudah", ...)
+ *   angkaUcap(teks)          -> jumlah uang yang disebut kalimat, untuk dicocokkan dengan angka di layar
  *   tulisan(naskah, ops)     -> { wajib, mutu } kalimat, durasi, penutup, larangan isi
  *   semua(naskah, ops)       -> { wajib, mutu, ringan, durasi, film } gabungan dengan pemeriksa naskah dan gambar
  * wajib = tidak boleh jadi video; mutu = diperbaiki dulu, kalau tetap ada videonya ditahan untuk ditonton; ringan = catatan.
@@ -45,6 +46,20 @@ function periksaPenutup(teks, lalu = []) {
   return m;
 }
 
+// ---------------------------------------------------------------- angka yang diucapkan
+const SATUAN = { nol: 0, satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5, enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10, sebelas: 11, seratus: 100, setengah: 0.5 };
+/** jumlah uang yang disebut kalimat: "seratus lima puluh ribu" -> [150000]; tanpa ribu atau juta = bukan uang */
+function angkaUcap(teks) {
+  const o = []; let ratus = 0, kini = 0, ada = false; const habis = () => { ratus = kini = 0; ada = false; };
+  for (const w of kecil(teks).replace(/,/g, ' , ').split(/\s+/)) {
+    if (SATUAN[w] != null) { if (w === 'seratus') ratus = 100; else kini += SATUAN[w]; ada = true; } else if (w === 'belas' && ada) kini += 10; else if (w === 'puluh' && ada) kini *= 10; else if (w === 'ratus' && ada) { ratus = kini * 100; kini = 0; }
+    else if (/^ribu(nya|an)?$/.test(w) && ada) { o.push((ratus + kini) * 1e3); habis(); } else if (/^juta(nya|an)?$/.test(w) && ada) { o.push((ratus + kini) * 1e6); habis(); } else if (w === 'seribu') { o.push(1e3); habis(); } else if (w === 'sejuta') { o.push(1e6); habis(); } else habis();
+  }
+  return o;
+}
+/** angka uang di layar harus sama (selisih paling banyak 15%) dengan yang diucapkan di kalimat itu */
+function angkaBeda(k) { const u = angkaUcap(k.teks), dekat = (v) => u.some((x) => Math.abs(v - x) <= x * 0.15), e = k.kejadian || [], a = e.filter((x) => x.apa === 'angka' && x.satuan === 'rp').map((x) => x.ke), h = e.filter((x) => x.apa === 'hp' && x.layar === 'belanja').map((x) => x.harga); return u.length && ((a.length && !a.some(dekat)) || (h.length && !h.some(dekat))) ? [...a, ...h].pop() : 0; }
+
 // ---------------------------------------------------------------- tulisan
 const SAMBUNG = /^(jadi|terus|tapi|karena|soalnya|padahal|biar|supaya|pas|begitu|sampai|sampe|habis|sesudah|setelah|akhirnya|eh|tahu-tahu|tiba-tiba|baru|sementara|lalu|dan|untung|sayangnya|ternyata|malah|kalau|waktu|sambil|makanya|ujung-ujungnya|di (sana|dalam|jalan|rumah|kasir|kamar|dapur|kantor|toko)|besok(nya)?|paginya|siangnya|sorenya|malamnya|malam|pagi|siang|sore|lusa|hari|minggu|bulan|tahun|lama-lama|nggak lama|pulangnya|\S+ (menit|jam|hari|minggu|bulan|detik) (kemudian|berikutnya|lagi)|setengah jam|seharian|semalaman|dari)(?![a-z])/i;
 const KAKU = /(?<![a-z])(tersebut|merupakan|adalah|ialah|yakni|namun|sehingga|hendak|telah|para|sang|ketika|kemudian melakukan|melakukan|terdapat|berada|sangatlah|pun)(?![a-z])/i;
@@ -61,6 +76,7 @@ function tulisan(naskah, ops = {}) {
     if (i && i < T.length - 1 && (ks[i].tempat !== ks[i - 1].tempat || (ks[i].waktu && ks[i].waktu !== ks[i - 1].waktu && ks[i].celah > 0.6)) && !SAMBUNG.test(t)) mutu.push(`kalimat ${i + 1} pindah tempat atau waktu tanpa kata sambung: awali dengan misalnya jadi, terus, sampai rumah, besoknya`);
   });
   if (kata(T[0]).length > 11) mutu.push(`kalimat pertama ${kata(T[0]).length} kata, paling banyak 11`); if (!/(?<![a-z])kamu(?![a-z])/i.test(T.slice(0, 2).join(' '))) mutu.push('dua kalimat pertama harus langsung tentang "kamu"'); if (/(?<![a-z])(aku|saya|gue|gua|anda|lo|lu)(?![a-z])/i.test(T.join(' '))) mutu.push('orangnya selalu "kamu", bukan aku, saya, atau anda');
+  ks.forEach((k, i) => { const v = angkaBeda(k); if (v) mutu.push(`kalimat ${i + 1}: angka di layar (Rp${v.toLocaleString('id-ID')}) tidak sama dengan yang diucapkan`); });
   if (naskah.loop !== false) mutu.push(...periksaPenutup(T[T.length - 1], ops.penutupLalu)); const J = String(naskah.judul || '').replace(/\s*\|.*$/, ''); if (kata(J).length < 2 || kata(J).length > 6) mutu.push(`judul "${J}" harus dua sampai enam kata`); if ((naskah.hook || {}).sorot && !kecil(naskah.hook.teks).includes(kecil(naskah.hook.sorot))) mutu.push('kata yang disorot tidak ada di judul');
   const diam = ks.filter((k) => k.diam).length; if (diam !== 1) mutu.push(diam ? 'puncak (diam) hanya boleh satu kalimat' : 'belum ada puncak: tandai satu kalimat dengan diam'); return { wajib, mutu, durasi: d, kata: n };
 }
@@ -83,4 +99,4 @@ function semua(naskah, ops = {}) {
   const CS = require('./cerita-satir'), P = require('./cerita-potong'), rusak = P.masalah(naskah), t = tulisan(naskah, ops); if (rusak.length) return { ...t, wajib: [...t.wajib, ...rusak], ringan: [], film: null };
   const film = CS.susun(naskah, waktuKira(naskah), { id: 'periksa' }), g = require('./cerita-gambar').periksaGambar(film); return { ...t, wajib: [...t.wajib, ...g.wajib], mutu: [...t.mutu, ...gerak(film, g.jejak)], ringan: g.ringan, film };
 }
-module.exports = { LAJU, SASARAN, suku, waktuKira, perkiraan, penutup, periksaPenutup, tulisan, perubahan, gerak, semua, larangan, SAMBUNG };
+module.exports = { LAJU, SASARAN, suku, waktuKira, perkiraan, penutup, periksaPenutup, angkaUcap, tulisan, perubahan, gerak, semua, larangan, SAMBUNG };
