@@ -115,6 +115,6 @@ export const tembus = () => periksa(pose);
 /** seluruh cerita, tiap `langkah` detik: ['82 mm potongan 6: bapak tunjuk, tangan kiri -> kepala adik (detik 10.7)', ...] */
 export function periksaCerita(langkah = 0.1) { const H = {}; S.syuting.forEach((s, i) => { for (let t = s.mulai + 0.01; t < s.selesai - 0.01; t += langkah) { gambar(t, { hanyaPose: true }); for (const x of periksa(pose)) { const k = `potongan ${i + 1}: ${x.siapa} ${x.gerak}, ${x.apa} -> ${x.bagian} ${x.ke}`; if (!H[k] || H[k][0] < x.mm) H[k] = [x.mm, t]; } } }); return Object.entries(H).sort((a, b) => b[1][0] - a[1][0]).map(([k, [m, t]]) => `${m} mm ${k} (detik ${t.toFixed(1)})`); }
 export const matikanTahan = (v) => { tanpaTahan = v; };
-export const dalam = () => ({ ren, T, ruang });
+export const dalam = () => ({ ren, T, ruang, cam, S, kunciOrang });
 export const NAMA = { gerak: Object.keys(GERAK), emosi: Object.keys(EMOSI), tokoh: Object.keys(KELUARGA), hewan: ['kucing', 'ayam'], pencerita: ['kulkas', ...PENCERITA], barang: NAMA_BARANG, tempat: Object.keys(TEMPAT).filter((k) => typeof TEMPAT[k] === 'function' && /^[a-z]/.test(k) && k !== 'tetap'), baju: Object.fromEntries(Object.entries(KOSTUM).map(([k, v]) => [k, Object.keys(v)])) };
 export { kain, alat };
