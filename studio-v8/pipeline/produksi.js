@@ -72,7 +72,7 @@ async function main() {
         await tahap('naskah', 5, 'Memakai naskah satir cerita yang sudah jadi'); const n = JSON.parse(fs.readFileSync(require('./isi').jalur(setelan.naskahFile || prof.naskahBawaan), 'utf8')); require('./cerita-satir').periksa(n); hasil = { naskah: n, catatan: [], versiPrompt: 'satir-cerita', model: {}, sensitif: false };
       } else if (setelan.naskahFile && prof.renderer === '3d') {
         const fNas = require('./isi').jalur(setelan.naskahFile); if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
-        await tahap('naskah', 5, 'Memakai naskah 3D yang sudah jadi'); hasil = { naskah: JSON.parse(fs.readFileSync(fNas, 'utf8')), catatan: [], versiPrompt: 'manual', model: {}, sensitif: false };
+        await tahap('naskah', 5, 'Memakai naskah 3D yang sudah jadi'); hasil = { naskah: JSON.parse(fs.readFileSync(fNas, 'utf8')), catatan: [], versiPrompt: 'manual', model: {}, sensitif: false }; if (hasil.naskah.ideId && !topik.ideId) topik.ideId = hasil.naskah.ideId; // cerita stok ikut tercatat terpakai, supaya penulis otomatis tidak membuatnya lagi
       } else if (setelan.naskahFile && prof.pendongeng) {
         // naskah manual dari pemilik (berkas teks di repo), tanpa Gemini teks
         const fNas = require('./isi').jalur(setelan.naskahFile);
