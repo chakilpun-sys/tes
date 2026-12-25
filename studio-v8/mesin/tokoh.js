@@ -437,16 +437,16 @@
     const kejut = st.kejut ? Math.exp(-6 * st.kejut) * Math.sin(st.kejut * 30) * 12 : 0;
     // kedip berkala
     const r = M.acak(seed); const per = 2.6 + r() * 1.8; let ph = (t + r() * per) % per; if (ph < 0) ph += per;
-    const kedip = ph < 0.12 ? Math.sin((ph / 0.12) * Math.PI) : 0;
+    const kedip = st.merem ? 1 : ph < 0.12 ? Math.sin((ph / 0.12) * Math.PI) : 0;
     ctx.save();
     ctx.translate(0, -lompat - Math.abs(kejut));
-    G.bayangan(ctx, 0, lompat + Math.abs(kejut), 150, 0.2);
+    if (!st.kaki) G.bayangan(ctx, 0, lompat + Math.abs(kejut), 150, 0.2);
     ctx.rotate(goyang);
     const shrug = lerp(poseL.bahu || 0, pose.bahu || 0, kp);
     const h = clamp(st.hadap || 0, -1, 1);
     // rambut belakang / hijab
     gambarRambut(ctx, tk, tk.k.kepala, h, 'belakang');
-    gambarKaki(ctx, tk, st);
+    if (st.kaki) st.kaki(ctx, tk); else gambarKaki(ctx, tk, st); /* kaki sendiri: duduk atau tertutup selimut (mesin/cerita-umum.js) */
     gambarBadan(ctx, tk, st, shrug, napas);
     // leher
     if (tk.k.kepala !== 'hijab') G.isiRR(ctx, -30, -500, 60, 50, 20, W.gelap(tk.kulit, 0.1));
@@ -466,8 +466,8 @@
     if (gerak === 2) { tr[0] += Math.sin(t * 12) * 34; }
     if (pose.ayun || st.jalan) { const f = st.faseJalan || 0; tr = [16 + Math.sin(f) * 40, 222]; tl = [16 - Math.sin(f) * 40, 222]; }
     const pr = gambarLengan(ctx, tk, 1, sh, tr, st, pose);
-    gambarLengan(ctx, tk, -1, sh, tl, st, pose);
-    gambarPegangan(ctx, st.pegang || pose.benda, pr, st);
+    const pl = gambarLengan(ctx, tk, -1, sh, tl, st, pose);
+    if (st.tangan) st.tangan(ctx, pr, pl); else gambarPegangan(ctx, st.pegang || pose.benda, pr, st);
     ctx.restore();
   };
 
