@@ -118,7 +118,7 @@ function jamUcap(teks) {
   const f = (x) => String((x + 24) % 24).padStart(2, '0') + '.00'; return { saat: 'jam', apa: 'jam', dari: f(j - 2), ke: f(j) };
 }
 function dariKata(kalimat, i) {
-  const k = kalimat[i], t = k.tempat, W = TU[t], s = kecil(k.teks), ws = kata(k.teks), o = [], B = barangDi(k.teks), di = letak('', t), kapan = (r) => { const x = ws.find((w) => r.test(kecil(w))); return x ? { saat: polos(x) } : {}; };
+  const k = kalimat[i], t = k.tempat, W = TU[t], s = kecil(k.teks), ws = kata(k.teks), o = [], B = barangDi(k.teks).filter((x) => x.benda !== 'kursi' || t === 'toko'), di = letak('', t), kapan = (r) => { const x = ws.find((w) => r.test(kecil(w))); return x ? { saat: polos(x) } : {}; };
   const wadah = Object.keys(W.wadah || {}).find((w) => s.includes(w)); if (wadah && /buka|intip|cek/.test(s)) o.push({ ...kapan(new RegExp(wadah)), apa: 'buka', apa_yang: wadah }); else if (wadah && /tutup/.test(s)) o.push({ ...kapan(/tutup/), apa: 'tutup', apa_yang: wadah });
   if (W.duduk && /duduk|sofa|nonton/.test(s)) o.push({ ...kapan(/duduk|sofa|nonton/), apa: 'sikap', jadi: 'duduk' }); else if (W.rebah && /tidur|merem/.test(s)) o.push({ ...kapan(/tidur|merem/), apa: 'sikap', jadi: 'tidur' }); else if (W.rebah && /rebah/.test(s)) o.push({ ...kapan(/rebah/), apa: 'sikap', jadi: 'rebah' }); else if (W.rebah && /bangun|kebangun/.test(s)) o.push({ ...kapan(/bangun/), apa: 'sikap', jadi: 'bangun' });
   const jm = jamUcap(k.teks); if (jm && i) o.push(jm);
