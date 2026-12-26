@@ -27,6 +27,6 @@ if (process.env.GG_ANAK) {
   r = await coba({ profil: '3d', repo: P }); ok('Karin, tidak pernah diganti: seperti dulu', isi(r, 'LAMA'), r.log.slice(-600));
   r = await coba({ profil: 'satir', repo: U }); ok('Satir di gudang lama: seperti dulu', isi(r, 'LAMA'), r.log.slice(-600));
   r = await coba({ profil: '3d', repo: P, ganti: true, hilang: true }); ok('berkas penggantinya hilang dari gudang: tetap tayang memakai berkas menurut nama', isi(r, 'LAMA'), r.log.slice(-600));
-  if (PL) for (const [n, o] of [['Worker lama, pipeline baru', { worker: path.join(PL, 'worker/worker.js') }], ['Worker baru, pipeline lama', { akar: PL }]]) { r = await coba({ profil: '3d', repo: P, ganti: true, ...o }); ok(`${n}: tetap tayang (gambarnya masih yang lama, seperti di 8.22.1)`, isi(r, 'LAMA'), r.log.slice(-600)); r = await coba({ profil: 'satir', repo: U, ...o }); ok(`${n}: Satir seperti dulu`, isi(r, 'LAMA'), r.log.slice(-600)); }
+  if (PL) for (const [n, o] of [['Worker lama, pipeline baru', { worker: path.join(PL, 'worker/worker.js') }], ['Worker baru, pipeline lama', { akar: PL }]]) { r = await coba({ profil: '3d', repo: P, ganti: true, ...o }); ok(`${n}: tetap tayang (gambarnya masih yang lama, seperti di 8.22.1)`, r.b.ganti === 1 && isi(r, 'LAMA'), r.log.slice(-600)); r = await coba({ profil: 'satir', repo: U, ...o }); ok(`${n}: Satir seperti dulu`, isi(r, 'LAMA'), r.log.slice(-600)); }
   selesai();
 })();

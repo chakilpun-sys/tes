@@ -1007,7 +1007,7 @@ async function api(req, env, ctx, url) {
     if (!v) return json({ boleh: true }); // video uji (tak ada di KV)
     if (v.status === 'terposting' || (v.klaimWorkflow && v.klaimWorkflow !== String(run))) return json({ boleh: false, alasan: v.status === 'terposting' ? 'sudah terposting' : 'sudah diklaim workflow lain' });
     if (!v.klaimWorkflow) { v.klaimWorkflow = String(run); await simpanVideo(env, v); }
-    const a = v.aset || {}; return json({ boleh: true, aset: { mp4: (a.mp4 || {}).id, json: (a.json || {}).id } }); // berkas yang ditonton di studio, bukan yang namanya <id>.mp4: gambarnya mungkin sudah diganti (jenis rapikan)
+    const a = v.aset || {}; return json({ boleh: true, ...(profilDari(v) !== 'satir' ? { aset: { mp4: (a.mp4 || {}).id, json: (a.json || {}).id } } : {}) }); // berkas yang ditonton di studio, bukan yang namanya <id>.mp4: gambarnya mungkin sudah diganti (jenis rapikan, tidak berlaku untuk Satir)
   }
   if (p === '/api/lapor' && m === 'POST') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); ctx.waitUntil(pasangWebhook(env, url.origin).catch(() => {})); const hl = await terimaLapor(env, await req.json()); return json({ ok: true, ...(hl || {}) }); }
   if (p === '/api/seri-sorot') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); if (m === 'POST') { const h = await simpanSeri(env, await req.json().catch(() => ({}))); return json(h, h.galat ? 400 : 200); } const d = await kvGet(env, 'seriSorot:' + url.searchParams.get('id')); return d ? json(d) : json({ galat: 'series tidak ditemukan' }, 404); } // naskah series: disimpan dan diambil pipeline

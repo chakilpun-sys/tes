@@ -58,6 +58,30 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 - **Tiap bulan**: cek tanggal kedaluwarsa `GH_TOKEN`; buka studio → Setelan → pastikan versi & sambungan hijau.
 - **Kuota GitHub Actions** (bila repo privat): 2.000 menit/bulan, satu video ±3 menit.
 
+## Memasang dan mundur
+
+### Memasang versi baru
+- **Lewat PR ke `main`**, bukan push langsung: tombol Revert di bawah hanya ada di halaman PR.
+- **Jam teraman: 10.05–14.00 WIB, menit 05 sampai 50, saat Antrean → Proses kosong.** Produksi pagi dan susulannya sudah lewat, dan masih ada 5 jam lebih untuk mundur sebelum jam 19.00. Hindari 04.00–09.10 (produksi) dan 19.00–00.10 (posting dan ulangannya). Tidak ada yang perlu dimatikan dulu.
+- Yang berganti tidak bersamaan: pipeline langsung (mulai produksi berikutnya), layar paling lama 1 menit, Worker ±3 menit. Semua campurannya sudah diuji, tetapi jangan menyimpan Setelan di menit-menit itu, dan muat ulang studio yang masih terbuka di HP.
+- **Tanda berhasil:** angka "Studio v…" paling bawah di Setelan naik. Tetap angka lama sesudah 10 menit: Cloudflare → Worker `studio-v8` → Deployments, lihat pemasangannya gagal atau tidak. Malamnya pastikan 19.00 dan 21.00 tayang.
+- Yang menjalankan workflow Produksi dari halaman Actions (mode `gambar`, sampai satu jam): pakai jam 10.05–14.00 juga. Ia ikut antre dengan produksi harian, jadi jangan dimulai antara 02.00 dan 06.30.
+- Penguji: `gladi-pindah.mjs`, `gladi-campur.js`, `gladi-layar.js`, `gladi-beban.mjs`, `gladi-mundur.mjs` di `uji-worker/` (caranya di `uji-worker/BACA.md`).
+
+### Mundur ke versi sebelumnya (bisa dari HP)
+Data yang sudah tersimpan aman dibaca 8.22.1; tidak ada yang perlu dihapus. Yang perlu ditahan hanya video yang bentuknya belum dikenal versi lama.
+1. **Tahan dulu** di studio: di "Siap tayang" tekan ✋ Tahan pada (a) video bertanggal 📆, (b) bagian cerita bersambung yang bertanda "menunggu bagian lain", (c) 🎭 Satir cerita. Tidak ada yang begitu: lewati. Tanpa langkah ini versi lama menayangkan video bertanggal di hari yang salah.
+2. **Matikan 🤖 Autopilot Pojok Bersuara** kalau menyala: versi lama membuat video benda, bukan cerita Karin.
+3. Di jam yang sama teramannya dengan memasang, buka github.com di peramban HP → repo `tes` → Pull requests → Closed → PR pemasangannya → **Revert** → Create pull request → Merge.
+4. Tunggu ±3 menit, lalu lihat "Studio v…" di Setelan sudah kembali ke angka lama.
+
+Sesudah mundur: jangan menjalankan workflow Produksi mode `gambar` dari `main` (workflow lama tidak mengenalnya dan malah membuat video Satir biasa), dan video yang gambarnya sudah diganti (`gambar-ulang.js`) akan tayang dengan gambar lamanya.
+
+**Darurat, tidak sempat lewat GitHub:** Cloudflare → Worker `studio-v8` → Deployments → pilih pemasangan sebelumnya → Rollback. Hanya Worker yang mundur; Worker lama dengan pipeline dan layar baru sudah diuji jalan. Bertahan sampai ada perubahan berikutnya di `main`, jadi tetap lanjutkan dengan langkah 3.
+
+### Memasang lagi sesudah mundur
+Menggabung cabang yang sama **tidak** mengembalikan apa-apa ("Already up to date"), karena GitHub menganggapnya sudah pernah masuk. Buka PR Revert tadi → **Revert** lagi → Merge. Besok jam 03.00 Worker menyamakan lagi daftar video dengan catatannya (tanggal dan nomor episode yang tidak dikenal versi lama), sesudah itu baru lepas ✋ Tahan-nya.
+
 ## Untuk programmer
 
 - Mesin gambar: `mesin/` (inti, tokoh, latar, benda, adegan) — deterministik, jalan di Node (`@napi-rs/canvas`) dan browser.
