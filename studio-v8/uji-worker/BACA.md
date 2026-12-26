@@ -26,4 +26,12 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.
 - `node panduan.mjs` : tiap tombol dan pesan yang dikutip di PANDUAN.md masih ada di kode, tidak ada alamat, email, atau nama kunci di sana. Dengan `LAMA=<folder studio-v8 versi terpasang>`: yang belum terpasang harus bertanda 🔜.
 - `node darurat-antre.mjs` : produksi yang lama diam: antre di belakang film, laporannya tidak sampai, atau benar-benar mati. Memakai `mesin.mjs` (antrean GitHub tiruan: satu berjalan, sisanya menunggu, yang antre tidak melapor).
+- **Gladi pemasangan** (sebelum cabang kerja digabung ke `main`; pembandingnya versi terpasang: `lama.mjs`, atau `LAMA=<folder studio-v8 versi terpasang>` untuk yang menjalankan pipeline dan layarnya):
+  - `node gladi-pindah.mjs` : data berbentuk versi terpasang, Worker diganti di 66 saat berbeda, termasuk saat produksi atau posting berjalan; malam-malamnya harus sama persis dengan tidak dipasangi (±1 menit).
+  - `LAMA=… node gladi-campur.js` : `produksi.js` dan `posting.js` kedua versi dengan Worker kedua versi, bolak-balik (±2 menit; `HANYA=Sorot` = sebagian). `LAMA=… node gladi-layar.js [folder gambar]` : layar versi lain di Chrome ukuran HP.
+  - `[SIMPAN=folder] node gladi-beban.mjs 3` : CPU, KV, permintaan keluar, dan ukuran Worker dibanding batas gratis Cloudflare, dengan isi KV 6 bulan (±6 menit, di latar belakang). CPU-nya milik mesin uji: yang berarti perbandingannya.
+  - `node gladi-mundur.mjs` : kembali ke versi terpasang sesudah beberapa hari, lalu maju lagi.
+  - Bahan bersamanya `gladi.mjs`. `mesin.mjs` dengan `queueMax: false` = antrean GitHub versi lama.
+- `node ganti-gambar.js` : video yang gambarnya diganti (mode `gambar`) harus tayang dengan gambar barunya; `posting.js` sungguhan dengan gudang tiruan. `LAMA=…` = sekalian campuran versi.
+- `node berita-sama.mjs` : pemilih berita Satir, 60 kumpulan berita acak, hasilnya harus sama persis dengan `lama.mjs`. Kalau pemilihannya memang sengaja diubah, penguji ini ikut diperbarui.
 - `node simulasi-45.mjs` : tiga akun bersamaan, 25 Des 2026 sampai 13 Feb 2027, enam rencana dengan dan tanpa gangguan (±40 detik). `node simulasi-45.mjs B rinci` = sebab tiap hari kosong. Angkanya perkiraan: panjang produksi dan peluang gagal adalah anggapan di awal berkas. Menguji Worker lain: `WORKER=/jalur/worker.js`.
