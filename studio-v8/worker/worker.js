@@ -876,8 +876,9 @@ const KUNCI_TUAS = { hook: 'hook', panjang: 'targetKata', porsi: 'porsiKeseharia
  *  z         seberapa jauh beda harus melampaui naik turun biasa (3,1 = kira-kira 1 dari 1.000 kalau cuma kebetulan; harus setinggi itu karena diuji berulang tiap minggu)
  *  beda      beda terkecil yang layak dikejar (8%)
  * Jam tayang diuji selang-seling empat minggu (coba, biasa, biasa, coba), jadi kanal yang sedang tumbuh atau turun tidak ikut terhitung sebagai pengaruh jam.
+ *  jamZ      2: dengan 1,65 minggu yang kebetulan ramai membuat jam salah dipindah 11% dari kanal tiruan dalam setengah tahun; dengan 2 menjadi 7%
  */
-const BUKTI = { umur: 7, jendela: 90, tonton: 100, kelompok: 10, z: 3.1, beda: 0.08, cek: 6, maksCoba: 42, rehatTurun: 56, rehatPakai: 28, jamTunggu: 56, jamDasar: 14, jamCek: 10, jamZ: 1.65, jamBeda: 0.25, jamRehat: 112, jamAwal: 17, jamAkhir: 22, meledak: 4 };
+const BUKTI = { umur: 7, jendela: 90, tonton: 100, kelompok: 10, z: 3.1, beda: 0.08, cek: 6, maksCoba: 42, rehatTurun: 56, rehatPakai: 28, jamTunggu: 56, jamDasar: 14, jamCek: 10, jamZ: 2, jamBeda: 0.25, jamRehat: 112, jamAwal: 17, jamAkhir: 22, meledak: 4 };
 const POLA_JAM = [1, 0, 0, 1]; // 1 = minggu mencoba, 0 = minggu pembanding
 const tengahDari = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; };
 /** Jenis pembuka dari kalimat pertama naskah Satir. Nama yang sama dipakai pipeline/hook.js. */
