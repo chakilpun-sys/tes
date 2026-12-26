@@ -281,7 +281,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
   let panggilan = 0; const tenggat = Date.now() + (alat.batasMenit || BATAS_MENIT) * 60000, model = C.model || (C.model = {}), catatan = [], catat = (m) => { catatan.push(m); };
   const batal = (m) => { simpan(); return new Error(`Naskah keluarga dibatalkan: ${m}`); };
   const minta = async (nama, prompt, opsi) => { if (panggilan >= MAKS_PANGGILAN) throw batal(`sudah ${panggilan} panggilan AI dan belum rapi (tahap ${nama}). Coba lagi nanti, bagian yang sudah jadi tersimpan.`); panggilan++;
-    for (let c = 0; ; c++) try { const r = await buat(prompt, { json: true, maks: 16384, tenggat, ...opsi }); model[nama] = r.model; return r.json; }
+    for (let c = 0; ; c++) try { const r = await buat(prompt, { json: true, maks: 24576, tenggat, ...opsi }); model[nama] = r.model; return r.json; }
     catch (e) { /* server ramai (bukan kuota): semua model menolak sekaligus, biasanya reda dalam semenit; ditunggu paling banyak tiga kali */ if (!e.waktuHabis && RAMAI.test(e.message || '') && !KUOTA.test(e.message || '') && c < 3 && Date.now() + 90000 < tenggat) { log(`server AI ramai (tahap ${nama}), ditunggu sebentar lalu dicoba lagi`); await new Promise((r) => setTimeout(r, alat.tunggu ?? 40000 * (c + 1))); continue; }
       /* kuota habis atau server tetap ramai: berhenti; jawaban yang tidak terbaca dianggap kosong */ if (e.waktuHabis || RAMAI.test(e.message || '') || KUOTA.test(e.message || '') || /HTTP \d|API.?key|fetch/i.test(e.message || '')) { simpan(); throw Object.assign(new Error(`${require('./gemini').pesanRamah(e)} (tahap ${nama}; bagian yang sudah jadi tersimpan) [${String(e.message).slice(0, 120)}]`), { server: true }); } log(`tahap ${nama}: ${rapi(e.message, 120)}`); return null; } };
   /** jawaban yang rusak diminta sekali lagi */
@@ -305,7 +305,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
     }
     kal = C.sunting.kal; let M = periksaNaskah(kal, info);
     const betulkan = async (M0, maks, sebab) => { for (let z = 0; (sebab === 'juri' ? M0 : menahan(M0)).length && z < maks; z++) {
-      log(`memperbaiki teks (${sebab}): ${ringkas(M0, 160)}`); const j = await minta('perbaikan', mintaPerbaiki(ide, kr, kal, M0.slice(0, 16)), { suhu: 0.5, maks: 8192 }), baru = terapkanPerbaikan(kal, j, kr), M2 = periksaNaskah(baru, info);
+      log(`memperbaiki teks (${sebab}): ${ringkas(M0, 160)}`); const j = await minta('perbaikan', mintaPerbaiki(ide, kr, kal, M0.slice(0, 16)), { suhu: 0.5, maks: 16384 }), baru = terapkanPerbaikan(kal, j, kr), M2 = periksaNaskah(baru, info);
       if (sebab === 'juri' ? bobot(M2) <= Math.max(2, bobot(M)) && JSON.stringify(baru) !== JSON.stringify(kal) : bobot(M2) < bobot(M)) { kal = baru; M = M2; C.sunting.kal = kal; simpan(); } else catat(`perbaikan teks (${sebab}) tidak lebih baik, diabaikan`); M0 = M; if (sebab === 'juri') return; } };
     await betulkan(M, 2, 'pemeriksa'); M.filter((m) => !menahan([m]).length).forEach((m) => catat(`alur (ringan), ${m.no >= 0 ? `kalimat ${m.no + 1}: ` : ''}${m.m}`)); M = menahan(M);
     if (M.length) { const s = ringkas(M, 400); if (C.tulisUlang) { ulang(['sunting', 'draf', 'juri', 'gambar', 'tulisUlang', 'kritik']); throw batal(`masih cacat sesudah ditulis ulang: ${s}`); } log(`draf ini tidak bisa dirapikan, ditulis ulang: ${ringkas(M, 160)}`); C.tulisUlang = 1; C.kritik = s; ulang(['sunting', 'draf', 'juri']); simpan(); continue; }
@@ -330,7 +330,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
   if (!C.gambar) { log('memilih gambar tiap kalimat…'); C.gambar = await mintaSah('sutradara', mintaGambar(ide, kr, kal), { suhu: 0.7 }, (j) => { const G = bakuGambar(j, kal.length), ada = G.filter((x) => x.length).length; if (ada < kal.length) catat(`sutradara mengisi ${ada} dari ${kal.length} kalimat`); return ada >= kal.length * 0.7 ? G : null; }); simpan(); }
   bahan.gambar = C.gambar; let r = A.rakit(bahan);
   const betulkanGambar = async (M, maks, sebab) => { for (let z = 0; M.length && z < maks; z++) {
-    log(`memperbaiki gambar (${sebab}): ${ringkas(M, 160)}`); const j = await minta('perbaikanGambar', mintaPerbaikiGambar(ide, kr, kal, r.gambar, M), { suhu: 0.4, maks: 8192 }), G2 = bakuGambar(j, kal.length).map((x, i) => (x.length ? x : r.gambar[i])), r2 = A.rakit({ ...bahan, gambar: G2 });
+    log(`memperbaiki gambar (${sebab}): ${ringkas(M, 160)}`); const j = await minta('perbaikanGambar', mintaPerbaikiGambar(ide, kr, kal, r.gambar, M), { suhu: 0.4, maks: 16384 }), G2 = bakuGambar(j, kal.length).map((x, i) => (x.length ? x : r.gambar[i])), r2 = A.rakit({ ...bahan, gambar: G2 });
     if (sebab === 'mata kedua' ? !r2.masalah.length : r2.masalah.length < r.masalah.length) { r = r2; C.gambar = r.gambar; simpan(); if (sebab === 'mata kedua') return true; } else catat(`perbaikan gambar (${sebab}) tidak lebih baik, diabaikan`); M = r.masalah; } return false; };
   await betulkanGambar(r.masalah, 2, 'pemeriksa');
   if (r.masalah.length) { ulang(['gambar']); throw batal(`gambarnya masih cacat: ${ringkas(r.masalah, 400)}`); }
@@ -340,7 +340,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
 
   // 7. mata kedua: AI menyebut apa yang dia lihat di tiap potongan tanpa diberi tahu kalimatnya, lalu dicocokkan kode
   if (alat.mata !== false && !C.mata) {
-    const MT = require('./mata-keluarga'), lihat = async (n) => MT.lihat({ naskah: r.naskah, kal, gambar: r.gambar, info, minta: (prompt, gambar) => minta('mata', prompt, { suhu: 0.1, maks: 8192, gambar }), lembar: typeof alat.mata === 'function' ? alat.mata : undefined, berkas: alat.berkas, log, hanya: n });
+    const MT = require('./mata-keluarga'), lihat = async (n) => MT.lihat({ naskah: r.naskah, kal, gambar: r.gambar, info, minta: (prompt, gambar) => minta('mata', prompt, { suhu: 0.1, maks: 24576 /* jatah berpikir model ikut dihitung di sini; terpotong = jawabannya rusak */, gambar }), lembar: typeof alat.mata === 'function' ? alat.mata : undefined, berkas: alat.berkas, log, hanya: n });
     let h = null; try { h = await lihat(); } catch (e) { if (!e.server && !e.lembar) throw e; log(`mata kedua dilewati: ${rapi(e.message, 160)}`); catat('mata kedua dilewati (server ramai), gambarnya hanya diperiksa kode'); }
     if (h && h.beda.length) { log(`mata kedua: ${h.beda.length} kalimat tidak terbaca dari gambarnya: ${ringkas(h.beda, 200)}`);
       const lama = r; if (await betulkanGambar(h.beda.slice(0, 12), 1, 'mata kedua')) { r = await periksaMesin(bahan, r, log, alat.render); try { const h2 = await lihat(h.beda.map((x) => x.no)); if (h2.beda.length <= h.beda.length) h = h2; else r = lama; } catch (e) { if (!e.server && !e.lembar) throw e; catat('lihat ulang dilewati (server ramai)'); } C.gambar = r.gambar; }
