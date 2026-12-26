@@ -31,6 +31,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 - Video bisa diberi hari tayang lewat “📆 Tanggal”.
 - Video 🎭 Satir cerita bisa ikut tayang di Setengah Sadar, sesudah kamu terima.
 - Kalau semua tempat gagal, judul pesannya sekarang “❌ Gagal tayang di …”.
+- Topik ikut musim (hujan, Ramadan, akhir tahun), dihitung dari hari tayangnya. Yang musimnya sudah lewat tidak tayang sendiri.
 - Tiga video boleh dibuat bersamaan, dulu dua.
 - Di Sorot Misteri dan Pojok Bersuara, sakelar Akun aktif berganti nama jadi “Posting harian”.
 
