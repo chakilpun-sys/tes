@@ -1350,3 +1350,10 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Kue Ibu dan Sandal dirender ulang gambarnya saja** (izin pemilik). Alat baru `pipeline/gambar-ulang.js`, workflow Produksi mode `gambar`: suara lama disalin utuh (sidik suara harus sama), waktu kata dari storyboard lama, video diganti di id yang sama. Tanpa jatah suara. Naskah yang dibetulkan masuk `main` repo privat (ce9948f). Kedua lembar gambar dilihat Claude: tembus 0, perabot 0 gagal.
 - Kue Ibu: run 51855464572 berjalan. Sandal menyusul sesudah produksi Satir 06.00, setelan `{"gambarUlang":{"id":"v2612241939j6q","naskahFile":"contoh/film-sandal.json","arsipRun":51586675006}}` (arsip Actions habis 31 Des).
 - Cara kembali: berkas lama `<id>.mp4` tetap di gudang; `ganti` lewat rencana `stok/rapikan-*.json`.
+
+## 26 Des 2026 11.26 WIB — Kue Ibu versi betul jadi, Satir 06.00 lancar, dua cerita Karin baru
+- Pekerjaan berhenti lagi karena batas sesi (pulih 09.40, dilanjutkan 11.25).
+- **Kue Ibu** (run 51855464572): suara sama persis dengan video lama, 88 dtk, sudah menggantikan yang lama di daftar. Bingkai 0:12 dan 0:35 dilihat Claude dari video jadi: tangan dan sapu tidak menembus. Render 3.055 dtk (jauh lebih lama dari Kipas), sedang diselidiki pembantu perabot.
+- **Sandal**: run 51896445878 berjalan.
+- **Satir 06.00** (run 51861144426, `v2612260603mgb`, konser BTS di GBK): 28,9 dtk, singkron lolos (63/72 kata), tidak ada kata terpotong, sambungan "Soalnya," kembali ke awal wajar, pertanyaan untuk komentar ada.
+- **Kebun Permen dan Remot Hilang** disunting ulang (pembantu kipas) dan digabung (9143a6c): tembus 0, perabot 0 gagal; uji-film 601 gambar 0 gagal, uji-perabot 34 contoh buruk 0 lolos, uji-keluarga 34. Lembar gambar dilihat Claude. Kebun Permen antre produksi sesudah Sandal (1 jatah suara Karin), Remot menyusul. Empat cerita stok lain sedang disunting.
