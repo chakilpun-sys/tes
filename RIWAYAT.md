@@ -1338,3 +1338,22 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Uji di pohon gabungan**: 24 berkas uji, seri-tanggal 41, kejar 23, wadah 29, panduan 232, penulis-satir 24, satir-umum 10, penulis-sorot 36; banding2 beda 0 (sebelum penulis Satir, yang tidak menyentuh Worker); Satir harian sama persis dengan `main`. Layar belum diulang sesudah seri bertanggal di pohon ini (pembantu: 127 lolos).
 - **Berikutnya**: tahap 3 Satir cerita (jadwal, bawaan mati), gladi bersih pemasangan v8.23.0, belajar mingguan, penulis Karin.
 - **Perlu pemilik**: 16 karangan Satir cerita tayang dulu sebelum tulisan mesin? (saran ya); kapan seri bertanggal dinyalakan (saran awal Februari).
+
+## 26 Des 2026 04.58 WIB — Keputusan pemilik
+- **16 karangan tangan Satir cerita tayang dulu**, baru sesudah itu tulisan mesin. Disetujui.
+- **Lima episode Karin** (Telinga, Kakek, Kipas, Ibu Diam, Pahlawan Beres): "bagus semua, alurnya kuat, bagus buat awalan". Harapannya penulis otomatis bisa sebagus itu, jadi kelimanya dipakai sebagai patokan mutu penulis Karin. Syarat lima episode untuk mulai tayang (rencana sekitar 1 Jan 20.00) terpenuhi dari sisi mutu; tombol Terima di bot belum dipastikan.
+- **Kerudung dan peci** diserahkan ke Claude, asal tidak menghambat yang sudah jadi. Diputuskan: dipakai hanya pada momennya (hari Lebaran, silaturahmi, berangkat tarawih, video minta maaf). Ibu dan Nenek berkerudung, Bapak dan Kakek berpeci. Sehari-hari di rumah tetap seperti biasa, jadi episode yang sudah jadi dan wajah tokoh tidak berubah.
+- **Uji pohon gabungan** 04.48: layar 127, awal 15, simulasi 48, banding2 beda 0.
+
+## 26 Des 2026 05.11 WIB — Daftar Menunggu Karin dibereskan (izin pemilik)
+- **Kipas versi lama** (`v26122508155dq`) keluar dari daftar, berkasnya tetap di gudang privat (run 51855052511). Sisa 7: Telinga, Kakek, Pahlawan, Ibu Diam, Kipas betul `v26122508521m6`, Kue Ibu `v2612242140664`, Sandal `v2612241939j6q`.
+- **Kue Ibu dan Sandal dirender ulang gambarnya saja** (izin pemilik). Alat baru `pipeline/gambar-ulang.js`, workflow Produksi mode `gambar`: suara lama disalin utuh (sidik suara harus sama), waktu kata dari storyboard lama, video diganti di id yang sama. Tanpa jatah suara. Naskah yang dibetulkan masuk `main` repo privat (ce9948f). Kedua lembar gambar dilihat Claude: tembus 0, perabot 0 gagal.
+- Kue Ibu: run 51855464572 berjalan. Sandal menyusul sesudah produksi Satir 06.00, setelan `{"gambarUlang":{"id":"v2612241939j6q","naskahFile":"contoh/film-sandal.json","arsipRun":51586675006}}` (arsip Actions habis 31 Des).
+- Cara kembali: berkas lama `<id>.mp4` tetap di gudang; `ganti` lewat rencana `stok/rapikan-*.json`.
+
+## 26 Des 2026 11.26 WIB — Kue Ibu versi betul jadi, Satir 06.00 lancar, dua cerita Karin baru
+- Pekerjaan berhenti lagi karena batas sesi (pulih 09.40, dilanjutkan 11.25).
+- **Kue Ibu** (run 51855464572): suara sama persis dengan video lama, 88 dtk, sudah menggantikan yang lama di daftar. Bingkai 0:12 dan 0:35 dilihat Claude dari video jadi: tangan dan sapu tidak menembus. Render 3.055 dtk (jauh lebih lama dari Kipas), sedang diselidiki pembantu perabot.
+- **Sandal**: run 51896445878 berjalan.
+- **Satir 06.00** (run 51861144426, `v2612260603mgb`, konser BTS di GBK): 28,9 dtk, singkron lolos (63/72 kata), tidak ada kata terpotong, sambungan "Soalnya," kembali ke awal wajar, pertanyaan untuk komentar ada.
+- **Kebun Permen dan Remot Hilang** disunting ulang (pembantu kipas) dan digabung (9143a6c): tembus 0, perabot 0 gagal; uji-film 601 gambar 0 gagal, uji-perabot 34 contoh buruk 0 lolos, uji-keluarga 34. Lembar gambar dilihat Claude. Kebun Permen antre produksi sesudah Sandal (1 jatah suara Karin), Remot menyusul. Empat cerita stok lain sedang disunting.
