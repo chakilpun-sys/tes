@@ -3,7 +3,7 @@
  * Penulis cerita Keluarga Karin (Pojok Bersuara, mesin film): ide -> kerangka -> dua draf -> penyunting -> juri -> sutradara -> mesin 3D -> mata kedua -> naskah film yang sah.
  * Tiap kalimat membawa isian "lihat" (siapa berbuat apa dengan benda apa); kejadiannya dipilih dari daftar yang memang bisa digambar (kejadian-keluarga.js).
  * Juri dikalibrasi dengan patokan bagus dan buruk (juri-keluarga.js); sesudah gambarnya jadi, AI yang tidak diberi tahu kalimatnya menyebut apa yang dia lihat (mata-keluarga.js).
- * Panggilan teks: 7 bila lancar, paling banyak MAKS_PANGGILAN, semuanya dalam BATAS_MENIT. Hasil tiap tahap disimpan di .cache/keluarga-<job>.json, jadi percobaan ulang
+ * Panggilan AI: 6 bila lancar, paling banyak MAKS_PANGGILAN, semuanya dalam BATAS_MENIT. Hasil tiap tahap disimpan di .cache/keluarga-<job>.json, jadi percobaan ulang
  * pekerjaan yang sama melanjutkan dari tahap terakhir. Pemeriksa (periksa-keluarga.js) dan perakit (rakit-keluarga.js) berjalan tanpa kuota.
  * Naskah yang cacat, yang tidak lolos juri, atau yang gambarnya tidak cocok DIBATALKAN dengan pesan jelas, tidak pernah diloloskan. Petunjuk: BACA-PENULIS-KELUARGA.md
  */
