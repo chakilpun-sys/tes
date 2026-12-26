@@ -1399,3 +1399,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Tab Buat disusun begitu sesudah v8.23.0 terpasang; pilihan yang penulisnya belum lolos ditandai "belum siap". Satu baris keadaan stok di atas tiap tab.
 - **Alur ide manual DISETUJUI** ("oke"): tulis ide -> mesin menulis dan memeriksa naskah -> naskah dibaca pemilik di bot/studio (Buat video / Ubah / Batal) -> render -> Menunggu -> Terima. Ide manual selalu menunggu Terima walau autopilot menyala (sekarang Satir masih bisa menerima sendiri: diubah). Edisi khusus boleh diberi tanggal. Berita Satir punya tombol "Langsung buat". Karin dan Cerita Satir sesudah penulisnya lolos.
 - **Loop di TikTok ada jeda sedikit** saat mengulang; di Telegram dan chat mulus (laporan pemilik). YouTube dan Facebook belum dicek.
+
+**26 Des ±17.30 WIB: hemat jatah Claude sampai pemasangan**
+- Jatah mingguan Claude 88% (sesi 57%), reset Senin 28 Des 12.00 WIB (dari pemilik). Semua pembantu dihentikan; yang disimpan dulu untuk pemasangan v8.23.0, 27 Des 10.06. Sampai Senin 12.00: jangan menyalakan pembantu, jadwal 21.37 dan 06.37 hanya pemeriksaan singkat.
+- Belum selesai dan BELUM diperiksa: penulis cerita Satir versi baru (`kerja/penulis`, commit simpan sementara), kecepatan render (`kerja/perabot`, commit simpan sementara). Dilanjutkan sesudah reset.
+- Diet Berdua dan Kok Sepi selesai dan digabung (0c03244), dilihat sendiri. Stok Karin 15: 9 sudah jadi video, 6 tinggal direkam (Beli Garam, Denda, Diet, Kok Sepi, Panggil Hujan, Kamar Bocor). Loop TikTok dibiarkan (keputusan pemilik).
+- Usul urutan tayang Karin: Kipas, Telinga, Garam, Kamar Bocor, Kakek, Kue Ibu, Kebun Permen, Ibu Diam, Pahlawan, Denda, Diet Berdua, Sandal, Kok Sepi, Remot, Panggil Hujan.
