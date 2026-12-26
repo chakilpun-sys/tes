@@ -4,7 +4,7 @@
 // LAMA=<folder studio-v8 versi terpasang> [HANYA=Sorot] node uji-worker/gladi-campur.js   (±2 menit; tanpa LAMA diambil sendiri dari origin/main)
 const fs = require('fs'), path = require('path'), os = require('os'), cp = require('child_process'), http = require('http'), AKAR = path.join(__dirname, '..');
 if (process.env.GLADI_ANAK) { // posting.js versi mana pun: gudang, YouTube, Facebook, dan Telegram tiruan; permintaan ke Worker diteruskan apa adanya
-  const asli = globalThis.fetch, W = process.env.WORKER_URL, g = require(path.join(process.cwd(), 'pipeline', 'gudang')), T = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-')), M = JSON.parse(process.env.GLADI_ANAK);
+  const asli = globalThis.fetch, W = process.env.WORKER_URL, g = require(path.join(process.cwd(), 'pipeline', 'gudang')), T = fs.mkdtempSync(path.join(os.tmpdir(), 'gc-')), M = JSON.parse(process.env.GLADI_ANAK); process.on('exit', () => fs.rmSync(T, { recursive: true, force: true }));
   g.ambil = async (n) => { const f = path.join(T, path.basename(n)); fs.writeFileSync(f, /json$/.test(n) ? JSON.stringify({ judul: 'Judul', caption: 'C', tagar: ['a'], ...M }) : 'video'); return f; };
   globalThis.fetch = async (u, o = {}) => { u = String(u.url || u); if (u.startsWith(W)) return asli(u, o); if (/uploadType/.test(u)) { console.log('UNGGAH ' + (o.headers || {}).authorization); return new Response('', { headers: { location: 'https://unggah' } }); } if (/unggah$/.test(u)) return Response.json({ id: 'YTYTYTYTYT1' }); if (/graph\.facebook/.test(u)) return Response.json({ id: 'F1', video_id: 'F1', upload_url: 'https://unggah', success: true, status: { video_status: 'ready' } }); return Response.json({ ok: true, result: {} }); };
   return;

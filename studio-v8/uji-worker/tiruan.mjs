@@ -1,7 +1,7 @@
 // Dunia tiruan untuk uji keadaan darurat (darurat-*.mjs): waktu bisa dimajukan, GitHub/Telegram/YouTube/KV bisa dibuat rusak, operasi dihitung.
 // Tanpa jaringan dan tanpa kuota. Menguji Worker versi lain: WORKER=/jalur/worker.js node darurat-posting.mjs
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
-const D = path.dirname(fileURLToPath(import.meta.url)), T = fs.mkdtempSync(path.join(os.tmpdir(), 'tiruan-')), termuat = new Map(); export const BARU = process.env.BARU || path.join(D, '../worker/worker.js');
+const D = path.dirname(fileURLToPath(import.meta.url)), T = fs.mkdtempSync(path.join(os.tmpdir(), 'tiruan-')), termuat = new Map(); process.on('exit', () => fs.rmSync(T, { recursive: true, force: true })); export const BARU = process.env.BARU || path.join(D, '../worker/worker.js');
 /** Worker dari berkas mana pun, dimuat sekali. */
 export const muat = async (f) => { if (!termuat.has(f)) { const g = path.join(T, `worker${termuat.size}.mjs`); fs.writeFileSync(g, fs.readFileSync(f, 'utf8')); termuat.set(f, (await import(pathToFileURL(g))).default); } return termuat.get(f); };
 const W0 = await muat(process.env.WORKER || BARU);
