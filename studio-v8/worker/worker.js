@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.22.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.23.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 

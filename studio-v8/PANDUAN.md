@@ -4,10 +4,10 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 **Cara membaca:**
 - Tulisan di antara “tanda petik” adalah tombol atau pesan yang benar-benar muncul di layar. Tanda … berarti isinya berganti-ganti.
-- 🔜 = baru ada sesudah versi baru dipasang. Cara tahu versimu: studio → “Setelan”, lihat tulisan “Studio v…” paling bawah. Kalau tertulis 8.22.1 atau lebih kecil, bagian bertanda 🔜 belum berlaku.
+- Panduan ini untuk Studio v8.23.0 ke atas. Cara tahu versimu: studio → “Setelan”, lihat tulisan “Studio v…” paling bawah. Tanda 🔜 (sekarang tidak ada) dipakai untuk hal yang baru ada sesudah versi berikutnya dipasang.
 - Hal yang butuh kunci atau kode ada di [PERAWATAN.md](PERAWATAN.md).
 
-**Isi:** [Yang baru](#yang-berubah-di-versi-baru-) · [Gambaran](#gambaran-satu-hari) · [Tiap hari](#tiap-hari-5-menit) · [Tiap minggu](#tiap-senin-10-menit) · [Autopilot](#autopilot-menyalakan-dan-mematikan) · [Arti pesan bot](#arti-pesan-bot) · [Kalau ada masalah](#kalau-ada-masalah) · [Tanggal tayang dan Lebaran](#tanggal-tayang-dan-seri-lebaran-) · [Tanggal penting](#tanggal-penting) · [Memanggil Claude](#kapan-memanggil-claude)
+**Isi:** [Yang baru](#yang-berubah-di-v8230) · [Gambaran](#gambaran-satu-hari) · [Tiap hari](#tiap-hari-5-menit) · [Tiap minggu](#tiap-senin-10-menit) · [Autopilot](#autopilot-menyalakan-dan-mematikan) · [Arti pesan bot](#arti-pesan-bot) · [Kalau ada masalah](#kalau-ada-masalah) · [Tanggal tayang dan Lebaran](#tanggal-tayang-dan-seri-lebaran) · [Tanggal penting](#tanggal-penting) · [Memanggil Claude](#kapan-memanggil-claude)
 
 ---
 
@@ -21,7 +21,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 ---
 
-## Yang berubah di versi baru 🔜
+## Yang berubah di v8.23.0
 
 **Tetap sama:** Setengah Sadar dibuat 06.00 dan tayang 19.00, Sorot Misteri tayang 21.00. Setelan dan stokmu tidak berubah. Tidak ada autopilot yang menyala sendiri.
 
@@ -57,8 +57,8 @@ Tiga akun, masing-masing punya jam sendiri. Ini jam bawaan; bisa kamu ganti di �
 - Satu akun menayangkan satu video per hari, diambil dari “Siap tayang” paling atas.
 - Video yang dibuat hari ini biasanya tayang di hari lain. Jadi selalu ada tabungan.
 - Akun yang sakelarnya belum dinyalakan tidak membuat dan tidak menayangkan apa pun.
-- 🔜 Video bertanda 🎭 Satir cerita ikut tayang di Setengah Sadar, bergiliran dengan Satir biasa. Video ini selalu menunggu kamu terima dulu, dan belum punya tombol 🔁. Perbaikannya ditulis di chat Claude.
-- 🔜 “🎭 Satir cerita, Rabu dan Sabtu” (Setelan → Jadwal, bawaan mati): dua pagi seminggu video paginya diganti Satir cerita, tidak ditambah. Kalau kamu belum menerimanya, malam itu tetap tayang Satir biasa.
+- Video bertanda 🎭 Satir cerita ikut tayang di Setengah Sadar, bergiliran dengan Satir biasa. Video ini selalu menunggu kamu terima dulu, dan belum punya tombol 🔁. Perbaikannya ditulis di chat Claude.
+- “🎭 Satir cerita, Rabu dan Sabtu” (Setelan → Jadwal, bawaan mati): dua pagi seminggu video paginya diganti Satir cerita, tidak ditambah. Kalau kamu belum menerimanya, malam itu tetap tayang Satir biasa.
 
 **Isi studio:** menu bawah ada “Buat”, “Antrean”, dan “Setelan”. Di “Antrean” ada empat bagian: “Proses” (sedang dibuat), “Menunggu” (butuh keputusanmu), “Siap tayang” (tinggal menunggu giliran), “Terposting” (sudah tayang).
 
@@ -82,9 +82,9 @@ Buka Telegram. Untuk tiap video baru, tonton sampai habis.
 
 Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
 
-🔜 Sesudah “👎 Jelek (hapus)” (atau 🗑 di studio) kamu ditanya “Apa yang paling kurang?”. Tekan satu: “📖 Cerita”, “🖼 Gambar”, “🔊 Suara”, atau “Lewati”. Videonya sudah terhapus lebih dulu, jadi tidak menjawab juga tidak apa-apa. Jawabanmu dicatat supaya kelihatan apa yang paling sering kurang.
+Sesudah “👎 Jelek (hapus)” (atau 🗑 di studio) kamu ditanya “Apa yang paling kurang?”. Tekan satu: “📖 Cerita”, “🖼 Gambar”, “🔊 Suara”, atau “Lewati”. Videonya sudah terhapus lebih dulu, jadi tidak menjawab juga tidak apa-apa. Jawabanmu dicatat supaya kelihatan apa yang paling sering kurang.
 
-🔜 Di studio, tiap video baru punya baris 📝 kecil: berapa yang baik, apa yang perlu dicek (tulisan kuning “cek:”), dan berapa yang “belum dinilai”. Ketuk barisnya untuk melihat rinciannya. Pertanyaannya beda tiap akun: Setengah Sadar soal lucu dan pertanyaan penutup, Sorot Misteri soal seram dan petunjuk cerita, Pojok Bersuara soal peran tokoh dan akhir cerita. Ini hanya bantuan sebelum kamu menonton. Nilainya dari mesin, jadi bisa salah, dan tidak pernah menahan atau meloloskan video.
+Di studio, tiap video baru punya baris 📝 kecil: berapa yang baik, apa yang perlu dicek (tulisan kuning “cek:”), dan berapa yang “belum dinilai”. Ketuk barisnya untuk melihat rinciannya. Pertanyaannya beda tiap akun: Setengah Sadar soal lucu dan pertanyaan penutup, Sorot Misteri soal seram dan petunjuk cerita, Pojok Bersuara soal peran tokoh dan akhir cerita. Ini hanya bantuan sebelum kamu menonton. Nilainya dari mesin, jadi bisa salah, dan tidak pernah menahan atau meloloskan video.
 
 ### Malam, sesudah jam 19.15
 Bot mengirim “📤 Tayang di …” untuk setiap akun, beserta videonya. Pesannya menyebut akun TikTok yang harus dipakai. Untuk TikTok:
@@ -108,7 +108,7 @@ Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap aku
 4. **Sambungan.** Buka “Antrean” → “Terposting” di ketiga akun. Kalau muncul “⚠️ Belum bisa membaca angka terbaru dari YouTube” berhari-hari, izinnya mungkin putus. Tulisan “Terhubung ✅” di “Setelan” bukan jaminan, karena tetap muncul walau izinnya sudah dicabut Google.
 5. **Belajar dari penonton.** “Antrean” → “Terposting”, tekan “🔥 Paling ramai” dan “🏃 Paling cepat ditinggal”. Catat topik yang ramai, pakai lagi idenya.
 
-🔜 Tiap Senin jam 09.00 bot juga memberi tahu kalau ada bagian cerita bersambung yang tertahan.
+Tiap Senin jam 09.00 bot juga memberi tahu kalau ada bagian cerita bersambung yang tertahan.
 
 **Tiap awal bulan:** periksa kapan kunci GitHub habis, lihat [Tanggal penting](#tanggal-penting).
 
@@ -126,10 +126,10 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 
 ### Sorot Misteri dan Pojok Bersuara
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
-- 🔜 “Posting harian” (di versi lama tertulis Akun aktif): menayangkan satu video tiap hari.
+- “Posting harian” (dulu bernama Akun aktif): menayangkan satu video tiap hari.
 - “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”.
-- 🔜 “Kejar stok”: kalau stok masih di bawah “Target stok”, dibuat satu video tambahan, 4 jam sesudah jam membuat video. Paling banyak sekali sehari, dan tidak jalan kalau kuota Gemini habis. Bawaannya menyala, tapi hanya bekerja selama “🤖 Autopilot” menyala.
-- 🔜 “Posting harian” dan “🤖 Autopilot” berdiri sendiri. Kalau “Posting harian” mati dan “🤖 Autopilot” menyala, akun itu menabung video sampai “Target stok” tanpa menayangkannya. Di versi lama autopilot baru jalan kalau akunnya aktif.
+- “Kejar stok”: kalau stok masih di bawah “Target stok”, dibuat satu video tambahan, 4 jam sesudah jam membuat video. Paling banyak sekali sehari, dan tidak jalan kalau kuota Gemini habis. Bawaannya menyala, tapi hanya bekerja selama “🤖 Autopilot” menyala.
+- “Posting harian” dan “🤖 Autopilot” berdiri sendiri. Kalau “Posting harian” mati dan “🤖 Autopilot” menyala, akun itu menabung video sampai “Target stok” tanpa menayangkannya.
 
 **Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
 
@@ -137,18 +137,18 @@ Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
 
 ### Mau berhenti dulu
 - **Berhenti membuat, stok tetap tayang:** matikan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
-- 🔜 **Berhenti menayangkan, stok tetap dibuat:** matikan “Posting harian” saja.
+- **Berhenti menayangkan, stok tetap dibuat:** matikan “Posting harian” saja.
 - **Berhenti total satu akun:** matikan “Posting harian” dan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
 - **Satu video saja:** tekan “✋ Tahan” pada video itu.
 
 Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
 
-### Cerita bersambung Sorot Misteri 🔜
+### Cerita bersambung Sorot Misteri
 “Porsi series (cerita bersambung 3 bagian)” mengatur seberapa sering cerita tiga bagian. Series baru tayang sesudah ketiga bagiannya jadi dan diterima, tiga malam berturut-turut. Tanda “⏳ menunggu bagian lain” berarti bagian itu sedang menunggu temannya. Biarkan saja.
 
 Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala menjaga cadangan itu.
 
-### Belajar mingguan 🔜
+### Belajar mingguan
 Mesin melihat sendiri video mana yang lebih betah ditonton, lalu mengubah **paling banyak satu hal per minggu**. Bawaannya mati, dan sakelarnya sendiri-sendiri tiap akun.
 
 **Menyalakan:** pilih akunnya → “Setelan” → “🧠 Belajar mingguan” → nyalakan “Belajar dari angka penonton”. Langsung berlaku, tidak perlu “💾 Simpan setelan”. Untuk Setengah Sadar, tunggu dulu hasil 3 Januari.
@@ -185,11 +185,11 @@ Tokoh, gambar, suara, batas isi, dan jumlah video per hari tidak pernah disentuh
 | “🛟 Antrean kosong, memakai cadangan:” | Stok habis, tapi autopilot menemukan video yang menunggu dan layak. Malam ini aman, isi stoknya. |
 | “🤖 Produksi pagi tadi terhenti, disusul sekarang” | Tadi pagi gagal mulai, sekarang dicoba lagi. |
 | “⚠️ Pembuatan video berhenti tanpa kabar” | Satu video batal dibuat. Jadwal berikutnya tetap jalan. |
-| 🔜 “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
-| 🔜 “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
-| 🔜 “🧠 Belajar mingguan” | Laporan tiap Senin, antara jam 10.00 dan 13.00, hanya kalau sakelarnya menyala. “tidak ada yang diubah” artinya buktinya belum cukup. “sudah dikembalikan” artinya percobaannya turun atau tidak jelas lebih baik. |
-| 🔜 “Angka YouTube belum bisa dibaca, jadi minggu ini tidak ada yang diubah.” | Dicoba lagi Senin depan. Kalau dua minggu berturut-turut, baca [Izin YouTube putus](#izin-youtube-putus). |
-| 🔜 “membuat episode seri nomor …” | Satu episode seri Lebaran sedang dibuat. Hari tayangnya tertulis di pesannya. |
+| “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
+| “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
+| “🧠 Belajar mingguan” | Laporan tiap Senin, antara jam 10.00 dan 13.00, hanya kalau sakelarnya menyala. “tidak ada yang diubah” artinya buktinya belum cukup. “sudah dikembalikan” artinya percobaannya turun atau tidak jelas lebih baik. |
+| “Angka YouTube belum bisa dibaca, jadi minggu ini tidak ada yang diubah.” | Dicoba lagi Senin depan. Kalau dua minggu berturut-turut, baca [Izin YouTube putus](#izin-youtube-putus). |
+| “membuat episode seri nomor …” | Satu episode seri Lebaran sedang dibuat. Hari tayangnya tertulis di pesannya. |
 
 ### Butuh kamu
 | Pesan | Yang dilakukan |
@@ -199,22 +199,22 @@ Tokoh, gambar, suara, batas isi, dan jumlah video per hari tidak pernah disentuh
 | “⚠️ Topik sensitif: periksa dulu sebelum diterima” | Tonton dengan teliti. Ragu sedikit saja, hapus. |
 | “tapi antrean kosong” atau “tapi antreannya kosong” | Malam ini tidak ada yang tayang. Baca [Stok menipis](#stok-menipis). |
 | “❌ Posting gagal” | Baca [Gagal tayang](#gagal-tayang). |
-| 🔜 “❌ Gagal tayang di …” | Sama. |
+| “❌ Gagal tayang di …” | Sama. |
 | “produksi gagal” | Baca [Video tidak datang](#video-tidak-datang). |
 | “🛑 Autopilot: kuota Gemini habis” | Baca [Kuota habis](#kuota-habis). |
 | “stok cerita tinggal …” | Cerita tulisan tangan Sorot Misteri hampir habis. Sesudah habis, mesin menulis sendiri. Tonton video-video pertamanya lebih teliti. |
 | “⚠️ Gudang privat tidak bisa dipakai” | Kunci gudang habis. Baca [Kunci GitHub](#kunci-github-habis). |
 | “❌ Cron: …” | Muncul sekali: abaikan. Berulang tiap jam: baca [Bot diam seharian](#bot-diam-seharian). |
-| “⚠️ Perlu dibetulkan hari ini” | Datang jam 09.00, hanya kalau ada yang rusak. Kerjakan sebelum malam. Isinya bisa izin YouTube putus atau kunci hampir habis. 🔜 Tiap Senin juga cerita bersambung yang tertahan. |
+| “⚠️ Perlu dibetulkan hari ini” | Datang jam 09.00, hanya kalau ada yang rusak. Kerjakan sebelum malam. Isinya bisa izin YouTube putus atau kunci hampir habis. Tiap Senin juga cerita bersambung yang tertahan. |
 | “⚠️ Posting berhenti tanpa kabar” | **Buka YouTube dan Facebook dulu.** Belum ada: “Antrean” → “Terposting” → “↻ Coba lagi”. Sudah ada: biarkan. |
 | “⚠️ Tayang sebagian” | Tayang di salah satu saja. Jangan diposting ulang. |
-| 🔜 “🗓️ Tidak diposting karena waktunya sudah lewat” | Cerita musiman (Lebaran, hujan, akhir tahun) kelewat musimnya. Hapus, atau setujui lagi kalau tetap mau. |
-| 🔜 “perlu kamu tonton dulu. Terima = series dilanjutkan.” | Satu bagian cerita bersambung diragukan mesin. Tonton, lalu terima atau hapus. Menghapus satu bagian berarti seluruh series batal. |
-| 🔜 “Series … tertahan karena bagian … gagal diposting.” | Buka “Terposting”, tekan “↻ Coba lagi” pada bagian itu. |
-| 🔜 “daftar seri bertanggal tidak terbaca” | Serinya tetap jalan memakai salinan terakhir, atau diganti video biasa kalau salinannya belum ada. Besoknya lihat “Setelan” akun itu. Kalau masih tertulis “Daftar tidak terbaca”, panggil Claude. |
-| 🔜 “tidak sempat jadi dan dilewati” | Satu episode seri gagal dibuat sampai harinya lewat. Malam itu tayang video biasa. Tidak perlu apa-apa. |
-| 🔜 “menunggu naskahnya, jadi tidak dibuat sendiri” | Episode itu (misalnya minta maaf) perlu naskah. Panggil Claude, masih ada tiga hari. |
-| 🔜 pesan berawalan 📆 | Baca [Tanggal tayang](#tanggal-tayang-dan-seri-lebaran-). |
+| “🗓️ Tidak diposting karena waktunya sudah lewat” | Cerita musiman (Lebaran, hujan, akhir tahun) kelewat musimnya. Hapus, atau setujui lagi kalau tetap mau. |
+| “perlu kamu tonton dulu. Terima = series dilanjutkan.” | Satu bagian cerita bersambung diragukan mesin. Tonton, lalu terima atau hapus. Menghapus satu bagian berarti seluruh series batal. |
+| “Series … tertahan karena bagian … gagal diposting.” | Buka “Terposting”, tekan “↻ Coba lagi” pada bagian itu. |
+| “daftar seri bertanggal tidak terbaca” | Serinya tetap jalan memakai salinan terakhir, atau diganti video biasa kalau salinannya belum ada. Besoknya lihat “Setelan” akun itu. Kalau masih tertulis “Daftar tidak terbaca”, panggil Claude. |
+| “tidak sempat jadi dan dilewati” | Satu episode seri gagal dibuat sampai harinya lewat. Malam itu tayang video biasa. Tidak perlu apa-apa. |
+| “menunggu naskahnya, jadi tidak dibuat sendiri” | Episode itu (misalnya minta maaf) perlu naskah. Panggil Claude, masih ada tiga hari. |
+| pesan berawalan 📆 | Baca [Tanggal tayang](#tanggal-tayang-dan-seri-lebaran). |
 
 ---
 
@@ -227,12 +227,12 @@ Tokoh, gambar, suara, batas isi, dan jumlah video per hari tidak pernah disentuh
    - “Kunci Gemini ditolak.”: panggil Claude, atau ikuti PERAWATAN.md bagian Kunci.
 2. Tidak ada pesan ❌? Buka “Antrean” → “Proses”. Masih berjalan berarti tunggu. Satir sekitar 5 menit, akun lain 10 sampai 25 menit atau lebih.
 3. Tertulis “Berhenti tanpa kabar”: buat satu lagi dari menu “Buat”.
-4. Muncul “Masih ada … produksi berjalan”: memang dibatasi dua sekaligus (🔜 tiga). Tunggu salah satunya selesai.
+4. Muncul “Masih ada … produksi berjalan”: memang dibatasi tiga sekaligus. Tunggu salah satunya selesai.
 
 Tiga hari berturut-turut gagal dengan pesan yang sama: panggil Claude.
 
 ### Gagal tayang
-1. Lihat tanda ✅ dan ❌ di samping YouTube dan Facebook, jangan hanya judulnya. Judulnya bisa “📤 Tayang di …” padahal dua-duanya ❌. (🔜 Nanti judulnya “❌ Gagal tayang di …”.) Kalau salah satu ✅ dan yang lain ❌, videonya sudah tayang di satu tempat. **Jangan diulang.** Kalau sayang, unggah sendiri ke tempat yang gagal: videonya ada di Telegram.
+1. Lihat tanda ✅ dan ❌ di samping YouTube dan Facebook, jangan hanya judulnya. Kalau salah satu ✅ dan yang lain ❌, videonya sudah tayang di satu tempat. **Jangan diulang.** Kalau sayang, unggah sendiri ke tempat yang gagal: videonya ada di Telegram.
 2. Kalau semuanya ❌:
    - Tertulis “izin YouTube … putus” atau invalid_grant: baca [Izin YouTube putus](#izin-youtube-putus), baru tekan “↻ Coba lagi”.
    - Tertulis “kunci Facebook … mati” atau ada kata token di samping Facebook: ikuti PERAWATAN.md bagian Kunci. YouTube tetap bisa jalan tanpa Facebook.
@@ -297,7 +297,7 @@ Hapus langsung di aplikasi YouTube dan Facebook. Studio tidak bisa menarik video
 
 ---
 
-## Tanggal tayang dan seri Lebaran 🔜
+## Tanggal tayang dan seri Lebaran
 
 Dipakai untuk video yang **harus** tayang pada hari tertentu.
 
