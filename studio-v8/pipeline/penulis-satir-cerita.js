@@ -47,10 +47,10 @@ const ATURAN = `ATURAN MENULIS satir cerita "Setengah Sadar" (didengar SEKALI, d
 1. Tokohnya selalu "kamu", satu orang biasa. Yang ditertawakan KEBIASAAN SENDIRI. Tidak ada aku, saya, anda.
 2. PANJANG: ${M.SASARAN.kalimat[0]} sampai ${M.SASARAN.kalimat[1]} kalimat, ${M.SASARAN.kata[0] + 2} sampai ${M.SASARAN.kata[1] - 2} kata seluruhnya (dibaca ${M.SASARAN.detik.join(' sampai ')} detik). Satu kalimat lima sampai sembilan kata, paling panjang tiga belas.
 3. Kalimat pertama paling banyak sebelas kata, langsung kejadiannya: kamu, sedang apa, di mana. Tanpa sapaan, tanpa pertanyaan ke penonton, tanpa kenalan.
-4. SEBAB AKIBAT BERANTAI. Tiap masalah yang disebut harus punya akibat di kalimat BERIKUTNYA. BURUK: "Eh, dompetnya ketinggalan." lalu "Kamu antre lagi." (dompetnya tidak berakibat apa-apa). BAIK: "Karena nggak ketemu, HP-nya keburu mati." lalu "Besoknya kamu beli lagi."
+4. SEBAB AKIBAT BERANTAI. Tiap masalah yang disebut harus punya akibat di kalimat BERIKUTNYA. BURUK: "Eh, dompetnya ketinggalan." lalu "Kamu antre lagi." (dompetnya tidak berakibat apa-apa). BAIK: "Karena nggak ketemu, HP-nya keburu mati." lalu "Besoknya kamu beli lagi." Akibatnya boleh mundur satu kalimat HANYA bila kalimat di antaranya masih bagian dari sebab yang sama ("HP-nya mati." "Casnya juga ketinggalan." "Jadi kamu nanya jalan ke orang.").
 5. TIAP KALIMAT PUNYA KEJADIAN YANG KELIHATAN: barang muncul, bertambah, diambil, atau hilang; orang datang; antrean bergeser; layar HP; kamu berjalan, duduk, atau rebahan. Kalimat yang isinya cuma perasaan atau pendapat dibuang.
 6. Kamu tidak boleh diam di tempat dan pose yang sama lebih dari dua kalimat. Pindah tempat dua sampai empat kali, tiap kali diawali kata sambung (jadi, terus, pas, sampai rumah, besoknya, lima menit kemudian).
-7. PUNCAK: satu kalimat pendek menjelang akhir yang membalik niat di awal, memakai barang atau tempat yang sudah kelihatan. Sesudahnya paling banyak dua kalimat.
+7. PUNCAK: satu kalimat pendek menjelang akhir yang membalik niat di awal, memakai barang atau tempat yang sudah kelihatan. Bendanya harus bisa digambar besar dan jelas (tumpukan payung, dompet yang tidak ada, isi layar HP), bukan cuma perasaan. Sesudahnya paling banyak dua kalimat.
 8. KALIMAT TERAKHIR MENGGANTUNG, dua sampai enam kata, tanpa titik, dan disambung kalimat pertama sebagai SATU kalimat saat videonya berulang. Contoh: "Sambil mikir mau belanja apa," disambung "Kamu buka kulkas, padahal baru aja makan." Baca keduanya keras-keras: harus masuk akal dan lucu.
 9. Bahasa ngobrol: nggak, udah, terus, malah, pas, kok, eh. Bukan bahasa buku (tidak ada: namun, sehingga, tersebut, merupakan, ketika, telah). Angka ditulis huruf. Hanya titik dan koma.
 10. Tanpa agama, ibadah, politik, suku, kaya atau miskin, bentuk tubuh, penyakit, korban, merek, nama kota, tokoh nyata, dan tanpa menjelekkan orang lain.
@@ -81,9 +81,9 @@ ${V.map((v, i) => `VERSI ${i + 1} (${v.judul})\n${nomor(v.kalimat)}\nSAAT BERULA
 Nilai tiap versi 0 sampai 10 (5 = biasa saja, 7 = bagus, 9 = orang akan mengirimnya ke temannya):
 "lucu" (puncaknya membalik niat awal dan mengena), "jelas" (sekali dengar langsung paham), "akibat" (tiap masalah menyebabkan kejadian di kalimat berikutnya, tidak ada yang dilupakan), "sambung" (kalimat akhir dan pertama terdengar sebagai satu kalimat yang wajar).
 Pilih satu versi. Untuk versi pilihanmu:
-"rantai": SEMUA masalah yang disebut cerita, kalimat ke berapa, dan kalimat ke berapa akibatnya terlihat (0 bila tidak pernah).
+"rantai": SEMUA masalah yang disebut cerita, kalimat ke berapa, dan kalimat ke berapa akibatnya PERTAMA kali terlihat (0 bila tidak pernah). Akibat harus ada di kalimat berikutnya. Bila mundur satu kalimat, isi "antara": "sebab" kalau kalimat di antaranya masih menambah sebab yang sama, "lain" kalau membicarakan hal lain.
 "masalah": paling banyak enam hal yang benar-benar perlu diperbaiki, dengan kalimat pengganti. Kosongkan bila sudah baik. Periksa juga: ada kejadian yang tidak masuk akal, orang lain yang dijelekkan, atau kalimat yang tidak bisa dilihat.
-Jawab HANYA JSON: {"nilai":[{"lucu":0,"jelas":0,"akibat":0,"sambung":0}],"pilih":1,"rantai":[{"masalah":"","kalimat":2,"akibat_di":3}],"masalah":[{"kalimat":1,"sebab":"","saran":""}]}`;
+Jawab HANYA JSON: {"nilai":[{"lucu":0,"jelas":0,"akibat":0,"sambung":0}],"pilih":1,"rantai":[{"masalah":"","kalimat":2,"akibat_di":3,"antara":""}],"masalah":[{"kalimat":1,"sebab":"","saran":""}]}`;
 
 const promptPerbaiki = (v, masalah, lalu) => `${ATURAN}${larangPenutup(lalu)}
 
@@ -118,6 +118,7 @@ ATURAN:
 - Kamu tidak boleh berdiri di letak dan pose yang sama lebih dari dua kalimat: beri jalan, sikap duduk, atau pegang barang.
 - Layar HP, papan, angka, jam, dan gelembung memaksa gambar lebar: jangan dipakai di lebih dari dua kalimat berurutan, dan hanya satu macam per kalimat.
 - Barang yang disebut kalimat harus terlihat saat kata itu diucapkan. Barang yang ditaruh tetap ada sampai diambil, jadi jangan dimunculkan dua kali. Barang yang dipegang terbawa ke tempat berikutnya: beri lepas bila sudah tidak dibawa. Makanan ditaruh di meja atau dipegang, bukan di lantai. Tidur harus sambil rebah atau duduk.
+- KALIMAT PUNCAK (kalimat ${v.kalimat.findIndex((k) => k.diam) + 1}): di situ lucunya, jadi beri SATU benda yang jelas dan besar, bukan cuma muka. Tumpukan memakai "jumlah" (muncul satu per satu). Benda kecil di sebelah kiri: beri "jalan" ke kanan di "awal" supaya kamera bisa mendekat. Gayanya malu, tepuk_jidat, bengong, lelah, atau sedih; jangan tertawa.
 - Angka di layar sama dengan yang diucapkan. Tulisan di layar pendek, tanpa merek.
 - "tekan" = satu kata terpenting di kalimat itu.
 ${masalah.length ? `\nJAWABANMU SEBELUMNYA:\n[${ringkas({ kalimat: lama })}]\nMASALAHNYA (perbaiki ini, yang lain biarkan):\n${masalah.map((x) => '- ' + x).join('\n')}\n` : ''}
@@ -126,10 +127,10 @@ Jawab HANYA JSON: {"gambar":[{"no":1,"nama":"tulisan papan bila toko, warung, at
 
 // ---------------------------------------------------------------- penilai
 const angka = (x) => { const n = Number(x); return x != null && x !== '' && Number.isFinite(n) ? n : null; };
-/** masalah dari jawaban penilai, dan nilai yang di bawah AMBANG. Akibat yang datang lebih dari dua kalimat kemudian dihitung terlambat. */
+/** masalah dari jawaban penilai, dan nilai yang di bawah AMBANG. Akibat harus di kalimat berikutnya; mundur satu kalimat hanya boleh bila kalimat di antaranya bagian dari sebab yang sama (isian "antara"). */
 function dariJuri(J, nilai, jml) {
   const rendah = Object.keys(AMBANG).filter((k) => nilai && angka(nilai[k]) != null && angka(nilai[k]) < AMBANG[k]), m = rendah.map((k) => `penilai memberi ${angka(nilai[k])} dari 10 untuk ${NAMA[k]} (minimal ${AMBANG[k]}): ${CARA[k]}`), R = (Array.isArray(J && J.rantai) ? J.rantai : []).filter((x) => x && x.masalah && angka(x.kalimat) > 0 && angka(x.kalimat) < jml - 1);
-  const bocor = R.filter((x) => { const a = angka(x.kalimat), b = angka(x.akibat_di) || 0; return b <= a || b > a + 2; }).slice(0, 4); bocor.forEach((x) => m.push(`kalimat ${x.kalimat}: masalah "${String(x.masalah).slice(0, 80)}" ${angka(x.akibat_di) > angka(x.kalimat) ? `baru berakibat di kalimat ${x.akibat_di}` : 'tidak punya akibat'}: beri akibatnya di kalimat berikutnya, atau buang masalahnya`));
+  const bocor = R.filter((x) => { const a = angka(x.kalimat), b = angka(x.akibat_di) || 0; return b !== a + 1 && !(b === a + 2 && /^(sebab|sama)/i.test(String(x.antara || '').trim())); }).slice(0, 4); bocor.forEach((x) => m.push(`kalimat ${x.kalimat}: masalah "${String(x.masalah).slice(0, 80)}" ${angka(x.akibat_di) > angka(x.kalimat) ? `baru berakibat di kalimat ${x.akibat_di}` : 'tidak punya akibat'}: beri akibatnya di kalimat berikutnya, atau buang masalahnya`));
   (Array.isArray(J && J.masalah) ? J.masalah : []).filter((x) => x && x.sebab).slice(0, 6).forEach((x) => m.push(`kalimat ${angka(x.kalimat) || '?'}: ${String(x.sebab).slice(0, 160)}${x.saran ? ` (saran: ${String(x.saran).slice(0, 120)})` : ''}`));
   return { rendah: rendah.map((k) => NAMA[k]).concat(bocor.length ? ['masalah tanpa akibat'] : []), masalah: m };
 }
@@ -161,25 +162,29 @@ async function tulis({ ide, tayang, setelan = {}, buat, log = () => {}, batasWak
 /** label yang disimpan Worker supaya cerita berikutnya tidak sama temanya, tempatnya, dan penutupnya */
 const label = (ide, n) => ({ tema: ide.tema || '', tempat: n.kalimat[0].tempat, penutup: n.kalimat[n.kalimat.length - 1].teks, inti: String(ide.inti || '').slice(0, 300) });
 
+/** Urutan bahan (keputusan pemilik, 25 Des): karangan tangan yang belum tayang dulu, sesudah habis baru tulisan mesin. Dibalik dengan false di sini, atau setelan.karanganDulu = false untuk satu video. */
+const KARANGAN_DULU = true;
 /** karangan tangan milik satu ide, bila ada dan masih lolos semua pemeriksa kode */
 function siapPakai(ide, setelan, log) {
   const n = ide.contoh && karangan(ide.contoh); if (!n) return null; const h = M.semua(n, { penutupLalu: T.penutupLalu(setelan) }); if (h.wajib.length || h.mutu.length) { log(`karangan siap pakai tidak dipakai (${h.wajib.length + h.mutu.length} catatan)`); return null; }
   return { naskah: { ...n, ideId: ide.id }, catatan: [], nilai: null, durasi: h.durasi, kata: h.kata, rinci: [], lama: 0, model: 'karangan', ide, cerita: label(ide, n) };
 }
 /**
- * Memilih ide lalu menyiapkan naskahnya. topik: { judul?, ideId? }; setelan.tulisUlang = selalu menulis baru.
+ * Memilih ide lalu menyiapkan naskahnya. topik: { judul?, ideId? }; setelan.tulisUlang = selalu menulis baru. Hasil dari karangan tangan membawa sisaKarangan.
  * Gemini gagal (kuota, server, naskah tidak lolos) dan topiknya bukan pilihan pemilik: diganti karangan siap pakai yang belum pernah dipakai, supaya hari itu tetap ada video.
  */
 async function siapkan({ topik = {}, setelan = {}, tayang, benih, buat, log = () => {}, batasWaktu } = {}) {
   const anggaran = anggaranBaru(), khusus = !!(topik.ideId || topik.judul); let n = 0; const hitung = async (p, o) => { n++; return (buat || require('./gemini').buatTeks)(p, o); }, angkaPakai = () => ({ panggilan: n, permintaan: { ...anggaran.pakai } });
+  const pakai = (ide, x = {}) => { const jadi = siapPakai(ide, setelan, log); return jadi && { ...jadi, ...x, sisaKarangan: T.sisaKarangan(setelan, ide.id), ...angkaPakai() }; };
+  if (!khusus && !setelan.tulisUlang && (setelan.karanganDulu ?? KARANGAN_DULU)) for (const ide of T.cadangan({ setelan, tayang, maks: 1 })) { const jadi = pakai(ide); if (jadi) { log(`karangan tangan dipakai, sisa ${jadi.sisaKarangan}`); return jadi; } }
   try {
     const ide = topik.ideId ? T.BANK().find((x) => x.id === topik.ideId) || T.dariJudul(topik.judul || topik.ideId) : topik.judul ? T.dariJudul(topik.judul) : await T.pilih({ setelan, tayang, benih, log, buat: hitung, anggaran });
-    const jadi = !setelan.tulisUlang && siapPakai(ide, setelan, log); if (jadi) { log('memakai karangan siap pakai, tanpa menulis'); return { ...jadi, ...angkaPakai() }; }
+    const jadi = !setelan.tulisUlang && pakai(ide); if (jadi) { log('memakai karangan siap pakai, tanpa menulis'); return jadi; }
     return { ...(await tulis({ ide, tayang, setelan, buat: hitung, log, batasWaktu, anggaran })), ...angkaPakai() };
   } catch (e) {
     if (khusus || setelan.tulisUlang) throw e; log(`penulis tidak selesai: ${singkat(e)}`);
-    for (const ide of T.cadangan({ setelan, tayang })) { const jadi = siapPakai(ide, setelan, log); if (jadi) { log('diganti karangan siap pakai'); return { ...jadi, catatan: ['catatan naskah: penulis otomatis tidak selesai, memakai karangan tangan'], ...angkaPakai() }; } }
+    for (const ide of T.cadangan({ setelan, tayang })) { const jadi = pakai(ide, { catatan: ['catatan naskah: penulis otomatis tidak selesai, memakai karangan tangan'] }); if (jadi) { log('diganti karangan siap pakai'); return jadi; } }
     throw e;
   }
 }
-module.exports = { JATAH, WAKTU, AMBANG, TAGAR, versi, jadiNaskah, periksa, dariJuri, promptTulis, promptJuri, promptPerbaiki, promptGambar, contoh, karangan, anggaranBaru, tulis, siapkan };
+module.exports = { KARANGAN_DULU, JATAH, WAKTU, AMBANG, TAGAR, versi, jadiNaskah, periksa, dariJuri, promptTulis, promptJuri, promptPerbaiki, promptGambar, contoh, karangan, anggaranBaru, tulis, siapkan };

@@ -5,6 +5,7 @@
  *   waktuKira(naskah)        -> { kata, kalimat, durasi } untuk menyusun film tanpa suara
  *   gerak(film, jejak)       -> [masalah] gambar yang diam: letak dan pose sama lebih dari dua kalimat, kalimat tanpa kejadian, ukuran gambar tidak berganti
  *   masukAkal(naskah, film, jejak) -> { mutu, ringan } barang terbawa atau dobel tanpa sebab, tidur sambil berdiri, barang disebut tetapi tidak kelihatan
+ *   pukulan(naskah, film, ukur) -> [masalah] benda yang jadi pukulan akhir (kalimat diam) terpotong, tertutup tulisan, terlalu kecil, atau mukanya malah tertawa
  *   penutup(teks)            -> jenis kalimat menggantung ("besok", "ulang", "yaudah", ...)
  *   angkaUcap(teks)          -> jumlah uang yang disebut kalimat, untuk dicocokkan dengan angka di layar
  *   tulisan(naskah, ops)     -> { wajib, mutu } kalimat, durasi, penutup, larangan isi
@@ -83,7 +84,7 @@ function tulisan(naskah, ops = {}) {
 }
 
 // ---------------------------------------------------------------- gerak: yang dilihat penonton harus terus berubah
-const HIASAN = ['gaya', 'tanda'], BEDA_UKURAN = 0.12, LAMA_SAMA = 6.4, MAYOR = 0.6;
+const HIASAN = ['gaya', 'tanda', 'sorot'], BEDA_UKURAN = 0.12, LAMA_SAMA = 6.4, MAYOR = 0.6;
 /** waktu gambar berubah: pindah gambar, atau ukuran gambarnya berubah paling sedikit 12% */
 function perubahan(film) {
   const T = require('./render').muatMesin().ADEGAN.cerita_umum, o = [0]; for (const [ke, ad] of film.adegan.entries()) { if (ke) o.push(ad.mulai); let kecil = 9, besar = 0; for (let t = ad.mulai + 0.05; t < ad.selesai; t += 0.1) { const s = T.fokus({ t, ad }, ad.data).s; kecil = Math.min(kecil, s); besar = Math.max(besar, s); if (s / kecil >= 1 + BEDA_UKURAN || besar / s >= 1 + BEDA_UKURAN) { o.push(t); kecil = besar = s; } } } return o.map(bulat);
@@ -117,9 +118,20 @@ function masukAkal(naskah, film, jejak) {
   });
   return { mutu, ringan };
 }
+// ---------------------------------------------------------------- pukulan akhir: di situ lucunya, jadi bendanya harus kelihatan jelas
+const TAWA = ['senang', 'semangat', 'santai', 'ide', 'tunjuk', 'dadah', 'bicara'], LAMA_JELAS = 0.6;
+/** ukur = hasil periksaGambar().puncak; batas ukurannya (M.KATA_CERITA.PUNCAK) dari contoh yang bagus: lima kabel di laci dan dompet yang tidak ada di meja kasir */
+function pukulan(naskah, film, ukur) {
+  const i = naskah.kalimat.findIndex((k) => k.diam), P = require('./render').muatMesin().KATA_CERITA.PUNCAK, m = []; if (i < 0) return m; const di = `kalimat ${i + 1} (pukulan akhir)`, U = ukur.filter((u) => u.kal === i), kunci = (u) => u.apa + '|' + u.nama, daftar = [...new Set(U.map(kunci))], k = daftar.filter((x) => !/^orang/.test(x)).pop() || daftar.pop();
+  if (!k) return [`${di}: yang kelihatan cuma muka, padahal di situ lucunya: beri benda, layar HP, atau orang yang bicara`]; const L = U.filter((u) => kunci(u) === k), langkah = L.length > 1 ? (L[L.length - 1].t - L[0].t) / (L.length - 1) : 0.2, sisi = (u) => Math.sqrt((u.l[2] - u.l[0]) * (u.l[3] - u.l[1])), nama = `${k.split('|')[1].replace(/_/g, ' ') || k.split('|')[0]}`;
+  const syarat = [['terpotong tepi layar', (u) => u.utuh >= 0.95], ['tertutup tulisan kalimat', (u) => u.tulisan <= 0.06], ['terlalu kecil', (u) => sisi(u) >= P.semua * 0.98 && u.satu >= P.satu * 0.98]], cukup = Math.min(LAMA_JELAS, langkah * L.length * 0.6), lama = (s) => L.filter(s).length * langkah + 1e-6;
+  if (lama((u) => syarat.every(([, s]) => s(u))) < cukup) m.push(`${di}: ${nama} ${syarat.filter(([, s]) => lama(s) < cukup).map(([n]) => n).join(' dan ') || 'tidak sempat kelihatan utuh'}: pindahkan letaknya, perbanyak, atau geser kamu ke sisi lain`);
+  const g = film.adegan.find((a) => a.kalimat.includes(i)).data, muka = (t) => [...g.awal, ...g.ev.filter((e) => e.t <= t)].reduce((a, e) => (e.apa === 'gaya' ? e.jadi : a), 'senang'), kini = muka(film.kalimat[i].selesai); if (TAWA.includes(kini)) m.push(`${di}: kamu malah tertawa (${kini.replace(/_/g, ' ')}): pakai malu, tepuk_jidat, bengong, lelah, atau sedih`);
+  return m;
+}
 /** Semua pemeriksa kode untuk satu naskah lengkap (dengan kejadian). */
 function semua(naskah, ops = {}) {
   const CS = require('./cerita-satir'), P = require('./cerita-potong'), rusak = P.masalah(naskah), t = tulisan(naskah, ops); if (rusak.length) return { ...t, wajib: [...t.wajib, ...rusak], ringan: [], film: null };
-  const film = CS.susun(naskah, waktuKira(naskah), { id: 'periksa' }), g = require('./cerita-gambar').periksaGambar(film), a = masukAkal(naskah, film, g.jejak); return { ...t, wajib: [...t.wajib, ...g.wajib], mutu: [...t.mutu, ...gerak(film, g.jejak), ...a.mutu], ringan: [...a.ringan, ...g.ringan], film };
+  const film = CS.susun(naskah, waktuKira(naskah), { id: 'periksa' }), g = require('./cerita-gambar').periksaGambar(film), a = masukAkal(naskah, film, g.jejak); return { ...t, wajib: [...t.wajib, ...g.wajib], mutu: [...t.mutu, ...gerak(film, g.jejak), ...a.mutu, ...pukulan(naskah, film, g.puncak)], ringan: [...a.ringan, ...g.ringan], film };
 }
-module.exports = { LAJU, SASARAN, suku, waktuKira, perkiraan, penutup, periksaPenutup, angkaUcap, tulisan, perubahan, gerak, masukAkal, semua, larangan, SAMBUNG };
+module.exports = { LAJU, SASARAN, suku, waktuKira, perkiraan, penutup, periksaPenutup, angkaUcap, tulisan, perubahan, gerak, masukAkal, pukulan, SEPADAN, semua, larangan, SAMBUNG };

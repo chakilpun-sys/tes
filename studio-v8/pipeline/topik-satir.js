@@ -58,11 +58,13 @@ function saringIde(mentah, r, dipakai) {
   return hasil;
 }
 
-/** Ide yang punya karangan siap pakai dan belum pernah dipakai, dari yang paling berbeda dengan cerita terakhir: pengganti bila Gemini gagal. */
-function cadangan({ setelan = {}, tayang } = {}) {
-  const r = riwayat(setelan), dipakai = setelan.ideDipakai || [], aktif = tayang ? require('./kalender-musim').aktif(tayang) : [], bank = BANK().filter((x) => x.contoh && sah(x) && !dipakai.includes(x.id) && (!x.musim || aktif.includes(x.musim))), t = (x) => ATURAN.findIndex((_, i) => !terlaluMirip(x, r, i));
-  return bank.map((x) => [x, t(x)]).filter(([, n]) => n >= 0).sort((a, b) => a[1] - b[1]).map(([x]) => x);
+/** Ide yang punya karangan tangan dan belum pernah dipakai: yang paling berbeda dengan cerita terakhir dulu, lalu yang sedang musimnya, lalu tema yang sisanya paling banyak (supaya di akhir tidak tersisa tema yang sama semua). maks = tingkat kelonggaran tertinggi (1 = tema dan penutup tidak berulang berdekatan). */
+function cadangan({ setelan = {}, tayang, maks = 2 } = {}) {
+  const r = riwayat(setelan), dipakai = setelan.ideDipakai || [], aktif = tayang ? require('./kalender-musim').aktif(tayang) : [], bank = BANK().filter((x) => x.contoh && sah(x) && !dipakai.includes(x.id) && (!x.musim || aktif.includes(x.musim))), t = (x) => ATURAN.findIndex((_, i) => !terlaluMirip(x, r, i)), ramai = (x) => bank.filter((y) => y.tema === x.tema).length;
+  return bank.map((x) => [x, t(x)]).filter(([, n]) => n >= 0 && n <= maks).sort((a, b) => a[1] - b[1] || !!b[0].musim - !!a[0].musim || ramai(b[0]) - ramai(a[0])).map(([x]) => x);
 }
+/** jumlah karangan tangan yang belum pernah dipakai, termasuk yang belum musimnya */
+const sisaKarangan = (setelan = {}, ...juga) => BANK().filter((x) => x.contoh && sah(x) && !(setelan.ideDipakai || []).includes(x.id) && !juga.includes(x.id)).length;
 
 async function pilih({ setelan = {}, tayang, benih = Math.random(), log = () => {}, buat, anggaran } = {}) {
   const r = riwayat(setelan), dipakai = setelan.ideDipakai || [], aktif = tayang ? require('./kalender-musim').aktif(tayang) : [], bank = BANK().filter((x) => sah(x) && !dipakai.includes(x.id) && (!x.musim || aktif.includes(x.musim)));
@@ -73,4 +75,4 @@ async function pilih({ setelan = {}, tayang, benih = Math.random(), log = () => 
 }
 /** Topik ketikan pemilik: tanpa label, tidak disaring kemiripannya. */
 const dariJudul = (judul) => ({ id: slug(judul), tema: '', judul: rapi(judul), tempat: [], inti: rapi(judul), puncak: '', sambung: '', milikPemilik: true });
-module.exports = { TEMA, BANK, sah, riwayat, penutupLalu, terlaluMirip, suasana, promptIde, saringIde, cadangan, pilih, dariJudul };
+module.exports = { TEMA, BANK, sah, riwayat, penutupLalu, terlaluMirip, suasana, promptIde, saringIde, cadangan, sisaKarangan, pilih, dariJudul };
