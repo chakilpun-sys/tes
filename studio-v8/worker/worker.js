@@ -259,13 +259,16 @@ async function semuaVideo(env) {
   const v = (await Promise.all([...aktif, ...selesai].map((e) => kvGet(env, 'video:' + e.id)))).filter(Boolean); if (v.some((x) => x.tayangIkut)) await bacaGeser(env);
   return v;
 }
+/** Ringkasan satu video untuk daftar 'videos'. */
+function ringkasVideo(v) {
+  const tkt = v.hasilPosting && v.hasilPosting.tiktok; const e = { id: v.id, status: v.status, dibuat: v.dibuat, prioritas: v.prioritas || 0, terposting: v.terposting || null, tiktok: tkt && tkt.manual ? (tkt.ok ? 'selesai' : 'menunggu') : null };
+  if (profilDari(v) !== 'satir') e.profil = v.profil;
+  if (punyaMusim(v)) e.musim = v.musim.selesai; if (bertanggal(v)) e.tayang = v.tayangTanggal || 'manual'; if (v.seriTanggal && v.ideId) e.episode = v.ideId; return e;
+}
 async function simpanVideo(env, v) {
   const selesai = ['terposting', 'dihapus', 'gagal_posting'].includes(v.status);
   await kvPut(env, 'video:' + v.id, v, selesai ? TTL_SELESAI : undefined);
-  const idx = await indeks(env);
-  const tkt = v.hasilPosting && v.hasilPosting.tiktok; const e = { id: v.id, status: v.status, dibuat: v.dibuat, prioritas: v.prioritas || 0, terposting: v.terposting || null, tiktok: tkt && tkt.manual ? (tkt.ok ? 'selesai' : 'menunggu') : null };
-  if (profilDari(v) !== 'satir') e.profil = v.profil;
-  if (punyaMusim(v)) e.musim = v.musim.selesai; if (bertanggal(v)) e.tayang = v.tayangTanggal || 'manual'; if (v.seriTanggal && v.ideId) e.episode = v.ideId;
+  const idx = await indeks(env), e = ringkasVideo(v);
   const i = idx.findIndex((x) => x.id === v.id);
   if (i >= 0) idx[i] = e; else idx.unshift(e);
   // kalau penuh, yang dibuang lebih dulu: dihapus, lalu terposting paling lama. Menunggu/antre tidak pernah dibuang.
@@ -394,6 +397,8 @@ async function bersihGudang(env) {
     if (v && v.aset) { hapusFile++; if (!(await hapusBerkas(env, v.aset))) continue; /* GitHub menolak: dicoba lagi besok, jangan dicatat terhapus */ v.asetDihapus = new Date().toISOString(); delete v.aset; await kvPut(env, 'video:' + v.id, v, TTL_SELESAI); }
     e.bersih = true;
   }
+  // yang belum tayang disamakan lagi dengan catatannya: versi lama (sesudah mundur, lalu maju lagi) menulis daftar tanpa tanggal, musim, dan nomor episode; tanpa nomornya, episode seri dibuat dua kali
+  await Promise.all(idx.map(async (e, i) => { if (!BELUM_TAYANG.includes(e.status)) return; const v = await kvGet(env, 'video:' + e.id); if (v && v.status === e.status) idx[i] = ringkasVideo(v); }));
   const sisa = idx.filter((e) => !(e.status === 'dihapus' && e.dibuat && kini - Date.parse(e.dibuat) > 7 * 86400e3));
   await kvPut(env, 'videos', sisa);
   return hapusFile;
