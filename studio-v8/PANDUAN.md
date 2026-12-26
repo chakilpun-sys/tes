@@ -38,6 +38,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 **Baru bekerja kalau kamu yang menyalakan:**
 - “🤖 Autopilot” Sorot Misteri dan Pojok Bersuara. Kalau menyala, “Kejar stok” ikut menambah satu video saat stok kurang.
 - “📆 Seri bertanggal” untuk Lebaran. Nyalakan sekitar awal Februari.
+- “🧠 Belajar mingguan”: tiap Senin mesin mencoba satu perubahan kecil menurut angka penonton.
 
 **Sesudah dipasang, cukup dua hal:** lihat angka “Studio v…” di “Setelan” sudah naik, lalu malamnya pastikan jam 19.00 dan 21.00 tetap tayang. Ada yang aneh? Panggil Claude, atau ikuti PERAWATAN.md bagian "Memasang dan mundur".
 
@@ -146,6 +147,27 @@ Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
 
 Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala menjaga cadangan itu.
 
+### Belajar mingguan 🔜
+Mesin melihat sendiri video mana yang lebih betah ditonton, lalu mengubah **paling banyak satu hal per minggu**. Bawaannya mati, dan sakelarnya sendiri-sendiri tiap akun.
+
+**Menyalakan:** pilih akunnya → “Setelan” → “🧠 Belajar mingguan” → nyalakan “Belajar dari angka penonton”. Langsung berlaku, tidak perlu “💾 Simpan setelan”. Untuk Setengah Sadar, tunggu dulu hasil 3 Januari.
+
+Tiap Senin, antara jam 10.00 dan 13.00, datang satu pesan untuk semua akun yang menyala. Tidak perlu dijawab.
+
+| Akun | Yang boleh diubah sendiri |
+|---|---|
+| Setengah Sadar | jenis pembuka, panjang naskah, porsi keseharian, jam tayang |
+| Sorot Misteri | porsi series, jam tayang |
+| Pojok Bersuara | jam tayang |
+
+Tokoh, gambar, suara, batas isi, dan jumlah video per hari tidak pernah disentuh.
+
+- **Kebanyakan minggu tidak ada yang berubah.** Itu wajar. Mesin baru mengubah sesuatu kalau ada minimal 10 video di tiap sisi yang dibandingkan, umurnya sudah 7 hari, dan bedanya terlalu besar untuk sekadar kebetulan. Beda kecil biasanya tidak ketahuan.
+- **Percobaan biasanya dinilai dalam 2 sampai 4 minggu** (jam tayang 5 minggu). Kalau turun, dikembalikan sendiri. Selama itu tidak ada hal lain yang diubah.
+- **Jam tayang paling akhir.** Baru dicoba sesudah 8 minggu, kalau hal lain tidak menunjukkan beda. Digeser paling jauh satu jam, bergantian tiap minggu dengan jam lama, dan tidak pernah sama dengan jam akun lain. Pojok Bersuara (20.00) diapit jam dua akun lain, jadi selama jamnya begitu belum ada yang bisa dicoba.
+- **Kamu selalu menang.** Kalau setelan yang sedang dicoba kamu ganti sendiri, percobaannya berhenti dan pilihanmu yang dipakai.
+- **Mematikan:** tekan sakelarnya lagi. Percobaan yang belum selesai dikembalikan. Yang sudah diterima tetap, kecuali jenis pembuka: itu ikut kembali seperti semula.
+
 ---
 
 ## Arti pesan bot
@@ -164,6 +186,8 @@ Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala
 | “⚠️ Pembuatan video berhenti tanpa kabar” | Satu video batal dibuat. Jadwal berikutnya tetap jalan. |
 | 🔜 “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
 | 🔜 “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
+| 🔜 “🧠 Belajar mingguan” | Laporan tiap Senin, antara jam 10.00 dan 13.00, hanya kalau sakelarnya menyala. “tidak ada yang diubah” artinya buktinya belum cukup. “sudah dikembalikan” artinya percobaannya turun atau tidak jelas lebih baik. |
+| 🔜 “Angka YouTube belum bisa dibaca, jadi minggu ini tidak ada yang diubah.” | Dicoba lagi Senin depan. Kalau dua minggu berturut-turut, baca [Izin YouTube putus](#izin-youtube-putus). |
 | 🔜 “membuat episode seri nomor …” | Satu episode seri Lebaran sedang dibuat. Hari tayangnya tertulis di pesannya. |
 
 ### Butuh kamu

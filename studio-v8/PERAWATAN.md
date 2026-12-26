@@ -71,7 +71,7 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 ### Mundur ke versi sebelumnya (bisa dari HP)
 Data yang sudah tersimpan aman dibaca 8.22.1; tidak ada yang perlu dihapus. Yang perlu ditahan hanya video yang bentuknya belum dikenal versi lama.
 1. **Tahan dulu** di studio: di "Siap tayang" tekan ✋ Tahan pada (a) video bertanggal 📆, (b) bagian cerita bersambung yang bertanda "menunggu bagian lain", (c) 🎭 Satir cerita. Tidak ada yang begitu: lewati. Tanpa langkah ini versi lama menayangkan video bertanggal di hari yang salah.
-2. **Matikan 🤖 Autopilot Pojok Bersuara** kalau menyala: versi lama membuat video benda, bukan cerita Karin.
+2. **Matikan 🤖 Autopilot Pojok Bersuara** kalau menyala: versi lama membuat video benda, bukan cerita Karin. **Matikan juga 🧠 Belajar mingguan** di tiap akun yang menyala: mematikannya mengembalikan jam atau porsi yang sedang dicoba; versi lama tidak bisa mengembalikannya.
 3. Di jam yang sama teramannya dengan memasang, buka github.com di peramban HP → repo `tes` → Pull requests → Closed → PR pemasangannya → **Revert** → Create pull request → Merge.
 4. Tunggu ±3 menit, lalu lihat "Studio v…" di Setelan sudah kembali ke angka lama.
 
@@ -170,6 +170,8 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Facebook selalu tayang publik. Untuk uji tertutup: privasi YouTube = Pribadi dan matikan Facebook di Platform akun itu.
 - Uji layar: `node uji-worker/layar.js /tmp/layar` (Chrome ukuran HP + Worker sungguhan di memori).
 - Angka penonton (v8.18.0): `/api/angka?profil=` dibaca saat Terposting dibuka, disimpan 3 jam di KV `angka:<profil>`, tidak memakai cron. Gagal = angka lama tetap dipakai, dicoba lagi setelah 10 menit. Hanya YouTube; Facebook belum (tokennya di GitHub, bukan di Worker).
+- Belajar mingguan (blok "belajar mingguan" di worker.js, sakelar per akun di Setelan, bawaan mati): cron Senin 10.00-13.00 WIB, satu akun per jam (batas CPU gratis Cloudflare), dicoba lagi jam berikutnya bila angka YouTube gagal dibaca; satu pesan sesudah semuanya selesai. KV `belajar:<akun>` = sakelar, percobaan yang jalan, dan riwayat; KV `catat:<akun>` = angka tiap video, permanen, ±200 huruf per video, hanya terisi selama sakelarnya menyala. Batas bukti ada di `BUKTI` beserta alasannya; mengubahnya = jalankan `uji-worker/belajar-simulasi.mjs` lagi. Yang boleh diubah mesin hanya isi `TUAS`; menambah isinya perlu izin pemilik.
+- Bobot jenis pembuka Satir: `setelan.hook` = `{ jenis: kamu|angka|nyata, bobot: 0-100 }`, dipakai `pipeline/hook.js`. Tidak ada isiannya di layar; mematikan sakelar menghapusnya. Kosong = perintah ke penulis sama persis dengan sebelumnya.
 
 
 ## Gudang privat (Worker v8.20.0, sejak 24 Des 2026)

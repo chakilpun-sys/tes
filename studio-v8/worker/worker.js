@@ -241,7 +241,7 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, ...(lain.ganti ? { ganti: lain.ganti } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
-  try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) }); }
+  try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(profil === 'satir' && s.hook ? { ...setel, hook: s.hook } : setel) }); } /* hook: bobot jenis pembuka dari belajar mingguan */
   catch (e) { await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'gagal', persen: 0, pesan: 'Gagal memicu mesin: ' + String(e.message).slice(0, 200), mulai: Date.now(), diubah: Date.now() }, 7 * 86400); throw e; }
   if (gs && t.seriId) await tandaiBagian(env, t.seriId, t.seriKe, { status: 'dibuat', job });
   if (t.kunci) { const d = await kvGet(env, 'dipakai', []); if (!d.includes(t.kunci)) { d.unshift(t.kunci); await kvPut(env, 'dipakai', d.slice(0, 300)); } }
@@ -827,9 +827,9 @@ async function tokenYoutube(env, profil = 'satir') {
 
 const idYt = (v) => { const y = (v.hasilPosting || {}).youtube || {}; if (!y.ok) return ''; const m = String(y.id || '').match(/^[\w-]{11}$/) || String(y.url || '').match(/(?:shorts\/|v=|youtu\.be\/)([\w-]{11})/); return m ? m[1] || m[0] : ''; };
 /** Angka penonton YouTube per video satu akun (hanya membaca). Diambil saat bagian Terposting dibuka, disimpan 3 jam; bila gagal, angka lama tetap dipakai dan dicoba lagi setelah 10 menit. */
-async function angkaPenonton(env, profil) {
+async function angkaPenonton(env, profil, daftar) { // daftar = semuaVideo yang sudah dibaca (hemat baca)
   const kunci = 'angka:' + profil, lama = await kvGet(env, kunci, { video: {} }), kini = Date.now();
-  const vs = (await semuaVideo(env, profil)).filter((v) => wadahDari(v) === profil && v.status === 'terposting').map((v) => ({ id: v.id, yt: idYt(v) })).filter((x) => x.yt);
+  const vs = (daftar || (await semuaVideo(env, profil))).filter((v) => wadahDari(v) === profil && v.status === 'terposting').map((v) => ({ id: v.id, yt: idYt(v) })).filter((x) => x.yt);
   const adaBaru = vs.some((x) => !(x.id in lama.video)), umur = kini - (lama.dicoba || 0);
   if (!vs.length || (umur < 10 * 60e3) || (umur < 3 * 3600e3 && !lama.galat && !adaBaru)) return lama;
   const hasil = { diambil: kini, dicoba: kini, video: {} };
@@ -865,8 +865,160 @@ const ALASAN = { cerita: '📖 Cerita', gambar: '🖼 Gambar', suara: '🔊 Suar
 const kunciAlasan = (v) => `jelek:${profilDari(v)}:${v.id}`, tombolAlasan = (id) => [Object.entries(ALASAN).map(([k, t]) => ({ text: t, callback_data: `j:${k}:${id}` })), [{ text: 'Lewati', callback_data: 'j:lewati:' + id }]];
 async function catatAlasan(env, id, alasan) {
   if (!Object.keys(ALASAN).includes(alasan)) throw new Error('Alasan tidak dikenal'); const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Catatan video ini sudah tidak ada');
-  const x = { ide: String(v.ideId || (v.topik || {}).ideId || (v.topik || {}).kunci || '').slice(0, 80), judul: String(v.judul || '').slice(0, 120), alasan, tgl: tanggalWib() }; await kvPut(env, kunciAlasan(v), x, 0, x); return x;
+  const x = { ide: String(v.ideId || (v.topik || {}).ideId || (v.topik || {}).kunci || '').slice(0, 80), judul: String(v.judul || '').slice(0, 120), alasan, tgl: tanggalWib() }; const { s, h } = ciriVideo(v); if (s) x.s = s; if (h) x.h = h; /* jenis cerita dan pembuka, dipakai belajar mingguan */ await kvPut(env, kunciAlasan(v), x, 0, x); return x;
 }
+
+// ====================================================================== belajar mingguan (per akun, bawaan MATI)
+// Tiap Senin, untuk akun yang sakelarnya dinyalakan: angka penonton dicatat permanen, lalu paling banyak SATU hal diubah. Percobaan yang turun dikembalikan sendiri. Bukti kurang = tidak ada yang diubah.
+// Yang boleh diubah hanya isi TUAS. Tokoh, gaya gambar, suara, batas isi aman, dan jumlah posting tidak disentuh.
+/* belajar:murni (tanpa KV, jam, dan jaringan; bagian ini juga dijalankan uji-worker/belajar-simulasi.mjs) */
+const HARI = 86400e3, TUAS = { satir: ['hook', 'panjang', 'porsi', 'jam'], senter: ['series', 'jam'], '3d': ['jam'] };
+const KUNCI_TUAS = { hook: 'hook', panjang: 'targetKata', porsi: 'porsiKeseharian', series: 'porsiSeries', jam: 'jamPosting' }, OPSI_TUAS = { panjang: [55, 60, 65, 70, 75], porsi: [30, 50, 70], series: [25, 50, 75] }; // semuanya ada di pilihan layar Setelan
+/**
+ * Batas bukti. Video 1 sehari dan angkanya sangat naik turun, jadi batasnya sengaja tinggi; dipilih dari simulasi supaya setengah tahun tanpa beda nyata jarang menghasilkan perubahan.
+ *  umur      7 hari: tayangan Shorts dan angka YouTube Analytics (terlambat 2-3 hari) baru lengkap sesudah itu
+ *  tonton    100 tayangan: di bawah itu "persen lanjut menonton" bisa meleset ±10 karena kebetulan
+ *  kelompok  10 video di tiap sisi: kurang dari itu satu video aneh mengubah kesimpulan
+ *  z         seberapa jauh beda harus melampaui naik turun biasa (3,1 = kira-kira 1 dari 1.000 kalau cuma kebetulan; harus setinggi itu karena diuji berulang tiap minggu)
+ *  beda      beda terkecil yang layak dikejar (8%)
+ * Jam tayang diuji selang-seling empat minggu (coba, biasa, biasa, coba), jadi kanal yang sedang tumbuh atau turun tidak ikut terhitung sebagai pengaruh jam.
+ *  jamZ      2: dengan 1,65 minggu yang kebetulan ramai membuat jam salah dipindah 11% dari kanal tiruan dalam setengah tahun; dengan 2 menjadi 7%
+ *  jamCek    8 video per jam, bukan 10: kalau dua hari tiap minggu diisi Satir cerita, dua minggu hanya berisi 10 video biasa dan percobaannya hampir selalu batal
+ */
+const BUKTI = { umur: 7, jendela: 90, tonton: 100, kelompok: 10, z: 3.1, beda: 0.08, cek: 6, maksCoba: 42, rehatTurun: 56, rehatPakai: 28, jamTunggu: 56, jamDasar: 14, jamCek: 8, jamZ: 2, jamBeda: 0.25, jamRehat: 112, jamAwal: 17, jamAkhir: 22, meledak: 4 };
+const POLA_JAM = [1, 0, 0, 1]; // 1 = minggu mencoba, 0 = minggu pembanding
+const tengahDari = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; };
+/** Jenis pembuka dari kalimat pertama naskah Satir. Nama yang sama dipakai pipeline/hook.js. */
+const jenisHook = (t) => { t = String(t || ''); return !t ? '' : /\?\s*$/.test(t) ? 'tanya' : /(?<![a-z])(kalian|(?!(tamu|jamu|ilmu|semu|jemu|[a-z]*temu)(?![a-z]))[a-z]{2,}mu)(?![a-z])/i.test(t) ? 'kamu' : /\d|(?<![a-z])(dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|puluh|belas|ratus|ribu|juta|miliar|triliun|persen|seribu|seratus|sepuluh)(?![a-z])/i.test(t) ? 'angka' : 'nyata'; };
+/** Catatan permanen -> video yang sudah boleh dihitung. Video berita yang tayangannya jauh di atas biasanya dipisah: itu karena beritanya. */
+function siapHitung(catat, kini) {
+  const L = Object.entries(catat).filter(([, x]) => x.n && !x.p && kini - x.t >= BUKTI.umur * HARI && kini - x.t <= BUKTI.jendela * HARI).map(([id, x]) => { const [tayang, , , lanjut, detik, persen] = x.n, ada = lanjut != null && detik != null; return { id, ...x, tayang, lanjut: ada ? lanjut : null, tonton: ada ? Math.sqrt(detik * persen) : null, betah: ada ? (lanjut / 100) * Math.sqrt(detik * persen) : null }; }).sort((a, b) => a.t - b.t);
+  const biasa = tengahDari(L.map((x) => x.tayang)), meledak = L.length >= 8 ? L.filter((x) => x.s === 'berita' && x.tayang > BUKTI.meledak * biasa) : [];
+  return { semua: L, meledak, biasa, hitung: L.filter((x) => !meledak.includes(x)), nonton: L.filter((x) => !meledak.includes(x) && x.lanjut != null && (x.n[6] ?? x.tayang) >= BUKTI.tonton) };
+}
+/** Dua kelompok video dibandingkan urutannya (Mann-Whitney), bukan rata-ratanya: satu video ramai tidak bisa memenangkan kelompoknya. beda = selisih nilai tengah, 0.1 = 10% lebih tinggi. */
+function bandingkan(A, B, ukur) {
+  const a = A.map((x) => x[ukur]), b = B.map((x) => x[ukur]), n = a.length, m = b.length; if (!n || !m) return { n, m, z: 0, beda: 0 };
+  let u = 0; for (const x of a) for (const y of b) u += x > y ? 1 : x === y ? 0.5 : 0; const ta = tengahDari(a), tb = tengahDari(b);
+  return { n, m, z: (u - (n * m) / 2) / Math.sqrt((n * m * (n + m + 1)) / 12), beda: tb ? ta / tb - 1 : 0, ta, tb };
+}
+/** Berita dan keseharian memang beda angkanya; saat membandingkan pembuka atau panjang, tiap video dilihat terhadap nilai tengah jenisnya sendiri. */
+const samakan = (L, ukur) => { const umum = tengahDari(L.map((x) => x[ukur])), per = {}; for (const s of new Set(L.map((x) => x.s))) { const a = L.filter((x) => x.s === s); per[s] = a.length >= 5 ? tengahDari(a.map((x) => x[ukur])) : umum; } return L.map((x) => ({ ...x, [ukur]: per[x.s] ? (x[ukur] / per[x.s]) * umum : x[ukur] })); };
+/** Kelompok dan ukuran tiap tuas. Hasil: [{ tuas, ke, A, B, ukur, arah }], A = yang diduga lebih baik. */
+function kemungkinan(p, set, H) {
+  const L = H.nonton, naik = (t, d) => { const o = OPSI_TUAS[t], k = Number(set[KUNCI_TUAS[t]]); return d > 0 ? o.find((x) => x > k) : [...o].reverse().find((x) => x < k); }, hasil = [];
+  const dua = (tuas, A, B, ukur, besar, kecil) => { for (const [x, y, d] of [[A, B, besar], [B, A, kecil]]) hasil.push({ tuas, ke: naik(tuas, d), arah: d, A: x, B: y, ukur }); };
+  if (TUAS[p].includes('hook')) { const S = samakan(L.filter((x) => x.h), 'lanjut'); for (const h of ['kamu', 'angka', 'nyata']) /* 'tanya' tidak didorong: kalimat sambung sebelum pertanyaan terdengar janggal saat video berulang */ hasil.push({ tuas: 'hook', ke: (set.hook || {}).jenis === h ? undefined : { jenis: h, bobot: 50 }, arah: h, A: S.filter((x) => x.h === h), B: S.filter((x) => x.h !== h), ukur: 'lanjut' }); }
+  if (TUAS[p].includes('panjang')) { const S = samakan(L.filter((x) => x.w), 'tonton'), w = tengahDari(S.map((x) => x.w)); dua('panjang', S.filter((x) => x.w > w), S.filter((x) => x.w <= w), 'tonton', 1, -1); }
+  if (TUAS[p].includes('porsi')) dua('porsi', L.filter((x) => x.s === 'keseharian'), L.filter((x) => x.s === 'berita'), 'betah', 1, -1);
+  if (TUAS[p].includes('series') && set.porsiSeries > 0 && set.porsiSeries < 100) dua('series', L.filter((x) => x.s === 'series'), L.filter((x) => x.s === 'solo'), 'betah', 1, -1);
+  return hasil;
+}
+/** Rem: alasan Jelek dan kartu nilai tidak pernah mendorong perubahan, hanya bisa menahannya. Yang laku tetapi lebih sering ditolak pemilik atau lebih sering bermasalah tidak diperbanyak. */
+function direm(k, jelek) {
+  if (!['hook', 'porsi', 'series'].includes(k.tuas)) return false;
+  const f = k.tuas === 'hook' ? 'h' : 's', isi = new Set(k.A.map((x) => x[f])), ditolak = (sama) => jelek.filter((x) => x[f] && isi.has(x[f]) === sama).length, dA = ditolak(true), dB = ditolak(false), kurang = (L) => { const a = L.filter((x) => x.k); return a.length >= 5 ? a.reduce((s, x) => s + Object.values(x.k).filter((y) => y === 0).length, 0) / a.length : 0; };
+  return (dA >= 3 && dA / (dA + k.A.length) > dB / (dB + k.B.length || 1) + 0.15) || kurang(k.A) > kurang(k.B) + 0.5;
+}
+/** Hasil percobaan: null = belum cukup video. Pembuka dan porsi diuji ulang pada video BARU saja, supaya kebetulan yang memicunya tidak dihitung dua kali. */
+function nilaiCoba(c, H, kini) {
+  const baru = (x) => x.d >= c.mulai, dekat = (x) => c.mulai - x.t <= 60 * HARI, L = c.tuas === 'jam' ? H.hitung : H.nonton; let A, B, ukur;
+  if (c.tuas === 'jam') { const m = L.filter((x) => x.t >= c.mulai && x.t < c.mulai + POLA_JAM.length * 7 * HARI); A = m.filter((x) => x.j === c.ke); B = m.filter((x) => x.j === c.dari); ukur = 'tayang'; }
+  else if (c.tuas === 'panjang') { ukur = 'tonton'; const S = samakan(L, ukur); A = S.filter(baru); B = S.filter((x) => !baru(x) && dekat(x)); }
+  else if (c.tuas === 'hook') { ukur = 'lanjut'; const S = samakan(L.filter((x) => x.h), ukur); A = S.filter((x) => baru(x) && x.h === c.ke.jenis); B = S.filter((x) => x.h !== c.ke.jenis && dekat(x)); }
+  else { ukur = 'betah'; A = L.filter((x) => baru(x) && x.s === c.unggul); B = L.filter((x) => x.s !== c.unggul && dekat(x)); }
+  const perlu = c.tuas === 'jam' ? BUKTI.jamCek : BUKTI.cek, r = { ...bandingkan(A, B, ukur), perlu }; if (c.tuas === 'jam' ? kini - c.mulai < (POLA_JAM.length + 1) * 7 * HARI : r.n < perlu && kini - c.mulai < BUKTI.maksCoba * HARI) return { ...r, putusan: null };
+  if (c.tuas === 'jam' ? Math.min(r.n, r.m) < perlu : r.n < 4 || r.m < 4) return { ...r, putusan: 'sepi' };
+  if (c.tuas === 'jam') return { ...r, putusan: r.z >= BUKTI.jamZ && r.beda >= BUKTI.jamBeda ? 'pakai' : r.beda < 0 ? 'turun' : 'samar' }; // jam dicoba tanpa dugaan, jadi baru dipakai kalau naiknya jelas
+  return { ...r, putusan: r.beda >= 0 ? 'pakai' : 'turun' };
+}
+/**
+ * Satu Senin untuk satu akun. masuk = { p, st, catat, jelek, set (setelan akun itu), jamLain: [jam akun lain], kini, hari: 'YYYY-MM-DD' }
+ * keluar = { st, ubah: { kunci setelan: nilai } | null, hasil: { jenis, ... } untuk kalimat pesannya }
+ */
+function pikirBelajar({ p, st, catat, jelek = [], set, jamLain = [], kini, hari }) {
+  st = JSON.parse(JSON.stringify(st)); st.minggu = hari; st.sejak = st.sejak || kini; st.riwayat = st.riwayat || []; st.rehat = st.rehat || {}; const H = siapHitung(catat, kini), kunciRehat = (t, a) => t + ':' + a, sama = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const jamKini = Number(set.jamPosting); if (!st.jam || st.jam.kini !== jamKini) st.jam = { pemilik: jamKini, kini: jamKini }; // jam yang diganti pemilik jadi patokan baru
+  const tutup = (hasil, r = {}) => { const c = st.coba; st.riwayat = [...st.riwayat, { tgl: hari, tuas: c.tuas, dari: c.dari ?? null, ke: c.ke, hasil, n: r.n || 0, beda: Math.round((r.beda || 0) * 100) }].slice(-60); st.rehat[kunciRehat(c.tuas, c.tuas === 'jam' ? '' : c.arah)] = kini + (c.tuas === 'jam' ? BUKTI.jamRehat : hasil === 'pakai' ? BUKTI.rehatPakai : BUKTI.rehatTurun) * HARI; delete st.coba; };
+  const info = { diperiksa: H.semua.length, meledak: H.meledak };
+  if (st.coba) {
+    const c = st.coba, k = KUNCI_TUAS[c.tuas]; if (!sama(set[k], c.tuas === 'jam' ? c.kini : c.ke)) { tutup('dihentikan'); return { st, ubah: null, hasil: { jenis: 'dihentikan', c, ...info } }; } // pemilik mengubahnya sendiri: pilihannya yang berlaku
+    const bentrok = c.tuas === 'jam' && jamLain.includes(c.ke), r = bentrok ? { n: 0, m: 0, putusan: 'bentrok' } : nilaiCoba(c, H, kini); let geser = null; if (!r.putusan && c.tuas === 'jam') { const j = POLA_JAM[Math.floor((kini - c.mulai) / (7 * HARI) + 0.01)] ? c.ke : c.dari; if (j !== c.kini) { c.kini = st.jam.kini = j; geser = { jamPosting: j }; } }
+    if (!r.putusan) return { st, ubah: geser, hasil: { jenis: 'jalan', c, r, ...info } };
+    tutup(r.putusan, r); if (c.tuas === 'jam') st.jam.kini = r.putusan === 'pakai' ? c.ke : c.dari; if (r.putusan === 'pakai') return { st, ubah: c.tuas === 'jam' ? { jamPosting: c.ke } : null, hasil: { jenis: 'pakai', c, r, ...info } };
+    return { st, ubah: { [k]: c.dari ?? null }, hasil: { jenis: 'kembali', c, r, ...info } };
+  }
+  if (st.jam.kini !== st.jam.pemilik && jamLain.includes(jamKini) && !jamLain.includes(st.jam.pemilik)) { const c = { tuas: 'jam', dari: st.jam.pemilik, ke: jamKini }; st.jam.kini = st.jam.pemilik; return { st, ubah: { jamPosting: st.jam.pemilik }, hasil: { jenis: 'kembali', c, r: { putusan: 'bentrok' }, ...info } }; } // jam yang dulu menang sekarang dipakai akun lain
+  const rehat = (t, a) => (st.rehat[kunciRehat(t, a)] || 0) > kini, semua = kemungkinan(p, set, H), teruji = (k) => k.A.length >= BUKTI.kelompok && k.B.length >= BUKTI.kelompok;
+  const layak = semua.filter((k) => k.ke !== undefined && teruji(k) && !rehat(k.tuas, k.arah)).map((k) => ({ ...k, r: bandingkan(k.A, k.B, k.ukur) })).filter((k) => k.r.z >= BUKTI.z && k.r.beda >= BUKTI.beda).sort((a, b) => b.r.z - a.r.z), pilih = layak.find((k) => !direm(k, jelek));
+  const mulai = (tuas, ke, arah, lain) => { st.coba = { tuas, dari: set[KUNCI_TUAS[tuas]] ?? null, ke, arah, mulai: kini, ...lain }; return { st, ubah: { [KUNCI_TUAS[tuas]]: ke } }; };
+  if (pilih) return { ...mulai(pilih.tuas, pilih.ke, pilih.arah, ['porsi', 'series'].includes(pilih.tuas) ? { unggul: pilih.A[0].s } : {}), hasil: { jenis: 'mulai', c: st.coba, r: pilih.r, ...info } };
+  // Jam tayang paling akhir: hanya kalau tuas lain sudah sempat dinilai dan tidak ada yang menonjol, paling jauh satu jam dari pilihan pemilik, dan tidak dipakai akun lain
+  const lainTuntas = TUAS[p].filter((t) => t !== 'jam' && (t !== 'series' || semua.some((k) => k.tuas === t))).every((t) => semua.some((k) => k.tuas === t && teruji(k))) && kini - st.sejak >= BUKTI.jamTunggu * HARI, dasar = H.hitung.filter((x) => x.j === jamKini && kini - x.t <= 35 * HARI);
+  const jamBebas = [jamKini - 1, jamKini + 1].filter((j) => Math.abs(j - st.jam.pemilik) <= 1 && j >= BUKTI.jamAwal && j <= BUKTI.jamAkhir && !jamLain.includes(j));
+  if (!layak.length && lainTuntas && dasar.length >= BUKTI.jamDasar && H.biasa >= BUKTI.tonton && jamBebas.length && !rehat('jam', '')) { const j = jamBebas[0], x = mulai('jam', j, j, { kini: j }); st.jam.kini = j; return { ...x, hasil: { jenis: 'mulai', c: st.coba, r: { n: dasar.length }, ...info } }; }
+  return { st, ubah: null, hasil: { jenis: TUAS[p].length === 1 && !jamBebas.length ? 'mentok' : semua.some(teruji) || (TUAS[p].length === 1 && dasar.length >= BUKTI.jamDasar) ? (layak.length ? 'direm' : 'belum') : 'kurang', c: layak[0], ...info } };
+}
+/** Kalimat pendek untuk pesan bot dan layar Setelan. */
+function kataBelajar({ jenis, c, r = {}, diperiksa = 0, meledak = [], izin }, kini, jelek = []) {
+  const HOOK = { kamu: 'pembuka yang menyapa “kamu”', angka: 'pembuka yang menyebut angka', nyata: 'pembuka berupa pernyataan' }, jam00 = (j) => String(j).padStart(2, '0') + '.00', per = (x) => Math.round(Math.abs(x || 0) * 100) + '%';
+  const nama = !c ? '' : c.tuas === 'hook' ? HOOK[(c.ke || {}).jenis || c.arah] : c.tuas === 'panjang' ? `naskah ${c.ke} kata` : c.tuas === 'porsi' ? `keseharian ${c.ke}%` : c.tuas === 'series' ? `series ${c.ke}%` : `jam tayang ${jam00(c.ke)}`, asal = !c ? '' : c.tuas === 'hook' ? 'seperti semula' : c.tuas === 'panjang' ? `ke ${c.dari} kata` : c.tuas === 'jam' ? `ke jam ${jam00(c.dari)}` : `ke ${c.dari}%`, lawan = `${r.n} lawan ${r.m} video`;
+  const MULAI = { hook: () => `Video dengan ${nama} lebih jarang digeser: ${Math.round(r.ta)}% orang lanjut menonton, yang lain ${Math.round(r.tb)}% (${lawan}). Mulai sekarang dibuat lebih sering.`, panjang: () => `Video yang lebih ${c.ke < c.dari ? 'pendek' : 'panjang'} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Naskah berikutnya dicoba ${c.ke} kata, tadinya ${c.dari}.`,
+    porsi: () => `Video ${c.unggul} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Porsi keseharian dicoba ${c.ke}%, tadinya ${c.dari}%.`, series: () => `Cerita ${c.unggul} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Porsi series dicoba ${c.ke}%, tadinya ${c.dari}%.`, jam: () => `Hal lain belum menunjukkan beda, jadi jam tayang yang dicoba: ${jam00(c.ke)} bergantian dengan ${jam00(c.dari)} tiap minggu. Hasilnya ±5 minggu lagi.` };
+  const isi = { mulai: () => MULAI[c.tuas]() + ' Kalau turun, dikembalikan sendiri.', jalan: () => (c.tuas === 'jam' ? `Percobaan jam tayang masih jalan, minggu ini jam ${jam00(c.kini)}. Belum disimpulkan.` : `Percobaan ${nama} masih jalan: ${r.n} dari ${r.perlu} video barunya cukup umur. Belum disimpulkan, dan tidak ada yang diubah lagi.`), pakai: () => `Percobaan ${nama} diteruskan: ${r.beda >= 0.03 ? 'angkanya naik ±' + per(r.beda) : 'angkanya tidak turun'} (${r.n} video baru).`,
+    kembali: () => `Percobaan ${nama} ${r.putusan === 'turun' ? 'turun ±' + per(r.beda) : r.putusan === 'samar' ? 'tidak jelas lebih baik' : r.putusan === 'bentrok' ? 'sekarang dipakai akun lain' : 'terlalu sedikit videonya untuk dinilai'}, jadi sudah dikembalikan ${asal}.`, dihentikan: () => `Setelannya diganti di tengah jalan, jadi percobaan ${nama} dihentikan. Yang berlaku setelan sekarang.`, direm: () => `Ada yang lebih betah ditonton (${nama}), tetapi lebih sering kamu tolak atau bermasalah di kartu nilai. Jadi tidak diperbanyak.`,
+    mentok: () => 'Angkanya sudah dicatat. Di akun ini yang bisa dicoba baru jam tayang, dan jam di sebelahnya dipakai akun lain atau di luar 17.00-22.00. Jadi tidak ada yang diubah.',
+    belum: () => `${diperiksa} video diperiksa. Belum cukup bukti ada yang lebih baik, jadi tidak ada yang diubah.`, kurang: () => `Baru ${diperiksa} video yang cukup umur, belum cukup untuk dibandingkan. Tidak ada yang diubah.`, gagal: () => 'Angka YouTube belum bisa dibaca, jadi minggu ini tidak ada yang diubah.' + (izin ? ' Izinnya belum ada: Setelan → Sambungan → YouTube → Ulangi, lalu centang semua.' : '') }[jenis]();
+  const ramai = meledak.filter((x) => kini - x.t < (BUKTI.umur + 7) * HARI)[0], J = jelek.filter((x) => kini - Date.parse(x.tgl) < 28 * HARI), hit = {}; J.forEach((x) => { hit[x.alasan] = (hit[x.alasan] || 0) + 1; }); const [ak, an] = Object.entries(hit).sort((a, b) => b[1] - a[1])[0] || [], baru = J.some((x) => kini - Date.parse(x.tgl) < 7 * HARI);
+  return [isi, ramai ? `“${ramai.judul}” ramai karena beritanya, jadi dihitung terpisah.` : '', baru && J.length >= 3 ? `Alasan Jelek terbanyak bulan ini: ${ak} (${an} dari ${J.length}).` : ''].filter(Boolean);
+}
+/* akhir belajar:murni */
+
+const JAM_BELAJAR = 10, kunciBelajar = (p) => 'belajar:' + p, kunciCatat = (p) => 'catat:' + p, setelanDari = (env, p) => (p === 'satir' ? setelan(env) : setelanAkun(env, p));
+/** Angka tiap video disimpan permanen, satu kunci per akun, ±250 huruf per video: n = saat umurnya 7-13 hari (umur yang sama untuk semua, dipakai belajar), akhir = bacaan terakhir. p = produk lain di akun yang sama: dicatat, tidak ikut dibandingkan. */
+function catatAngka(catat, vs, angka, p, kini) {
+  for (const v of vs) {
+    const a = (angka.video || {})[v.id]; if (!a || a.hilang || a.tayang == null) continue; const r = a.retensi, t = Date.parse(v.mulaiPosting || v.terposting), baca = [a.tayang, a.suka, a.komentar, ...(r ? [r.lanjut, r.detik, r.persen, r.dari] : [])];
+    const x = catat[v.id] || { t, d: Date.parse(v.dibuat), j: new Date(t + WIB).getUTCHours(), w: v.durasi, judul: String(v.judul || '').split(' | ')[0].slice(0, 60), ...(profilDari(v) !== p ? { p: profilDari(v) } : ciriVideo(v)) }; if (!Number.isFinite(x.t)) continue;
+    if (!x.n && kini - x.t >= BUKTI.umur * HARI && (r || kini - x.t >= 21 * HARI)) x.n = baca; x.akhir = baca; catat[v.id] = x;
+  }
+  return catat;
+}
+/** Ciri yang dibandingkan: s = jenis cerita, h = jenis pembuka (Satir), k = kartu nilai (1 baik, 0 perlu dicek) */
+const ciriVideo = (v) => { const p = profilDari(v), k = Object.fromEntries(Object.entries(v.nilai || {}).filter(([, x]) => x && x.ok !== null && x.ok !== undefined).map(([a, x]) => [a, x.ok ? 1 : 0])); return { ...(p === 'satir' ? { s: v.sumber || 'berita', h: jenisHook((v.naskah || [])[0]) } : p === 'senter' ? { s: v.seri ? 'series' : 'solo' } : {}), ...(Object.keys(k).length ? { k } : {}) }; };
+async function daftarJelek(env, p) { try { return ((await env.KV.list({ prefix: `jelek:${p}:` })).keys || []).map((x) => x.metadata).filter(Boolean); } catch (e) { return []; } }
+async function ubahSetelan(env, p, ubah) { const k = p === 'satir' ? 'setelan' : 'setelanAkun:' + p, s = { ...(await kvGet(env, k, {})), ...ubah }; for (const x in ubah) if (ubah[x] === null) delete s[x]; await kvPut(env, k, s); }
+/** Senin 10.00-13.00, satu akun per jam supaya tiap kejadian ringan; angka YouTube gagal dibaca = dicoba lagi jam berikutnya. Pesannya satu, dikirim sesudah semua akun yang menyala selesai. Sakelar mati = hanya membaca satu kunci kecil per akun. */
+async function belajarMingguan(env, jam) {
+  const hari = tanggalWib(), kini = Date.parse(hari + 'T10:00:00+07:00'), tutup = jam >= JAM_BELAJAR + 3, akun = ['satir', ...Object.keys(AKUN)], S = {}, JAM = {}; /* kini selalu Senin 10.00, jadi hitungan minggu percobaan tidak bergeser oleh jam ulang */ for (const p of akun) S[p] = await kvGet(env, kunciBelajar(p));
+  const giliran = akun.filter((p) => S[p] && S[p].hidup && S[p].minggu !== hari); if (!giliran.length) return; for (const p of akun) JAM[p] = Number((await setelanDari(env, p)).jamPosting);
+  for (const p of giliran) try {
+    const st = S[p], vs = await semuaVideo(env, p);
+    const angka = await angkaPenonton(env, p, vs), gagal = angka.galat || angka.tanpaIzin || angka.retensiGagal; if (gagal && !tutup) continue;
+    const milik = vs.filter((v) => wadahDari(v) === p && v.status === 'terposting'), catat = catatAngka(await kvGet(env, kunciCatat(p), {}), milik, angka, p, kini); if (milik.length) await kvPut(env, kunciCatat(p), catat);
+    const jelek = await daftarJelek(env, p), set = await setelanDari(env, p), jamLain = akun.filter((q) => q !== p).flatMap((q) => { const { jam: j, coba: c } = S[q] || {}; return [JAM[q], ...(j && j.kini === JAM[q] ? [j.pemilik] : []), ...(c && c.tuas === 'jam' ? [c.ke, c.dari] : [])]; }).filter(Number.isFinite); // jam yang sedang atau akan dipakai akun lain, termasuk pasangan percobaannya
+    const o = gagal ? { st: { ...st, minggu: hari }, ubah: null, hasil: { jenis: 'gagal', izin: !!angka.tanpaIzin } } : pikirBelajar({ p, st, catat, jelek, set, jamLain, kini, hari }), kata = kataBelajar(o.hasil, kini, jelek);
+    // Mulai: keadaan dulu, supaya percobaan tidak pernah jalan tanpa catatan. Mengembalikan: setelan dulu, supaya tidak pernah tertinggal di nilai percobaan.
+    const kembali = o.hasil.jenis === 'kembali'; if (o.ubah && kembali) await ubahSetelan(env, p, o.ubah); S[p] = { ...o.st, kata: kata[0], pesan: kata, tgl: hari }; await kvPut(env, kunciBelajar(p), S[p]); if (o.ubah && !kembali) await ubahSetelan(env, p, o.ubah); if (o.ubah && 'jamPosting' in o.ubah) JAM[p] = o.ubah.jamPosting;
+    if (!tutup) break;
+  } catch (e) { console.warn('[belajar]', p, e.message); }
+  const nyala = akun.filter((p) => S[p] && S[p].hidup), sudah = nyala.filter((p) => S[p].minggu === hari); if (!sudah.length || (sudah.length < nyala.length && !tutup)) return;
+  await kirimPesan(env, '🧠 <b>Belajar mingguan</b>\n\n' + sudah.map((p) => labelAkun(p) + (S[p].pesan || []).map(esc).join('\n')).join('\n\n') + '\n\nTidak perlu dijawab.');
+}
+/** Dipanggil tiap jam sesudah cronJam; bekerja hanya Senin 10-13. */
+async function cronBelajar(env) { const jam = sekarangWib().getUTCHours(); if (jam >= JAM_BELAJAR && jam <= JAM_BELAJAR + 3 && sekarangWib().getUTCDay() === 1) await belajarMingguan(env, jam).catch((e) => console.warn('[belajar]', e.message)); }
+/** Sakelar per akun. Dimatikan saat ada percobaan: setelannya dikembalikan, kecuali sudah diganti pemilik. Catatan angka tetap disimpan. */
+async function sakelarBelajar(env, p, hidup) {
+  const st = (await kvGet(env, kunciBelajar(p))) || {}, c = st.coba; if (hidup) { if (!st.hidup) Object.assign(st, { hidup: true, sejak: Date.now(), kata: '' }); }
+  else {
+    st.hidup = false; const s = await setelanDari(env, p), ubah = {}, sama = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null), k = c && KUNCI_TUAS[c.tuas]; if (c && sama(s[k], c.tuas === 'jam' ? c.kini : c.ke)) ubah[k] = c.dari ?? null; delete st.coba;
+    const h = 'hook' in ubah ? ubah.hook : s.hook; if (h && (st.riwayat || []).some((x) => x.tuas === 'hook' && x.hasil === 'pakai' && sama(x.ke, h))) ubah.hook = null; // bobot pembuka tidak ada di layar Setelan, jadi ikut mati bersama sakelarnya
+    if (Object.keys(ubah).length) await ubahSetelan(env, p, ubah);
+  }
+  await kvPut(env, kunciBelajar(p), st); return st;
+}
+const NAMA_TUAS = { hook: 'jenis pembuka', panjang: 'panjang naskah', porsi: 'porsi keseharian', series: 'porsi series', jam: 'jam tayang (paling jauh satu jam)' };
+const lihatBelajar = (p, st) => ({ hidup: !!(st || {}).hidup, kata: (st || {}).kata || '', tgl: (st || {}).tgl || '', boleh: TUAS[p].map((t) => NAMA_TUAS[t]) });
 
 // ====================================================================== bot Telegram (SATU ARAH: hanya notifikasi)
 /** Sekali saja: lepas webhook lama & pasang deskripsi bot. Dipanggil otomatis, tidak perlu tombol. */
@@ -1042,6 +1194,9 @@ async function api(req, env, ctx, url) {
   if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir', b.sumber === 'keseharian' ? 'keseharian' : 'berita') }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/jobs') { const ids = await kvGet(env, 'jobs', []), lewati = (url.searchParams.get('lewati') || '').split(','); const js = (await Promise.all(ids.slice(0, 20).map((id) => (lewati.includes(id) ? { job: id } : kvGet(env, 'job:' + id))))).filter(Boolean); for (const j of js) if (j.tahap && !tamat(j) && diamJob(j) >= DIAM_WAJAR && diamJob(j) < DIAM_MATI) j.hidup = await jobHidup(env, j); /* lama diam tetapi masih antre: studio jangan menyuruh membuat lagi */ return json(js); } // lewati = sudah selesai dan sudah dipegang layar: cukup id-nya, tanpa membaca KV
   if (p === '/api/angka') { const pf = url.searchParams.get('profil') || 'satir'; if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 404); return json(await angkaPenonton(env, pf)); }
+  if (p === '/api/belajar') { // GET: keadaan satu akun; POST { hidup }: sakelarnya
+    const pf = url.searchParams.get('profil') || 'satir'; if (!TUAS[pf]) return json({ galat: 'akun tidak dikenal' }, 404); return json(lihatBelajar(pf, m === 'POST' ? await sakelarBelajar(env, pf, !!(await req.json()).hidup) : await kvGet(env, kunciBelajar(pf))));
+  }
   if (p === '/api/runs') { const r = await gh(env, `/repos/${env.GH_REPO}/actions/runs?per_page=8`); const j = await r.json(); return json((j.workflow_runs || []).map((x) => ({ nama: x.name, status: x.status, hasil: x.conclusion, mulai: x.run_started_at, url: x.html_url }))); }
   if (p === '/api/antrean') { const vs = await semuaVideo(env); const urut = ['satir', ...Object.keys(AKUN)].flatMap((p2) => urutAntrean(vs, p2)).map((v) => v.id); const th = vs.filter((v) => v.status === 'antre' && tertahanSeri(v, vs)).map((v) => v.id); return json({ video: vs.filter((v) => v.status !== 'dihapus'), urutan: th.length ? [...urut.filter((id) => !th.includes(id)), ...urut.filter((id) => th.includes(id))] : urut, ...(th.length ? { tertahan: th } : {}), ...(vs.some((v) => bertanggal(v) && BELUM_TAYANG.includes(v.status)) ? { tanggal: daftarTanggal(vs), geser: GESER } : {}) }); } // yang masih ditahan ditaruh di bawah: nomor urut = urutan tayang
   let mm = p.match(/^\/api\/video\/([\w-]+)\/(mp4|jpg)$/);
@@ -1124,5 +1279,5 @@ export default {
       return json({ galat: e.message }, 500);
     }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(cronJam(env).catch((e) => kirimPesan(env, '❌ Cron: ' + esc(e.message)))); }
+  async scheduled(ev, env, ctx) { ctx.waitUntil(cronJam(env).catch((e) => kirimPesan(env, '❌ Cron: ' + esc(e.message))).then(() => cronBelajar(env))); }
 };

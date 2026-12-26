@@ -262,6 +262,12 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
     </div>
     <div class="baris" style="margin-top:14px"><button class="tombol utama" id="bSimpan">💾 Simpan setelan</button></div>
     </div>
+    <h2><span class="isi">🧠 Belajar mingguan</span></h2>
+    <div class="kartu" id="kBelajar">
+      <div class="sakelar" style="padding-top:0;gap:12px"><div><b>Belajar dari angka penonton</b><div class="redup">Tiap Senin, paling banyak satu hal diubah. Kalau turun, dikembalikan sendiri. Langsung berlaku tanpa tombol Simpan.</div></div><input type="checkbox" id="sBelajar" disabled></div>
+      <div class="redup" id="bjBoleh" style="margin-top:12px"></div>
+      <div class="redup" id="bjKata" style="margin-top:8px"></div>
+    </div>
     <h2><span class="isi">🔌 Sambungan</span></h2>
     <div class="kartu">
       <div class="sambung"><div class="isi"><b>YouTube <span id="iYtNama"></span></b><div class="redup" id="iYt">-</div></div><a class="tombol kecil" id="bYt" href="/oauth/youtube">Hubungkan</a></div>
@@ -642,7 +648,7 @@ async function isiSetelan() {
   $('#bYt').textContent = a.youtube ? 'Ulangi' : 'Hubungkan'; $('#bYt').href = '/oauth/youtube' + (AKTIF === 'satir' ? '' : '?profil=' + encodeURIComponent(AKTIF));
   $('#iTg').textContent = STATUS.telegram ? 'Satu bot untuk semua akun, hanya mengirim kabar. Tiap pesan menyebut nama akunnya.' : 'Isi TELEGRAM_BOT_TOKEN di Worker';
   $('#iGh').textContent = STATUS.github ? 'Repo ' + STATUS.repo : 'Isi GH_TOKEN & GH_REPO di Worker';
-  $('#iVersi').textContent = 'Studio v' + STATUS.versi;
+  $('#iVersi').textContent = 'Studio v' + STATUS.versi; muatBelajar();
   if (AKTIF !== 'satir') return gambarSetelanAkun();
   $('#sSuara').value = s.suara; $('#sTempo').value = s.tempo; $('#sKata').value = s.targetKata; $('#sSuasana').value = s.suasana; $('#sBgm').value = s.bgm || 'auto'; $('#sBgm2').value = s.volBgm;
   $('#sPostAktif').checked = s.postingAktif; $('#sJamPost').value = s.jamPosting; $('#sOto').checked = s.otomatis; $('#sJamOto').value = s.jamOtomatis; $('#sPorsi').value = String(s.porsiKeseharian || 50); $('#sAuto').checked = !!s.autopilot; $('#sStok').value = String(s.targetStok || 5);
@@ -682,6 +688,20 @@ async function simpanAkun(p) {
   b.disabled = true;
   try { const h = await api('/api/akun/' + p, { method: 'POST', body: JSON.stringify({ ...(n('seriTanggal') ? { seriTanggal: n('seriTanggal').checked } : {}), aktif: n('aktif').checked, autopilot: n('autopilot').checked, ...(n('kejar') ? { kejar: n('kejar').checked } : {}), jamPosting: +n('jamPosting').value, jamProduksi: +n('jamProduksi').value, targetStok: Math.min(30, Math.max(1, Math.round(+n('targetStok').value) || 3)), privasiYoutube: n('privasiYoutube').value, ...(n('porsiSeries') ? { porsiSeries: +n('porsiSeries').value } : {}), platform: { youtube: n('youtube').checked, facebook: n('facebook').checked, tiktok: n('tiktok').checked } }) }); KOTOR = false; toast('💾 ' + a.nama + ' tersimpan' + (h && h.seri ? '. Seri bertanggal: ' + h.seri : ''), h && h.seri ? 6000 : undefined); await muatStatus(); const kt = k.querySelector('[data-seri]'); if (kt && k.dataset.p === p) kt.textContent = STATUS.akun[p].seri || ''; } catch (e) { toast('❌ ' + e.message, 4000); } finally { b.disabled = false; }
 }
+/** 🧠 Belajar mingguan: berlaku saat sakelarnya ditekan, jadi tidak ikut tanda "belum disimpan" */
+async function muatBelajar() {
+  const p = AKTIF, c = $('#sBelajar'); if (c.dataset.p !== p) { c.disabled = true; c.checked = false; $('#bjBoleh').textContent = 'Memuat…'; $('#bjKata').textContent = ''; }
+  try { const b = await api('/api/belajar?profil=' + p); if (p === AKTIF) gambarBelajar(p, b); } catch (e) { if (p === AKTIF && c.dataset.p !== p) $('#bjBoleh').textContent = 'Belum bisa dimuat. Buka lagi menu Setelan nanti.'; }
+}
+function gambarBelajar(p, b) {
+  const c = $('#sBelajar'); c.dataset.p = p; c.disabled = false; c.checked = b.hidup; $('#bjBoleh').innerHTML = `<b>Yang boleh diubah sendiri:</b> ${esc(b.boleh.join(', '))}. Tokoh, gambar, suara, batas isi, dan jumlah video tidak disentuh. Kalau buktinya kurang, minggu itu tidak ada yang diubah.`;
+  $('#bjKata').innerHTML = b.kata ? `<b>${new Date(b.tgl + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}:</b> ${esc(b.kata)}` : b.hidup ? 'Hasil pertama dikirim ke Telegram hari Senin, antara jam 10 dan 13.' : '';
+}
+$('#sBelajar').onchange = async () => {
+  const p = AKTIF, c = $('#sBelajar'), hidup = c.checked; c.disabled = true;
+  try { const b = await api('/api/belajar?profil=' + p, { method: 'POST', body: JSON.stringify({ hidup }) }); if (p !== AKTIF) return; gambarBelajar(p, b); toast(hidup ? '🧠 Belajar mingguan menyala' : 'Belajar mingguan mati. Percobaan yang belum selesai dikembalikan.', 3500); if (!hidup && !KOTOR) isiSetelan(); } catch (e) { if (p === AKTIF) { c.checked = !hidup; c.disabled = false; } toast('❌ ' + e.message); }
+};
+for (const e of ['input', 'change']) $('#kBelajar').addEventListener(e, (ev) => ev.stopPropagation());
 $('#t-setelan').addEventListener('input', () => { KOTOR = true; }); $('#t-setelan').addEventListener('change', () => { KOTOR = true; });
 $('#bSimpan').onclick = async () => {
   const s = { suara: $('#sSuara').value, tempo: +$('#sTempo').value, targetKata: +$('#sKata').value, suasana: $('#sSuasana').value, bgm: $('#sBgm').value, volBgm: +$('#sBgm2').value, postingAktif: $('#sPostAktif').checked, jamPosting: +$('#sJamPost').value, otomatis: $('#sOto').checked, jamOtomatis: +$('#sJamOto').value, porsiKeseharian: +$('#sPorsi').value, autopilot: $('#sAuto').checked, targetStok: Math.min(30, Math.max(1, Math.round(+$('#sStok').value) || 5)), platform: { youtube: $('#pYt').checked, facebook: $('#pFb').checked, tiktok: $('#pTt').checked }, privasiYoutube: $('#sPrivasi').value, channel: $('#sChannel').value.trim() || 'Setengah Sadar', channelPendek: $('#sChannelPendek').value.trim() || 'KSS' };
