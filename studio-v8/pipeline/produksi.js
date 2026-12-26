@@ -29,6 +29,9 @@ const json = (s, b) => { try { return s ? JSON.parse(s) : b; } catch (e) { retur
 const IRAMA_SATIR = { jedaKalimat: 0.8, jedaDalam: 0.8 };
 const celahSatir = (n, loop) => ({ jedaTitik: 0.45, kalimat: [...Array.from({ length: n }, (_, i) => ({ celah: i === n - 1 ? (loop ? 0.7 : 0.85) : 0.52 })), ...(loop ? [{ celah: 0.3 }] : [])] });
 
+/** Tempat, kejanggalan, dan akhir cerita Sorot Misteri (untuk pemilih topik berikutnya). */
+const ceritaLabel = (hasil, topik) => { const T = require('./topik-sorot'), l = hasil.cerita || T.labelId(topik.ideId); return l ? T.ringkas(l) : null; };
+
 async function main() {
   const jobId = process.env.JOB_ID || 'lokal-' + Date.now().toString(36);
   const topikMentah = (process.env.TOPIK || '').trim();
@@ -36,13 +39,16 @@ async function main() {
   const setelan = Object.assign({ suara: 'Puck', tempo: 0.93, suasana: 'auto', targetKata: 65, channel: 'Setengah Sadar', channelPendek: 'KSS' }, json(process.env.SETELAN, {}));
   const prof = require('./profil').ambil(setelan.profil);
   if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('[akun] memakai kunci Gemini milik ' + prof.channel);
-  const cariIde = !UJI && ['senter', '3d'].includes(prof.nama) && (!topikMentah || !topik.judul || topik.judul === 'manual'); if (cariIde) topik.judul = ''; // ide dipilih di dalam tahap naskah: yang belum dipakai, atau ide baru
+  // episode seri bertanggal (Worker mengirim id dan tanggalnya saja): isi dan judulnya tidak boleh muncul di catatan Actions, yang terbuka untuk umum
+  const seriTgl = !UJI && prof.penulis === 'keluarga' && !!setelan.seriTanggal && !!topik.ideId && !topik.judul; if (seriTgl) topik.judul = `episode seri ${topik.ideId}`;
+  const cariIde = !UJI && (['senter', '3d'].includes(prof.nama) || (prof.ceritaSatir && !setelan.naskahFile)) && (!topikMentah || !topik.judul || topik.judul === 'manual'); if (cariIde) topik.judul = ''; // ide dipilih di dalam tahap naskah: yang belum dipakai, atau ide baru
   if (!cariIde && prof.nama !== 'satir' && (!topikMentah || !topik.judul || topik.judul === 'manual')) topik.judul = require('./profil').ideAcak(prof, Math.random() * 1e9);
+  const kal = require('./kalender-musim'), tayang = kal.perkiraanTayang({ jamPosting: (setelan.jadwal || {}).jam, antre: (setelan.jadwal || {}).antre }); // topik musiman dipilih menurut hari TAYANG, bukan hari dibuat
   // MODE KESEHARIAN (satir "berita kebiasaan"): tanpa berita; ide dari bank (yang belum dipakai) atau ketikan pemilik
   if (prof.nama === 'satir' && (setelan.sumber === 'keseharian' || topik.keseharian)) {
     const kh = require('./ide-keseharian');
     topik.keseharian = true;
-    if (!topik.judul || topik.judul === 'manual') { const ide = kh.pilihIde({ dipakai: setelan.ideDipakai || [] }); topik.judul = ide.ide; topik.ideId = ide.id; }
+    if (!topik.judul || topik.judul === 'manual') { const ide = await kh.pilihIdeSegar({ dipakai: setelan.ideDipakai || [], tayang, log: console.log, benih: parseInt(require('crypto').createHash('sha1').update(jobId).digest('hex').slice(0, 8), 16) / 2 ** 32 /* job yang diulang mendapat ide yang sama */ }); topik.judul = ide.ide; topik.ideId = ide.id; if (ide.musim) topik.musim = kal.meta(ide.musim, tayang); }
     topik.ringkas = topik.ringkas || 'Kebiasaan sehari-hari';
   }
   const id = 'v' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(2, 16).replace(/[-:T]/g, '') + Math.random().toString(36).slice(2, 5);
@@ -54,9 +60,9 @@ async function main() {
   try {
     // ---------------------------------------------------------- 1. naskah
     let hasil;
-    // Senter: stok cerita siap pakai didahulukan; habis = penulis Gemini seperti biasa
+    // Senter: bagian series yang sedang berjalan, lalu stok cerita siap pakai; habis = penulis otomatis (giliran-sorot.js)
     const STK = require('./stok-senter'); let stok = null;
-    if (cariIde && prof.nama === 'senter' && !setelan.naskahFile) { const b = STK.berikutnya(setelan.ideDipakai || []); if (b) { stok = b.cerita; setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; topik.judul = stok.judul.split(' | ')[0]; topik.ideId = stok.id; log(`stok cerita: ${stok.id}, sisa ${b.sisa}`); if (b.sisa === STK.BATAS_INGAT || b.sisa === 3 || b.sisa === 0) await kirim.pesanTelegram(`📚 <b>Sorot Misteri</b>: stok cerita tinggal <b>${b.sisa}</b>. Buka chat Claude dan bilang "tambah stok".`).catch(() => {}); } }
+    if (cariIde && prof.nama === 'senter' && !setelan.naskahFile && !topik.seriId) { const b = STK.berikutnya(setelan.ideDipakai || []); if (b) { stok = b.cerita; setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; topik.judul = stok.judul.split(' | ')[0]; topik.ideId = stok.id; log(`stok cerita: ${stok.id}, sisa ${b.sisa}`); if (b.sisa === STK.BATAS_INGAT || b.sisa === 3 || b.sisa === 0) await kirim.pesanTelegram(`📚 <b>Sorot Misteri</b>: stok cerita tinggal <b>${b.sisa}</b>. Buka chat Claude dan bilang "tambah stok".`).catch(() => {}); } }
     else if (prof.nama === 'senter' && !setelan.naskahFile && !UJI && STK.STOK.some((x) => x.id === topik.ideId)) { stok = STK.STOK.find((x) => x.id === topik.ideId); setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; } // tombol Revisi pada cerita stok: naskah yang sama, suara baru
     else if (prof.nama === 'senter' && setelan.naskahFile) { stok = STK.cari(setelan.naskahFile) || null; if (stok && !topik.ideId) topik.ideId = stok.id; }
     if (UJI) {
@@ -64,32 +70,45 @@ async function main() {
     } else {
       const fCache = path.join(AKAR, '.cache', `naskah-${String(jobId).replace(/[^\w-]/g, '_')}.json`);
       let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
-      if (prof.ceritaSatir) {
+      if (prof.ceritaSatir && !setelan.naskahFile) { // penulis otomatis Satir cerita: karangan tangan yang belum tayang dulu, sesudah habis ditulis mesin
+        await tahap('naskah', 5, 'Menyiapkan naskah satir cerita'); if (dariCache && dariCache.naskah && dariCache.naskah.ceritaSatir) { log('naskah dipakai ulang dari simpanan job ini'); hasil = dariCache; } else {
+          if (!require('./isi').baca('stok/ide-satir-cerita.json', null)) throw new Error('Bank ide Satir cerita tidak terbaca dari repo privat, jadi tidak ditulis: cerita yang sudah tayang bisa terulang.');
+          const x = await require('./penulis-satir-cerita').siapkan({ topik, setelan, tayang, benih: parseInt(require('crypto').createHash('sha1').update(jobId).digest('hex').slice(0, 8), 16) / 2 ** 32, log }), m = x.ide.musim;
+          hasil = { naskah: x.naskah, catatan: x.catatan, versiPrompt: 'satir-cerita' + (x.model === 'karangan' ? '-tangan' : ''), model: { sutradara: x.model }, sensitif: false, nilai: x.nilai, cerita: x.cerita, sisaKarangan: x.sisaKarangan, topik: { judul: x.ide.judul, ideId: x.ide.id, ...(m ? { musim: kal.meta(m, tayang) } : {}) } };
+          try { fs.mkdirSync(path.dirname(fCache), { recursive: true }); fs.writeFileSync(fCache, JSON.stringify(hasil)); } catch (e) { /* abaikan */ }
+        }
+        Object.assign(topik, { ...hasil.topik, judul: topik.judul || hasil.topik.judul });
+      } else if (prof.ceritaSatir) {
         await tahap('naskah', 5, 'Memakai naskah satir cerita yang sudah jadi'); const n = JSON.parse(fs.readFileSync(require('./isi').jalur(setelan.naskahFile || prof.naskahBawaan), 'utf8')); require('./cerita-satir').periksa(n); hasil = { naskah: n, catatan: [], versiPrompt: 'satir-cerita', model: {}, sensitif: false };
       } else if (setelan.naskahFile && prof.renderer === '3d') {
         const fNas = require('./isi').jalur(setelan.naskahFile); if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
-        await tahap('naskah', 5, 'Memakai naskah 3D yang sudah jadi'); hasil = { naskah: JSON.parse(fs.readFileSync(fNas, 'utf8')), catatan: [], versiPrompt: 'manual', model: {}, sensitif: false };
+        await tahap('naskah', 5, 'Memakai naskah 3D yang sudah jadi'); hasil = { naskah: JSON.parse(fs.readFileSync(fNas, 'utf8')), catatan: [], versiPrompt: 'manual', model: {}, sensitif: false }; if (hasil.naskah.ideId && !topik.ideId) topik.ideId = hasil.naskah.ideId; // cerita stok ikut tercatat terpakai, supaya penulis otomatis tidak membuatnya lagi
       } else if (setelan.naskahFile && prof.pendongeng) {
         // naskah manual dari pemilik (berkas teks di repo), tanpa Gemini teks
         const fNas = require('./isi').jalur(setelan.naskahFile);
         if (!fNas.startsWith(AKAR + path.sep)) throw new Error('naskahFile harus berada di dalam folder studio-v8');
         await tahap('naskah', 5, 'Memakai naskah manual dari pemilik');
         const fRuang = fNas.replace(/\.txt$/, '.adegan.json'); hasil = require('./naskah-manual').dariTeks(fs.readFileSync(fNas, 'utf8'), prof, fRuang !== fNas && fs.existsSync(fRuang) ? JSON.parse(fs.readFileSync(fRuang, 'utf8')) : undefined, stok && stok.seri); if (stok) Object.assign(hasil.naskah, { judul: stok.judul, caption: stok.caption, tagar: stok.tagar });
+      } else if (prof.nama === 'senter') { // penulis otomatis Sorot Misteri: solo, series baru, atau bagian series yang naskahnya sudah tersimpan
+        await tahap('naskah', 5, topik.seriId ? `Melanjutkan series, bagian ${topik.seriKe}` : `Menulis naskah (${prof.label})${topik.judul ? ': ' + topik.judul : ''}`); const GS = require('./giliran-sorot');
+        const x = await GS.siapkan({ topik, setelan, tayang, benih: parseInt(require('crypto').createHash('sha1').update(jobId).digest('hex').slice(0, 8), 16) / 2 ** 32, jobId, fCache, log }); hasil = GS.jadikanHasil(x, prof); topik.judul = topik.judul || x.judul; topik.ideId = topik.ideId || x.ideId; if (x.cerita) topik.cerita = x.cerita;
       } else if (dariCache && dariCache.naskah && Array.isArray(dariCache.naskah.kalimat) && dariCache.naskah.kalimat.length) {
         log('naskah dipakai ulang dari simpanan job ini (hemat kuota Gemini)'); hasil = dariCache; if (!topik.judul && hasil.topik) Object.assign(topik, hasil.topik);
         if (prof.visual === 'senter') { require('./kejadian').lengkapiAksi(hasil.naskah.kalimat); require('./sutradara-senter').sutradarai(hasil.naskah.kalimat); } // simpanan lama ikut arahan gambar terbaru
       } else {
-        if (cariIde) { Object.assign(topik, await require('./pilih-ide').pilihIde(prof, setelan.ideDipakai || [], log)); }
+        if (cariIde) { Object.assign(topik, prof.penulis === 'keluarga' ? await require('./naskah-keluarga').siapkanIde(prof, setelan, log) : await require('./pilih-ide').pilihIde(prof, setelan.ideDipakai || [], log)); }
         else if (['senter', '3d'].includes(prof.nama) && !topik.ideId) topik.ideId = require('./pilih-ide').idDari(prof, topik.judul); // topik ketikan pemilik ikut dicatat supaya tidak terulang
         await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
+        if (seriTgl) { const x = require('./seri-tanggal').ide(topik.ideId); if (!x) throw new Error(`Episode seri ${topik.ideId} belum bisa dibuat: daftar atau idenya tidak terbaca di repo privat.`); if (setelan.ulang) setelan.ulangDari = x.judul; }
         const { buatNaskah } = require('./naskah');
-        hasil = await (prof.renderer === '3d' ? require('./naskah-3d').buatNaskah3D.bind(null, prof) : buatNaskah)(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
+        hasil = await (prof.penulis === 'keluarga' ? require('./naskah-keluarga').buatNaskahKeluarga.bind(null, prof) : prof.renderer === '3d' ? require('./naskah-3d').buatNaskah3D.bind(null, prof) : buatNaskah)(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
+        if (prof.penulis === 'keluarga') topik.ideId = hasil.topik.ideId;
         if (prof.nama !== 'satir') hasil.topik = { judul: topik.judul, ideId: topik.ideId };
         try { fs.mkdirSync(path.dirname(fCache), { recursive: true }); fs.writeFileSync(fCache, JSON.stringify(hasil)); } catch (e) { /* abaikan */ }
       }
     }
-    const naskah = hasil.naskah; if (UJI && prof.nama === 'satir' && prof.loop && setelan.loop !== false) require('./putar').rapikan(naskah);
-    if (prof.nama !== 'satir' && process.env.GUDANG_TOKEN) log(`naskah terpilih (${hasil.versiPrompt || '-'}): ${naskah.kalimat.length} kalimat; isinya tidak dicetak karena catatan ini terbuka untuk umum`); /* lihat berkas pemeriksaan di repo privat */
+    const naskah = hasil.naskah; if (seriTgl) topik.judul = naskah.judul; if (UJI && prof.nama === 'satir' && prof.loop && setelan.loop !== false) require('./putar').rapikan(naskah);
+    if (seriTgl || (prof.nama !== 'satir' && process.env.GUDANG_TOKEN)) log(`naskah terpilih (${hasil.versiPrompt || '-'}): ${naskah.kalimat.length} kalimat; isinya tidak dicetak karena catatan ini terbuka untuk umum`); /* lihat berkas pemeriksaan di repo privat */
     else console.log('---- NASKAH TERPILIH (' + (hasil.versiPrompt || '-') + ') ----\n' + naskah.kalimat.map((k, i) => `${i + 1}. [${k.adegan || '-'}] ${k.teks}`).join('\n') + '\n---- catatan: ' + (hasil.catatan || []).join('; '));
     fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(hasil, null, 2));
     await tahap('suara', 30, `Naskah jadi (${naskah.kalimat.length} kalimat). ${prof.pendongeng ? 'Merekam suara pendongeng ' + prof.suaraNarator : prof.dialog ? 'Merekam dua suara (benda & kamu)' : 'Merekam suara narator ' + setelan.suara}`);
@@ -193,13 +212,13 @@ async function main() {
     }
     if (loop) {
       const z = require('./putar').potongUlangan(nar, audio.SR, naskah.kalimat.length); nar = z.nar; audio.tulisWav(path.join(dir, 'narasi.wav'), [nar.y]);
-      log(`video berulang: "${teksKalimat[teksKalimat.length - 1]}" lalu kembali ke awal, jeda ${z.jeda.toFixed(2)} dtk, narasi ${nar.waktu.durasi.toFixed(1)} dtk${z.hening ? '' : '; PERLU DIDENGAR: tidak ada hening di sambungan'}`); if (!z.hening) hasil.catatan = [...(hasil.catatan || []), 'sambungan loop tanpa hening'];
+      log(`video berulang: ${prof.ceritaSatir ? 'kalimat terakhir' : `"${teksKalimat[teksKalimat.length - 1]}"`} lalu kembali ke awal, jeda ${z.jeda.toFixed(2)} dtk, narasi ${nar.waktu.durasi.toFixed(1)} dtk${z.hening ? '' : '; PERLU DIDENGAR: tidak ada hening di sambungan'}`); if (!z.hening) hasil.catatan = [...(hasil.catatan || []), 'sambungan loop tanpa hening'];
     }
     if (naskah.film) { // cerita keluarga: waktu kata dirapatkan ke bunyi asli, lalu jeda disisipkan di hening. Batas Reels 90 dtk.
-      const SR3 = require('./suara-rumah'), w0 = SR3.rapatkan(nar.y, audio.SR, nar.waktu), w = SR3.kunciBatas(nar.y, audio.SR, w0), nk = SR3.naikkan(nar.y, audio.SR, w, naskah, dir), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
+      const SR3 = require('./suara-rumah'), w0 = SR3.rapatkan(nar.y, audio.SR, nar.waktu), w = SR3.kunciBatas(nar.y, audio.SR, w0, nar.diamAsli), nk = SR3.naikkan(nar.y, audio.SR, w, naskah, dir), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
       audio.tulisWav(path.join(dir, 'narasi.wav'), [j.y]); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, 'narasi.wav'), '-b:a', '96k', path.join(dir, 'narasi-diagnosis.mp3')]);
       if (nk) log(`suara anak: ${nk} ucapan dinaikkan`); log(`jeda cerita: ${j.jeda} titik (skala ${j.skala.toFixed(2)}), batas terkunci ke hening ${w.terkunci}/${w.batas}, geser terjauh ${w.geserKunci.toFixed(2)} dtk, narasi jadi ${nar.waktu.durasi.toFixed(1)} dtk`);
-      const ptg = SR3.periksaPotong(j.y, audio.SR); log(ptg.length ? `pemeriksa jeda: PERLU DIDENGAR di detik ${ptg.join(', ')}` : 'pemeriksa jeda: tidak ada kata yang terpotong');
+      const ptg = SR3.periksaPotong(j.y, audio.SR); if (w.ragu && w.ragu.length) log(`pemeriksa jeda: PERLU DIDENGAR, jeda jatuh di hening yang di rekaman aslinya pendek: ${seriTgl ? w.ragu.length + ' tempat' : w.ragu.join('; ')}`); log(ptg.length ? `pemeriksa jeda: PERLU DIDENGAR di detik ${ptg.join(', ')}` : 'pemeriksa jeda: tidak ada kata yang terpotong');
     }
     // batas keras durasi: Shorts maks 3 menit (180 dtk); video akhir = narasi + ±1,8 dtk
     if (nar.waktu.durasi + 1.8 > 170) throw new Error(`Video terlalu panjang: ${(nar.waktu.durasi + 1.8).toFixed(0)} dtk (batas 170 dtk). Produksi dibatalkan, buat ulang dengan naskah baru.`);
@@ -242,9 +261,11 @@ async function main() {
     // ringkasan visual untuk variasi antar video (dipakai Worker menyusun riwayat 5 video terakhir)
     const visual = { templat: story.adegan.filter((a) => !a.ulang).map((a) => a.templat), latar: [...new Set(story.adegan.map((a) => (a.data || {}).latar).filter(Boolean))], kostum: [...new Set(story.adegan.flatMap((a) => ((a.data || {}).tokoh || []).map((t) => t.kostum)).filter(Boolean))] };
     const meta = {
-      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar, ...(stok && stok.seri ? { seri: stok.seri } : {}),
+      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar, ...(hasil.seri || (stok && stok.seri) ? { seri: hasil.seri || stok.seri } : {}), ...(prof.nama === 'senter' && ceritaLabel(hasil, topik) ? { cerita: ceritaLabel(hasil, topik) } : {}), ...(prof.ceritaSatir && hasil.cerita ? { cerita: hasil.cerita } : {}), ...(topik.musim || naskah.musim ? { musim: topik.musim || (typeof naskah.musim === 'string' ? kal.meta(naskah.musim, tayang) : naskah.musim) } : {}), ...(naskah.film ? { film: true, ...(setelan.naskahFile ? { naskahFile: setelan.naskahFile } : {}) } : {}),
+      ...(seriTgl ? { seriTanggal: true } : {}), ...kal.tanggalTayang(topik, naskah, stok), // hanya tayang pada tanggal itu; aturannya di Worker
       durasi: Math.round(story.durasi * 10) / 10, adegan: story.adegan.filter((a) => !a.ulang).map((a) => a.templat), suasana, bgm: sumberBgm, suara: setelan.suara,
-      versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan
+      versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan,
+      ...require('./kartu-nilai').kartu({ prof, hasil, topik, stok }, log) // hanya keterangan untuk pemilik, tidak ikut menentukan lolos atau ditahan
     };
     fs.writeFileSync(path.join(dir, `${id}.json`), JSON.stringify(meta, null, 2));
     let ukuranMb = fs.statSync(fileVideo).size / 1048576;
@@ -268,14 +289,15 @@ async function main() {
     // lapor dulu (Worker mengenal videonya dan memutuskan diterima otomatis atau tidak), lalu SATU pesan bot: videonya + tombol yang cocok dengan keadaannya
     {
       const hasilLapor = (await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video terkirim ke Telegram', video: meta, bot: true })) || {};
-      const satir = prof.nama === 'satir', bisaRevisi = !naskah.film && !prof.ceritaSatir; /* Revisi cerita film dan Satir cerita masih memanggil penulis lama: jangan ditawarkan */
+      const satir = prof.nama === 'satir', bisaRevisi = !prof.ceritaSatir && (!naskah.film || prof.penulis === 'keluarga'); /* tombol Revisi Satir cerita masih disembunyikan: penulis barunya belum dipakai untuk mengulang */
       const { teks, tombol } = require('./pesan-bot').siap({ id, kanal: satir ? setelan.channel : prof.channel, label: satir ? '' : prof.label, judul: meta.judul, topik: satir ? '' : topik.judul, durasi: meta.durasi, sensitif: meta.sensitif, bisaRevisi, ...hasilLapor });
       let r = null; for (let q = 0; q < 3 && !r; q++) { if (q) await new Promise((s) => setTimeout(s, 15000 * q)); try { r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol }); } catch (e) { console.warn(`[telegram] kirim video gagal (percobaan ${q + 1}):`, e.message); } } // video sudah aman di gudang: jangan gagalkan job
       if (!r) await kirim.pesanTelegram(teks + '\n(video gagal dikirim ke Telegram, tonton di studio)', tombol).catch(() => {});
+      if (hasil.sisaKarangan === 3) await kirim.pesanTelegram('📚 <b>Satir cerita</b>: karangan tangan tinggal <b>3</b>. Sesudah habis, naskahnya ditulis mesin. Kalau mau ditambah, bilang "tambah karangan satir" di chat Claude.').catch(() => {}); // sekali saja: sisanya berkurang satu tiap video jadi
     }
     log('SELESAI');
   } catch (e) {
-    console.error(e);
+    if (seriTgl || prof.ceritaSatir) console.error('produksi gagal; rinciannya hanya di studio dan bot\n' + String(e.stack || '').split('\n').filter((x) => /^\s+at /.test(x)).slice(0, 6).join('\n')); /* pesannya bisa memuat kalimat cerita */ else console.error(e);
     const ramah = require('./gemini').pesanRamah(e);
     await kirim.lapor({ job: jobId, id, tahap: 'gagal', persen: 100, pesan: ramah.slice(0, 400) });
     await kirim.pesanTelegram(`❌ <b>${kirim.esc(prof.nama === 'satir' ? setelan.channel : prof.channel)}</b>: produksi gagal\n${kirim.esc(ramah.slice(0, 600))}\n\nTopik: ${kirim.esc(topik.judul)}`);

@@ -121,7 +121,7 @@ Tulis 3 CALON naskah narasi video pendek (target ${kata - 6}-${kata + 6} kata pe
 (a) logika dibalik / ironi resmi, (b) sudut pandang rakyat kecil yang pasrah tapi tajam, (c) perbandingan absurd atau "kalau ini terjadi di hidupmu".
 BENTUK PENYAMPAIAN video ini (untuk isi di antara hook dan penutup): ${bentukAcak()}.
 STRUKTUR WAJIB tiap naskah:
-1. Kalimat 1 = HOOK maksimal 8 kata. Memancing, ironis, membuat orang berhenti menggulir. Jangan diawali "Halo" atau "Tahukah kamu".
+1. Kalimat 1 = HOOK maksimal 8 kata. Memancing, ironis, membuat orang berhenti menggulir. Jangan diawali "Halo" atau "Tahukah kamu".${setelan.arahHook ? ` Untuk video ini kalimat 1 di ketiga naskah berbentuk: ${setelan.arahHook}.` : ''}
 2. Kalimat 2 = LELUCON ATAU KEJUTAN KEDUA, maksimal 11 kata, dan fakta intinya terselip di dalamnya. Di detik inilah penonton paling banyak pergi, jadi DILARANG berbunyi seperti berita dibacakan.
    SALAH: Akibat krisis energi, Iran resmi menutup total semua kantor besok. BENAR: Di Iran, listriknya kurang, jadi satu negara disuruh libur besok.
    SALAH: Persib Bandung dibuat sangat kesulitan menghadapi kekuatan penuh skuad JDT. BENAR: Persib ketemu JDT, pelatihnya malah sibuk memuji lawan.
@@ -178,7 +178,7 @@ ${calon.map((c, i) => `#${i + 1} (${c.sudut}, skor ${c.skor_lucu}):\n${(c.kalima
 
 TUGASMU sebagai editor kepala dan sutradara:
 1. Pilih calon TERLUCU yang tetap akurat (boleh ambil kalimat terbaik dari calon lain).
-2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, ${pakaiLoop(setelan) ? '7-8 kalimat, diakhiri PERTANYAAN lalu KALIMAT SAMBUNG (lihat nomor 6)' : '6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook'}. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Adegan kalimat 2 memperlihatkan ORANG yang mengalaminya (lokasi, dialog, chat, banding, reaksi), jangan headline, podium, atau grafik. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
+2. Rapikan: ubah semua kata sastra atau kiasan berbunga jadi kata sehari-hari (ikuti aturan BAHASA HARUS RINGAN), hook maks 8 kata${setelan.arahHook ? ` dan tetap berbentuk: ${setelan.arahHook}` : ''}, tiap kalimat maks 13 kata, total ${kataSatir(setelan) - 6}-${kataSatir(setelan) + 6} kata, ${pakaiLoop(setelan) ? '7-8 kalimat, diakhiri PERTANYAAN lalu KALIMAT SAMBUNG (lihat nomor 6)' : '6-7 kalimat, kalimat terakhir pertanyaan yang menyambung ke hook'}. Kalimat 2 harus lucu atau mengejutkan dengan fakta terselip, bukan berita yang dibacakan. Adegan kalimat 2 memperlihatkan ORANG yang mengalaminya (lokasi, dialog, chat, banding, reaksi), jangan headline, podium, atau grafik. Pertahankan satu kalimat yang membuat penonton teringat temannya. Buang kata yang tidak lucu dan tidak perlu.
 3. Pastikan tidak ada kutipan rekaan atas nama orang nyata, dan tidak ada lelucon tentang korban.
 4. Untuk tiap kalimat tentukan adegan + arahan visual yang memperkuat leluconnya (ikuti daftar templat dan aturan sutradara).
 5. Pilih "suasana" musik yang paling cocok.${pakaiLoop(setelan) ? `
@@ -716,6 +716,7 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   const prof = require('./profil').ambil(setelan.profil);
   if (prof.pendongeng) return buatNaskahPendongeng(prof, topik, setelan, log);
   if (prof.nama !== 'satir') return buatNaskahProfil(prof, topik, setelan, log);
+  const arah = require('./hook').arahHook(setelan); if (arah) { setelan = { ...setelan, arahHook: arah }; log('pembuka video ini diarahkan: ' + setelan.hook.jenis); }
   // hemat kuota: riset terpisah (Google Search) hanya bila diminta di setelan; bawaan memakai cuplikan berita
   let rs;
   if (setelan.riset === true && !topik.keseharian) { log('riset fakta…'); rs = await riset(topik); }

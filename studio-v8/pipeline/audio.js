@@ -279,7 +279,9 @@ function olahNarasi(pcm, rate, kalimat, opsi = {}) {
     fs.writeFileSync(path.join(dir, 'selaras-diagnosis.json'), JSON.stringify({ ...sel.diag, diam: sel.diam.map((d) => [d.a, d.b]), awal: sel.awal, akhir: sel.akhir, kalimatMentah: sel.kalimat, kalimatAkhir: kal, teks: kalimat }));
     ff(['-i', bersih, '-ac', '1', '-b:a', '48k', path.join(dir, 'narasi-diagnosis.mp3')]);
   } catch (e) { console.warn('[selaras] diagnosis gagal disimpan: ' + e.message); }
-  return { file: fileNarasi, y, waktu: { kalimat: kal, kata, durasi: y.length / SR, amplop: amplopDari(y, 30), amplopFps: 30 } };
+  // panjang hening di rekaman asli, dipetakan ke narasi yang sudah dirapatkan (dipakai kunciBatas cerita keluarga)
+  const diamAsli = sel.diam.map((d) => ({ a: map(d.a), b: map(d.b), asli: d.b - d.a }));
+  return { file: fileNarasi, y, diamAsli, waktu: { kalimat: kal, kata, durasi: y.length / SR, amplop: amplopDari(y, 30), amplopFps: 30 } };
 }
 
 // ---------------------------------------------------------------- sintesis dasar
@@ -469,6 +471,13 @@ function buatSfx(jenis, benih = 1, durasi) {
     case 'jatuh_keranjang': { const bp = biquad('bp', 2100, 0.9), lp = biquad('lp', 700, 0.9), f0 = 150 + r() * 90; return buat(0.34, (t) => { const n = r() * 2 - 1; return lp(n) * Math.exp(-t * 42) * 1.3 + Math.sin(2 * Math.PI * (f0 + 90 * Math.exp(-t * 50)) * t) * Math.exp(-t * 24) * 0.7 + bp(n) * (Math.exp(-t * 60) * 0.7 + (t > 0.07 ? Math.exp(-(t - 0.07) * 28) * 0.35 : 0)); }); }
     case 'bip': return buat(0.09, (t) => Math.sin(2 * Math.PI * 1760 * t) * Math.min(1, t / 0.004, (0.09 - t) / 0.012) * 0.3);
     case 'tetes_satu': return buat(0.6, (t) => Math.sin(2 * Math.PI * (900 * t + 260 * (1 - Math.exp(-t * 26)) / 26 * -1 + 1100 * t * t)) * Math.min(1, t * 400) * Math.exp(-t * 17) * 0.65);
+    // cerita keluarga, kipas angin: tepuk tangan beberapa orang, kipas berputar, baut jatuh, kepala kipas jatuh ke tegel
+    case 'tepuk_tangan': { const bp = biquad('bp', 1250, 0.9), hp = biquad('hp', 700, 0.7), k = []; for (let o = 0; o < 4; o++) { let a = 0.02 + r() * 0.16; const j = 0.19 + r() * 0.05; while (a < 1.75) { k.push([a, 0.45 + r() * 0.4]); a += j + (r() - 0.5) * 0.03; } } return buat(1.95, (t) => { let e = 0; for (const [a, v] of k) { const d = t - a; if (d > 0 && d < 0.09) e += v * Math.exp(-d * 75); } return hp(bp(r() * 2 - 1)) * e * 1.5 * Math.min(1, (1.95 - t) / 0.35); }); }
+    case 'kipas_muter': { const lp = biquad('lp', 620, 0.8); const dur = durasi || 2.6; let ph = 0; return buat(dur, (t) => { const n = Math.min(1, t / 0.9); ph += 2 * Math.PI * (14 + 30 * n) / SR; return (lp(r() * 2 - 1) * (0.55 + 0.45 * Math.sin(ph)) * 0.8 + Math.sin(2 * Math.PI * 100 * t) * 0.1) * n * Math.min(1, (dur - t) / 0.5) * 0.6; }); }
+    case 'baut': return buat(0.55, (t) => [0, 0.11, 0.18, 0.225].reduce((s, a, i) => { const d = t - a; return d > 0 ? s + (Math.sin(2 * Math.PI * 4150 * d) + 0.6 * Math.sin(2 * Math.PI * 6230 * d) + 0.35 * Math.sin(2 * Math.PI * 2710 * d)) * Math.exp(-d * 55) * 0.3 * Math.pow(0.6, i) : s; }, 0));
+    case 'gedubrak': { const lp = biquad('lp', 420, 0.8), bp = biquad('bp', 2300, 1.2); return buat(1.3, (t) => { let s = 0; for (const [a, v] of [[0, 1], [0.27, 0.42], [0.42, 0.2]]) { const d = t - a; if (d > 0) s += v * (Math.sin(2 * Math.PI * (62 + 70 * Math.exp(-d * 34)) * d) * Math.exp(-d * 13) * 0.85 + (Math.sin(2 * Math.PI * 523 * d) + 0.7 * Math.sin(2 * Math.PI * 1187 * d) + 0.5 * Math.sin(2 * Math.PI * 1893 * d)) * Math.exp(-d * 9) * 0.13); } const n = r() * 2 - 1; return s + lp(n) * Math.exp(-t * 26) * 0.8 + bp(n) * Math.exp(-t * 15) * 0.22; }); }
+    case 'raket': { const bp = biquad('bp', 2100, 1.1); return buat(0.22, (t) => bp(r() * 2 - 1) * Math.exp(-t * 95) * 1.1 + (Math.sin(2 * Math.PI * (330 + 260 * Math.exp(-t * 60)) * t) * 0.8 + Math.sin(2 * Math.PI * 1240 * t) * 0.22) * Math.exp(-t * 34)); }
+    case 'nging': { const L = durasi || 1.6; let f = 0; return buat(L, (t) => { f += 2 * Math.PI * (585 + 38 * Math.sin(t * 5.1) + 22 * Math.sin(t * 13.7)) / SR; const e = Math.min(1, t / 0.25, (L - t) / 0.3) * (0.5 + 0.32 * Math.sin(t * 3.3) + 0.18 * Math.sin(t * 9.1)); return (Math.sin(f) + 0.55 * Math.sin(2 * f) + 0.3 * Math.sin(3 * f)) * 0.34 * Math.max(0, e); }); }
     default: return new Float32Array(1);
   }
 }

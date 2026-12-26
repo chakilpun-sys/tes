@@ -58,6 +58,30 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 - **Tiap bulan**: cek tanggal kedaluwarsa `GH_TOKEN`; buka studio → Setelan → pastikan versi & sambungan hijau.
 - **Kuota GitHub Actions** (bila repo privat): 2.000 menit/bulan, satu video ±3 menit.
 
+## Memasang dan mundur
+
+### Memasang versi baru
+- **Lewat PR ke `main`**, bukan push langsung: tombol Revert di bawah hanya ada di halaman PR.
+- **Jam teraman: 10.05–14.00 WIB, menit 05 sampai 50, saat Antrean → Proses kosong.** Produksi pagi dan susulannya sudah lewat, dan masih ada 5 jam lebih untuk mundur sebelum jam 19.00. Hindari 04.00–09.10 (produksi) dan 19.00–00.10 (posting dan ulangannya). Tidak ada yang perlu dimatikan dulu.
+- Yang berganti tidak bersamaan: pipeline langsung (mulai produksi berikutnya), layar paling lama 1 menit, Worker ±3 menit. Semua campurannya sudah diuji, tetapi jangan menyimpan Setelan di menit-menit itu, dan muat ulang studio yang masih terbuka di HP.
+- **Tanda berhasil:** angka "Studio v…" paling bawah di Setelan naik. Tetap angka lama sesudah 10 menit: Cloudflare → Worker `studio-v8` → Deployments, lihat pemasangannya gagal atau tidak. Malamnya pastikan 19.00 dan 21.00 tayang.
+- Yang menjalankan workflow Produksi dari halaman Actions (mode `gambar`, sampai satu jam): pakai jam 10.05–14.00 juga. Ia ikut antre dengan produksi harian, jadi jangan dimulai antara 02.00 dan 06.30.
+- Penguji: `gladi-pindah.mjs`, `gladi-campur.js`, `gladi-layar.js`, `gladi-beban.mjs`, `gladi-mundur.mjs` di `uji-worker/` (caranya di `uji-worker/BACA.md`).
+
+### Mundur ke versi sebelumnya (bisa dari HP)
+Data yang sudah tersimpan aman dibaca 8.22.1; tidak ada yang perlu dihapus. Yang perlu ditahan hanya video yang bentuknya belum dikenal versi lama.
+1. **Tahan dulu** di studio: di "Siap tayang" tekan ✋ Tahan pada (a) video bertanggal 📆, (b) bagian cerita bersambung yang bertanda "menunggu bagian lain", (c) 🎭 Satir cerita. Tidak ada yang begitu: lewati. Tanpa langkah ini versi lama menayangkan video bertanggal di hari yang salah.
+2. **Matikan 🤖 Autopilot Pojok Bersuara** kalau menyala: versi lama membuat video benda, bukan cerita Karin. **Matikan juga 🧠 Belajar mingguan** di tiap akun yang menyala: mematikannya mengembalikan jam atau porsi yang sedang dicoba; versi lama tidak bisa mengembalikannya.
+3. Di jam yang sama teramannya dengan memasang, buka github.com di peramban HP → repo `tes` → Pull requests → Closed → PR pemasangannya → **Revert** → Create pull request → Merge.
+4. Tunggu ±3 menit, lalu lihat "Studio v…" di Setelan sudah kembali ke angka lama.
+
+Sesudah mundur: jangan menjalankan workflow Produksi mode `gambar` dari `main` (workflow lama tidak mengenalnya dan malah membuat video Satir biasa), dan video yang gambarnya sudah diganti (`gambar-ulang.js`) akan tayang dengan gambar lamanya.
+
+**Darurat, tidak sempat lewat GitHub:** Cloudflare → Worker `studio-v8` → Deployments → pilih pemasangan sebelumnya → Rollback. Hanya Worker yang mundur; Worker lama dengan pipeline dan layar baru sudah diuji jalan. Bertahan sampai ada perubahan berikutnya di `main`, jadi tetap lanjutkan dengan langkah 3.
+
+### Memasang lagi sesudah mundur
+Menggabung cabang yang sama **tidak** mengembalikan apa-apa ("Already up to date"), karena GitHub menganggapnya sudah pernah masuk. Buka PR Revert tadi → **Revert** lagi → Merge. Besok jam 03.00 Worker menyamakan lagi daftar video dengan catatannya (tanggal dan nomor episode yang tidak dikenal versi lama), sesudah itu baru lepas ✋ Tahan-nya.
+
 ## Untuk programmer
 
 - Mesin gambar: `mesin/` (inti, tokoh, latar, benda, adegan) — deterministik, jalan di Node (`@napi-rs/canvas`) dan browser.
@@ -72,8 +96,9 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 | satir | Setengah Sadar | Setelan utama (19.00) | `FB_PAGE_ID`, `FB_PAGE_TOKEN`, `GEMINI_API_KEY` | Setelan > Sambungan |
 | senter | Sorot Misteri | 21.00, Setelan > Sorot Misteri | `FB_PAGE_ID_SENTER`, `FB_PAGE_TOKEN_SENTER`, `GEMINI_API_KEY_SENTER` | Setelan > Sorot Misteri |
 
-- Akun baru mati sampai "Akun aktif" dinyalakan. Selama mati, tombol Terima hanya mencatat gaya diterima.
-- Menambah gaya: entri di `AKUN` (worker/worker.js), entri di `pipeline/akun.js`, secret di `studio-v8-posting.yml` dan `studio-v8-produksi.yml`, kartu di `ui/index.html`.
+- Akun baru tidak menayangkan apa pun sampai "Posting harian" dinyalakan. Selama mati, video yang diterima menunggu di Siap tayang.
+- Menambah akun: entri di `AKUN` (worker/worker.js), entri di `pipeline/akun.js`, secret di `studio-v8-posting.yml` dan `studio-v8-produksi.yml`, kartu di `ui/index.html`.
+- Menambah jenis video ke akun yang sudah ada (seperti Satir cerita di akun Satir): `produk/BACA.md`.
 - TikTok Sorot Misteri sengaja mati (PR: unggah manual dua akun rawan tertukar).
 
 ## Tampilan Satir (sejak 23 Des 2026)
@@ -86,6 +111,15 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 ## Facebook: aplikasi Meta harus mode LIVE
 Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Development, posting lewat API tampak sukses tetapi tidak tersebar ke publik (tayangan 0-3). Setelah menyambungkan halaman baru, selalu pastikan sakelar App Mode = Live. Satu aplikasi dipakai semua halaman (Setengah Sadar dan Sorot Misteri).
 
+## Facebook: ganti versi Graph API (sebelum 21 Januari 2027)
+Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, sekarang v21.0) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Meta menghapus v21.0 pada 21 Januari 2027. Sesudah itu panggilannya dialihkan sendiri ke versi tertua yang masih ada (v22.0), jadi posting kemungkinan tetap jalan, tetapi tanpa sempat diuji.
+Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta berlaku sampai 29 Juli 2028).
+1. Buat variable `FB_GRAPH_VERSI_UJI` = `v25.0`. Posting harian belum terpengaruh.
+2. Actions → *Studio v8 - Posting video* → Run workflow → `video_id` = `cek-akun`. Lognya harus menulis `Facebook Graph v25.0` dan `SEMUA SAMBUNGAN BAIK`. Hanya membaca.
+3. Jalankan lagi dengan `video_id` = `uji-video-<id video yang masih ada di gudang>` dan `platform` = `{"youtube":false,"tiktok":false}`. Hasilnya draf Facebook, tidak terlihat umum. Lognya harus menulis `facebook {"ok":true`. Ulangi untuk satu video tiap akun, lalu lihat drafnya di Meta Business Suite dan hapus.
+4. Kalau ketiganya baik: buat `FB_GRAPH_VERSI` = `v25.0`. Malamnya periksa Reels yang tayang benar-benar terlihat umum.
+5. Bermasalah: hapus `FB_GRAPH_VERSI`, langsung kembali ke bawaan. Isian yang salah bentuk (bukan seperti `v25.0`) diabaikan.
+
 ## Gaya 3D "Benda Bercerita" (sejak 23 Des 2026)
 
 - Mesin terpisah total di `mesin3d/`: `benda.js` (81 tokoh), `tokoh.js` (muka, tangan, kaki, emosi, pose), `latar.js` (11 latar), `pentas.js` (13 jenis adegan, kamera, subtitle), `bangun.js` (naskah + waktu suara -> story, sekaligus pemeriksa arahan), `render3d.js` (Chrome tanpa layar). Gaya lain tidak memuat satu pun berkas ini.
@@ -93,17 +127,36 @@ Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Developm
 - Modul `three` dan `puppeteer-core` dipasang sendiri ke folder sementara saat gaya ini dipakai (versi dikunci di `render3d.js`), sengaja tidak ditaruh di `package.json` bersama.
 - Menambah benda/latar/adegan: tambahkan di berkasnya, lalu `node mesin3d/uji-3d.js /tmp/uji3d`. Penguji memperbarui `kosakata.json` (daftar yang dibaca penulis naskah), menggambar semuanya, dan gagal bila ada yang rusak. Lihat lembar gambarnya sebelum commit.
 - Uji: workflow produksi, setelan `{"profil":"3d"}`; naskah tetap: tambah `"naskahFile":"contoh/contoh-naskah-3d.json"` (tanpa Gemini teks, tetap 1 jatah suara).
-- Akun: terdaftar sebagai `3d` (akhiran rahasia `_3D`), tetapi mati sampai pemilik menghubungkan YouTube dan menyalakan Akun aktif. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
+- Akun: terdaftar sebagai `3d` (akhiran rahasia `_3D`), tetapi mati sampai pemilik menghubungkan YouTube dan menyalakan Posting harian. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
 
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
 
+## Tanggal tayang (ketiga akun)
+- Di naskah (JSON film atau stok cerita): `"tayangTanggal": "2027-02-08"` (WIB) = hanya tayang hari itu, didahulukan dari yang lain, tidak dihitung stok. `"tayangManual": true` = hanya lewat tombol Post, pada harinya diingatkan sekali. `"tayangIkut": "lebaran"` = ikut setelan geser satu hari. Tanpa ketiganya, semua seperti biasa.
+- Di HP: Antrean, ketuk 📆 di kartu video. Kotak "🌙 Hari Lebaran bergeser?" muncul selama ada video seri Lebaran; satu setelan untuk semua akun, hilang sendiri sesudah 120 hari.
+- Tanggalnya lewat: kembali ke Menunggu dan dikabari sekali (mulai 07.00). Yang ditekan manual diberi kelonggaran 3 hari. Yang belum diterima pada harinya diingatkan sekali.
+- Post manual untuk video lain tidak menghilangkan video yang tanggalnya hari itu: hari itu tayang dua.
+- Isi tanggal sebelum digeser. Contoh perkiraan Lebaran 10 Maret 2027: H-30 = 8 Februari, H-1 = 9 Maret, minta maaf = 10 Maret dengan `tayangManual`.
+
+### Seri bertanggal yang dibuat sendiri
+- Sakelar per akun (`seriTanggal`, sekarang hanya Pojok Bersuara), bawaan MATI, bekerja selama autopilotnya menyala. Mati = tidak ada satu pun permintaan tambahan ke GitHub.
+- Daftarnya `stok/bertanggal.json` di repo privat (bukan di sini: isi cerita tidak boleh terbuka). Bentuknya: `{ "akun": { "3d": { "acuan": "2027-03-10", "ikut": "lebaran", "ide": "contoh/lebaran/daftar-ide.json", "tahan": ["id ide bank yang bentrok"], "episode": [{ "id": "lb27-01", "ide": "id di berkas ide", "hari": -30, "naskah": "contoh/film-nama.json" }] } } }`.
+  - `hari` = jarak dari acuan. `naskah` hanya bila berkas filmnya sudah jadi, dan harus langsung di `contoh/`; tanpa itu penulis keluarga menulisnya dari idenya. `manual: true` = menunggu tombol Post. `butuhNaskah: true` = jangan dibuat sendiri, pemilik diingatkan tiga hari sebelumnya.
+  - `id` dipakai di nama berkas dan catatan Actions yang terbuka: pakai yang netral. Jangan diganti sesudah videonya dibuat, nanti dibuat dua kali.
+  - `tahan` berlaku dari 14 hari sebelum episode pertama sampai 14 hari sesudah yang terakhir.
+- Periksa sebelum di-push: `STUDIO_PRIVAT=/jalur/repo-privat node alat/periksa-bertanggal.js`. Harus "0 berat".
+- Alur: jam produksi, Worker membaca daftarnya sekali (`GH_TOKEN`; repo lain lewat env `GUDANG_REPO`), lalu membuat episode terdekat yang tayang dalam 3 hari dan belum punya video, walau stok penuh. Gagal = terpilih lagi besok, atau jam Kejar stok bila tayangnya paling lama 2 hari lagi. Malam ini belum ada video sama sekali = video biasa didahulukan. Yang dihapus pemilik tidak dibuat lagi.
+- Salinan terakhir ada di KV `seriTanggal:<akun>`, dipakai bila GitHub atau daftarnya rusak; mematikan sakelar membuangnya.
+- Pemilik menghapus episode lalu ingin dibuat lagi: beri `id` baru di daftarnya.
+
 ## Autopilot akun selain Satir (Worker v8.16.0)
-- Setelan > kartu akun: Akun aktif, Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Autopilot butuh akun aktif.
+- Setelan > kartu akun: Posting harian (`aktif`), Autopilot, jam membuat video, target stok. Bawaan semuanya MATI. Keduanya berdiri sendiri: posting perlu `aktif` + YouTube tersambung, produksi hanya perlu `autopilot`. Setelan yang disimpan sebelum `v: 3` tetap seperti dulu (autopilot tidak bekerja selama akunnya mati) sampai disimpan ulang.
 - Alur: jam produksi (Senter 04.00, 3D 05.00; sore server Gemini gratis sering penuh) -> bila stok antre + yang sedang dibuat < target, buat satu video -> `lolosMutuAkun` -> lolos: masuk antrean + tombol Tahan; meragukan: menunggu tombol Terima. Posting satu per hari pada jam posting akun itu.
-- Jam produksi tiap akun harus berjarak: GitHub hanya menjalankan satu produksi dan menyimpan satu yang menunggu; yang ketiga dibatalkan.
+- Kejar stok (`kejar`, bawaan menyala untuk Sorot dan Karin, hanya bekerja bila autopilotnya menyala): jam produksi + 4, bila stok masih di bawah target, satu video tambahan. Paling banyak sekali sehari (KV `kejar:<akun>:<tanggal>`), hanya bila mesin kosong, tidak jalan bila kegagalan terakhir akun itu karena kuota. Menggantikan `susulan`, yang belum pernah terpasang.
+- Jam produksi tiap akun sebaiknya berjarak: GitHub menjalankan satu produksi sekaligus, sisanya antre (`queue: max`). Film Karin memakan 26-35 menit di mesin.
 - Ide: `pipeline/pilih-ide.js`. Bank dihabiskan dulu tanpa ulang, lalu Gemini diminta 12 ide baru dan yang mirip dibuang. Catatan ide ada di KV `ideDipakai:<profil>` (400 terakhir).
-- `keadaanJob` dihitung per gaya: kegagalan satu akun tidak menghentikan pengisian stok akun lain.
+- `keadaanJob` dihitung per akun: kegagalan satu akun tidak menghentikan pengisian stok akun lain.
 - Rahasia akun 3D di GitHub: `GEMINI_API_KEY_3D`, `FB_PAGE_ID_3D`, `FB_PAGE_TOKEN_3D`. Sebelum `GEMINI_API_KEY_3D` diisi, 3D memakai kunci bersama milik Satir: jangan nyalakan autopilotnya.
 - Uji: folder `uji-worker/`.
 
@@ -111,10 +164,14 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Logo di kanan atas = ganti akun. Semua layar mengikuti `AKTIF` (tersimpan di HP). Akun baru yang ditambahkan di `AKUN` (Worker) otomatis muncul; teks kotak idenya di `IDE`, warnanya `body[data-akun=...]{--aksen}` di `ui/index.html`.
 - Menu: Buat, Antrean (Proses, Menunggu, Siap tayang, Terposting), Setelan. Alamat lama `?tab=proses` tetap jalan.
 - "Menunggu" akun selain Satir memuat status `uji_gaya` dan `gaya_diterima` juga. Gaya tanpa akun (Sketsa) tampil prosesnya di Setengah Sadar, videonya hanya di Telegram.
-- Paling banyak 2 produksi sekaligus untuk semua akun (`jumlahJobJalan`); yang ketiga ditolak dengan pesan, karena GitHub akan membatalkannya diam-diam.
+- Paling banyak 3 produksi berjalan atau menunggu untuk semua akun (`jumlahJobJalan`); yang keempat ditolak dengan pesan. Bergantung pada `queue: max` di workflow produksi: tanpa itu GitHub membatalkan yang ketiga diam-diam, dan batasnya harus kembali 2.
+- Produksi yang diam belum tentu mati: yang antre di GitHub tidak pernah melapor. Sampai 40 menit dianggap hidup; sesudah itu Worker melihat keadaannya di GitHub lewat judul run (`Produksi <nomor job>`, dari `run-name` di workflow produksi: jangan diubah). GitHub tidak menjawab: yang antre ditunggu 150 menit, yang sudah berjalan 90 menit. Yang sudah berakhir tanpa laporan langsung berhenti menahan yang lain dan dikabarkan dalam sejam.
+- Produksi yang dijalankan tangan dari halaman Actions tidak ikut dihitung dalam batas 3, tetapi tetap ikut antre.
 - Facebook selalu tayang publik. Untuk uji tertutup: privasi YouTube = Pribadi dan matikan Facebook di Platform akun itu.
 - Uji layar: `node uji-worker/layar.js /tmp/layar` (Chrome ukuran HP + Worker sungguhan di memori).
 - Angka penonton (v8.18.0): `/api/angka?profil=` dibaca saat Terposting dibuka, disimpan 3 jam di KV `angka:<profil>`, tidak memakai cron. Gagal = angka lama tetap dipakai, dicoba lagi setelah 10 menit. Hanya YouTube; Facebook belum (tokennya di GitHub, bukan di Worker).
+- Belajar mingguan (blok "belajar mingguan" di worker.js, sakelar per akun di Setelan, bawaan mati): cron Senin 10.00-13.00 WIB, satu akun per jam (batas CPU gratis Cloudflare), dicoba lagi jam berikutnya bila angka YouTube gagal dibaca; satu pesan sesudah semuanya selesai. KV `belajar:<akun>` = sakelar, percobaan yang jalan, dan riwayat; KV `catat:<akun>` = angka tiap video, permanen, ±200 huruf per video, hanya terisi selama sakelarnya menyala. Batas bukti ada di `BUKTI` beserta alasannya; mengubahnya = jalankan `uji-worker/belajar-simulasi.mjs` lagi. Yang boleh diubah mesin hanya isi `TUAS`; menambah isinya perlu izin pemilik.
+- Bobot jenis pembuka Satir: `setelan.hook` = `{ jenis: kamu|angka|nyata, bobot: 0-100 }`, dipakai `pipeline/hook.js`. Tidak ada isiannya di layar; mematikan sakelar menghapusnya. Kosong = perintah ke penulis sama persis dengan sebelumnya.
 
 
 ## Gudang privat (Worker v8.20.0, sejak 24 Des 2026)

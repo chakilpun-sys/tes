@@ -1,124 +1,389 @@
-# Studio v8 — Panduan Pasang (semua dari HP)
+# Buku Panduan Pemilik
 
-Studio v8 adalah studio baru, terpisah dari studio lama. Studio lama, Apps Script, dan bot lama **tidak disentuh**. Kalau v8 sudah jalan dan kamu puas, studio lama baru dimatikan.
+Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti kode.
 
-## Cara kerjanya
+**Cara membaca:**
+- Tulisan di antara “tanda petik” adalah tombol atau pesan yang benar-benar muncul di layar. Tanda … berarti isinya berganti-ganti.
+- Panduan ini untuk Studio v8.23.0 ke atas. Cara tahu versimu: studio → “Setelan”, lihat tulisan “Studio v…” paling bawah. Tanda 🔜 (sekarang tidak ada) dipakai untuk hal yang baru ada sesudah versi berikutnya dipasang.
+- Hal yang butuh kunci atau kode ada di [PERAWATAN.md](PERAWATAN.md).
 
-```
-HP (aplikasi studio)                     Telegram (bot baru, satu arah)
-        │  pilih berita, setujui, atur antrean   │  hanya notifikasi + file TikTok
-        ▼                                          ▼
-   Cloudflare Worker  ── pusat: tampilan studio, antrean, jadwal 19.00, berita viral, login YouTube
-        │ memicu
-        ▼
-   GitHub Actions (server gratis)
-     riset fakta → 3 calon naskah → editor pilih terlucu → suara Gemini (Puck)
-     → musik + efek suara → render video 1080p → sampul
-        │
-        ├── simpan video di GitHub Release "gudang-video"
-        └── kabari Telegram (teks): video siap disetujui di studio
-   Jam 19.00 WIB → Worker memicu posting → YouTube Shorts + Facebook Reels otomatis, TikTok dikirim ke Telegram (unggah manual)
-```
-
-Semuanya gratis: Gemini (kuota gratis), GitHub Actions, Cloudflare Worker + KV, Telegram.
+**Isi:** [Yang baru](#yang-berubah-di-v8230) · [Gambaran](#gambaran-satu-hari) · [Tiap hari](#tiap-hari-5-menit) · [Tiap minggu](#tiap-senin-10-menit) · [Autopilot](#autopilot-menyalakan-dan-mematikan) · [Arti pesan bot](#arti-pesan-bot) · [Kalau ada masalah](#kalau-ada-masalah) · [Tanggal tayang dan Lebaran](#tanggal-tayang-dan-seri-lebaran) · [Tanggal penting](#tanggal-penting) · [Memanggil Claude](#kapan-memanggil-claude)
 
 ---
 
-## Langkah 1 — Siapkan 4 kunci
+## Lima hal yang paling penting
 
-| Kunci | Dari mana |
-|---|---|
-| **GEMINI_API_KEY** | aistudio.google.com → *Get API key*. Pakai akun Google studio. Kunci lama dari studio v7 juga boleh. |
-| **Bot Telegram baru** | Chat **@BotFather** → `/newbot` → beri nama, mis. *Studio V8 Bot* → salin **token**. Pakai bot baru supaya bot lama tetap jalan. |
-| **TELEGRAM_CHAT_ID** | Sama dengan chat ID di studio lama (ID akun Telegram-mu). Kalau lupa: kirim pesan apa saja ke bot baru, lalu buka `https://api.telegram.org/bot<TOKEN>/getUpdates` dan cari `"chat":{"id":...}`. |
-| **GH_TOKEN** | github.com → Settings → Developer settings → **Fine-grained tokens** → Generate. *Repository access*: Only select → **tes**. *Permissions*: **Actions: Read and write**, **Contents: Read and write**. Masa berlaku: 1 tahun. |
-
-Buat juga **HOOK_SECRET**: teks acak bebas, minimal 20 huruf/angka, mis. `kss8-rahasia-9f3k2m7q1x`. Simpan; nilainya harus sama di GitHub dan Cloudflare.
-
-## Langkah 2 — Pasang Cloudflare Worker
-
-1. dash.cloudflare.com → **Workers & Pages** → **Create** → *Create Worker* → nama: `studio-v8` → **Deploy**.
-2. Klik **Edit code** → hapus semua isinya → tempel seluruh isi file [`studio-v8/worker/worker.js`](worker/worker.js). Di GitHub, buka file itu lalu ketuk **Raw** untuk menyalin semuanya → **Deploy**.
-3. **Storage & Databases → KV → Create** → nama `studio-v8`.
-   Kembali ke Worker → **Settings → Bindings → Add → KV namespace** → *Variable name*: `KV` → pilih `studio-v8`.
-4. Worker → **Settings → Variables and Secrets → Add** (tipe **Secret**):
-
-   | Nama | Isi |
-   |---|---|
-   | `STUDIO_PIN` | PIN masuk studio, mis. 6 angka |
-   | `HOOK_SECRET` | teks acak dari langkah 1 |
-   | `GH_TOKEN` | token GitHub |
-   | `GH_REPO` | `chakilpun-sys/tes` |
-   | `TELEGRAM_BOT_TOKEN` | token bot baru |
-   | `TELEGRAM_CHAT_ID` | chat ID |
-   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | nanti, di langkah 5 |
-
-5. Worker → **Settings → Triggers → Cron Triggers → Add** → `0 * * * *` (tiap jam; jam posting diatur dari studio).
-6. Salin alamat Worker, mis. `https://studio-v8.namamu.workers.dev`.
-
-## Langkah 3 — Isi GitHub Secrets
-
-Repo **tes** → **Settings → Secrets and variables → Actions → New repository secret**:
-
-| Nama | Isi |
-|---|---|
-| `GEMINI_API_KEY` | kunci Gemini |
-| `TELEGRAM_BOT_TOKEN` | token bot baru |
-| `TELEGRAM_CHAT_ID` | chat ID |
-| `WORKER_URL` | alamat Worker dari langkah 2.6 |
-| `HOOK_SECRET` | sama persis dengan di Cloudflare |
-| `FB_PAGE_ID`, `FB_PAGE_TOKEN` | *(opsional)* ID halaman & token halaman Facebook. Token lama dari Apps Script boleh dipakai. |
-
-## Langkah 4 — Buka studio & sambungkan bot
-
-1. Buka alamat Worker di HP → masukkan PIN.
-2. Tab **Setelan → Sambungan → Bot Telegram → Uji notifikasi**. Bot bersifat **satu arah**: hanya mengirim kabar, tidak menerima perintah.
-3. *(Disarankan)* Tambahkan ke layar utama HP: menu browser → *Tambahkan ke layar utama*.
-
-## Langkah 5 — Sambungkan YouTube (sekali saja)
-
-Pakai **akun Google studio**, yaitu pemilik kanal YouTube, bukan akun utama. Error di studio lama dulu terjadi karena akun yang tertukar.
-
-1. console.cloud.google.com → buat project `studio-v8`.
-2. **APIs & Services → Library** → cari **YouTube Data API v3** → **Enable**.
-3. **OAuth consent screen**: pilih *External* → isi nama aplikasi & email → *Scopes*: tambah `youtube.upload` → *Test users*: tambahkan Gmail studio → simpan.
-   Setelah itu tekan **Publish app** (status *In production*). Tanpa langkah ini, sambungan putus tiap 7 hari.
-4. **Credentials → Create credentials → OAuth client ID** → *Web application* → *Authorized redirect URIs*:
-   `https://studio-v8.namamu.workers.dev/oauth/youtube/callback`
-   → salin **Client ID** & **Client secret** ke secret Worker `GOOGLE_CLIENT_ID` & `GOOGLE_CLIENT_SECRET`.
-5. Studio → **Setelan → YouTube → Hubungkan** → pilih akun studio. Kalau muncul "Google hasn't verified this app", ketuk *Advanced → Go to studio-v8* → **Allow**.
-
-## Langkah 6 — Tes mesin
-
-- **Tes tanpa Gemini**: GitHub → tab **Actions** → *Studio v8 - Produksi video* → **Run workflow** → `mode` = `uji`. Mesin akan memakai naskah contoh dan suara robot. Video dikirim ke Telegram (dan muncul di tab Antrean).
-- **Tes penuh**: studio → tab **Buat** → pilih berita → **Produksi video ini**. Sekitar 4–6 menit kemudian video tiba di Telegram.
+1. **Kerjamu cuma satu: menonton video di Telegram, lalu menekan tombolnya.** Sisanya jalan sendiri.
+2. **Tidak yakin sudah tayang atau belum? Buka YouTube dan Facebook dulu.** Jangan langsung menekan “↻ Coba lagi”, nanti dobel.
+3. **Satu hari kosong itu tidak apa-apa.** Jangan panik dan jangan menekan banyak tombol. Besok jalan lagi.
+4. **Pesan ❌ dari bot tidak merusak apa pun.** Videomu yang lain tetap aman di “Siap tayang”.
+5. **PIN, kunci, dan sandi jangan pernah ditulis** di chat, di repo, atau di tangkapan layar yang dibagikan.
 
 ---
 
-## Pemakaian harian
+## Yang berubah di v8.23.0
 
-1. **Buat**: berita diurutkan berdasarkan skor 🔥 (tren Google + jumlah media + kesegaran + kata urgensi; berita seremonial/olahraga rutin diturunkan). ⚠️ = topik sensitif, ♻️ = sudah pernah dipakai. Bisa juga tulis topik sendiri.
-2. **Proses**: pantau tahap produksi (Naskah → Suara → Musik → Render → Unggah).
-3. **Antrean**: putar video → **Setujui** / 🔁 buat ulang / 🗑 hapus. Video yang disetujui masuk antrean posting.
-   **📤 Post** = posting sekarang. Jadwal 19.00 hari itu otomatis dilewati, tapi tombol ini tetap bisa dipakai lagi di hari yang sama. **⭐** = jadikan urutan pertama.
-4. Jam **19.00 WIB** (bisa diganti di Setelan), satu video teratas diposting ke YouTube & Facebook. Salinan untuk TikTok dikirim ke Telegram beserta caption.
-5. **Produksi otomatis** (Setelan): tiap pagi mesin mengambil berita teratas yang belum dipakai, lalu mengirim hasilnya untuk kamu setujui. Tidak ada yang terposting tanpa persetujuanmu, kecuali bila kamu sendiri menyalakan **Autopilot** di Setelan (bawaan: mati). Autopilot hanya untuk gaya satir: video yang lolos pemeriksaan mutu disetujui otomatis dan diposting sesuai jadwal, dan setiap keputusannya dikabarkan ke Telegram. Pemeriksaan mutu hanya memeriksa teknis (durasi, sinkron, tempo), bukan kebenaran isi. Gaya cerita (Senter, dll.) tidak pernah disetujui otomatis.
+**Tetap sama:** Setengah Sadar dibuat 06.00 dan tayang 19.00, Sorot Misteri tayang 21.00. Setelan dan stokmu tidak berubah. Tidak ada autopilot yang menyala sendiri.
 
-Bot Telegram hanya mengirim kabar (satu arah): video siap disetujui, produksi gagal, produksi otomatis dimulai, antrean kosong, dan hasil posting beserta file video + caption untuk TikTok. Semua kendali lewat studio.
+**Langsung terasa:**
+- Sesudah “👎 Jelek (hapus)” kamu ditanya “Apa yang paling kurang?”. Boleh “Lewati”.
+- Di studio, video baru punya baris 📝: apa yang baik dan apa yang perlu dicek.
+- Video bisa diberi hari tayang lewat “📆 Tanggal”.
+- Kalau semua tempat gagal, judul pesannya sekarang “❌ Gagal tayang di …”.
+- Topik ikut musim (hujan, Ramadan, akhir tahun), dihitung dari hari tayangnya. Yang musimnya sudah lewat tidak tayang sendiri.
+- Tiga video boleh dibuat bersamaan, dulu dua.
+- Di Sorot Misteri dan Pojok Bersuara, sakelar Akun aktif berganti nama jadi “Posting harian”.
 
-## Musik sendiri (opsional)
+**Baru bekerja kalau kamu yang menyalakan:**
+- “🤖 Autopilot” Sorot Misteri dan Pojok Bersuara. Kalau menyala, “Kejar stok” ikut menambah satu video saat stok kurang.
+- “📆 Seri bertanggal” untuk Lebaran. Nyalakan sekitar awal Februari.
+- “🎭 Satir cerita, Rabu dan Sabtu”: dua pagi seminggu video Setengah Sadar diganti Satir cerita.
+- “🧠 Belajar mingguan”: tiap Senin mesin mencoba satu perubahan kecil menurut angka penonton.
 
-Taruh file MP3 bebas hak cipta di folder `studio-v8/aset/bgm/`. Kalau nama file memuat kata suasana (`santai`, `upbeat`, `tegang`, `datar`), mesin memilihnya sesuai suasana naskah. Kalau folder kosong, mesin membuat musik sintetis sendiri.
+**Sesudah dipasang, cukup dua hal:** lihat angka “Studio v…” di “Setelan” sudah naik, lalu malamnya pastikan jam 19.00 dan 21.00 tetap tayang. Ada yang aneh? Panggil Claude, atau ikuti PERAWATAN.md bagian "Memasang dan mundur".
+
+---
+
+## Gambaran satu hari
+
+Tiga akun, masing-masing punya jam sendiri. Ini jam bawaan; bisa kamu ganti di “Setelan”.
+
+| Akun | Video dibuat | Tayang |
+|---|---|---|
+| 😵 Setengah Sadar (Satir) | 06.00 | 19.00 |
+| 🔦 Sorot Misteri | 04.00 | 21.00 |
+| 🧽 Pojok Bersuara (Karin) | 05.00 | 20.00 |
+
+- Satu akun menayangkan satu video per hari, diambil dari “Siap tayang” paling atas.
+- Video yang dibuat hari ini biasanya tayang di hari lain. Jadi selalu ada tabungan.
+- Akun yang sakelarnya belum dinyalakan tidak membuat dan tidak menayangkan apa pun.
+- Video bertanda 🎭 Satir cerita ikut tayang di Setengah Sadar, bergiliran dengan Satir biasa. Video ini selalu menunggu kamu terima dulu, dan belum punya tombol 🔁. Perbaikannya ditulis di chat Claude.
+- “🎭 Satir cerita, Rabu dan Sabtu” (Setelan → Jadwal, bawaan mati): dua pagi seminggu video paginya diganti Satir cerita, tidak ditambah. Kalau kamu belum menerimanya, malam itu tetap tayang Satir biasa.
+
+**Isi studio:** menu bawah ada “Buat”, “Antrean”, dan “Setelan”. Di “Antrean” ada empat bagian: “Proses” (sedang dibuat), “Menunggu” (butuh keputusanmu), “Siap tayang” (tinggal menunggu giliran), “Terposting” (sudah tayang).
+
+**Ganti akun:** ketuk logo di kanan atas. Selalu lihat nama akun di kiri atas sebelum menekan sesuatu.
+
+---
+
+## Tiap hari (5 menit)
+
+### Pagi, kapan saja sesudah jam 07.00
+Buka Telegram. Untuk tiap video baru, tonton sampai habis.
+
+**Kalau di bawah videonya ada “✋ Tahan”:** video itu sudah diterima sendiri oleh autopilot.
+- Bagus: tidak perlu menekan apa-apa.
+- Tidak suka: tekan “✋ Tahan”. Videonya pindah ke “Menunggu” dan tidak akan tayang.
+
+**Kalau di bawah videonya ada “✅ Terima”:** video itu menunggu kamu.
+- Bagus: “✅ Terima”. Videonya masuk “Siap tayang”.
+- Jelek: “👎 Jelek (hapus)”.
+- Idenya bagus tapi hasilnya kurang: “🔁 Revisi”. Video lama dihapus dan dibuat lagi dengan naskah baru. Tombol ini tidak ada untuk cerita Karin.
+
+Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
+
+Sesudah “👎 Jelek (hapus)” (atau 🗑 di studio) kamu ditanya “Apa yang paling kurang?”. Tekan satu: “📖 Cerita”, “🖼 Gambar”, “🔊 Suara”, atau “Lewati”. Videonya sudah terhapus lebih dulu, jadi tidak menjawab juga tidak apa-apa. Jawabanmu dicatat supaya kelihatan apa yang paling sering kurang.
+
+Di studio, tiap video baru punya baris 📝 kecil: berapa yang baik, apa yang perlu dicek (tulisan kuning “cek:”), dan berapa yang “belum dinilai”. Ketuk barisnya untuk melihat rinciannya. Pertanyaannya beda tiap akun: Setengah Sadar soal lucu dan pertanyaan penutup, Sorot Misteri soal seram dan petunjuk cerita, Pojok Bersuara soal peran tokoh dan akhir cerita. Ini hanya bantuan sebelum kamu menonton. Nilainya dari mesin, jadi bisa salah, dan tidak pernah menahan atau meloloskan video.
+
+### Malam, sesudah jam 19.15
+Bot mengirim “📤 Tayang di …” untuk setiap akun, beserta videonya. Pesannya menyebut akun TikTok yang harus dipakai. Untuk TikTok:
+1. Simpan videonya ke HP.
+2. Tekan “📋 Salin caption”. Kalau tombolnya tidak ada, ketuk tulisan captionnya, otomatis tersalin.
+3. Pastikan TikTok sedang memakai akun yang disebut di pesan, unggah, lalu tempel captionnya.
+4. Tekan “☑️ Sudah diunggah ke TikTok”.
+
+### Malam, sesudah jam 21.15
+Lihat sebentar apakah bot sudah mengirim “📤 Tayang di …” untuk tiap akun yang aktif. ✅ berarti berhasil, ❌ berarti gagal, ⏭ berarti memang dilewati. Untuk TikTok, langkahnya sama seperti di atas, tapi pakai akun TikTok yang disebut di pesannya.
+
+**Tanda studio masih hidup:** tiap jam 06.00 ada pesan dari Setengah Sadar (selama “Produksi otomatis” atau “🤖 Autopilot”-nya menyala). Kalau seharian tidak ada pesan sama sekali, baca [Bot diam seharian](#bot-diam-seharian).
+
+---
+
+## Tiap Senin (10 menit)
+
+1. **Stok.** Ketuk logo kanan atas. Di tiap akun tertulis “Siap tayang …”. Yang nyaman: 3 atau lebih. Kurang dari itu, baca [Stok menipis](#stok-menipis).
+2. **Yang menunggu.** Buka “Antrean” → “Menunggu” di tiap akun. Habiskan: “✅ Setujui” atau 🗑. Berita yang sudah lama diberi tanda “⚠️ mulai basi”, sebaiknya dihapus.
+3. **TikTok.** Kalau ada tulisan “belum diunggah ke TikTok”, unggah yang tertinggal.
+4. **Sambungan.** Buka “Antrean” → “Terposting” di ketiga akun. Kalau muncul “⚠️ Belum bisa membaca angka terbaru dari YouTube” berhari-hari, izinnya mungkin putus. Tulisan “Terhubung ✅” di “Setelan” bukan jaminan, karena tetap muncul walau izinnya sudah dicabut Google.
+5. **Belajar dari penonton.** “Antrean” → “Terposting”, tekan “🔥 Paling ramai” dan “🏃 Paling cepat ditinggal”. Catat topik yang ramai, pakai lagi idenya.
+
+Tiap Senin jam 09.00 bot juga memberi tahu kalau ada bagian cerita bersambung yang tertahan.
+
+**Tiap awal bulan:** periksa kapan kunci GitHub habis, lihat [Tanggal penting](#tanggal-penting).
+
+---
+
+## Autopilot: menyalakan dan mematikan
+
+Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. Yang meragukan tetap menunggu kamu. Pemeriksaannya hanya soal teknis (panjang, suara, tulisan). **Isi ceritanya tetap perlu kamu tonton.**
+
+### Setengah Sadar
+“Setelan” → bagian “📅 Jadwal”:
+- “Posting harian”: menayangkan satu video tiap hari.
+- “Produksi otomatis”: membuat satu video tiap pagi, kamu yang menerima.
+- “🤖 Autopilot”: yang lolos diterima sendiri, dan stok diisi sampai “Target stok antrean”.
+
+### Sorot Misteri dan Pojok Bersuara
+Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
+- “Posting harian” (dulu bernama Akun aktif): menayangkan satu video tiap hari.
+- “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”.
+- “Kejar stok”: kalau stok masih di bawah “Target stok”, dibuat satu video tambahan, 4 jam sesudah jam membuat video. Paling banyak sekali sehari, dan tidak jalan kalau kuota Gemini habis. Bawaannya menyala, tapi hanya bekerja selama “🤖 Autopilot” menyala.
+- “Posting harian” dan “🤖 Autopilot” berdiri sendiri. Kalau “Posting harian” mati dan “🤖 Autopilot” menyala, akun itu menabung video sampai “Target stok” tanpa menayangkannya.
+
+**Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
+
+> ⚠️ **Pojok Bersuara:** jangan menyalakan autopilotnya dan jangan menekan “🎬 Buat video” di akun ini sebelum Claude bilang penulis cerita Karin sudah terpasang. Sebelum itu, yang dibuat adalah video benda gaya lama, bukan cerita Karin.
+
+### Mau berhenti dulu
+- **Berhenti membuat, stok tetap tayang:** matikan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
+- **Berhenti menayangkan, stok tetap dibuat:** matikan “Posting harian” saja.
+- **Berhenti total satu akun:** matikan “Posting harian” dan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
+- **Satu video saja:** tekan “✋ Tahan” pada video itu.
+
+Video di “Siap tayang” tidak hilang. Nyalakan lagi, dan semuanya lanjut.
+
+### Cerita bersambung Sorot Misteri
+“Porsi series (cerita bersambung 3 bagian)” mengatur seberapa sering cerita tiga bagian. Series baru tayang sesudah ketiga bagiannya jadi dan diterima, tiga malam berturut-turut. Tanda “⏳ menunggu bagian lain” berarti bagian itu sedang menunggu temannya. Biarkan saja.
+
+Series baru dimulai hanya kalau ada stok cadangan. “Kejar stok” yang menyala menjaga cadangan itu.
+
+### Belajar mingguan
+Mesin melihat sendiri video mana yang lebih betah ditonton, lalu mengubah **paling banyak satu hal per minggu**. Bawaannya mati, dan sakelarnya sendiri-sendiri tiap akun.
+
+**Menyalakan:** pilih akunnya → “Setelan” → “🧠 Belajar mingguan” → nyalakan “Belajar dari angka penonton”. Langsung berlaku, tidak perlu “💾 Simpan setelan”. Untuk Setengah Sadar, tunggu dulu hasil 3 Januari.
+
+Tiap Senin, antara jam 10.00 dan 13.00, datang satu pesan untuk semua akun yang menyala. Tidak perlu dijawab.
+
+| Akun | Yang boleh diubah sendiri |
+|---|---|
+| Setengah Sadar | jenis pembuka, panjang naskah, porsi keseharian, jam tayang |
+| Sorot Misteri | porsi series, jam tayang |
+| Pojok Bersuara | jam tayang |
+
+Tokoh, gambar, suara, batas isi, dan jumlah video per hari tidak pernah disentuh.
+
+- **Kebanyakan minggu tidak ada yang berubah.** Itu wajar. Mesin baru mengubah sesuatu kalau ada minimal 10 video di tiap sisi yang dibandingkan, umurnya sudah 7 hari, dan bedanya terlalu besar untuk sekadar kebetulan. Beda kecil biasanya tidak ketahuan.
+- **Percobaan biasanya dinilai dalam 2 sampai 4 minggu** (jam tayang 5 minggu). Kalau turun, dikembalikan sendiri. Selama itu tidak ada hal lain yang diubah.
+- **Jam tayang paling akhir.** Baru dicoba sesudah 8 minggu, kalau hal lain tidak menunjukkan beda. Digeser paling jauh satu jam, bergantian tiap minggu dengan jam lama, dan tidak pernah sama dengan jam akun lain. Pojok Bersuara (20.00) diapit jam dua akun lain, jadi selama jamnya begitu belum ada yang bisa dicoba.
+- **Kamu selalu menang.** Kalau setelan yang sedang dicoba kamu ganti sendiri, percobaannya berhenti dan pilihanmu yang dipakai.
+- **Mematikan:** tekan sakelarnya lagi. Percobaan yang belum selesai dikembalikan. Yang sudah diterima tetap, kecuali jenis pembuka: itu ikut kembali seperti semula.
+
+---
+
+## Arti pesan bot
+
+### Tidak perlu apa-apa
+| Pesan | Artinya |
+|---|---|
+| “🤖 Produksi otomatis pagi dimulai” | Video Setengah Sadar sedang dibuat. |
+| “🤖 Autopilot mengisi stok” | Dibuat satu video lagi untuk tabungan. |
+| “cukup. Tidak ada tambahan.” atau “cukup. Hari ini tidak membuat video.” | Stok penuh, mesin istirahat. |
+| “membuat video baru” | Sorot Misteri atau Pojok Bersuara sedang membuat video. |
+| “memposting:” atau “📤 Memposting:” | Sedang diunggah. Hasilnya menyusul beberapa menit lagi. |
+| “📤 Tayang di …” | Sudah tayang, ada tautannya. |
+| “🛟 Antrean kosong, memakai cadangan:” | Stok habis, tapi autopilot menemukan video yang menunggu dan layak. Malam ini aman, isi stoknya. |
+| “🤖 Produksi pagi tadi terhenti, disusul sekarang” | Tadi pagi gagal mulai, sekarang dicoba lagi. |
+| “⚠️ Pembuatan video berhenti tanpa kabar” | Satu video batal dibuat. Jadwal berikutnya tetap jalan. |
+| “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
+| “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
+| “🧠 Belajar mingguan” | Laporan tiap Senin, antara jam 10.00 dan 13.00, hanya kalau sakelarnya menyala. “tidak ada yang diubah” artinya buktinya belum cukup. “sudah dikembalikan” artinya percobaannya turun atau tidak jelas lebih baik. |
+| “Angka YouTube belum bisa dibaca, jadi minggu ini tidak ada yang diubah.” | Dicoba lagi Senin depan. Kalau dua minggu berturut-turut, baca [Izin YouTube putus](#izin-youtube-putus). |
+| “membuat episode seri nomor …” | Satu episode seri Lebaran sedang dibuat. Hari tayangnya tertulis di pesannya. |
+
+### Butuh kamu
+| Pesan | Yang dilakukan |
+|---|---|
+| “Menunggu keputusanmu.” | Tonton, lalu tekan salah satu tombolnya. |
+| “Tidak diterima otomatis: …” | Mesin ragu, alasannya tertulis. Tonton. Kalau menurutmu bagus, tekan “✅ Terima”. |
+| “⚠️ Topik sensitif: periksa dulu sebelum diterima” | Tonton dengan teliti. Ragu sedikit saja, hapus. |
+| “tapi antrean kosong” atau “tapi antreannya kosong” | Malam ini tidak ada yang tayang. Baca [Stok menipis](#stok-menipis). |
+| “❌ Posting gagal” | Baca [Gagal tayang](#gagal-tayang). |
+| “❌ Gagal tayang di …” | Sama. |
+| “produksi gagal” | Baca [Video tidak datang](#video-tidak-datang). |
+| “🛑 Autopilot: kuota Gemini habis” | Baca [Kuota habis](#kuota-habis). |
+| “stok cerita tinggal …” | Cerita tulisan tangan Sorot Misteri hampir habis. Sesudah habis, mesin menulis sendiri. Tonton video-video pertamanya lebih teliti. |
+| “⚠️ Gudang privat tidak bisa dipakai” | Kunci gudang habis. Baca [Kunci GitHub](#kunci-github-habis). |
+| “❌ Cron: …” | Muncul sekali: abaikan. Berulang tiap jam: baca [Bot diam seharian](#bot-diam-seharian). |
+| “⚠️ Perlu dibetulkan hari ini” | Datang jam 09.00, hanya kalau ada yang rusak. Kerjakan sebelum malam. Isinya bisa izin YouTube putus atau kunci hampir habis. Tiap Senin juga cerita bersambung yang tertahan. |
+| “⚠️ Posting berhenti tanpa kabar” | **Buka YouTube dan Facebook dulu.** Belum ada: “Antrean” → “Terposting” → “↻ Coba lagi”. Sudah ada: biarkan. |
+| “⚠️ Tayang sebagian” | Tayang di salah satu saja. Jangan diposting ulang. |
+| “🗓️ Tidak diposting karena waktunya sudah lewat” | Cerita musiman (Lebaran, hujan, akhir tahun) kelewat musimnya. Hapus, atau setujui lagi kalau tetap mau. |
+| “perlu kamu tonton dulu. Terima = series dilanjutkan.” | Satu bagian cerita bersambung diragukan mesin. Tonton, lalu terima atau hapus. Menghapus satu bagian berarti seluruh series batal. |
+| “Series … tertahan karena bagian … gagal diposting.” | Buka “Terposting”, tekan “↻ Coba lagi” pada bagian itu. |
+| “daftar seri bertanggal tidak terbaca” | Serinya tetap jalan memakai salinan terakhir, atau diganti video biasa kalau salinannya belum ada. Besoknya lihat “Setelan” akun itu. Kalau masih tertulis “Daftar tidak terbaca”, panggil Claude. |
+| “tidak sempat jadi dan dilewati” | Satu episode seri gagal dibuat sampai harinya lewat. Malam itu tayang video biasa. Tidak perlu apa-apa. |
+| “menunggu naskahnya, jadi tidak dibuat sendiri” | Episode itu (misalnya minta maaf) perlu naskah. Panggil Claude, masih ada tiga hari. |
+| pesan berawalan 📆 | Baca [Tanggal tayang](#tanggal-tayang-dan-seri-lebaran). |
+
+---
 
 ## Kalau ada masalah
 
-| Gejala | Periksa |
-|---|---|
-| Halaman studio: "Tampilan belum bisa dimuat" | `GH_TOKEN` / `GH_REPO` di Worker |
-| Produksi macet di "Antri" | Studio → Proses → *Mesin GitHub* → ketuk **Log**. Biasanya secret di GitHub belum diisi. |
-| Video tidak sampai ke Telegram | `TELEGRAM_*` di GitHub Secrets |
-| Bot tidak merespons tombol | Setelan → Bot Telegram → **Pasang** lagi |
-| YouTube gagal | Setelan → YouTube → **Ulangi**, pastikan akun studio yang dipilih |
-| "kuota" / 429 dari Gemini | Kuota gratis harian habis. Coba lagi besok, atau kurangi produksi per hari. |
+### Video tidak datang
+1. Baca pesan ❌ terakhir dari bot.
+   - “Kuota gratis Gemini habis untuk hari ini”: baca [Kuota habis](#kuota-habis).
+   - “Server Gemini sedang ramai dan tidak menjawab.”: coba lagi satu jam kemudian, atau biarkan sampai besok.
+   - “Kunci Gemini ditolak.”: panggil Claude, atau ikuti PERAWATAN.md bagian Kunci.
+2. Tidak ada pesan ❌? Buka “Antrean” → “Proses”. Masih berjalan berarti tunggu. Satir sekitar 5 menit, akun lain 10 sampai 25 menit atau lebih.
+3. Tertulis “Berhenti tanpa kabar”: buat satu lagi dari menu “Buat”.
+4. Muncul “Masih ada … produksi berjalan”: memang dibatasi tiga sekaligus. Tunggu salah satunya selesai.
 
-Kalau tampilan studio diperbarui di repo, kamu **tidak perlu** menempel ulang `worker.js`, karena tampilan diambil langsung dari repo. Tempel ulang hanya kalau file `worker.js` sendiri yang berubah.
+Tiga hari berturut-turut gagal dengan pesan yang sama: panggil Claude.
+
+### Gagal tayang
+1. Lihat tanda ✅ dan ❌ di samping YouTube dan Facebook, jangan hanya judulnya. Kalau salah satu ✅ dan yang lain ❌, videonya sudah tayang di satu tempat. **Jangan diulang.** Kalau sayang, unggah sendiri ke tempat yang gagal: videonya ada di Telegram.
+2. Kalau semuanya ❌:
+   - Tertulis “izin YouTube … putus” atau invalid_grant: baca [Izin YouTube putus](#izin-youtube-putus), baru tekan “↻ Coba lagi”.
+   - Tertulis “kunci Facebook … mati” atau ada kata token di samping Facebook: ikuti PERAWATAN.md bagian Kunci. YouTube tetap bisa jalan tanpa Facebook.
+   - Yang lain: buka YouTube dan Facebook, pastikan memang belum ada, lalu “Antrean” → “Terposting” → “↻ Coba lagi”.
+3. Tertulis “batal posting” atau “Batal posting”: videonya belum keluar dari “Siap tayang”. Kalau tertulis “Dicoba lagi otomatis tiap jam, paling banyak 3 kali.”, tunggu saja. Kalau tidak, tekan “📤 Post” sendiri.
+4. Facebook ⏭ “dilewati” karena lebih dari 90 detik: normal, Facebook memang menolaknya.
+
+### Izin YouTube putus
+Tandanya: hasil YouTube ❌ tiap malam. Bot juga memberi tahu jam 09.00: “Izin YouTube … putus.”
+1. Ketuk logo kanan atas, **pilih akun yang putus**.
+2. “Setelan” → “🔌 Sambungan” → tombol “Ulangi” (atau “Hubungkan”) di baris YouTube.
+3. Pilih akun Google yang memiliki kanal itu. Tiap kanal punya akun Google sendiri. Kalau HP selalu membuka akun yang salah, ulangi dari mode samaran.
+4. Kalau Google menampilkan peringatan "belum diverifikasi": *Lanjutan* → *Buka studio*. Itu aplikasimu sendiri.
+5. **Centang semua izin.**
+6. Berhasil kalau tertulis “terhubung”. Kalau tertulis “❌ Tidak diubah” atau “❌ Belum tersambung”, akunnya keliru. Yang lama tidak rusak, ulangi saja.
+
+Video yang hanya tayang di Facebook selama izin putus tidak otomatis menyusul ke YouTube. Kalau mau, unggah sendiri dari Telegram.
+
+### Kuota habis
+Jatah gratis pulih sekitar jam 15.00 WIB. Tidak ada yang rusak.
+- Masih ada stok: tidak perlu apa-apa.
+- Stok kosong: sesudah jam 15.00 buka “Buat” dan buat satu video.
+- Terjadi hampir tiap hari: turunkan target stok, dan jangan sering menekan “🔁 Revisi”. Satu revisi sama borosnya dengan satu video baru.
+
+### Stok menipis
+1. Buka “Antrean” → “Menunggu”. Sering kali videonya ada, hanya belum diterima.
+2. Buat tambahan dari menu “Buat”, satu atau dua sekali jalan:
+   - Setengah Sadar: pilih berita lalu “🎬 Produksi video ini”, atau “🏠 Keseharian” lalu “🏠 Produksi keseharian”. Kotak idenya boleh dikosongkan.
+   - Sorot Misteri: “🎬 Buat video”. Kotak idenya boleh dikosongkan.
+3. Supaya tidak terulang: nyalakan autopilot, atau naikkan target stoknya.
+
+Kalau kamu mau pergi beberapa hari: pastikan stok tiap akun lebih banyak daripada jumlah harinya, dan autopilot menyala.
+
+### Studio tidak bisa dibuka
+- **Diminta PIN:** normal, tiap 60 hari atau sesudah PIN diganti.
+- **“Terlalu banyak percobaan.”:** PIN salah berkali-kali. Tunggu 15 menit.
+- **“Tampilan belum bisa dimuat dari GitHub.”:** kunci GitHub habis. Baca [Kunci GitHub](#kunci-github-habis).
+- **Tertulis “offline” di samping logo:** internet HP-mu yang bermasalah.
+- **Layar kosong atau lama sekali:** tutup, buka lagi. Masih sama, buka alamatnya dari peramban, bukan dari ikon.
+
+Selama studio tidak bisa dibuka, tombol di Telegram biasanya tetap berfungsi.
+
+### Bot diam seharian
+1. Buka studio. Bisa dibuka: “Setelan” → “Uji notifikasi”. Kalau pesannya sampai, bot sehat. Periksa apakah sakelar jadwalnya menyala.
+2. Pesan uji tidak sampai: buka chat bot di Telegram, pastikan tidak kamu blokir.
+3. Studio juga tidak bisa dibuka: buka situs status Cloudflare. Kalau mereka sedang gangguan, tunggu.
+4. Bukan gangguan, dan sudah lebih dari sehari: panggil Claude.
+
+Ada tulisan "limit exceeded": jatah harian Cloudflare habis. Pulih sendiri jam 07.00 WIB. Jangan membiarkan studio terbuka di banyak HP sekaligus.
+
+### Kunci GitHub habis
+Tandanya: studio tidak bisa dimuat, atau membuat video gagal dengan “Gagal memicu …” dan angka 401 atau 403. Ada dua kunci: untuk studio dan untuk gudang video.
+1. Buka github.com → foto profil → *Settings* → *Developer settings* → *Personal access tokens* → *Fine-grained tokens*.
+2. Ketuk kunci yang habis → *Regenerate token* → pilih masa berlaku paling panjang → salin.
+3. Tempel di tempatnya. Kunci studio di Cloudflare, kunci gudang di GitHub. Nama persis dan letaknya ada di PERAWATAN.md.
+4. Catat tanggal habis yang baru di kalender HP-mu.
+
+Kuncinya cukup kamu salin dari GitHub lalu langsung tempel. Jangan disimpan di chat mana pun.
+
+### Terlanjur tayang padahal salah
+Hapus langsung di aplikasi YouTube dan Facebook. Studio tidak bisa menarik video yang sudah tayang.
+
+---
+
+## Tanggal tayang dan seri Lebaran
+
+Dipakai untuk video yang **harus** tayang pada hari tertentu.
+
+1. “Antrean” → “Menunggu” atau “Siap tayang”, ketuk “📆 Tanggal” di kartu videonya.
+2. Isi “Tayang hanya pada”, lalu “Simpan”.
+3. Kalau videonya masih di “Menunggu”, jangan lupa “✅ Setujui”.
+
+Yang terjadi:
+- Pada tanggalnya, video itu didahulukan dari yang lain. Di hari lain tidak akan tayang.
+- “Tunggu aku tekan Post”: tidak tayang sendiri. Pada harinya bot mengirim “📆 Hari ini waktunya, dan video ini menunggu kamu”. Cocok untuk video minta maaf Lebaran.
+- “📆 Dijadwalkan tayang hari ini jam …”: kamu belum menerimanya, atau akunnya belum aktif. Tekan “✅ Terima” sebelum jam tayang.
+- “📆 Tidak jadi tayang, tanggalnya sudah lewat”: pilih tanggal baru, atau tekan “Tanpa tanggal, antre seperti biasa”.
+- “⚠️ tanggalnya dobel”: dua video di tanggal yang sama. Hanya satu yang tayang, ubah salah satunya.
+
+### Seri Lebaran
+Video serinya sudah membawa tanggal sendiri. Tugasmu:
+1. **Sebelum seri mulai:** tonton dan terima episodenya. Yang belum diterima tidak akan tayang.
+   - Seri bisa dibuat sendiri tiap hari: pilih akun Pojok Bersuara → “Setelan” → “📅 Jadwal” → nyalakan “📆 Seri bertanggal” → “💾 Simpan setelan”. Bawaannya mati. Perlu “🤖 Autopilot” menyala; biarkan “Kejar stok” juga menyala. Nyalakan sekitar awal Februari.
+   - Sesudah disimpan, di bawah sakelarnya tertulis jumlah episode dan yang berikutnya. Kalau tertulis “Daftar tidak terbaca”, panggil Claude.
+   - Tiap episode dibuat tiga hari sebelum tayang. Kalau gagal, dicoba lagi sendiri. Tetap gagal: malam itu tayang video biasa.
+   - Tidak suka satu episode? Hapus. Tidak dibuat lagi, malamnya video biasa.
+   - Sesudah serinya selesai, matikan lagi sakelarnya.
+2. **Sesudah pemerintah menetapkan hari Lebaran:** kalau berbeda dari perkiraan, buka kotak “🌙 Hari Lebaran bergeser” di “Siap tayang”, pilih “1 hari lebih awal” atau “1 hari lebih lambat”. Semua tanggal ikut bergeser. Salah pilih? Tekan “Sesuai rencana”.
+3. **Hari Lebaran:** buka “Siap tayang”, tekan “📤 Post” pada video minta maaf.
+
+Isi tanggal episodenya lebih dulu, baru digeser. Geserannya hilang sendiri sesudah sekitar empat bulan.
+
+---
+
+## Tanggal penting
+
+Salin ke kalender HP-mu.
+
+| Kapan | Apa | Yang dilakukan |
+|---|---|---|
+| **Sebelum 21 Januari 2027** | Facebook menghentikan cara sambung versi lama | Ganti versinya. Langkah di PERAWATAN.md, bagian "ganti versi Graph API". Kemungkinan posting tetap jalan walau terlambat, tapi jangan diandalkan. |
+| **Awal Februari 2027** | Persiapan seri Lebaran | Terima episode-episodenya. |
+| **8 Februari 2027** (perkiraan) | Awal puasa, 30 hari sebelum Lebaran | Seri Lebaran mulai. |
+| **8 atau 9 Maret 2027** malam | Pemerintah mengumumkan hari Lebaran | Geser kalau berbeda. |
+| **10 Maret 2027** (perkiraan) | Lebaran | Tekan “📤 Post” pada video minta maaf. |
+| Tanggalmu sendiri: ____ | **Kunci GitHub untuk studio habis** | Perbarui paling lambat seminggu sebelumnya. Kalau lewat, studio berhenti total. |
+| Tanggalmu sendiri: ____ | **Kunci GitHub untuk gudang video habis** | Sama. Kalau lewat, video baru Sorot Misteri dan Karin gagal disimpan. |
+| Tiap 60 hari | Studio meminta PIN lagi | Masukkan PIN. |
+
+**Melihat tanggal habis kunci:** github.com → foto profil → *Settings* → *Developer settings* → *Personal access tokens* → *Fine-grained tokens*. Tanggalnya tertulis di bawah nama kunci.
+
+Bot mengingatkan 14, 7, 3, 2, dan 1 hari sebelum kunci habis: “habis … hari lagi”.
+
+Izin YouTube tidak punya tanggal habis, tapi bisa putus kalau sandi Google diganti. Kunci Facebook bisa mati kalau sandi Facebook diganti.
+
+---
+
+## Kapan memanggil Claude
+
+**Tidak perlu:** satu video gagal, kuota habis, stok menipis, izin YouTube putus, diminta PIN.
+
+**Perlu:** pesan ❌ yang sama tiga hari berturut-turut, bot diam lebih dari sehari dan bukan gangguan Cloudflare, video tayang dobel, video masuk akun yang salah, mau mengubah tokoh atau gaya, mau menambah akun.
+
+Buka sesi baru, sambungkan ke repo ini, lalu salin salah satu kalimat. Isi bagian titik-titik. **Jangan ikut menyalin PIN atau kunci.**
+
+Ada yang rusak:
+```text
+Baca RIWAYAT.md bagian paling bawah, studio-v8/PANDUAN.md, dan studio-v8/PERAWATAN.md dulu. Masalahnya: ... Mulai tanggal ... Pesan botnya: "...". Cari sebabnya dan jelaskan dengan bahasa sederhana. Jangan mengubah yang sudah jalan sebelum aku setuju.
+```
+
+Bot diam:
+```text
+Baca studio-v8/PERAWATAN.md dulu. Bot studio diam sejak ... Studio bisa/tidak bisa dibuka. Periksa jadwal dan mesinnya, lalu beri aku langkah yang bisa dikerjakan dari HP.
+```
+
+Ganti versi Facebook (sebelum 21 Januari 2027):
+```text
+Baca studio-v8/PERAWATAN.md bagian "Facebook: ganti versi Graph API". Pandu aku langkah demi langkah dari HP. Uji dengan draf dulu, jangan sampai ada yang tayang.
+```
+
+Menambah cerita tulisan tangan Sorot Misteri:
+```text
+Baca RIWAYAT.md bagian paling bawah. Tambah stok cerita Sorot Misteri sebanyak ... Mutunya harus setara dengan yang sudah ada. Tunjukkan judul dan ringkasannya sebelum dipasang.
+```
+
+Menyiapkan Lebaran:
+```text
+Baca RIWAYAT.md bagian seri Lebaran dan studio-v8/PERAWATAN.md bagian "Tanggal tayang". Periksa episode mana yang belum jadi, urutkan menurut tanggalnya, dan kabari aku mana yang perlu kutonton.
+```
+
+Memperbarui buku ini:
+```text
+Cocokkan studio-v8/PANDUAN.md dengan kode terbaru, hapus tanda 🔜 yang sudah berlaku, lalu jalankan pengujinya (studio-v8/uji-worker/panduan.mjs).
+```

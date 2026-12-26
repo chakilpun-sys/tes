@@ -1,7 +1,41 @@
 # Penguji Worker (tanpa jaringan, tanpa kuota)
 Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js > lama.mjs` (jangan di-commit). Lalu dari folder ini:
 - `node banding2.mjs` : ribuan langkah simulasi Satir, lama vs baru harus "beda 0".
+- `node banding3.mjs` : tiga akun menjalani 50 hari yang sama dengan Worker sebelum dan sesudah perubahan (semua permintaan, pesan bot, dan isi KV harus sama, ±25 detik). Pembandingnya `LAMA=/jalur/worker.js`, bukan yang di `main`.
+- `node kejar.mjs` : sakelar Kejar stok (satu video tambahan bila stok di bawah target) dan batas-batasnya.
+- `node seri-tanggal.mjs` : sakelar Seri bertanggal (daftar di repo privat, episode dibuat 3 hari sebelum tayang, gagal, daftar rusak, dihapus/ditahan, Lebaran bergeser). `node seri-pipeline.js` : bagian pipelinenya, termasuk memastikan judul dan isi episode tidak tercetak di catatan Actions; `BAHAN_KELUARGA=<folder>` sekalian menjalankan penulisnya. `node simulasi-seri.mjs` : seri 30 hari penuh dalam 19 keadaan (±1 menit); `node simulasi-seri.mjs g25 rinci` = apa yang tayang tiap malam.
+- `node lepas.mjs` : Posting harian mati + Autopilot menyala = stok ditabung, tidak tayang; setelan lama tetap berperilaku seperti dulu.
+- `node wadah.mjs` : Satir cerita di akun Satir dari jadi sampai tayang, dan uji silang: tiap produk hanya memakai token dan halaman akunnya. Juga memastikan `produk/daftar.js`, `pipeline/akun.js`, dan Worker sepakat.
 - `node sorot.mjs`, `node oauth.mjs`, `node auto.mjs` : akun terpisah, sambungan YouTube, autopilot akun.
 - `node ide.js` : pemilih ide.
+- `node revisi.mjs` : tombol Revisi cerita keluarga (ide sama, video lama selamat sampai gantinya jadi).
+- `node alasan.mjs` : alasan sesudah Jelek (bot dan studio): Jelek langsung berlaku, alasan boleh dilewati, dua kali tekan tidak berakibat ganda, catatannya kecil dan permanen.
+- `node belajar.mjs` : Belajar mingguan lewat Worker sungguhan: sakelar mati = tidak ada tulisan, permintaan, atau pesan; mulai, diteruskan, dikembalikan, dihentikan pemilik, YouTube gagal, jam tidak bentrok antarakun selama 40 Senin, jumlah tulisan KV. `CETAK=1` = contoh pesannya.
+- `node belajar-simulasi.mjs` : mesin belajarnya sendiri, setengah tahun dengan penonton tiruan yang berisik (±30 detik; `N=1000`, ±4 menit, untuk angka yang lebih halus: baru di situ kelemahan jam tayang ketahuan): seberapa sering salah menyimpulkan saat tidak ada beda, dan seberapa sering menemukan beda yang memang ada. Mengubah batas di `BUKTI` (worker.js) = jalankan ini lagi.
+- `node hook.js` : bobot jenis pembuka Satir (`pipeline/hook.js`): tanpa isian, perintah ke penulis sama persis. `LAMA=<folder studio-v8 lain>` = dibandingkan dengan versi itu.
+- `node kartu-nilai.mjs` : kartu nilai per akun (`pipeline/kartu-nilai.js`): memakai penilai yang sudah ada, yang tidak dinilai ditulis belum dinilai, cerita stok tidak dituduh, tidak pernah menahan video.
 - `node darurat-*.mjs` : keadaan darurat (GitHub, Telegram, KV, YouTube mati), memakai `tiruan.mjs`; tidak butuh `lama.mjs`. Menguji Worker lain: `WORKER=/jalur/worker.js node darurat-posting.mjs`.
+- `node graph.js` : versi Graph Facebook, bawaan dan lewat env, tanpa jaringan.
 - `node awal.js` : layar pembuka (cepat, lambat, putus, macet); `layar.js` : seluruh menu studio.
+- `node ulang.mjs` : tombol ulang: keseharian tetap keseharian, berita tetap berita.
+- `node series.mjs` : giliran solo/series Sorot Misteri, simpanan naskah series, penahanan, gagal dan revisi, Porsi series. `node musim-antrean.mjs` : antrean musiman ketiga akun. `node tanggal-tayang.mjs` : tanggal tayang, tekan Post, geser Lebaran.
+- `node uji-penulis.js` : mode uji teks saja penulis Sorot Misteri (Gemini tiruan): isi cerita tidak tercetak, hanya kunci Sorot Misteri yang dipakai.
+- `node jam-cerita.js` : jam dinding di gambar ikut jam yang disebut cerita.
+- `node gambar-sorot.js` : pemilih gambar Sorot Misteri (pembuka memperlihatkan orangnya, layar ponsel pesan atau telepon).
+- `node penulis-satir.js` : penulis otomatis Satir cerita dengan Gemini tiruan: jawaban rusak, jatah 6 panggilan / 12 permintaan / 5 per model, batas 8 menit, penutup tidak sejenis, gambar yang membantah kalimat dibetulkan kode. Dengan `GUDANG=<folder berisi stok/ dan contoh/karangan-satir/>`: bank ide dan karangan sungguhan ikut diuji.
+- `node satir-cerita.mjs` : sakelar Satir cerita Rabu dan Sabtu: mati = tidak ada bedanya; menyala = mengganti, bukan menambah; Terima belum ditekan, produksi gagal, kuota habis, dan berita panas. `node simulasi-cerita.mjs` : 51 hari mati lawan menyala (hari kosong, umur stok, porsi, jatah Gemini, ±25 detik). `node satir-produksi.js` : bagian pipelinenya: karangan tangan dulu, kabar sisa 3 sekali, isi cerita tidak tercetak di catatan Actions.
+- `node satir-umum.js` : potongan umum Satir cerita: 16 tempat, semua barang, panel, dan orang lain tidak menutupi muka tokoh; naskah rusak ditolak; penutup berulang mendarat di bingkai pertama. Dengan `GUDANG=<folder gudang>` dan `IDE_SATIR=<bank ide>`: contoh Sabun dan kosakata bank ide ikut diperiksa.
+- `node mutu-cerita.js` : mutu cerita yang dihitung kode (tanaman dibalik, kalimat pengisi, bagian series yang mengulang).
+- `node waktu-gemini.js` : batas waktu menulis saat server Gemini lambat, dengan jam tiruan; juga memastikan pemakai lain (tanpa tenggat) tidak berubah.
+- `node penulis-sorot.js`, `node topik-sorot.js`, `node musim.js`, `node keseharian.js` : penulis otomatis (jawaban rusak, jatah panggilan), pemilih topik, kalender musim, ide keseharian.
+- `node panduan.mjs` : tiap tombol dan pesan yang dikutip di PANDUAN.md masih ada di kode, tidak ada alamat, email, atau nama kunci di sana. Dengan `LAMA=<folder studio-v8 versi terpasang>`: yang belum terpasang harus bertanda 🔜.
+- `node darurat-antre.mjs` : produksi yang lama diam: antre di belakang film, laporannya tidak sampai, atau benar-benar mati. Memakai `mesin.mjs` (antrean GitHub tiruan: satu berjalan, sisanya menunggu, yang antre tidak melapor).
+- **Gladi pemasangan** (sebelum cabang kerja digabung ke `main`; pembandingnya versi terpasang: `lama.mjs`, atau `LAMA=<folder studio-v8 versi terpasang>` untuk yang menjalankan pipeline dan layarnya):
+  - `node gladi-pindah.mjs` : data berbentuk versi terpasang, Worker diganti di 66 saat berbeda, termasuk saat produksi atau posting berjalan; malam-malamnya harus sama persis dengan tidak dipasangi (±1 menit).
+  - `LAMA=… node gladi-campur.js` : `produksi.js` dan `posting.js` kedua versi dengan Worker kedua versi, bolak-balik (±2 menit; `HANYA=Sorot` = sebagian). `LAMA=… node gladi-layar.js [folder gambar]` : layar versi lain di Chrome ukuran HP.
+  - `[SIMPAN=folder] node gladi-beban.mjs 3` : CPU, KV, permintaan keluar, dan ukuran Worker dibanding batas gratis Cloudflare, dengan isi KV 6 bulan (±6 menit, di latar belakang). CPU-nya milik mesin uji: yang berarti perbandingannya.
+  - `node gladi-mundur.mjs` : kembali ke versi terpasang sesudah beberapa hari, lalu maju lagi.
+  - Bahan bersamanya `gladi.mjs`. `mesin.mjs` dengan `queueMax: false` = antrean GitHub versi lama.
+- `node ganti-gambar.js` : video yang gambarnya diganti (mode `gambar`) harus tayang dengan gambar barunya; `posting.js` sungguhan dengan gudang tiruan. `LAMA=…` = sekalian campuran versi.
+- `node berita-sama.mjs` : pemilih berita Satir, 60 kumpulan berita acak, hasilnya harus sama persis dengan `lama.mjs`. Kalau pemilihannya memang sengaja diubah, penguji ini ikut diperbarui.
+- `node simulasi-45.mjs` : tiga akun bersamaan, 25 Des 2026 sampai 13 Feb 2027, enam rencana dengan dan tanpa gangguan (±40 detik). `node simulasi-45.mjs B rinci` = sebab tiap hari kosong. Angkanya perkiraan: panjang produksi dan peluang gagal adalah anggapan di awal berkas. Menguji Worker lain: `WORKER=/jalur/worker.js`.

@@ -12,6 +12,20 @@ const NADA = {
   tegang: 'mock-suspense, slow and quiet, like a detective story',
   pasrah: 'resigned sigh, a little sad and funny',
   marah: 'an angry Indonesian mother shouting across the kitchen, sharp and loud, comic',
+  /* Bapak: percaya diri, lalu berkelit, lalu mengaku berjasa. Lucu, bukan galak */
+  gengsi: 'an Indonesian father, offended but overconfident, chest puffed, waving off the problem, warm deep voice, natural casual Indonesian',
+  ngeles: 'an Indonesian father, caught out but pretending it was planned, flat, quick and very serious, comic, natural casual Indonesian',
+  jumawa: 'an Indonesian father, smug and satisfied, taking all the credit, slow and self-assured, comic, natural casual Indonesian',
+  cemas: 'an Indonesian father, nervous and very careful, testing whether his wife is angry, soft deep voice, short pauses, natural casual Indonesian',
+  ngaku: 'an Indonesian father, blurting out a confession he cannot hold any longer, fast, guilty, deep voice, comic, natural casual Indonesian',
+  lega: 'an Indonesian father, hardly daring to believe he is safe, hesitant, then relieved, warm deep voice, natural casual Indonesian',
+  /* Kakek: tidak sadar sedang bertanding; puas menepok, lalu bingung ditanya */
+  puas: 'an old Indonesian grandfather, quietly triumphant over a tiny chore, short and satisfied, warm raspy voice, natural casual Indonesian',
+  lugu: 'an old Indonesian grandfather, honestly puzzled by the question, complaining mildly, slow, warm raspy voice, comic, natural casual Indonesian',
+  /* Nenek: menelepon sambil berseru, mencari cucunya, lalu mengenali suaranya. Hangat, bukan bahan ejekan */
+  sahut: 'an old Indonesian grandmother on a bad phone line, cheerfully calling out louder to be heard, warm soft aged voice, comic, natural casual Indonesian',
+  cari: 'an old Indonesian grandmother, smiling but puzzled, looking around for someone, warm soft aged voice, short pauses, natural casual Indonesian',
+  haru: 'an old Indonesian grandmother, suddenly recognising a beloved voice, surprised then overjoyed, warm soft aged voice, natural casual Indonesian',
   igau: 'talking in her sleep, drowsy, slurred mumbling, mouth full, very slow',
   /* anak-anak: kecil, polos, sungguh-sungguh; bukan suara kartun */
   komando: 'a small girl about five, bossy and dead serious, giving orders like a police chief, high light child voice, natural Indonesian',
@@ -19,9 +33,11 @@ const NADA = {
   kaget: 'a small girl about five, shocked by her own discovery, breathless and completely sincere, high light child voice, natural Indonesian',
   semangat: 'a small girl about five, excited and hurrying everyone along, high light child voice, natural Indonesian',
   panik: 'a little boy about four, panicking and denying too fast, tiny high voice, natural Indonesian',
+  pahlawan: 'a little boy about four playing superhero, puffed up, loud, brave and completely serious, tiny high voice, natural Indonesian',
   polos: 'a little boy about four, innocently telling a secret he should keep, tiny high voice, natural Indonesian',
   keceplosan: 'a little boy about four, realising he said too much, tiny quiet voice, a pause, natural Indonesian'
 };
+Object.assign(NADA, require('./nada-keluarga').NADA); // nada tambahan untuk penulis otomatis; nada lama tidak tertimpa
 /** suara tokoh yang berucap */
 const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', karin: 'Leda', adik: 'Achernar', nenek: 'Gacrux', kakek: 'Charon' };
 /** pemeriksa sebelum render: tidak boleh ada hening buatan yang memotong bunyi. Mengembalikan daftar detik yang terpotong */
@@ -62,16 +78,18 @@ function heningNyata(y, sr, lama = 0.045) { const h = Math.round(sr * 0.005), n 
  * Kunci batas kalimat (dan titik di tengah kalimat) ke hening yang benar-benar ada di rekaman.
  * 24 Des 2026: waktu kata dari pengenal suara bergeser sampai 0,3 dtk menjelang akhir, sehingga jeda jatuh di tengah kata ("dica..ri", "nye..ker").
  * Tiap batas dipasangkan dengan satu hening, berurutan, dengan biaya jarak dikurangi panjang hening; lalu kata di antaranya digeser mengikuti.
+ * diamAsli (cerita keluarga): panjang hening di rekaman ASLI. Sesudah dirapatkan, hening akhir kalimat (0,69 jadi 0,16 dtk) nyaris sama dengan celah alami di dalam kata
+ * (0,10 dtk sebelum "P" pada "HP"), jadi yang dibandingkan harus panjang aslinya (25 Des 2026: "H....P" di episode kipas).
  */
-function kunciBatas(y, sr, waktu) {
-  const { r } = heningNyata(y, sr), W = waktu.kata.map((k) => ({ ...k })), B = []; W.forEach((k, q) => { if (q && (W[q - 1].kalimat !== k.kalimat || /[.?!]$/.test(W[q - 1].w))) B.push({ q, t: (W[q - 1].selesai + k.mulai) / 2, a: W[q - 1].selesai, b: k.mulai, kal: W[q - 1].kalimat !== k.kalimat }); });
-  const biaya = (b, [s0, s1]) => { const luar = Math.max(0, s0 - b.b, b.a - s1), d = Math.abs((s0 + s1) / 2 - b.t); return luar > 0.7 || d > 0.95 ? 1e6 : d * 1.6 + luar * 2 - Math.min(0.5, s1 - s0) * 4; }, KOSONG = 1.2, m = B.length, n = r.length, D = Array.from({ length: m + 1 }, () => new Float64Array(n + 1).fill(1e12)), J = Array.from({ length: m + 1 }, () => new Int8Array(n + 1)); D[0].fill(0);
-  for (let i = 1; i <= m; i++) for (let j = 0; j <= n; j++) { let v = D[i - 1][j] + KOSONG, c = 1; if (j && D[i][j - 1] < v) { v = D[i][j - 1]; c = 2; } if (j) { const z = D[i - 1][j - 1] + biaya(B[i - 1], r[j - 1]); if (z < v) { v = z; c = 3; } } D[i][j] = v; J[i][j] = c; }
-  for (let i = m, j = n; i > 0;) { const c = J[i][j]; if (c === 3) { B[i - 1].hening = r[j - 1]; i--; j--; } else if (c === 2) j--; else i--; }
+function kunciBatas(y, sr, waktu, diamAsli) {
+  const { r } = heningNyata(y, sr), asli = diamAsli ? r.map(([a, b]) => diamAsli.reduce((m, d) => { const p = Math.min(b, d.b) - Math.max(a, d.a); /* serpihan di tepi hening besar tidak mewarisi panjang penuhnya */ return p > 0 ? Math.max(m, d.asli * Math.min(1, p / Math.max(0.01, d.b - d.a))) : m; }, b - a)) : null, W = waktu.kata.map((k) => ({ ...k })), B = []; W.forEach((k, q) => { if (q && (W[q - 1].kalimat !== k.kalimat || /[.?!]$/.test(W[q - 1].w))) B.push({ q, t: (W[q - 1].selesai + k.mulai) / 2, a: W[q - 1].selesai, b: k.mulai, kal: W[q - 1].kalimat !== k.kalimat }); });
+  const biaya = (b, [s0, s1], L = s1 - s0) => { const luar = Math.max(0, s0 - b.b, b.a - s1), d = Math.abs((s0 + s1) / 2 - b.t); return luar > 0.7 || d > 0.95 ? 1e6 : d * 1.6 + luar * 2 - Math.min(0.5, L) * 4; }, KOSONG = 1.2, m = B.length, n = r.length, D = Array.from({ length: m + 1 }, () => new Float64Array(n + 1).fill(1e12)), J = Array.from({ length: m + 1 }, () => new Int8Array(n + 1)); D[0].fill(0);
+  for (let i = 1; i <= m; i++) for (let j = 0; j <= n; j++) { let v = D[i - 1][j] + KOSONG, c = 1; if (j && D[i][j - 1] < v) { v = D[i][j - 1]; c = 2; } if (j) { const z = D[i - 1][j - 1] + biaya(B[i - 1], r[j - 1], asli ? asli[j - 1] : undefined); if (z < v) { v = z; c = 3; } } D[i][j] = v; J[i][j] = c; }
+  for (let i = m, j = n; i > 0;) { const c = J[i][j]; if (c === 3) { B[i - 1].hening = r[j - 1]; if (asli) B[i - 1].asli = asli[j - 1]; i--; j--; } else if (c === 2) j--; else i--; }
   // geser kata: tiap ruas di antara dua batas dipetakan ke ruas bunyi yang sebenarnya
   let maks = 0; const tanda = [{ q: 0, lama1: W[0].mulai, baru1: W[0].mulai }, ...B.filter((b) => b.hening).map((b) => ({ q: b.q, lama0: b.a, baru0: b.hening[0], lama1: b.b, baru1: b.hening[1] })), { q: W.length, lama0: W[W.length - 1].selesai, baru0: null }]; tanda[tanda.length - 1].baru0 = Math.max(W[W.length - 1].selesai, tanda.length > 2 ? tanda[tanda.length - 2].baru1 + 0.1 : 0);
   for (let i = 0; i + 1 < tanda.length; i++) { const A = tanda[i], Z = tanda[i + 1], l0 = A.lama1, l1 = Z.lama0, b0 = A.baru1, b1 = Z.baru0, f = (t) => (l1 - l0 > 0.02 ? b0 + (t - l0) / (l1 - l0) * (b1 - b0) : t); for (let q = A.q; q < Z.q; q++) { const x = f(W[q].mulai), z = f(W[q].selesai); maks = Math.max(maks, Math.abs(x - W[q].mulai), Math.abs(z - W[q].selesai)); W[q].mulai = x; W[q].selesai = Math.max(x + 0.05, z); } }
-  const kalimat = waktu.kalimat.map((z, i) => { const l = W.filter((x) => x.kalimat === i); return l.length ? { mulai: Math.max(0, l[0].mulai - 0.03), selesai: l[l.length - 1].selesai + 0.03 } : z; }); return { ...waktu, kata: W, kalimat, hening: Object.fromEntries(B.map((b) => [b.q, b.hening || null])), terkunci: B.filter((b) => b.hening).length, batas: B.length, geserKunci: maks };
+  const kalimat = waktu.kalimat.map((z, i) => { const l = W.filter((x) => x.kalimat === i); return l.length ? { mulai: Math.max(0, l[0].mulai - 0.03), selesai: l[l.length - 1].selesai + 0.03 } : z; }); return { ...waktu, kata: W, kalimat, hening: Object.fromEntries(B.map((b) => [b.q, b.hening || null])), terkunci: B.filter((b) => b.hening).length, batas: B.length, geserKunci: maks, ...(asli ? { ragu: B.filter((b) => b.hening && b.asli < 0.2).map((b) => W[b.q - 1].w + ' | ' + W[b.q].w) } : {}) };
 }
 /**
  * Sisipkan jeda cerita di hening yang sebenarnya: sebelum tiap kalimat (celah dari naskah) dan sesudah titik di tengah kalimat.

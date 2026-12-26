@@ -25,27 +25,76 @@ Cerita keluarga lucu yang **dituturkan benda di rumah**. Acuan konsep: akun TikT
 
 ## Tamu dan baju ganti
 Tamu: `nenek`, `kakek`, `burt` (Bu RT), `buguru`, `warung` (Bu Warung), `kurir`, `teman`. Hewan: `kucing`, `ayam`.
-Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
+Baju ganti lewat `"baju"`: karin `sekolah|tidur|hujan`, adik `tidur`, bapak `sarung|kerja`, ibu `pergi`; semuanya (juga `kakak`) punya `kondangan`. Tanpa `baju` = baju merek; pakai baju merek sesering mungkin.
 
 ## Pencerita
-Kulkas (dapur, lewat `kulkas`) dan 12 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari.
+Kulkas (dapur, lewat `kulkas`) dan 16 benda di `pencerita.js`: tv, jam, kipas, sandal, motor, tas, celengan, magicom, sapu, bantal, hp, lemari, kaleng (kaleng biskuit tanpa merek), toples, kok, anting.
 - Tulis `"pencerita": "tv"` di tingkat naskah supaya mukanya selalu ada. Dalam potongan ia ditulis di `lakon` seperti tokoh: `{ "siapa": "tv", "emosi": "kaget", "bicara": true, "lihat": "karin" }`.
 - Benda yang menetap di sebuah tempat tidak perlu `di`: ruangtamu (tv, jam, kipas), kamar (celengan, lemari, tas), kamarbapak (lemari), teras (sandal, motor). Di tempat lain beri `di: [x, z]`.
-- Khusus: tv `acara: dangdut|bola|berita|semut`; jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`.
+- Kaleng biskuit tinggal di rak ruang tamu, tetapi hanya tampil bila dipakai potongan itu, jadi penceritanya, atau disebut di `tetapan`; di potongan lain raknya tetap seperti dulu.
+- Khusus: tv `acara: dangdut|bola|berita|film|semut` (di tingkat potongan: `"acara": "film"`); jam `jam: [2, 10]`; lemari `buka: 0..1`; magicom `tutup: 0..1`; kipas `putar`, `nengok`; motor `dari/ke/jalan`; sandal `tegak`; bantal `rebah`; hp `getar`; kok `terbang`, `rebah`, `miring` (lihat bagian Bulu tangkis); anting `layar`, `pakai` (lihat bagian Anting dan telinga).
 - Suara pencerita tetap satu untuk semua benda (penonton mengenali suaranya, bendanya boleh ganti).
 
 ## Tempat
 `dapur`, `ruangtamu`, `kamar` (Karin dan Adik), `kamarbapak`, `teras`, `halaman` (jemuran), `jalan`, `warung`, `kelas`. Semua punya siang dan `malam: true`; yang di luar rumah punya `hujan: true`.
 Setiap tempat memberi `titik` (nama yang boleh dipakai di `lihat`) dan `duduk`/`rebah` (posisi yang sudah pas) di `tempat-rumah.js` dan `tempat-luar.js`.
 
+Empat tempat tambahan (25 Des) di `tempat-lagi.js`; jumlahnya sengaja berhenti di **13**, yang ditambah sesudah ini keadaan dan bendanya. Semuanya juga memberi `berdiri` dan (bila ada) `bersila`: `[x, z, hadap, tinggi]`.
+| Tempat | Isi | Pilihan di potongan | `titik` |
+|---|---|---|---|
+| `kamarmandi` | wastafel, cermin yang benar-benar memantul, ember, gayung, handuk, pintu. Tokoh SELALU berpakaian lengkap, tidak ada adegan mandi | `keran: 1`, `pintu: 0..1`, `bangku: [x, z]`, `tanpaBangku: 1` | cermin, wastafel, sikat, ember, handuk, pintu, pesan |
+| `ronda` | pos ronda, kentongan, papan catur, lapangan bulu tangkis RT | `kentongan: 1`, `tanpaCatur: 1` | kentongan, catur, papan, jadwal, net, lampu, jalan, langit |
+| `nenek` | rumah Nenek di kampung: teras papan, kursi rotan, balai bambu, kurungan ayam | | pintu, jendela, kursi, balai, kendi, kurungan, tampah, pohon, sawah, gunung, jalan |
+| `pasar` | lapak sayur, buah, ikan; tanpa tulisan dan merek | `timbang: 0..1` (jarum timbangan) | sayur, buah, ikan, timbangan, pisang, penjual, jalan, langit |
+
+- Karin bercermin: `"di": [0.32, -0.8], "y": 0.2, "hadap": 180` dan `"bangku": [0.32, -0.8]`. Dengan `blur` pantulan tokohnya tidak ikut tergambar, jadi jangan dipakai di depan cermin.
+- Duduk di balai ronda `tinggi: 0.42`, kursi rotan 0.43, balai bambu 0.4. Penjual pasar berdiri di z −1.62, pembeli mulai z 0.1.
+
+## Kendaraan (`kendaraan.js`)
+Angkot dan mobil adalah BARANG, bukan tempat; ditulis di `lakon` di `jalan`, `teras`, `warung`, `ronda`, `nenek`, `pasar`.
+```json
+{ "siapa": "angkot", "dari": -7, "ke": 0.5, "jalan": [0, 2], "laju": "datang", "pintu": [0, 1, 2, 2.4] }
+{ "siapa": "karin", "naik": "angkot", "kursi": 1, "emosi": "senang" }
+{ "siapa": "bapak", "dorong": "mobil", "sisi": -0.8 }
+```
+- `dari`/`ke`/`di` satu angka = letak di jalur jalan tempat itu; `[x, z]` = bebas. `laju`: `lewat`, `datang` (mengerem), `pergi`; tanpa `laju` = mulai dan berhenti halus. Roda berputar sesuai jarak.
+- Pintu 0..1 atau `[dari, ke, mulai, selesai]`: `pintu` (samping penumpang), `pintuDepan`, `pintuSopir`, `pintuKanan`; mobil juga `kap`. Keadaan: `mogok: 1` (bergetar, berasap), `lampu`, `belok`, `muatan: 1` (barang di atap), `taksi: 1`, `warna`. Dengan `emosi` atau `bicara` ia bermuka seperti pencerita.
+- Kursi: angkot `1`..`5`, `sopir`, `depan`; mobil `1`, `2` (belakang), `sopir`, `depan`. Penumpang ikut bergerak sendiri dan tidak perlu `di`.
+- `hadap: -90` = pintu ke arah kamera yang berdiri di seberang (bawaan di `jalan`); `hadap: 90` = pintu ke arah rumah (bawaan tempat lain, kamera melihat keluar). Di `jalan` kamera jangan lebih jauh dari z 5,6.
+
+## Keadaan (`keadaan.js`)
+Dipasang di tempat mana pun lewat satu kolom di potongan, boleh lebih dari satu: `"keadaan": ["mati_lampu", "bocor"]` atau `[{ "nama": "mati_lampu", "mulai": "@padam" }]`. Tulis di SETIAP potongan yang masih dalam keadaan itu (seperti `malam`).
+| Nama | Yang terjadi | Pilihan |
+|---|---|---|
+| `lampu` | malam di dalam rumah dengan lampu menyala (malam biasa = lampu sudah dimatikan) | |
+| `mati_lampu` | semua lampu, TV, dan kipas padam; malam: lilin menyala di tempatnya. Lilin atau senter yang dipegang/diletakkan ikut menerangi | `mulai` (sebelumnya lampu menyala, lalu berkedip padam), `nyala` = detik sesudah padam lilin dinyalakan, `lilin: 0` atau `[[x, z]]` |
+| `bocor` | tetes dari plafon, ember dan baskom, genangan, mendung; suara hujan dipasang sendiri | `di: [[x, z]]`, `ember: 0` = belum ditadah |
+| `berantakan` | barang berserakan; di luar rumah juga daun kering | `kecuali: ["bola"]` |
+| `arisan` | tikar, toples, kue, sirup, gelas tamu; meja ruang tamu disingkirkan | `di: [x, z]`; tamunya `{ "siapa": "ibu", "tikar": 1 }` (1-4) |
+| `kondangan` | sekeluarga otomatis berbatik seragam (yang sudah punya `baju` tidak diganti) | `hias: 1` = janur (hanya tempat di luar) |
+| `tujuhbelasan` | tali segitiga merah putih, bendera di tiang | `lomba: "kerupuk"` (halaman, warung, ronda, nenek; di tempat lain beri `di`), `jumlah`, `tinggi` = satu angka atau satu per kerupuk (setinggi mulut: Karin 0.72) |
+
+- Semua punya `mulai` dan `selesai`. `mati_lampu` dan `kondangan` jalan di semua tempat; `lampu` hanya di dalam rumah dan kelas; `bocor` tidak di halaman dan jalan; `arisan` tidak di kamarmandi, jalan, pasar; `tujuhbelasan` tidak di kamarmandi.
+- Boleh digabung, tetapi `arisan` bersama `bocor`/`berantakan` di tempat yang sama saling tindih di tikar: geser lewat `di` atau `kecuali`. Barang `berantakan` dan ember `bocor` ada di lantai, jadi lihat dulu letaknya sebelum menaruh tokoh di dekatnya.
+- Menambah keadaan (puasa, Lebaran): satu entri di `KEADAAN`, titiknya per tempat di `TITIK`. Cahaya dan bahan diubah lewat `ubah()`/`ubahWarna()` supaya pulih sendiri; `uji-film.js` gagal bila ada yang berbekas.
+
 ## Gerak tambahan
 duduk, bersila, jongkok (semuanya bisa digabung: `"gerak": "duduk", "sambil": "suap"`), rebah, lari, lompat, joget, lambai, salim + ulur, tangis, peluk, tulis, telepon, suap, setir, tepuk, mikir, bisik, tutup_mulut, bawa, pegang, detektif, jemur, ketuk, baca. Duduk memakai `tinggi` (sofa 0.42, kursi kelas 0.33, boncengan 0.71).
 Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": [0, 0.8], "lambung": 0.3 }]`.
 
+## Paket benda (`barang-lagi.js`, 25 Des)
+Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang", "barang": "telur"`), *miring* = dibawa dua tangan (`"gerak": "bawa"`).
+- Dapur dan belanja: *galon*, *panci*, **telur**, *telur_rak*, **garam**, **cabai**, **bon**, timbangan (lama: belanja, ember, gayung, uang, struk).
+- Sekolah: **buku_pr**, **rapor**, rapor_buka, **tas_sekolah** (lama: buku, buku_buka, pensil, kertas; seragam lewat `baju`).
+- Tamu: *toples*, **sirup**, **gelas_sirup**, *nampan*, *piring_kue*, **termos**, **rantang**, tikar.
+- Rumah tangga: **jas_hujan**, **setrika**, jemuran, tangga (injakan ke-n di y = 0.27 n), **bohlam**, **kacamata**, **lilin**, **dingklik**, bantal_sofa, **mobilan** (lama: payung, senter, kunci, paket).
+- Lapangan dan perayaan: **raket**, **kok**, **kerupuk**, **bendera**.
+- Rantang dan jas_hujan menggantung dari pegangannya: di `letak` beri `y` (rantang 0.3, jas_hujan 0.42).
+
 ## Aturan kamera untuk tokoh anak (wajib)
 - Kamera tidak pernah lebih rendah daripada pinggang Karin bila roknya masuk gambar, dan tidak pernah mengarah ke atas dari kakinya. Sudut pandang benda di lantai dipakai untuk melihat bendanya, bukan Karin.
 - Karin jongkok atau duduk hanya dari depan dengan kamera lebih tinggi dari lututnya; untuk memeriksa sesuatu pakai `detektif` berdiri.
-- Penulis otomatis harus menolak susunan yang melanggar ini.
+- Penulis otomatis harus menolak susunan yang melanggar ini. Diperiksa mesin (`alat/periksa-perabot.js`) dan selalu GAGAL; render tidak akan jalan.
 
 ## Barang dan pilihan baru (24 Des malam)
 - `"tetapan": { "sandal": { "satu": "kiri" } }` = keadaan benda sepanjang cerita. Sandal: `satu`, `apung`, `cermin`; kembarannya ditulis `"siapa": "sandal", "kembar": 1, "cermin": 1`.
@@ -63,7 +112,18 @@ Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": 
 ## Tidak boleh ada yang menembus (24 Des malam, temuan pemilik: gagang sapu menembus perut Bapak, tangan yang menunjuk tembus ke belakang kepala Adik)
 - `tembus.js` bekerja sendiri di semua gerak: tangan dan barang didorong keluar dari badan, kepala, dan hidung pemiliknya; tangan yang akan mengenai ORANG LAIN ditekuk sampai berhenti di depannya. Pengecualian: `peluk`, `salim`, `ulur` (memang bersentuhan).
 - Wajib 0 temuan sebelum produksi: `node alat/periksa-tembus.js` (semua gerak, semua tokoh dan baju) dan `node alat/periksa-tembus.js naskah.json` (satu cerita). Render juga memeriksanya sendiri dan berhenti bila ada yang masuk 3 cm ke atas.
-- Yang belum diperiksa: orang atau barang dengan perabot (meja, kulkas, dinding), rambut, jubah, dan hewan. Itu tetap dilihat dengan mata di lembar gambar.
+
+### Perabot, dinding, lantai, orang lain, dan kamera (`tembus-perabot.js`)
+- `node alat/periksa-perabot.js naskah.json [--gambar folder] [--json hasil.json] [--betulkan naskah-baru.json]` (±10 detik untuk ±45 potongan). GAGAL = wajib dibetulkan sebelum tayang; tanda `*` = cukup parah untuk menghentikan render; peringatan = lihat gambarnya.
+- Yang diperiksa tiap 0,1 detik: badan, kepala, tangan, kaki, rok, dan barang yang dipegang terhadap SEMUA benda di tempat itu; orang dengan orang dan hewan; barang `letak`; kaki melayang atau tenggelam; duduk/tidur tanpa alas; barang mengapung; kamera di dalam benda atau kepala; tokoh di lakon yang tidak kelihatan; muka yang tertutup atau terpotong (GAGAL bila ia sedang `bicara`); dan aturan kamera tokoh anak di atas.
+- Perabot dibaca langsung dari geometri adegan (`padat.js`). Tempat, kendaraan, atau barang baru langsung ikut diperiksa tanpa daftar. Supaya namanya jelas di laporan: simpan di `H` (mis. `H.sofa = grup`) atau isi `userData.nama`. Permukaan air: `userData.air = true` (selokan sudah dikenali lewat `H.arus`).
+- Yang memang boleh: duduk di sofa/kursi/tepi ranjang, rebah di kasur dan bantal, bersandar, memegang meja, naik motor/angkot, tangan masuk kulkas yang terbuka, `peluk`/`salim`/`ulur`. Barang yang sengaja di udara: `"melayang": true` pada `letak`-nya.
+- Sentuhan yang tidak kelihatan di gambar (tertutup badan sendiri, di luar bingkai) hanya peringatan. Ujung jari kaki yang masuk lantai saat melangkah juga peringatan: itu cacat gerak, bukan salah naskah (jalan, lari, jinjit, dan dorong sudah dibetulkan: telapak miring bertumpu di ujung jari atau tumit lewat `naikTumpu` di gerak.js; gerak langkah baru wajib memakainya).
+- Untuk penulis otomatis: `const { periksaPerabot, terapkan, betulkan } = require('./mesin3d/film/periksa-perabot')`. `periksaPerabot(naskah)` -> `{ gagal, peringatan, saran }`; tiap temuan punya `potongan`, `kalimat`, `syuting` (urutan di kalimat itu), `detik`, `jenis`, `siapa`, `bagian`, `benda`, `cm`, `lama`, `terlihat`, `henti`, `pesan`. `betulkan(naskah)` menerapkan sarannya dan memeriksa ulang sampai bersih (paling banyak 3 putaran); syarat tayang `hasil.gagal.length === 0`.
+- Render penuh menjalankannya sendiri dan berhenti sebelum mulai bila ada temuan `henti` (menembus 3 cm lebih selama 0,6 detik ke atas, melayang, kamera di dalam benda, yang bicara tidak kelihatan, aturan kamera anak). `PERABOT_BOLEH=1` melewatinya, KECUALI aturan kamera anak.
+- `node mesin3d/film/uji-perabot.js [folder]` menguji pemeriksanya: 29 contoh buruk harus tertangkap semua, dan semua tempat duduk/rebah/bersila/berdiri dari tiap tempat untuk semua tokoh tidak boleh dituduh. Jalankan setiap kali menambah tempat atau perabot.
+- Jubah dan rambut kuncir yang masuk ke perabot, dan mulut atau mata tokoh yang sedang berucap (`bicara: true`, juga kulkas) yang tertutup subtitle atau kertas judul, dicatat sebagai peringatan. Subtitle ada di sekitar tiga perempat tinggi gambar dan kertas judul di seperlima atas: muka yang bicara ditaruh di antaranya.
+- Yang belum diperiksa: jubah saat pemakainya rebah, kerudung, muka tokoh yang TIDAK bicara di balik tulisan, dan benda yang bergerak sangat cepat di antara dua pemeriksaan (0,1 detik).
 
 ## Aturan kalimat (24 Des malam, temuan pemilik: "tiap adegan berganti tanpa kata penyambung, jadi bikin mikir")
 - Setiap kalimat yang pindah adegan, waktu, atau tersangka WAJIB dibuka atau disambung kata hubung yang menjelaskan hubungannya dengan kalimat sebelumnya: terus, habis itu, nah, padahal, soalnya, makanya, gara-gara itu, ternyata, sementara itu, akhirnya, tapi, eh.
@@ -71,11 +131,73 @@ Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": 
 - Kalimat pendek tanpa sambungan hanya untuk bagian lucu (jawaban atau akibat yang sengaja dipatahkan), paling banyak dua berturut-turut.
 - Uji: baca naskah tanpa gambar. Kalau ada kalimat yang membuat orang bertanya "ini siapa, kapan, kenapa?", sambungannya kurang.
 
+## Kipas bongkar pasang dan alat listrik (25 Des, `barang-kipas.js`)
+- Kipas (`lakon`): `laju` = kecepatan baling yang boleh berubah, mis. `[1, 0, 0.3, 1.6]`; `lepas` 0 utuh .. 1 terbongkar di lantai (boleh `[0, 1, mulai, selesai]`), satu bagian saja lewat `bagian: { "kap": { "di", "putar", "u" } }` (kap, baling, kepala, badan, alas); `serong` = kap terpasang miring; `baut` 0..4 di leher (dilihat dari belakang); `miring`, `tunduk` = kepala oleng (derajat); `tepok: [detik]`; `jatuh` = detik kepala lepas dari leher, `jatuhKe` = tempatnya. Muka ikut kap dan tetap hidup. Tanpa satu pun pilihan ini gambarnya sama persis dengan kipas lama. Kipas yang mati sepanjang cerita: `"tetapan": { "kipas": { "laju": 0 } }`.
+- Barang (`letak`): `baut`, `baut_jejer` (`jumlah` 0..20), `obeng`, `kotak_alat`, `koran_lantai`, `stopkontak` (`isi: kipas|charger`, `cabut` = jarak dari dinding), `colokan`, `charger`, `hp_cas` (`persen`), `hp_mancing`, `kipas_sate`, `angin` (`kuat`), `kabel` (`di: [0, 0]`, `titik: [[x, z] atau [x, y, z], ...]`, `ujung: "karin"` = menyambung ke colokan di tangannya, `denyut: [mulai, selesai]` = cahaya listrik lewat).
+- Gerak: `raih` (tangan ke titik `sasaran: [x, y, z]`; `barang`, `arahBarang`, `condong`, `turun`, `mulai`, `lepas`, `tepok`, `tangan: "kiri"`), `obeng` (sendiri atau `sambil` bersila), `acung`, `bungkuk`, `telusur` (Karin membungkuk dengan kaca pembesar, boleh `jalan`), `ngipas`, `tonton`. Emosi baru: `gerah`.
+- `kam.blur` hanya mempertajam orang dan benda yang diberi `di`; kipas/tv/jam di tempat tetapnya ikut kabur, jadi jangan pakai `blur` untuk gambar dekat benda itu.
+- Nada Bapak di `suara-rumah.js`: `gengsi`, `ngeles`, `jumawa`. Bunyi baru: `tepuk_tangan`, `kipas_muter`, `baut`, `gedubrak`.
+- Barang baru yang punya keadaan cukup menaruh fungsi `K.g.userData.hidup = (L, u, d) => {...}`; panggung memanggilnya tiap gambar.
+
+## Puasa sampai Lebaran (25 Des, `barang-lebaran.js`, `gerak-lebaran.js`, `dandan.js`, `pencerita-lagi.js`, `rekam.js`)
+Hampir semuanya terpakai di luar musim. Tanpa adegan ibadah dan tanpa tempat ibadah.
+- Kaleng: `tutup: 0..1` atau `[0, 1, mulai, selesai]`, `isi: "benang"|"nastar"|"kosong"`, `jumlah` 0..45, `tanpaTutup: 1`, `cahaya: 1`. Toples: `isi: "penuh"|"separuh"|"satu"|"belah"|"kosong"` atau angka 0..28, `tutup`, `lakban: 1`. Sebagai barang tanpa muka namanya `kaleng` dan `toples_nastar`. Kamera di dalam kaleng: kaleng `di: [0, 0.4], y: 0.45, tanpaTutup: 1`, kamera `dari: [0, 0.535, 0.475], lihat: [0, 0.86, 0.13], fov: 96, goyang: 0`, orangnya `gerak: "intip", condong: 0.4` di sisi seberang (z sekitar -0.3) dengan `lihat: [0, 0.55, 0.4]`.
+- Semua pencerita: `tunduk: 1` (ikut minta maaf; boleh `[0, 1, mulai, selesai]`), `guling: 180` (dibalik), `ikut: "karin"` = benda bermuka itu dibawa tangan tokoh: `{ "siapa": "karin", "gerak": "suguh", "barang": "kaleng", "opsi": { "isi": "nastar", "jumlah": 3 } }, { "siapa": "kaleng", "ikut": "karin", "emosi": "senang" }`.
+- Pilihan barang yang DIPEGANG ditulis di `opsi`; barang kedua di tangan kiri lewat `kiri: "celengan"` dan `opsiKiri`.
+- **Minta maaf**: `"gerak": "maaf"` = dua telapak menyatu di dada lalu menunduk. `mulai`, `dalam` (bawaan 0.42), `tahan` (detik), `kali`, `tetap: 1` (tidak tegak lagi), `telapak: 1` (sudah menyatu sejak awal). Duduk: `"gerak": "duduk", "sambil": "maaf"`; bersila dan jongkok juga bisa.
+- **Salaman mencium tangan**: yang muda `"gerak": "salim", "kepada": "nenek"`, yang tua `"gerak": "ulur", "kepada": "bapak"` (atau `duduk` + `sambil: "ulur"`; yang muda boleh `jongkok` + `sambil: "salim"`). Letak dan bungkuk yang muda dihitung sendiri di garis antara keduanya; `mulai`, `lepas`. Tanpa `kepada` = gerak lama.
+- Gerak lain: `suguh` (menyodorkan wadah dengan dua tangan; `miring: 0.5` = isinya diperlihatkan ke penonton, kamera sedikit di atas), `kocok` (`berhenti`), `tuang`, `buka_tutup` (`buka`), `umpet` (berjingkat memeluk barang, celingukan; bukan `dekap` yang diam), `cemil` (`sekali`), `teguk` (`habis`), `angka` (`angka: 4` atau `[1, 3]`), `tadah` (`angkat: 1` = di atas dahi), `jinjing` (ember berat), `gosok_tangan`, `jinjit`, `tameng`, `lipat_baju`, `ngakak`, `tarik_struk`, `girang`, `usap_rambut`, `dicukur` + `mencukur` (`kepada`).
+- Barang (`letak`): nastar, nastar_belah, nastar_piring, benang, jarum, kancing (`putar`), tutup_kaleng, wadah_es_krim (`isi: benang|es_krim|kosong`), ketupat (`gantung`, `matang`, `getar`, `hp: 1`), ketupat_tumpuk, kolak_plastik, gelas_teh, gelas_susu, piring_kosong, nasi_butir, papan_nama dan catatan (`tulisan`), hp_layar (`layar: jam|pesan|panggilan|uang|rekaman|mati`, `tulisan`), gunting, sisir, cermin_cukur, baterai, ember_air (`isi`, `bocor`, `balik`), air_lantai, cipratan, keran, sandal_putus, daun, koin, amplop_lama, uang_lama, amplop_tumpuk, dompet_lipat, struk_panjang, cahaya, uap.
+- Dandanan, terpisah dari baju dan MATI bila tidak ditulis: `pakai: ["peci"]`, `"kerudung"`, `"helm"`, `"tudung"`, `"rapi"`, `"kusut"`, `"sendok"`, `"kain_cukur"`; warna `["kerudung", "#BFE8DE"]`. Untuk satu cerita penuh: `"tetapan": { "ibu": { "pakai": ["kerudung"] } }`. Tempelan muka: `tempel: { nasi, gembung, permen, remah, susu, bedak, kacamata }` (`kacamata: 1` = melorot ke ujung hidung).
+- Baju: `kondangan` kini juga untuk kakek dan nenek; bapak `kondangan_copot` (satu kancing lepas, kaus dalam putih). Orang lewat: `"siapa": "warga"`, `baju` `1`..`8`, `ibu1`..`ibu3`, `cukur`.
+- `"bingkai": "hp"` = potongan tampak sedang direkam ponsel. `"rekaman": [{ tempat, kam, lakon, durasi }]` = potongan yang diputar di `hp_layar` ber-`layar: "rekaman"`.
+- Kucing berjalan: `dari`, `ke`, `jalan`, `lari: 1`.
+
+## Mencatat, mengaku, kertas dua muka (25 Des, `barang-cerita.js`, episode "Ibu Diam")
+- Barang: `buku_ibu` (papan catatan; dari depan hanya punggungnya yang kelihatan), `kertas_ibu` (muka 1 "IBU SARIAWAN", muka 2 daftar pengakuan; `balik: 0..1` atau `[0, 1, mulai, selesai]`), `lap_daster` (motif sama dengan daster Ibu).
+- Gerak: `catat` (berdiri atau `gerak: "duduk", sambil: "catat"`; `henti: 1` = berhenti menulis dan mengangkat muka), `tunjukkan` (mengangkat kertas; `mulai`, `balik`), `pegang_pipi` (sariawan, sakit gigi), `lap` (`sasaran: [x, y, z]`, `jauh` = lebar ayunan), `unjuk` (mengacungkan tangan, mengaku).
+- Jam: `berhenti: detik` = bandulnya diam sejak detik itu di potongan.
+- Dua orang berhadapan: `lihat` diarahkan ke titik di antara lawan bicara dan kamera, supaya yang tampak mukanya, bukan tengkuknya. Kamera untuk dua orang di ruang tamu z 2.2 ke atas; di z 1.4 sampai 1.9 dekat x = 0 kamera masuk ke TV.
+- Emosi `curiga` dari atas atau dari depan dekat terbaca sebagai mengedip; untuk tatapan dingin pakai `datar`.
+
+## Kolong ranjang, petir (25 Des, `barang-pahlawan.js`, episode "Pahlawan Beres")
+- `tetapan: { "ranjangTinggi": 0.35 }` = semua ranjang naik 0,35 m sepanjang cerita, kakinya ikut memanjang (kasur jadi y 0,77, kolong 0,47). Tanpa pilihan ini ranjangnya sama persis dengan biasanya. Bantal pencerita di ranjang Adik: `di: [1.55, -1.35], y: kasur + 0.045`.
+- Gelap: `keadaan: [{ "nama": "mati_lampu", "lilin": 0 }]` di setiap potongan yang gelap, bersama `malam: true` (lihat bagian Keadaan).
+- `kam: { "kilat": [detik | "@kata", ...] }` = kilat petir dua kedip (±0,35 dtk); bunyinya `gemuruh` ditulis sendiri.
+- Barang: `pendar_kolong` (lampu hangat; `kuat`, `tinggi`, `tumpah: 0` = tanpa bercak cahaya di lantai, dipakai sebagai cahaya pantulan supaya muka terbaca di gelap), `selimut_mini` (menyelimuti barang kecil), `ujung_jubah`.
+- Gerak: `gaya_pahlawan` (satu kepalan ke atas; `mulai`), `dekap` (memeluk satu `barang` di dada, boleh `jalan` dan `lari`), `tengkurap` (kepala tegak menghadap `hadap`, tangan terjulur; titik tokoh = pinggul, muka ±0,65 m di depannya untuk dewasa, ±0,45 m untuk anak). Orang di kolong: tengkurap dengan muka di luar tepi ranjang; kaki yang menjulur dari kolong dalam gelap terbaca seram.
+- Tiga orang di kamar dilihat dari atas bantal Adik: kamera `[1.2, 1.42, -1.35]` ke `[-0.4, 0.7, 0.86]`, fov 54.
+
+## Bulu tangkis, papan skor, nyamuk (25 Des, `barang-raket.js`, episode "Kalah Sama Kakek")
+- Pencerita `kok` (titik nol di ujung bulu, tinggi 0,26 m). Terbang: `"di": [0, 0], "melayang": true, "terbang": [[0, [x, y, z]], ["@dipukul", [x, y, z], lambung], ["penuh", [x, y, z]]]`; titiknya ruang dunia, `penuh` = akhir potongan. Lewat di atas net: y minimal 1,31 di z 0,5.
+- Barang: `papan_skor` (`kiri: ["KAKEK", 21]`, `kanan: ["BAPAK", 0]`; angka boleh `[dari, ke, detik]`), `nyamuk` (`jumlah` sampai 8, `jari`, `besar`; tulis `"melayang": true`).
+- Gerak: `raket` (`pukul` = detik kena, angka atau daftar; `atas: 1` smes; `kecil: 1` pergelangan saja; `loncat: [detik, tinggi]`; boleh `jalan`/`lari`, atau duduk lewat `sambil`), `tepok_nyamuk` (`pukul`; di antaranya menggaruk), `cermati` (benda kecil di depan mata; `mulai`, `barang`, `samping: 1.2` = di sebelah muka).
+- Kepala: `"hias": ["ikat_kepala", "bentol"]` pada tokoh di `lakon`.
+- Bunyi: `raket`, `nging` (`dur` = panjangnya). Nada Kakek: `puas`, `lugu`.
+- Kamera di pos ronda: pita net (1,28) mudah menutup muka; dari seberang net pakai y kamera 1,5 ke atas. Kamera di antara net dan kursi (z 0,44) cuma muat satu orang, fov 56 sampai 68.
+
+## Anting dan telinga (25 Des, `barang-telinga.js`, episode "Adik Nggak Kenal Neneknya Sendiri")
+- Pencerita `anting`, tiga keadaan: `"layar": 1` = di layar ponsel yang bersandar (tinggi 0,34 m, di meja pendek `y: 0.4`), menggantung di telinga Nenek; `"tekan": [0, 1, mulai, selesai]` = telinganya makin nempel, antingnya gepeng. `"pakai": "nenek", "melayang": true` (dengan `di` = tempat Nenek, `y: 1.1`) = menempel di telinga kanan Nenek dan ikut kepalanya. Tanpa keduanya: tergeletak.
+- Supaya telinga di layar dan telinga asli sama bentuknya, beri tokohnya `"hias": ["telinga"]`. Padanan: layar `[-0.5, 0.585, 1.1]` ke `[-0.5, 0.54, 0.1]` fov 25; telinga asli kamera ±1,05 m tegak lurus, fov 20, tokohnya `hadap: 90`.
+- Barang: `gambar_nenek` (gambar buatan Adik), `foto_bayi`, `bayi` (untuk `dekap`), `tulisan_kelas` (`teks`; menutup papan tulis kelas: `di: [0, -1.935]`, `y: 1.55`, `melayang`), `bingkai_foto` (`lebar`, `tinggi` lubangnya; dipasang ±1,1 m di depan kamera, yang di belakangnya jadi isi foto).
+- Gerak: `rentang` (membuka tangan), `pamer` (kertas di depan dada; `barang`, `ukuran`, `angkat`, `samping`, `balik: 1` = gambarnya ke dirinya), `sodor` (mengulurkan `barang`; `angkat`), `jauhkan` (dua telapak mendorong; `tunda`).
+- Nenek memeluk Adik tanpa tembus: jarak 0,45 m, Nenek `peluk` dengan `tinggiTangan: 0.48, lebar: 0.19`, Adik `peluk` dengan `lebar: 0.21`.
+- Nada Nenek: `sahut` (berseru di telepon), `cari` (bingung manis), `haru` (mengenali suara cucu).
+
+## Kebun permen, remot hilang (25 Des, `barang-kebun.js`, `barang-remot.js`, cerita stok yang disunting ulang)
+- `letakkan`: tangan benar-benar menaruh atau menancapkan `barang` di `sasaran: [x, y, z]` (tempat ALAS barangnya, ruang dunia). `mulai`, `lama`, `lepas` = tangan ditarik dan barangnya tinggal; `ambil: 1` = kebalikannya (barang terangkat sejak `lepas`); `condong`, `turun` = membungkuk dan menekuk lutut; `isi` = pilihan untuk barangnya; `tampung` = barang di tangan lain. Sesudah potongan itu, tulis barangnya sendiri di `letak`.
+- `pencet` (`barang: "remot"`/`"botol"`/`""` = tangan kosong, `arah: [x, y, z]`, `ujung` = dongak), `tepuk_benda` (`sasaran` = permukaan, `tempo`), `obok` (membungkuk mengobok-obok `sasaran`, `lebar`), `angkat_tangan` (`goyang` = digeledah), `gigit` (`barang`), `emut` (permen bertangkai), `siram`.
+- Barang kebun: `bak_tanam` (`tulisan`, `lebar`, `warna`; permukaan tanah y 0,185), `permen_jejer` (`jumlah: [4, 7, mulai, selesai]` = muncul satu-satu), `permen_kebun`, `uang_tegak`, `brokoli`, `brokoli_rimbun` (`besar: [1, 4.9, mulai, selesai]`), `piring_brokoli`, `gunung_brokoli`, `buku_dongeng` (pakai `pamer`), `gembor`, `air_siram` (`melayang: true`), `dompet_tutup`.
+- Barang remot: `garis_remot` (garis kapur di meja), `kunci_motor` (pakai `cermati`), `sisir_pink`, `kaus_kaki`, `bakwan`, `keranjang_mainan`, `alas_sofa`, `bantal_kuning`, `bantal_merah`.
+- Ruang tamu `keadaan: [{ "nama": "sofa_bongkar", "serak": [[nama, x, z, hadap, y], ...], "isi": [[nama, x, z, hadap], ...] }]`: bantal alasnya copot. Duduk di atasnya `tinggi: 0.33`; anak maju ke z -1,0 supaya betisnya tidak masuk sofa.
+- Pencerita `tv`: `acara: "juara"` (pertandingan selesai) dengan lakon tv `"muka": false`; `goyang: 1` = diguncang.
+- Kamera ruang tamu dari arah TV: taruh di z 2,6-3,4 (dinding depan dan TV hilang sendiri di atas z 1,9). Di dalam ruangan terlalu dekat: satu orang pun terpotong.
+
 ## Uji
-`MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±1 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
+`MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
 ## Berkas
-`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js` tempat lain; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story.
+`bahan.js` permukaan dan bentuk; `muka.js` ekspresi; `orang.js` keluarga; `hewan.js` kucing; `gerak.js` perbuatan (jalan, tunjuk, sapu, minum, angkat_kaki, makan, ...); `gerak-lagi.js` gerak dan barang tambahan; `barang-kipas.js` kipas bongkar pasang, alat listrik, gerak tukang; `barang-pahlawan.js` kolong ranjang, kilat petir, tengkurap; `barang-raket.js` kok, raket, papan skor, nyamuk; `barang-telinga.js` anting, ponsel berisi telinga, gambar Adik, bingkai foto; `barang-kebun.js` bak tanam, permen, brokoli, menaruh barang; `barang-remot.js` memencet, mengobok, sofa dibongkar; `tamu.js` tamu dan baju; `pencerita.js` benda bicara; `ruang.js` bahan bangunan; `tempat.js` dapur dan jalan; `tempat-rumah.js`, `tempat-luar.js`, `tempat-lagi.js` tempat lain; `kendaraan.js` angkot dan mobil; `keadaan.js` mati lampu, bocor, arisan, ...; `barang-lagi.js` paket benda; `barang-lebaran.js`, `gerak-lebaran.js`, `dandan.js`, `pencerita-lagi.js`, `rekam.js`, `hewan-lagi.js` puasa sampai Lebaran; `baju-lagi.js` baju kondangan; `panggung.js` kamera, cahaya, tulisan; `susun.js` naskah + waktu suara -> story; `tembus.js`, `padat.js`, `tembus-perabot.js`, `periksa-perabot.js` pemeriksa tembusan dan kamera.
 Suara `pipeline/suara-rumah.js` (pencerita + satu tokoh), musik `pipeline/suasana-rumah.js`.
 
 ## Naskah
