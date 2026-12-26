@@ -78,6 +78,8 @@ function rapikanKata(L, k) {
 /** "masih sarungan" di kalimat mana pun = Bapak (atau Kakek) memakai sarung di semua gambar hari itu, sampai dia ganti baju */
 const HARI_BARU = /\b(besoknya|besok paginya|paginya|lusanya|malamnya|seminggu)\b/i;
 function pakaianHari(kal, G) { let awal = 0; for (let i = 0; i <= kal.length; i++) if (i === kal.length || (i && !kal[i].siapa && HARI_BARU.test(kal[i].teks))) { const L = kal.slice(awal, i), a = L.findIndex((k) => P.SARUNGAN.test(k.teks)); if (a >= 0) { const g = L.findIndex((k, n) => n > a && /\bganti baju\b/i.test(k.teks)), s = P.disebut(L[a].teks).includes('kakek') ? 'kakek' : 'bapak'; for (let n = awal; n < (g < 0 ? i : awal + g); n++) G[n].forEach((q) => P.peran(q).forEach((o) => { if (o.siapa === s) o.baju = 'sarung'; })); } awal = i; } }
+/** Karin yang sudah berjas hujan di luar tetap memakainya waktu berteduh di teras, selama hujannya belum berhenti dan dia belum masuk rumah */
+function jasHujan(G) { let jas = false; G.flat().forEach((q) => { if (!q.cuaca || q.cuaca === 'mendung' || B.TEMPAT[q.tempat].dalam) { jas = false; return; } const o = P.peran(q).find((x) => x.siapa === 'karin'); if (!o) return; if (B.TERBUKA.includes(q.tempat)) jas = true; else if (jas && !o.baju) o.baju = 'hujan'; }); }
 /** "embernya jadi tiga", "dua gelas" -> sebanyak itu pula di gambar */
 const ANGKA = { dua: 2, tiga: 3, empat: 4, lima: 5, sepasang: 2 }, BUKAN_JUMLAH = /\b(jam|kali|hari|menit|malam|orang|puluh|belas|ratus|ribu)\b/;
 function hitungBarang(kal, G) { G.forEach((L, i) => L.forEach((q) => { if (!['barang', 'barang_dan'].includes(q.bidikan) || q.jumlah || q.barang2) return; const r = P.KATA_BENDA.find(([, c]) => (c.b || []).includes(q.barang)), t = kal[i].teks.toLowerCase(), m = r && /\b(dua|tiga|empat|lima|sepasang)\b( \w+)?/.exec(t); if (m && r[0].test(t) && !BUKAN_JUMLAH.test(m[0])) q.jumlah = ANGKA[m[1]]; })); }
@@ -146,7 +148,7 @@ function aturCelah(kal) {
 function rakit(bahan) {
   const kal = salin(bahan.kalimat), info = { pencerita: bahan.pencerita, ucap: bahan.ucap, tokoh: bahan.tokoh || (bahan.ide || {}).tokoh || 'ibu', larang: bahan.larang }, catatan = [], catat = (m) => catatan.push(m), masalah = [];
   kal.forEach((k, i) => { k._no = i; }); aturWaktu(kal); J.alur(kal, (bahan.ide || {}).musim).forEach((x, i) => { kal[i].cuaca = x.cuaca; kal[i].keadaan = x.keadaan; }); aturCelah(kal);
-  const G = bakukan(kal, bahan.gambar, info, catat); betulkanGambar(kal, G, info, catat); pakaianHari(kal, G); hitungBarang(kal, G);
+  const G = bakukan(kal, bahan.gambar, info, catat); betulkanGambar(kal, G, info, catat); pakaianHari(kal, G); jasHujan(G); hitungBarang(kal, G);
   const susunKal = () => { const hit = {}; return kal.map((k, i) => { const sy = []; G[i].forEach((q, j) => { const c = q.bidikan + '|' + q.tempat, v = (hit[c] = (hit[c] ?? -1) + 1) + (q.balik || 0), r = cobaBuat(q, k, info, v, (m) => catat(`kalimat ${i + 1}: ${m}`)); if (!r) { masalah.push({ no: i, m: `bidikan "${q.bidikan}" tidak bisa dibuat di ${q.tempat}` }); return; } if (r.q !== q) G[i][j] = { ...r.q, ...(q.kata ? { kata: q.kata } : {}) }; const s = r.s; s.pada = j ? q.kata || Math.round((j / G[i].length) * 100) / 100 : 0; sy.push(s); }); if (k.jeda === 'lucu' && sy.length) sy[sy.length - 1].hening = true; return { teks: k.teks, ...(k.siapa ? { siapa: k.siapa } : {}), nada: k.nada, celah: k.celah, syuting: sy }; }); };
   let kalimat = susunKal(), n = null;
   // potongan yang terlalu lama dipecah, yang terlalu singkat dibuang
@@ -154,7 +156,7 @@ function rakit(bahan) {
     const L = P.lamaPotongan({ kalimat, ekor: P.EKOR }); let ubah = 0;
     for (const x of L.potongan.slice().reverse()) { const k = kal[x.i], q = G[x.i][x.j], nk = kt(k.teks).length; if (!q) continue; if (x.lama < 0.95 && G[x.i].length > 1) { /* yang dibuang potongan yang paling tidak dibutuhkan kalimatnya */ const cacat = (j) => { const H = G.slice(); H[x.i] = G[x.i].filter((_, n) => n !== j); return P.periksaFilm(kal, H, info).filter((m) => m.no === x.i).length; }, d = G[x.i].map((_, j) => [cacat(j), Math.abs(j - (x.j || 1)), j]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0]; if (d[0] && x.lama > 0.7) continue; G[x.i].splice(d[2], 1); delete G[x.i][0].kata; ubah++; catat(`kalimat ${x.i + 1}: potongan ${x.lama.toFixed(1)} dtk dibuang`); }
       else if (x.lama > (x.i === kal.length - 1 ? 7 : P.BATAS.potongan - 0.6) && G[x.i].length === 1 && nk >= 5) { const w = kt(k.teks), pt = w.findIndex((y, i) => i > 0 && i < w.length - 1 && /[.,?!]$/.test(w[i]) ) , at = pt > 0 ? pt + 1 : Math.round(nk / 2), c = [bawaan(kal, x.i, info, [P.kunci(q)]), ...pengganti(q, info)].find((y) => y.bidikan !== 'jauh' && P.kunci(y) !== P.kunci(q) && bisa(y, k, info, 1)); if (c) { c.kata = bersih(w[at]); G[x.i].push(c); ubah++; catat(`kalimat ${x.i + 1}: potongan ${x.lama.toFixed(1)} dtk dipecah`); } } }
-    if (!ubah) break; betulkanGambar(kal, G, info, catat); pakaianHari(kal, G); hitungBarang(kal, G); kalimat = susunKal();
+    if (!ubah) break; betulkanGambar(kal, G, info, catat); pakaianHari(kal, G); jasHujan(G); hitungBarang(kal, G); kalimat = susunKal();
   }
   masalah.push(...P.periksaFilm(kal, G, info).map(({ no, m }) => ({ no, m })));
   if (!masalah.length || kalimat.every((k) => k.syuting.length)) {
