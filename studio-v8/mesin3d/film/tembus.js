@@ -6,24 +6,30 @@
  */
 import * as T from 'three';
 import { V, cm } from './bahan.js';
+import { TEBAL_KAIN, dalamKain, ukuranPeci, rambutMenyembul } from './kerudung.js';
 
 /** dalam (meter) sebuah titik di ruang badan; negatif = di luar */
-function dalamBadan(or, p) {
+function dalamBadan(or, p) { const a = dalamBaju(or, p); return or.d.kerudung && !p.lengan ? Math.max(a, dalamKain(or.d, p)) : a; /* lengan bawah boleh: kainnya yang menyingkir */ }
+function dalamBaju(or, p) {
   const d = or.d, b = d.badan, turun = (or._p && or._p.turun) || 0, bawah = turun > 0.1 ? Math.max(b[0][1], -0.02) : b[0][1], atas = b[b.length - 1][1]; if (p.y < bawah || p.y > atas) return -1;
   let i = 1; while (i < b.length - 1 && b[i][1] < p.y) i++; const w = (p.y - b[i - 1][1]) / Math.max(1e-6, b[i][1] - b[i - 1][1]), r = cm(b[i - 1][0], b[i][0], Math.min(1, Math.max(0, w)));
   const tonjol = p.z > 0 && d.perut ? d.perut[0] * Math.exp(-(((p.y - d.perut[1]) / d.perut[2]) ** 2)) * (r / 0.24) ** 1.3 : 0, rz = r * 0.84 + tonjol, f = Math.hypot(p.x / r, p.z / rz); return (1 - f) * Math.min(r, rz);
 }
-function dalamKepala(or, p) { const [hr, hy, hs] = or.d.hidung, hd = hr * hs[2] - Math.hypot(p.x / hs[0], (p.y - hy) / hs[1], p.z - or.B.depan(0, hy) - hr * 0.35); return Math.max(hd, dalamTengkorak(or, p)); }
+/** kerudung dan peci keluarga (dandan.js): kain di pundak, kain di kepala selain muka, dan tabung peci. Hanya berlaku bila sedang dipakai */
+function dalamTutup(or, p) { const d = or.d, k = d.kepala; if (d.kerudung) { const a = Math.abs(Math.atan2(p.x, p.z)); return a > 0.72 || p.y > 0.13 ? dalamTengkorak(or, p) + TEBAL_KAIN : -1; } if (d.peciBaru) { const U = ukuranPeci(k), y = p.y - U.dasar, r = k.a * U.jari; if (y < 0 || y > U.tinggi) return -1; return Math.min(r - Math.pow(Math.pow(Math.abs(p.x), 2.25) + Math.pow(Math.abs(p.z * k.a / k.b), 2.25), 1 / 2.25), U.tinggi - y); } return -1; }
+function dalamKepala(or, p) { return Math.max(dalamMuka(or, p), dalamTutup(or, p)); }
+function dalamMuka(or, p) { const [hr, hy, hs] = or.d.hidung, hd = hr * hs[2] - Math.hypot(p.x / hs[0], (p.y - hy) / hs[1], p.z - or.B.depan(0, hy) - hr * 0.35); return Math.max(hd, dalamTengkorak(or, p)); }
 function dalamTengkorak(or, p) { const k = or.d.kepala, y = Math.abs(p.y / k.h); if (y >= 1) return -1; const P = 2.25, xz = Math.pow(Math.pow(Math.abs(p.x / k.a), P) + Math.pow(Math.abs(p.z / k.b), P), 1 / P), f = Math.pow(Math.pow(xz, 2.5) + Math.pow(y, 2.5), 0.4); return (1 - f) * Math.min(k.a, k.b); }
 
 const siap = (or) => { or.g.updateMatrixWorld(true); or._ib = or.badan.matrixWorld.clone().invert(); or._ik = or.kepala.matrixWorld.clone().invert(); };
+const lokal = (w, m) => { const p = w.clone().applyMatrix4(m); p.lengan = w.lengan; return p; };
 /** dalam titik dunia terhadap satu orang -> [meter, bagian] */
-function dalam(or, w) { const s = or.d.skala || 1, a = dalamBadan(or, w.clone().applyMatrix4(or._ib)) * s, b = dalamKepala(or, w.clone().applyMatrix4(or._ik)) * s; return a > b ? [a, 'badan'] : [b, 'kepala']; }
+function dalam(or, w) { const s = or.d.skala || 1, a = dalamBadan(or, lokal(w, or._ib)) * s, b = dalamKepala(or, w.clone().applyMatrix4(or._ik)) * s; return a > b ? [a, 'badan'] : [b, 'kepala']; }
 
 /** titik sepanjang lengan bawah sampai ujung jari, ruang dunia */
 function titikLengan(or, i, c) {
   const L = or.hitungLengan(i, c), s = or.d.lengan[2] / 0.05, uj = (c.jari === 'genggam' ? 0.085 : c.jari === 'pegang' ? 0.11 : 0.15) * s, r = [];
-  for (let k = 3; k <= 10; k++) r.push(L.E.clone().lerp(L.H, k / 10)); for (let k = 1; k <= 4; k++) r.push(L.H.clone().addScaledVector(L.fy, uj * k / 4)); return r.map((v) => v.applyMatrix4(or.g.matrixWorld));
+  for (let k = 3; k <= 10; k++) { const v = L.E.clone().lerp(L.H, k / 10); v.lengan = k < 10; r.push(v); } for (let k = 1; k <= 4; k++) r.push(L.H.clone().addScaledVector(L.fy, uj * k / 4)); return r.map((v) => v.applyMatrix4(or.g.matrixWorld));
 }
 const pegangBarang = (or) => Object.entries(or.brg || {}).filter(([n, g]) => g.visible && n !== 'selimut');
 const MULUT = ['botol', 'potong', 'sendok', 'permen', 'es', 'gelas', 'kopi']; // memang menyentuh mulut
@@ -68,6 +74,7 @@ export function tahan(orang, t) {
 /** semua tembusan pada keadaan sekarang: [{ siapa, apa, ke, bagian, mm }] */
 export function periksa(orang) {
   const ada = orang.filter((o) => o.or.g.visible && o.or.hitungLengan), hasil = []; ada.forEach((o) => siap(o.or)); const catat = (o, apa, ke, titik, batas) => { let m = [-1, '']; for (const w of titik) { const d = dalam(ke.or, w); if (d[0] > m[0]) m = d; } if (m[0] > batas) hasil.push({ siapa: o.nama, gerak: o.gerak, apa, ke: ke.nama, bagian: m[1], mm: Math.round(m[0] * 1000) }); };
+  for (const o of ada) { const { or } = o; if (!or.d.kerudung && !or.d.peciBaru) continue; const r = rambutMenyembul(or), l = or.kainBahu ? or.kainBahu.tembus(or._lengan || []) * (or.d.skala || 1) : 0; if (r > 0.001) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'rambut', ke: o.nama, bagian: or.d.kerudung ? 'kerudung' : 'peci', mm: Math.round(r * 1000) }); if (l > 0.006) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'lengan', ke: o.nama, bagian: 'kain kerudung', mm: Math.round(l * 1000) }); }
   for (const o of ada) {
     const or = o.or; (or._p.tk || []).forEach((c, i) => { if (!c) return; const w = titikLengan(or, i, c); for (const x of ada) catat(o, i ? 'tangan kiri' : 'tangan kanan', x, w, x === o ? 0.012 : SENTUH.includes(o.gerak) ? 0.05 : 0.004); });
     for (const [n, g] of pegangBarang(or)) { const w = titikBarang(g); for (const x of ada) catat(o, n, x, w, x === o && MULUT.includes(n) ? 0.034 : 0.01); }
