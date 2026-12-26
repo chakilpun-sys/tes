@@ -188,9 +188,11 @@ function saring(calon, lama) {
 }
 
 /** pilih satu ide untuk episode berikutnya. buat = pemanggil teks (tiruan saat diuji) */
+/** naskah buatan tangannya sudah ada di gudang (contoh/film-<id>.json): idenya tidak ditulis lagi oleh mesin, kecuali diminta dengan id-nya */
+const sudahDitulis = (id) => { try { return require('fs').existsSync(require('./isi').jalur(`contoh/film-${id}.json`)); } catch { return false; } };
 async function pilihIde({ dipakai = [], tahan = [], tayang, log = console.log, buat, benih } = {}) {
   const D = new Set([...dipakai, ...tahan]), musim = musimAktif(tayang), R = riwayat(dipakai), acak = benih == null ? Math.random() : benih;
-  const sisa = IDE.filter((x) => !D.has(x.id) && adaTempat(x) && (!x.musim || musim.includes(x.musim))), urut = (d) => d.map((x) => [x, nilai(x, R, musim)]).sort((a, b) => b[1] - a[1]);
+  const sisa = IDE.filter((x) => !D.has(x.id) && !sudahDitulis(x.id) && adaTempat(x) && (!x.musim || musim.includes(x.musim))), urut = (d) => d.map((x) => [x, nilai(x, R, musim)]).sort((a, b) => b[1] - a[1]);
   let calon = sisa;
   if (sisa.length < BATAS_ISI) { // bank menipis: isi ulang, supaya giliran tetap bisa dijaga
     log(`bank ide keluarga tinggal ${sisa.length}, meminta ide baru…`);

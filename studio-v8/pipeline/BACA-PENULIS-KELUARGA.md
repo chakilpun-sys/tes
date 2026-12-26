@@ -45,7 +45,7 @@ Juri membaca empat naskah tanpa tahu mana yang mana: naskah baru, satu episode b
 Alur (`BATAS` di `alur-keluarga.js`): masalah di dua kalimat pertama; minimal 3 usaha dan 60 persen babaknya berbuah akibat; petunjuk minimal 4 kalimat sebelum kejutan; kejutan di 55-95 persen cerita lalu masih ada putaran terakhir; tiga kalimat terakhir menagih sesuatu dari paruh awal; minimal separuh kalimat pencerita menyebut sebab, akibat, atau kebalikan; urutan waktu saja paling banyak 24 persen; tidak ada yang "tiba-tiba".
 
 ## Menambah ide
-Satu baris `I(...)` di `ide-keluarga.js` (keterangan kolom di kepala berkas). Lalu `node -e "console.log(require('./pipeline/ide-keluarga').periksaBank())"` harus `[]`. Ide yang episodenya dibuat dengan tangan: tulis id-nya di daftar di bawah `LAMA`.
+Satu baris `I(...)` di `ide-keluarga.js` (keterangan kolom di kepala berkas). Lalu `node -e "console.log(require('./pipeline/ide-keluarga').periksaBank())"` harus `[]`. Ide yang episodenya dibuat dengan tangan: tulis id-nya di daftar di bawah `LAMA`. Kalau naskahnya bernama `contoh/film-<id>.json` di gudang, idenya otomatis tidak dipilih lagi.
 
 ## Menambah bidikan, tempat, barang
 - Bidikan: `bid({...})` di `bidikan-keluarga.js`. Isi `guna` dibaca AI, jadi tulis kapan dipakai. `isi_kulkas` juga bisa memperlihatkan barang kecil di raknya (`"barang": "garam", "jumlah": 2`).
