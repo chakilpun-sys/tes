@@ -190,11 +190,6 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
     <div class="tren-wadah" id="tren"><span class="redup">memuat…</span></div>
     <h2><span class="isi">📰 Berita terkini (urut viral & urgensi)</span><button class="tombol kecil" id="bSegar">↻</button></h2>
     <div id="berita"><div class="kosong"><span class="muat"></span></div></div>
-    <div class="kartu" style="margin-top:18px">
-      <div style="font-weight:800;margin-bottom:6px">🧪 Uji gaya lain</div>
-      <div class="redup" style="margin-bottom:10px">Gaya yang belum punya akun. Hasilnya hanya dikirim ke Telegram, tidak bisa diposting. Boleh memakai topik di kotak atas.</div>
-      <div class="baris"><button class="tombol" id="bGayaBenda">🫖 Sketsa POV Benda</button></div>
-    </div>
     </div>
     </div>
   </section>
@@ -438,7 +433,6 @@ $('#bKeseharian').onclick = async () => {
   finally { tombol.disabled = false; tombol.innerHTML = asli; }
 };
 $('#bManual').onclick = () => { const t = $('#topikManual').value.trim(); if (t.length < 8) return toast('Tulis topik minimal 8 huruf'); produksi({ judul: t }, $('#bManual')).then((r) => r && ($('#topikManual').value = '')); };
-$('#bGayaBenda').onclick = () => { const t = $('#topikManual').value.trim(); produksi({ judul: t }, $('#bGayaBenda'), 'benda').then((r) => r && t && ($('#topikManual').value = '')); };
 $('#bIdeAkun').onclick = () => { const p = AKTIF, t = $('#ideAkun').value.trim(); if (p === 'satir') return; if (t && t.length < 12) return toast('Ide minimal 12 huruf, atau kosongkan untuk ide otomatis'); produksi({ judul: t }, $('#bIdeAkun'), p).then((r) => { if (r) $('#ideAkun').value = ''; }); };
 $('#bAuto').onclick = async () => { if (!BERITA) await muatBerita(); const b = BERITA.daftar.find((x) => !x.dipakai); if (!b) return toast('Tidak ada berita baru'); if (await tanya('Produksi otomatis', `Pakai berita teratas: "${b.judul}"?`, 'Produksi')) produksi(b, $('#bAuto')); };
 
