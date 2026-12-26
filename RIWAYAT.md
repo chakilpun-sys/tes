@@ -1375,7 +1375,7 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 ## 26 Des 2026 12.35 WIB — Izin memasang v8.23.0
 - Pemilik mengizinkan pemasangan v8.23.0 ke `main` lewat PR sesudah Kebun Permen selesai ("ya boleh"). VERSI dinaikkan ke 8.23.0, tanda 🔜 di PANDUAN dilepas (panduan 254 uji, 0 gagal). Dipasang di jam teraman (sebelum 14.00) saat tidak ada produksi berjalan. Cara mundur: tombol Revert di PR-nya, langkahnya di PERAWATAN.
 
-**26 Des, 16.45 WIB (catatan sesudah jeda batas sesi 12.50-16.20)**
+**26 Des, 16.30 WIB (catatan sesudah jeda batas sesi 12.50-16.20)**
 - Karin Nanam Permen jadi (run 51903436631, `v2612261233kmz`, 78,3 dtk, rekaman lama dipakai ulang): singkron lolos, tembus dan perabot bersih, lembar gambar dilihat rapi. Jeda "Tumbuh! | Permenku" 0,6 dtk jatuh di tarikan napas (diperiksa dari gelombang suara, bukan didengar). Menunggu dinilai pemilik.
 - Pemasangan v8.23.0 (PR #5, f3af1a4) TIDAK jadi hari ini: render selesai 13.12 saat batas sesi habis, dan jam aman 10.05-14.00 sudah lewat. Dijadwalkan 27 Des 10.05, saat tidak ada produksi berjalan. Cabang kerja dibekukan di f3af1a4 sampai itu. Tanda gagal "Workers Builds" di cabang selain `main` memang selalu begitu sejak 21 Des, bukan masalah.
 - Penulis Karin 2.0 (`kerja/penulis`) digabung di salinan terpisah: uji penulis 81 lulus (perlu `STUDIO_PRIVAT` dan `BAHAN_KELUARGA=.../contoh/bahan-mesin`), film 707 gambar 0 gagal, perabot 34 contoh buruk tertangkap semua, 9 cerita lama 0 gagal. Dengan Gemini asli BELUM teruji; autopilot Karin tetap mati. Batas bawah durasi 70 dtk.
