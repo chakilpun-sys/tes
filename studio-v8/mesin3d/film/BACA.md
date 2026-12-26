@@ -193,6 +193,14 @@ Hampir semuanya terpakai di luar musim. Tanpa adegan ibadah dan tanpa tempat iba
 - Pencerita `tv`: `acara: "juara"` (pertandingan selesai) dengan lakon tv `"muka": false`; `goyang: 1` = diguncang.
 - Kamera ruang tamu dari arah TV: taruh di z 2,6-3,4 (dinding depan dan TV hilang sendiri di atas z 1,9). Di dalam ruangan terlalu dekat: satu orang pun terpotong.
 
+## Warung garam, denda bentar (26 Des, `barang-stok.js`, cerita stok yang disunting ulang)
+- Pencerita `garam` (bungkus di warung; `rasa: "gula"` = kembarannya yang tertukar, `loncat` = melompat minta dipilih, `harga: 1` = kartu harga, `ikat: 1` = diikat dengan sekantong gorengan). Dibawa orang: `{siapa: "garam", ikut: "ibu"}` dan orangnya `gerak: "bawa", barang: "bungkus_garam"`.
+- Pencerita `celengan` dapat pilihan baru: `getar` (menindih ponsel yang berdering, 1 atau `[a, b, mulai, selesai]`), `penuh: 1` (koin menyembul), `remah: 1` (remah kerupuk di kepala). Tanpa pilihan itu bentuknya sama seperti dulu.
+- Gerak: `lap_tangan` (mengelap tangan dengan `barang` kertas), `angkat_piala` (mengangkat barang di samping kepala, muka tidak tertutup), `tutup_mata` (berhitung petak umpet; `intip` = detik mengintip).
+- Barang: `bungkus_garam`, `bungkus_gula`, `kantong_gorengan`, `kecap`, `sabun`, `kerupuk_bungkus`, `catatan_garam` (`noda` 0..1), `catatan_minyak`, `panci_sayur`, `butir_tuang` (`jatuh`, `mulai`, `selesai`), `mangkuk_koin`.
+- Koin jatuh ke celengan: `koin` di `letak` dengan `y`, `y2`, `gerak: [a, b]`, `masuk`, `keluar`, `skala: 2.3`, `melayang: true`.
+- Anak di belakang meja jualan atau meja makan: beri `dingklik` (`skala: 1.5`) dan naikkan anaknya `y` 0,3; tanpa itu cuma kelihatan dahinya.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 

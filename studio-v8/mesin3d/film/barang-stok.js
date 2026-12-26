@@ -65,8 +65,7 @@ export const BARANG_STOK = {
 /** boleh dibawa/diangkat dua tangan: setengah lebarnya (m) */
 export const LEBAR_STOK = { bungkus_garam: 0.088, bungkus_gula: 0.088, kantong_gorengan: 0.08, mangkuk_koin: 0.115 };
 
-export function gerakStok(GERAK, bantu) {
-  const { santai, taruh, uk } = bantu; void santai;
+export function gerakStok({ GERAK, taruh, uk }) {
   return {
     /** mengelap dua tangan dengan selembar kertas di depan perut: L.barang (bawaan catatan_minyak) */
     lap_tangan(or, t, u, L) { const q = uk(or), s = or.d.lengan[2] / 0.05, f = Math.sin(t * 11) * 0.03, y = q.S - 0.2 * q.k, z = or.d.badan[3][0] * 0.84 + (or.d.perut ? or.d.perut[0] : 0) + 0.2 * q.k; taruh(or, L.barang || 'catatan_minyak', [f * 0.3, y - 0.05, z + 0.045], [0.12, Math.sin(t * 11) * 0.12, Math.sin(t * 5.5) * 0.12]); return { tk: [-1, 1].map((k) => ({ p: [k * 0.05 * s + f * 0.4, y - k * f, z - 0.005], jari: 'rapat', arah: [-k * 0.55, 0.5, 0.5], telapak: [-k * 0.4, 0, 0.9], siku: [k, -0.45, -0.25] })), badan: [0.05, 0, 0], kepala: [0.05, 0, 0.03] }; },
