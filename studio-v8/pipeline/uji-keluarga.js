@@ -43,7 +43,7 @@ function tiruan(b, rusak = {}) {
 }
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-keluarga-')); let nomor = 0; const KAL = { lulus: true };
 async function jalan(b, rusak, opsi = {}) {
-  const buat = opsi.buat || tiruan(b, rusak), log = []; const alat = { buat, render: opsi.render !== undefined ? opsi.render : false, mata: opsi.mata !== undefined ? opsi.mata : buat.lembar, kalibrasi: opsi.kalibrasi === undefined ? KAL : opsi.kalibrasi, giliran: opsi.giliran || 0, cache: tmp, tunggu: 0, jobId: opsi.jobId || 'j' + ++nomor };
+  const buat = opsi.buat || tiruan(b, rusak), log = []; const alat = { buat, render: 'render' in opsi ? opsi.render : false /* undefined = mesin 3D sungguhan */, mata: 'mata' in opsi ? opsi.mata : buat.lembar, kalibrasi: opsi.kalibrasi === undefined ? KAL : opsi.kalibrasi, giliran: opsi.giliran || 0, cache: tmp, tunggu: 0, jobId: opsi.jobId || 'j' + ++nomor };
   try { const h = await N.buatNaskahKeluarga(PROFIL['3d'], { ideId: b.id, judul: b.judul }, { ideDipakai: opsi.dipakai || [] }, (m) => log.push(m), alat); return { h, buat, log }; } catch (e) { return { e, buat, log }; }
 }
 const sah = (h, b) => { const kal = h.naskah.kalimat, u = new Set(kal.map((k) => k.siapa).filter(Boolean)); return h.naskah.film === true && kal.length >= 19 && u.size === 1 && [...u][0] === b.ucap && kal.every((k) => k.syuting && k.syuting.length) && !/dewasa|dramaanaktk/.test(JSON.stringify(h.naskah.tagar || h.naskah)); };
