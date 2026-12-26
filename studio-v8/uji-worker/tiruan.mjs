@@ -6,7 +6,7 @@ fs.writeFileSync(F, fs.readFileSync(process.env.WORKER || path.join(D, '../worke
 let KINI = Date.parse('2027-01-20T00:00:00+07:00'); const D0 = Date; globalThis.Date = class extends D0 { constructor(...a) { a.length ? super(...a) : super(KINI); } static now() { return KINI; } };
 export const jam = (t) => { KINI = D0.parse(t.length === 5 ? new D0(KINI + 7 * 3600e3).toISOString().slice(0, 11) + t + ':00+07:00' : t); }, maju = (menit) => { KINI += menit * 60e3; };
 globalThis.caches = { default: { match: async () => null, put: async () => {} } };
-/** rusak: { github: status HTTP, telegram: true, yt: { <refresh token>: true }, kvTulis: jumlah penulisan berikutnya yang ditolak, kvHabis: true, runs: () => daftar run produksi di GitHub (diisi mesin.mjs), daftar: isi stok/bertanggal.json di repo privat (objek), teks mentah, atau status HTTP } */
+/** rusak: { github: status HTTP, telegram: true, yt: { <refresh token>: true }, kvTulis: jumlah penulisan berikutnya yang ditolak, kvHabis: true, runs: () => daftar run produksi di GitHub (diisi mesin.mjs), rss: (alamat) => isi RSS berita, daftar: isi stok/bertanggal.json di repo privat (objek), teks mentah, atau status HTTP } */
 export function dunia(rusak = {}) {
   const kv = new Map(), log = [], n = { baca: 0, tulis: 0, luar: 0 };
   const KV = {
@@ -21,7 +21,7 @@ export function dunia(rusak = {}) {
     if (/telegram/.test(u)) { if (rusak.telegram) throw new TypeError('fetch failed'); return Response.json({ ok: true, result: {} }); }
     if (/oauth2\.googleapis/.test(u)) { const b = String(o.body), r = (b.match(/refresh_token=(\w+)/) || [])[1]; if (r && rusak.yt && rusak.yt[r]) return Response.json({ error: 'invalid_grant', error_description: 'Token has been expired or revoked.' }, { status: 400 }); return Response.json(r ? { access_token: 'AT-' + r } : { refresh_token: rusak.akunBaru || 'RTbaru', access_token: 'AT-' + (rusak.akunBaru || 'RTbaru') }); }
     if (/youtube\/v3\/channels/.test(u)) { const t = o.headers.authorization.slice(10); return Response.json({ items: [{ id: 'UC-' + t, snippet: { title: 'Kanal ' + t } }] }); }
-    return new Response('<rss></rss>');
+    return new Response(rusak.rss ? rusak.rss(u) : '<rss></rss>');
   };
   const jalan = async (fn) => { globalThis.fetch = f; const t0 = globalThis.setTimeout; globalThis.setTimeout = (g, ms, ...a) => t0(g, 0, ...a); try { const tunggu = [], r = await fn({ waitUntil: (p) => tunggu.push(p) }); await Promise.all(tunggu); return r; } finally { globalThis.setTimeout = t0; } };
   let sesi = ''; const d = {
