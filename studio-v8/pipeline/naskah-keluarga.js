@@ -264,10 +264,12 @@ function periksaNaskah(kal, info = {}) {
 /** masalah alur yang ringan (berat di bawah 2) ikut diperbaiki, tetapi tidak menahan naskahnya: penilaiannya diserahkan ke juri */
 const menahan = (M) => M.filter((m) => m.jenis !== 'alur' || m.berat >= 2);
 
+const RAMAI = /HTTP 50[0-9]|high demand|overloaded|UNAVAILABLE|tidak menjawab|server ramai/i, KUOTA = /HTTP 429|quota|RESOURCE_EXHAUSTED/i;
+
 // ------------------------------------------------------------------ urutan kerja
 /**
  * topik = { judul, ringkas, ideId, ...isi ide dari pilihIde }; setelan.ideDipakai = daftar id yang sudah jadi video.
- * alat (untuk uji): { buat(prompt, opsi), render: false | fungsi(naskah, log), mata: false | fungsi(naskah, kal, info), cache: folder, jobId, tayang, patokan, kalibrasi, giliran, catat }
+ * alat (untuk uji): { buat(prompt, opsi), render: false | fungsi(naskah, log), mata: false | fungsi(naskah, kal, info), cache: folder, jobId, tayang, patokan, kalibrasi, giliran, catat, tunggu (ms, jeda saat server ramai) }
  */
 /** catatan Actions terbuka untuk umum: begitu naskahnya disimpan di repo privat, kutipan kalimatnya ditutup di layar */
 const tutupKutipan = (m) => (process.env.GUDANG_TOKEN ? String(m).replace(/"[^"\n]{10,}"/g, '"…"') : String(m));
@@ -279,8 +281,9 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
   let panggilan = 0; const tenggat = Date.now() + (alat.batasMenit || BATAS_MENIT) * 60000, model = C.model || (C.model = {}), catatan = [], catat = (m) => { catatan.push(m); };
   const batal = (m) => { simpan(); return new Error(`Naskah keluarga dibatalkan: ${m}`); };
   const minta = async (nama, prompt, opsi) => { if (panggilan >= MAKS_PANGGILAN) throw batal(`sudah ${panggilan} panggilan AI dan belum rapi (tahap ${nama}). Coba lagi nanti, bagian yang sudah jadi tersimpan.`); panggilan++;
-    try { const r = await buat(prompt, { json: true, maks: 16384, tenggat, ...opsi }); model[nama] = r.model; return r.json; }
-    catch (e) { /* kuota habis atau server ramai: berhenti, jangan diulang di sini; jawaban yang tidak terbaca dianggap kosong */ if (e.waktuHabis || /HTTP \d|quota|RESOURCE_EXHAUSTED|high demand|overloaded|UNAVAILABLE|tidak menjawab|server ramai|API.?key|fetch/i.test(e.message || '')) { simpan(); throw Object.assign(new Error(`${require('./gemini').pesanRamah(e)} (tahap ${nama}; bagian yang sudah jadi tersimpan) [${String(e.message).slice(0, 120)}]`), { server: true }); } log(`tahap ${nama}: ${rapi(e.message, 120)}`); return null; } };
+    for (let c = 0; ; c++) try { const r = await buat(prompt, { json: true, maks: 16384, tenggat, ...opsi }); model[nama] = r.model; return r.json; }
+    catch (e) { /* server ramai (bukan kuota): semua model menolak sekaligus, biasanya reda dalam semenit; ditunggu paling banyak tiga kali */ if (!e.waktuHabis && RAMAI.test(e.message || '') && !KUOTA.test(e.message || '') && c < 3 && Date.now() + 90000 < tenggat) { log(`server AI ramai (tahap ${nama}), ditunggu sebentar lalu dicoba lagi`); await new Promise((r) => setTimeout(r, alat.tunggu ?? 40000 * (c + 1))); continue; }
+      /* kuota habis atau server tetap ramai: berhenti; jawaban yang tidak terbaca dianggap kosong */ if (e.waktuHabis || RAMAI.test(e.message || '') || KUOTA.test(e.message || '') || /HTTP \d|API.?key|fetch/i.test(e.message || '')) { simpan(); throw Object.assign(new Error(`${require('./gemini').pesanRamah(e)} (tahap ${nama}; bagian yang sudah jadi tersimpan) [${String(e.message).slice(0, 120)}]`), { server: true }); } log(`tahap ${nama}: ${rapi(e.message, 120)}`); return null; } };
   /** jawaban yang rusak diminta sekali lagi */
   const mintaSah = async (nama, prompt, opsi, olah) => { for (let c = 0; c < 2; c++) { const h = olah(await minta(nama, prompt, c ? { ...opsi, suhu: Math.max(0.3, (opsi.suhu || 0.8) - 0.3) } : opsi)); if (h) return h; log(`jawaban tahap ${nama} rusak atau terpotong, ${c ? 'berhenti' : 'diminta sekali lagi'}`); } throw batal(`jawaban AI untuk tahap ${nama} rusak dua kali. Coba lagi nanti.`); };
   const ulang = (nama) => { for (const x of nama) delete C[x]; };

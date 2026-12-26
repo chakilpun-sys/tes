@@ -71,7 +71,7 @@ function bacaJuri(j, baru, urut, pt) {
   const lemah = []; for (const x of b.lemah) { const no = Number(x && x.no) - 1, k = baru.kalimat[no]; if (!memuat(k, x && x.kutip) || !rapi(x.kenapa)) continue; if (!lemah.some((y) => y.no === no)) lemah.push({ no, m: `kata juri: ${rapi(x.kenapa, 160)}${rapi(x.usul) ? `. Usul: "${rapi(x.usul, 120)}"` : ''}`, jenis: 'juri' }); }
   if (lemah.length < LULUS.tunjuk) return tidak(`juri tidak menunjuk kalimatnya (${lemah.length} penunjukan yang benar, seharusnya ${LULUS.tunjuk})`, { mentah, rinci }); b.al.catatan.forEach((c) => { if (!lemah.some((y) => y.no === c.no)) lemah.push(c); });
   /* skala patokan: nilai baru dibaca di antara naskah buruk (4,5) dan episode bagus (9) */
-  const nilai = +Math.max(1, Math.min(10, NILAI.buruk + ((b.g - buruk.g) / Math.max(1, baik.g - buruk.g)) * (NILAI.baik - NILAI.buruk))).toFixed(1), aspek = { ...b.n }, kurang = Object.keys(ASPEK).filter((a) => b.n[a] < LULUS.aspek), gugur = b.al.gugur.concat(b.al.nilai < LULUS.alur && !b.al.gugur.length ? [`alurnya bernilai ${b.al.nilai}`] : []);
+  const skala = (h) => NILAI.buruk + ((b[h] - buruk[h]) / Math.max(1, baik[h] - buruk[h])) * (NILAI.baik - NILAI.buruk), nilai = +Math.max(1, Math.min(10, (skala('g') + skala('r')) / 2)).toFixed(1) /* alur yang rapi saja tidak cukup: nilai rasanya dihitung sekali lagi sendiri */, aspek = { ...b.n }, kurang = Object.keys(ASPEK).filter((a) => b.n[a] < LULUS.aspek), gugur = b.al.gugur.concat(b.al.nilai < LULUS.alur && !b.al.gugur.length ? [`alurnya bernilai ${b.al.nilai}`] : []);
   return { sah: true, sebab: '', nilai, aspek, alur: b.al, mentah, rinci, lemah, kurang, gugur, lolos: nilai >= LULUS.nilai && !kurang.length && !gugur.length };
 }
 
