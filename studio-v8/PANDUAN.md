@@ -58,6 +58,7 @@ Tiga akun, masing-masing punya jam sendiri. Ini jam bawaan; bisa kamu ganti di �
 - Video yang dibuat hari ini biasanya tayang di hari lain. Jadi selalu ada tabungan.
 - Akun yang sakelarnya belum dinyalakan tidak membuat dan tidak menayangkan apa pun.
 - 🔜 Video bertanda 🎭 Satir cerita ikut tayang di Setengah Sadar, bergiliran dengan Satir biasa. Video ini selalu menunggu kamu terima dulu, dan belum punya tombol 🔁. Perbaikannya ditulis di chat Claude.
+- 🔜 “🎭 Satir cerita, Rabu dan Sabtu” (Setelan → Jadwal, bawaan mati): dua pagi seminggu video paginya diganti Satir cerita, tidak ditambah. Kalau kamu belum menerimanya, malam itu tetap tayang Satir biasa.
 
 **Isi studio:** menu bawah ada “Buat”, “Antrean”, dan “Setelan”. Di “Antrean” ada empat bagian: “Proses” (sedang dibuat), “Menunggu” (butuh keputusanmu), “Siap tayang” (tinggal menunggu giliran), “Terposting” (sudah tayang).
 
