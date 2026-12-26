@@ -49,7 +49,8 @@ async function jalan(b, rusak, opsi = {}) {
 const sah = (h, b) => { const kal = h.naskah.kalimat, u = new Set(kal.map((k) => k.siapa).filter(Boolean)); return h.naskah.film === true && kal.length >= 19 && u.size === 1 && [...u][0] === b.ucap && kal.every((k) => k.syuting && k.syuting.length) && !/dewasa|dramaanaktk/.test(JSON.stringify(h.naskah.tagar || h.naskah)); };
 const LANCAR = 'kerangka,draf,sunting,juri,gambar,mata', pesan = (r) => (r.e ? r.e.message : r.buat.jejak.join());
 
-(async () => {
+if (require.main !== module) module.exports = { tiruan, juriTeliti, juriSeragam, CERITA, TAHAP }; /* dipakai uji kering uji-naskah.js */
+else (async () => {
   const b = CERITA.find((x) => x.id === 'panggil-hujan') || CERITA[0], c = CERITA.find((x) => x !== b) || b; let r;
   if (mesin) { for (const x of CERITA) { const buat = tiruan(x), asli = MT.buatLembar; r = await jalan(x, {}, { buat, render: undefined, mata: async (n, L) => { await buat.lembar(n, L); return asli(n, L); } }); cek(`${x.id}: lancar dengan mesin 3D dan lembar gambar sungguhan`, !!r.h && sah(r.h, x), pesan(r)); if (r.h) { const o = (buat.opsi.mata || {}).gambar || []; console.log(`      ${r.log.filter((m) => /mesin gambar|gambar bersih|mata kedua/.test(m)).join(' | ').slice(0, 300)}; ${o.length} lembar, ${Math.round(o.reduce((a, g) => a + g.data.length * 0.75, 0) / 1024)} KB`); } } console.log(`\n${lulus} lulus, ${gagal} gagal`); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(gagal ? 1 : 0); }
 
