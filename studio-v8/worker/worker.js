@@ -981,21 +981,22 @@ function catatAngka(catat, vs, angka, p, kini) {
 const ciriVideo = (v) => { const p = profilDari(v), k = Object.fromEntries(Object.entries(v.nilai || {}).filter(([, x]) => x && x.ok !== null && x.ok !== undefined).map(([a, x]) => [a, x.ok ? 1 : 0])); return { ...(p === 'satir' ? { s: v.sumber || 'berita', h: jenisHook((v.naskah || [])[0]) } : p === 'senter' ? { s: v.seri ? 'series' : 'solo' } : {}), ...(Object.keys(k).length ? { k } : {}) }; };
 async function daftarJelek(env, p) { try { return ((await env.KV.list({ prefix: `jelek:${p}:` })).keys || []).map((x) => x.metadata).filter(Boolean); } catch (e) { return []; } }
 async function ubahSetelan(env, p, ubah) { const k = p === 'satir' ? 'setelan' : 'setelanAkun:' + p, s = { ...(await kvGet(env, k, {})), ...ubah }; for (const x in ubah) if (ubah[x] === null) delete s[x]; await kvPut(env, k, s); }
-/** Senin jam 10.00 (diulang sampai 13.00 bila angka YouTube gagal dibaca). Satu pesan untuk semua akun. Sakelar mati = hanya membaca satu kunci kecil per akun. */
+/** Senin 10.00-13.00, satu akun per jam supaya tiap kejadian ringan; angka YouTube gagal dibaca = dicoba lagi jam berikutnya. Pesannya satu, dikirim sesudah semua akun yang menyala selesai. Sakelar mati = hanya membaca satu kunci kecil per akun. */
 async function belajarMingguan(env, jam) {
-  const hari = tanggalWib(), kini = Date.now(), akun = ['satir', ...Object.keys(AKUN)], teks = [], S = {}, JAM = {}; for (const p of akun) S[p] = await kvGet(env, kunciBelajar(p));
-  const giliran = akun.filter((p) => S[p] && S[p].hidup && S[p].minggu !== hari); if (!giliran.length) return; const vs = await semuaVideo(env); for (const p of akun) JAM[p] = Number((await setelanDari(env, p)).jamPosting);
+  const hari = tanggalWib(), kini = Date.parse(hari + 'T10:00:00+07:00'), tutup = jam >= JAM_BELAJAR + 3, akun = ['satir', ...Object.keys(AKUN)], S = {}, JAM = {}; /* kini selalu Senin 10.00, jadi hitungan minggu percobaan tidak bergeser oleh jam ulang */ for (const p of akun) S[p] = await kvGet(env, kunciBelajar(p));
+  const giliran = akun.filter((p) => S[p] && S[p].hidup && S[p].minggu !== hari); if (!giliran.length) return; for (const p of akun) JAM[p] = Number((await setelanDari(env, p)).jamPosting);
   for (const p of giliran) try {
-    const st = S[p];
-    const angka = await angkaPenonton(env, p, vs), gagal = angka.galat || angka.tanpaIzin || angka.retensiGagal; if (gagal && jam < JAM_BELAJAR + 3) continue;
+    const st = S[p], vs = await semuaVideo(env, p);
+    const angka = await angkaPenonton(env, p, vs), gagal = angka.galat || angka.tanpaIzin || angka.retensiGagal; if (gagal && !tutup) continue;
     const milik = vs.filter((v) => wadahDari(v) === p && v.status === 'terposting'), catat = catatAngka(await kvGet(env, kunciCatat(p), {}), milik, angka, p, kini); if (milik.length) await kvPut(env, kunciCatat(p), catat);
     const jelek = await daftarJelek(env, p), set = await setelanDari(env, p), jamLain = akun.filter((q) => q !== p).flatMap((q) => { const { jam: j, coba: c } = S[q] || {}; return [JAM[q], ...(j && j.kini === JAM[q] ? [j.pemilik] : []), ...(c && c.tuas === 'jam' ? [c.ke, c.dari] : [])]; }).filter(Number.isFinite); // jam yang sedang atau akan dipakai akun lain, termasuk pasangan percobaannya
     const o = gagal ? { st: { ...st, minggu: hari }, ubah: null, hasil: { jenis: 'gagal', izin: !!angka.tanpaIzin } } : pikirBelajar({ p, st, catat, jelek, set, jamLain, kini, hari }), kata = kataBelajar(o.hasil, kini, jelek);
     // Mulai: keadaan dulu, supaya percobaan tidak pernah jalan tanpa catatan. Mengembalikan: setelan dulu, supaya tidak pernah tertinggal di nilai percobaan.
-    const kembali = o.hasil.jenis === 'kembali'; if (o.ubah && kembali) await ubahSetelan(env, p, o.ubah); S[p] = { ...o.st, kata: kata[0], tgl: hari }; await kvPut(env, kunciBelajar(p), S[p]); if (o.ubah && !kembali) await ubahSetelan(env, p, o.ubah); if (o.ubah && 'jamPosting' in o.ubah) JAM[p] = o.ubah.jamPosting;
-    teks.push(labelAkun(p) + kata.map(esc).join('\n'));
+    const kembali = o.hasil.jenis === 'kembali'; if (o.ubah && kembali) await ubahSetelan(env, p, o.ubah); S[p] = { ...o.st, kata: kata[0], pesan: kata, tgl: hari }; await kvPut(env, kunciBelajar(p), S[p]); if (o.ubah && !kembali) await ubahSetelan(env, p, o.ubah); if (o.ubah && 'jamPosting' in o.ubah) JAM[p] = o.ubah.jamPosting;
+    if (!tutup) break;
   } catch (e) { console.warn('[belajar]', p, e.message); }
-  if (teks.length) await kirimPesan(env, '🧠 <b>Belajar mingguan</b>\n\n' + teks.join('\n\n') + '\n\nTidak perlu dijawab.');
+  const nyala = akun.filter((p) => S[p] && S[p].hidup), sudah = nyala.filter((p) => S[p].minggu === hari); if (!sudah.length || (sudah.length < nyala.length && !tutup)) return;
+  await kirimPesan(env, '🧠 <b>Belajar mingguan</b>\n\n' + sudah.map((p) => labelAkun(p) + (S[p].pesan || []).map(esc).join('\n')).join('\n\n') + '\n\nTidak perlu dijawab.');
 }
 /** Dipanggil tiap jam sesudah cronJam; bekerja hanya Senin 10-13. */
 async function cronBelajar(env) { const jam = sekarangWib().getUTCHours(); if (jam >= JAM_BELAJAR && jam <= JAM_BELAJAR + 3 && sekarangWib().getUTCDay() === 1) await belajarMingguan(env, jam).catch((e) => console.warn('[belajar]', e.message)); }

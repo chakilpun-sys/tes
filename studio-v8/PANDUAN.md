@@ -129,7 +129,7 @@ Mesin melihat sendiri video mana yang lebih betah ditonton, lalu mengubah **pali
 
 **Menyalakan:** pilih akunnya → “Setelan” → “🧠 Belajar mingguan” → nyalakan “Belajar dari angka penonton”. Langsung berlaku, tidak perlu “💾 Simpan setelan”. Untuk Setengah Sadar, tunggu dulu hasil 3 Januari.
 
-Tiap Senin jam 10 pagi datang satu pesan untuk semua akun yang menyala. Tidak perlu dijawab.
+Tiap Senin, antara jam 10.00 dan 13.00, datang satu pesan untuk semua akun yang menyala. Tidak perlu dijawab.
 
 | Akun | Yang boleh diubah sendiri |
 |---|---|
@@ -163,7 +163,7 @@ Tokoh, gambar, suara, batas isi, dan jumlah video per hari tidak pernah disentuh
 | 🔜 “⚠️ Pembuatan video berhenti tanpa kabar” | Satu video batal dibuat. Jadwal berikutnya tetap jalan. |
 | 🔜 “melanjutkan series …” | Bagian berikutnya dari cerita bersambung sedang dibuat. |
 | 🔜 “mengejar stok: satu video tambahan hari ini” | Stok di bawah target, jadi hari itu dibuat dua video. |
-| 🔜 “🧠 Belajar mingguan” | Laporan tiap Senin jam 10 pagi, hanya kalau sakelarnya menyala. “tidak ada yang diubah” artinya buktinya belum cukup. “sudah dikembalikan” artinya percobaannya turun atau tidak jelas lebih baik. |
+| 🔜 “🧠 Belajar mingguan” | Laporan tiap Senin, antara jam 10.00 dan 13.00, hanya kalau sakelarnya menyala. “tidak ada yang diubah” artinya buktinya belum cukup. “sudah dikembalikan” artinya percobaannya turun atau tidak jelas lebih baik. |
 | 🔜 “Angka YouTube belum bisa dibaca, jadi minggu ini tidak ada yang diubah.” | Dicoba lagi Senin depan. Kalau dua minggu berturut-turut, baca [Izin YouTube putus](#izin-youtube-putus). |
 | 🔜 “membuat episode seri nomor …” | Satu episode seri Lebaran sedang dibuat. Hari tayangnya tertulis di pesannya. |
 

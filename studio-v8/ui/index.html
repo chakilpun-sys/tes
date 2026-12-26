@@ -264,7 +264,7 @@ nav .lencana{position:absolute;top:2px;right:calc(50% - 26px)}
     </div>
     <h2><span class="isi">🧠 Belajar mingguan</span></h2>
     <div class="kartu" id="kBelajar">
-      <div class="sakelar" style="padding-top:0;gap:12px"><div><b>Belajar dari angka penonton</b><div class="redup">Tiap Senin jam 10 pagi, paling banyak satu hal diubah. Kalau turun, dikembalikan sendiri. Langsung berlaku tanpa tombol Simpan.</div></div><input type="checkbox" id="sBelajar" disabled></div>
+      <div class="sakelar" style="padding-top:0;gap:12px"><div><b>Belajar dari angka penonton</b><div class="redup">Tiap Senin, paling banyak satu hal diubah. Kalau turun, dikembalikan sendiri. Langsung berlaku tanpa tombol Simpan.</div></div><input type="checkbox" id="sBelajar" disabled></div>
       <div class="redup" id="bjBoleh" style="margin-top:12px"></div>
       <div class="redup" id="bjKata" style="margin-top:8px"></div>
     </div>
@@ -695,7 +695,7 @@ async function muatBelajar() {
 }
 function gambarBelajar(p, b) {
   const c = $('#sBelajar'); c.dataset.p = p; c.disabled = false; c.checked = b.hidup; $('#bjBoleh').innerHTML = `<b>Yang boleh diubah sendiri:</b> ${esc(b.boleh.join(', '))}. Tokoh, gambar, suara, batas isi, dan jumlah video tidak disentuh. Kalau buktinya kurang, minggu itu tidak ada yang diubah.`;
-  $('#bjKata').innerHTML = b.kata ? `<b>${new Date(b.tgl + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}:</b> ${esc(b.kata)}` : b.hidup ? 'Hasil pertama dikirim ke Telegram hari Senin jam 10 pagi.' : '';
+  $('#bjKata').innerHTML = b.kata ? `<b>${new Date(b.tgl + 'T12:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}:</b> ${esc(b.kata)}` : b.hidup ? 'Hasil pertama dikirim ke Telegram hari Senin, antara jam 10 dan 13.' : '';
 }
 $('#sBelajar').onchange = async () => {
   const p = AKTIF, c = $('#sBelajar'), hidup = c.checked; c.disabled = true;
