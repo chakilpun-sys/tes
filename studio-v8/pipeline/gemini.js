@@ -116,13 +116,15 @@ const SIBUK = new Map(), waktuHabis = () => Object.assign(new Error('waktu untuk
 /** Buat teks/JSON. opsi: { sistem, json:true, skema, suhu, cari:true (Google Search), gambar:[{ data: base64, jenis }] (gambar yang ikut dilihat model) } */
 /** Server Google kadang penuh (503) di semua model sekaligus: tunggu lalu coba satu putaran lagi (maks 2 putaran tambahan).
  *  opsi.anggaran = { sisa, perModel, pakai: {} }: jatah PERMINTAAN ke server untuk satu video (dihitung per model, dipakai bersama semua panggilannya). Habis = galat, bukan menunggu. Tanpa anggaran perilakunya seperti biasa.
+ *  opsi.hanya = (model, urutan, daftar) => boleh: pekerjaan yang tidak boleh dikerjakan sembarang model (juri yang sudah dikalibrasi). Model lain tidak dicoba, dan server yang ramai hanya ditunggu satu putaran. Tanpa hanya perilakunya seperti biasa.
+ *  opsi.dulu = model yang terakhir menjawab untuk pekerjaan ini: dicoba lebih dulu bila semua model sedang ditandai ramai, supaya tidak menunggu model yang tadi diam. Hanya bersama tenggat.
  *  opsi.tenggat (Date.now() + ms): batas waktu keseluruhan. Model yang baru saja penuh atau tidak menjawab dilewati 10 menit, dan tidak ada tunggu yang melewati tenggat. Tanpa tenggat perilakunya seperti biasa. */
 async function buatTeks(prompt, opsi = {}) {
   for (let putaran = 0; ; putaran++) {
     try { return await buatTeks1(prompt, opsi); }
     catch (e) {
       const ramai = /HTTP (503|500|504|429)|high demand|overloaded|UNAVAILABLE|tidak menjawab|server ramai/i.test(e.message || '');
-      if (!ramai || opsi.cari || putaran >= 2) throw e;
+      if (!ramai || opsi.cari || putaran >= (opsi.hanya ? 1 : 2)) throw e;
       const tunggu = 40 + putaran * 40; if (opsi.tenggat && Date.now() + (tunggu + 30) * 1000 > opsi.tenggat) throw e; console.warn(`[gemini] semua model sibuk, tunggu ${tunggu} dtk lalu coba lagi (putaran ${putaran + 2})`);
       await new Promise((r) => setTimeout(r, tunggu * 1000));
     }
@@ -130,11 +132,12 @@ async function buatTeks(prompt, opsi = {}) {
 }
 async function buatTeks1(prompt, opsi = {}) {
   let models = await modelTeks(!!opsi.pro); let galat;
+  if (opsi.hanya) { models = models.filter((m, i, urut) => opsi.hanya(m, i, urut)); if (!models.length) throw Object.assign(new Error('model yang boleh mengerjakan ini tidak ada di daftar server'), { tanpaModel: true }); }
   // pencarian Google (grounding) kuotanya kecil: coba satu model saja, sekali; kalau gagal pemanggil memakai cadangan
   if (opsi.cari) models = models.slice(0, 1);
   // model yang kuotanya sudah habis (429) dilewati selama proses ini berjalan, supaya tidak menunggu sia-sia
   const sisa = models.filter((m) => !HABIS.has(m)); if (sisa.length) models = sisa;
-  if (opsi.tenggat) { const luang = models.filter((m) => !(SIBUK.get(m) > Date.now())); if (luang.length) models = luang; }
+  if (opsi.tenggat) { const luang = models.filter((m) => !(SIBUK.get(m) > Date.now())); if (luang.length) models = luang; else if (opsi.dulu && models.includes(opsi.dulu)) models = [opsi.dulu, ...models.filter((m) => m !== opsi.dulu)]; }
   const J = opsi.anggaran, sisaModel = (m) => !J || (J.pakai[m] || 0) < J.perModel; if (J) models = models.filter(sisaModel);
   for (const m of models) {
     if (J) { if (J.sisa <= 0) break; J.sisa--; J.pakai[m] = (J.pakai[m] || 0) + 1; }
