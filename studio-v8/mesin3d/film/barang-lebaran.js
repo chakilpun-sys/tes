@@ -9,6 +9,7 @@ import { bentukBenda, sandalSatu } from './pencerita.js';
 import { tutupKaleng, nastarBanyak, nastarBelah, gulungan, kancingSatu, kotakBulat, nilai, WARNA_BENANG } from './pencerita-lagi.js';
 import { PEGANG_LAGI, BAWA_LAGI } from './barang-lagi.js';
 import { REKAMAN } from './rekam.js';
+import { LEBAR_STOK } from './barang-stok.js';
 
 const B0 = { bayang: false, terima: false }, BT = { bayang: false }, krom = () => kilap('#D5DCDC', { halus: 100 }), H9 = (z) => `900 ${z}px "Archivo Black"`, PB = (z) => `${z}px "Poppins Bold"`;
 const gbr = (w, h, f, tepi = 0.1, sisi) => kain('', { map: tekstur(w, h, f), tepi, ...(sisi ? { sisi } : {}) });
@@ -131,4 +132,5 @@ Object.assign(PEGANG_LAGI, {
 });
 /** setengah lebar pegangan untuk gerak "bawa" dan kerabatnya (dua tangan di sisi barang) */
 export const LEBAR_BAWA = { kaleng: 0.158, toples_nastar: 0.115, celengan: 0.128, magicom: 0.2, wadah_es_krim: 0.133, ketupat_tumpuk: 0.23, nastar_piring: 0.135, piring_kosong: 0.125, amplop_tumpuk: 0.115, ember_air: 0.15, dompet_lipat: 0.115 };
+Object.assign(LEBAR_BAWA, LEBAR_STOK);
 BAWA_LAGI.push(...Object.keys(LEBAR_BAWA));
