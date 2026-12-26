@@ -72,6 +72,7 @@ async function main() {
       let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
       if (prof.ceritaSatir && !setelan.naskahFile) { // penulis otomatis Satir cerita: karangan tangan yang belum tayang dulu, sesudah habis ditulis mesin
         await tahap('naskah', 5, 'Menyiapkan naskah satir cerita'); if (dariCache && dariCache.naskah && dariCache.naskah.ceritaSatir) { log('naskah dipakai ulang dari simpanan job ini'); hasil = dariCache; } else {
+          if (!require('./isi').baca('stok/ide-satir-cerita.json', null)) throw new Error('Bank ide Satir cerita tidak terbaca dari repo privat, jadi tidak ditulis: cerita yang sudah tayang bisa terulang.');
           const x = await require('./penulis-satir-cerita').siapkan({ topik, setelan, tayang, benih: parseInt(require('crypto').createHash('sha1').update(jobId).digest('hex').slice(0, 8), 16) / 2 ** 32, log }), m = x.ide.musim;
           hasil = { naskah: x.naskah, catatan: x.catatan, versiPrompt: 'satir-cerita' + (x.model === 'karangan' ? '-tangan' : ''), model: { sutradara: x.model }, sensitif: false, nilai: x.nilai, cerita: x.cerita, sisaKarangan: x.sisaKarangan, topik: { judul: x.ide.judul, ideId: x.ide.id, ...(m ? { musim: kal.meta(m, tayang) } : {}) } };
           try { fs.mkdirSync(path.dirname(fCache), { recursive: true }); fs.writeFileSync(fCache, JSON.stringify(hasil)); } catch (e) { /* abaikan */ }
