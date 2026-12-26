@@ -11,7 +11,7 @@ import { buatKaleng, buatToples } from './pencerita-lagi.js';
 import { filmLama } from './rekam.js';
 import { PENCERITA_RAKET } from './barang-raket.js';
 import { PENCERITA_TELINGA } from './barang-telinga.js';
-import { PENCERITA_STOK, TINGGI_STOK, lengkapiCelengan } from './barang-stok.js';
+import { PENCERITA_STOK, TINGGI_STOK, lengkapiCelengan, lengkapiMagicom } from './barang-stok.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -65,10 +65,10 @@ const BUAT = {
     lengkapiCelengan(K, B);
     return { di: [0, 0.27, 0.035], surf: (x, y) => 0.085 * Math.sqrt(Math.max(0.03, 1 - (x / 0.088) ** 2 - (y / 0.095) ** 2)), tinggi: 0.29, m: { ex: 0.04, ey: 0.022, rm: 0.028, my: -0.043, lm: 0.022, kulit: '#B5321F', alis: { warna: '#5A1810', tebal: 0.0045, panjang: 0.036 }, bibir: '#5A1810', fase: 0.2, putarMata: 0.45 } };
   },
-  /** magic com. L.tutup 0..1 = tutup terbuka */
+  /** magic com. L.tutup 0..1 = tutup terbuka; L.isi, L.kertas: lihat barang-stok.js */
   magicom(K, B) {
-    const W = kilap('#F4EFE4', { halus: 50 }); K.putar([[0, 0], [0.15, 0], [0.168, 0.03], [0.175, 0.13], [0.168, 0.21], [0.15, 0.215], [0.15, 0.2], [0, 0.2]], W, 0, 0, 0); K.putar([[0.166, 0.026], [0.174, 0.03], [0.175, 0.042], [0.171, 0.046]], '#E9A0A8', 0, 0, 0); K.bola(0.135, '#FFFFFF', 0, 0.185, 0, [1, 0.25, 1]); B.tp = K.grup(0, 0.215, -0.15); K.putar([[0, 0.075], [0.07, 0.07], [0.14, 0.04], [0.168, 0], [0, 0]].reverse(), W, 0, 0, 0.15, { di: B.tp }); K.kotak(0.06, 0.03, 0.05, 0.012, '#D8452F', 0, 0.07, 0.15, { di: B.tp }); K.selang([[-0.165, 0.17, 0], [-0.21, 0.24, 0.02], [0, 0.35, 0.03], [0.21, 0.24, 0.02], [0.165, 0.17, 0]], 0.011, '#8C9A9B').visible = false; B.uap = [0, 1, 2, 3].map((i) => K.bola(0.05, kain('#FFFFFF', { tembus: 0.45, tepi: 0, sendiri: 1 }), 0, 0.3, 0, null, { bayang: false, terima: false }) && K.g.children[K.g.children.length - 1]).map((q, i) => { q.material = q.material.clone(); q.userData.i = i; return q; });
-    B.hidup = (t, p) => { const u = NILAI(p.tutup, p._u, p._d); B.tp.rotation.x = -u * 1.5; B.uap.forEach((q, i) => { const f = (t * 0.45 + i / 4) % 1; q.visible = u > 0.4; q.position.set(Math.sin(f * 5 + i * 2) * 0.04, 0.22 + f * 0.4, 0.02); q.scale.setScalar(0.6 + f * 1.3); q.material.opacity = 0.42 * (1 - f); }); };
+    const W = kilap('#F4EFE4', { halus: 50 }), bd = K.putar([[0, 0], [0.15, 0], [0.168, 0.03], [0.175, 0.13], [0.168, 0.21], [0.15, 0.215], [0.15, 0.2], [0, 0.2]], W, 0, 0, 0); K.putar([[0.166, 0.026], [0.174, 0.03], [0.175, 0.042], [0.171, 0.046]], '#E9A0A8', 0, 0, 0); const ks = K.bola(0.135, '#FFFFFF', 0, 0.185, 0, [1, 0.25, 1]); B.tp = K.grup(0, 0.215, -0.15); K.putar([[0, 0.075], [0.07, 0.07], [0.14, 0.04], [0.168, 0], [0, 0]].reverse(), W, 0, 0, 0.15, { di: B.tp }); K.kotak(0.06, 0.03, 0.05, 0.012, '#D8452F', 0, 0.07, 0.15, { di: B.tp }); K.selang([[-0.165, 0.17, 0], [-0.21, 0.24, 0.02], [0, 0.35, 0.03], [0.21, 0.24, 0.02], [0.165, 0.17, 0]], 0.011, '#8C9A9B').visible = false; B.uap = [0, 1, 2, 3].map((i) => K.bola(0.05, kain('#FFFFFF', { tembus: 0.45, tepi: 0, sendiri: 1 }), 0, 0.3, 0, null, { bayang: false, terima: false }) && K.g.children[K.g.children.length - 1]).map((q, i) => { q.material = q.material.clone(); q.userData.i = i; return q; });
+    B.hidup = (t, p) => { const u = NILAI(p.tutup, p._u, p._d); B.tp.rotation.x = -u * 1.5; B.uap.forEach((q, i) => { const f = (t * 0.45 + i / 4) % 1; q.visible = u > 0.4; q.position.set(Math.sin(f * 5 + i * 2) * 0.04, 0.22 + f * 0.4, 0.02); q.scale.setScalar(0.6 + f * 1.3); q.material.opacity = 0.42 * (1 - f); }); }; lengkapiMagicom(K, B, [bd, ks], W);
     return { di: [0, 0.128, 0], surf: (x) => Math.sqrt(Math.max(0.001, 0.176 * 0.176 - x * x)), tinggi: 0.14, m: { ex: 0.056, ey: 0.03, rm: 0.036, my: -0.048, lm: 0.045, kulit: '#DDD6C6', alis: { warna: '#8A5A36', tebal: 0.0055, panjang: 0.052 }, bibir: '#8A4A3A', fase: 2.4, putarMata: 0.3 } };
   },
   /** sapu ijuk bersandar */
