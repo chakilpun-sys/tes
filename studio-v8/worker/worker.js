@@ -235,11 +235,11 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   const seriTgl = 'seriTanggal' in ((AKUN[profil] || {}).bawaan || {}) && (await setelanAkun(env, profil)).seriTanggal === true; // pipeline menahan ide bank yang bentrok dan mengenali episode seri dari repo privat
   const gs = profil === 'senter' ? await giliranSorot(env, topik, t) : null; // Sorot Misteri: solo, series baru, atau bagian series berikutnya
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
-  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []), jadwal: await jadwalTayang(env, profil) } : {}), ...(AKUN[profil] || PRODUK[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []), jadwal: await jadwalTayang(env, profil), ...(gs ? gs.kirim : {}) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek, ...(seriTgl ? { seriTanggal: true } : {}), ...(profil === 'satir' && s.hook ? { hook: s.hook } : {}), ...(lain.setelan || {}) };
+  const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []), jadwal: await jadwalTayang(env, profil) } : {}), ...(AKUN[profil] || PRODUK[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []), jadwal: await jadwalTayang(env, profil), ...(gs ? gs.kirim : {}) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek, ...(seriTgl ? { seriTanggal: true } : {}), ...(lain.setelan || {}) };
   // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
   await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, ...(lain.ganti ? { ganti: lain.ganti } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
-  try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(setel) }); }
+  try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(profil === 'satir' && s.hook ? { ...setel, hook: s.hook } : setel) }); } /* hook: bobot jenis pembuka dari belajar mingguan */
   catch (e) { await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'gagal', persen: 0, pesan: 'Gagal memicu mesin: ' + String(e.message).slice(0, 200), mulai: Date.now(), diubah: Date.now() }, 7 * 86400); throw e; }
   if (gs && t.seriId) await tandaiBagian(env, t.seriId, t.seriKe, { status: 'dibuat', job });
   if (t.kunci) { const d = await kvGet(env, 'dipakai', []); if (!d.includes(t.kunci)) { d.unshift(t.kunci); await kvPut(env, 'dipakai', d.slice(0, 300)); } }
@@ -743,7 +743,6 @@ async function cronJam(env) {
       await kvPut(env, tanda, 2, 2 * 86400); // 2 = tuntas; true = berhenti di tengah (susulanSatir)
     }
   } else if (s.otomatis || s.autopilot) await susulanSatir(env, s, jam);
-  if (jam >= JAM_BELAJAR && jam <= JAM_BELAJAR + 3 && sekarangWib().getUTCDay() === 1) await belajarMingguan(env, jam).catch((e) => console.warn('[belajar]', e.message));
 }
 
 /** Produksi pagi yang berhenti di tengah (GitHub menolak, dua mesin masih sibuk, atau Worker kehabisan waktu) disusul sampai 3 jam sesudahnya, satu video. */
@@ -877,8 +876,9 @@ const KUNCI_TUAS = { hook: 'hook', panjang: 'targetKata', porsi: 'porsiKeseharia
  *  beda      beda terkecil yang layak dikejar (8%)
  * Jam tayang diuji selang-seling empat minggu (coba, biasa, biasa, coba), jadi kanal yang sedang tumbuh atau turun tidak ikut terhitung sebagai pengaruh jam.
  *  jamZ      2: dengan 1,65 minggu yang kebetulan ramai membuat jam salah dipindah 11% dari kanal tiruan dalam setengah tahun; dengan 2 menjadi 7%
+ *  jamCek    8 video per jam, bukan 10: kalau dua hari tiap minggu diisi Satir cerita, dua minggu hanya berisi 10 video biasa dan percobaannya hampir selalu batal
  */
-const BUKTI = { umur: 7, jendela: 90, tonton: 100, kelompok: 10, z: 3.1, beda: 0.08, cek: 6, maksCoba: 42, rehatTurun: 56, rehatPakai: 28, jamTunggu: 56, jamDasar: 14, jamCek: 10, jamZ: 2, jamBeda: 0.25, jamRehat: 112, jamAwal: 17, jamAkhir: 22, meledak: 4 };
+const BUKTI = { umur: 7, jendela: 90, tonton: 100, kelompok: 10, z: 3.1, beda: 0.08, cek: 6, maksCoba: 42, rehatTurun: 56, rehatPakai: 28, jamTunggu: 56, jamDasar: 14, jamCek: 8, jamZ: 2, jamBeda: 0.25, jamRehat: 112, jamAwal: 17, jamAkhir: 22, meledak: 4 };
 const POLA_JAM = [1, 0, 0, 1]; // 1 = minggu mencoba, 0 = minggu pembanding
 const tengahDari = (a) => { const s = [...a].sort((x, y) => x - y), n = s.length; return n ? (s[(n - 1) >> 1] + s[n >> 1]) / 2 : 0; };
 /** Jenis pembuka dari kalimat pertama naskah Satir. Nama yang sama dipakai pipeline/hook.js. */
@@ -997,6 +997,8 @@ async function belajarMingguan(env, jam) {
   } catch (e) { console.warn('[belajar]', p, e.message); }
   if (teks.length) await kirimPesan(env, '🧠 <b>Belajar mingguan</b>\n\n' + teks.join('\n\n') + '\n\nTidak perlu dijawab.');
 }
+/** Dipanggil tiap jam sesudah cronJam; bekerja hanya Senin 10-13. */
+async function cronBelajar(env) { const jam = sekarangWib().getUTCHours(); if (jam >= JAM_BELAJAR && jam <= JAM_BELAJAR + 3 && sekarangWib().getUTCDay() === 1) await belajarMingguan(env, jam).catch((e) => console.warn('[belajar]', e.message)); }
 /** Sakelar per akun. Dimatikan saat ada percobaan: setelannya dikembalikan, kecuali sudah diganti pemilik. Catatan angka tetap disimpan. */
 async function sakelarBelajar(env, p, hidup) {
   const st = (await kvGet(env, kunciBelajar(p))) || {}, c = st.coba; if (hidup) { if (!st.hidup) Object.assign(st, { hidup: true, sejak: Date.now(), kata: '' }); }
@@ -1269,5 +1271,5 @@ export default {
       return json({ galat: e.message }, 500);
     }
   },
-  async scheduled(ev, env, ctx) { ctx.waitUntil(cronJam(env).catch((e) => kirimPesan(env, '❌ Cron: ' + esc(e.message)))); }
+  async scheduled(ev, env, ctx) { ctx.waitUntil(cronJam(env).catch((e) => kirimPesan(env, '❌ Cron: ' + esc(e.message))).then(() => cronBelajar(env))); }
 };
