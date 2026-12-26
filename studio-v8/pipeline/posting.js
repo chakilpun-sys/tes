@@ -127,8 +127,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       const asli = id.slice(10); file = await gudang.ambil(`${asli}.mp4`, path.join(dir, `${asli}.mp4`));
       meta = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(dir, `${asli}.json`)), 'utf8')), uji: true }; meta.judul = '[UJI] ' + meta.judul;
     } else {
-      file = await gudang.ambil(`${id}.mp4`, path.join(dir, `${id}.mp4`));
-      meta = JSON.parse(fs.readFileSync(await gudang.ambil(`${id}.json`, path.join(dir, `${id}.json`)), 'utf8'));
+      file = await gudang.ambil(`${id}.mp4`, path.join(dir, `${id}.mp4`), (klaim.aset || {}).mp4);
+      meta = JSON.parse(fs.readFileSync(await gudang.ambil(`${id}.json`, path.join(dir, `${id}.json`), (klaim.aset || {}).json), 'utf8'));
     }
     if (!ambilAkun(meta.profil)) throw new Error(`Gaya "${meta.profil}" belum punya akun tujuan, video tidak diunggah`);
     // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)
