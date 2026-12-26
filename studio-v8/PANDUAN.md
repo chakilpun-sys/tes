@@ -29,7 +29,6 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 - Sesudah “👎 Jelek (hapus)” kamu ditanya “Apa yang paling kurang?”. Boleh “Lewati”.
 - Di studio, video baru punya baris 📝: apa yang baik dan apa yang perlu dicek.
 - Video bisa diberi hari tayang lewat “📆 Tanggal”.
-- Video 🎭 Satir cerita bisa ikut tayang di Setengah Sadar, sesudah kamu terima.
 - Kalau semua tempat gagal, judul pesannya sekarang “❌ Gagal tayang di …”.
 - Topik ikut musim (hujan, Ramadan, akhir tahun), dihitung dari hari tayangnya. Yang musimnya sudah lewat tidak tayang sendiri.
 - Tiga video boleh dibuat bersamaan, dulu dua.
@@ -38,6 +37,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 **Baru bekerja kalau kamu yang menyalakan:**
 - “🤖 Autopilot” Sorot Misteri dan Pojok Bersuara. Kalau menyala, “Kejar stok” ikut menambah satu video saat stok kurang.
 - “📆 Seri bertanggal” untuk Lebaran. Nyalakan sekitar awal Februari.
+- “🎭 Satir cerita, Rabu dan Sabtu”: dua pagi seminggu video Setengah Sadar diganti Satir cerita.
 - “🧠 Belajar mingguan”: tiap Senin mesin mencoba satu perubahan kecil menurut angka penonton.
 
 **Sesudah dipasang, cukup dua hal:** lihat angka “Studio v…” di “Setelan” sudah naik, lalu malamnya pastikan jam 19.00 dan 21.00 tetap tayang. Ada yang aneh? Panggil Claude, atau ikuti PERAWATAN.md bagian "Memasang dan mundur".
