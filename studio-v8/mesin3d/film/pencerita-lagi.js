@@ -3,6 +3,7 @@
  * Pencerita tambahan: kaleng biskuit (isinya tidak pernah biskuit) dan toples kue. Didaftarkan di pencerita.js; versi tanpa muka dipakai sebagai barang (barang-lebaran.js).
  * Semua menghadap +z, alasnya di y = 0. Tanpa merek: di kaleng hanya kata umum BISKUIT dan gambar bunga.
  */
+import { lengkapiToples } from './barang-stok.js';
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { acak, cm, ha, kl, kain, kilap, tekstur, alat } from './bahan.js';
@@ -68,7 +69,7 @@ export function buatKaleng(K, B) {
 
 const TR = 0.0925, TT = 0.158;
 /**
- * toples kue bertutup merah. L.isi = 'penuh' (bawaan) | 'separuh' | 'satu' | 'belah' | 'kosong' atau angka 0..28; L.remah = 1 (otomatis bila tinggal sedikit); L.tutup 0..1; L.lakban = 1 tutupnya dilakban
+ * toples kue bertutup merah. L.isi = 'penuh' (bawaan) | 'separuh' | 'satu' | 'belah' | 'kosong' atau angka 0..28; L.remah = 1 (otomatis bila tinggal sedikit); L.tutup 0..1; L.lakban = 1 tutupnya dilakban; L.kerupuk, L.busa: lihat barang-stok.js
  */
 export function buatToples(K, B) {
   const ti = []; for (let l = 0; l < 4; l++) { const p = 2.45 + l * 0.35; for (let i = 0; i < 6; i++) ti.push([Math.cos(i * 1.0472 + p) * 0.0535, 0.0075 + l * 0.0285, Math.sin(i * 1.0472 + p) * 0.0535, 1.12, i + l]); ti.push([0.004, 0.0085 + l * 0.0285, 0.002, 1.1, l]); } const N = nastarBanyak(K, ti); const bl = nastarBelah(K, -0.044, 0.0075, 0.036); bl.rotation.y = -0.25; bl.scale.setScalar(1.25);
@@ -77,6 +78,7 @@ export function buatToples(K, B) {
   const tp = (B.tp = K.grup()); K.putar([[0.0, 0.006], [TR - 0.006, 0.006], [TR - 0.006, 0], [TR - 0.0005, 0], [TR + 0.001, 0.005], [TR + 0.001, 0.026], [TR - 0.006, 0.033], [0.03, 0.036], [0, 0.036]], '#D8452F', 0, 0, 0, { di: tp, seg: 48 }); for (let i = 0; i < 40; i++) K.kapsul(0.0016, 0.013, '#BE3826', Math.sin(i * 0.15708) * (TR + 0.0008), 0.0155, Math.cos(i * 0.15708) * (TR + 0.0008), { di: tp, seg: 5, ...B0 }); K.bola(0.0165, '#F3C64B', 0, 0.044, 0, [1, 0.85, 1], { di: tp });
   const lk = K.grup(); K.pasang(new T.CylinderGeometry(TR + 0.0022, TR + 0.0022, 0.03, 48, 1, true), kilap('#C9A46A', { tembus: 0.82, halus: 80, sisi: T.DoubleSide }), 0, TT - 0.002, 0, { di: lk }); [0.62, 2.4, 4.3].forEach((a) => { const g = K.grup(0, 0, 0, lk), m = kilap('#D2AE74', { halus: 90 }); g.rotation.y = a; K.kotak(0.034, 0.05, 0.0014, 0.0006, m, 0, TT - 0.006, TR + 0.0034, { di: g }); const q = K.kotak(0.034, 0.0014, 0.072, 0.0006, m, 0, TT + 0.0185, TR - 0.034, { di: g }); q.rotation.x = 0.02; K.kotak(0.034, 0.0016, 0.012, 0.0006, m, 0, TT + 0.0175, TR + 0.0005, { di: g }).rotation.x = 0.7; });
   B.hidup = (tt, p) => { const u = nilai(p.tutup, p._u, p._d), I = p.isi ?? 'penuh', n = typeof I === 'string' ? { penuh: 28, separuh: 13, satu: 1, belah: 0, kosong: 0 }[I] ?? 28 : nilai(I, p._u, p._d); N.atur(n); bl.visible = I === 'belah'; rm.visible = p.remah != null ? !!p.remah : n < 7; tp.visible = !p.tanpaTutup; tp.position.set(0, TT - 0.018 + u * 0.13, -u * 0.03); tp.rotation.x = -u * 0.45; lk.visible = !!p.lakban; B.g.position.x = p.getar ? Math.sin(tt * 66) * 0.003 : 0; };
+  lengkapiToples(K, B, { N, bl, rm });
   return { di: [0, 0.082, 0], surf: (x) => Math.sqrt(Math.max(0.0004, (TR + 0.001) ** 2 - x * x)), tinggi: 0.1, m: { ex: 0.0365, ey: 0.018, rm: 0.0255, my: -0.034, lm: 0.029, kulit: '#F2D79A', alis: { warna: '#8A3320', tebal: 0.0042, panjang: 0.038 }, bibir: '#9A3A22', fase: 2.6, putarMata: 0.42 } };
 }
 void alat;
