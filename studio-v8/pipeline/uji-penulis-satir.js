@@ -13,7 +13,7 @@
  */
 const fs = require('fs'), path = require('path'), util = require('util'), P = require('./penulis-satir-cerita'), JR = require('./juri-satir'), M = require('./mutu-satir'), { sebabUmum } = require('./uji-penulis-sorot'), AKAR = path.join(__dirname, '..');
 const baca = (f, b) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return b; } }, tulis = (f, x) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, typeof x === 'string' ? x : JSON.stringify(x, null, 1)); };
-const sebab = (e) => (e.ditunda ? `ditunda waktu ${e.tahap.replace(/ \(.*/, '')}, bisa dilanjutkan` : e.ditolak ? `ditolak juri, nilai ${e.putusan ? e.putusan.nilai : '-'} dari 10` : /belum dikalibrasi/.test(e.message) ? 'juri belum dikalibrasi' : sebabUmum(e));
+const sebab = (e) => (e.ditunda ? `ditunda waktu ${e.tahap.replace(/ \(.*/, '')}, bisa dilanjutkan` : e.ditolak ? `ditolak juri, nilai ${e.putusan ? e.putusan.nilai : '-'} dari 10` : /belum dikalibrasi|dikalibrasi ulang/.test(e.message) ? 'juri harus dikalibrasi' : sebabUmum(e));
 
 /** Kalibrasi juri. Kembali hasil JR.kalibrasi; yang dicetak hanya jumlahnya, tabelnya di berkas. */
 async function kalibrasi(set, ops) {
