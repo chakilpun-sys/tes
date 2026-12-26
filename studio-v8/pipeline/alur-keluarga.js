@@ -34,7 +34,7 @@ const ALASAN = /\b(soalnya|karena|biar|supaya|katanya|kata (ibu|bapak|karin|adik
 const tunjuk = (t) => /\b(dia|mereka|itu|begini|di situ|di sini|semua|semuanya|serumah|barengan|gantian|yang (satu|dua|lain|lagi))\b|\b\w{3,}nya\b|\blagi\b/.test(t);
 
 // ------------------------------------------------------------------ angka
-const BATAS = { usaha: 3, berbuah: 0.6, petunjukAkhir: 0.75, jarak: 4, kejutan: [0.55, 0.95], sebab: 0.5, waktu: 0.24, putus: 3, alasan: 1, sesudah: 1 };
+const BATAS = { usaha: 3, berbuah: 0.6, petunjukAkhir: 0.75, jarak: 4, kejutan: [0.55, 0.95], sebab: 0.5, sebabKeras: 0.3, waktu: 0.24, putus: 3, alasan: 1, sesudah: 1 };
 function ukurAlur(kal) {
   const N = kal.length, T = kal.map((k) => kecil(k.teks)), A = kal.map((k) => isi(`${k.teks}`)), L = kal.map((k) => new Set([...isi(k.teks), ...isi(k.lihat || '')])), cerita = kal.map((k, i) => i).filter((i) => !kal[i].siapa), n = cerita.length || 1, cari = (p) => kal.map((k, i) => (punya(k, p) ? i : -1)).filter((i) => i >= 0);
   const kejutan = cari('kejutan')[0] ?? -1, usaha = cari('usaha'), petunjuk = cari('petunjuk'), penutup = cari('penutup'), akibat = cari('akibat');
@@ -58,7 +58,7 @@ function periksaAlur(kal) {
     if (!punya(kal[N - 1], 'penutup') && !punya(kal[N - 2] || {}, 'penutup')) add(N - 1, 'akhirnya belum putaran lucu yang menagih sesuatu dari awal', 2);
   }
   if (!u.tagihTutup.length) add(N - 1, 'tiga kalimat terakhir tidak menagih apa pun dari paruh awal: pakai lagi benda, kelakuan, atau kata dari awal cerita dengan keadaan yang berbeda', 2);
-  if (u.sebab < BATAS.sebab) add(-1, `baru ${Math.round(u.sebab * 100)} persen kalimat pencerita yang memberi sebab, akibat, atau kebalikan (minimal ${BATAS.sebab * 100}): ganti yang cuma urutan ("terus", "habis itu") dengan alasannya`, 2);
+  if (u.sebab < BATAS.sebab) add(-1, `baru ${Math.round(u.sebab * 100)} persen kalimat pencerita yang memberi sebab, akibat, atau kebalikan (minimal ${BATAS.sebab * 100}): ganti yang cuma urutan ("terus", "habis itu") dengan alasannya`, u.sebab < BATAS.sebabKeras ? 2 : 1 /* dua cerita suntingan yang enak pun cuma 32-35 persen, jadi baru menahan di bawah 30 */);
   if (u.waktu > BATAS.waktu) add(-1, `terlalu banyak sambungan urutan waktu (${Math.round(u.waktu * 100)} persen): ceritakan kenapa, bukan cuma habis itu apa`, 2);
   if (u.alasan < BATAS.alasan) add(-1, 'orangnya berbuat tanpa alasan: sebut alasan konyolnya (soalnya, biar, kasihan katanya)', 1);
   u.kebetulan.forEach((i) => add(i, `kejadiannya kebetulan ("${KEBETULAN.exec(kecil(kal[i].teks))[0]}"): jadikan akibat dari kelakuan orang`, 2));
