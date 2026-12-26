@@ -52,10 +52,10 @@ async function simpan(id, f, profil) {
     return simpanKe(publik(), id, f);
   }
 }
-/** Ambil satu berkas menurut nama: gudang privat dulu, lalu gudang lama. */
-async function ambil(nama, ke) {
-  let galat; for (const t of [privat(), publik()].filter(Boolean)) {
-    try { const a = (await daftar(t)).find((x) => x.name === nama); if (a) return await unduh(t, a, ke); } catch (e) { galat = e; console.warn('[gudang]', e.message); }
+/** Ambil satu berkas menurut nama: gudang privat dulu, lalu gudang lama. nomor (id aset dari studio) didahulukan: video yang gambarnya diganti memakai berkas bernama lain, dan <id>.mp4 masih versi lamanya. */
+async function ambil(nama, ke, nomor) {
+  let galat; for (const cocok of [nomor && ((x) => x.id === nomor), (x) => x.name === nama].filter(Boolean)) for (const t of [privat(), publik()].filter(Boolean)) {
+    try { const a = (await daftar(t)).find(cocok); if (a) return await unduh(t, a, ke); } catch (e) { galat = e; console.warn('[gudang]', e.message); }
   } throw galat || new Error('Aset tidak ada di gudang: ' + nama);
 }
 /** Berkas pemeriksaan (naskah, waktu kata, narasi) ke repo privat; yang lebih tua dari 14 hari dibuang. */

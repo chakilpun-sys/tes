@@ -14,6 +14,7 @@ for (const [i, b] of teks.split('\n').entries()) {
     if (hilang(kini).length) { gagal++; console.log(`GAGAL baris ${i + 1}: “${m[1]}” tidak ada di kode (${hilang(kini).join(' | ')})`); }
     else if (lama && !bagianBaru && !/🔜/.test(b) && hilang(lama).length) { gagal++; console.log(`GAGAL baris ${i + 1}: “${m[1]}” belum ada di versi terpasang, beri tanda 🔜`); }
   }
+  if (lama && /🔜/.test(b) && !/^#/.test(b)) { const q = [...b.matchAll(/“([^”]+)”/g)].flatMap((m) => m[1].split('…').map((x) => x.trim())).filter((x) => x.length > 1); if (q.length && q.every((x) => lama.includes(x))) console.log(`periksa baris ${i + 1}: semua kutipannya sudah ada di versi terpasang, mungkin tanda 🔜 bisa dilepas`); }
 }
 // repo ini terbuka untuk umum: alamat, email, dan nama kunci tidak boleh ada di buku ini
 for (const [nama, pola] of [['alamat Worker', /workers\.dev|https?:\/\//i], ['email', /[\w.]+@[\w-]+\.\w+/], ['nama kunci', /\b[A-Z]{2,}(?:_[A-Z0-9]+)+\b/], ['id panjang', /\b\d{8,}\b/]]) { n++; const x = teks.match(pola); if (x) { gagal++; console.log(`GAGAL: ${nama} tertulis di panduan: ${x[0]}`); } }
