@@ -236,6 +236,18 @@ Terpakai sepanjang tahun.
 - Koin jatuh ke celengan: `koin` di `letak` dengan `y`, `y2`, `gerak: [a, b]`, `masuk`, `keluar`, `skala: 2.3`, `melayang: true`.
 - Anak di belakang meja jualan atau meja makan: beri `dingklik` (`skala: 1.5`) dan naikkan anaknya `y` 0,3; tanpa itu cuma kelihatan dahinya.
 
+- Jari dekat kamera: gerak `sodor_jari` (`angka` 1..4, `punggung: 1` = punggung tangan menghadap kamera, paling terbaca; `samping`, `angkat`, `maju`, `besar` = tangan dibesarkan seolah dekat lensa).
+
+## Diet dan sepi (26 Des, juga di `barang-stok.js`)
+- Pencerita `magicom` dapat pilihan: `isi` (0 = tinggal sebutir, 1 = penuh, 1..2 = menggunung dan tutupnya terdorong naik; boleh `[dari, ke, mulai, selesai]`), `kertas` (`"MALAM|TUTUP"`, atau `[lama, baru, detik]` = dibalik), `tanpaTutup: 1` (sedang dituangi beras, supaya tutup terbuka tidak menutupi muka orang). Magicom di meja dapur menyingkir sendiri selama magicom yang bercerita.
+- Menuang beras: orang di belakang meja z -0,31, magicom z 0,36, `gerak: "tuang", barang: "baskom_beras", tinggiTuang: 1.09`, ditambah `butir_tuang` di `letak`.
+- Gerak `bawa` menerima `angkatBawa` (m): barang diangkat lebih tinggi supaya tidak tertutup meja dan benda di depannya.
+- Pencerita `toples` dapat pilihan: `kerupuk` 0..1 (isinya kerupuk), `busa: 1` (sedang dicuci di baskom penuh busa).
+- Gerak `raba_kumis` (dua tangan memastikan kumisnya masih ada; Bapak dan Kakek).
+- Barang: `piring_nasi` (`nasi` 0..1), `centong`, `baskom_beras` (`beras: 0` = kosong), `timbangan_badan` (`jarum` 0..1; orangnya `y: 0.056`), `nomor_antre` (`nomor`), `piring_kotor` (`jumlah` 1..14, `goyang: 1`), `kertas_meja` (`tulisan`, tergeletak di meja).
+- Empat orang di belakang meja makan: Bapak (-1.18, -0.74), Ibu (-0.6, -0.6), anak di `dingklik` (-1.42, -0.1) dan (-0.4, -0.1) `y: 0.3`; kamera z 2,5 fov 50; pencerita di tepi depan meja (-0.92, 0.72) supaya besar.
+- Butir banyak (`InstancedMesh`): ukuran butirnya taruh di bentuk dasarnya, bukan di skala tiap butir; pemeriksa perabot hanya membaca bentuk dasar dan akan mengira ada bola semeter.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
