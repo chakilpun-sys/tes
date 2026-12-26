@@ -320,7 +320,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
   }
   /** juri yang jawabannya tidak sah (nilai seragam, tanpa kutipan) diulang dengan urutan naskah lain, paling banyak tiga kali */
   async function nilaiJuri(kalimat) {
-    const g0 = Number.isFinite(alat.giliran) ? alat.giliran : Math.floor(Date.now() / 1000), ambil = (g) => alat.patokan || JR.patokan(g); if (!ambil(g0)) throw batal('patokan juri tidak terbaca dari gudang (contoh/patokan-juri.json)'); let sebab = '';
+    const g0 = Number.isFinite(alat.giliran) ? alat.giliran : Math.floor(Date.now() / 1000), ambil = (g) => alat.patokan || JR.patokan(g, ide.id); if (!ambil(g0)) throw batal('patokan juri tidak terbaca dari gudang (contoh/patokan-juri.json)'); let sebab = '';
     for (let c = 0; c < 3; c++) { const pt = ambil(g0 + c * 5), urut = JR.urutan(g0 + c), naskah = { pencerita: P.NAMA_BENDA[kr.pencerita], kalimat }, h = JR.bacaJuri(await minta('juri', JR.mintaJuri(naskah, pt, urut), { suhu: 0.2 + c * 0.2, maks: 16384 }), naskah, urut, pt); if (h.sah) return h; sebab = h.sebab; catat(`penilaian juri dibuang: ${sebab}`); log(`penilaian juri dibuang: ${sebab}`); }
     throw batal(`juri tiga kali tidak bisa dipercaya (${sebab}). Naskahnya tersimpan, coba lagi nanti.`);
   }

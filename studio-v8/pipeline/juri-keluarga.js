@@ -22,8 +22,8 @@ function bahan(segar) {
   return baik.length > 1 && buruk.length ? (simpan = { baik, buruk }) : null;
 }
 const rusakkan = (b, cara) => ({ id: `${b.id}-${cara}`, asal: b.id, cara, pencerita: b.pencerita, kalimat: A.rusak(b.kalimat, cara, b) });
-/** tiga pendamping naskah baru. bukan = id episode yang tidak boleh jadi pendamping (dipakai kalibrasi) */
-function patokan(giliran = 0, bukan = '') { const P = bahan(); if (!P) return null; const B = P.baik.filter((b) => b.id !== bukan), g = Math.abs(Math.floor(giliran)), b = B[g % B.length], r = B.filter((x) => x !== b)[Math.floor(g / 3) % (B.length - 1)]; const U = P.buruk.filter((x) => x.id !== bukan); return { baik: b, buruk: (U.length ? U : P.buruk)[g % (U.length || P.buruk.length)], rusak: rusakkan(r, CARA[g % CARA.length]) }; }
+/** tiga pendamping naskah baru. bukan = id episode atau ide yang tidak boleh jadi pendamping */
+function patokan(giliran = 0, bukan = '') { const P = bahan(); if (!P) return null; const B = P.baik.filter((b) => b.id !== bukan), g = Math.abs(Math.floor(giliran)), b = B[g % B.length], r = B.filter((x) => x !== b)[Math.floor(g / 3) % (B.length - 1)]; const U = P.buruk.filter((x) => x.id !== bukan && (!bukan || x.ide !== bukan)); /* ide yang sama jangan jadi pembanding: juri mengira dua versi satu cerita */ return { baik: b, buruk: (U.length ? U : P.buruk)[g % (U.length || P.buruk.length)], rusak: rusakkan(r, CARA[g % CARA.length]) }; }
 /** urutan naskah di kertas juri: 24 kemungkinan, dipilih giliran */
 function urutan(g) { const s = PERAN_JURI.slice(), o = []; let n = (Math.abs(Math.floor(g)) * 7 + 3) % 24; for (let i = 4; i > 0; i--) { o.push(s.splice(n % i, 1)[0]); n = Math.floor(n / i); } return o; }
 
