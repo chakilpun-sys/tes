@@ -760,22 +760,22 @@ const HARI_CERITA = [3, 6]; // Rabu dan Sabtu (0 = Minggu)
 const ceritaProduk = (vs, profil) => vs.filter((v) => v.profil === profil && v.cerita).sort((a, b) => Date.parse(a.dibuat) - Date.parse(b.dibuat)).slice(-10).map((v) => ({ ideId: v.ideId || '', judul: v.judul, cerita: v.cerita }));
 /**
  * Satir cerita menggantikan (tidak menambah) produksi pagi. Berita panas tetap didahulukan: ceritanya mundur sehari. Dua cerita masih menunggu Terima = pagi ini Satir biasa.
- * Hasil: null (seperti biasa), { tunda: true }, atau { job, sumber, berita } = yang digantikan, dipakai susulanCerita bila gagal.
+ * Hasil: null (seperti biasa), { tunda: true }, atau { job, sumber, berita } = yang digantikan, dipakai susulanCerita bila gagal. coba: 1 = giliran susulan dari cerita kemarin yang tertunda karena AI-nya sibuk.
  */
 async function pagiCerita(env, berita, sumber) {
-  const kemarin = await kvGet(env, 'otomatis:' + new Date(Date.now() + WIB - 86400e3).toISOString().slice(0, 10)); if (!HARI_CERITA.includes(sekarangWib().getUTCDay()) && !(kemarin && kemarin.tunda)) return null;
-  if (berita && berita.skor >= 60) return { tunda: true };
+  const kemarin = await kvGet(env, 'otomatis:' + new Date(Date.now() + WIB - 86400e3).toISOString().slice(0, 10)); if (!HARI_CERITA.includes(sekarangWib().getUTCDay()) && !(kemarin && kemarin.tunda)) return null; const coba = kemarin && kemarin.tunda && kemarin.coba ? { coba: 1 } : {};
+  if (berita && berita.skor >= 60) return { tunda: true, ...coba };
   if ((await semuaVideo(env, 'satir')).filter((v) => v.profil === 'satir_cerita' && ['uji_gaya', 'menunggu'].includes(v.status)).length >= 2) { await kirimPesan(env, labelAkun('satir') + '🎭 Dua Satir cerita masih menunggu kamu tekan Terima, jadi pagi ini dibuat Satir biasa.'); return null; }
   const job = await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir_cerita'); await kirimPesan(env, labelAkun('satir') + '🤖 Produksi otomatis pagi dimulai\n🎭 Satir cerita, menggantikan Satir biasa pagi ini. Sesudah jadi, kamu yang menekan Terima.');
-  return { job, sumber, ...(berita ? { berita } : {}) };
+  return { job, sumber, ...(berita ? { berita } : {}), ...coba };
 }
-/** Satir cerita pagi ini gagal dibuat: Satir biasa yang digantikannya dibuat hari itu juga, dengan berita yang sama. Kuota habis = ditunggu sampai jatahnya terisi lagi jam 15.00. */
+/** Satir cerita pagi ini gagal dibuat: Satir biasa yang digantikannya dibuat hari itu juga, dengan berita yang sama. Kuota habis = ditunggu sampai jatahnya terisi lagi jam 15.00. Pesan yang diawali "Ditunda" (AI-nya sibuk, bahannya disimpan): ceritanya dilanjutkan besok pagi, sekali saja. */
 async function susulanCerita(env, s, jam) {
   const tanda = 'otomatis:' + tanggalWib(); if (jam <= Number(s.jamOtomatis) || jam > Math.max(Number(s.jamOtomatis) + 3, 17)) return;
   const t = await kvGet(env, tanda), j = t && t.job && (await kvGet(env, 'job:' + t.job)); if (!j || j.tahap !== 'gagal' || (/kuota|habis/i.test(j.pesan || '') && jam < 15)) return;
   const b = t.sumber === 'berita' && t.berita && !(await kvGet(env, 'dipakai', [])).includes(t.berita.kunci) ? t.berita : null;
-  await mulaiProduksi(env, b || { judul: '' }, 'otomatis', 'satir', b ? 'berita' : 'keseharian'); await kvPut(env, tanda, 2, 2 * 86400);
-  await kirimPesan(env, labelAkun('satir') + `🤖 Satir cerita pagi ini gagal dibuat, diganti Satir biasa\n${b ? `<b>${esc(b.judul)}</b> (🔥${b.skor})` : '🏠 Keseharian (ide dari bank)'}`);
+  await mulaiProduksi(env, b || { judul: '' }, 'otomatis', 'satir', b ? 'berita' : 'keseharian'); const lanjut = /^Ditunda/.test(j.pesan || '') && !t.coba; await kvPut(env, tanda, lanjut ? { tunda: true, coba: 1 } : 2, 2 * 86400);
+  await kirimPesan(env, labelAkun('satir') + `🤖 Satir cerita pagi ini ${lanjut ? 'ditunda karena AI-nya sibuk dan dilanjutkan besok pagi. Hari ini' : 'gagal dibuat,'} diganti Satir biasa\n${b ? `<b>${esc(b.judul)}</b> (🔥${b.skor})` : '🏠 Keseharian (ide dari bank)'}`);
 }
 
 /** Produksi pagi yang berhenti di tengah (GitHub menolak, dua mesin masih sibuk, atau Worker kehabisan waktu) disusul sampai 3 jam sesudahnya, satu video. */
