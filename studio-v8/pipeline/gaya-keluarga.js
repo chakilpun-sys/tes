@@ -79,9 +79,16 @@ function periksaGaya(kal) {
   return M;
 }
 
-/** contoh mutu dari gudang privat: dua episode buatan tangan yang paling disukai. Naskahnya tidak ditulis di repo ini */
-const CONTOH_BAIK = ['contoh/film-telinga.json', 'contoh/film-kakek.json', 'contoh/film-kue-karin.json', 'contoh/film-sandal.json'];
-const bacaContoh = (f) => { let n; try { n = require('./isi').baca(f, null); } catch { n = null; } return n && Array.isArray(n.kalimat) ? n : null; };
+/**
+ * Contoh mutu dari gudang privat: lima episode yang dinilai pemilik "bagus semua, alurnya kuat". Naskahnya tidak ditulis di repo ini.
+ * bedahContoh() = cara kelimanya dibangun (untuk kerangka); contohMutu(ide) = dua naskah lengkap yang pencerita dan tokohnya paling jauh dari ide ini, supaya tidak dijiplak.
+ */
+const bahanContoh = () => { try { return (require('./juri-keluarga').bahan() || {}).baik || []; } catch { return []; } };
 const tulisContoh = (n) => n.kalimat.map((k, i) => `${i + 1}. ${k.siapa ? `[${k.siapa}] ` : ''}${k.teks}`).join('\n');
-function contohMutu(jumlah = 2) { const out = []; for (const f of CONTOH_BAIK) { if (out.length >= jumlah) break; const n = bacaContoh(f); if (n) out.push(`CONTOH ${out.length + 1} (pencerita ${n.pencerita || 'kulkas'}):\n${tulisContoh(n)}`); } return out.length ? `EPISODE BUATAN TANGAN YANG PALING DISUKAI. Perhatikan: satu kalimat sering dua pecahan, pecahan keduanya pendek dan nakal; penceritanya punya pendapat; tiap kalimat bisa dilihat. Tiru iramanya, JANGAN isinya:\n${out.join('\n\n')}` : ''; }
-module.exports = { SUARA_BENDA, suaraUntuk, UBAH, teksUbah, santaikan, ukur, periksaGaya, kataBuku, laporan, BATAS, contohMutu, bacaContoh, tulisContoh, CONTOH_BAIK };
+const LARANG_TIRU = 'TIRU CARA MEMBANGUNNYA: rantai sebab-akibat, petunjuk yang terasa biasa, kejutan, penutup yang menagih awal, irama kalimat. DILARANG meniru topiknya, bendanya, kejadiannya, leluconnya, atau kalimatnya. Naskah yang mirip salah satunya ditolak mesin.';
+function bedahContoh() { const L = bahanContoh().filter((b) => b.bedah); return L.length ? `CARA LIMA EPISODE YANG PALING DISUKAI DIBANGUN:\n${L.map((b) => `- pola "${b.bedah.pola}". Rantai: ${b.bedah.rantai}. Petunjuk: ${b.bedah.petunjuk}. Kejutan: ${b.bedah.kejutan}. Tokoh: ${b.bedah.tokoh}. Penutup: ${b.bedah.penutup}.`).join('\n')}\n${LARANG_TIRU}` : ''; }
+function contohMutu(ide = {}, jumlah = 2) {
+  const jauh = (b) => ((b.pencerita || '') === (ide.pencerita || '-') ? 4 : 0) + ((b.tokoh || [])[0] === ide.tokoh ? 2 : 0) + (b.jenis === ide.jenis ? 1 : 0), L = bahanContoh().map((b, i) => ({ b, i, v: jauh(b) })).sort((x, y) => x.v - y.v || x.i - y.i).slice(0, jumlah);
+  return L.length ? `EPISODE BUATAN TANGAN YANG PALING DISUKAI. Perhatikan: satu kalimat sering dua pecahan, pecahan keduanya pendek dan nakal; penceritanya punya pendapat; tiap kalimat bisa dilihat dan terjadi karena kalimat sebelumnya. ${LARANG_TIRU}\n${L.map((x, i) => `CONTOH ${i + 1} (pencerita ${x.b.pencerita}):\n${tulisContoh(x.b)}`).join('\n\n')}` : '';
+}
+module.exports = { SUARA_BENDA, suaraUntuk, UBAH, teksUbah, santaikan, ukur, periksaGaya, kataBuku, laporan, BATAS, contohMutu, bedahContoh, tulisContoh, LARANG_TIRU };

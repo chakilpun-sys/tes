@@ -10,7 +10,7 @@
 const F = require('../mesin3d/film/susun'), B = require('./bidikan-keluarga'), J = require('./kejadian-keluarga'), GY = require('./gaya-keluarga'), { NADA_TOKOH, NADA_PENCERITA } = require('./nada-keluarga');
 const kt = (s) => String(s || '').trim().split(/\s+/).filter(Boolean), kecil = (s) => String(s || '').toLowerCase();
 const EKOR = 1.6, LAJU = 0.95; // rekaman sungguhan 0,95 x perkiraan (Kue Ibu 88,0 dtk dari 92,3; sandal 81,4 dari 86,2)
-const BATAS = { kalimat: [23, 36], kata: [135, 186], detik: [73, 89.5], kataPerKalimat: 13, kataTokoh: 9, ucapan: [3, 7], tempat: 4, potongan: 5.4, rata: [1.6, 3.3], statis: 9, barangSama: 2, barangSaja: 6, bagus: 4 };
+const BATAS = { kalimat: [19, 34], kata: [138, 186], detik: [70, 89.5], kataPerKalimat: 13, kataTokoh: 9, ucapan: [3, 7], tempat: 4, potongan: 5.4, rata: [1.6, 3.3], statis: 9, barangSama: 2, barangSaja: 6, bagus: 4 };
 const durasi = (kal, ekor = EKOR) => (F.waktuKira(kal.map((k) => ({ teks: k.teks, celah: k.celah }))).durasi + ekor) * LAJU;
 
 // ------------------------------------------------------------------ bahasa
@@ -60,7 +60,7 @@ const disebut = (t) => { const u = String(t).replace(/\b(dari|punya|buat|untuk|m
 function periksaTeks(kal, info = {}) {
   const M = [], add = (no, m) => M.push({ no, m }); if (!Array.isArray(kal) || kal.length < 12) return [{ no: -1, m: `naskah terpotong: hanya ${(kal || []).length} kalimat` }];
   const n = kal.length, kata = kt(kal.map((k) => k.teks).join(' ')).length, d = durasi(kal);
-  if (n < BATAS.kalimat[0] || n > BATAS.kalimat[1]) add(-1, `jumlah kalimat ${n}, seharusnya 28-33`);
+  if (n < BATAS.kalimat[0] || n > BATAS.kalimat[1]) add(-1, `jumlah kalimat ${n}, seharusnya 22-31`);
   if (d > BATAS.detik[1] || kata > BATAS.kata[1]) add(-1, `terlalu panjang: ${kata} kata, kira-kira ${d.toFixed(0)} detik (paling lama 89 detik, sekitar 170 kata). Buang ${Math.max(6, Math.round((d - 86) * 1.9))} kata`);
   else if (d < BATAS.detik[0] || kata < BATAS.kata[0]) add(-1, `terlalu pendek: ${kata} kata, kira-kira ${d.toFixed(0)} detik (paling sedikit 75 detik, sekitar 150 kata). Tambah ${Math.max(8, Math.round((78 - d) * 1.9))} kata`);
   const bicara = kal.filter((k) => k.siapa), tokoh = [...new Set(bicara.map((k) => k.siapa))];

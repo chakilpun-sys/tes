@@ -8,8 +8,8 @@
  * Naskah yang cacat, yang tidak lolos juri, atau yang gambarnya tidak cocok DIBATALKAN dengan pesan jelas, tidak pernah diloloskan. Petunjuk: BACA-PENULIS-KELUARGA.md
  */
 const fs = require('fs'), path = require('path');
-const B = require('./bidikan-keluarga'), P = require('./periksa-keluarga'), A = require('./rakit-keluarga'), K = require('./ide-keluarga'), J = require('./kejadian-keluarga'), GY = require('./gaya-keluarga'), JD = require('./judul-keluarga'), JR = require('./juri-keluarga'), { NADA_TOKOH, NADA_PENCERITA } = require('./nada-keluarga');
-const VERSI = 'keluarga-2.0', MAKS_PANGGILAN = 20, BATAS_MENIT = 35, AKAR = path.join(__dirname, '..');
+const B = require('./bidikan-keluarga'), P = require('./periksa-keluarga'), A = require('./rakit-keluarga'), K = require('./ide-keluarga'), J = require('./kejadian-keluarga'), GY = require('./gaya-keluarga'), JD = require('./judul-keluarga'), JR = require('./juri-keluarga'), AL = require('./alur-keluarga'), MR = require('./mirip-keluarga'), { NADA_TOKOH, NADA_PENCERITA } = require('./nada-keluarga');
+const VERSI = 'keluarga-2.1', MAKS_PANGGILAN = 20, BATAS_MENIT = 35, AKAR = path.join(__dirname, '..');
 const kt = (s) => String(s || '').trim().split(/\s+/).filter(Boolean), rapi = (s, n = 400) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n), baris = (d) => d.filter(Boolean).join('\n');
 
 // ------------------------------------------------------------------ dunia cerita
@@ -28,6 +28,8 @@ const ATURAN = `ATURAN KALIMAT (wajib):
 - Kebanyakan kalimat terdiri dari DUA pecahan: yang pertama kejadiannya, yang kedua 1-4 kata, nakal, dan jatuhnya di ujung. Jangan menulis laporan "Terus Bapak ke dapur mengambil gelas."
 - Pencerita punya pendapat, kebiasaan, dan keluhan sendiri. Dia mengomentari kelakuan orang dengan datar, bukan melaporkan.
 - Di antara tiga kalimat berurutan harus ada satu yang membalik (padahal, malah, ternyata, eh) atau menaikkan taruhan (sampai, tinggal, soalnya).
+- Tiap kalimat terjadi KARENA kalimat sebelumnya, atau membaliknya. Paling sedikit separuh kalimat pencerita menyebut sebab, akibat, atau kebalikannya (soalnya, makanya, jadi, padahal, tapi, malah, sampai, akhirnya, biar, katanya); yang cuma urutan (terus, habis itu) paling banyak seperlima. Tidak ada yang "tiba-tiba" atau kebetulan.
+- Tiap usaha dijawab akibatnya paling lambat tiga kalimat kemudian. Petunjuk disebut sambil lalu, tidak ditunjuk-tunjuk, dan bukan jawabannya. Kalimat terakhir menagih sesuatu dari paruh awal dengan keadaan yang berbeda.
 - Sambungan antar kalimat terdengar, tetapi kata sambung yang sama paling banyak DUA kali sepanjang cerita dan tidak pernah berturut-turut. Banyak kalimat langsung mulai dari kejadiannya.
 - Setiap pindah tempat atau waktu WAJIB diawali kata penghubung waktu atau sebab ("Malamnya, ...", "Jadi mereka cari di halaman").
 - Bahasa rumah: nggak, cuma, nyari, ngumpet, bikin, ngasih, nanya, kayak, bilang. DILARANG kata buku berawalan me- dan ber- kalau ada bentuk rumahnya (mencari, bertanya, membawa, berlari), juga merupakan, sehingga, tersebut, namun, ketika. Tanpa kata puitis dan kata gaul musiman.
@@ -43,7 +45,6 @@ Contoh: "karin umpetin permen", "ibu bapak beri uang", "bapak naik tangga", "huj
 - Kata kerja di kalimat harus sama dengan perbuatan di "lihat". Kalimat bilang hujan, "lihat" berisi hujan. Jangan menceritakan kejadian yang tidak ada di daftar.
 - Bukan "aku" terus: wajah pencerita 4 sampai 6 kalimat saja.`;
 
-const contohMutu = GY.contohMutu;
 
 // ------------------------------------------------------------------ perintah tiap tahap
 function dasar(ide, kr) {
@@ -62,24 +63,29 @@ TEMPAT yang boleh: ${ide.tempat && ide.tempat.length ? namaTempat([...new Set([.
 ${daftarBenda()}
 ${daftarKejadian()}
 ${ingatan.length ? `INGATAN KELUARGA (hal yang pernah terjadi di episode lain; boleh disebut SATU kali sekilas kalau pas, tidak wajib):\n${ingatan.map((x) => '- ' + x).join('\n')}\n` : ''}${ulang ? `Ini penulisan ULANG episode "${ulang}": jalan cerita, bukti, dan leluconnya harus berbeda dari yang biasa terpikir pertama kali.\n` : ''}${kritik ? `KRITIK JURI pada percobaan sebelumnya (jangan diulang): ${kritik}\n` : ''}
+${GY.bedahContoh()}
+POLA ALUR, pilih SATU yang paling cocok dengan ide ini (jangan selalu yang pertama): ${Object.entries(AL.POLA).map(([a, b]) => `${a} (${b})`).join('; ')}.
+
 SYARAT KERANGKA:
 - Enam sampai delapan langkah. Tiap langkah terjadi KARENA langkah sebelumnya (isi "karena"), dan tiap langkah bisa DILIHAT: isi "lihat" dengan siapa + perbuatan atau keadaan + benda dari daftar di atas.
 - "panggung": satu benda atau tempat yang keadaannya berubah terus sepanjang cerita, dan "berubah": 4 sampai 6 keadaannya berurutan (contoh: ember kosong, ember penuh, ember kedua, lantai penuh ember).
 - Masalahnya makin besar atau makin konyol. Ada tiga usaha atau tiga tersangka; yang ketiga paling tidak terduga. Tiap orang punya ALASAN konyol untuk kelakuannya (biar, soalnya, supaya).
-- "petunjuk": satu hal kecil yang terlihat di gambar pada sepertiga awal dan baru terasa artinya setelah kejutan; "petunjukLihat" = isian lihat-nya, harus dari daftar.
+- Tidak ada yang terjadi kebetulan atau tiba-tiba. Keadaan paling genting pun datang karena kelakuan orang di langkah sebelumnya.
+- "petunjuk": satu hal kecil yang terlihat di gambar pada paruh awal, tampak tidak ada hubungannya, dan baru terasa artinya setelah kejutan; petunjuk BUKAN jawabannya (jangan memperlihatkan barang atau pelaku yang nanti jadi jawaban); "petunjukLihat" = isian lihat-nya, harus dari daftar.
 - Kejutannya masuk akal dan adil: penonton bisa bilang "oh iya, pantas".
 - "sampingan": satu lelucon kecil di sepertiga awal (kebiasaan konyol seseorang, atau benda yang diperlakukan aneh).
 - "penutup": sesudah kejutan ada satu putaran lucu terakhir: lelucon sampingan tadi kembali dengan akibat yang lebih besar, atau kebiasaan konyol seseorang diulang oleh orang yang paling tidak pantas. "penutupLihat" = gambar terakhirnya: benda dari awal cerita dalam keadaan yang jauh berbeda. Bukan orang berjajar, bukan nasihat.
 - "usaha": apa yang dilakukan pencerita semampunya sebagai benda (berbunyi, tetap terbuka, jatuh, diam seribu bahasa) waktu dia tahu jawabannya.
 - "ucap": satu tokoh yang suaranya terdengar, pilih dari: ${B.SUARA.join(', ')}${ide.ucap ? ` (saran: ${ide.ucap})` : ''}.
-Jawab JSON: {"tokoh":"","pencerita":"","ucap":"","lain":["tokoh lain yang ikut"],"tempat":["maks 4"],"masalah":"1 kalimat","kenapaPenting":"kenapa ini masalah bagi mereka","panggung":"","berubah":["4-6 keadaan"],"petunjuk":"","petunjukLihat":"","sampingan":"","usaha":"","bukti":["3 benda yang kelihatan"],"langkah":[{"apa":"","karena":"","tempat":"","lihat":"","lucu":""}],"kejutan":"","penutup":"","penutupLihat":""}`;
+Jawab JSON: {"pola":"","tokoh":"","pencerita":"","ucap":"","lain":["tokoh lain yang ikut"],"tempat":["maks 4"],"masalah":"1 kalimat","kenapaPenting":"kenapa ini masalah bagi mereka","panggung":"","berubah":["4-6 keadaan"],"petunjuk":"","petunjukLihat":"","sampingan":"","usaha":"","bukti":["3 benda yang kelihatan"],"langkah":[{"apa":"","karena":"","tempat":"","lihat":"","lucu":""}],"kejutan":"","penutup":"","penutupLihat":""}`;
 }
-const BENTUK_KALIMAT = `Tiap kalimat berbentuk {"teks":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}:
+const BENTUK_KALIMAT = `Tiap kalimat berbentuk {"teks":"","peran":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}:
 - siapa: kosong untuk pencerita, atau nama tokoh yang berucap. Di "teks" jangan ada nama pembicara atau tanda kutip.
 - waktu: ${B.WAKTU.join(', ')} (larut = tengah malam, orang sudah tidur).
+- peran: tugas kalimat itu di alurnya, satu atau dua kata dari: ${Object.entries(AL.PERAN).map(([a, b]) => `${a} (${b})`).join('; ')}.
 - jeda: "lucu" sesudah kalimat jatuh (paling banyak 8 kali), "rapat" kalau langsung disambung, selain itu "biasa".`;
 const nadaUntuk = (u) => `- nada pencerita: ${NADA_PENCERITA.join(', ')}. nada ${u}: ${(NADA_TOKOH[u] || []).join(', ')}.`;
-const ringkasKerangka = (kr) => JSON.stringify({ masalah: kr.masalah, kenapaPenting: kr.kenapaPenting, panggung: kr.panggung, berubah: kr.berubah, petunjuk: kr.petunjuk, petunjukLihat: kr.petunjukLihat, sampingan: kr.sampingan, usahaPencerita: kr.usaha, bukti: kr.bukti, langkah: kr.langkah, kejutan: kr.kejutan, penutup: kr.penutup, penutupLihat: kr.penutupLihat });
+const ringkasKerangka = (kr) => JSON.stringify({ pola: kr.pola, masalah: kr.masalah, kenapaPenting: kr.kenapaPenting, panggung: kr.panggung, berubah: kr.berubah, petunjuk: kr.petunjuk, petunjukLihat: kr.petunjukLihat, sampingan: kr.sampingan, usahaPencerita: kr.usaha, bukti: kr.bukti, langkah: kr.langkah, kejutan: kr.kejutan, penutup: kr.penutup, penutupLihat: kr.penutupLihat });
 function mintaDraf(ide, kr, kritik) {
   return `Kamu penulis naskah komedi keluarga yang dikenal karena ceritanya gampang diikuti dan lucunya wajar.
 
@@ -97,15 +103,15 @@ ${ATURAN_LIHAT}
 ${daftarKejadian(kr.tempat)}
 ${daftarBenda()}
 
-${contohMutu()}
+${GY.contohMutu(ide)}
 ${kritik ? `\nKRITIK JURI pada percobaan sebelumnya (jangan diulang): ${kritik}\n` : ''}
-TUGAS: tulis DUA draf berbeda dari kerangka itu, masing-masing 25-31 kalimat dan 150-175 kata (75-88 detik). Draf B memakai urutan lelucon dan kalimat pembuka yang berbeda.
+TUGAS: tulis DUA draf berbeda dari kerangka itu, masing-masing 22-30 kalimat dan 150-175 kata (75-88 detik). Draf B memakai urutan lelucon dan kalimat pembuka yang berbeda.
 Yang berucap selain pencerita hanya: ${kr.ucap}. Tempat: ${kr.tempat.join(', ')}.
 ${BENTUK_KALIMAT}
 ${nadaUntuk(kr.ucap)}
 Jawab JSON: {"draf":[{"kalimat":[...]},{"kalimat":[...]}]}`;
 }
-const tulis = (kal) => kal.map((k, i) => `${i + 1}. [${k.siapa || 'pencerita'}, ${k.nada}, ${k.tempat} ${k.waktu}${k.jeda === 'lucu' ? ', jeda lucu' : ''}] ${k.teks}${k.lihat ? ` {lihat: ${k.lihat}}` : ''}`).join('\n');
+const tulis = (kal) => kal.map((k, i) => `${i + 1}. [${k.siapa || 'pencerita'}, ${k.nada}, ${k.tempat} ${k.waktu}${k.peran ? `, peran ${k.peran}` : ''}${k.jeda === 'lucu' ? ', jeda lucu' : ''}] ${k.teks}${k.lihat ? ` {lihat: ${k.lihat}}` : ''}`).join('\n');
 function mintaSunting(ide, kr, draf, masalah) {
   return `Kamu penyunting cerita komedi yang teliti. Kamu membaca sebagai penonton biasa yang mendengar SEKALI.
 
@@ -130,7 +136,7 @@ TUGAS:
 3. Tulis ulang setiap kalimat yang datar seperti laporan supaya terdengar suara penceritanya. Baca keras-keras: kalau orang rumah tidak bicara begitu, ganti.
 4. Pastikan akhir ceritanya terasa selesai dan penutupnya mengulang awal cerita dengan lucu dan KELIHATAN.
 5. Beri TIGA usulan judul dan TIGA usulan tulisan sampul: masalahnya yang ditulis, bukan jawabannya. Jangan menyebut benda, tempat, atau pelaku dari kejutan, jangan memakai kata "ternyata".
-Hasil akhir 25-31 kalimat, 150-175 kata.
+Hasil akhir 22-30 kalimat, 150-175 kata.
 ${BENTUK_KALIMAT}
 ${nadaUntuk(kr.ucap)}
 Jawab JSON: {"kalimat":[...],"judul":["4-8 kata","",""],"judulSampul":["2 baris dipisah \\n, tiap baris maks 18 huruf","",""],"caption":"1 kalimat pertanyaan yang memancing komentar penonton","tagar":["5 kata tanpa #"],"aman":true,"ragu":"bagian yang masih kurang, boleh kosong"}`;
@@ -157,7 +163,7 @@ ${daftarKejadian(kr.tempat)}
 ${daftarBenda()}
 ${nadaUntuk(kr.ucap)}
 Untuk memanjangkan atau memendekkan: sisipkan atau hapus kalimat yang tidak merusak sebab-akibat. Kalimat pengganti harus tetap nyambung dengan kalimat sebelum dan sesudahnya.
-Jawab JSON: {"ganti":[{"no":3,"teks":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}],"hapus":[nomor],"sisip":[{"sesudah":7,"teks":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}]}`;
+Jawab JSON: {"ganti":[{"no":3,"teks":"","peran":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}],"hapus":[nomor],"sisip":[{"sesudah":7,"teks":"","peran":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}]}`;
 }
 const PANDUAN_GAMBAR = (kr) => `BIDIKAN SIAP PAKAI (posisi orang dan kamera sudah diatur, kamu hanya memilih):
 ${B.daftarUntukPenulis(kr.tempat, kr.pencerita)}
@@ -223,7 +229,7 @@ function bakuKerangka(j, ide) {
   const langkah = [].concat(j.langkah || []).filter((x) => x && (x.apa || typeof x === 'string')).map((x) => (typeof x === 'string' ? { apa: rapi(x) } : { apa: rapi(x.apa), karena: rapi(x.karena), tempat: rapi(x.tempat, 30), lihat: rapi(x.lihat, 60), lucu: rapi(x.lucu) })).slice(0, 9);
   let tempat = T(ide.tempat && ide.tempat.length ? [...ide.tempat, ...T(j.tempat)] : j.tempat).slice(0, 4); const r = B.rumahPencerita(pencerita); if (!tempat.some((t) => r.includes(t))) tempat = [r[0], ...tempat].slice(0, 4);
   const ucap = [kecil(j.ucap), ide.ucap, tokoh, 'ibu'].find((x) => B.SUARA.includes(x)); if (langkah.length < 4 || !rapi(j.kejutan || ide.kejutan)) return null; const p = (x, n) => rapi(x, n);
-  return { tokoh, pencerita, ucap, lain: [...new Set([...(ide.lain || []), ...[].concat(j.lain || []).map(kecil)])].filter((t) => WATAK[t] && t !== tokoh).slice(0, 5), tempat, masalah: rapi(j.masalah || ide.masalah), kenapaPenting: rapi(j.kenapaPenting), panggung: p(j.panggung, 120), berubah: [].concat(j.berubah || []).map((x) => p(x, 80)).slice(0, 7), petunjuk: rapi(j.petunjuk), petunjukLihat: p(j.petunjukLihat, 60), sampingan: rapi(j.sampingan), usaha: rapi(j.usaha), bukti: [].concat(j.bukti || []).map((x) => rapi(x, 80)).slice(0, 5), langkah, kejutan: rapi(j.kejutan || ide.kejutan), penutup: rapi(j.penutup), penutupLihat: p(j.penutupLihat, 60) };
+  return { pola: AL.POLA[kecil(j.pola)] ? kecil(j.pola) : '', tokoh, pencerita, ucap, lain: [...new Set([...(ide.lain || []), ...[].concat(j.lain || []).map(kecil)])].filter((t) => WATAK[t] && t !== tokoh).slice(0, 5), tempat, masalah: rapi(j.masalah || ide.masalah), kenapaPenting: rapi(j.kenapaPenting), panggung: p(j.panggung, 120), berubah: [].concat(j.berubah || []).map((x) => p(x, 80)).slice(0, 7), petunjuk: rapi(j.petunjuk), petunjukLihat: p(j.petunjukLihat, 60), sampingan: rapi(j.sampingan), usaha: rapi(j.usaha), bukti: [].concat(j.bukti || []).map((x) => rapi(x, 80)).slice(0, 5), langkah, kejutan: rapi(j.kejutan || ide.kejutan), penutup: rapi(j.penutup), penutupLihat: p(j.penutupLihat, 60) };
 }
 const PENCERITA_LAIN = /^(pencerita|narator|narrator|aku|null|-|kosong|)$/;
 /** kalimat mentah -> { teks, siapa, nada, tempat, waktu, jeda }; yang bisa dibetulkan tanpa AI dibetulkan di sini */
@@ -233,7 +239,7 @@ function bakuKalimat(L, kr) {
     const k = typeof x === 'string' ? { teks: x } : x || {}, teks = P.rapikanTeks(k.teks); if (!teks || kt(teks).length < 1) continue; let s = String(k.siapa || '').toLowerCase().trim(); if (PENCERITA_LAIN.test(s) || s === kr.pencerita) s = '';
     const tp = String(k.tempat || '').toLowerCase().split(/[ (]/)[0]; if (B.TEMPAT[tp]) t = tp; const wk = String(k.waktu || '').toLowerCase(); if (B.WAKTU.includes(wk)) w = wk;
     const N = s ? NADA_TOKOH[s] || [] : NADA_PENCERITA, nd = String(k.nada || '').toLowerCase().trim(), nada = N.includes(nd) ? nd : N.find((n) => n.endsWith('_' + nd)) || (s ? N[0] || nd : 'cerita'); let jeda = ['rapat', 'biasa', 'lucu'].includes(k.jeda) ? k.jeda : 'biasa'; if (jeda === 'lucu' && ++lucu > 10) jeda = 'biasa';
-    const dasarnya = { siapa: s, nada, tempat: t, waktu: w, lihat: rapi(k.lihat, 60) };
+    const dasarnya = { peran: AL.bakuPeran(k.peran), siapa: s, nada, tempat: t, waktu: w, lihat: rapi(k.lihat, 60) };
     // terlalu panjang tetapi terdiri dari beberapa kalimat: pecah di titiknya
     const bag = kt(teks).length > P.BATAS.kataPerKalimat ? teks.split(/(?<=[.?!])\s+/) : [teks]; bag.forEach((b, i) => out.push({ teks: P.rapikanTeks(b), ...dasarnya, jeda: i < bag.length - 1 ? 'rapat' : jeda }));
   }
@@ -242,7 +248,7 @@ function bakuKalimat(L, kr) {
 function terapkanPerbaikan(kal, j, kr) {
   if (!j || typeof j !== 'object') return kal; const L = kal.map((k) => ({ ...k, sisip: [] })), satu = (x, d) => bakuKalimat([{ ...d, ...Object.fromEntries(Object.entries(x).filter(([, v]) => v !== '' && v != null)), siapa: x.siapa === undefined ? d.siapa : x.siapa }], kr);
   for (const x of [].concat(j.ganti || j.perbaikan || [])) { const i = Number(x && x.no) - 1; if (!L[i] || !rapi(x.teks)) continue; const b = satu(x, kal[i]); if (b.length) { const { sisip } = L[i]; L[i] = { ...b[0], sisip }; sisip.push(...b.slice(1)); } }
-  for (const x of [].concat(j.sisip || [])) { const i = Number(x && x.sesudah) - 1; if (L[i] && rapi(x.teks)) L[i].sisip.push(...satu(x, { ...kal[i], siapa: '', nada: 'cerita', jeda: 'biasa' })); }
+  for (const x of [].concat(j.sisip || [])) { const i = Number(x && x.sesudah) - 1; if (L[i] && rapi(x.teks)) L[i].sisip.push(...satu(x, { ...kal[i], siapa: '', peran: 'akibat', nada: 'cerita', jeda: 'biasa' })); }
   const buang = new Set([].concat(j.hapus || []).map((n) => Number(n) - 1).filter((n) => n > 0)); if (buang.size > 8) buang.clear();
   return L.flatMap(({ sisip, ...k }, i) => (buang.has(i) ? [] : [k]).concat(sisip));
 }
@@ -250,12 +256,23 @@ function terapkanPerbaikan(kal, j, kr) {
 function bakuJudul(j, ide, prof, kr = {}) { return JD.pilih(j, { wajib: prof.tagarWajib || 'pojokbersuara', tokoh: kr.tokoh || ide.tokoh, musim: ide.musim, masalah: `${ide.masalah || ''} ${kr.masalah || ''}`, kejutan: `${ide.kejutan || ''} ${kr.kejutan || ''}`, petunjuk: kr.petunjuk || '', judulIde: K.judulIde(ide), terlarang: P.isiTerlarang }); }
 const bakuGambar = (j, n) => { const G = Array.from({ length: n }, () => []); [].concat((j && (j.gambar || j.kalimat)) || (Array.isArray(j) ? j : [])).forEach((x, i) => { if (!x || typeof x !== 'object') return; const no = Number(x.no) >= 1 ? Number(x.no) - 1 : i, p = [].concat(x.p || x.potongan || (x.bidikan ? [x] : [])).filter((q) => q && q.bidikan); if (G[no] && p.length) G[no] = p; }); return G; };
 
+// ------------------------------------------------------------------ pemeriksa teks gabungan
+/** bahasa dan gambar (periksa-keluarga), alur (alur-keluarga), dan jiplakan (mirip-keluarga) */
+function periksaNaskah(kal, info = {}) {
+  const M = [...P.periksaTeks(kal, info), ...AL.periksaAlur(kal), ...MR.periksaMirip(kal, { pustaka: info.pustaka })], tanpa = kal.filter((k) => !k.peran).length; if (tanpa > kal.length * 0.3) M.push({ no: -1, m: `${tanpa} kalimat belum diisi "peran"-nya (${Object.keys(AL.PERAN).join(', ')})`, jenis: 'alur', berat: 3 }); return M;
+}
+/** masalah alur yang ringan (berat di bawah 2) ikut diperbaiki, tetapi tidak menahan naskahnya: penilaiannya diserahkan ke juri */
+const menahan = (M) => M.filter((m) => m.jenis !== 'alur' || m.berat >= 2);
+
 // ------------------------------------------------------------------ urutan kerja
 /**
  * topik = { judul, ringkas, ideId, ...isi ide dari pilihIde }; setelan.ideDipakai = daftar id yang sudah jadi video.
- * alat (untuk uji): { buat(prompt, opsi), render: false | fungsi(naskah, log), mata: false | fungsi(naskah, kal, info), cache: folder, jobId, tayang, patokan, giliran }
+ * alat (untuk uji): { buat(prompt, opsi), render: false | fungsi(naskah, log), mata: false | fungsi(naskah, kal, info), cache: folder, jobId, tayang, patokan, kalibrasi, giliran, catat }
  */
+/** catatan Actions terbuka untuk umum: begitu naskahnya disimpan di repo privat, kutipan kalimatnya ditutup di layar */
+const tutupKutipan = (m) => (process.env.GUDANG_TOKEN ? String(m).replace(/"[^"\n]{10,}"/g, '"…"') : String(m));
 async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, alat = {}) {
+  const layar = log; log = (m) => { if (alat.catat) alat.catat(m); layar(tutupKutipan(m)); };
   const buat = alat.buat || require('./gemini').buatTeks, dipakai = [].concat(setelan.ideDipakai || []).map(String), jobId = String(alat.jobId || process.env.JOB_ID || '').replace(/[^\w-]/g, '_'), dir = alat.cache || path.join(AKAR, '.cache'), fC = jobId ? path.join(dir, `keluarga-${jobId}.json`) : '';
   let C = {}; if (fC) try { C = JSON.parse(fs.readFileSync(fC, 'utf8')); } catch { C = {}; } const simpan = () => { if (!fC) return; try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(fC, JSON.stringify(C)); } catch (e) { log('hasil sementara tidak tersimpan: ' + e.message); } };
   const ide = bacaIde(topik, dipakai); if (C.versi !== VERSI || C.ideId !== ide.id) C = { versi: VERSI, ideId: ide.id }; else log(`melanjutkan hasil sementara (${['kerangka', 'draf', 'sunting', 'juri', 'gambar', 'mata'].filter((x) => C[x]).join(', ') || 'kosong'})`);
@@ -268,39 +285,40 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
   const mintaSah = async (nama, prompt, opsi, olah) => { for (let c = 0; c < 2; c++) { const h = olah(await minta(nama, prompt, c ? { ...opsi, suhu: Math.max(0.3, (opsi.suhu || 0.8) - 0.3) } : opsi)); if (h) return h; log(`jawaban tahap ${nama} rusak atau terpotong, ${c ? 'berhenti' : 'diminta sekali lagi'}`); } throw batal(`jawaban AI untuk tahap ${nama} rusak dua kali. Coba lagi nanti.`); };
   const ulang = (nama) => { for (const x of nama) delete C[x]; };
 
-  let kr, info, kal;
+  let kr, info, kal; if (!alat.patokan && !alat.kalibrasi && !JR.kalibrasiBerlaku()) throw batal('juri belum lulus kalibrasi, atau perintah dan patokannya sudah berubah sejak kalibrasi terakhir. Jalankan uji naskah dengan setelan {"profil":"3d","kalibrasiJuri":true}, lalu simpan hasilnya di gudang sebagai contoh/kalibrasi-juri.json');
   for (;;) {
     // 1. kerangka: tiap langkahnya harus bisa digambar
     if (!C.kerangka) { log(`menyusun kerangka cerita: ${K.judulIde(ide)}…`); C.kerangka = await mintaSah('kerangka', mintaKerangka(ide, K.ingatan(dipakai, ide), topik.ulangDari || setelan.ulangDari, C.kritik), { suhu: 0.95 }, (j) => { const x = bakuKerangka(j, ide); if (x && x.langkah.filter((l) => !J.bacaLihat(l.lihat).kosong).length < 4) { log('langkah kerangkanya belum bisa digambar'); return null; } return x; }); simpan(); }
+    if (!C.kerangkaCek) { const mk = AL.periksaKerangka(C.kerangka); C.kerangkaCek = 1; if (mk.length) { log(`kerangka diperbaiki: ${mk.join('; ').slice(0, 200)}`); const x = bakuKerangka(await minta('kerangka', mintaKerangka(ide, K.ingatan(dipakai, ide), topik.ulangDari || setelan.ulangDari, [C.kritik, ...mk].filter(Boolean).join('. ')), { suhu: 0.9 }), ide); if (x && AL.periksaKerangka(x).length < mk.length && x.langkah.filter((l) => !J.bacaLihat(l.lihat).kosong).length >= 4) C.kerangka = x; AL.periksaKerangka(C.kerangka).forEach((m) => catat(`kerangka: ${m}`)); } simpan(); }
     kr = C.kerangka; info = { pencerita: kr.pencerita, ucap: kr.ucap, tokoh: kr.tokoh, luar: kr.tempat.filter((t) => B.TEMPAT[t].rumah).length * 2 <= kr.tempat.length, perluLihat: true };
 
     // 2. dua draf, 3. penyunting, lalu perbaikan terarah dari pemeriksa kode
     if (!C.sunting) {
       if (!C.draf) { log(`menulis dua draf (pencerita ${P.NAMA_BENDA[kr.pencerita]}, yang berucap ${kr.ucap})…`); C.draf = await mintaSah('draf', mintaDraf(ide, kr, C.kritik), { suhu: 1.0 }, (j) => { const d = [].concat((j && j.draf) || (j && j.kalimat ? [j] : [])).map((x) => bakuKalimat(x && (x.kalimat || x), kr)).filter((x) => x.length >= 14).slice(0, 2); return d.length ? d : null; }); simpan(); }
-      const M0 = C.draf.map((d) => P.periksaTeks(d, info)); log(`menyunting (${C.draf.map((d, i) => `draf ${'AB'[i]}: ${d.length} kalimat, ${M0[i].length} temuan`).join('; ')})…`);
+      const M0 = C.draf.map((d) => periksaNaskah(d, info)); log(`menyunting (${C.draf.map((d, i) => `draf ${'AB'[i]}: ${d.length} kalimat, ${M0[i].length} temuan`).join('; ')})…`);
       C.sunting = await mintaSah('sunting', mintaSunting(ide, kr, C.draf, M0), { suhu: 0.6 }, (j) => { const x = bakuKalimat(j && j.kalimat, kr); const daftar = (v, n) => [].concat(v || []).map((t) => String(t || '').slice(0, n)).filter(Boolean).slice(0, 4); return x.length >= 14 ? { kal: x, judul: daftar(j.judul, 90), judulSampul: daftar(j.judulSampul, 60), caption: rapi(j.caption, 200), tagar: daftar(j.tagar, 30).concat([].concat(j.tagar || []).slice(4, 8).map(String)), aman: j.aman !== false, ragu: rapi(j.ragu, 300) } : null; });
       if (!C.sunting.aman) { const r = C.sunting.ragu; ulang(['sunting', 'draf']); throw batal(`penyunting menilai isinya tidak aman${r ? ` (${r})` : ''}.`); }
       simpan();
     }
-    kal = C.sunting.kal; let M = P.periksaTeks(kal, info);
-    const betulkan = async (M0, maks, sebab) => { for (let z = 0; M0.length && z < maks; z++) {
-      log(`memperbaiki teks (${sebab}): ${ringkas(M0, 160)}`); const j = await minta('perbaikan', mintaPerbaiki(ide, kr, kal, M0.slice(0, 16)), { suhu: 0.5, maks: 8192 }), baru = terapkanPerbaikan(kal, j, kr), M2 = P.periksaTeks(baru, info);
+    kal = C.sunting.kal; let M = periksaNaskah(kal, info);
+    const betulkan = async (M0, maks, sebab) => { for (let z = 0; (sebab === 'juri' ? M0 : menahan(M0)).length && z < maks; z++) {
+      log(`memperbaiki teks (${sebab}): ${ringkas(M0, 160)}`); const j = await minta('perbaikan', mintaPerbaiki(ide, kr, kal, M0.slice(0, 16)), { suhu: 0.5, maks: 8192 }), baru = terapkanPerbaikan(kal, j, kr), M2 = periksaNaskah(baru, info);
       if (sebab === 'juri' ? bobot(M2) <= Math.max(2, bobot(M)) && JSON.stringify(baru) !== JSON.stringify(kal) : bobot(M2) < bobot(M)) { kal = baru; M = M2; C.sunting.kal = kal; simpan(); } else catat(`perbaikan teks (${sebab}) tidak lebih baik, diabaikan`); M0 = M; if (sebab === 'juri') return; } };
-    await betulkan(M, 2, 'pemeriksa');
+    await betulkan(M, 2, 'pemeriksa'); M.filter((m) => !menahan([m]).length).forEach((m) => catat(`alur (ringan), ${m.no >= 0 ? `kalimat ${m.no + 1}: ` : ''}${m.m}`)); M = menahan(M);
     if (M.length) { const s = ringkas(M, 400); if (C.tulisUlang) { ulang(['sunting', 'draf', 'juri', 'gambar', 'tulisUlang', 'kritik']); throw batal(`masih cacat sesudah ditulis ulang: ${s}`); } log(`draf ini tidak bisa dirapikan, ditulis ulang: ${ringkas(M, 160)}`); C.tulisUlang = 1; C.kritik = s; ulang(['sunting', 'draf', 'juri']); simpan(); continue; }
 
     // 4. juri: membandingkan dengan patokan bagus dan buruk tanpa diberi tahu; jawaban yang tidak bisa membedakan patokannya dibuang
     let H = C.juri; if (!H) { H = await nilaiJuri(kal); C.juri = H; simpan(); }
-    if (!H.lolos) { log(`juri: ${H.nilai} (batas ${JR.LULUS.nilai})${H.kurang.length ? ', kurang di ' + H.kurang.join(', ') : ''}; kalimat terlemah diperbaiki`); const lama = kal; await betulkan(H.lemah.slice(0, 10), 1, 'juri'); if (M.length) await betulkan(M, 1, 'pemeriksa'); if (kal !== lama && !M.length) { const H2 = await nilaiJuri(kal); if (H2.nilai >= H.nilai) H = C.juri = H2; else { kal = C.sunting.kal = lama; M = []; } simpan(); } else if (M.length) { kal = C.sunting.kal = lama; M = []; } }
-    if (H.lolos) { log(`juri: ${H.nilai}, lolos (patokan bagus ${H.mentah.baik}, naskah ini ${H.mentah.baru}, patokan buruk ${H.mentah.buruk})`); break; }
-    const kritik = `${H.kurang.length ? 'lemah di ' + H.kurang.map((a) => `${a} (${JR.ASPEK[a]})`).join('; ') + '. ' : ''}${H.lemah.slice(0, 5).map((x) => x.m.replace(/^kata juri: /, '')).join(' ')}`.slice(0, 700);
-    if (C.tulisUlang) { ulang(['kerangka', 'sunting', 'draf', 'juri', 'gambar', 'tulisUlang', 'kritik']); throw batal(`dua kali ditulis dan juri masih memberi ${H.nilai} dari 10 (batas ${JR.LULUS.nilai}): ${kritik.slice(0, 300)}`); }
-    log(`juri memberi ${H.nilai}: ditulis ulang dari ${H.kurang.some((a) => ['sebab', 'kejutan', 'akhir'].includes(a)) ? 'kerangka' : 'draf'}`); C.tulisUlang = 1; C.kritik = kritik; ulang(['sunting', 'draf', 'juri', ...(H.kurang.some((a) => ['sebab', 'kejutan', 'akhir'].includes(a)) ? ['kerangka'] : [])]); simpan();
+    if (!H.lolos) { log(`juri: ${H.nilai} (batas ${JR.LULUS.nilai})${H.kurang.length ? ', kurang di ' + H.kurang.join(', ') : ''}${H.gugur.length ? `, ${H.gugur.join('; ')}` : ''}; kalimat terlemah diperbaiki`); const lama = kal; await betulkan([...H.gugur.map((m) => ({ no: -1, m: `kata juri: ${m}`, jenis: 'juri' })), ...H.lemah.slice(0, 10)], 1, 'juri'); if (menahan(M).length) await betulkan(M, 1, 'pemeriksa'); M = menahan(M); if (kal !== lama && !M.length) { const H2 = await nilaiJuri(kal); if (H2.lolos || (H2.nilai >= H.nilai && H2.gugur.length <= H.gugur.length)) H = C.juri = H2; else { kal = C.sunting.kal = lama; M = []; } simpan(); } else if (M.length) { kal = C.sunting.kal = lama; M = []; } }
+    if (H.lolos) { log(`juri: ${H.nilai}, lolos (episode bagus ${H.mentah.baik}, naskah ini ${H.mentah.baru}, dirusak ${H.mentah.rusak}, buruk ${H.mentah.buruk})`); break; }
+    const kerangkaSalah = H.gugur.length > 0 || H.kurang.some((a) => ['sebab', 'kejutan', 'akhir', 'tokoh'].includes(a)), kritik = `${H.gugur.length ? H.gugur.join('; ') + '. ' : ''}${H.kurang.length ? 'lemah di ' + H.kurang.map((a) => `${a} (${JR.ASPEK[a]})`).join('; ') + '. ' : ''}${H.lemah.slice(0, 5).map((x) => x.m.replace(/^kata juri: /, '')).join(' ')}`.slice(0, 700);
+    if (C.tulisUlang) { ulang(['kerangka', 'kerangkaCek', 'sunting', 'draf', 'juri', 'gambar', 'tulisUlang', 'kritik']); throw batal(`dua kali ditulis dan juri masih memberi ${H.nilai} dari 10 (batas ${JR.LULUS.nilai}): ${kritik.slice(0, 300)}`); }
+    log(`juri memberi ${H.nilai}: ditulis ulang dari ${kerangkaSalah ? 'kerangka' : 'draf'}`); C.tulisUlang = 1; C.kritik = kritik; ulang(['sunting', 'draf', 'juri', ...(kerangkaSalah ? ['kerangka', 'kerangkaCek'] : [])]); simpan();
   }
   /** juri yang jawabannya tidak sah (nilai seragam, tanpa kutipan) diulang dengan urutan naskah lain, paling banyak tiga kali */
   async function nilaiJuri(kalimat) {
-    const g0 = Number.isFinite(alat.giliran) ? alat.giliran : Math.floor(Date.now() / 1000), pt = alat.patokan || JR.patokan(g0); if (!pt) throw batal('patokan juri tidak terbaca dari gudang (contoh/film-telinga.json)'); let sebab = '';
-    for (let c = 0; c < 3; c++) { const urut = JR.URUT[(g0 + c) % JR.URUT.length], naskah = { pencerita: P.NAMA_BENDA[kr.pencerita], kalimat }, h = JR.bacaJuri(await minta('juri', JR.mintaJuri(naskah, pt, urut), { suhu: 0.2 + c * 0.2, maks: 8192 }), naskah, urut); if (h.sah) return h; sebab = h.sebab; catat(`penilaian juri dibuang: ${sebab}`); log(`penilaian juri dibuang: ${sebab}`); }
+    const g0 = Number.isFinite(alat.giliran) ? alat.giliran : Math.floor(Date.now() / 1000), ambil = (g) => alat.patokan || JR.patokan(g); if (!ambil(g0)) throw batal('patokan juri tidak terbaca dari gudang (contoh/patokan-juri.json)'); let sebab = '';
+    for (let c = 0; c < 3; c++) { const pt = ambil(g0 + c * 5), urut = JR.urutan(g0 + c), naskah = { pencerita: P.NAMA_BENDA[kr.pencerita], kalimat }, h = JR.bacaJuri(await minta('juri', JR.mintaJuri(naskah, pt, urut), { suhu: 0.2 + c * 0.2, maks: 16384 }), naskah, urut, pt); if (h.sah) return h; sebab = h.sebab; catat(`penilaian juri dibuang: ${sebab}`); log(`penilaian juri dibuang: ${sebab}`); }
     throw batal(`juri tiga kali tidak bisa dipercaya (${sebab}). Naskahnya tersimpan, coba lagi nanti.`);
   }
 
@@ -327,7 +345,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
     C.mata = h ? { beda: h.beda.length, dilihat: h.dilihat } : { dilewati: 1 }; simpan();
   }
   catat(`${panggilan} panggilan AI`); [...r.catatan, ...catatan].slice(-50).forEach((x) => log('  · ' + x));
-  const nilai = { ...C.juri.aspek, sebabAkibat: C.juri.aspek.sebab, aman: true, juri: C.juri.nilai, patokan: C.juri.mentah }; /* sebabAkibat, lucu, kejutan, aman dibaca kartu nilai */ return { naskah: r.naskah, catatan: [...r.catatan, ...catatan], kerangka: kr, nilai, mata: C.mata, model, panggilan, versiPrompt: VERSI, sensitif: false, profil: prof.nama, topik: { judul: r.naskah.judul, ideId: ide.id } };
+  const nilai = { ...C.juri.aspek, sebabAkibat: C.juri.aspek.sebab, aman: true, juri: C.juri.nilai, alur: C.juri.alur.nilai, alurKode: AL.nilaiAlur(kal), patokan: C.juri.mentah }; /* sebabAkibat, lucu, kejutan, aman dibaca kartu nilai */ return { naskah: r.naskah, catatan: [...r.catatan, ...catatan], kerangka: kr, nilai, mata: C.mata, model, panggilan, versiPrompt: VERSI, sensitif: false, profil: prof.nama, topik: { judul: r.naskah.judul, ideId: ide.id } };
 }
 /** paling banyak lima putaran: geser sedikit, dibalik kiri-kanan, lalu bidikannya diganti dan dilarang di kalimat itu. Tidak pernah meloloskan yang masih tembus. */
 async function periksaMesin(bahan, r, log, render) {
@@ -363,4 +381,4 @@ async function siapkanIde(prof, setelan = {}, log = console.log, alat = {}) {
 
 const adaId = (id) => K.IDE.concat(K.LAMA).some((x) => x.id === id);
 
-module.exports = { buatNaskahKeluarga, pilihTopik, siapkanIde, adaId, bacaIde, periksaMesin, bakuKerangka, bakuKalimat, bakuGambar, bakuJudul, terapkanPerbaikan, mintaKerangka, mintaDraf, mintaSunting, mintaPerbaiki, mintaGambar, mintaPerbaikiGambar, contohMutu, VERSI, MAKS_PANGGILAN, BATAS_MENIT, WATAK };
+module.exports = { buatNaskahKeluarga, pilihTopik, siapkanIde, adaId, bacaIde, periksaMesin, bakuKerangka, bakuKalimat, bakuGambar, bakuJudul, terapkanPerbaikan, mintaKerangka, mintaDraf, mintaSunting, mintaPerbaiki, mintaGambar, mintaPerbaikiGambar, periksaNaskah, tutupKutipan, VERSI, MAKS_PANGGILAN, BATAS_MENIT, WATAK };
