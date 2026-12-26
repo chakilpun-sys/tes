@@ -6,7 +6,7 @@
  *   2. contoh baik (jubah di sofa, berjalan, berlari, berjinjit, muka di atas subtitle) : tidak boleh ada catatan apa pun
  *   3. semua tempat duduk/rebah/bersila/berdiri yang disediakan tiap tempat, untuk semua tokoh : tidak boleh ada yang salah tuduh. Tempat baru ikut teruji sendiri.
  */
-const fs = require('fs'), path = require('path'), { buka } = require('../render3d'), P = require('./periksa-perabot');
+const fs = require('fs'), path = require('path'), { buka } = require('../render3d'), P = require('./periksa-perabot'), { foto, PUSAT_FOTO } = require('./foto');
 const KAM = { dari: [0, 1.4, 3.6], lihat: [0, 0.8, -0.5], fov: 40 }, S = (siapa, di, o = {}) => ({ siapa, di, emosi: 'netral', ...o });
 /** [nama, potongan, harus: { jenis, siapa?, benda? }] */
 const BURUK = [
@@ -39,6 +39,7 @@ const BURUK = [
   ['kamera anak: jongkok dari samping belakang', { tempat: 'kamar', kam: { dari: [0.4, 0.8, 2.2], lihat: [0, 0.3, 0.3], fov: 34 }, lakon: [S('karin', [0, 0.4], { gerak: 'jongkok', hadap: 170 })] }, { jenis: 'aturan-anak', siapa: 'karin' }],
   ['kamera anak: duduk dari bawah lutut', { tempat: 'kamar', kam: { dari: [0.5, 0.25, -0.5], lihat: [-1.1, 0.5, -0.6], fov: 40 }, lakon: [S('karin', [-1.18, -0.6], { gerak: 'duduk', hadap: 90 })] }, { jenis: 'aturan-anak', siapa: 'karin' }],
   ['kamera anak: adik (celana) dari bawah kaki', { tempat: 'kamar', kam: { dari: [0, 0.08, 1.5], lihat: [0, 0.6, 0.3], fov: 50 }, lakon: [S('adik', [0, 0.4])] }, { jenis: 'aturan-anak', siapa: 'adik' }],
+  ['kalimat menyebut Kakek, gambarnya cuma Nenek', { tempat: 'kamar', sebut: 'Terus Kakek menunduk paling lama.', kam: { dari: [-0.5, 1.25, 2.4], lihat: [-0.5, 0.95, 0.4], fov: 26 }, lakon: [S('nenek', [-0.5, 0.4], { lihat: 'kakek' }), S('kakek', [1.2, 0.4])] }, { jenis: 'sebut', siapa: 'kakek' }],
   // yang hanya menjadi peringatan
   ['jubah menembus alas kursi kelas', { tempat: 'kelas', kam: { dari: [1.1, 1.1, 2.1], lihat: [0.05, 0.6, 0.55], fov: 34 }, lakon: [S('adik', [0.05, 0.55], { hadap: 180, gerak: 'duduk', tinggi: 0.36 })] }, { ringan: true, jenis: 'kain', siapa: 'adik' }],
   ['jubah masuk ke pintu kulkas', { tempat: 'dapur', kam: { dari: [0.2, 1, 1.4], lihat: [0.7, 0.6, -0.8], fov: 38 }, lakon: [S('adik', [0.95, -0.8])] }, { ringan: true, jenis: 'kain', siapa: 'adik', benda: /kulkas/ }],
@@ -48,6 +49,9 @@ const BURUK = [
 ];
 /** yang wajar dan tidak boleh diperingatkan */
 const BAIK = [
+  ['yang disebut kalimat kelihatan; nama pemilik barang tidak dihitung', { tempat: 'kamar', sebut: 'Kakek menunduk. Kancing Bapak copot.', kam: { dari: [0, 1.25, 3.2], lihat: [0, 0.9, 0.4], fov: 34 }, lakon: [S('kakek', [0, 0.4])] }],
+  /* foto keluarga siap pakai: tujuh orang, tiap tempat, berbaju biasa sambil minta maaf dan berbaju Lebaran */
+  ...Object.keys(PUSAT_FOTO).flatMap((t) => [['foto maaf ' + t, foto({ tempat: t, foto: { gerak: 'maaf' } })], ['foto lebaran ' + t, foto({ tempat: t, foto: 1, keadaan: ['lebaran'] })]]),
   ['jubah di sofa', { tempat: 'ruangtamu', kam: { dari: [1.4, 1.2, 0.9], lihat: [-0.4, 0.6, -1.2], fov: 34 }, lakon: [S('adik', [-0.13, -1.2], { gerak: 'duduk', tinggi: 0.42 })] }],
   ['adik berjalan', { tempat: 'kamar', kam: { dari: [1.4, 1.2, 2.9], lihat: [0, 0.5, 0.3], fov: 34 }, lakon: [{ siapa: 'adik', dari: [-0.4, 0.4], ke: [0.4, 0.4], jalan: [0, 2], hadap: 90, emosi: 'netral' }] }],
   ['karin berlari', { tempat: 'kamar', kam: { dari: [1.4, 1.2, 2.9], lihat: [0, 0.6, 0.3], fov: 38 }, lakon: [{ siapa: 'karin', dari: [-0.7, 0.4], ke: [0.7, 0.4], jalan: [0, 2], gerak: 'lari', hadap: 90, emosi: 'senang' }] }],
@@ -57,8 +61,21 @@ const BAIK = [
   ['brokoli di bak tanam lebar', { tempat: 'halaman', kam: { dari: [0.3, 1.1, 3.9], lihat: [0.5, 0.58, 1], fov: 36 }, lakon: [], letak: [{ nama: 'bak_tanam', di: [1.12, 1], lebar: 1.5 }, { nama: 'brokoli_rimbun', di: [1.12, 1], y: 0.185, besar: 4.9 }] }],
   ['brokoli di bak tanam sesudah ganti ukuran', { tempat: 'halaman', kam: { dari: [0.3, 1.1, 3.9], lihat: [-0.3, 0.58, 1], fov: 36 }, lakon: [], letak: [{ nama: 'bak_tanam', di: [-0.3, 1], lebar: 0.72 }, { nama: 'brokoli_rimbun', di: [-0.3, 1], y: 0.185, besar: 4.9 }] }]
 ];
+/** ganti kerudung, peci, atau baju di tengah adegan (tembus-sebut.js, tanpa gambar): [nama, potongan, kalimat, harapan "gagal" | "peringatan" | ""] */
+const { momen } = require('./momen'), IB = (o) => ({ siapa: 'ibu', ...o }), RT = (o, L) => ({ tempat: 'ruangtamu', ...o, lakon: [L] });
+const DANDANAN = [
+  ['kerudung lepas di tengah adegan', [RT({}, IB({ pakai: ['kerudung'] })), RT({}, IB({}))], ['Ibu duduk.', 'Ibu berdiri.'], 'gagal'],
+  ['peci muncul di potongan kedua kalimat yang sama', [RT({}, { siapa: 'bapak' }), RT({ _k: 0 }, { siapa: 'bapak', pakai: 'peci' })], ['Bapak menunggu.'], 'gagal'],
+  ['dandan lebaran hanya ditulis di satu potongan', [momen(RT({ dandan: 'lebaran' }, { siapa: 'nenek' })), RT({}, { siapa: 'nenek' })], ['Nenek datang.', 'Nenek duduk.'], 'gagal'],
+  ['baju berganti di tengah adegan', [RT({}, IB({ baju: 'kondangan' })), RT({}, IB({}))], ['Ibu duduk.', 'Ibu berdiri.'], 'peringatan'],
+  ['sudah lain waktu', [RT({}, IB({ pakai: ['kerudung'] })), RT({}, IB({}))], ['Ibu duduk.', 'Besoknya, Ibu di rumah.'], ''],
+  ['sudah lain tempat', [RT({}, IB({ pakai: ['kerudung'] })), RT({ tempat: 'dapur' }, IB({}))], ['Ibu pulang.', 'Terus Ibu ke dapur.'], ''],
+  ['ditandai adegan baru', [RT({}, IB({ pakai: ['kerudung'] })), RT({ adeganBaru: 1 }, IB({}))], ['Ibu duduk.', 'Ibu berdiri.'], ''],
+  ['tetap sama selama adegan', [RT({ dandan: 'maaf' }, IB({})), RT({ dandan: 'maaf' }, IB({}))].map((a) => momen(a)), ['Ibu duduk.', 'Ibu berdiri.'], '']
+];
+async function ujiDandanan() { const { periksaDandanan } = await import('data:text/javascript,' + encodeURIComponent(fs.readFileSync(path.join(__dirname, 'tembus-sebut.js'), 'utf8'))); let salah = 0; for (const [nama, sy, kal, mau] of DANDANAN) { const r = periksaDandanan({ syuting: sy.map((a, i) => ({ _k: i, ...a })), kalimat: kal.map((teks) => ({ teks })) }), dapat = r.gagal.length ? 'gagal' : r.peringatan.length ? 'peringatan' : ''; if (dapat !== mau) { salah++; console.log(`DANDANAN SALAH: ${nama}: "${dapat}", seharusnya "${mau}"`); } } console.log(`${DANDANAN.length} contoh dandanan, ${salah} salah`); return salah; }
 (async () => {
-  const k = await buka(); let salah = 0; const isi = (daftar) => ({ versi: 'film-1', mesin: 'film', durasi: daftar.length * 2, kalimat: [], hook: null, amplop: Array(daftar.length * 60 + 60).fill(0.4), amplopFps: 30, efekSuara: [], syuting: daftar.map((a, i) => ({ ...JSON.parse(JSON.stringify(a)), mulai: i * 2, selesai: i * 2 + 2, _k: i })) }), tulis = (s, daftar) => { /* subtitle per contoh; kertas judul ditahan sepanjang cerita uji */ const h = daftar.find((a) => a.hook); if (h) s.hook = { teks: h.hook, sampai: 9999 }; s.kalimat = daftar.map((a, i) => ({ siapa: a.ucap ? a.lakon[0].siapa : '', kata: (a.ucap || '').split(' ').filter(Boolean).map((w, j) => ({ w, mulai: i * 2 + 0.1 + j * 0.4, selesai: i * 2 + 0.5 + j * 0.4 })) })); return s; };
+  const k = await buka(); let salah = await ujiDandanan(); const isi = (daftar) => ({ versi: 'film-1', mesin: 'film', durasi: daftar.length * 2, kalimat: [], hook: null, amplop: Array(daftar.length * 60 + 60).fill(0.4), amplopFps: 30, efekSuara: [], syuting: daftar.map((a, i) => ({ ...JSON.parse(JSON.stringify(a)), adeganBaru: 1 /* tiap contoh berdiri sendiri */, mulai: i * 2, selesai: i * 2 + 2, _k: i })) }), tulis = (s, daftar) => { /* subtitle per contoh; kertas judul ditahan sepanjang cerita uji */ const h = daftar.find((a) => a.hook); if (h) s.hook = { teks: h.hook, sampai: 9999 }; s.kalimat = daftar.map((a, i) => ({ teks: a.sebut || '', siapa: a.ucap ? a.lakon[0].siapa : '', kata: (a.ucap || '').split(' ').filter(Boolean).map((w, j) => ({ w, mulai: i * 2 + 0.1 + j * 0.4, selesai: i * 2 + 0.5 + j * 0.4 })) })); return s; };
   try {
     const story = tulis(isi(BURUK.map((b) => b[1])), BURUK.map((b) => b[1])), p = await k.halaman(story, { skala: 0.25 }), r = await P.periksaHalaman(p), lolos = [];
     BURUK.forEach(([nama, , h], i) => { const g = (h.ringan ? r.peringatan : r.gagal).filter((x) => x.potongan === i + 1), c = g.find((x) => h.jenis.split('|').includes(x.jenis) && (!h.siapa || x.siapa === h.siapa) && (!h.benda || h.benda.test(x.benda))); if (c) console.log(`  tertangkap: ${nama} -> ${c.pesan}`); else { salah++; lolos.push(i); console.log(`LOLOS (SALAH): ${nama}; yang tercatat: ${[...g, ...r.peringatan.filter((x) => x.potongan === i + 1)].map((x) => `[${x.jenis}] ${x.pesan}`).join(' | ') || 'tidak ada'}`); } });
