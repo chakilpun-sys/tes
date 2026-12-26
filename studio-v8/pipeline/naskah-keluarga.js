@@ -269,7 +269,7 @@ const RAMAI = /HTTP 50[0-9]|high demand|overloaded|UNAVAILABLE|tidak menjawab|se
 // ------------------------------------------------------------------ urutan kerja
 /**
  * topik = { judul, ringkas, ideId, ...isi ide dari pilihIde }; setelan.ideDipakai = daftar id yang sudah jadi video.
- * alat (untuk uji): { buat(prompt, opsi), render: false | fungsi(naskah, log), mata: false | fungsi(naskah, kal, info), cache: folder, jobId, tayang, patokan, kalibrasi, giliran, catat, tunggu (ms, jeda saat server ramai) }
+ * alat (untuk uji): { buat(prompt, opsi), render: false | fungsi(naskah, log), mata: false | fungsi(naskah, kal, info), cache: folder, jobId, tayang, patokan, kalibrasi, giliran, catat, berkas(nama, isi), tunggu (ms, jeda saat server ramai) }
  */
 /** catatan Actions terbuka untuk umum: begitu naskahnya disimpan di repo privat, kutipan kalimatnya ditutup di layar */
 const tutupKutipan = (m) => (process.env.GUDANG_TOKEN ? String(m).replace(/"[^"\n]{10,}"/g, '"…"') : String(m));
@@ -340,7 +340,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
 
   // 7. mata kedua: AI menyebut apa yang dia lihat di tiap potongan tanpa diberi tahu kalimatnya, lalu dicocokkan kode
   if (alat.mata !== false && !C.mata) {
-    const MT = require('./mata-keluarga'), lihat = async (n) => MT.lihat({ naskah: r.naskah, kal, gambar: r.gambar, info, minta: (prompt, gambar) => minta('mata', prompt, { suhu: 0.1, maks: 8192, gambar }), lembar: typeof alat.mata === 'function' ? alat.mata : undefined, log, hanya: n });
+    const MT = require('./mata-keluarga'), lihat = async (n) => MT.lihat({ naskah: r.naskah, kal, gambar: r.gambar, info, minta: (prompt, gambar) => minta('mata', prompt, { suhu: 0.1, maks: 8192, gambar }), lembar: typeof alat.mata === 'function' ? alat.mata : undefined, berkas: alat.berkas, log, hanya: n });
     let h = null; try { h = await lihat(); } catch (e) { if (!e.server && !e.lembar) throw e; log(`mata kedua dilewati: ${rapi(e.message, 160)}`); catat('mata kedua dilewati (server ramai), gambarnya hanya diperiksa kode'); }
     if (h && h.beda.length) { log(`mata kedua: ${h.beda.length} kalimat tidak terbaca dari gambarnya: ${ringkas(h.beda, 200)}`);
       const lama = r; if (await betulkanGambar(h.beda.slice(0, 12), 1, 'mata kedua')) { r = await periksaMesin(bahan, r, log, alat.render); try { const h2 = await lihat(h.beda.map((x) => x.no)); if (h2.beda.length <= h.beda.length) h = h2; else r = lama; } catch (e) { if (!e.server && !e.lembar) throw e; catat('lihat ulang dilewati (server ramai)'); } C.gambar = r.gambar; }

@@ -55,8 +55,10 @@ function cocokkan(j, L, kal, info) {
   } return { beda, ganjil, dilihat: per.size };
 }
 
-async function lihat({ naskah, kal, gambar, info, minta, lembar, log = () => {}, hanya }) {
+/** berkas(nama, isi) = tempat menyimpan lembar gambar dan jawabannya untuk dilihat orang (uji-naskah.js) */
+async function lihat({ naskah, kal, gambar, info, minta, lembar, berkas = () => {}, log = () => {}, hanya }) {
   const L = potongan(gambar, hanya); if (!L.length) return { beda: [], dilihat: 0 }; let G; try { G = await (lembar || buatLembar)(naskah, L); } catch (e) { throw Object.assign(new Error('lembar gambar gagal dibuat: ' + e.message), { lembar: true }); }
-  const prompt = mintaMata(L, info, kal); for (let c = 0; c < 2; c++) { const h = cocokkan(await minta(prompt, G), L, kal, info); if (h) { log(`mata kedua melihat ${h.dilihat} potongan, ${h.beda.length} kalimat tidak terbaca${h.ganjil.length ? `; ganjil: ${h.ganjil.map((x) => `kalimat ${x.no + 1} ${x.m}`).join(' | ').slice(0, 300)}` : ''}`); return h; } } throw Object.assign(new Error('jawaban mata kedua rusak dua kali'), { lembar: true });
+  const tanda = hanya ? '-ulang' : ''; G.forEach((g, i) => berkas(`lembar${tanda}-${i + 1}.jpg`, Buffer.from(g.data, 'base64')));
+  const prompt = mintaMata(L, info, kal); for (let c = 0; c < 2; c++) { const j = await minta(prompt, G); berkas(`mata${tanda}.json`, JSON.stringify({ potongan: L.map((x) => ({ nomor: x.nomor, kalimat: x.no + 1, bidikan: x.q.bidikan })), jawaban: j }, null, 1)); const h = cocokkan(j, L, kal, info); if (h) { log(`mata kedua melihat ${h.dilihat} potongan, ${h.beda.length} kalimat tidak terbaca${h.ganjil.length ? `; ganjil: ${h.ganjil.map((x) => `kalimat ${x.no + 1} ${x.m}`).join(' | ').slice(0, 300)}` : ''}`); return h; } } throw Object.assign(new Error('jawaban mata kedua rusak dua kali'), { lembar: true });
 }
 module.exports = { lihat, buatLembar, potongan, mintaMata, cocokkan, BATAS_BEDA, CIRI };
