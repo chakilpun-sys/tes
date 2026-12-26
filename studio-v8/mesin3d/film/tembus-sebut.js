@@ -2,6 +2,7 @@
  * Studio v8 — mesin3d/film/tembus-sebut.js (modul browser, dipanggil tembus-perabot.js)
  * Kejadian yang disebut kalimat wajib kelihatan: "Kakek menunduk paling lama" tidak boleh menampilkan Nenek saja (temuan 25 Des 2026).
  * Yang diperiksa hanya ucapan pencerita, dan hanya nama yang menjadi pelaku di awal anak kalimat; "kancing Bapak" atau "Bapak, tolong!" tidak dihitung.
+ * periksaDandanan: tokoh tidak boleh berganti kerudung, peci, atau baju di tengah adegan (tempat dan malamnya sama, tanpa kata waktu di kalimatnya). Yang memang berganti waktu tanpa kata itu: "adeganBaru": 1 di potongannya.
  * catatan = [{ no (potongan, mulai 1), kal (kalimat, mulai 0), nama, tampak }]
  */
 const NAMA = 'Bapak|Ibu|Karin|Adik|Nenek|Kakek|Kakak', SAMBUNG = 'terus|jadi|soalnya|padahal|habis itu|lalu|tapi|nah|ternyata|akhirnya|makanya|malamnya|paginya|besoknya|sorenya|waktu itu|sejak itu|kemarin|tadi';
@@ -15,4 +16,18 @@ export function periksaSebut(S, catatan, diperiksa) {
     for (const n of pelaku(k.teks)) { const C = catatan.filter((c) => c.nama === n && pakai.some(([, no]) => no === c.no)); if (C.some((c) => c.tampak)) continue; const [a, no] = pakai[0], it = { potongan: no, kalimat: i + 1, syuting: 1, tempat: a.tempat || 'dapur', detik: Math.round(a.mulai * 100) / 100, detikPotongan: 0, jenis: 'sebut', siapa: n, bagian: 'muka', benda: '', cm: 0, terlihat: false, henti: false };
       if (C.length) gagal.push({ ...it, pesan: `kalimatnya menyebut ${n} ("${String(k.teks).slice(0, 48)}") tetapi ${n} tidak kelihatan di gambar` }); else peringatan.push({ ...it, pesan: `kalimatnya menyebut ${n} ("${String(k.teks).slice(0, 48)}") tetapi ${n} tidak ada di gambarnya` }); }
   }); return { gagal, peringatan };
+}
+
+const TUTUP = ['kerudung', 'peci', 'helm', 'tudung'], daftarPakai = (p) => (Array.isArray(p) ? p.map((x) => (Array.isArray(x) ? x[0] : x)) : p && typeof p === 'object' ? Object.keys(p).filter((k) => p[k]) : p ? [p] : []), WAKTU = /\b(besok(nya)?|esok(nya)?|lusa(nya)?|kemarin|pagi(nya)?|siang(nya)?|sore(nya)?|malam(nya)?|(jam|menit|hari|minggu|bulan|tahun) (kemudian|berikutnya|lalu)|se(jam|hari|minggu|bulan|tahun)( kemudian)?|dulu|waktu itu|ganti baju|pulang (dari )?(tarawih|silaturahmi)|(hari|malam|menjelang) lebaran)\b/i;
+/** [{ potongan, siapa, dari, jadi, pesan, saran }] ; hanya membaca naskahnya, jadi bisa dipakai tanpa gambar */
+export function periksaDandanan(S) {
+  const gagal = [], peringatan = [], saran = [], T = S.tetapan || {}, kini = new Map(); let lalu = null, no = new Map();
+  (S.syuting || []).forEach((a, i) => {
+    const ke = (no.get(a._k) || 0) + 1; no.set(a._k, ke); const baru = !lalu || a.adeganBaru || (a.tempat || 'dapur') !== (lalu.tempat || 'dapur') || !!a.malam !== !!lalu.malam || (a._k !== lalu._k && WAKTU.test(((S.kalimat || [])[a._k] || {}).teks || '')); if (baru) kini.clear(); lalu = a;
+    (a.lakon || []).forEach((L, j) => {
+      const t = T[L.siapa] || {}, pakai = daftarPakai(L.pakai || t.pakai).filter((p) => TUTUP.includes(p)).sort().join('+'), baju = L.baju || t.baju || '', x = kini.get(L.siapa); kini.set(L.siapa, { pakai, baju, asli: L.pakai || t.pakai || [], no: i + 1 }); if (!x) return; const it = { potongan: i + 1, kalimat: (a._k || 0) + 1, syuting: ke, tempat: a.tempat || 'dapur', detik: Math.round((a.mulai || 0) * 100) / 100, detikPotongan: 0, jenis: 'dandanan', siapa: L.siapa, bagian: 'kepala', benda: '', cm: 0, terlihat: true, henti: false }, sebut = (p) => (p ? 'memakai ' + p.replace('+', ' dan ') : 'tanpa penutup kepala');
+      if (x.pakai !== pakai) { gagal.push({ ...it, benda: pakai || x.pakai, pesan: `${L.siapa} berganti dandanan di tengah adegan: ${sebut(x.pakai)} di potongan ${x.no}, lalu ${sebut(pakai)}` }); saran.push({ potongan: it.potongan, kalimat: it.kalimat, syuting: ke, untuk: 'lakon', siapa: L.siapa, tujuan: 'lakon' + j, ubah: { pakai: x.asli }, pesan: `samakan dandanan ${L.siapa} dengan potongan ${x.no}` }); }
+      if (x.baju !== baju) peringatan.push({ ...it, bagian: 'badan', benda: 'baju', pesan: `${L.siapa} berganti baju di tengah adegan: ${x.baju || 'baju biasa'} di potongan ${x.no}, lalu ${baju || 'baju biasa'}` });
+    });
+  }); return { gagal, peringatan, saran };
 }

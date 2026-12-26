@@ -8,7 +8,7 @@
  */
 import * as T from 'three';
 import { Padat, kumpulkan, penamaan, bulatan } from './padat.js';
-import { periksaSebut } from './tembus-sebut.js';
+import { periksaSebut, periksaDandanan } from './tembus-sebut.js';
 
 const V = (x, y, z) => new T.Vector3(x, y, z), cm = (a, b, u) => a + (b - a) * u, kl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), bulat = (v, n = 1) => Math.round(v * 10 ** n) / 10 ** n;
 
@@ -205,6 +205,6 @@ export function periksa(M, opsi = {}) {
     simpulkan({ a, dasar, kain, tulisan, anakTampak, dur, langkah, kontak, tumpu, kamera, muka, anakSalah, rekam, siapkan, sentuhan, nId, gagal, peringatan, saran, M, ambil: () => ({ D, R, siapa, aktif, nama, H }) });
     diperiksa.add(no + 1); if (nId) for (const x of muka.values()) catatan.push({ no: no + 1, nama: x.o.nama, tampak: !takTampak(x) });
   });
-  const sb = periksaSebut(S, catatan, diperiksa); gagal.push(...sb.gagal); peringatan.push(...sb.peringatan);
+  const sb = periksaSebut(S, catatan, diperiksa); gagal.push(...sb.gagal); peringatan.push(...sb.peringatan); { const dd = periksaDandanan(S), ada = (x) => diperiksa.has(x.potongan); gagal.push(...dd.gagal.filter(ada)); peringatan.push(...dd.peringatan.filter(ada)); saran.push(...dd.saran.filter(ada)); }
   ukur.detik = bulat((performance.now() - t0) / 1000); return { gagal, peringatan, saran, ukur };
 }

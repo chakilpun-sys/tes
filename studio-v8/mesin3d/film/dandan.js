@@ -1,6 +1,7 @@
 /**
  * Studio v8 — mesin3d/film/dandan.js (modul browser)
  * Dandanan yang dipasang dari naskah, terpisah dari baju. Semuanya MATI kecuali diminta, jadi rupa tokoh yang sudah dikenal penonton tidak berubah.
+ * Kerudung dan peci keluarga biasanya tidak ditulis di sini, tetapi lewat `"dandan": "lebaran"` di potongannya (momen.js).
  * L.pakai = ["helm", ["peci", "#1E1E24"], ...]  -> dipakai sepanjang potongan; untuk satu cerita penuh: story.tetapan.ibu = { "pakai": ["kerudung"] }.
  *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur)
  * L.tempel = { nasi: 1|2, gembung: 1, permen: 1, remah: 1, susu: 1, bedak: 1, kacamata: 0..1 (melorot; hanya yang berkacamata) } -> menempel di muka, boleh berbeda tiap potongan.
@@ -10,7 +11,7 @@ import { acak, cm, ha, kl, V, kain, kilap, alat } from './bahan.js';
 import { KainBahu, TEBAL_KAIN, ukuranPeci } from './kerudung.js';
 
 export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
-const urai = (p) => Object.fromEntries((p || []).map((x) => (Array.isArray(x) ? [x[0], x[1] || 1] : [x, 1])));
+const urai = (p) => (p && typeof p === 'object' && !Array.isArray(p) ? { ...p } : Object.fromEntries([].concat(p || []).map((x) => (Array.isArray(x) ? [x[0], x[1] || 1] : [x, 1]))));
 const PANJANG = ['ibu', 'kakak', 'nenek', 'warung', 'karin'], LENGAN = { ibu: '#3F8F4F', bapak: '#E8B23A', kakak: '#4F8A8B', karin: '#EE4C8B' }, RAMBUT = { bapak: '#2B1C15', ibu: '#2E1A14', kakek: '#D9D4CC', nenek: '#CFCAC4' };
 /** perubahan ciri tokoh karena dandanannya; rambut aslinya dilepas bila akan menembus penutup kepala */
 export function dandani(d, siapa, pakai) {
@@ -47,7 +48,7 @@ export function pasangDandan(or, siapa, B, H, K, { rambut, kulitan, sudut }) {
     const c = d.kerudung || d.tudung, m = kain(c, { tepi: 0.8 }), m2 = kain(new T.Color(c).multiplyScalar(0.86).getStyle(), { tepi: 0.5 }), s = d.bahu[0] / 0.155, sl = [];
     if (d.kerudung) { R((th) => { const a = sudut(th); return a < 0.72 ? cm(0.142, 0.118, ha(a / 0.72)) : a < 1.12 ? cm(0.118, -hk.h * 0.86, ha((a - 0.72) / 0.4)) : -hk.h * 0.96; }, TEBAL_KAIN, m, 0.998, 0.09); or.kainBahu = new KainBahu(or, c, m2.color.getStyle()); }
     else { R((th) => { const a = sudut(th); return a < 0.8 ? cm(0.15, 0.135, ha(a / 0.8)) : a < 1.25 ? cm(0.135, -hk.h * 0.8, ha((a - 0.8) / 0.45)) : -hk.h * 0.93; }, 0.034, m); H.bola(0.028, m, 0, hk.h + 0.032, -0.03, [1, 0.8, 1]); }
-    if (d.kerudung) { /* kain di bawah dagu: dari garis rahang sampai ke bawah kepala, tepinya digulung tipis */ const garis = (th) => -hk.h * (0.5 + 0.41 * Math.pow(Math.cos(kl(Math.abs(th) / 1.12) * Math.PI / 2), 0.8)); H.pasang(kulitan(B, (u, v) => { const th = cm(-1.2, 1.2, u); return B.titik(th, cm(-hk.h * 0.992, garis(th), ha(v)), cm(0.006, 0.026, ha(kl((1 - v) * 4)))); }, 40, 12), m); for (let i = 0; i <= 18; i++) { const th = cm(-1.13, 1.13, i / 18), q = B.titik(th, garis(th), 0.007); sl.push([q.x, q.y, q.z]); } H.selang(sl, 0.0125, m2, { seg: 48 }); }
+    if (d.kerudung) { /* kain di bawah dagu: dari garis rahang sampai ke bawah kepala, tepinya digulung tipis */ const garis = (th) => -hk.h * (0.5 + 0.41 * Math.pow(Math.cos(kl(Math.abs(th) / 1.12) * Math.PI / 2), 0.8)); H.pasang(kulitan(B, (u, v) => { const th = cm(-1.2, 1.2, u); return B.titik(th, cm(-hk.h * 0.992, garis(th), ha(v)), cm(0.006, 0.026, ha(kl((1 - v) * 4)))); }, 40, 12), m); H.pasang(kulitan(B, (u, v) => B.titik(Math.PI + u * Math.PI * 2, -hk.h * cm(0.9995, 0.93, v), 0.025), 40, 4, true), m); for (let i = 0; i <= 18; i++) { const th = cm(-1.13, 1.13, i / 18), q = B.titik(th, garis(th), 0.007); sl.push([q.x, q.y, q.z]); } H.selang(sl, 0.0125, m2, { seg: 48 }); }
     else { for (let i = 0; i <= 12; i++) { const th = cm(-1.02, 1.02, i / 12), y = -hk.h * (0.62 + 0.36 * Math.cos((i / 12 - 0.5) * Math.PI)), q = B.titik(th, y, 0.012); sl.push([q.x, q.y, q.z]); } H.selang(sl, 0.02, m2, { seg: 30 }); H.bola(0.013, m2, 0, -hk.h * 1.08, B.depan(0, -hk.h * 0.9) + 0.045); }
   }
   if (d.peciBaru) { R((th) => { const a = sudut(th); return a < 1.2 ? hk.h * 0.68 : cm(hk.h * 0.68, hk.h * -0.22, ha((a - 1.2) / 0.45)); }, 0.012); /* penampangnya mengikuti kepala (bukan lingkaran), supaya rambut di pelipis tidak menyembul */ const U = ukuranPeci(hk), S = [[1.0, 0], [U.jari, 0.035], [U.jari, 0.08], [0.99, 0.53], [0.958, 0.87], [0.945, 0.94], [0.915, 0.985], [0.6, 1.0], [0.001, 1.004]]; H.pasang(kulitan(B, (u, v) => { const [r, y] = S[Math.round(v * 8)], q = B.titik(Math.PI + u * Math.PI * 2, 0); return V(q.x * r, U.dasar + y * U.tinggi, q.z * r); }, 64, 8, true), kain(d.peciBaru, { tepi: 0.7 })); }
