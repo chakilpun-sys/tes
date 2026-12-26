@@ -729,7 +729,7 @@ async function cronJam(env) {
       await kvPut(env, tanda, true, 2 * 86400);
       const b = await kumpulkanBerita(env, true);
       const pilih = b.daftar.find((x) => !x.dipakai && x.skor > 0);
-      const riwayat = (await semuaVideo(env)).filter((v) => v.status !== 'dihapus' && v.profil !== 'benda' && (!v.profil || v.profil === 'satir')).sort((a, c) => Date.parse(c.dibuat) - Date.parse(a.dibuat));
+      const riwayat = (await semuaVideo(env)).filter((v) => v.status !== 'dihapus' && v.profil !== 'benda' && (!v.profil || v.profil === 'satir' || (s.satirCerita === true && v.profil === 'satir_cerita'))).map((v) => (v.profil === 'satir_cerita' ? { ...v, sumber: 'keseharian' } : v) /* isinya keseharian: porsi berita tidak berkurang */).sort((a, c) => Date.parse(c.dibuat) - Date.parse(a.dibuat));
       const sumber = pilihSumber({ porsi: Number(s.porsiKeseharian) || 50, riwayat, adaBerita: !!pilih, beritaPanas: !!pilih && pilih.skor >= 60 });
       const cerita = s.satirCerita === true && await pagiCerita(env, pilih, sumber);
       if (cerita && cerita.job) { /* Satir cerita menggantikan produksi pagi ini */ }
