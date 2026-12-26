@@ -16,7 +16,7 @@ const condongkan = (y, z, c) => [y * Math.cos(c) - z * Math.sin(c), y * Math.sin
 const dada = (d, y) => { const b = d.badan; let i = 1; while (i < b.length - 1 && b[i][1] < y) i++; const w = kl((y - b[i - 1][1]) / Math.max(1e-6, b[i][1] - b[i - 1][1])), r = cm(b[i - 1][0], b[i][0], w); return r * 0.84 + (d.perut ? d.perut[0] * Math.exp(-(((y - d.perut[1]) / d.perut[2]) ** 2)) * (r / 0.24) ** 1.3 : 0); };
 const MUDA = { rok: 0.45, celana: 0.75 }, DUDUK = ['duduk', 'bersila', 'jongkok'];
 /** tinggi bibir atas barang dan arah tutupnya terangkat; sama dengan rumus di pencerita-lagi.js dan barang-lebaran.js */
-const TUTUP = { kaleng: [0.172, 0.115, -0.03], toples_nastar: [0.232, 0.13, -0.03], wadah_es_krim: [0.114, 0.1, -0.05] }, TINGGI_BRG = { kaleng: 0.17, toples_nastar: 0.23, wadah_es_krim: 0.115, celengan: 0.3, magicom: 0.24, nastar_piring: 0.09, ketupat_tumpuk: 0.2, piring_kosong: 0.05, amplop_tumpuk: 0.05, ember_air: 0.23, dompet_lipat: 0.02 };
+const TUTUP = { kaleng: [0.172, 0.115, -0.03], toples_nastar: [0.232, 0.13, -0.03], wadah_es_krim: [0.114, 0.1, -0.05] }, TINGGI_BRG = { kaleng: 0.17, toples_nastar: 0.23, wadah_es_krim: 0.115, celengan: 0.3, magicom: 0.24, nastar_piring: 0.09, ketupat_tumpuk: 0.2, piring_kosong: 0.05, amplop_tumpuk: 0.05, ember_air: 0.23, dompet_lipat: 0.02, bungkus_garam: 0.22, bungkus_gula: 0.22, kantong_gorengan: 0.19 };
 let A = null;
 
 export function gerakLebaran(alat) {
@@ -144,7 +144,7 @@ export function miringkan(q, L, u, d) {
   if (!L.tunduk && !L.guling) { if (q._miring) { q.dl.position.set(0, 0, 0); q._miring = 0; } return; } q._miring = 1; const a = nilai(L.tunduk, u, d, 0) * (RINGAN[q.nama] ?? 0.3), g = nilai(L.guling, u, d, 0) * Math.PI / 180, h = L.guling ? (TINGGI_BRG[q.nama] ?? 0.2) / 2 : 0; q.dl.rotation.x += a + g; q.dl.position.set(0, h - h * Math.cos(g), -h * Math.sin(g));
 }
 /** benda bermuka yang sedang dibawa orang: L.ikut = nama orangnya. Barang polos di tangannya diganti benda pencerita di letak, miring, dan ukuran yang sama; barang polosnya cukup tidak digambar supaya pemeriksa tembusan tetap memeriksanya */
-const SAMA = { toples: 'toples_nastar' };
+const SAMA = { toples: 'toples_nastar', garam: 'bungkus_garam' };
 export const barangIkut = (nama) => SAMA[nama] || nama;
 export function tempelIkut(q, or, L, t, X = {}) {
   const g = or && or.brg && or.brg[barangIkut(L.siapa)]; if (!g || !g.visible) return; g.updateWorldMatrix(true, false); g.matrixWorld.decompose(q.g.position, q.g.quaternion, q.g.scale); q._ikut = 1; q.g.userData.ikut = 1; g.userData.samar = 1; g.traverse((m) => m.layers.set(31)); if (q.b.hidup) { /* isinya ikut pilihan barang di tangan (opsi) kecuali disebut sendiri di bendanya */ const p = { ...(X.kiri === barangIkut(L.siapa) ? X.opsiKiri : X.opsi) }; for (const [k, v] of Object.entries(q._pBenda || {})) if (v !== undefined) p[k] = v; q.b.hidup(t, { ...p, ...g.userData.isiAkhir }, true); }

@@ -11,6 +11,7 @@ import { buatKaleng, buatToples } from './pencerita-lagi.js';
 import { filmLama } from './rekam.js';
 import { PENCERITA_RAKET } from './barang-raket.js';
 import { PENCERITA_TELINGA } from './barang-telinga.js';
+import { PENCERITA_STOK, TINGGI_STOK, lengkapiCelengan } from './barang-stok.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -58,9 +59,10 @@ const BUAT = {
     const U = '#7A5BB5', U2 = '#5F439A'; K.kotak(0.3, 0.36, 0.17, 0.075, U, 0, 0.19, 0); K.kotak(0.25, 0.2, 0.08, 0.05, '#9678D0', 0, 0.13, 0.095); K.kotak(0.31, 0.1, 0.18, 0.045, U2, 0, 0.33, 0.004); K.selang([[-0.05, 0.375, -0.03], [-0.04, 0.43, -0.03], [0.04, 0.43, -0.03], [0.05, 0.375, -0.03]], 0.0125, U2); [-1, 1].forEach((k) => { K.selang([[k * 0.08, 0.35, -0.085], [k * 0.12, 0.3, -0.13], [k * 0.12, 0.12, -0.13], [k * 0.1, 0.05, -0.085]], 0.018, U2); K.kotak(0.03, 0.05, 0.02, 0.006, '#FFD84D', k * 0.085, 0.285, 0.098); }); K.bola(0.022, '#FF5C9A', 0.13, 0.24, 0.1); K.bola(0.03, '#FF5C9A', 0.135, 0.2, 0.105, [1, 1, 0.5]);
     return { di: [0, 0.2, 0.0], surf: (x, y) => (y < 0.028 ? 0.133 : 0.092) + 0.006, tinggi: 0.24, m: { ex: 0.058, ey: 0.03, rm: 0.042, my: -0.072, lm: 0.05, kulit: '#7D60B8', alis: { warna: '#3E2A6E', tebal: 0.007, panjang: 0.062 }, bibir: '#3E2A6E', fase: 1.9 }, rataZ: 0.136 };
   },
-  /** celengan ayam jago tanah liat */
-  celengan(K) {
+  /** celengan ayam jago tanah liat. L.getar, L.penuh, L.remah: lihat barang-stok.js */
+  celengan(K, B) {
     const M = kilap('#D8452F', { halus: 40, pantul: '#442211' }), E = kilap('#F3C64B', { halus: 60 }); K.tabung(0.09, 0.1, 0.03, E, 0, 0, 0); K.bola(1, M, 0, 0.14, -0.01, [0.115, 0.115, 0.13]); K.bola(1, M, 0, 0.27, 0.035, [0.088, 0.095, 0.085]); K.kapsul(0.07, 0.08, M, 0, 0.2, 0.015); for (let i = 0; i < 3; i++) K.bola(0.028, '#B5281C', 0, 0.365 - Math.abs(i - 1) * 0.013, 0.07 - i * 0.034, [0.55, 1.2, 1]); const pr = K.pasang(new T.ConeGeometry(0.022, 0.05, 14), E, 0, 0.255, 0.135); pr.rotation.x = Math.PI / 2; [-1, 1].forEach((k) => K.bola(0.013, '#B5281C', k * 0.013, 0.19, 0.105, [0.8, 1.5, 0.7])); for (let i = 0; i < 5; i++) K.bola(1, i % 2 ? E : '#3F7E7F', (i - 2) * 0.03, 0.23 + (2 - Math.abs(i - 2)) * 0.02, -0.14, [0.02, 0.075, 0.035]).rotation.x = -0.6; [-1, 1].forEach((k) => { const q = K.bola(1, E, k * 0.108, 0.15, -0.01, [0.018, 0.055, 0.075]); q.rotation.x = 0.3; }); K.kotak(0.05, 0.006, 0.012, 0.002, '#3A1208', 0, 0.255, -0.085);
+    lengkapiCelengan(K, B);
     return { di: [0, 0.27, 0.035], surf: (x, y) => 0.085 * Math.sqrt(Math.max(0.03, 1 - (x / 0.088) ** 2 - (y / 0.095) ** 2)), tinggi: 0.29, m: { ex: 0.04, ey: 0.022, rm: 0.028, my: -0.043, lm: 0.022, kulit: '#B5321F', alis: { warna: '#5A1810', tebal: 0.0045, panjang: 0.036 }, bibir: '#5A1810', fase: 0.2, putarMata: 0.45 } };
   },
   /** magic com. L.tutup 0..1 = tutup terbuka */
@@ -110,8 +112,8 @@ export class Benda {
   /** p: { x, y, z, ry, muka, emosi, emosiLama, u, buka, lirik, ...khusus benda } */
   gambar(t, p) { this.g.position.set(p.x || 0, p.y || 0, p.z || 0); this.g.rotation.y = p.ry || 0; const m = p.muka !== false && !(this.nama === 'lemari' && NILAI(p.buka, p._u, p._d) > 0.12); p._muka = m; this.mk.visible = m; const a = p.bk || 0; this.dl.scale.set(1 + a * 0.012, 1 - a * 0.016 + (m ? Math.sin(t * 2.3) * 0.004 : 0), 1); if (p.cermin) this.dl.scale.x *= -1; if (p.apung) { this.g.position.y += Math.sin(t * 3.4) * 0.009 * p.apung; this.dl.rotation.set(Math.sin(t * 2.6 + 1) * 0.05 * p.apung, Math.sin(t * 1.1) * 0.12 * p.apung, Math.sin(t * 2.9) * 0.08 * p.apung); } else this.dl.rotation.set(0, 0, 0); if (this.b.hidup) this.b.hidup(t, p, m); if (p.jam && this.b.setJam) this.b.setJam(p.jam[0], p.jam[1] + (p._u || 0) / 60); if (m) this.muka.gambar(campur(p.emosiLama || p.emosi || 'datar', p.emosi || 'datar', ha(p.u ?? 1)), t, { buka: a, lirik: p.lirik }); }
 }
-Object.assign(BUAT, PENCERITA_RAKET, PENCERITA_TELINGA);
+Object.assign(BUAT, PENCERITA_RAKET, PENCERITA_TELINGA, PENCERITA_STOK);
 export const PENCERITA = Object.keys(BUAT);
 export const TINGGI_BENDA = { tv: 0.42, jam: 0.05, kipas: 1.1, sandal: 0.24, motor: 0.99, tas: 0.23, celengan: 0.29, magicom: 0.15, sapu: 0.19, bantal: 0.19, hp: 0.2, lemari: 1.39, kok: 0.186, anting: 0.09 };
-Object.assign(TINGGI_BENDA, { kaleng: 0.09, toples: 0.1 });
+Object.assign(TINGGI_BENDA, { kaleng: 0.09, toples: 0.1 }, TINGGI_STOK);
 void kl; void rata;
