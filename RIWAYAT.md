@@ -1330,3 +1330,23 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **Batasnya**: nilai "lucu" Satir berasal dari penulisnya sendiri (hampir selalu 8-9), jadi belum banyak membedakan. Cerita tulisan tangan kebanyakan "belum dinilai".
 - **Belajar mingguan** mulai dibuat, sakelar per akun, bawaan MATI, mulai dari Satir sesudah hasil 3 Jan. Video dihitung sesudah berumur 7 hari, jadi satu putusan perlu sekitar 2-3 minggu. Jam tayang dicoba paling akhir dan bergeser paling jauh satu jam.
 - **Uji di pohon gabungan**: 24 berkas uji, banding2 beda 0, alasan 23, kartu-nilai 45, panduan 219; Satir harian sama persis dengan `main`. Layar masih berjalan.
+
+## 26 Des 2026 04.44 WIB — Seri bertanggal dan penulis Satir cerita digabung (cabang kerja, belum dipasang)
+- Pekerjaan berhenti 00.20-04.40 karena batas sesi, lalu semua pembantu dilanjutkan.
+- **Seri bertanggal** (hitung mundur Lebaran): Worker membaca daftar 36 episode dari repo privat sekali sehari dan membuat episode tiga hari sebelum tayang. Sakelar di Setelan Karin, bawaan MATI. Simulasi 53 malam: 0 malam kosong pada semua gangguan yang dicoba selama Kejar stok menyala; bila Kejar stok mati dan 1 dari 4 produksi gagal, 6-8 malam kosong. Belum diuji: Worker membaca repo privat sungguhan. 35 dari 36 episode masih berupa ide.
+- **Penulis Satir cerita (tahap 2)**: dua versi, penilai, perbaikan, lalu kejadian yang digambar dan diperiksa kode. Biasanya 3 panggilan Gemini, paling banyak 6. Bila Gemini gagal, dipakai karangan tangan yang belum terpakai. Bank ide dan 16 karangan diperbarui di repo privat (cabang kerja). Baru diuji dengan jawaban tiruan, BELUM dengan Gemini sungguhan. Uji sesudah 15.00: mode naskah, `{"profil":"satir_cerita","ujiPenulisSatir":true}`.
+- **Uji di pohon gabungan**: 24 berkas uji, seri-tanggal 41, kejar 23, wadah 29, panduan 232, penulis-satir 24, satir-umum 10, penulis-sorot 36; banding2 beda 0 (sebelum penulis Satir, yang tidak menyentuh Worker); Satir harian sama persis dengan `main`. Layar belum diulang sesudah seri bertanggal di pohon ini (pembantu: 127 lolos).
+- **Berikutnya**: tahap 3 Satir cerita (jadwal, bawaan mati), gladi bersih pemasangan v8.23.0, belajar mingguan, penulis Karin.
+- **Perlu pemilik**: 16 karangan Satir cerita tayang dulu sebelum tulisan mesin? (saran ya); kapan seri bertanggal dinyalakan (saran awal Februari).
+
+## 26 Des 2026 04.58 WIB — Keputusan pemilik
+- **16 karangan tangan Satir cerita tayang dulu**, baru sesudah itu tulisan mesin. Disetujui.
+- **Lima episode Karin** (Telinga, Kakek, Kipas, Ibu Diam, Pahlawan Beres): "bagus semua, alurnya kuat, bagus buat awalan". Harapannya penulis otomatis bisa sebagus itu, jadi kelimanya dipakai sebagai patokan mutu penulis Karin. Syarat lima episode untuk mulai tayang (rencana sekitar 1 Jan 20.00) terpenuhi dari sisi mutu; tombol Terima di bot belum dipastikan.
+- **Kerudung dan peci** diserahkan ke Claude, asal tidak menghambat yang sudah jadi. Diputuskan: dipakai hanya pada momennya (hari Lebaran, silaturahmi, berangkat tarawih, video minta maaf). Ibu dan Nenek berkerudung, Bapak dan Kakek berpeci. Sehari-hari di rumah tetap seperti biasa, jadi episode yang sudah jadi dan wajah tokoh tidak berubah.
+- **Uji pohon gabungan** 04.48: layar 127, awal 15, simulasi 48, banding2 beda 0.
+
+## 26 Des 2026 05.11 WIB — Daftar Menunggu Karin dibereskan (izin pemilik)
+- **Kipas versi lama** (`v26122508155dq`) keluar dari daftar, berkasnya tetap di gudang privat (run 51855052511). Sisa 7: Telinga, Kakek, Pahlawan, Ibu Diam, Kipas betul `v26122508521m6`, Kue Ibu `v2612242140664`, Sandal `v2612241939j6q`.
+- **Kue Ibu dan Sandal dirender ulang gambarnya saja** (izin pemilik). Alat baru `pipeline/gambar-ulang.js`, workflow Produksi mode `gambar`: suara lama disalin utuh (sidik suara harus sama), waktu kata dari storyboard lama, video diganti di id yang sama. Tanpa jatah suara. Naskah yang dibetulkan masuk `main` repo privat (ce9948f). Kedua lembar gambar dilihat Claude: tembus 0, perabot 0 gagal.
+- Kue Ibu: run 51855464572 berjalan. Sandal menyusul sesudah produksi Satir 06.00, setelan `{"gambarUlang":{"id":"v2612241939j6q","naskahFile":"contoh/film-sandal.json","arsipRun":51586675006}}` (arsip Actions habis 31 Des).
+- Cara kembali: berkas lama `<id>.mp4` tetap di gudang; `ganti` lewat rencana `stok/rapikan-*.json`.

@@ -62,6 +62,14 @@ export const KEADAAN = {
   /** malam dengan lampu rumah menyala (malam biasa di rumah = lampu sudah dimatikan, tinggal cahaya bulan) */
   lampu: { hidup: (A) => lampuNyala(A.R, A.T) },
 
+  /** ruang tamu: sofa dibongkar, dua bantal alasnya dan dua bantal kecilnya copot. serak: [[nama, x, z, hadap, y, miring], ..] letak bantalnya (bawaan bertumpuk di kanan depan); isi: yang ketemu di dalam sofa [[nama, x, z, hadap], ..] */
+  sofa_bongkar: {
+    buat(A) { const K = alat(A.G); K.kotak(1.6, 0.012, 0.6, 0.004, '#E3D3B0', -0.55, 0.324, -1.25); for (const x of [-1.1, -0.55, 0.0]) K.kotak(0.012, 0.004, 0.6, 0.002, '#C9B58C', x, 0.331, -1.25, { bayang: false });
+      (A.o.serak || [['alas_sofa', 1.2, -0.45, 14, 0], ['alas_sofa', 1.24, -0.43, -12, 0.156], ['rebah_bantal_kuning', -1.75, 0.35, 50], ['rebah_bantal_merah', 0.75, 0.62, -30]]).forEach(([n, x, z, h, y, m]) => taruh(A, n, x, z, y || 0, h, m || 0));
+      (A.o.isi || []).forEach(([n, x, z, h]) => taruh(A, n, x, z, 0.33, h || 0)); return {}; },
+    hidup(A) { [...(A.R.h.sofaAlas || []), ...(A.R.h.bantalan || [])].forEach((q) => ubah(q, 'visible', false)); }
+  },
+
   /** listrik padam: semua lampu, TV, kipas mati. Malam: lilin menyala di tempatnya (atau "lilin": 0 | [[x,z],..]). Lilin dan senter yang dipegang atau diletakkan ikut menerangi.
    *  mulai: sebelum detik itu lampu menyala lalu berkedip padam; nyala: detik lilin dinyalakan (bawaan langsung) */
   mati_lampu: {
