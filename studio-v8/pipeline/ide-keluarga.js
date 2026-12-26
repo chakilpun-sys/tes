@@ -119,7 +119,8 @@ const LAMA = [
   { id: 'kue-ibu', tokoh: 'ibu', pencerita: 'kulkas', jenis: 'pelaku', masalah: 'Kue arisan Ibu hilang satu potong tiap malam.', kejutan: 'Yang makan Ibu sendiri sambil tidur berjalan.', ingat: 'Ibu pernah makan kuenya sendiri sambil tidur' },
   { id: 'sandal-bapak', tokoh: 'karin', pencerita: 'sandal', jenis: 'pelaku', masalah: 'Sandal kanan Bapak hilang dan Karin jadi detektif.', kejutan: 'Karin sendiri yang menjadikannya kapal di selokan.', ingat: 'Karin pernah menjadikan sandal Bapak kapal-kapalan' },
   { id: 'kipas-gampang', tokoh: 'bapak', pencerita: 'kipas', jenis: 'sia', masalah: 'Kipas berhenti berputar dan Bapak membongkarnya sendiri.', kejutan: 'Kipasnya cuma belum dicolok, dan yang mencabut Bapak sendiri.', ingat: 'Bapak pernah membongkar kipas yang cuma belum dicolok' },
-  { id: 'juara-kakek', tokoh: 'bapak', pencerita: 'kok', jenis: 'salah', masalah: 'Bapak juara bulu tangkis kampung, tapi kalah telak dari Kakek yang bermain sambil duduk.', kejutan: 'Kakek tidak sedang bertanding, ia cuma memukul nyamuk dengan raketnya.', ingat: 'Bapak pernah kalah bulu tangkis dari Kakek yang cuma mengusir nyamuk' }
+  { id: 'juara-kakek', tokoh: 'bapak', pencerita: 'kok', jenis: 'salah', masalah: 'Bapak juara bulu tangkis kampung, tapi kalah telak dari Kakek yang bermain sambil duduk.', kejutan: 'Kakek tidak sedang bertanding, ia cuma memukul nyamuk dengan raketnya.', ingat: 'Bapak pernah kalah bulu tangkis dari Kakek yang cuma mengusir nyamuk' },
+  { id: 'telinga-nenek', tokoh: 'nenek', pencerita: 'anting', jenis: 'salah', masalah: 'Adik tidak kenal neneknya sendiri padahal tiap malam telepon video.', kejutan: 'Yang kelihatan di layar cuma telinga Nenek, dan Nenek pun mengira Adik masih bayi.', ingat: 'Nenek selalu menempelkan telepon video ke telinganya' }
 ];
 /** ide bank yang sudah dibuat dengan tangan: dianggap episode lama, tidak ditawarkan lagi */
 for (const id of ['ibu-diam', 'pahlawan-beres']) { const n = IDE.findIndex((x) => x.id === id); if (n >= 0) LAMA.push(IDE.splice(n, 1)[0]); }
@@ -187,9 +188,11 @@ function saring(calon, lama) {
 }
 
 /** pilih satu ide untuk episode berikutnya. buat = pemanggil teks (tiruan saat diuji) */
+/** naskah buatan tangannya sudah ada di gudang (contoh/film-<id>.json): idenya tidak ditulis lagi oleh mesin, kecuali diminta dengan id-nya */
+const sudahDitulis = (id) => { try { return require('fs').existsSync(require('./isi').jalur(`contoh/film-${id}.json`)); } catch { return false; } };
 async function pilihIde({ dipakai = [], tahan = [], tayang, log = console.log, buat, benih } = {}) {
   const D = new Set([...dipakai, ...tahan]), musim = musimAktif(tayang), R = riwayat(dipakai), acak = benih == null ? Math.random() : benih;
-  const sisa = IDE.filter((x) => !D.has(x.id) && adaTempat(x) && (!x.musim || musim.includes(x.musim))), urut = (d) => d.map((x) => [x, nilai(x, R, musim)]).sort((a, b) => b[1] - a[1]);
+  const sisa = IDE.filter((x) => !D.has(x.id) && !sudahDitulis(x.id) && adaTempat(x) && (!x.musim || musim.includes(x.musim))), urut = (d) => d.map((x) => [x, nilai(x, R, musim)]).sort((a, b) => b[1] - a[1]);
   let calon = sisa;
   if (sisa.length < BATAS_ISI) { // bank menipis: isi ulang, supaya giliran tetap bisa dijaga
     log(`bank ide keluarga tinggal ${sisa.length}, meminta ide baru…`);

@@ -13,6 +13,7 @@ import { gerakLebaran } from './gerak-lebaran.js';
 import { BARANG_PAHLAWAN, gerakPahlawan } from './barang-pahlawan.js';
 import { BARANG_RAKET, gerakRaket } from './barang-raket.js';
 import { BARANG_TELINGA, gerakTelinga } from './barang-telinga.js';
+import { BARANG_KEJADIAN, gerakKejadian } from './kejadian.js';
 import { BARANG_KEBUN, gerakKebun } from './barang-kebun.js';
 import { BARANG_REMOT, gerakRemot } from './barang-remot.js';
 
@@ -29,13 +30,14 @@ const BARANG = {
   dompet: (K) => { [-1, 1].forEach((k) => { const q = K.grup(k * 0.052, 0, 0); q.rotation.y = -k * 0.35; K.kotak(0.108, 0.08, 0.01, 0.006, '#6B3A22', 0, 0, 0, { di: q }); K.kotak(0.094, 0.066, 0.006, 0.004, '#C08A5A', 0, 0, 0.005, { di: q }); K.kotak(0.09, 0.03, 0.006, 0.003, '#8A5231', 0, -0.016, 0.009, { di: q }); }); }
 };
 Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA, BARANG_PAHLAWAN, BARANG_RAKET, BARANG_TELINGA, BARANG_KEBUN, BARANG_REMOT);
+Object.assign(BARANG, BARANG_KEJADIAN);
 Object.assign(BARANG, BARANG_TEMPAT);
 Object.assign(BARANG, BARANG_LEBARAN);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
 /** awalan 'rebah_' = berbaring datar, 'taruh_' = tegak; keduanya dasarnya pas menempel di y 0 (tidak tenggelam, tidak melayang) */
 export const buatBarang = (nama) => { const g = new T.Group(), m = /^(rebah|taruh)_(.+)$/.exec(nama); if (!m) { BARANG[nama](alat(g)); return g; } const d = new T.Group(); BARANG[m[2]](alat(d)); if (m[1] === 'rebah') d.rotation.x = -Math.PI / 2; d.updateMatrixWorld(true); d.position.y = -new T.Box3().setFromObject(d, true).min.y; g.add(d); Object.assign(g.userData, d.userData); /* barang yang bisa berubah (isi, buka, getar) tetap hidup */ return g; };
 export const NAMA_BARANG = Object.keys(BARANG);
-export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); BARANG[nama](alat(g)); or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
+export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); if (BARANG[nama]) BARANG[nama](alat(g)); else { const d = buatBarang(nama); g.add(d); Object.assign(g.userData, d.userData); } or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
 export const sembunyikan = (or) => Object.values(or.brg || {}).forEach((g) => { g.visible = false; });
 const taruh = (or, nama, p, r = [0, 0, 0]) => { const g = barang(or, nama); g.visible = true; g.position.set(...p); g.rotation.set(...r); return g; };
 
@@ -83,4 +85,5 @@ export const GERAK = {
   tidur_jalan(or, t, u, L) { const q = uk(or), w = GERAK.jalan(or, t, u, L), a = Math.sin(t * 2.1) * 0.02; return { ...w, tk: [-1, 1].map((k) => ({ p: [k * q.B * 0.75, q.S - 0.02 + a * k, 0.36 * q.k], jari: 'santai', arah: [0, -0.25, 1], telapak: [0, -1, 0] })), kepala: [0.1, 0, 0.12 + a], tidur: 1 }; }
 };
 Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai, naikTumpu }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }), gerakPahlawan({ GERAK, taruh, uk, santai }), gerakRaket({ GERAK, taruh, uk }), gerakTelinga({ taruh, uk }), gerakKebun({ taruh, uk, santai }), gerakRemot({ GERAK, taruh, uk, santai }));
+Object.assign(GERAK, gerakKejadian({ GERAK, taruh, uk, santai }));
 Object.assign(GERAK, gerakLebaran({ GERAK, taruh, uk, santai }));

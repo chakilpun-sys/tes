@@ -10,6 +10,7 @@ import * as T from 'three';
 import { acak, cm, kain, kilap, tekstur, alat, V } from './bahan.js';
 import { buatBarang } from './gerak.js';
 import { KOSTUM } from './tamu.js';
+import { keadaanKejadian } from './kejadian.js';
 
 /** titik tiap tempat. gantung: lampu; lilin/serak: [x, z, tinggi pencarian alas]; bocor: [x, z, tinggi plafon]; tikar: [x, z, skala]; tali: [x0,y0,z0,x1,y1,z1]; tiang, janur, lomba: [x, z] */
 const TITIK = {
@@ -96,7 +97,7 @@ export const KEADAAN = {
 
   /** barang berserakan di lantai (di luar: daun kering). kecuali: ["bola", ..] = jangan dipasang */
   berantakan: {
-    buat(A) { const no = A.o.kecuali || []; (A.T.serak || []).forEach(([n, x, z, h, mr, y0, w]) => { if (no.includes(n)) return; const y = alas(A.R, x, z, y0 || 0.4); if (n === 'baju') bajuKusut(A, x, z, y, h, w); else taruh(A, n, x, z, y + (mr ? { tas_sekolah: 0.13, ember: 0.13, gelas: 0.034, botol: 0.034 }[n] || 0.03 : 0.002), h, mr); });
+    buat(A) { const no = A.o.kecuali || [], dk = A.o.hindari || []; /* hindari: titik berdiri tokoh */ (A.T.serak || []).forEach(([n, x, z, h, mr, y0, w]) => { if (no.includes(n) || dk.some((q) => Math.hypot(q[0] - x, q[1] - z) < 0.45)) return; const y = alas(A.R, x, z, y0 || 0.4); if (n === 'baju') bajuKusut(A, x, z, y, h, w); else taruh(A, n, x, z, y + (mr ? { tas_sekolah: 0.13, ember: 0.13, gelas: 0.034, botol: 0.034 }[n] || 0.03 : 0.002), h, mr); });
       if (A.T.daun) { const [x0, x1, z0, z1] = A.T.daun, n = 70, s = new T.Shape(); s.moveTo(-0.055, 0); s.quadraticCurveTo(0, 0.034, 0.055, 0); s.quadraticCurveTo(0, -0.034, -0.055, 0); ['#C98A3A', '#A8622E', '#D9B04A'].forEach((c, j) => { const q = new T.InstancedMesh(new T.ShapeGeometry(s, 5), kain(c, { sisi: T.DoubleSide, tepi: 0.4 }), n / 2), M = new T.Matrix4(), E = new T.Euler(); q.receiveShadow = true; for (let i = 0; i < n / 2; i++) { const a = i + j * 100, x = cm(x0, x1, acak(a)), z = cm(z0, z1, acak(a + 31)); E.set(-Math.PI / 2 + (acak(a + 7) - 0.5) * 0.5, (acak(a + 9) - 0.5) * 0.4, acak(a + 3) * 6.28); M.makeRotationFromEuler(E).scale(V(1, 1, 1).multiplyScalar(0.8 + acak(a + 5) * 0.7)).setPosition(x, alas(A.R, x, z, 0.38) + 0.014, z); q.setMatrixAt(i, M); } A.G.add(q); }); } }
   },
 
@@ -120,6 +121,7 @@ export const KEADAAN = {
     hidup(A) { const { t, h } = A; h.tali.forEach(({ g, bedaFase }) => { g.position.z = Math.sin(t * 1.7 + bedaFase * 2) * 0.012; g.position.y = Math.sin(t * 2.3 + bedaFase) * 0.006; }); if (h.tiang) h.tiang.gerak(t); h.krupuk.forEach((g, i) => { g.rotation.z = Math.sin(t * 2.1 + i * 1.7) * 0.05; g.rotation.x = Math.sin(t * 1.6 + i) * 0.03; }); }
   }
 };
+Object.assign(KEADAAN, keadaanKejadian({ ubah, ubahWarna, alas })); // cuaca, tetes, asap, serbuk
 export const NAMA_KEADAAN = Object.keys(KEADAAN), KURSI_TIKAR = KURSI.length;
 /** keadaan yang punya isi di tempat itu (untuk penguji dan BACA.md) */
 export const adaDi = (nama, tempat) => { const q = TITIK[tempat] || {}, k = { lampu: 'gantung', bocor: 'bocor', berantakan: 'serak', arisan: 'tikar', tujuhbelasan: 'tali' }[nama]; return !k || !!q[k]; };
