@@ -13,7 +13,7 @@ export const EMOSI = {
   nyengir: { senyum: 1, alis: 0.16, miring: 0.34, kelopak: 0.12, pipi: 1, bawah: 0.18, buka: 0.55 },
   nangis: { senyum: -1, alis: 0.3, miring: 0.75, kelopak: 0.6, bawah: 0.5, buka: 0.62, pipi: 0.7, air: 1 }, malu: { senyum: 0.35, alis: 0.2, miring: 0.45, kelopak: 0.36, pipi: 1, bawah: 0.25 }, ngantuk: { senyum: -0.05, alis: 0.14, miring: 0.2, kelopak: 0.74 }, mikir: { senyum: -0.15, alis: 0.05, miring: -0.12, kelopak: 0.26, beda: 0.16 }, lega: { senyum: 0.6, alis: 0.18, miring: 0.3, kelopak: 0.78, pipi: 0.4 }, menguap: { senyum: -0.1, alis: 0.3, miring: 0.3, kelopak: 0.92, buka: 0.95, bulat: 0.5 },
   pasrah: { senyum: -0.42, alis: 0.14, miring: 0.42, kelopak: 0.5, bawah: 0.2 },
-  tidur: { senyum: 0.25, alis: 0.1, miring: 0.1, kelopak: 1 }, jijik: { senyum: -0.6, alis: -0.05, miring: -0.12, kelopak: 0.45, beda: 0.12, bawah: 0.4 }, bangga: { senyum: 0.7, alis: 0.22, miring: 0.05, kelopak: 0.5, pipi: 0.6 }
+  tidur: { senyum: 0.25, alis: 0.1, miring: 0.1, kelopak: 1 }, jijik: { senyum: -0.6, alis: -0.05, miring: -0.12, kelopak: 0.45, beda: 0.12, bawah: 0.4 }, bangga: { senyum: 0.7, alis: 0.22, miring: 0.05, kelopak: 0.5, pipi: 0.6 }, gerah: { senyum: -0.45, alis: 0.16, miring: 0.4, kelopak: 0.6, buka: 0.22, pipi: 1, keringat: 1 }
 };
 /** tutup bola menghadap +z, disimpan per ukuran: pupil mengecil tetap memeluk bola mata */
 const simpanTutup = new Map(); function tutup(r, a) { const k = r.toFixed(5) + '|' + a.toFixed(4); if (!simpanTutup.has(k)) { const q = new T.SphereGeometry(r, 26, 6, 0, Math.PI * 2, 0, a); q.rotateX(Math.PI / 2); simpanTutup.set(k, q); } return simpanTutup.get(k); }

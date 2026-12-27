@@ -1,0 +1,30 @@
+/**
+ * Studio v8 — mesin3d/film/rekam.js (modul browser): gambar di dalam gambar.
+ *   "bingkai": "hp"      potongan ini terlihat seperti sedang direkam ponsel (pinggir, titik merah berkedip, waktu berjalan)
+ *   "rekaman": [{ tempat, malam, kam, lakon, durasi, ... }]   potongan yang diputar di layar barang hp_layar ({ "layar": "rekaman" }), berurutan lalu berulang
+ *   TV "acara": "film"   film lama hitam putih: orang berpayung berjalan di tengah hujan
+ */
+import { acak } from './bahan.js';
+
+/** kanvas tempat panggung menyalin rekaman (potongan lain yang diputar ulang di layar ponsel) */
+export const REKAMAN = { c: null, versi: 0, siap() { if (!this.c) { this.c = document.createElement('canvas'); this.c.width = 324; this.c.height = 576; } return this.c; } };
+/** potongan rekaman yang sedang diputar pada detik u: [potongan, detik di dalamnya] */
+export function putaran(daftar, u) { const L = daftar.map((s) => s.durasi || 2), tot = L.reduce((a, b) => a + b, 0); let v = ((u % tot) + tot) % tot, i = 0; while (i < L.length - 1 && v >= L[i]) v -= L[i++]; return [{ ...daftar[i], mulai: 0, selesai: L[i] }, Math.min(v, L[i] - 0.001)]; }
+/** menyalin kanvas utama (sesudah potongan rekamannya digambar) ke layar ponsel */
+export function simpanRekaman(kv, u) { const c = REKAMAN.siap(), q = c.getContext('2d'), w = c.width, h = c.height; q.drawImage(kv, 0, 0, w, h); q.fillStyle = 'rgba(10,12,20,.4)'; q.fillRect(0, h - 34, w, 34); q.fillStyle = 'rgba(255,255,255,.45)'; q.fillRect(20, h - 19, w - 40, 5); q.fillStyle = '#FFD45A'; q.fillRect(20, h - 19, (w - 40) * ((u * 0.12) % 1), 5); q.beginPath(); q.arc(20 + (w - 40) * ((u * 0.12) % 1), h - 16.5, 8, 0, 7); q.fill(); REKAMAN.versi++; }
+/** pinggir ponsel dan tanda sedang merekam, digambar di atas adegan (di bawah tulisan) */
+export function bingkaiHp(cx, u, W, H) {
+  cx.save(); const s = 34, r = 92; cx.fillStyle = '#16181F'; cx.beginPath(); cx.rect(0, 0, W, H); cx.roundRect(s, s, W - s * 2, H - s * 2, r); cx.fill('evenodd'); cx.strokeStyle = '#3A3E4A'; cx.lineWidth = 6; cx.beginPath(); cx.roundRect(s, s, W - s * 2, H - s * 2, r); cx.stroke();
+  cx.fillStyle = '#16181F'; cx.beginPath(); cx.roundRect(W / 2 - 92, s + 20, 184, 44, 22); cx.fill(); const d = Math.floor(u), jm = `00:${String(d % 60).padStart(2, '0')}`; cx.font = '46px "Archivo Black"'; const lw = cx.measureText(jm).width + 104, y = 176; cx.fillStyle = 'rgba(16,18,26,.55)'; cx.beginPath(); cx.roundRect(96, y - 40, lw, 80, 40); cx.fill(); if (u % 1 < 0.6) { cx.fillStyle = '#FF4438'; cx.beginPath(); cx.arc(138, y, 17, 0, 7); cx.fill(); } cx.fillStyle = '#FFFFFF'; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; cx.fillText(jm, 170, y + 17);
+  cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 7; const m = 110, p = 74; for (const [x, z, a, b] of [[m, 280, 1, 1], [W - m, 280, -1, 1], [m, H - 210, 1, -1], [W - m, H - 210, -1, -1]]) { cx.beginPath(); cx.moveTo(x, z + b * p); cx.lineTo(x, z); cx.lineTo(x + a * p, z); cx.stroke(); }
+  cx.restore();
+}
+/** siaran TV: film lama hitam putih, orang berpayung di tengah hujan. q = kanvas 320 x 256 */
+export function filmLama(q, t) {
+  const g = q.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#5E6672'); g.addColorStop(0.72, '#A4ABB2'); g.addColorStop(0.73, '#6D747C'); g.addColorStop(1, '#4A5058'); q.fillStyle = g; q.fillRect(0, 0, 320, 256); q.fillStyle = '#4C535C'; for (const [x, w, h] of [[0, 62, 116], [70, 46, 92], [238, 40, 100], [284, 40, 128]]) { q.fillRect(x, 186 - h, w, h); } q.fillStyle = '#C9CDC4'; for (let i = 0; i < 9; i++) q.fillRect([8, 32, 8, 32, 78, 94, 292, 246, 262][i], [84, 84, 112, 140, 108, 134, 76, 100, 132][i], 13, 15);
+  q.fillStyle = '#2C3036'; q.fillRect(222, 62, 6, 124); q.beginPath(); q.arc(225, 58, 11, 0, 7); q.fill(); q.fillStyle = '#F4F2E2'; q.beginPath(); q.arc(225, 58, 7, 0, 7); q.fill(); const c = q.createRadialGradient(225, 58, 4, 225, 58, 62); c.addColorStop(0, 'rgba(255,253,232,.6)'); c.addColorStop(1, 'rgba(255,253,232,0)'); q.fillStyle = c; q.fillRect(160, 0, 130, 130);
+  const x = 104 + ((t * 9) % 90), l = Math.sin(t * 5.2), y = Math.abs(Math.cos(t * 5.2)) * 2.5; q.save(); q.translate(x, y); q.strokeStyle = '#22252A'; q.lineWidth = 9; q.lineCap = 'round'; for (const k of [-1, 1]) { q.beginPath(); q.moveTo(0, 170); q.lineTo(k * l * 11, 206 - y); q.stroke(); } q.fillStyle = '#2A2E34'; q.beginPath(); q.moveTo(-13, 118); q.lineTo(13, 118); q.lineTo(21, 180); q.lineTo(-21, 180); q.fill(); q.fillStyle = '#D9D6CC'; q.beginPath(); q.arc(0, 103, 14, 0, 7); q.fill(); q.fillStyle = '#1F2227'; q.beginPath(); q.arc(-1, 98, 14.5, Math.PI, 0); q.fill();
+  q.lineWidth = 3.4; q.strokeStyle = '#1C1F23'; q.beginPath(); q.moveTo(15, 142); q.lineTo(15, 62); q.stroke(); q.lineWidth = 8; q.strokeStyle = '#2A2E34'; q.beginPath(); q.moveTo(5, 128); q.lineTo(15, 138); q.stroke(); q.fillStyle = '#17191D'; q.beginPath(); q.arc(12, 86, 50, Math.PI * 1.03, -0.03 * Math.PI); for (let i = 3; i >= 0; i--) { const a = -38 + i * 25; q.quadraticCurveTo(a + 12 + 12.5, 76, a + 12, 85); } q.fill(); q.restore();
+  q.strokeStyle = 'rgba(238,242,246,.6)'; q.lineWidth = 1.7; q.beginPath(); for (let i = 0; i < 70; i++) { const v = (acak(i) + t * (1.5 + acak(i + 90) * 0.7)) % 1, a = acak(i + 40) * 360 - v * 34; q.moveTo(a, v * 280 - 20); q.lineTo(a - 3, v * 280 + 2); } q.stroke(); q.strokeStyle = 'rgba(232,236,240,.7)'; for (let i = 0; i < 9; i++) { const v = (t * 1.6 + acak(i + 7)) % 1; q.beginPath(); q.ellipse(acak(i + 200 + Math.floor(t * 1.6 + acak(i + 7))) * 320, 206 + acak(i + 3) * 42, 3 + v * 9, 1 + v * 2.6, 0, 0, 7); q.stroke(); }
+  const f = Math.floor(t * 12); q.fillStyle = `rgba(255,255,255,${(acak(f) * 0.07).toFixed(3)})`; q.fillRect(0, 0, 320, 256); if (acak(f + 5) > 0.55) { q.fillStyle = 'rgba(245,245,238,.5)'; q.fillRect(acak(f + 9) * 320, 0, 1.4, 256); } for (let i = 0; i < 4; i++) { q.fillStyle = 'rgba(20,20,20,.55)'; q.fillRect(acak(f * 3 + i) * 320, acak(f * 5 + i) * 256, 3, 2.4); } const p = q.createRadialGradient(160, 128, 90, 160, 128, 205); p.addColorStop(0, 'rgba(0,0,0,0)'); p.addColorStop(1, 'rgba(0,0,0,.55)'); q.fillStyle = p; q.fillRect(0, 0, 320, 256);
+}

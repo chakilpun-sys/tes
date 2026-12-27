@@ -13,15 +13,19 @@ const bulat = (v) => Math.round(v * 1000) / 1000;
 const bersih = (s) => String(s).toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 const PERLU = { pintu: ['jalan0', 'jalan1'], lorong: ['promo', 'dekat', 'ambil', 'jatuh'], kasir: ['total', 'kaget', 'gengsi', 'balik'], mandi: ['raih', 'eh', 'belum'] };
 
+/** naskah yang disusun dari potongan kejadian umum (cerita-potong.js); contoh Sabun memakai pada:{} dan tempatnya sendiri di bawah */
+const potongan = (naskah) => (naskah.kalimat || []).some((k) => k.kejadian || k.awal);
+
 /** pemeriksa naskah, dipanggil sebelum jatah suara dipakai */
 function periksa(naskah) {
-  const s = []; (naskah.kalimat || []).forEach((k, i) => { if (!PERLU[k.tempat]) s.push(`kalimat ${i + 1}: tempat "${k.tempat}" tidak dikenal`); Object.values(k.pada || {}).flat().forEach((p) => { if (letak(k.teks.split(/\s+/), p) < 0) s.push(`kalimat ${i + 1}: kata "${p}" tidak ada`); }); });
+  const s = potongan(naskah) ? require('./cerita-potong').masalah(naskah) : []; if (!potongan(naskah)) (naskah.kalimat || []).forEach((k, i) => { if (!PERLU[k.tempat]) s.push(`kalimat ${i + 1}: tempat "${k.tempat}" tidak dikenal`); Object.values(k.pada || {}).flat().forEach((p) => { if (letak(k.teks.split(/\s+/), p) < 0) s.push(`kalimat ${i + 1}: kata "${p}" tidak ada`); }); });
   if (!(naskah.kalimat || []).length) s.push('naskah kosong');
   if (s.length) throw new Error('Naskah satir cerita belum benar: ' + s.join('; '));
 }
 function letak(kata, pola) { const [w, n] = String(pola).split('#'); let ke = 0; for (let i = 0; i < kata.length; i++) if (bersih(kata[i]) === bersih(w) && ++ke === (Number(n) || 1)) return i; return -1; }
 
 function susun(naskah, waktu, opsi = {}) {
+  if (potongan(naskah)) return require('./cerita-potong').susun(naskah, waktu, opsi);
   const ks = naskah.kalimat, kal = waktu.kalimat, kataK = ks.map((_, i) => waktu.kata.filter((w) => w.kalimat === i));
   const saat = (i, pola) => { const j = letak(ks[i].teks.split(/\s+/), pola); const w = kataK[i][j]; return w ? w.mulai : lerp(kal[i].mulai, kal[i].selesai, j / ks[i].teks.split(/\s+/).length); };
   const lerp = (a, b, t) => a + (b - a) * t;

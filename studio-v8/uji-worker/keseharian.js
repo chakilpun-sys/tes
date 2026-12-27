@@ -1,0 +1,23 @@
+// uji pemilih ide keseharian tanpa jaringan: node uji-worker/keseharian.js
+const K=require('../pipeline/ide-keseharian.js');let g=0;const ok=(n,b,x='')=>{if(!b)g++;console.log(b?'✅':'❌',n,b?'':JSON.stringify(x))};
+const semua=K.IDE.map(x=>x.id),biasa=K.IDE.filter(x=>!x.musim),musiman=K.IDE.filter(x=>x.musim);const jangan=()=>{throw Error('Gemini tidak boleh dipanggil')};
+const ide=(...a)=>async()=>({json:{ide:a.map(x=>typeof x==='string'?{tema:'rumah',ide:x}:x)}});
+(async()=>{
+ ok('id bank lama tidak bergeser',K.IDE[0].id==='kh01'&&K.IDE.length===66&&/Sahur ditunggu/.test(K.IDE.find(x=>x.id==='kh60').ide),K.IDE.find(x=>x.id==='kh60'));
+ let salah=0,panggil=0,mus=0;for(let i=0;i<4000;i++){const x=await K.pilihIdeSegar({benih:i/4000,tayang:'2027-02-20',buat:()=>{panggil++;return jangan()}});if(x.musim)mus++;if(x.musim&&!['ramadan','hujan'].includes(x.musim))salah++}ok('bank masih banyak: tanpa Gemini, musim yang berjalan ±separuh, musim lain tidak pernah',!panggil&&!salah&&mus>1900&&mus<2300,{panggil,salah,mus});
+ const bulanBiasa=new Set();for(let i=0;i<2000;i++)bulanBiasa.add(K.pilihIde({benih:i/2000,tayang:'2027-05-10'}).id);ok('di luar musim: semua ide biasa terjangkau, ide musiman tidak ada',bulanBiasa.size===biasa.length&&musiman.every(x=>!bulanBiasa.has(x.id)),bulanBiasa.size);
+ const dip=[];for(let i=0;i<biasa.length-9;i++){const x=await K.pilihIdeSegar({dipakai:dip,tayang:'2027-05-10',buat:jangan});dip.push(x.id)}ok('ide bank tidak berulang',new Set(dip).size===dip.length);
+ // menipis
+ dip.push((await K.pilihIdeSegar({dipakai:dip,tayang:'2027-05-10',buat:jangan})).id);let tanya='';
+ const baru=await K.pilihIdeSegar({dipakai:dip,tayang:'2027-05-10',benih:.7,buat:async(t,o)=>{tanya=t;return ide('Buka kulkas tiga kali dalam sepuluh menit berharap isinya berubah','Orang salat sambil memikirkan jemuran','Payung selalu tertinggal di tempat yang hujannya sudah berhenti','Handuk basah ditaruh di kasur, lalu kaget kenapa kasurnya lembap','Galon kosong dilewati semua orang, tidak ada yang merasa melihatnya')()}});
+ ok('bank menipis: ide baru dari Gemini; tiruan, ibadah, dan musim lain dibuang',/Handuk basah/.test(baru.ide)&&/^g-handuk/.test(baru.id)&&!baru.musim,baru);
+ ok('permintaan memuat ide bank dan larangan',tanya.includes('Buka kulkas tiga kali')&&/agama dan ibadah/.test(tanya)&&!/sedang ramai sekarang/.test(tanya));
+ const lanjut=await K.pilihIdeSegar({dipakai:[...dip,baru.id],tayang:'2027-05-10',benih:.7,buat:ide('Handuk basah ditaruh di atas kasur lalu kaget kasurnya lembap','Galon kosong dilewati semua orang, tidak ada yang merasa melihatnya')});ok('ide buatan yang sudah dipakai ikut dihitung',/Galon/.test(lanjut.ide),lanjut);
+ const hujan=await K.pilihIdeSegar({dipakai:semua,tayang:'2027-01-20',benih:.2,buat:ide('Galon kosong dilewati semua orang, tidak ada yang merasa melihatnya','Jas hujan dibawa tiap hari, tertinggal persis di hari hujan')});ok('ide baru bermusim diberi tanda dan didahulukan pada musimnya',hujan.musim==='hujan'&&/Jas hujan/.test(hujan.ide),hujan);
+ // gagal
+ for(const [n,b] of [['galat 503',async()=>{throw Error('teks x HTTP 503: penuh')}],['melempar langsung',()=>{throw Error('x')}],['jawaban kosong',async()=>({})],['json null',async()=>({json:null})],['bentuk salah',async()=>({json:{ide:'bukan daftar'}})],['isi rusak',async()=>({json:{ide:[null,3,{ide:5},{ide:''},{}]}})],['semua mirip',ide(biasa[0].ide,biasa[1].ide)],['tidak pernah menjawab',()=>new Promise(()=>{})]]){const x=await K.pilihIdeSegar({dipakai:dip,tayang:'2027-05-10',benih:.4,buat:b,batasMs:60});ok('gagal ('+n+'): memakai sisa bank',x&&biasa.some(y=>y.id===x.id)&&!dip.includes(x.id),x)}
+ const urut=['kh30','kh02','g-x-y',...semua.filter(x=>!['kh30','kh02'].includes(x))];const tua=new Set();for(const b of [0,.25,.5,.75,.99])tua.add((await K.pilihIdeSegar({dipakai:urut,tayang:'2027-05-10',benih:b,buat:async()=>{throw Error('mati')}})).id);ok('bank habis dan Gemini mati: lima ide paling lama dipakai, bukan dari awal acak',tua.size===5&&tua.has('kh30')&&tua.has('kh02')&&tua.has('kh01')&&!tua.has('kh57'),[...tua]);
+ const pindah=[...urut.filter(x=>x!=='kh30'),'kh30'];ok('ide yang dipindah ke ujung tidak terambil lagi',(await K.pilihIdeSegar({dipakai:pindah,tayang:'2027-05-10',benih:0,buat:async()=>{throw 1}})).id==='kh02');
+ ok('dipakai rusak tidak menggagalkan',!!(await K.pilihIdeSegar({dipakai:null,buat:jangan})).ide&&!!(await K.pilihIdeSegar({buat:jangan})).ide);
+ ok('saringan kata: saat dan pura-pura tidak salah tangkap',K.saringIsi([{ide:'Pura-pura sibuk saat bos lewat di depan meja'}],[],[]).length===1&&K.saringIsi([{ide:'Datang ke pura sambil membawa jemuran basah'}],[],[]).length===0);
+ console.log(g?g+' GAGAL':'semua lolos');process.exit(g?1:0)})()

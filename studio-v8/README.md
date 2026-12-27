@@ -2,7 +2,7 @@
 
 Studio video satir otomatis, dibangun ulang dari nol. HP hanya jadi remote. Render 1080p berjalan di GitHub Actions, kendali di Cloudflare Worker + bot Telegram. Semua layanan gratis.
 
-**Mulai di sini → [PANDUAN.md](PANDUAN.md)** • Kalau ada yang macet → [PERAWATAN.md](PERAWATAN.md)
+**Pemilik mulai di sini → [PANDUAN.md](PANDUAN.md)** • Kunci dan perawatan → [PERAWATAN.md](PERAWATAN.md) • Memasang dari nol → [PASANG.md](PASANG.md)
 
 ## Isi folder
 

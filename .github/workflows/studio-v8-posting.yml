@@ -51,6 +51,8 @@ jobs:
           FB_PAGE_ID_3D: ${{ secrets.FB_PAGE_ID_3D }}
           FB_PAGE_TOKEN_SENTER: ${{ secrets.FB_PAGE_TOKEN_SENTER }}
           FB_PAGE_TOKEN_3D: ${{ secrets.FB_PAGE_TOKEN_3D }}
+          FB_GRAPH_VERSI: ${{ vars.FB_GRAPH_VERSI }}
+          FB_GRAPH_VERSI_UJI: ${{ vars.FB_GRAPH_VERSI_UJI }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           WORKER_URL: ${{ secrets.WORKER_URL }}

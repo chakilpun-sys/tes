@@ -1,6 +1,8 @@
 'use strict';
 /**
  * Uji NASKAH saja (tanpa suara dan render): tulis N cerita dengan jalur bertahap lalu kirim isinya ke Telegram.
+ * SETELAN {"profil":"senter","ujiPenulisSorot":"solo"|"series"} = penulis otomatis Sorot Misteri, hasilnya hanya ke repo privat (uji-penulis-sorot.js).
+ * SETELAN {"profil":"satir_cerita","ujiPenulisSatir":true} = penulis otomatis Satir cerita, hasilnya hanya ke repo privat (uji-penulis-satir.js).
  * Env: GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SETELAN (JSON, {profil:'bayang'}), JUMLAH (bawaan 3).
  */
 const prof0 = require('./profil');
@@ -11,6 +13,16 @@ async function kirimTele(teks) {
   if (!token || !chat) { console.log('(telegram tidak diatur)'); return; }
   const r = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: teks.slice(0, 4000), disable_web_page_preview: true }) });
   if (!r.ok) console.warn('telegram gagal', r.status, (await r.text()).slice(0, 200));
+}
+
+/** cerita Keluarga Karin: naskah lengkap (tanpa suara dan render video) dikirim ke Telegram. set.topik = ketikan atau id ide; set.tanpaMesin = tidak diperiksa mesin 3D */
+async function ujiKeluarga(prof, set, n) {
+  const fs = require('fs'), path = require('path'), K = require('./naskah-keluarga'), dir = path.join(__dirname, '..', 'keluaran', 'uji-naskah'); if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('kunci milik', prof.channel); fs.mkdirSync(dir, { recursive: true }); const dipakai = [].concat(set.ideDipakai || []); let ok = 0;
+  for (let i = 0; i < (set.topik ? 1 : n); i++) try {
+    const t = set.topik ? (typeof set.topik === 'string' ? { judul: set.topik, ideId: K.adaId(set.topik) ? set.topik : '' } : [].concat(set.topik)[0]) : await K.pilihTopik({ dipakai }), r = await K.buatNaskahKeluarga(prof, t, { ...set, ideDipakai: dipakai }, (m) => console.log('[naskah]', m), { ...(set.tanpaMesin ? { render: false } : {}), jobId: `${process.env.JOB_ID || 'uji'}-${i}` }), kal = r.naskah.kalimat; dipakai.push(r.topik.ideId); fs.writeFileSync(path.join(dir, `naskah-${i + 1}.json`), JSON.stringify(r, null, 1)); ok++;
+    if (!process.env.GUDANG_TOKEN) console.log(kal.map((k, z) => `${z + 1}. ${k.siapa ? k.siapa + ': ' : ''}${k.teks}`).join('\n')); /* catatan Actions terbuka untuk umum */ const isi = `🧪 NASKAH KELUARGA: ${r.naskah.judul}\n(pencerita ${r.kerangka.pencerita}, ${kal.length} kalimat, ${r.panggilan} panggilan AI)\n\n${kal.map((k) => (k.siapa ? `${k.siapa.toUpperCase()}: ` : '') + k.teks).join('\n')}`; console.log(`naskah ${i + 1} jadi: ${kal.length} kalimat, ${r.panggilan} panggilan AI`); if (!set.diam) await kirimTele(isi);
+  } catch (e) { console.warn('gagal:', e.message); if (!set.diam) await kirimTele('❌ Naskah keluarga gagal: ' + e.message.slice(0, 300)); }
+  if (!ok) process.exit(1);
 }
 
 (async () => {
@@ -34,10 +46,13 @@ async function kirimTele(teks) {
   }
   if (set.cekGudang) { console.log('[cek gudang]', JSON.stringify(await require('./gudang').periksa())); return; }
   if (set.pindahGudang) { await require('./gudang').pindah(String(set.pindahGudang)); return; } // 'salin' lalu 'hapus'
+  if (set.ujiPenulisSorot) { try { if (!(await require('./uji-penulis-sorot').jalankan(set))) process.exitCode = 1; } catch (e) { console.log('[uji penulis] DIBATALKAN: ' + e.message); process.exitCode = 1; } return; } // penulis otomatis Sorot Misteri, teks saja
+  if (set.ujiPenulisSatir) { try { if (!(await require('./uji-penulis-satir').jalankan(set))) process.exitCode = 1; } catch (e) { console.log('[uji penulis] DIBATALKAN: ' + e.message); process.exitCode = 1; } return; } // penulis otomatis Satir cerita, teks saja
   if (Array.isArray(set.ujiTokoh)) return require('./uji-tokoh')(set); // calon suara tokoh keluarga
   if (Array.isArray(set.ujiSuara)) return require('./uji-suara')(set); // bandingkan suara narator saja
   const prof = prof0.ambil(set.profil || 'bayang');
   const n = Math.max(1, Math.min(5, Number(set.jumlah || process.env.JUMLAH) || 3));
+  if (prof.penulis === 'keluarga') return ujiKeluarga(prof, set, n);
   const bank = prof.renderer === '3d' ? (set.topik ? [].concat(set.topik) : require('./ide-3d').map((x) => ({ judul: x.judul, ideId: x.id }))) : set.topik ? [].concat(set.topik) : (prof.ide || []).slice(); if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('kunci milik', prof.channel);
   if (!set.topik) for (let i = bank.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bank[i], bank[j]] = [bank[j], bank[i]]; }
   const kata = prof.targetKata || 190;

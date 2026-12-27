@@ -341,6 +341,7 @@ ATURAN SUTRADARA:
 PROFIL['3d'] = {
   nama: '3d', label: 'BENDA BERSUARA', channel: 'Pojok Bersuara', akhiranJudul: ' | Pojok Bersuara', tagarWajib: 'pojokbersuara', butuhTopik: false, renderer: '3d',
   targetKata: 80, suasana: 'upbeat_usil', volSfx: 0.7, durasiMaks: 60, suaraNarator: 'Sadachbia',
+  penulis: 'keluarga', // cerita Keluarga Karin (naskah-keluarga.js, mesin film). Hapus baris ini = kembali ke penulis fakta benda yang lama
   gayaSuara: 'Tokoh kartun yang lincah, akrab, dan usil, bercerita ke teman dekat dalam bahasa Indonesia sehari-hari. Banyak naik turun nada, semangat di kalimat pertama, sedikit berbisik saat membuka rahasia, geli sendiri saat bercanda. Tempo cepat tapi jelas, tidak seperti penyiar.',
   ide: require('./ide-3d').map((x) => x.judul)
 };

@@ -8,6 +8,7 @@ export function dunia(W,opsi={}){const kv=new Map(),log=[];const env={HOOK_SECRE
   if(/dispatches/.test(u))return new Response(null,{status:204});if(/telegram/.test(u))return Response.json({ok:true,result:{}});
   if(/oauth2.googleapis/.test(u)){const b=String(o.body);return Response.json(/refresh_token=(\w+)/.test(b)&&/grant_type=refresh/.test(b)?{access_token:'AT-'+b.match(/refresh_token=(\w+)/)[1]}:{refresh_token:'RT'+(opsi.kode||'senter'),access_token:'AT-RT'+(opsi.kode||'senter')})}
   if(/youtube\/v3\/channels/.test(u)){const t=o.headers.authorization;return Response.json({items:[/satir/i.test(t)?{id:'UCsatir',snippet:{title:'Setengah Sadar'}}:{id:'UCsenter',snippet:{title:'Sorot Misteri'}}]})}
+  if(opsi.gudang&&/contents\/stok/.test(u))return opsi.gudang(u);
   if(opsi.yt&&/youtube\/v3\/videos|youtubeanalytics/.test(u))return opsi.yt(u,o);
   if(/rss|news|trends/i.test(u))return new Response(opsi.rss||'<rss></rss>',{status:200});return new Response('',{status:404})};
  const jalan=async(fn)=>{globalThis.fetch=f;const tunggu=[];const ctx={waitUntil:(p)=>tunggu.push(p)};const r=await fn(ctx);await Promise.all(tunggu);for(let i=0;i<3;i++)await new Promise(r=>setTimeout(r,0));return r};
