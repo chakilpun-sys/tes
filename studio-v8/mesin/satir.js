@@ -236,9 +236,10 @@
   // 13) angka: penghitung raksasa, atau layar kalkulator
   V.angka = [null, (ctx, d, env) => {
     const a = d.angka || {}, w = warnaKe(env); dasar(ctx, env, w); const p = E.outC(clamp(env.lt / Math.max(0.6, env.dur * 0.55), 0, 1)), ke = Number(a.ke == null ? 100 : a.ke), v = lerp(Number(a.dari || 0), ke, p), ds = Math.abs(ke) < 10 && !Number.isInteger(ke) ? 1 : 0; const s = (a.awalan || '') + v.toLocaleString('id-ID', { minimumFractionDigits: ds, maximumFractionDigits: ds }) + (a.akhiran || '');
+    ctx.save(); if (a.keterangan) { ctx.translate(540, 340); ctx.scale(0.92, 0.92); ctx.translate(-540, -340); } // memberi tempat keterangan, supaya tidak tertindih subtitle
     kartu(ctx, 130, 340, 820, 860, 60, '#2B2F3A'); G.isiRR(ctx, 180, 390, 720, 300, 26, '#CFE8D5'); blok(ctx, a.label || '', 540, 432, 660, 52, 36, { warna: '#3E5A48' }); const f = T.pas(ctx, s, 670, 210, 200, 60, 'judul'); T.tulis(ctx, s, 880, 580, { font: `400 ${f.u}px "Anton"`, warna: '#17301F', rata: 'right' });
     const tb = ['7', '8', '9', ':', '4', '5', '6', 'x', '1', '2', '3', '-', '0', ',', '=', '+'], tekan = p < 1 ? Math.floor(env.t * 9) % 16 : 14; tb.forEach((x, i) => { const cx = 268 + (i % 4) * 182, cy = 770 + Math.floor(i / 4) * 112, on = i === tekan; G.isiRR(ctx, cx - 76, cy - 44 + (on ? 5 : 0), 152, 90, 20, i % 4 === 3 ? C.oranye : on ? '#fff' : '#5D6470'); T.tulis(ctx, x, cx, cy + (on ? 7 : 2), { ukuran: 48, warna: on ? C.hitam : '#fff' }); });
-    if (a.keterangan) blok(ctx, a.keterangan, 540, 1246, 900, 48, 40, { tepi: '#141414' }); orang(ctx, env, tokohUtama(env.story), 300, 2230, 1.02, { pose: p < 1 ? 'mikir' : 'tepuk_jidat', ekspresi: p < 1 ? 'bingung' : 'kaget' }); if (d.benda && d.benda[0]) bendaSorot(ctx, d.benda[0], 800, 1740, 0.8, env, 0.3);
+    ctx.restore(); if (a.keterangan) blok(ctx, a.keterangan, 540, 1182, 900, 48, 40, { tepi: '#141414' }); orang(ctx, env, tokohUtama(env.story), 300, 2230, 1.02, { pose: p < 1 ? 'mikir' : 'tepuk_jidat', ekspresi: p < 1 ? 'bingung' : 'kaget' }); if (d.benda && d.benda[0]) bendaSorot(ctx, d.benda[0], 800, 1740, 0.8, env, 0.3);
   }];
 
   // 14) kerumunan: warga, urutan kostum, dan wajahnya berganti tiap video
