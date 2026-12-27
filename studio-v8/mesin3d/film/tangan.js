@@ -5,6 +5,7 @@
  */
 import * as T from 'three';
 import { cm } from './bahan.js';
+import { garisDagu } from './kerudung.js';
 
 const A = new T.Vector3(), B = new T.Vector3(), C = new T.Vector3(), P = new T.Vector3(), N3 = new T.Matrix3();
 /** jarak antar titik permukaan (meter) dan besar petak penyaring */
@@ -52,7 +53,7 @@ const warnaKain = (or) => [or.d.hijab, or.d.kerudung, or.d.tudung].filter(Boolea
 /** muka yang tertutup atau tenggelam di balik kain kerudungnya sendiri: [seberapa jauh kainnya di depan kulit (meter), bagian] */
 export function mukaTertutup(or) {
   const w = warnaKain(or); if (!w.length) return [0, '']; const mesh = []; or.badan.traverse((m) => { if (m.isMesh && m.material.color && !m.material.map && w.includes(m.material.color.getHexString())) { mesh.push(m); } });
-  const h = or.d.kepala.h, bawah = (th) => -h * 0.86 * (0.5 + 0.41 * Math.pow(Math.cos(Math.min(1, Math.abs(th) / 1.12) * Math.PI / 2), 0.8)); let dl = 0, nm = '';
+  const h = or.d.kepala.h, bawah = (th) => garisDagu(th, h) * 0.86; let dl = 0, nm = '';
   for (const th of [0, 0.22, -0.22, 0.45, -0.45, 0.68, -0.68]) for (let k = 0; k < 7; k++) { const y0 = bawah(th), y = cm(y0, 0.02, k / 6); A.copy(or.B.titik(th, y, 0.001)).applyMatrix4(or.kepala.matrixWorld); B.copy(or.B.titik(th, y, 0.1)).applyMatrix4(or.kepala.matrixWorld); /* dilihat dari luar ke arah kulit */ D.copy(A).sub(B); const j = D.length(); R0.set(B, D.normalize()); R0.far = j; const x = R0.intersectObjects(mesh, false)[0]; if (x && j - x.distance > dl) { dl = j - x.distance; nm = k < 3 ? 'dagu' : k < 5 ? 'mulut' : 'pipi'; } }
   return [dl, nm];
 }
@@ -60,10 +61,10 @@ export function mukaTertutup(or) {
 export function sandalDipakai(or) {
   if (or._alas) return or._alas; const r = []; (or._alas = r); if (!or.o.alas) return r;
   or.kaki.forEach((q, i) => {
-    const sd = q.f.children.find((g) => g.userData.alas); if (!sd) return; q.f.updateWorldMatrix(true, true); const kulit = q.f.children.filter((m) => m.isMesh), tali = []; sd.traverse((m) => { if (m.isMesh && m.geometry.type === 'TubeGeometry') tali.push(m); }); const naik = new T.Vector3(0, 1, 0).transformDirection(q.f.matrixWorld); let n = 0, k = 0, dl = 0;
+    const sd = q.f.children.find((g) => g.userData.tali) || q.f.children.find((g) => g.userData.alas); if (!sd) return; q.f.updateWorldMatrix(true, true); const kulit = q.f.children.filter((m) => m.isMesh), tali = []; sd.traverse((m) => { if (m.isMesh && m.geometry.type === 'TubeGeometry') tali.push(m); }); const naik = new T.Vector3(0, 1, 0).transformDirection(q.f.matrixWorld); let n = 0, k = 0, dl = 0;
     for (const m of tali) { const a = m.geometry.attributes.position; for (let j = 0; j < a.count; j += 3) { A.fromBufferAttribute(a, j).applyMatrix4(m.matrixWorld); n++; B.copy(A).addScaledVector(naik, 0.2); R0.set(B, D.copy(naik).negate()); R0.far = 0.2; const x = R0.intersectObjects(kulit, false)[0], e = x ? 0.2 - x.distance : 0; if (e > 0.003) { k++; dl = Math.max(dl, e); } } }
     if (!n || k / n > 0.3) r.push({ sisi: i ? 'kiri' : 'kanan', apa: 'tali sandal', bagian: `terkubur ${Math.round(k / Math.max(1, n) * 100)}%`, dalam: dl });
-    /* jari: permukaan punggung kaki tepat di belakang jari tidak boleh lebih tinggi dari jarinya */ const jari = kulit.filter((m) => m.geometry.type === 'SphereGeometry' && m.position.z > 0.11 * (or.d.kaki[2] / 0.066) && m.material !== kulit[1].material).slice(0, 5), lain = kulit.filter((m) => !jari.includes(m)); let undak = 0; for (const m of jari) { const R1 = m.geometry.parameters.radius, z = m.position.z - R1 * m.scale.z * 0.95; A.set(m.position.x, 0.2, z).applyMatrix4(q.f.matrixWorld); R0.set(A, D.copy(naik).negate()); R0.far = 0.3; const x = R0.intersectObjects(lain, false)[0]; if (!x) continue; B.set(m.position.x, m.position.y + R1 * m.scale.y, z).applyMatrix4(q.f.matrixWorld); undak = Math.max(undak, x.point.sub(B).dot(naik)); } if (undak > 0.004) r.push({ sisi: i ? 'kiri' : 'kanan', apa: 'jari kaki', bagian: 'kepotong punggung kaki', dalam: undak });
+    /* jari: permukaan punggung kaki tepat di belakang jari tidak boleh lebih tinggi dari jarinya */ const jari = kulit.filter((m) => m.geometry.type === 'SphereGeometry' && m.position.z > 0.11 * (or.d.kaki[2] / 0.066) && m.position.y > 0.018 * (or.d.kaki[2] / 0.066)).slice(0, 5), lain = kulit.filter((m) => !jari.includes(m)); let undak = 0; for (const m of jari) { const R1 = m.geometry.parameters.radius, z = m.position.z - R1 * m.scale.z * 0.95; A.set(m.position.x, 0.2, z).applyMatrix4(q.f.matrixWorld); R0.set(A, D.copy(naik).negate()); R0.far = 0.3; const x = R0.intersectObjects(lain, false)[0]; if (!x) continue; B.set(m.position.x, m.position.y + R1 * m.scale.y, z).applyMatrix4(q.f.matrixWorld); undak = Math.max(undak, x.point.sub(B).dot(naik)); } if (undak > 0.004) r.push({ sisi: i ? 'kiri' : 'kanan', apa: 'jari kaki', bagian: 'kepotong punggung kaki', dalam: undak });
   }); return r;
 }
 /** air atau butiran harus keluar dari lubang wadahnya. barang bertanda userData.sumber = [x, y, z] (asal alirannya); wadah bertanda userData.corong = [x, y, z, jari-jari lubang]. -> jarak yang berlebih (meter) atau null bila tidak ada aliran */

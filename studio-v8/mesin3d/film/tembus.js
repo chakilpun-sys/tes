@@ -29,7 +29,7 @@ function dalam(or, w) { const s = or.d.skala || 1, a = dalamBadan(or, lokal(w, o
 
 /** titik sepanjang lengan bawah sampai ujung jari, ruang dunia */
 function titikLengan(or, i, c) {
-  const L = or.hitungLengan(i, c), s = or.d.lengan[2] / 0.05, uj = (c.jari === 'genggam' ? 0.085 : c.jari === 'pegang' ? 0.11 : 0.15) * s, r = [];
+  const L = or.hitungLengan(i, c), s = or.d.lengan[2] / 0.05, uj = c.uj ?? (c.jari === 'genggam' ? 0.085 : c.jari === 'pegang' ? 0.11 : 0.15) * s, r = [];
   for (let k = 3; k <= 10; k++) { const v = L.E.clone().lerp(L.H, k / 10); v.lengan = k < 10; r.push(v); } for (let k = 1; k <= 4; k++) r.push(L.H.clone().addScaledVector(L.fy, uj * k / 4)); return r.map((v) => v.applyMatrix4(or.g.matrixWorld));
 }
 const pegangBarang = (or) => Object.entries(or.brg || {}).filter(([n, g]) => g.visible && n !== 'selimut');
