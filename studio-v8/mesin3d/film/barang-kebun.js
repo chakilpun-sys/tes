@@ -56,6 +56,11 @@ export const BARANG_KEBUN = {
 /** tinggi titik genggam di atas alas barang (meter, ukuran asli) dan geseran tangan ke belakang barang */
 const GENGGAM = { permen_kebun: [0.105, 0.0], uang_tegak: [0.1, 0.0], brokoli: [0.05, 0.0], remot: [0.03, 0.0], potong: [0.05, 0.03], botol: [0.15, 0.035], garam: [0.12, 0.03], kunci: [0.06, 0.0] };
 const ikutBadan = (P, y, z, c) => [P + y * Math.cos(c) - z * Math.sin(c), y * Math.sin(c) + z * Math.cos(c)];
+/** air siraman menempel ke lubang corong gembor terdekat dan ikut geraknya. Naskah tetap menentukan arah, jatuhnya (tinggi tanah = y - tinggi), dan mulainya. letak = potongan.letak, barang(i) = benda tiga dimensinya, gembor = [{ g, L, o }] gembor yang tampak */
+export function airDariGembor(letak, barang, gembor, u) {
+  if (!gembor.length) return; (letak || []).forEach((L, i) => { if (L.nama !== 'air_siram') return; const g = barang(i); if (!g || !g.visible) return; const jarak = (x) => x.mulut.distanceTo(g.position), X = gembor.map((x) => { x.g.updateWorldMatrix(true, false); const c = x.g.userData.corong; return { ...x, mulut: V(c[0], c[1], c[2]).applyMatrix4(x.g.matrixWorld), depan: V(0, 0, 1).transformDirection(x.g.matrixWorld) }; }).sort((a, b) => jarak(a) - jarak(b))[0]; if (jarak(X) > 0.8) return;
+    const tanah = (L.y || 0) - (L.tinggi ?? 0.35); g.position.copy(X.mulut); g.position.y -= 0.02; g.rotation.set(0, Math.atan2(X.depan.x, X.depan.z), 0); g.userData.hidup({ ...L, tinggi: Math.max(0.05, g.position.y - tanah), mulai: Math.max(L.mulai || 0, (X.L.mulai || 0) + 0.25) }, u, 99); });
+}
 export function gerakKebun({ taruh, uk, santai }) {
   return {
     /**
