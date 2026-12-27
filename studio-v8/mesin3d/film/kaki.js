@@ -33,7 +33,7 @@ export function punggungKaki(s, k) {
 export function taliDipakai(K, s, k, warna, u, z0, o = {}) {
   const r = 0.0086, zA = z0 - 0.034 * 0.86 * u, MJ = 0.0215, ZJ = 0.137, naik = 0.0058, lt = (m, z, t = naik) => [m, tinggi(m, z) + t, z];
   for (const x of [1, -1]) {
-    const P = [[x * 0.0525 * u, 0.012, zA], [x * Math.max(x > 0 ? 0.0565 : 0.0525, 0.0525 * u * 0.96), 0.032, Math.max(0.022, zA + 0.012)]], a = [x > 0 ? 0.045 : -0.0405, Math.max(0.032, zA + 0.026)]; /* naik di sisi kaki, lalu menyilang ke jepitan */
+    const P = [...(u < 0.95 ? [[x * 0.0525 * u, 0.004, zA]] : []), [x * Math.max(0.0525 * u, u < 0.95 ? 0.0515 : 0), 0.012, zA], /* sandal kekecilan: talinya keluar dari bawah kaki lalu memeluk sisinya */ [x * Math.max(x > 0 ? 0.0565 : 0.0525, 0.0525 * u * 0.96), 0.032, Math.max(0.022, zA + 0.012)]], a = [x > 0 ? 0.045 : -0.0405, Math.max(0.032, zA + 0.026)]; /* naik di sisi kaki, lalu menyilang ke jepitan */
     for (let i = 0; i <= 6; i++) { const w = i / 6, z = cm(a[1], ZJ, Math.pow(w, 0.92)), m = cm(a[0], MJ, ha(w) * 0.4 + w * 0.6); P.push(lt(m, z)); }
     P.push([MJ, 0.037, ZJ + 0.013], [MJ, 0.02, ZJ + 0.017]); K.selang(P.map(([m, y, z]) => [-k * m * s, y * s, z * s]), r * s, warna, { seg: 40, ...o });
   }

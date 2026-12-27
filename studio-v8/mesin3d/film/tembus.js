@@ -45,7 +45,7 @@ function keluar(or, w, bagian) { const m = bagian === 'kepala' ? or.kepala.matri
 function tahanSendiri(o) {
   const or = o.or, p = or._p; if (!p.tk) return false; const sk = or.d.skala || 1, qi = or.g.getWorldQuaternion(new T.Quaternion()).invert(), brg = pegangBarang(or), grup = []; let ubah = false;
   const titikB = brg.map(([, g]) => titikBarang(g)), sisa = new Set(p.tk.map((c, i) => (c ? i : -1)).filter((i) => i >= 0));
-  if (brg.length) { const tg = [...sisa].filter((i) => { const L = or.hitungLengan(i, p.tk[i]), h = L.H.clone().addScaledVector(L.fy, 0.06).applyMatrix4(or.g.matrixWorld); return titikB.some((w) => w.some((v) => v.distanceTo(h) < 0.1)); }); tg.forEach((i) => sisa.delete(i)); grup.push({ tg, brg }); } sisa.forEach((i) => grup.push({ tg: [i], brg: [] }));
+  if (brg.length) { const tg = [...sisa].filter((i) => { if (p.tk[i].barang) return true; const L = or.hitungLengan(i, p.tk[i]), h = L.H.clone().addScaledVector(L.fy, 0.06).applyMatrix4(or.g.matrixWorld); return titikB.some((w) => w.some((v) => v.distanceTo(h) < 0.1)); }); tg.forEach((i) => sisa.delete(i)); grup.push({ tg, brg }); } sisa.forEach((i) => grup.push({ tg: [i], brg: [] }));
   for (const G of grup) {
     const geser = V(0, 0, 0); // ruang tokoh
     for (let k = 0; k < 10; k++) {
@@ -58,7 +58,7 @@ function tahanSendiri(o) {
   return ubah;
 }
 /** daging jari boleh tertekan sedikit; lebih dari ini kelihatan sebagai barang yang menembus tangan */
-const SENTUH_TANGAN = 0.0045, TAK_PADAT = ['butiran'];
+const SENTUH_TANGAN = 0.0045, LEPAS = 0.012, TAK_PADAT = ['butiran'];
 const SENTUH = ['peluk', 'salim', 'ulur'];
 
 /** dipanggil panggung.js sesudah semua tokoh berpose */
@@ -84,7 +84,8 @@ export function periksa(orang, letak = []) {
     for (const x of ada) if (x !== o) { const w = []; for (let k = 0; k < 14; k++) { const a = k * 0.4488; for (const y of [-0.6, 0, 0.5]) w.push(or.B.titik(a, y * or.d.kepala.h).applyMatrix4(or.kepala.matrixWorld)); for (const [r, y] of or.d.badan.slice(1, -2)) if (y > -0.05) w.push(V(Math.sin(a) * r, y, Math.cos(a) * r * 0.84).applyMatrix4(or.badan.matrixWorld)); } catat(o, 'badan', x, w, 0.02); }
   }
   /* barang yang dipegang lawan tangan pemegangnya sendiri: menyentuh boleh, masuk ke daging tidak */
-  for (const o of ada) for (const [n, g] of pegangBarang(o.or)) if (!TAK_PADAT.includes(n)) o.or.tangan.forEach((_, i) => { const d = barangKeTangan(o.or, i, g); if (d.mm > SENTUH_TANGAN) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: n, ke: `tangan ${i ? 'kiri' : 'kanan'} sendiri`, bagian: d.bagian, tangan: 1, mm: Math.round(d.mm * 1000) }); });
+  for (const o of ada) for (const [n, g] of pegangBarang(o.or)) if (!TAK_PADAT.includes(n)) o.or.tangan.forEach((_, i) => { const d = barangKeTangan(o.or, i, g); if (d.mm > SENTUH_TANGAN) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: n, ke: `tangan ${i ? 'kiri' : 'kanan'} sendiri`, bagian: d.bagian, tangan: 1, mm: Math.round(d.mm * 1000) });
+    /* barang yang digenggam harus tersentuh, tidak melayang di dekat tangan */ const c = o.or._p.tk[i]; if (c && c.erat === 1 && c.barang === g && d.mm < -LEPAS) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: n, ke: `tangan ${i ? 'kiri' : 'kanan'} sendiri`, bagian: 'tidak tersentuh,', tangan: 1, mm: Math.min(999, Math.round(-d.mm * 1000)) }); });
   for (const o of ada) { const [d, b] = mukaTertutup(o.or); if (d > 0.004) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'kain kerudung', ke: 'sendiri', bagian: b, mm: Math.round(d * 1000) }); for (const x of sandalDipakai(o.or)) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: x.apa, ke: x.sisi, bagian: x.bagian, mm: Math.round(x.dalam * 1000) }); }
   /* air dan butiran keluar dari lubang wadahnya, bukan dari udara */ const wadah = ada.flatMap((o) => Object.values(o.or.brg || {}).filter((g) => g.visible)); for (const [n, g] of [...letak.map((g) => [g.name, g]), ...ada.flatMap((o) => pegangBarang(o.or))]) { const d = asalAliran(g, wadah); if (d != null && d > 0.012) hasil.push({ siapa: n || 'air', gerak: '', apa: 'keluar jauh', ke: 'lubang wadahnya', bagian: 'dari', mm: Math.min(999, Math.round(d * 1000)) }); }
   return hasil;
