@@ -7,6 +7,7 @@
 import * as T from 'three';
 import { V, cm } from './bahan.js';
 import { TEBAL_KAIN, dalamKain, ukuranPeci, rambutMenyembul } from './kerudung.js';
+import { barangKeTangan, mukaTertutup, sandalDipakai, asalAliran } from './tangan.js';
 
 /** dalam (meter) sebuah titik di ruang badan; negatif = di luar */
 function dalamBadan(or, p) { const a = dalamBaju(or, p); return or.d.kerudung && !p.lengan ? Math.max(a, dalamKain(or.d, p)) : a; /* lengan bawah boleh: kainnya yang menyingkir */ }
@@ -56,6 +57,8 @@ function tahanSendiri(o) {
   }
   return ubah;
 }
+/** daging jari boleh tertekan sedikit; lebih dari ini kelihatan sebagai barang yang menembus tangan */
+const SENTUH_TANGAN = 0.0045, TAK_PADAT = ['butiran'];
 const SENTUH = ['peluk', 'salim', 'ulur'];
 
 /** dipanggil panggung.js sesudah semua tokoh berpose */
@@ -71,8 +74,8 @@ export function tahan(orang, t) {
   }
 }
 
-/** semua tembusan pada keadaan sekarang: [{ siapa, apa, ke, bagian, mm }] */
-export function periksa(orang) {
+/** semua tembusan pada keadaan sekarang: [{ siapa, apa, ke, bagian, mm }]. letak = barang lepas di tempat itu (untuk asal air) */
+export function periksa(orang, letak = []) {
   const ada = orang.filter((o) => o.or.g.visible && o.or.hitungLengan), hasil = []; ada.forEach((o) => siap(o.or)); const catat = (o, apa, ke, titik, batas) => { let m = [-1, '']; for (const w of titik) { const d = dalam(ke.or, w); if (d[0] > m[0]) m = d; } if (m[0] > batas) hasil.push({ siapa: o.nama, gerak: o.gerak, apa, ke: ke.nama, bagian: m[1], mm: Math.round(m[0] * 1000) }); };
   for (const o of ada) { const { or } = o; if (!or.d.kerudung && !or.d.peciBaru) continue; const r = rambutMenyembul(or), l = or.kainBahu ? or.kainBahu.tembus(or._lengan || []) * (or.d.skala || 1) : 0; if (r > 0.001) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'rambut', ke: o.nama, bagian: or.d.kerudung ? 'kerudung' : 'peci', mm: Math.round(r * 1000) }); if (l > 0.006) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'lengan', ke: o.nama, bagian: 'kain kerudung', di: or.kainBahu.di, mm: Math.round(l * 1000) }); }
   for (const o of ada) {
@@ -80,5 +83,9 @@ export function periksa(orang) {
     for (const [n, g] of pegangBarang(or)) { const w = titikBarang(g); for (const x of ada) catat(o, n, x, w, x === o && MULUT.includes(n) ? 0.034 : 0.01); }
     for (const x of ada) if (x !== o) { const w = []; for (let k = 0; k < 14; k++) { const a = k * 0.4488; for (const y of [-0.6, 0, 0.5]) w.push(or.B.titik(a, y * or.d.kepala.h).applyMatrix4(or.kepala.matrixWorld)); for (const [r, y] of or.d.badan.slice(1, -2)) if (y > -0.05) w.push(V(Math.sin(a) * r, y, Math.cos(a) * r * 0.84).applyMatrix4(or.badan.matrixWorld)); } catat(o, 'badan', x, w, 0.02); }
   }
+  /* barang yang dipegang lawan tangan pemegangnya sendiri: menyentuh boleh, masuk ke daging tidak */
+  for (const o of ada) for (const [n, g] of pegangBarang(o.or)) if (!TAK_PADAT.includes(n)) o.or.tangan.forEach((_, i) => { const d = barangKeTangan(o.or, i, g); if (d.mm > SENTUH_TANGAN) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: n, ke: `tangan ${i ? 'kiri' : 'kanan'} sendiri`, bagian: d.bagian, tangan: 1, mm: Math.round(d.mm * 1000) }); });
+  for (const o of ada) { const [d, b] = mukaTertutup(o.or); if (d > 0.004) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'kain kerudung', ke: 'sendiri', bagian: b, mm: Math.round(d * 1000) }); for (const x of sandalDipakai(o.or)) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: x.apa, ke: x.sisi, bagian: x.bagian, mm: Math.round(x.dalam * 1000) }); }
+  /* air dan butiran keluar dari lubang wadahnya, bukan dari udara */ const wadah = ada.flatMap((o) => Object.values(o.or.brg || {}).filter((g) => g.visible)); for (const [n, g] of [...letak.map((g) => [g.name, g]), ...ada.flatMap((o) => pegangBarang(o.or))]) { const d = asalAliran(g, wadah); if (d != null && d > 0.012) hasil.push({ siapa: n || 'air', gerak: '', apa: 'keluar jauh', ke: 'lubang wadahnya', bagian: 'dari', mm: Math.min(999, Math.round(d * 1000)) }); }
   return hasil;
 }
