@@ -37,7 +37,7 @@ const MULUT = ['botol', 'potong', 'sendok', 'permen', 'es', 'gelas', 'kopi']; //
 MULUT.push('nastar', 'nastar_belah', 'gelas_teh', 'gelas_susu');
 /** titik-titik permukaan (dan sumbu batang) barang yang dipegang, ruang dunia */
 function titikBarang(g) {
-  g.updateWorldMatrix(true, true); const w = []; g.traverse((m) => { if (!m.isMesh) return; const G = m.geometry, a = G.attributes.position; if (!G._titik) { const r = [], l = Math.max(1, Math.floor(a.count / 120)); for (let k = 0; k < a.count; k += l) r.push(new T.Vector3().fromBufferAttribute(a, k)); if (G.type === 'CapsuleGeometry') { G.computeBoundingBox(); const b = G.boundingBox; for (let k = 0; k <= 30; k++) r.push(V(0, cm(b.min.y, b.max.y, k / 30), 0)); } G._titik = r; } G._titik.forEach((v) => w.push(v.clone().applyMatrix4(m.matrixWorld))); }); return w;
+  g.updateWorldMatrix(true, true); const w = []; g.traverseVisible((m) => { if (!m.isMesh || m.isInstancedMesh) return; const G = m.geometry, a = G.attributes.position; if (!G._titik) { const r = [], l = Math.max(1, Math.floor(a.count / 120)); for (let k = 0; k < a.count; k += l) r.push(new T.Vector3().fromBufferAttribute(a, k)); if (G.type === 'CapsuleGeometry') { G.computeBoundingBox(); const b = G.boundingBox; for (let k = 0; k <= 30; k++) r.push(V(0, cm(b.min.y, b.max.y, k / 30), 0)); } G._titik = r; } G._titik.forEach((v) => w.push(v.clone().applyMatrix4(m.matrixWorld))); }); return w;
 }
 /** arah keluar terdekat dari badan/kepala sendiri untuk satu titik, ruang dunia */
 function keluar(or, w, bagian) { const m = bagian === 'kepala' ? or.kepala.matrixWorld : or.badan.matrixWorld, l = w.clone().applyMatrix4(bagian === 'kepala' ? or._ik : or._ib); if (bagian === 'badan') { l.y = 0; l.z *= 1.3; } if (l.lengthSq() < 1e-8) l.set(0, 0, 1); return l.transformDirection(m); }
@@ -46,13 +46,14 @@ const LW = V(0, 0, 0);
 function tahanSendiri(o) {
   const or = o.or, p = or._p; if (!p.tk) return false; const sk = or.d.skala || 1, qi = or.g.getWorldQuaternion(new T.Quaternion()).invert(), brg = pegangBarang(or), grup = []; let ubah = false;
   const titikB = brg.map(([, g]) => titikBarang(g)), sisa = new Set(p.tk.map((c, i) => (c ? i : -1)).filter((i) => i >= 0));
-  if (brg.length) { const tg = [...sisa].filter((i) => { if (p.tk[i].barang) return true; const L = or.hitungLengan(i, p.tk[i]), h = L.H.clone().addScaledVector(L.fy, 0.06).applyMatrix4(or.g.matrixWorld); return titikB.some((w) => w.some((v) => v.distanceTo(h) < 0.1)); }); tg.forEach((i) => sisa.delete(i)); grup.push({ tg, brg }); } sisa.forEach((i) => grup.push({ tg: [i], brg: [] }));
+  if (brg.length) { const tg = [...sisa].filter((i) => { if (p.tk[i].barang) return true; const L = or.hitungLengan(i, p.tk[i]), h = L.H.clone().addScaledVector(L.fy, 0.06).applyMatrix4(or.g.matrixWorld); return titikB.some((w) => w.some((v) => v.distanceTo(h) < 0.1)); }); tg.forEach((i) => sisa.delete(i)); if (p.nmTampung && tg.length === 2) { /* menaruh dari piring di tangan sebelah: masing-masing tangan mengurus barangnya sendiri */ const kiri = brg.filter(([, g]) => g === p.tk[1].barang); grup.push({ tg: [0], brg: brg.filter((b) => !kiri.includes(b)) }, { tg: [1], brg: kiri }); } else grup.push({ tg, brg }); } sisa.forEach((i) => grup.push({ tg: [i], brg: [] }));
   for (const G of grup) {
     const geser = V(0, 0, 0); // ruang tokoh
-    for (let k = 0; k < 10; k++) {
+    for (let k = 0; k < 14; k++) {
       let m = [0.0015, null, '']; const gd = geser.clone().applyQuaternion(qi.clone().invert()).multiplyScalar(sk), lihat = (w, izin) => { const d = dalam(or, w); if (d[0] - izin > m[0]) m = [d[0] - izin, w.clone(), d[1]]; };
-      G.tg.forEach((i) => { const c = p.tk[i]; titikLengan(or, i, { ...c, p: [c.p[0] + geser.x, c.p[1] + geser.y, c.p[2] + geser.z] }).forEach((w) => lihat(w, 0.005)); }); G.brg.forEach(([n], j) => titikB[j].forEach((w) => lihat(LW.copy(w).add(gd), MULUT.includes(n) ? 0.028 : 0.003)));
-      if (!m[1]) break; geser.add(keluar(or, m[1], m[2]).applyQuaternion(qi).multiplyScalar((m[0] * 1.15) / sk)); if (geser.length() > 0.3) break;
+      G.tg.forEach((i) => { const c = p.tk[i]; titikLengan(or, i, { ...c, p: [c.p[0] + geser.x, c.p[1] + geser.y, c.p[2] + geser.z] }).forEach((w) => lihat(w, 0.005)); }); G.brg.forEach((b) => titikB[brg.indexOf(b)].forEach((w) => lihat(LW.copy(w).add(gd), MULUT.includes(b[0]) ? 0.028 : 0.003)));
+      if (!m[1]) { /* sudah di luar badan, tetapi lengannya harus tetap sampai ke barangnya: mendekat, lalu diperiksa lagi */ let d = null; for (const i of G.tg) { const c = p.tk[i]; if (!c.barang) continue; const w = V(c.p[0] + geser.x, c.p[1] + geser.y, c.p[2] + geser.z), e = or.hitungLengan(i, { ...c, p: w.toArray() }).H.sub(w); if (e.lengthSq() > (d ? d.lengthSq() : 4e-6)) d = e; } if (!d) break; geser.add(d); continue; }
+      geser.add(keluar(or, m[1], m[2]).applyQuaternion(qi).multiplyScalar((m[0] * 1.15) / sk)); if (geser.length() > 0.3) break;
     }
     if (geser.lengthSq() < 1e-8) continue; ubah = true; G.tg.forEach((i) => { const c = p.tk[i]; p.tk[i] = { ...c, p: [c.p[0] + geser.x, c.p[1] + geser.y, c.p[2] + geser.z] }; }); G.brg.forEach(([, g]) => g.position.add(geser));
   }

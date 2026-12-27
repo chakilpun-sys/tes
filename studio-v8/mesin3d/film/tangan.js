@@ -23,7 +23,7 @@ function permukaan(m, sk) {
   S.set(kunci, h); return h;
 }
 /** mesh barang yang padat dan sedang tampak (gambar tempel tipis, bayangan, air, uap dilewati) */
-function meshBarang(g) { const r = []; g.traverseVisible((m) => { if (!m.isMesh || m.userData.lembut || !m.geometry.attributes.position) return; const w = m.material; if (w && !Array.isArray(w) && w.transparent && w.opacity < 0.5) return; r.push(m); }); return r; }
+function meshBarang(g) { const r = []; g.traverseVisible((m) => { if (!m.isMesh || m.isInstancedMesh || m.userData.lembut || !m.geometry.attributes.position) return; /* percikan dan butiran kecil bukan benda padat */ const w = m.material; if (w && !Array.isArray(w) && w.transparent && w.opacity < 0.5) return; r.push(m); }); return r; }
 let simpanan = new Float64Array(60000); const MT = new T.Matrix4();
 /** semua titik permukaan barang di sekitar bola (pusat c, jari-jari j) sebagai Float64Array [x, y, z, ...]. Ruangnya dunia, atau ruang lain bila iw (matriks dunia -> ruang itu) diberikan */
 export function titikDekat(g, c, j, iw) {
