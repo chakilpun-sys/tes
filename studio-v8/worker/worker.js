@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.23.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.23.1'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -356,12 +356,15 @@ async function tahanMusim(env) {
 }
 /** Antrean yang benar-benar boleh diposting sekarang (yang musimnya masih lebih dari 3 hari lagi, dan series otomatis yang bagiannya belum lengkap, menunggu dulu). */
 const siapPosting = (vs, profil = 'satir') => urutAntrean(vs, profil).filter((v) => (!bertanggal(v) || hariIniTayang(v)) && !belumMusim(v) && !tertahanSeri(v, vs));
+/** berita Satir lebih dari 2 hari: orang sudah lupa, keseharian didahulukan */
+const beritaBasi = (v, kini = Date.now()) => kini - Date.parse(v.dibuat) > 2 * 86400e3;
 function urutAntrean(vs, profil = 'satir') {
   const tgl = vs.filter((v) => v.status === 'antre' && wadahDari(v) === profil && bertanggal(v)).sort((a, b) => (tglTayang(a) || '9').localeCompare(tglTayang(b) || '9') || Date.parse(a.dibuat) - Date.parse(b.dibuat));
   if (tgl.length) return [...tgl.filter(hariIniTayang), ...urutAntrean(vs.filter((v) => !tgl.includes(v)), profil), ...tgl.filter((v) => !hariIniTayang(v))]; // tanggal hari ini paling depan; hari lain di bawah, tidak ikut antre
-  // urutan: yang diutamakan, yang musimnya habis dalam 2 minggu, lalu BERITA (cepat basi), yang musimnya masih lama berjalan, keseharian/stok biasa, yang musimnya belum mulai; lalu yang paling lama menunggu
-  const jenis = (v) => (punyaMusim(v) ? (hariLagi(v.musim.mulai) > 0 ? 2 : hariLagi(v.musim.selesai) <= 14 ? -1 : 0.5) : v.sumber === 'keseharian' || profilDari(v) !== 'satir' ? 1 : 0); // hanya berita Satir yang cepat basi
-  const urut = vs.filter((v) => v.status === 'antre' && wadahDari(v) === profil && !lewatMusim(v, vs)).sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || jenis(a) - jenis(b) || Date.parse(a.dibuat) - Date.parse(b.dibuat));
+  // urutan: yang diutamakan, yang musimnya habis dalam 2 minggu, lalu BERITA yang masih segar (terbaru dulu: dibuat pagi, tayang malam itu juga), yang musimnya masih lama berjalan, keseharian/stok biasa (paling lama menunggu dulu), berita yang sudah lewat 2 hari, yang musimnya belum mulai
+  const jenis = (v) => (punyaMusim(v) ? (hariLagi(v.musim.mulai) > 0 ? 2 : hariLagi(v.musim.selesai) <= 14 ? -1 : 0.5) : v.sumber === 'keseharian' || profilDari(v) !== 'satir' ? 1 : beritaBasi(v) ? 1.5 : 0); // hanya berita Satir yang cepat basi
+  const berita = (v) => [0, 1.5].includes(jenis(v)); // sesama berita: yang terbaru dulu
+  const urut = vs.filter((v) => v.status === 'antre' && wadahDari(v) === profil && !lewatMusim(v, vs)).sort((a, b) => (b.prioritas || 0) - (a.prioritas || 0) || jenis(a) - jenis(b) || (berita(a) ? -1 : 1) * (Date.parse(a.dibuat) - Date.parse(b.dibuat)));
   if (!urut.some((v) => v.seri)) return urut;
   // series: bagian berikutnya tepat sesudah bagian sebelumnya; bagian yang pendahulunya belum tayang dan tidak ada di antrean ditahan dulu
   const sama = (v, w) => satuSeri(v, w) && w.seri.ke === v.seri.ke - 1; const hasil = [], sisa = [];
@@ -375,6 +378,7 @@ function urutAntrean(vs, profil = 'satir') {
  * Berita atau keseharian untuk produksi otomatis berikutnya.
  * - tidak ada berita layak → keseharian
  * - porsi (30/50/70%) dijaga dari 6 video terakhir; berita panas (skor tinggi) didahulukan
+ * - paling banyak 2 berita berturut-turut, sesudah itu keseharian walau beritanya panas
  * - bila tidak ada keseharian dalam 3 hari terakhir (dan sudah ada riwayat) → paksa keseharian
  * riwayat: video terbaru dulu, tiap item { sumber, dibuat }.
  */
@@ -383,6 +387,7 @@ function pilihSumber({ porsi = 50, riwayat = [], adaBerita = true, beritaPanas =
   const terakhir = riwayat.slice(0, 6);
   const adaKh3Hari = riwayat.some((v) => v.sumber === 'keseharian' && kini - Date.parse(v.dibuat) < 3 * 86400e3);
   if (riwayat.length && !adaKh3Hari) return 'keseharian';
+  if (terakhir.length >= 2 && terakhir.slice(0, 2).every((v) => v.sumber !== 'keseharian')) return 'keseharian';
   if (beritaPanas) return 'berita';
   const rasio = terakhir.length ? terakhir.filter((v) => v.sumber === 'keseharian').length / terakhir.length : 0;
   return rasio < porsi / 100 ? 'keseharian' : 'berita';

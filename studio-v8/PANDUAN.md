@@ -42,6 +42,8 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 **Sesudah dipasang, cukup dua hal:** lihat angka “Studio v…” di “Setelan” sudah naik, lalu malamnya pastikan jam 19.00 dan 21.00 tetap tayang. Ada yang aneh? Panggil Claude, atau ikuti PERAWATAN.md bagian "Memasang dan mundur".
 
+**Tambahan v8.23.1 (Setengah Sadar):** berita yang dibuat pagi tayang malam itu juga. Paling banyak 2 berita berturut-turut, lalu keseharian. Berita yang lewat 2 hari pindah ke belakang keseharian; mau tetap ditayangkan, tekan ⭐.
+
 ---
 
 ## Gambaran satu hari
