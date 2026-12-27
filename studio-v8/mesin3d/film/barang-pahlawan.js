@@ -30,7 +30,7 @@ export function gerakPahlawan({ GERAK, taruh, uk, santai }) {
   };
 }
 /** letak barang di dekapan (geser dan putar) */
-const DEKAP = { remot: { r: [0.1, 0, 0.35] }, kunci: { y: 0.03, z: 0.02 }, senter: { r: [1.3, 0, 0.12], y: 0, z: -0.02 }, boneka: { y: -0.1, z: 0.02 }, sandal_biru: { r: [Math.PI / 2 - 0.2, 0, 0.2], z: 0.0 }, sendok: { r: [0, 0, 0.3] } };
+const DEKAP = { bayi: { y: 0.05, z: 0.03 }, remot: { r: [0.1, 0, 0.35] }, kunci: { y: 0.03, z: 0.02 }, senter: { r: [1.3, 0, 0.12], y: 0, z: -0.02 }, boneka: { y: -0.1, z: 0.02 }, sandal_biru: { r: [Math.PI / 2 - 0.2, 0, 0.2], z: 0.0 }, sendok: { r: [0, 0, 0.3] } };
 
 // ------------------------------------------------------------------ tempat
 /** kaki ranjang disambung ke bawah: naskah "tetapan": { "ranjangTinggi": 0.16 } = semua ranjang naik sekian meter sepanjang cerita */
