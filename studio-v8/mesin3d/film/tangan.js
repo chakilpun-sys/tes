@@ -24,11 +24,13 @@ function permukaan(m, sk) {
 }
 /** mesh barang yang padat dan sedang tampak (gambar tempel tipis, bayangan, air, uap dilewati) */
 function meshBarang(g) { const r = []; g.traverseVisible((m) => { if (!m.isMesh || m.userData.lembut || !m.geometry.attributes.position) return; const w = m.material; if (w && !Array.isArray(w) && w.transparent && w.opacity < 0.5) return; r.push(m); }); return r; }
-/** semua titik permukaan barang di sekitar bola (pusat dunia c, jari-jari j) sebagai [x, y, z, ...] dunia */
-export function titikDekat(g, c, j) {
-  const r = []; for (const m of meshBarang(g)) { const e = m.matrixWorld.elements, sk = [Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10])]; if (!(sk[0] * sk[1] * sk[2] > 1e-12)) continue; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); A.copy(m.geometry.boundingSphere.center).applyMatrix4(m.matrixWorld); if (A.distanceTo(c) > m.geometry.boundingSphere.radius * Math.max(...sk) + j) continue;
-    for (const h of permukaan(m, sk)) { A.copy(h.c).applyMatrix4(m.matrixWorld); if (A.distanceTo(c) > h.r + j) continue; const p = h.p; for (let i = 0; i < p.length; i += 3) { A.set(p[i], p[i + 1], p[i + 2]).applyMatrix4(m.matrixWorld); if (A.distanceToSquared(c) < j * j) r.push(A.x, A.y, A.z); } } }
-  return r;
+let simpanan = new Float64Array(60000); const MT = new T.Matrix4();
+/** semua titik permukaan barang di sekitar bola (pusat c, jari-jari j) sebagai Float64Array [x, y, z, ...]. Ruangnya dunia, atau ruang lain bila iw (matriks dunia -> ruang itu) diberikan */
+export function titikDekat(g, c, j, iw) {
+  let n = 0; const j2 = j * j; for (const m of meshBarang(g)) {
+    const w = m.matrixWorld.elements, sk = [Math.hypot(w[0], w[1], w[2]), Math.hypot(w[4], w[5], w[6]), Math.hypot(w[8], w[9], w[10])]; if (!(sk[0] * sk[1] * sk[2] > 1e-12)) continue; const e = (iw ? MT.multiplyMatrices(iw, m.matrixWorld) : MT.copy(m.matrixWorld)).elements, f = Math.hypot(e[0], e[1], e[2]) / sk[0]; if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere(); A.copy(m.geometry.boundingSphere.center).applyMatrix4(MT); if (A.distanceTo(c) > m.geometry.boundingSphere.radius * Math.max(...sk) * f + j) continue;
+    for (const h of permukaan(m, sk)) { A.copy(h.c).applyMatrix4(MT); if (A.distanceTo(c) > h.r * f + j) continue; const p = h.p; if (n + p.length > simpanan.length) { const b = new Float64Array((n + p.length) * 2); b.set(simpanan); simpanan = b; } for (let i = 0; i < p.length; i += 3) { const a = p[i], b = p[i + 1], d = p[i + 2], x = e[0] * a + e[4] * b + e[8] * d + e[12], y = e[1] * a + e[5] * b + e[9] * d + e[13], z = e[2] * a + e[6] * b + e[10] * d + e[14]; if ((x - c.x) ** 2 + (y - c.y) ** 2 + (z - c.z) ** 2 < j2) { simpanan[n++] = x; simpanan[n++] = y; simpanan[n++] = z; } } } }
+  return simpanan.slice(0, n);
 }
 /** bagian tangan ke-i di ruang dunia: kapsul { nama, a, b, r } dan bola pipih telapak { nama, inv, R } */
 export function bagianTangan(or, i, lengan = true) {
