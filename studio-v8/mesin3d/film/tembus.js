@@ -13,19 +13,19 @@ import { barangKeTangan, mukaTertutup, sandalDipakai, asalAliran } from './tanga
 function dalamBadan(or, p) { const a = dalamBaju(or, p); return or.d.kerudung && !p.lengan ? Math.max(a, dalamKain(or.d, p)) : a; /* lengan bawah boleh: kainnya yang menyingkir */ }
 function dalamBaju(or, p) {
   const d = or.d, b = d.badan, turun = (or._p && or._p.turun) || 0, bawah = turun > 0.1 ? Math.max(b[0][1], -0.02) : b[0][1], atas = b[b.length - 1][1]; if (p.y < bawah || p.y > atas) return -1;
-  let i = 1; while (i < b.length - 1 && b[i][1] < p.y) i++; const w = (p.y - b[i - 1][1]) / Math.max(1e-6, b[i][1] - b[i - 1][1]), r = cm(b[i - 1][0], b[i][0], Math.min(1, Math.max(0, w)));
-  const tonjol = p.z > 0 && d.perut ? d.perut[0] * Math.exp(-(((p.y - d.perut[1]) / d.perut[2]) ** 2)) * (r / 0.24) ** 1.3 : 0, rz = r * 0.84 + tonjol, f = Math.hypot(p.x / r, p.z / rz); return (1 - f) * Math.min(r, rz);
+  if (p.x * p.x + p.z * p.z > 0.49) return -1; let i = 1; while (i < b.length - 1 && b[i][1] < p.y) i++; const w = (p.y - b[i - 1][1]) / Math.max(1e-6, b[i][1] - b[i - 1][1]), r = cm(b[i - 1][0], b[i][0], Math.min(1, Math.max(0, w)));
+  { /* lebih dari 10 cm di luar: tidak perlu dihitung */ const z = p.z / (r * 0.84 + (p.z > 0 && d.perut ? d.perut[0] * 2 : 0)); if ((Math.sqrt(p.x * p.x / (r * r) + z * z) - 1) * r * 0.84 > 0.1) return -1; } const tonjol = p.z > 0 && d.perut ? d.perut[0] * Math.exp(-(((p.y - d.perut[1]) / d.perut[2]) ** 2)) * (r / 0.24) ** 1.3 : 0, rz = r * 0.84 + tonjol, f = Math.sqrt((p.x / r) ** 2 + (p.z / rz) ** 2); return (1 - f) * Math.min(r, rz);
 }
 /** kerudung dan peci keluarga (dandan.js): kain di pundak, kain di kepala selain muka, dan tabung peci. Hanya berlaku bila sedang dipakai */
 function dalamTutup(or, p) { const d = or.d, k = d.kepala; if (d.kerudung) { const a = Math.abs(Math.atan2(p.x, p.z)); return a > 0.72 || p.y > 0.13 ? dalamTengkorak(or, p) + TEBAL_KAIN : -1; } if (d.peciBaru) { const U = ukuranPeci(k), y = p.y - U.dasar, r = k.a * U.jari; if (y < 0 || y > U.tinggi) return -1; return Math.min(r - Math.pow(Math.pow(Math.abs(p.x), 2.25) + Math.pow(Math.abs(p.z * k.a / k.b), 2.25), 1 / 2.25), U.tinggi - y); } return -1; }
 function dalamKepala(or, p) { return Math.max(dalamMuka(or, p), dalamTutup(or, p)); }
-function dalamMuka(or, p) { const [hr, hy, hs] = or.d.hidung, hd = hr * hs[2] - Math.hypot(p.x / hs[0], (p.y - hy) / hs[1], p.z - or.B.depan(0, hy) - hr * 0.35); return Math.max(hd, dalamTengkorak(or, p)); }
-function dalamTengkorak(or, p) { const k = or.d.kepala, y = Math.abs(p.y / k.h); if (y >= 1) return -1; const P = 2.25, xz = Math.pow(Math.pow(Math.abs(p.x / k.a), P) + Math.pow(Math.abs(p.z / k.b), P), 1 / P), f = Math.pow(Math.pow(xz, 2.5) + Math.pow(y, 2.5), 0.4); return (1 - f) * Math.min(k.a, k.b); }
+function dalamMuka(or, p) { const [hr, hy, hs] = or.d.hidung; if (p.z < 0 || Math.abs(p.x) > (hr * hs[2] + 0.1) * hs[0]) return dalamTengkorak(or, p); /* jauh dari hidung */ const hd = hr * hs[2] - Math.hypot(p.x / hs[0], (p.y - hy) / hs[1], p.z - or.B.depan(0, hy) - hr * 0.35); return Math.max(hd, dalamTengkorak(or, p)); }
+function dalamTengkorak(or, p) { const k = or.d.kepala, y = Math.abs(p.y / k.h); if (y >= 1) return -1; const mk = Math.min(k.a, k.b), dk = 1 + 0.1 / mk; if (Math.abs(p.x) > k.a * dk || Math.abs(p.z) > k.b * dk) return -1; /* lebih dari 10 cm di luar: tidak perlu dihitung */ const P = 2.25, xz = Math.pow(Math.pow(Math.abs(p.x / k.a), P) + Math.pow(Math.abs(p.z / k.b), P), 1 / P), f = Math.pow(Math.pow(xz, 2.5) + Math.pow(y, 2.5), 0.4); return (1 - f) * mk; }
 
 const siap = (or) => { or.g.updateMatrixWorld(true); or._ib = or.badan.matrixWorld.clone().invert(); or._ik = or.kepala.matrixWorld.clone().invert(); };
-const lokal = (w, m) => { const p = w.clone().applyMatrix4(m); p.lengan = w.lengan; return p; };
+const LB = V(0, 0, 0), LK = V(0, 0, 0), lokal = (w, m) => { LB.copy(w).applyMatrix4(m); LB.lengan = w.lengan; return LB; };
 /** dalam titik dunia terhadap satu orang -> [meter, bagian] */
-function dalam(or, w) { const s = or.d.skala || 1, a = dalamBadan(or, lokal(w, or._ib)) * s, b = dalamKepala(or, w.clone().applyMatrix4(or._ik)) * s; return a > b ? [a, 'badan'] : [b, 'kepala']; }
+function dalam(or, w) { const s = or.d.skala || 1, a = dalamBadan(or, lokal(w, or._ib)) * s, b = dalamKepala(or, LK.copy(w).applyMatrix4(or._ik)) * s; return a > b ? [a, 'badan'] : [b, 'kepala']; }
 
 /** titik sepanjang lengan bawah sampai ujung jari, ruang dunia */
 function titikLengan(or, i, c) {
@@ -41,6 +41,7 @@ function titikBarang(g) {
 }
 /** arah keluar terdekat dari badan/kepala sendiri untuk satu titik, ruang dunia */
 function keluar(or, w, bagian) { const m = bagian === 'kepala' ? or.kepala.matrixWorld : or.badan.matrixWorld, l = w.clone().applyMatrix4(bagian === 'kepala' ? or._ik : or._ib); if (bagian === 'badan') { l.y = 0; l.z *= 1.3; } if (l.lengthSq() < 1e-8) l.set(0, 0, 1); return l.transformDirection(m); }
+const LW = V(0, 0, 0);
 /** tangan dan barang didorong keluar dari badan dan kepala pemiliknya sendiri; barang bergeser bersama tangan yang memegangnya */
 function tahanSendiri(o) {
   const or = o.or, p = or._p; if (!p.tk) return false; const sk = or.d.skala || 1, qi = or.g.getWorldQuaternion(new T.Quaternion()).invert(), brg = pegangBarang(or), grup = []; let ubah = false;
@@ -49,8 +50,8 @@ function tahanSendiri(o) {
   for (const G of grup) {
     const geser = V(0, 0, 0); // ruang tokoh
     for (let k = 0; k < 10; k++) {
-      let m = [0.0015, null, '']; const gd = geser.clone().applyQuaternion(qi.clone().invert()).multiplyScalar(sk), lihat = (w, izin) => { const d = dalam(or, w); if (d[0] - izin > m[0]) m = [d[0] - izin, w, d[1]]; };
-      G.tg.forEach((i) => { const c = p.tk[i]; titikLengan(or, i, { ...c, p: [c.p[0] + geser.x, c.p[1] + geser.y, c.p[2] + geser.z] }).forEach((w) => lihat(w, 0.005)); }); G.brg.forEach(([n], j) => titikB[j].forEach((w) => lihat(w.clone().add(gd), MULUT.includes(n) ? 0.028 : 0.003)));
+      let m = [0.0015, null, '']; const gd = geser.clone().applyQuaternion(qi.clone().invert()).multiplyScalar(sk), lihat = (w, izin) => { const d = dalam(or, w); if (d[0] - izin > m[0]) m = [d[0] - izin, w.clone(), d[1]]; };
+      G.tg.forEach((i) => { const c = p.tk[i]; titikLengan(or, i, { ...c, p: [c.p[0] + geser.x, c.p[1] + geser.y, c.p[2] + geser.z] }).forEach((w) => lihat(w, 0.005)); }); G.brg.forEach(([n], j) => titikB[j].forEach((w) => lihat(LW.copy(w).add(gd), MULUT.includes(n) ? 0.028 : 0.003)));
       if (!m[1]) break; geser.add(keluar(or, m[1], m[2]).applyQuaternion(qi).multiplyScalar((m[0] * 1.15) / sk)); if (geser.length() > 0.3) break;
     }
     if (geser.lengthSq() < 1e-8) continue; ubah = true; G.tg.forEach((i) => { const c = p.tk[i]; p.tk[i] = { ...c, p: [c.p[0] + geser.x, c.p[1] + geser.y, c.p[2] + geser.z] }; }); G.brg.forEach(([, g]) => g.position.add(geser));
