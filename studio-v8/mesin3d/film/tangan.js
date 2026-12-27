@@ -48,6 +48,10 @@ export function barangKeTangan(or, i, g) {
   const q = or.tangan[i], s = q.s * (or.d.skala || 1), pusat = new T.Vector3(0, 0.05 * q.s, 0).applyMatrix4(q.h.matrixWorld), sk = new T.Vector3().setFromMatrixPosition(q.b.matrixWorld), jauh = Math.max(0.16 * s, pusat.distanceTo(sk) * 0.72), T0 = titikDekat(g, pusat, jauh); let m = -1, nama = '', di = null; if (!T0.length) return { mm: -1, bagian: '' };
   const X = bagianTangan(or, i); for (let k = 0; k < T0.length; k += 3) { P.set(T0[k], T0[k + 1], T0[k + 2]); for (const b of X) { const d = dalamBagian(b, P); if (d > m) { m = d; nama = b.nama; di = P.toArray(); } } } return { mm: m, bagian: nama, di };
 }
+/** seberapa dalam jari dan telapak kiri masuk ke jari dan telapak kanan orang yang sama: { mm: meter, bagian } */
+export function tanganBeradu(or) {
+  const K = bagianTangan(or, 0, false), Q = bagianTangan(or, 1, false); if (K[0].a.distanceTo(Q[0].a) > 0.4) return { mm: -1, bagian: '' }; let m = -1, nama = ''; for (const [X, Y] of [[K, Q], [Q, K]]) for (const x of X) if (!x.inv) for (let u = 0; u <= 4; u++) { P.copy(x.a).lerp(x.b, u / 4); for (const y of Y) { const d = dalamBagian(y, P) + x.r; if (d > m) { m = d; nama = X === K ? y.nama : x.nama; } } } return { mm: m, bagian: nama };
+}
 
 // ------------------------------------------------------------------ kain kerudung, sandal yang dipakai, dan asal air
 const R0 = new T.Raycaster(), D = new T.Vector3();
