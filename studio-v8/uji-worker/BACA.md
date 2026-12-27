@@ -7,6 +7,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node lepas.mjs` : Posting harian mati + Autopilot menyala = stok ditabung, tidak tayang; setelan lama tetap berperilaku seperti dulu.
 - `node wadah.mjs` : Satir cerita di akun Satir dari jadi sampai tayang, dan uji silang: tiap produk hanya memakai token dan halaman akunnya. Juga memastikan `produk/daftar.js`, `pipeline/akun.js`, dan Worker sepakat.
 - `node sorot.mjs`, `node oauth.mjs`, `node auto.mjs` : akun terpisah, sambungan YouTube, autopilot akun.
+- `node berita-segar.mjs` : antrean Satir: berita segar dulu, berita basi di belakang keseharian, paling banyak 2 berita berturut-turut.
 - `node ide.js` : pemilih ide.
 - `node revisi.mjs` : tombol Revisi cerita keluarga (ide sama, video lama selamat sampai gantinya jadi).
 - `node alasan.mjs` : alasan sesudah Jelek (bot dan studio): Jelek langsung berlaku, alasan boleh dilewati, dua kali tekan tidak berakibat ganda, catatannya kecil dan permanen.
