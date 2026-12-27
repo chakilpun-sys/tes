@@ -19,6 +19,7 @@ import * as TEMPAT from './tempat.js';
 import { matikanGenggam } from './genggam.js';
 import { tahan, periksa } from './tembus.js';
 import { PEGANG_LAGI, BAWA_LAGI } from './barang-lagi.js';
+import { LEBAR_BAWA } from './barang-lebaran.js';
 import { airDariGembor } from './barang-kebun.js';
 import './baju-lagi.js';
 import { sebelum, terapkan, NAMA_KEADAAN, adaDi } from './keadaan.js';
@@ -147,5 +148,5 @@ export const NAMA = { gerak: Object.keys(GERAK), emosi: Object.keys(EMOSI), toko
 NAMA.kendaraan = KENDARAAN;
 NAMA.keadaan = NAMA_KEADAAN; export { adaDi };
 NAMA.warga = NAMA.baju.warga; NAMA.baju.warga = ['3', '4', 'ibu1']; /* penguji cukup memeriksa bentuk badan yang berbeda */ NAMA.dandanan = DANDANAN;
-NAMA.dipegang = Object.keys(PEGANG_LAGI); NAMA.dibawa = BAWA_LAGI;
+NAMA.dipegang = Object.keys(PEGANG_LAGI); NAMA.dikepit = Object.keys(LEBAR_BAWA); NAMA.dibawa = BAWA_LAGI;
 export { kain, alat };

@@ -8,6 +8,7 @@ import { kl, ha, cm, V } from './bahan.js';
 import { KELUARGA } from './orang.js';
 import { KOSTUM } from './tamu.js';
 import { LEBAR_BAWA } from './barang-lebaran.js';
+import { PEGANG_LAGI } from './barang-lagi.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a)), L3 = (a, b, u) => a.map((v, i) => cm(v, b[i], u)), nilai = (v, u, d, b) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0)) / Math.max(0.01, (v[3] ?? d) - (v[2] ?? 0)))) : v ?? b);
 /** titik (y, z) dari panggul sesudah badan condong c */
@@ -135,7 +136,13 @@ function pasangan(or, t, u, L, B, p, nm) {
 export function lengkapiPose(or, t, u, dur, L, B, p) {
   const nm = L.sambil || L.gerak; if (L.kepada && (nm === 'salim' || nm === 'ulur')) p = pasangan(or, t, u, L, B, p, nm);
   if (or.rok && DUDUK.includes(L.gerak) && (nm === 'maaf' || L.kepada)) p.lentur = Math.max(0, p.badan[0] - 0.1);
-  if (L.kiri) { /* satu barang dikepit tangan kiri di pinggang, tangan kanan bebas memakai gerak apa pun */ const q = A.uk(or), n = L.kiri, lb = LEBAR_BAWA[n] ?? 0.05, bd = p.badan || [0, 0, 0], hp = q.P - (p.turun || 0), kecil = !(n in LEBAR_BAWA); if (kecil) { const tp = [q.B + 0.05, hp + 0.12 * q.k, 0.24 * q.k + (p.mundur || 0)]; A.taruh(or, n, [tp[0], tp[1] + 0.05, tp[2] + 0.035]); p.tk = [p.tk[0], { p: tp, jari: 'pegang', arah: [-0.2, 0.9, 0.3], telapak: [-0.4, 0, -0.85], siku: [0.8, -0.7, -0.1] }]; } else { const x = q.z * 0.95 + lb * 0.72 + 0.035, tb = TINGGI_BRG[n] ?? 0.1, [y, z] = condongkan(0.05 * q.k, 0.05, bd[0]); A.taruh(or, n, [x, hp + y, z + 0.03 + (p.mundur || 0)], [0, 0.35, -0.06]); p.tk = [p.tk[0], { p: [x + 0.01, hp + y + tb * 0.5, z + 0.03 + lb * 0.86 + 0.045], jari: 'santai', arah: [-0.75, -0.35, 0.15], telapak: [-0.15, 0, -1], siku: [1, -0.1, 0.05] }]; } }
+  if (L.kiri) { /* satu barang di tangan kiri, tangan kanan bebas memakai gerak apa pun: yang kecil digenggam setinggi pinggang, yang bertali dijinjing, yang lebar ditadah telapak di depan pinggul */
+    const q = A.uk(or), n = L.kiri, lb = LEBAR_BAWA[n], bd = p.badan || [0, 0, 0], hp = q.P - (p.turun || 0), md = p.mundur || 0, c = PEGANG_LAGI[n === 'ember' ? 'ember_air' : n] || {}; let tp, k = { jari: 'pegang', arah: [-0.2, 0.9, 0.3], telapak: [-0.4, 0, -0.85], siku: [0.8, -0.7, -0.1] }; p.nmKiri = n; p.kiriTadah = !c.bawah && lb != null;
+    if (c.bawah) { tp = [q.B - c.p[0] * q.k, q.S + c.p[1] * q.k - (p.turun || 0), c.p[2] * q.k + md]; k = { jari: 'pegang', arah: [0, -1, 0.15], telapak: [-1, 0, 0], siku: [0.6, -0.8, -0.1] }; A.taruh(or, n, [tp[0] - c.b[0], tp[1] + c.b[1], tp[2] + c.b[2]], c.r ? [c.r[0], -c.r[1], -c.r[2]] : [0, 0, 0]); }
+    else if (lb == null) { const [a, b] = c.p ? [[q.B - c.p[0] * q.k, q.S + (c.p[1] - 0.04) * q.k - (p.turun || 0), c.p[2] * q.k + md], c.b || [0, 0.05, 0.035]] : [[q.B + 0.05, hp + 0.12 * q.k, 0.24 * q.k + md], [0, 0.05, 0.035]]; tp = a; if (c.p) k = { jari: 'pegang', arah: [-0.2, 0.92, 0.25], telapak: [-0.5, 0, -0.8], siku: [0.6, -0.8, -0.1] }; A.taruh(or, n, [tp[0] - b[0], tp[1] + b[1], tp[2] + b[2]], c.r ? [c.r[0], -c.r[1], -c.r[2]] : [0, 0, 0]); }
+    else { const x = q.B + 0.02, [y, z] = condongkan((0.1 + Math.max(0, lb - 0.14) * 1.9) * q.k, q.z * 0.8 + lb + 0.02, bd[0]); tp = [x, hp + y - 0.04, z - lb * 0.6 + md]; k = { jari: 'santai', arah: [-0.1, 0, 1], telapak: [0, 1, 0], siku: [0.7, -0.8, -0.3] }; A.taruh(or, n, [x, hp + y, z + md], [0, 0.2, 0]); }
+    p.tk = [p.tk[0], { p: tp, ...k }];
+  }
   for (const [n, g] of Object.entries(or.brg || {})) if (g.visible && g.userData.lebaran && g.userData.hidup) { g.userData.hidup({ ...(n === L.kiri ? L.opsiKiri : L.opsi), ...(g.userData.isi || {}) }, u, dur); g.userData.isiAkhir = g.userData.isi; delete g.userData.isi; }
   return p;
 }
