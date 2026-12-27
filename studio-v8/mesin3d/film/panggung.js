@@ -16,7 +16,7 @@ import { hiasi } from './barang-raket.js';
 import { pasangAnting } from './barang-telinga.js';
 import { campur, EMOSI } from './muka.js';
 import * as TEMPAT from './tempat.js';
-import { matikanGenggam, CARA } from './genggam.js';
+import { matikanGenggam } from './genggam.js';
 import { tahan, periksa } from './tembus.js';
 import { PEGANG_LAGI, BAWA_LAGI } from './barang-lagi.js';
 import { airDariGembor } from './barang-kebun.js';
