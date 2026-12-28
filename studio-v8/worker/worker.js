@@ -88,7 +88,7 @@ const kunciBenar = (req, env) => env.HOOK_SECRET && req.headers.get('x-kunci') =
 // ---------------------------------------------------------------------- Satir tayang 1, 2, atau 3 kali sehari
 // setelan.kaliPosting kosong atau 1 = persis seperti dulu: satu jam (jamPosting) dan kunci KV lama. 2 atau 3 = jam utama (jamPosting, isiJam) ditambah jamTambahan [{ jam, isi }].
 // Tiap jam punya tab sendiri di Siap tayang. Video masuk tab menurut jenisnya, atau menurut pilihan pemilik (Pindah jam). Tab kosong = jam itu dilewati, tidak mengambil dari tab lain.
-const ISI_JAM = { berita: 'Berita', keseharian: 'Keseharian dan cerita', campur: 'Campur' };
+const ISI_JAM = { berita: 'Berita', keseharian: 'Receh dan cerita', campur: 'Campur' };
 const kaliPosting = (s) => Math.min(3, Math.max(1, Math.round(Number(s.kaliPosting)) || 1));
 /** Video tambahan sehari di atas jumlah tayang, hanya selama stok di bawah target (autopilot). Bawaan 1 = seperti semula. Sehari paling banyak 5 produksi: jatah suara gratis ±10, satu video bisa dua kali rekam. */
 const tambahStok = (s) => Math.min(3, Math.max(1, Math.round(Number(s.tambahStok)) || 1)), PRODUKSI_SEHARI = 5;
@@ -816,13 +816,13 @@ async function cronJam(env) {
       const sumber = pilihSumber({ porsi: Number(s.porsiKeseharian) || 50, riwayat, adaBerita: !!pilih, beritaPanas: !!pilih && pilih.skor >= 60 });
       const cerita = s.satirCerita === true && await pagiCerita(env, pilih, sumber);
       if (cerita && cerita.job) { /* Satir cerita menggantikan produksi pagi ini */ }
-      else if (sumber === 'keseharian') { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + '🤖 Produksi otomatis pagi dimulai\n🏠 Keseharian (ide dari bank)'); }
+      else if (sumber === 'keseharian') { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + '🤖 Produksi otomatis pagi dimulai\n🏠 Receh (ide dari bank)'); }
       else if (pilih) { await mulaiProduksi(env, pilih, 'otomatis'); await kirimPesan(env, labelAkun('satir') + `🤖 Produksi otomatis pagi dimulai\n<b>${esc(pilih.judul)}</b> (🔥${pilih.skor})`); }
       // autopilot: isi stok dengan keseharian (maks 1 tambahan per hari, total 2 produksi/hari)
       if (s.autopilot) {
         const kj = await keadaanJob(env); if (cerita && cerita.job) kj.jalan--; /* menunggu Terima, jadi belum tentu jadi stok */ const stok = hitungStok(await semuaVideo(env, 'satir')); const target = Math.min(30, Math.max(1, Number(s.targetStok) || 5));
         if (kj.gagalTerbaru && /kuota|habis/i.test(kj.pesanGagal)) await kirimPesan(env, labelAkun('satir') + `🛑 Autopilot: kuota Gemini habis, tidak menambah produksi hari ini. Stok ${stok}/${target}.`);
-        else if (stok + kj.jalan < target) { await mulaiProduksi(env, { judul: '' }, 'autopilot', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + `🤖 Autopilot mengisi stok: 🏠 keseharian. Stok ${stok}/${target}, sedang dibuat ${kj.jalan + 1}.`); }
+        else if (stok + kj.jalan < target) { await mulaiProduksi(env, { judul: '' }, 'autopilot', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + `🤖 Autopilot mengisi stok: 🏠 Receh. Stok ${stok}/${target}, sedang dibuat ${kj.jalan + 1}.`); }
         else await kirimPesan(env, labelAkun('satir') + `🤖 Autopilot: stok ${stok}/${target}, cukup. Tidak ada tambahan.`);
       }
       await kvPut(env, tanda, cerita || 2, 2 * 86400); // 2 = tuntas; true = berhenti di tengah (susulanSatir); objek = catatan Satir cerita
@@ -851,7 +851,7 @@ async function susulanCerita(env, s, jam) {
   const t = await kvGet(env, tanda), j = t && t.job && (await kvGet(env, 'job:' + t.job)); if (!j || j.tahap !== 'gagal' || (/kuota|habis/i.test(j.pesan || '') && jam < 15)) return;
   const b = t.sumber === 'berita' && t.berita && !(await kvGet(env, 'dipakai', [])).includes(t.berita.kunci) ? t.berita : null;
   await mulaiProduksi(env, b || { judul: '' }, 'otomatis', 'satir', b ? 'berita' : 'keseharian'); await kvPut(env, tanda, 2, 2 * 86400);
-  await kirimPesan(env, labelAkun('satir') + `🤖 Satir cerita pagi ini gagal dibuat, diganti Satir biasa\n${b ? `<b>${esc(b.judul)}</b> (🔥${b.skor})` : '🏠 Keseharian (ide dari bank)'}`);
+  await kirimPesan(env, labelAkun('satir') + `🤖 Satir cerita pagi ini gagal dibuat, diganti Satir biasa\n${b ? `<b>${esc(b.judul)}</b> (🔥${b.skor})` : '🏠 Receh (ide dari bank)'}`);
 }
 
 /**
@@ -882,7 +882,7 @@ async function pagiBanyak(env, s, J, jam) {
     try { x.job = await mulaiProduksi(env, x.berita || { judul: '' }, x.stok ? 'autopilot' : 'otomatis', 'satir', x.sumber); mulai.push(x); await catat(); }
     catch (e) { if (jam >= j + 6 && !/Masih ada 3/.test(e.message)) await kirimPesan(env, labelAkun('satir') + `❌ Satu video hari ini tidak jadi dibuat: ${esc(e.message)}`); break; } // mesin penuh atau GitHub menolak: jam berikutnya
   }
-  if (mulai.length) await kirimPesan(env, labelAkun('satir') + '🤖 Produksi otomatis\n' + mulai.map((x) => (x.berita ? `📰 <b>${esc(x.berita.judul)}</b> (🔥${x.berita.skor})` : '🏠 Keseharian (ide dari bank)') + (x.stok ? `, pengisi stok (${x.stok})` : `, untuk jam ${jam00(x.jam)}`)).join('\n') + (t.rencana.some((x) => !x.job) ? '\nSisanya menyusul jam berikutnya.' : ''));
+  if (mulai.length) await kirimPesan(env, labelAkun('satir') + '🤖 Produksi otomatis\n' + mulai.map((x) => (x.berita ? `📰 <b>${esc(x.berita.judul)}</b> (🔥${x.berita.skor})` : '🏠 Receh (ide dari bank)') + (x.stok ? `, pengisi stok (${x.stok})` : `, untuk jam ${jam00(x.jam)}`)).join('\n') + (t.rencana.some((x) => !x.job) ? '\nSisanya menyusul jam berikutnya.' : ''));
   if (t.rencana.every((x) => x.job && !x.cerita)) { t.tuntas = true; await catat(); }
 }
 
@@ -891,7 +891,7 @@ async function susulanSatir(env, s, jam) {
   const j = Number(s.jamOtomatis), hari = tanggalWib(), tanda = 'otomatis:' + hari; if (jam <= j || jam > j + 3 || (await kvGet(env, tanda)) !== true) return;
   const jobs = (await Promise.all((await kvGet(env, 'jobs', [])).slice(0, 12).map((id) => kvGet(env, 'job:' + id)))).filter((x) => x && wadahNama(x.profil) === 'satir' && ['otomatis', 'autopilot'].includes(x.asal) && new Date(x.mulai + WIB).toISOString().slice(0, 10) === hari && !(x.tahap === 'gagal' && /^Gagal memicu/.test(x.pesan)));
   try {
-    if (!jobs.length || (s.autopilot && jobs.length < 2 && hitungStok(await semuaVideo(env, 'satir')) + (await keadaanJob(env)).jalan < (Number(s.targetStok) || 5))) { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + '🤖 Produksi pagi tadi terhenti, disusul sekarang\n🏠 Keseharian (ide dari bank)'); }
+    if (!jobs.length || (s.autopilot && jobs.length < 2 && hitungStok(await semuaVideo(env, 'satir')) + (await keadaanJob(env)).jalan < (Number(s.targetStok) || 5))) { await mulaiProduksi(env, { judul: '' }, 'otomatis', 'satir', 'keseharian'); await kirimPesan(env, labelAkun('satir') + '🤖 Produksi pagi tadi terhenti, disusul sekarang\n🏠 Receh (ide dari bank)'); }
     await kvPut(env, tanda, 2, 2 * 86400);
   } catch (e) { if (jam === j + 3) await kirimPesan(env, labelAkun('satir') + `❌ Video hari ini tidak jadi dibuat: ${esc(e.message)}\nBesok dicoba lagi seperti biasa.`); }
 }
@@ -1154,7 +1154,7 @@ async function terimaLapor(env, d) {
     const st = await setelan(env); const kabar = d.bot ? async () => {} : (...x) => kirimPesan(env, ...x); // d.bot: produksi sendiri yang mengirim videonya ke bot
     if (st.autopilot && (!d.video.profil || d.video.profil === 'satir')) {
       const cek = tb ? { ok: false, alasan: tb } : lolosMutu(d.video);
-      if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kabar(labelAkun('satir') + `🤖 <b>Diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk • ${d.video.sumber === 'keseharian' ? '🏠 keseharian' : '📰 berita'}\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
+      if (cek.ok) { await aksiVideo(env, d.video.id, 'setujui', 'otomatis'); await kabar(labelAkun('satir') + `🤖 <b>Diterima otomatis</b>\n${esc(d.video.judul)}\n⏱ ${d.video.durasi} dtk • ${d.video.sumber === 'keseharian' ? '🏠 Receh' : '📰 berita'}\nMasuk antrean. Tekan Tahan kalau tidak setuju.`, [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + d.video.id }]]); }
       else alasan = cek.alasan, await kabar(labelAkun('satir') + `⚠️ <b>Tidak diterima otomatis</b>\n${esc(d.video.judul)}\nAlasan: ${esc(cek.alasan)}\nPeriksa di studio → Menunggu.`);
     }
     const pr = PRODUK[d.video.profil], w = wadahNama(d.video.profil), ak = AKUN[w] || (pr && w === 'satir' ? { nama: st.channel, ikon: '😵' } : null);
@@ -1323,9 +1323,9 @@ function pikirBelajar({ p, st, catat, jelek = [], set, jamLain = [], kini, hari 
 /** Kalimat pendek untuk pesan bot dan layar Setelan. */
 function kataBelajar({ jenis, c, r = {}, diperiksa = 0, meledak = [], izin }, kini, jelek = []) {
   const HOOK = { kamu: 'pembuka yang menyapa “kamu”', angka: 'pembuka yang menyebut angka', nyata: 'pembuka berupa pernyataan' }, jam00 = (j) => String(j).padStart(2, '0') + '.00', per = (x) => Math.round(Math.abs(x || 0) * 100) + '%';
-  const nama = !c ? '' : c.tuas === 'hook' ? HOOK[(c.ke || {}).jenis || c.arah] : c.tuas === 'panjang' ? `naskah ${c.ke} kata` : c.tuas === 'porsi' ? `keseharian ${c.ke}%` : c.tuas === 'series' ? `series ${c.ke}%` : `jam tayang ${jam00(c.ke)}`, asal = !c ? '' : c.tuas === 'hook' ? 'seperti semula' : c.tuas === 'panjang' ? `ke ${c.dari} kata` : c.tuas === 'jam' ? `ke jam ${jam00(c.dari)}` : `ke ${c.dari}%`, lawan = `${r.n} lawan ${r.m} video`;
+  const nama = !c ? '' : c.tuas === 'hook' ? HOOK[(c.ke || {}).jenis || c.arah] : c.tuas === 'panjang' ? `naskah ${c.ke} kata` : c.tuas === 'porsi' ? `Receh ${c.ke}%` : c.tuas === 'series' ? `series ${c.ke}%` : `jam tayang ${jam00(c.ke)}`, asal = !c ? '' : c.tuas === 'hook' ? 'seperti semula' : c.tuas === 'panjang' ? `ke ${c.dari} kata` : c.tuas === 'jam' ? `ke jam ${jam00(c.dari)}` : `ke ${c.dari}%`, lawan = `${r.n} lawan ${r.m} video`;
   const MULAI = { hook: () => `Video dengan ${nama} lebih jarang digeser: ${Math.round(r.ta)}% orang lanjut menonton, yang lain ${Math.round(r.tb)}% (${lawan}). Mulai sekarang dibuat lebih sering.`, panjang: () => `Video yang lebih ${c.ke < c.dari ? 'pendek' : 'panjang'} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Naskah berikutnya dicoba ${c.ke} kata, tadinya ${c.dari}.`,
-    porsi: () => `Video ${c.unggul} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Porsi keseharian dicoba ${c.ke}%, tadinya ${c.dari}%.`, series: () => `Cerita ${c.unggul} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Porsi series dicoba ${c.ke}%, tadinya ${c.dari}%.`, jam: () => `Hal lain belum menunjukkan beda, jadi jam tayang yang dicoba: ${jam00(c.ke)} bergantian dengan ${jam00(c.dari)} tiap minggu. Hasilnya ±5 minggu lagi.` };
+    porsi: () => `Video ${c.unggul} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Porsi Receh dicoba ${c.ke}%, tadinya ${c.dari}%.`, series: () => `Cerita ${c.unggul} lebih betah ditonton, bedanya ±${per(r.beda)} (${lawan}). Porsi series dicoba ${c.ke}%, tadinya ${c.dari}%.`, jam: () => `Hal lain belum menunjukkan beda, jadi jam tayang yang dicoba: ${jam00(c.ke)} bergantian dengan ${jam00(c.dari)} tiap minggu. Hasilnya ±5 minggu lagi.` };
   const isi = { mulai: () => MULAI[c.tuas]() + ' Kalau turun, dikembalikan sendiri.', jalan: () => (c.tuas === 'jam' ? `Percobaan jam tayang masih jalan, minggu ini jam ${jam00(c.kini)}. Belum disimpulkan.` : `Percobaan ${nama} masih jalan: ${r.n} dari ${r.perlu} video barunya cukup umur. Belum disimpulkan, dan tidak ada yang diubah lagi.`), pakai: () => `Percobaan ${nama} diteruskan: ${r.beda >= 0.03 ? 'angkanya naik ±' + per(r.beda) : 'angkanya tidak turun'} (${r.n} video baru).`,
     kembali: () => `Percobaan ${nama} ${r.putusan === 'turun' ? 'turun ±' + per(r.beda) : r.putusan === 'samar' ? 'tidak jelas lebih baik' : r.putusan === 'bentrok' ? 'sekarang dipakai akun lain' : 'terlalu sedikit videonya untuk dinilai'}, jadi sudah dikembalikan ${asal}.`, dihentikan: () => `Setelannya diganti di tengah jalan, jadi percobaan ${nama} dihentikan. Yang berlaku setelan sekarang.`, direm: () => `Ada yang lebih betah ditonton (${nama}), tetapi lebih sering kamu tolak atau bermasalah di kartu nilai. Jadi tidak diperbanyak.`,
     mentok: () => 'Angkanya sudah dicatat. Di akun ini yang bisa dicoba baru jam tayang, dan jam di sebelahnya dipakai akun lain atau di luar 17.00-22.00. Jadi tidak ada yang diubah.',
@@ -1378,7 +1378,7 @@ async function sakelarBelajar(env, p, hidup) {
   }
   await kvPut(env, kunciBelajar(p), st); return st;
 }
-const NAMA_TUAS = { hook: 'jenis pembuka', panjang: 'panjang naskah', porsi: 'porsi keseharian', series: 'porsi series', jam: 'jam tayang (paling jauh satu jam)' };
+const NAMA_TUAS = { hook: 'jenis pembuka', panjang: 'panjang naskah', porsi: 'porsi Receh', series: 'porsi series', jam: 'jam tayang (paling jauh satu jam)' };
 const lihatBelajar = (p, st) => ({ hidup: !!(st || {}).hidup, kata: (st || {}).kata || '', tgl: (st || {}).tgl || '', boleh: TUAS[p].map((t) => NAMA_TUAS[t]) });
 
 // ====================================================================== bot Telegram (SATU ARAH: hanya notifikasi)

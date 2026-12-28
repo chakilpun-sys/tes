@@ -42,7 +42,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 **Sesudah dipasang, cukup dua hal:** lihat angka “Studio v…” di “Setelan” sudah naik, lalu malamnya pastikan jam 19.00 dan 21.00 tetap tayang. Ada yang aneh? Panggil Claude, atau ikuti PERAWATAN.md bagian "Memasang dan mundur".
 
-**Tambahan v8.23.1 (Setengah Sadar):** berita yang dibuat pagi tayang malam itu juga. Paling banyak 2 berita berturut-turut, lalu keseharian. Berita yang lewat 2 hari pindah ke belakang keseharian; mau tetap ditayangkan, tekan ⭐.
+**Tambahan v8.23.1 (Setengah Sadar):** berita yang dibuat pagi tayang malam itu juga. Paling banyak 2 berita berturut-turut, lalu Receh. Berita yang lewat 2 hari pindah ke belakang Receh; mau tetap ditayangkan, tekan ⭐.
 
 ---
 
@@ -125,7 +125,7 @@ Pilihan yang bertanda “belum siap” tidak bisa ditekan. Penulisnya masih diuj
 ### Dibuatkan mesin
 - **Setengah Sadar:** pilih “Topik” dulu.
   - “📰 Berita”: ketuk satu berita, lalu “📖 Baca naskahnya dulu” atau “⚡ Langsung buat”. Tombol “👇 Pilihkan berita teratas” hanya membuka beritanya, belum membuat apa-apa.
-  - “🏠 Sehari-hari”: “🏠 Buat dari bank ide”.
+  - “🏠 Receh”: “🏠 Buat dari bank ide”.
 - **Sorot Misteri:** pilih “🔦 Solo”, “🧩 Series”, atau “⏭ Lanjutkan series”, lalu “🎬 Buat video”.
 - **Pojok Bersuara:** ada “🏡 Biasa”, “📆 Spesial”, dan “🎁 Edisi khusus”. Yang bisa sekarang hanya menyimpan naskah tulisanmu.
 
@@ -147,7 +147,7 @@ Naskah Pojok Bersuara baru disimpan saja, belum jadi video, sampai pembuat gamba
 ### Setengah Sadar lebih dari sekali sehari
 Bawaannya satu kali, sama seperti sebelumnya. Mau ditambah:
 1. “Setelan” → “📅 Jadwal” → “Berapa kali sehari”, pilih “2 kali” atau “3 kali”.
-2. Atur jam dan isinya: “Berita”, “Keseharian dan cerita”, atau “Campur”.
+2. Atur jam dan isinya: “Berita”, “Receh dan cerita”, atau “Campur”. “Receh” = kejadian kecil sehari-hari yang diberitakan seolah penting (dulu namanya keseharian).
 3. “💾 Simpan setelan”.
 
 Yang berubah sesudahnya:
@@ -168,7 +168,7 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 - “Posting harian”: menayangkan satu video tiap hari.
 - “Produksi otomatis”: membuat satu video tiap pagi, kamu yang menerima.
 - “🤖 Autopilot”: yang lolos diterima sendiri, dan stok diisi sampai “Target stok antrean”.
-- 🔜 “Tambahan per hari kalau stok kurang”: 1, 2, atau 3 video di luar jumlah tayang harian. Isinya keseharian, karena berita cepat basi. Berhenti sendiri kalau stok sudah sampai target, atau kalau kuota Gemini habis. Sehari paling banyak 5 video.
+- 🔜 “Tambahan per hari kalau stok kurang”: 1, 2, atau 3 video di luar jumlah tayang harian. Isinya Receh, karena berita cepat basi. Berhenti sendiri kalau stok sudah sampai target, atau kalau kuota Gemini habis. Sehari paling banyak 5 video.
 
 ### Sorot Misteri dan Pojok Bersuara
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
@@ -203,7 +203,7 @@ Tiap Senin, antara jam 10.00 dan 13.00, datang satu pesan untuk semua akun yang 
 
 | Akun | Yang boleh diubah sendiri |
 |---|---|
-| Setengah Sadar | jenis pembuka, panjang naskah, porsi keseharian, jam tayang |
+| Setengah Sadar | jenis pembuka, panjang naskah, porsi Receh, jam tayang |
 | Sorot Misteri | porsi series, jam tayang |
 | Pojok Bersuara | jam tayang |
 
@@ -309,8 +309,8 @@ Jatah gratis pulih sekitar jam 15.00 WIB. Tidak ada yang rusak.
 ### Stok menipis
 1. Buka “Antrean” → “Menunggu”. Sering kali videonya ada, hanya belum diterima.
 2. Buat tambahan dari menu “Buat”, satu atau dua sekali jalan:
-   - Setengah Sadar 🔜: ketuk satu berita lalu “⚡ Langsung buat”, atau “🏠 Sehari-hari” lalu “🏠 Buat dari bank ide”.
-   - Setengah Sadar sebelum versi itu dipasang: pilih berita lalu tombol produksinya, atau Keseharian lalu tombol produksinya. Kotak idenya boleh dikosongkan.
+   - Setengah Sadar 🔜: ketuk satu berita lalu “⚡ Langsung buat”, atau “🏠 Receh” lalu “🏠 Buat dari bank ide”.
+   - Setengah Sadar sebelum versi itu dipasang: pilih berita lalu tombol produksinya, atau Receh lalu tombol produksinya. Kotak idenya boleh dikosongkan.
    - Sorot Misteri: “🎬 Buat video”.
 3. Supaya tidak terulang: nyalakan autopilot, atau naikkan target stoknya.
 
