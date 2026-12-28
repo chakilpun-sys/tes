@@ -20,7 +20,7 @@ Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca 
 ## Yang hidup di `main`
 - Worker **v8.19.0**, terpasang otomatis. Tampilan Wadah (ganti akun dari logo kanan atas), menu Buat / Antrean / Setelan, Proses di dalam Antrean, angka penonton di Terposting, layar pembuka.
 - Gaya 3D: `mesin3d/` (Three.js + Chrome tanpa kartu grafis, 1080x1920, satu video ±25 menit di GitHub). Naskah `pipeline/naskah-3d.js`, bank topik `ide-3d.js`, pemilih ide `pilih-ide.js`.
-- Gaya Senter (disetujui pemilik 23-24 Des): ruangan utuh `mesin/senter-ruang.js`, dua suara, musik sendiri, 60-88 dtk. Cerita diambil dari stok `pipeline/stok-senter.js` (naskah + `.adegan.json`), habis = Gemini. Series: "Lanjutan: ...", "Bersambung...", "Tamat".
+- Gaya Senter (disetujui pemilik 23-24 Des): ruangan utuh `mesin/senter-ruang.js`, dua suara, musik sendiri, 60-88 dtk. Cerita diambil dari stok `pipeline/stok-senter.js` (naskah + `.adegan.json`), habis = Gemini. Series: "Lanjutan: ...", "Bersambung...", "Tamat". Gambar cerita Gemini mengikuti tempat tiap kalimat (`pipeline/tempat-sorot.js`, 29 Des): kasur dan kamar tidak dipakai di kantor, sekolah, kendaraan, warung, rumah sakit, atau jalan.
 - Paling banyak dua produksi sekaligus; yang ketiga ditolak Worker dengan pesan (di cabang kerja: tiga, karena antrean GitHub sekarang menampung semuanya).
 
 ## Kuota (gratis)

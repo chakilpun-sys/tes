@@ -151,6 +151,13 @@ Cara menulisnya di `mesin3d/film/BACA.md` bagian Episode khusus. Menjalankan: se
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
 
+### Gambar cerita Sorot Misteri (ruangan utuh)
+- Gambarnya di `mesin/senter-ruang.js` (daftar `GAMBAR`), kartunya di `pipeline/gambar-sorot.js` (daftar `KARTU`: kapan dipakai, isinya, dan kata yang harus ada di kalimat). Daftar kartu untuk Gemini dibuat otomatis dari situ.
+- Kartu meja: `mengetuk_meja` (seseorang mengetuk meja, atau tangannya saja dari atas), `ketukan_bawah_meja` (barang di meja terlonjak), `kolong_meja` (dari samping: kosong atau samar), `mengintip_kolong` (dari samping atau dari dalam kolong), `sekat_meja` (berdua, terlihat, gelap, kosong), `muka_takut` (latarnya mengikuti tempat cerita), `kantor` isi jendela atau hujan.
+- Tempat tiap kalimat dilacak `pipeline/tempat-sorot.js`. Kata tempat baru (misalnya "bengkel") ditambah di `KATA`. Kartu baru yang bergambar kasur, kamar, atau rumah WAJIB didaftarkan di `RUMAH` (atau `LUWES` bila bendanya bisa ada di gedung lain), supaya tidak muncul di cerita kantor.
+- Tempat salah di video: baca tempat yang dilacak dengan `node -e "console.log(require('./pipeline/tempat-sorot').lacak(['kalimat 1', 'kalimat 2'], { tempat: 'kantor' }))"`.
+- Sesudah mengubah: `node uji-worker/gambar-sorot.js`, lalu lihat lembarnya (`alat/lembar-adegan.js`).
+
 ## Tanggal tayang (ketiga akun)
 - Di naskah (JSON film atau stok cerita): `"tayangTanggal": "2027-02-08"` (WIB) = hanya tayang hari itu, didahulukan dari yang lain, tidak dihitung stok. `"tayangManual": true` = hanya lewat tombol Post, pada harinya diingatkan sekali. `"tayangIkut": "lebaran"` = ikut setelan geser satu hari. Tanpa ketiganya, semua seperti biasa.
 - Di HP: Antrean, ketuk 📆 di kartu video. Kotak "🌙 Hari Lebaran bergeser?" muncul selama ada video seri Lebaran; satu setelan untuk semua akun, hilang sendiri sesudah 120 hari.
