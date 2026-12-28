@@ -13,7 +13,7 @@ import { PENCERITA_RAKET } from './barang-raket.js';
 import { PENCERITA_TELINGA } from './barang-telinga.js';
 import { PENCERITA_STOK, TINGGI_STOK, lengkapiCelengan, lengkapiMagicom } from './barang-stok.js';
 import { jokPlastik } from './plastik.js';
-import { waktuPutar } from './barang-stok2.js';
+import { waktuPutar, bentukSapu, debuSapu } from './barang-stok2.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -76,8 +76,8 @@ const BUAT = {
   },
   /** sapu ijuk bersandar */
   sapu(K, B) {
-    K.kapsul(0.016, 0.86, '#C9964F', 0, 0.76, 0); K.bola(0.028, '#D8452F', 0, 1.2, 0); K.putar([[0, 0], [0.15, 0], [0.16, 0.02], [0.135, 0.16], [0.09, 0.28], [0.04, 0.33], [0, 0.33]], '#D9A441', 0, 0, 0, { seg: 28 }).scale.z = 0.5; K.putar([[0.1, 0.265], [0.103, 0.275], [0.097, 0.295], [0.092, 0.295]], '#B8573C', 0, 0, 0).scale.z = 0.52; for (let i = 0; i < 11; i++) { const x = (i - 5) * 0.026, q = K.kapsul(0.0045, 0.1, '#B9822F', x, 0.055, 0.076 * Math.sqrt(Math.max(0.05, 1 - (x / 0.16) ** 2)), { seg: 6, bayang: false }); q.rotation.z = -x * 0.8; }
-    B.hidup = (t, p, muka) => { B.g.rotation.z = muka ? Math.sin(t * 1.8) * 0.03 : 0; };
+    bentukSapu(K); const db = debuSapu(K);
+    B.hidup = (t, p, muka) => { B.g.rotation.z = muka ? Math.sin(t * 1.8) * 0.03 : 0; db.visible = !!(p && p.debu); };
     return { di: [0, 0.165, 0], surf: (x, y) => { const v = y + 0.165, r = v < 0.16 ? cm(0.158, 0.135, v / 0.16) : cm(0.135, 0.085, (v - 0.16) / 0.12); return 0.5 * Math.sqrt(Math.max(0.001, r * r - x * x)); }, tinggi: 0.2, m: { ex: 0.045, ey: 0.028, rm: 0.033, my: -0.042, lm: 0.044, kulit: '#B9862F', alis: { warna: '#6B4316', tebal: 0.0055, panjang: 0.048 }, bibir: '#6B3A16', fase: 1.1 } };
   },
   /** bantal: L.rebah = 1 untuk tergeletak */
