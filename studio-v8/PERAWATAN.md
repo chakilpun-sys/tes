@@ -138,6 +138,16 @@ Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta
 - Uji: workflow produksi, setelan `{"profil":"3d"}`; naskah tetap: tambah `"naskahFile":"contoh/contoh-naskah-3d.json"` (tanpa Gemini teks, tetap 1 jatah suara).
 - Akun: terdaftar sebagai `3d` (akhiran rahasia `_3D`), tetapi mati sampai pemilik menghubungkan YouTube dan menyalakan Posting harian. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
 
+## Episode khusus Keluarga Karin (sejak 28 Des 2026)
+Cara menulisnya di `mesin3d/film/BACA.md` bagian Episode khusus. Menjalankan: seri bertanggal dengan `naskah: contoh/film-khusus-….json`, atau workflow Produksi dengan setelan `{"profil":"3d","naskahFile":"contoh/film-khusus-….json"}`.
+- **Jatah suara**: Gemini menerima paling banyak 2 penutur per permintaan dan ±10 permintaan sehari. Naskah dibagi per pasangan yang sering bersahutan: 5 pengisi suara = 3 permintaan, 8 = 4. Batasnya 4 rekaman + 2 rekam ulang = paling banyak 6 permintaan. Naskah yang melanggar ditolak sebelum memakai jatah.
+- **Gagal di tengah** (jatah habis, server sibuk): rekaman yang sudah jadi disimpan 21 hari di simpanan GitHub (`suara-khusus-…`). Ulangi produksinya: hanya sisanya yang direkam. Rekaman yang rusak (kata hilang, hening panjang) direkam ulang sendiri satu kali; rusak dua kali = berhenti dengan nama rekamannya. Mengubah satu kalimat hanya merekam ulang pasangan itu.
+- **Waktu mesin**: 80 detik video = ±50 menit render, jadi 150 detik = ±94 menit, dengan persiapan dan penyatuan ±110 menit. Karena itu batasnya 180 menit khusus untuk setelan yang memuat `film-khusus`; yang lain tetap 90. Selama itu produksi lain menunggu, jadi buat episode khusus jauh sebelum harinya.
+- **Dua video**: `<id>.mp4` (YouTube, Instagram, TikTok) dan `<id>.pendek.mp4` (Facebook), dari render dan rekaman yang sama. Bot mengirim keduanya; tombolnya hanya di video panjang.
+- **Facebook dilewati** dengan tulisan "versi pendek untuk Facebook tidak ditemukan": berkas pendeknya tidak ada di gudang. Platform lain tetap tayang. "tanpa versi Facebook" di catatan video: versi pendek hasil rekaman lebih dari 88 detik; kurangi tanda `pendek`.
+- Video di atas 90 detik tidak pernah diterima otomatis: selalu menunggu tombol Terima.
+- Uji tanpa jatah: `node uji-worker/suara-banyak.js`, `node uji-worker/film-khusus.js`; gambar dengan suara robot: workflow Produksi mode `uji` dengan setelan yang sama.
+
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).
 

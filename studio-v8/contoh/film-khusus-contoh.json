@@ -1,0 +1,421 @@
+{
+ "film": true,
+ "khusus": true,
+ "pencerita": "jam",
+ "judul": "Contoh: Payung yang Pindah Rumah",
+ "judulSampul": "PAYUNG\nPINDAH RUMAH",
+ "hook": {
+  "teks": "PAYUNG\nPINDAH RUMAH"
+ },
+ "caption": "Naskah contoh untuk menguji episode khusus. Bukan cerita yang akan tayang.",
+ "tagar": [
+  "contoh"
+ ],
+ "suasana": "santai_ironis",
+ "durasiMaks": 60,
+ "ekor": 2,
+ "kalimat": [
+  {
+   "teks": "Pagi ini, satu rumah mencari payung.",
+   "nada": "cerita",
+   "celah": 0,
+   "pendek": true,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "ruangtamu",
+     "jam": [
+      7,
+      10
+     ],
+     "kam": {
+      "dari": [
+       0.46,
+       1.8,
+       -0.35
+      ],
+      "ke": [
+       0.47,
+       1.84,
+       -0.55
+      ],
+      "lihat": [
+       0.55,
+       1.88,
+       -1.85
+      ],
+      "fov": 36
+     },
+     "lakon": [
+      {
+       "siapa": "jam",
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Siapa yang memindahkan payungnya?",
+   "siapa": "bapak",
+   "nada": "bapak_kesal",
+   "celah": 0.45,
+   "pendek": true,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "ruangtamu",
+     "jam": [
+      7,
+      10
+     ],
+     "kam": {
+      "dari": [
+       0.34,
+       1.22,
+       2.5
+      ],
+      "ke": [
+       0.34,
+       1.2,
+       2.3
+      ],
+      "lihat": [
+       0.3,
+       0.98,
+       -0.9
+      ],
+      "fov": 44
+     },
+     "lakon": [
+      {
+       "siapa": "ibu",
+       "di": [
+        -0.13,
+        -1.16
+       ],
+       "hadap": 0,
+       "gerak": "duduk",
+       "tinggi": 0.42,
+       "emosi": "datar",
+       "lihat": "bapak"
+      },
+      {
+       "siapa": "bapak",
+       "di": [
+        0.74,
+        -0.84
+       ],
+       "hadap": -14,
+       "emosi": "marah",
+       "lihat": "kamera"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Kemarin masih di belakang pintu, Pak.",
+   "siapa": "ibu",
+   "nada": "ibu_biasa",
+   "celah": 0.35,
+   "pendek": true
+  },
+  {
+   "teks": "Aku jam dinding, jadi aku cuma bisa menunjuk angka.",
+   "nada": "datar",
+   "celah": 0.45,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "ruangtamu",
+     "jam": [
+      7,
+      11
+     ],
+     "kam": {
+      "dari": [
+       0.3,
+       1.62,
+       0.2
+      ],
+      "ke": [
+       0.36,
+       1.7,
+       -0.1
+      ],
+      "lihat": [
+       0.55,
+       1.86,
+       -1.85
+      ],
+      "fov": 38
+     },
+     "lakon": [
+      {
+       "siapa": "jam",
+       "emosi": "malas",
+       "lihat": "kamera"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Sementara itu di dapur, aku melihat payungnya lewat.",
+   "siapa": "kulkas",
+   "nada": "usil",
+   "celah": 0.5,
+   "pendek": true,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "dapur",
+     "kulkas": {
+      "muka": "curiga",
+      "lihat": "adik"
+     },
+     "kam": {
+      "dari": [
+       0.62,
+       1.3,
+       2.5
+      ],
+      "ke": [
+       0.68,
+       1.28,
+       2.3
+      ],
+      "lihat": [
+       0.8,
+       1.05,
+       -0.9
+      ],
+      "fov": 42
+     },
+     "lakon": [
+      {
+       "siapa": "adik",
+       "dari": [
+        -0.5,
+        -0.1
+       ],
+       "ke": [
+        0.42,
+        -0.2
+       ],
+       "jalan": [
+        0,
+        2.2
+       ],
+       "hadap": 70,
+       "gerak": "pegang",
+       "barang": "payung",
+       "emosi": "senang"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Ini buat rumah kucing.",
+   "siapa": "adik",
+   "nada": "polos",
+   "celah": 0.45,
+   "pendek": true,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "dapur",
+     "kulkas": {
+      "muka": "datar",
+      "lihat": "adik"
+     },
+     "kam": {
+      "dari": [
+       0.5,
+       1.0,
+       1.75
+      ],
+      "ke": [
+       0.48,
+       0.98,
+       1.6
+      ],
+      "lihat": [
+       0.44,
+       0.72,
+       -0.2
+      ],
+      "fov": 40
+     },
+     "lakon": [
+      {
+       "siapa": "adik",
+       "di": [
+        0.42,
+        -0.2
+       ],
+       "hadap": 4,
+       "gerak": "pegang",
+       "barang": "payung",
+       "emosi": "polos",
+       "lihat": "kamera"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Rumah kucing?",
+   "siapa": "bapak",
+   "nada": "bapak_panik",
+   "celah": 0.35,
+   "pendek": true,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "dapur",
+     "kulkas": {
+      "muka": "kaget",
+      "lihat": "bapak"
+     },
+     "kam": {
+      "dari": [
+       0.4,
+       1.25,
+       2.8
+      ],
+      "ke": [
+       0.4,
+       1.22,
+       2.65
+      ],
+      "lihat": [
+       0.26,
+       0.98,
+       -0.55
+      ],
+      "fov": 44
+     },
+     "lakon": [
+      {
+       "siapa": "bapak",
+       "di": [
+        -0.12,
+        -0.5
+       ],
+       "hadap": 8,
+       "emosi": "bingung",
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "ibu",
+       "di": [
+        0.42,
+        -0.74
+       ],
+       "hadap": 0,
+       "emosi": "curiga",
+       "lihat": "kamera"
+      },
+      {
+       "siapa": "kucing",
+       "di": [
+        0.72,
+        0.1
+       ],
+       "hadap": -20,
+       "emosi": "datar",
+       "lihat": "kamera"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "teks": "Pantas kucingnya tidak mau pulang.",
+   "siapa": "ibu",
+   "nada": "ibu_curiga",
+   "celah": 0.35,
+   "pendek": true
+  },
+  {
+   "teks": "Terus mereka bertiga menoleh ke arahku, padahal aku cuma dingin.",
+   "siapa": "kulkas",
+   "nada": "pasrah",
+   "celah": 0.6,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "dapur",
+     "kulkas": {
+      "muka": "pasrah",
+      "lihat": "kamera"
+     },
+     "kam": {
+      "dari": [
+       1.0,
+       1.5,
+       1.0
+      ],
+      "ke": [
+       1.05,
+       1.55,
+       0.7
+      ],
+      "lihat": [
+       1.2,
+       1.5,
+       -1.0
+      ],
+      "fov": 36
+     },
+     "lakon": []
+    }
+   ]
+  },
+  {
+   "teks": "Akhirnya, payung itu resmi jadi rumah.",
+   "nada": "cerita",
+   "celah": 0.8,
+   "pendek": true,
+   "syuting": [
+    {
+     "pada": 0,
+     "tempat": "ruangtamu",
+     "jam": [
+      7,
+      30
+     ],
+     "kam": {
+      "dari": [
+       0.46,
+       1.8,
+       -0.35
+      ],
+      "ke": [
+       0.47,
+       1.84,
+       -0.55
+      ],
+      "lihat": [
+       0.55,
+       1.88,
+       -1.85
+      ],
+      "fov": 36
+     },
+     "lakon": [
+      {
+       "siapa": "jam",
+       "emosi": "senang",
+       "lihat": "kamera"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

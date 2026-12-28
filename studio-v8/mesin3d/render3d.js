@@ -23,8 +23,9 @@ async function buka() {
   const halaman = async (story, opsi = {}) => { const p = await b.newPage(); const galat = []; p.on('pageerror', (e) => galat.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/GL Driver|favicon|404/.test(m.text())) console.warn('[3d]', m.text().slice(0, 200)); }); await p.goto('http://127.0.0.1:' + s.address().port + '/'); await p.evaluate(async (d, o) => { window.M3 = await import(d.mesin === 'film' ? '/m/film/panggung.js' : '/m/pentas.js'); window.__s = d; await M3.siapkan(d, o); }, story, opsi); p.galat = galat; return p; };
   return { b, halaman, alamat: 'http://127.0.0.1:' + s.address().port + '/', tutup: async () => { await b.close().catch(() => {}); s.close(); } };
 }
-/** render penuh. Beberapa halaman bekerja bergantian per potongan supaya semua inti prosesor terpakai. */
-async function renderVideo3D(story, keluar, audio, onProgres, sampul) {
+/** render penuh. Beberapa halaman bekerja bergantian per potongan supaya semua inti prosesor terpakai.
+ *  pendek (episode khusus) = { bingkai: [[dari, sampai), ...], audio, keluar }: video kedua dari bingkai yang sama, tanpa merender lagi. */
+async function renderVideo3D(story, keluar, audio, onProgres, sampul, pendek) {
   const FPS = 30, total = Math.ceil(story.durasi * FPS), t0 = Date.now(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bingkai3d-')), k = await buka();
   try {
     // tangan/barang menembus badan: dicatat; bila parah (3 cm ke atas) berhenti di sini, sebelum render panjang dimulai. TEMBUS_BOLEH=1 untuk melewati.
@@ -35,8 +36,10 @@ async function renderVideo3D(story, keluar, audio, onProgres, sampul) {
     const kerja = async () => { let p = await k.halaman(story); while (tugas.length) { const [a, b] = tugas.shift(); for (let f = a; f < b; f += 5) { const u = await p.evaluate((f0, f1, fps) => { const o = []; for (let i = f0; i < f1; i++) o.push(M3.gambar(i / fps).toDataURL('image/jpeg', 0.93)); return o; }, f, Math.min(b, f + 5), FPS); u.forEach((d, j) => fs.writeFileSync(path.join(dir, 'b' + String(f + j).padStart(5, '0') + '.jpg'), Buffer.from(d.slice(23), 'base64'))); jadi += u.length; if (onProgres) onProgres(jadi / total); } if (p.galat.length) throw new Error('Galat 3D: ' + p.galat[0]); } await p.close(); };
     await Promise.all(Array.from({ length: n }, kerja));
     if (sampul) fs.copyFileSync(path.join(dir, 'b' + String(Math.min(total - 1, Math.round((story.sampulT || 0) * FPS))).padStart(5, '0') + '.jpg'), sampul);
-    const arg = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'b%05d.jpg')]; if (audio) arg.push('-i', audio); arg.push('-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', process.env.PRESET || 'medium', '-crf', '20', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart'); if (audio) arg.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest'); arg.push(keluar);
-    await new Promise((ok, no) => { const ff = spawn('ffmpeg', arg, { stdio: ['ignore', 'inherit', 'inherit'] }); ff.on('close', (c) => (c === 0 ? ok() : no(new Error('ffmpeg keluar ' + c)))); ff.on('error', no); });
+    const satukan = async (pola, audio, keluar) => { const arg = ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, pola)]; if (audio) arg.push('-i', audio); arg.push('-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', process.env.PRESET || 'medium', '-crf', '20', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart'); if (audio) arg.push('-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest'); arg.push(keluar);
+    await new Promise((ok, no) => { const ff = spawn('ffmpeg', arg, { stdio: ['ignore', 'inherit', 'inherit'] }); ff.on('close', (c) => (c === 0 ? ok() : no(new Error('ffmpeg keluar ' + c)))); ff.on('error', no); }); };
+    await satukan('b%05d.jpg', audio, keluar);
+    if (pendek) { let n = 0; for (const [a, b] of pendek.bingkai) for (let f = a; f < b; f++) fs.linkSync(path.join(dir, 'b' + String(f).padStart(5, '0') + '.jpg'), path.join(dir, 'p' + String(n++).padStart(5, '0') + '.jpg')); await satukan('p%05d.jpg', pendek.audio, pendek.keluar); }
     return { frame: total, detik: (Date.now() - t0) / 1000 };
   } finally { await k.tutup(); fs.rmSync(dir, { recursive: true, force: true }); }
 }

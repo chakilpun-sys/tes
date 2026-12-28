@@ -105,9 +105,9 @@ async function panggil(model, body, label, maksCoba = 2, batasMs = 90000, titik)
 
 /** Ubah galat Gemini menjadi pesan yang mudah dipahami. */
 function pesanRamah(e) {
-  const m = String((e && e.message) || e);
-  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return 'Kuota gratis Gemini habis untuk hari ini (direset sekitar jam 15.00 WIB). Coba lagi nanti.';
-  if (/503|504|500|high demand|tidak menjawab|overloaded/i.test(m)) return 'Server Gemini sedang ramai dan tidak menjawab. Coba lagi beberapa saat lagi.';
+  const m = String((e && e.message) || e), lanjut = e && e.tambahan ? ' ' + e.tambahan : ''; // tambahan: keterangan dari pemanggil (episode khusus: berapa rekaman yang sudah tersimpan)
+  if (/429|quota|RESOURCE_EXHAUSTED/i.test(m)) return 'Kuota gratis Gemini habis untuk hari ini (direset sekitar jam 15.00 WIB). Coba lagi nanti.' + lanjut;
+  if (/503|504|500|high demand|tidak menjawab|overloaded/i.test(m)) return 'Server Gemini sedang ramai dan tidak menjawab. Coba lagi beberapa saat lagi.' + lanjut;
   if (/API_KEY|API key|401|403/i.test(m)) return 'Kunci Gemini ditolak. Periksa secret GEMINI_API_KEY di GitHub.';
   return m;
 }
