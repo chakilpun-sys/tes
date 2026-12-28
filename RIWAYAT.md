@@ -1511,3 +1511,8 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - **29 Des: dua render malam gagal di langkah terakhir** (Telinga dan Pahlawan, "fetch failed" saat menyimpan ke gudang). Gangguan jaringan, bukan videonya. Penyimpanan ke gudang sekarang dicoba lagi dua kali.
 - 29 Des 03.17: mesin suara banyak tokoh dan versi pendek Facebook selesai di `kerja/suara` (4fb6a13), belum ditinjau dan belum digabung.
 - 29 Des 03.33: uji mesin film sesudah tangan dibetulkan: delapan bagian, 0 gagal. Film perdana dengan suara asli 79,8 detik, 47 bidikan dilihat Claude, tidak ada yang menembus. Render ulang gambar: perdana (52379320663) lalu Sandal (52379536726). Rencana: Kebun Permen, Telinga, Pahlawan, Kue Ibu sesudah Satir 06.00 dan harus selesai sebelum pemasangan v8.24.0; Ibu Diam, Kipas, Remot, Kakek siang sampai ±18.30.
+- 29 Des 04.58, hasil render tangan baru:
+  - Film perdana `v26122902477of` LOLOS diperiksa Claude: 79,8 detik, suara asli, 19 bingkai tangan dilihat ukuran penuh, tidak ada yang menembus (dengan waktu suara asli), bunyi kembang api terdengar, sampul jelas, keras suara -14 LUFS. Tinggal dilihat pemilik (paling lambat 31 Des).
+  - Sandal `v2612241939j6q` selesai, 20 bingkai dilihat: rapi. Kebun Permen antre (52393903087).
+  - Pemeriksaan semua gerak semua tokoh: yang menyinggung tangan dan belum dipakai film mana pun sudah dibetulkan (busa cuci piring, kerupuk, anyam ketupat, piring ketupat). Tersisa: Karin mengaduk/mencuci di meja dewasa terlalu jauh dari jangkauannya, dan Adik versi baju kebesaran (gembor 14 mm, ember dan toples 8 mm).
+  - Mesin suara episode khusus sudah ditinjau dan digabung di folder kerja tersendiri (`kerja/berikut`), diuji di sana, BELUM masuk cabang kerja: menunggu v8.24.0 terpasang.
