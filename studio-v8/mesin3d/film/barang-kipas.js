@@ -5,6 +5,7 @@
  */
 import * as T from 'three';
 import { kl, ha, cm, acak, V, kain, kilap, tekstur, alat } from './bahan.js';
+import { kepalaKipas } from './barang-stok2.js';
 
 /** angka biasa, atau [dari, ke, detikMulai, detikSelesai] */
 export const nilai = (v, u = 0, d = 1, bawaan = 0) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0)) / Math.max(0.01, (v[3] ?? d) - (v[2] ?? 0)))) : v ?? bawaan);
@@ -36,7 +37,7 @@ export function buatKipas(K, B) {
   Ar.kapsul(0.016, 0.05, '#C9D2D2', 0, 0, 0.0).rotation.x = Math.PI / 2; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, q = Ar.kapsul(0.0035, 0.22, '#3E6FA8', Math.cos(a) * 0.19, Math.sin(a) * 0.19, -0.036, { bayang: false, seg: 6 }); q.rotation.z = a + Math.PI / 2; }
   const pas = (g, m, induk) => { (induk ? induk.matrix.clone().invert().multiply(m) : m).decompose(g.position, g.quaternion, g.scale); }, nol = (g, y = 0) => { g.position.set(0, y, 0); g.rotation.set(0, 0, 0); g.scale.set(1, 1, 1); };
   B.hidup = (t, p) => {
-    const u = p._u || 0, d = p._d || 1, baru = BARU.some((k) => p[k] != null); lh.visible = rn.visible = B.pusat.visible = baru; nol(als); nol(bdn); nol(H, 1.08); nol(bl); nol(kap); B.daun.rotation.z = p.laju != null ? -jumlahNilai(p.laju, u, d) * 22 : -t * 22 * (p.putar ?? 0.5); H.rotation.y = p.nengok ? Math.sin(t * 0.9) * 0.6 : 0; H.rotation.x = -(p.dongak || 0); if (!baru) return;
+    const u = p._u || 0, d = p._d || 1, baru = BARU.some((k) => p[k] != null); lh.visible = rn.visible = B.pusat.visible = baru; nol(als); nol(bdn); nol(H, 1.08); nol(bl); nol(kap); B.daun.rotation.z = p.laju != null ? -jumlahNilai(p.laju, u, d) * 22 : -t * 22 * (p.putar ?? 0.5); H.rotation.y = p.nengok ? Math.sin(t * 0.9) * 0.6 : 0; H.rotation.x = -(p.dongak || 0); kepalaKipas(B, H, bdn, p, u); if (!baru) return;
     B.baut.forEach((g, i) => { g.visible = i < Math.round(nilai(p.baut, u, d, 4)); });
     if (p.lepas != null || p.bagian) { const w = nilai(p.lepas, u, d), grp = { kap, baling: bl, kepala: H, badan: bdn, alas: als }; for (const n of ['kepala', 'kap', 'baling', 'badan', 'alas']) { const i = BAGIAN.indexOf(n), b = { ...BONGKAR[n], ...((p.bagian || {})[n] || {}) }, e = ha(b.u != null ? kl(nilai(b.u, u, d)) : kl((w - i * 0.15) / 0.4)), s = ASAL[n], di = s.map((v, j) => cm(v, b.di[j], e)); di[1] += Math.sin(e * Math.PI) * (b.lambung || 0); const M = susunM(di, b.putar.map((v) => v * e), s); if (n === 'kepala') { M.multiply(new T.Matrix4().makeTranslation(0, 1.08, 0)).decompose(H.position, H.quaternion, H.scale); H.updateMatrix(); } else pas(grp[n], n === 'kap' || n === 'baling' ? M.multiply(new T.Matrix4().makeTranslation(0, 1.08, 0)) : M, n === 'kap' || n === 'baling' ? H : null); } }
     if (p.serong) { kap.rotation.z += p.serong * DER; kap.rotation.y += 0.05; kap.position.y -= 0.006; }
