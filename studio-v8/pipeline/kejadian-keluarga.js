@@ -16,7 +16,7 @@ const BELUM = /\b(nggak|gak|tidak|belum|jangan|bukan|tanpa|kalau|biar|supaya|mau
 /** kata benda tepat di depannya: "payung hujan", "uang jajan", "kue arisan" itu nama benda, bukan kejadian; "kue diambil" tetap kejadian */
 const NAMA_BENDA = /\b(jas|payung|awan|uang|kue|kamar|tempat|jam|meja|ruang|tukang|rahasia|daftar|baju|kursi|ember|air|buku|tikar|acara)\s*$/, BUKAN_ADA = /\b(nggak|gak|tidak|belum) ada( yang)?( \w+)?\s*$/;
 /** pelakunya cuaca atau benda, bukan orang: "langit cuma kasih gerimis" */
-const BUKAN_ORANG = /\b(langit(nya)?|awan(nya)?|hujan(nya)?|petir(nya)?|angin|cuaca|hari|nasib|masalah(nya)?|jalanan)( \w+)?\s*$|\b(?!(?:ibu|bapak|adik|kakak|nenek|kakek|anak|guru|orang|tamu|kurir|tetangga|warung|cucu|temen|teman|rupa|maka|akhir|biasa|ternyata|sore|siang|malam|besok|pagi|untung|sayang|aneh|soal|harus|kata|semua|pokok|masalah|padahal|kaya|kayak)nya\b)\w{3,}nya\s*$/;
+const BUKAN_ORANG = /\b(langit(nya)?|awan(nya)?|hujan(nya)?|petir(nya)?|angin|cuaca|hari|nasib|masalah(nya)?|jalanan)( \w+)?\s*$|\b(?!(?:dua|tiga|empat|ibu|bapak|adik|kakak|nenek|kakek|anak|guru|orang|tamu|kurir|tetangga|warung|cucu|temen|teman|rupa|maka|akhir|biasa|ternyata|sore|siang|malam|besok|pagi|untung|sayang|aneh|soal|harus|kata|semua|pokok|masalah|padahal|kaya|kayak)nya\b)\w{3,}nya\s*$/;
 /** yang muncul atau datang bukan orang: "jejak lumpur muncul lagi" */
 const BUKAN_TAMU = /\b(jejak|lampu|air|suara|bau|noda|debu|kabar|bocor\w*|tetesan)(nya)?( \w+){0,2}\s*$/;
 /** cocok = hasil regex, atau null bila kejadiannya cuma dibicarakan; tetap = kata depan yang tidak membatalkannya ("kamar bocor") */
@@ -176,6 +176,11 @@ function lakukan(p, v, s, teks, aku, kata = '') {
 const BERDIRI = new Set(['diam', 'pinggang', 'lipat', 'mikir', 'angkat_bahu', 'garuk', 'kaget', 'pegang_kepala', 'tutup_mulut']);
 /** wajah yang cocok kelihatan pada orangnya */
 const rasakan = (id, v, s) => { const e = T.RASA[id].e, ada = (o) => e.some((x) => o.E.has(x)) || (id === 'senang' && ['girang', 'ngakak', 'joget', 'lompat'].some((g) => o.G.has(g))); return s === 'aku' ? !v.H.aku.ada || ada(v.H.aku) : v.H.orang.some((o) => (!s || o.siapa === s) && ada(o)) || (!s && v.H.aku.ada && ada(v.H.aku)); };
+/** "mereka ketemu", "dua-duanya masak" -> dua orang yang terakhir disebut; kosong kalau bukan kalimat seperti itu */
+function duaOrang(kal, i) {
+  const k = kal[i]; if (k.siapa || T.RAMAI.test(kecil(k.teks)) || !/\b(mereka|dua-duanya|keduanya|berdua|saling)\b/.test(kecil(tanpaUcapan(k.teks))) || /\b(nggak|gak|tidak|belum) ada yang\b/i.test(k.teks) || (/\b(dua-duanya|keduanya)\b/i.test(k.teks) && require('./periksa-keluarga').disebut(k.teks).length === 1) /* "kaki Bapak sama, dua-duanya nyeker" */) return [];
+  const H = []; for (let n = i; n >= 0 && H.length < 2; n--) for (const o of [...require('./periksa-keluarga').disebut(kal[n].teks), kal[n].siapa]) if (B.TOKOH[o] && !B.hewan(o) && !H.includes(o)) H.push(o); return H.length < 2 ? [] : H.slice(0, 2);
+}
 /** kal, V = [[yang kelihatan per potongan]] per kalimat -> masalah { no, m, jenis:'kejadian'|'perbuatan'|'rasa'|'ramai', id, siapa } */
 function periksaKejadian(kal, V) {
   const M = []; kal.forEach((k, i) => {
@@ -186,6 +191,7 @@ function periksaKejadian(kal, V) {
     }
     if (!pendek) for (const x of perasaan(k)) if (V[i].some((v) => v.H.orang.length || v.H.aku.ada) && !V[i].some((v) => rasakan(x.id, v, x.siapa))) M.push({ no: i, jenis: 'rasa', id: x.id, kata: x.kata, siapa: x.siapa, m: `kalimatnya bilang ${x.siapa ? x.siapa + ' ' : ''}"${x.kata}", tetapi wajah di gambarnya tidak begitu (perlu ${T.RASA[x.id].pilih})` });
     if (!k.siapa && T.RAMAI.test(kecil(tanpaUcapan(k.teks))) && !V[i].some((v) => v.H.orang.length >= (v.H.orang.some((o) => o.tidur) ? 2 : 3) /* yang tidur muat berdua di sofa */)) M.push({ no: i, jenis: 'ramai', m: 'kalimatnya tentang orang serumah, tetapi di gambar kurang dari tiga orang' });
+    if (duaOrang(kal, i).length && !V[i].some((v) => v.H.orang.length >= 2)) M.push({ no: i, jenis: 'dua', m: `kalimatnya tentang dua orang (${duaOrang(kal, i).join(' dan ')}), tetapi di gambar tidak berdua` });
   }); return M;
 }
 /** perbuatan yang tidak bisa digambar -> katanya, atau '' */
@@ -253,4 +259,4 @@ const tampilPerbuatan = (p, k, o, barang, aku) => calonPerbuatan(p, k, o, barang
 /** yang wajib kelihatan di gambar kalimat k, dalam kata biasa; dibaca sutradara AI. Isinya sama dengan yang nanti ditagih periksaKejadian() */
 const wajib = (k) => { if (!k || k.siapa) return ''; const L = sebut(k).filter((x) => !x.lunak).map((x) => (x.jenis === 'keadaan' ? KEADAAN[x.id].guna : `${x.siapa === 'aku' ? 'pencerita' : x.siapa || 'pelakunya'} ${PER[x.id].guna}${x.aku ? ' (yang dikenai si pencerita)' : ''}`)); perasaan(k).forEach((x) => L.push(`wajah ${x.siapa === 'aku' ? 'pencerita' : x.siapa || 'orangnya'} ${T.RASA[x.id].pilih}`)); if (T.RAMAI.test(kecil(tanpaUcapan(k.teks)))) L.push('minimal tiga orang'); return [...new Set(L)].join('; '); };
 const daftar = (tempat) => { const ada = (p) => !p.tempat || !tempat || p.tempat.some((t) => tempat.includes(t)); return `KEADAAN: ${Object.entries(KEADAAN).filter(([, K]) => !tempat || !K.bisa || tempat.some((t) => K.bisa(t))).map(([id, K]) => `${id} (${K.guna})`).join('; ')}.\nPERBUATAN: ${PERBUATAN.filter(ada).map((p) => `${p.id} (${p.guna}${p.tempat && p.tempat.length < 4 ? '; hanya di ' + p.tempat.join(', ') : ''})`).join('; ')}; ${['kaget', 'pegang_kepala', 'pinggang', 'lipat', 'mikir', 'angkat_bahu', 'suruh', 'tutup_mulut', 'pegang', 'bawa', 'angkat_kaki'].join(', ')}.`; };
-module.exports = { calonPerbuatan, calonKeadaan, WAJAH, perasaan, tanpaUcapan, rasakan, KEADAAN, PERBUATAN, PER, TAK_BISA, terjadi, pelaku, alur, waktuKata, sebut, lakukan, periksaKejadian, takBisa, bacaLihat, bidikanLihat, tampilKeadaan, tampilPerbuatan, daftar, wajib, uraiAku, HUJAN, LUAR, cuacaTampak };
+module.exports = { duaOrang, calonPerbuatan, calonKeadaan, WAJAH, perasaan, tanpaUcapan, rasakan, KEADAAN, PERBUATAN, PER, TAK_BISA, terjadi, pelaku, alur, waktuKata, sebut, lakukan, periksaKejadian, takBisa, bacaLihat, bidikanLihat, tampilKeadaan, tampilPerbuatan, daftar, wajib, uraiAku, HUJAN, LUAR, cuacaTampak };
