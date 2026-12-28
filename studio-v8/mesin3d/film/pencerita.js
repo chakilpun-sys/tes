@@ -15,6 +15,7 @@ import { PENCERITA_STOK, TINGGI_STOK, lengkapiCelengan, lengkapiMagicom } from '
 import { jokPlastik } from './plastik.js';
 import { waktuPutar, bentukSapu, debuSapu } from './barang-stok2.js';
 import { lengkapiPonsel } from './barang-ponsel.js';
+import { lengkapiTas } from './barang-kelas.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -103,7 +104,7 @@ const BUAT = {
   }
 };
 /** kaleng biskuit dan toples (bentuk dan pilihannya di pencerita-lagi.js) */
-BUAT.hp = lengkapiPonsel(BUAT.hp); BUAT.kaleng = buatKaleng; BUAT.toples = buatToples;
+BUAT.hp = lengkapiPonsel(BUAT.hp); BUAT.tas = lengkapiTas(BUAT.tas); BUAT.kaleng = buatKaleng; BUAT.toples = buatToples;
 /** bentuk benda tanpa muka, untuk dipakai sebagai barang yang dibawa orang */
 export const bentukBenda = (nama, K, B) => BUAT[nama](K, B);
 const NILAI = (v, u = 0, d = 1) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0)) / Math.max(0.01, (v[3] ?? d) - (v[2] ?? 0)))) : v ?? 0);

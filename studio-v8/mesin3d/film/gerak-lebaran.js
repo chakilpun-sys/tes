@@ -153,7 +153,7 @@ export function miringkan(q, L, u, d) {
   if (!L.tunduk && !L.guling) { if (q._miring) { q.dl.position.set(0, 0, 0); q._miring = 0; } return; } q._miring = 1; const a = nilai(L.tunduk, u, d, 0) * (RINGAN[q.nama] ?? 0.3), g = nilai(L.guling, u, d, 0) * Math.PI / 180, h = L.guling ? (TINGGI_BRG[q.nama] ?? 0.2) / 2 : 0; q.dl.rotation.x += a + g; q.dl.position.set(0, h - h * Math.cos(g), -h * Math.sin(g));
 }
 /** benda bermuka yang sedang dibawa orang: L.ikut = nama orangnya. Barang polos di tangannya diganti benda pencerita di letak, miring, dan ukuran yang sama; barang polosnya cukup tidak digambar supaya pemeriksa tembusan tetap memeriksanya */
-const SAMA = { toples: 'toples_nastar', garam: 'bungkus_garam', sapu: 'sapu_muka', hp: 'ponsel_muka' };
+const SAMA = { toples: 'toples_nastar', garam: 'bungkus_garam', sapu: 'sapu_muka', hp: 'ponsel_muka', tas: 'tas_muka' };
 export const barangIkut = (nama) => SAMA[nama] || nama;
 export function tempelIkut(q, or, L, t, X = {}) {
   const g = or && or.brg && or.brg[barangIkut(L.siapa)]; if (!g || !g.visible) return; g.updateWorldMatrix(true, false); g.matrixWorld.decompose(q.g.position, q.g.quaternion, q.g.scale); q._ikut = 1; q.g.userData.ikut = 1; g.userData.samar = 1; g.traverse((m) => m.layers.set(31)); if (q.b.hidup) { /* isinya ikut pilihan barang di tangan (opsi) kecuali disebut sendiri di bendanya */ const p = { ...(X.kiri === barangIkut(L.siapa) ? X.opsiKiri : X.opsi) }; for (const [k, v] of Object.entries(q._pBenda || {})) if (v !== undefined) p[k] = v; q.b.hidup(t, { ...p, ...g.userData.isiAkhir }, true); }
