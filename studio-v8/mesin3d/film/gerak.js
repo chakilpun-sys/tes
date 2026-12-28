@@ -20,7 +20,7 @@ import { BARANG_KEJADIAN, gerakKejadian } from './kejadian.js';
 import { BARANG_KEBUN, gerakKebun } from './barang-kebun.js';
 import { BARANG_REMOT, gerakRemot } from './barang-remot.js';
 import { BARANG_STOK, gerakStok } from './barang-stok.js';
-import { BARANG_STOK2, gerakStok2 } from './barang-stok2.js';
+import { semuaBarangStok2, semuaGerakStok2 } from './barang-stok2.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a));
 const L3 = (a, b, u) => a.map((v, i) => cm(v, b[i], u));
@@ -37,7 +37,7 @@ const BARANG = {
 Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA, BARANG_PAHLAWAN, BARANG_RAKET, BARANG_TELINGA, BARANG_KEBUN, BARANG_REMOT, BARANG_STOK);
 Object.assign(BARANG, BARANG_KEJADIAN);
 Object.assign(BARANG, BARANG_TEMPAT);
-Object.assign(BARANG, BARANG_LEBARAN, BARANG_HIDANG, BARANG_ISI_RUMAH, BARANG_STOK2);
+Object.assign(BARANG, BARANG_LEBARAN, BARANG_HIDANG, BARANG_ISI_RUMAH, semuaBarangStok2);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
 /** awalan 'rebah_' = berbaring datar, 'taruh_' = tegak; keduanya dasarnya pas menempel di y 0 (tidak tenggelam, tidak melayang) */
 export const buatBarang = (nama) => { const g = new T.Group(), m = /^(rebah|taruh)_(.+)$/.exec(nama); if (!m) { BARANG[nama](alat(g)); return g; } const d = new T.Group(); BARANG[m[2]](alat(d)); if (m[1] === 'rebah') d.rotation.x = -Math.PI / 2; d.updateMatrixWorld(true); d.position.y = -new T.Box3().setFromObject(d, true).min.y; g.add(d); Object.assign(g.userData, d.userData); /* barang yang bisa berubah (isi, buka, getar) tetap hidup */ return g; };
@@ -91,4 +91,4 @@ export const GERAK = {
 };
 Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai, naikTumpu }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }), gerakPahlawan({ GERAK, taruh, uk, santai }), gerakRaket({ GERAK, taruh, uk }), gerakTelinga({ taruh, uk }), gerakKebun({ taruh, uk, santai }), gerakRemot({ GERAK, taruh, uk, santai }), gerakStok({ GERAK, taruh, uk, santai }));
 Object.assign(GERAK, gerakKejadian({ GERAK, taruh, uk, santai }));
-Object.assign(GERAK, gerakLebaran({ GERAK, taruh, uk, santai }), gerakIsiRumah({ GERAK, taruh, uk, santai }), gerakStok2({ GERAK, taruh, uk, santai }));
+Object.assign(GERAK, gerakLebaran({ GERAK, taruh, uk, santai }), gerakIsiRumah({ GERAK, taruh, uk, santai }), semuaGerakStok2({ GERAK, taruh, uk, santai }));
