@@ -22,7 +22,7 @@ const MEJA = {
 const KACA = { jalan: [[0.2, 1.35, -2.93, 0.9, 0.86], [-2.3, 1.35, -2.93, 0.9, 0.86]] };
 
 /** langit satu tempat: kubah atau latar, awan, dan langit di balik jendela (dicari sekali) */
-function langitMusim(R) {
+export function langitMusim(R) {
   if (R.langitMs) return R.langitMs; const L = { latar: new Set(), awan: new Set(), jendela: [] }, p = V(0, 0, 0); R.set.updateMatrixWorld(true);
   const jalan = (q) => { if (q.userData.keadaan) return; const m = q.material; if (q.isMesh && m && !Array.isArray(m)) { const g = q.geometry.parameters || {}, im = m.map && m.map.image; if (m.isMeshBasicMaterial && im && (g.radius === 15 || g.width >= 20)) L.latar.add(m); else if (m.isMeshBasicMaterial && im && g.width && im.width === 256 && im.height === 256 && !m.transparent) L.jendela.push(q); else if (m.emissive && m.emissiveIntensity > 0 && m.color.r > 0.95 && m.color.b > 0.95) { q.getWorldPosition(p); if (Math.abs(p.z) > 7) L.awan.add(m); } } q.children.forEach(jalan); };
   jalan(R.set); return (R.langitMs = L);
@@ -49,9 +49,9 @@ function taliKetupat(A, taruh, [x0, y0, z0, x1, y1, z1], fase = 0) {
 }
 const WARNA_API = ['#FFD84D', '#FF6F8E', '#6FD6FF', '#8CF08A', '#FF9A4A', '#D79BFF'], N_API = 72, P_API = 2.7;
 /** satu titik kembang api: naik, mekar, lalu jatuh meredup. Murni dari waktu */
-function kembangApi(G, x, y, z, R, i) { const q = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }), N_API + 6), a = []; q.frustumCulled = false; for (let j = 0; j < N_API + 6; j++) q.setColorAt(j, new T.Color('#FFFFFF')); for (let j = 0; j < N_API; j++) { const c = 1 - 2 * (j + 0.5) / N_API, s = Math.sqrt(1 - c * c), h = j * 2.39996; a.push(V(Math.cos(h) * s, c, Math.sin(h) * s * 0.5).multiplyScalar(j % 4 ? 0.86 + acak(j) * 0.2 : 0.5)); } G.add(q); return { q, a, x, y, z, R, i }; }
+export function kembangApi(G, x, y, z, R, i) { const q = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshBasicMaterial({ color: '#FFFFFF', transparent: true, blending: T.AdditiveBlending, depthWrite: false, fog: false }), N_API + 6), a = []; q.frustumCulled = false; for (let j = 0; j < N_API + 6; j++) q.setColorAt(j, new T.Color('#FFFFFF')); for (let j = 0; j < N_API; j++) { const c = 1 - 2 * (j + 0.5) / N_API, s = Math.sqrt(1 - c * c), h = j * 2.39996; a.push(V(Math.cos(h) * s, c, Math.sin(h) * s * 0.5).multiplyScalar(j % 4 ? 0.86 + acak(j) * 0.2 : 0.5)); } G.add(q); return { q, a, x, y, z, R, i }; }
 const MT = new T.Matrix4(), KT = new T.Quaternion(), KS = V(0, 0, 0), KP = V(0, 0, 0), KV = V(0, 0, 0), ATAS = V(0, 1, 0), WN = new T.Color();
-function gerakApi(b, t) {
+export function gerakApi(b, t) {
   const w = t + b.i * 0.93 + 0.4, n = Math.floor(w / P_API), s = w - n * P_API, dx = (acak(n * 7 + b.i) - 0.5) * b.R * 0.9, dy = (acak(n * 5 + b.i + 40) - 0.5) * b.R * 0.5, naik = 0.62, u = s - naik, X = b.x + dx, Y = b.y + dy, c1 = WARNA_API[(n * 2 + b.i) % 6], c2 = WARNA_API[(n * 2 + b.i + 3) % 6], tb = b.R * 0.03; let terang = 0;
   for (let j = 0; j < N_API + 6; j++) {
     if (j >= N_API) { /* ekor yang naik */ const f = kl(s / naik) - (j - N_API) * 0.035, ada = u < 0 && f > 0; KP.set(X + Math.sin(f * 9) * 0.02 * b.R, Y - b.R * 2.2 * (1 - ha(f) * 0.999), b.z); KS.setScalar(ada ? tb * (1.5 - (j - N_API) * 0.2) : 1e-5); MT.compose(KP, KT.identity(), KS); b.q.setMatrixAt(j, MT); b.q.setColorAt(j, WN.set('#FFE7A8')); continue; }
