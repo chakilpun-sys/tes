@@ -15,9 +15,9 @@ const GANGGUAN = {
   pergi: ['2027-01-20', '2027-01-21', '2027-01-22'], // pemilik tidak membuka HP
   github: ['2027-01-30T19'] // pemicu GitHub ditolak satu jam
 };
-export async function simulasi({ gangguan = {}, benih = 7, targetSenter = 3, targetKarin = 3, autopilotLain = true, kejar = true, stokKarin = 7, lebaran = true, meragukan = 0.12, tolak = 0.1, gagalAcak = 0, satirCerita = true, jadwalCerita = false, terimaCerita = () => true, rss = null } = {}) { // jadwalCerita = sakelar Satir cerita menyala (bukan video titipan), rss = berita tiap hari: dipakai simulasi-cerita.mjs
+export async function simulasi({ gangguan = {}, benih = 7, targetSenter = 3, targetKarin = 3, autopilotLain = true, kejar = true, stokKarin = 7, lebaran = true, meragukan = 0.12, tolak = 0.1, gagalAcak = 0, satirCerita = true, jadwalCerita = false, terimaCerita = () => true, rss = null, satir = {} } = {}) { // satir = setelan Satir tambahan (mis. dua kali sehari), jadwalCerita = sakelar Satir cerita menyala (bukan video titipan), rss = berita tiap hari: dipakai simulasi-cerita.mjs
   jam(AWAL + 'T00:00:00+07:00'); const r = acak(benih), g = gangguan, kena = (x, p) => !!(x && x[p] && x[p].includes(hari())), rusak = { yt: {}, ...(rss ? { rss: (u) => rss(hari())(u) } : {}) }, d = dunia(rusak); await d.masuk(); const h = { d, tayang: [], produksi: [], suara: [], catat: [], tulis: {}, pesan: {}, antreMaks: 0, tungguSatir: 0, tolakan: [] };
-  d.kv.set('setelan', JSON.stringify({ autopilot: true, postingAktif: true, targetStok: 5, ...(jadwalCerita ? { satirCerita: true } : {}) })); const atur = (p, x) => d.kv.set('setelanAkun:' + p, JSON.stringify({ v: 3, kejar, ...x }));
+  d.kv.set('setelan', JSON.stringify({ autopilot: true, postingAktif: true, targetStok: 5, ...(jadwalCerita ? { satirCerita: true } : {}), ...satir })); const atur = (p, x) => d.kv.set('setelanAkun:' + p, JSON.stringify({ v: 3, kejar, ...x }));
   atur('senter', { aktif: true, autopilot: false, targetStok: targetSenter, porsiSeries: 50 }); atur('3d', { aktif: false, autopilot: false, targetStok: targetKarin });
   for (let i = 0; i < 4; i++) { d.taruh('awal' + i, 'antre'); maju(1); }
   const S = (nama, ke) => ({ seri: { nama, ke, dari: 3 } }); let u = 0; for (const x of [{}, S('Piring Bapak', 1), S('Piring Bapak', 2), S('Piring Bapak', 3), {}, {}, S('Adik Pulang', 1), S('Adik Pulang', 2), S('Adik Pulang', 3), {}, {}]) { d.taruh('sorot' + ++u, 'antre', { profil: 'senter', durasi: 80, ...x }); maju(1); }
@@ -47,7 +47,12 @@ export async function simulasi({ gangguan = {}, benih = 7, targetSenter = 3, tar
   h.kosong = (p) => h.hariAkun(p).filter((t) => !h.tayang.some((x) => x.p === p && x.hari === t)); h.tanpaYt = (p) => h.tayang.filter((x) => x.p === p && !x.yt).map((x) => x.hari); return h;
 }
 const RENCANA = { A: ['tanpa gangguan', {}], B: ['dengan gangguan', { gangguan: GANGGUAN }], C: ['dengan gangguan, target stok Sorot dan Karin 5', { gangguan: GANGGUAN, targetSenter: 5, targetKarin: 5 }], D: ['dengan gangguan, Kejar stok dimatikan', { gangguan: GANGGUAN, kejar: false }], E: ['dengan gangguan, autopilot Sorot dan Karin tidak dinyalakan', { gangguan: GANGGUAN, autopilotLain: false }], F: ['dengan gangguan, dan 1 dari 10 produksi gagal', { gangguan: GANGGUAN, gagalAcak: 0.1 }] };
-export { GANGGUAN, RENCANA, NAMA };
+/** Dua kali sehari: 12.00 berita, 19.00 Receh dan cerita. */
+const DUA = { kaliPosting: 2, jamPosting: 19, isiJam: 'keseharian', jamTambahan: [{ jam: 12, isi: 'berita' }] };
+/** Berita tiruan tiap hari; panas(tanggal) = ramai di semua koran. */
+const BARANG = ['beras', 'cabai', 'telur', 'minyak goreng', 'bawang', 'gula', 'elpiji', 'ayam', 'kedelai', 'tepung', 'daging'], KOTA = ['Bekasi', 'Malang', 'Medan', 'Solo', 'Padang', 'Bogor', 'Tegal'], nomor = (t) => Math.round(Date.parse(t + 'T00:00:00Z') / 864e5), panas = (t) => nomor(t) % 7 === 3;
+const rssHarian = (t) => (u) => '<rss><channel>' + (panas(t) || /antaranews/.test(u) ? Array.from({ length: panas(t) ? 12 : 1 }, (_, i) => `<item><title>Harga ${BARANG[nomor(t) % 11]} naik, pasar ${KOTA[nomor(t) % 7]} ramai pembeli ${i} - Koran${i}</title><link>http://x/${i}</link><pubDate>${new Date(Date.now() - 1800e3).toUTCString()}</pubDate></item>`).join('') : '') + '</channel></rss>';
+export { GANGGUAN, RENCANA, NAMA, DUA, panas, rssHarian };
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const [pilih, rinci] = process.argv.slice(2), pendek = (t) => t.slice(8) + '/' + t.slice(5, 7), singkat = (a) => (a.length > 8 ? a.slice(0, 3).map(pendek).join(', ') + ' ... ' + pendek(a.at(-1)) : a.map(pendek).join(', '));
   for (const [k, [nama, x]] of Object.entries(RENCANA)) { if (pilih && pilih !== k) continue; const h = await simulasi(x), T = h.tayang, seri = {}; console.log(`\n== ${k}. ${nama}`);

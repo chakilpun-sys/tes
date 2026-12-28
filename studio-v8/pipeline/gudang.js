@@ -79,6 +79,12 @@ async function simpanPeriksa(file, nama) {
   for (const a of await daftar(p, TP)) if (Date.now() - Date.parse(a.created_at) > 14 * 86400e3) await buang(p, a.id);
   return true;
 }
+/** Catatan kecil antarhari (satu berkas JSON di rilis "catatan" repo privat), misalnya bahan cerita yang tertunda. Tanpa repo privat atau berkasnya belum ada = null. */
+async function bacaCatatan(nama) { const p = privat(); if (!p) return null; const a = (await daftar(p, 'catatan')).find((x) => x.name === nama); if (!a) return null; const f = path.join(require('os').tmpdir(), 'catatan-' + nama); await unduh(p, a, f); return JSON.parse(fs.readFileSync(f, 'utf8')); }
+async function simpanCatatan(nama, isi) {
+  const p = privat(); if (!p) return false; const f = path.join(require('os').tmpdir(), 'catatan-' + nama), rilis = await kirim.rilisGudang(p.repo, 'catatan', p.token); fs.writeFileSync(f, JSON.stringify(isi));
+  for (const a of await daftar(p, 'catatan')) if (a.name === nama) await buang(p, a.id); await unggah(p, rilis, f, nama, 'application/json'); return true;
+}
 /** Periksa sambungan gudang privat: tulis-baca-hapus dari GitHub Actions, dan bisa-tidaknya Worker (token GH_TOKEN) membacanya. */
 async function periksa() {
   const p = privat(); if (!p) return { privat: false, pesan: 'GUDANG_TOKEN belum diisi; video masih disimpan di gudang lama' }; const h = { privat: true, repo: p.repo, tulis: false, worker: false };
@@ -126,4 +132,4 @@ async function hapusBasi(ids) {
   const bentrok = ids.filter((x) => masih.includes(x)); if (bentrok.length) throw new Error('masih di antrean, tidak ada yang dihapus: ' + bentrok.join(', '));
   let n = 0; for (const a of await daftar(p)) if (ids.includes(a.name.split('.')[0]) && (await buang(p, a.id))) n++; const h = { video: ids.length, berkas: n, sisa: (await daftar(p)).length }; console.log('[hapus basi]', JSON.stringify(h)); return h;
 }
-module.exports = { tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, pindah };
+module.exports = { tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, bacaCatatan, simpanCatatan, pindah };
