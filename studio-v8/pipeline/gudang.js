@@ -35,18 +35,24 @@ async function simpanKe(t, id, f) {
   const mp4 = await unggah(t, rilis, f.mp4, `${id}.mp4`, 'video/mp4'), jpg = await unggah(t, rilis, f.jpg, `${id}.jpg`, 'image/jpeg'), json = await unggah(t, rilis, f.json, `${id}.json`, 'application/json');
   return { mp4, jpg, json: t.privat ? { id: json.id, repo: t.repo } : { id: json.id }, rilis: rilis.id };
 }
+async function buangSisa(p, id) { for (const a of await daftar(p).catch(() => [])) if (a.name.startsWith(id + '.')) await buang(p, a.id).catch(() => {}); }
+async function simpanSekali(p, id, f) {
+  const aset = await simpanKe(p, id, f), habis = await fetch(`${kirim.GH}/repos/${p.repo}/releases/tags/${TAG}`, { headers: kepala(p) }).then((r) => r.headers.get('github-authentication-token-expiration')).catch(() => null);
+  return habis ? { ...aset, tokenHabis: habis } : aset; // ikut ke Worker bersama videonya: pemilik diingatkan sebelum GUDANG_TOKEN habis
+}
 /**
  * Simpan video + sampul + keterangan. Satir tetap jalan walau gudang privat bermasalah (isinya memang tayang untuk umum hari itu juga);
  * gaya lain digagalkan dengan pesan jelas, supaya cerita yang belum tayang tidak bocor ke tempat umum.
  */
 async function simpan(id, f, profil) {
   const p = privat(); if (!p) return simpanKe(publik(), id, f);
+  /* jaringan putus sebentar saat mengunggah: 29 Des 2026 dua render 45 menit terbuang karenanya. Dicoba lagi dua kali, sisa setengah jadi dibuang dulu */
+  for (const jeda of [10, 40]) { try { return await simpanSekali(p, id, f); } catch (e) { if (/HTTP 4(0[134]|22)/.test(e.message)) break; console.warn('[gudang] unggah gagal, dicoba lagi:', e.message); await buangSisa(p, id); await new Promise((ok) => setTimeout(ok, Number(process.env.GUDANG_JEDA ?? jeda) * 1000)); } }
   try {
-    const aset = await simpanKe(p, id, f), habis = await fetch(`${kirim.GH}/repos/${p.repo}/releases/tags/${TAG}`, { headers: kepala(p) }).then((r) => r.headers.get('github-authentication-token-expiration')).catch(() => null);
-    return habis ? { ...aset, tokenHabis: habis } : aset; // ikut ke Worker bersama videonya: pemilik diingatkan sebelum GUDANG_TOKEN habis
+    return await simpanSekali(p, id, f);
   } catch (e) {
     console.warn('[gudang] repo privat gagal:', e.message);
-    for (const a of await daftar(p).catch(() => [])) if (a.name.startsWith(id + '.')) await buang(p, a.id).catch(() => {}); // sisa setengah jadi
+    await buangSisa(p, id); // sisa setengah jadi
     if (profil && profil !== 'satir') throw new Error('Gudang privat tidak bisa dipakai: ' + e.message + '. Periksa GUDANG_TOKEN.');
     await kirim.pesanTelegram('⚠️ <b>Gudang privat tidak bisa dipakai</b>\nVideo Satir ini disimpan di gudang lama supaya tetap bisa tayang. Periksa <b>GUDANG_TOKEN</b> di GitHub (mungkin kedaluwarsa).').catch(() => {});
     return simpanKe(publik(), id, f);
