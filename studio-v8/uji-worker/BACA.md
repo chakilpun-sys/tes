@@ -19,6 +19,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node instagram.js` : posting ke Instagram dengan Meta tiruan, tanpa jaringan.
 - `node suara-banyak.js` : suara episode khusus cerita keluarga (pembagian rekaman, perangkaian, waktu kata, jatah habis lalu dilanjutkan, rekaman rusak), dengan suara tiruan.
 - `node film-khusus.js` : episode khusus dari ujung ke ujung (pemeriksa naskah, versi pendek, `produksi.js` penuh, Facebook dengan dan tanpa berkas pendek). ±40 detik, tanpa Chrome dan jaringan.
+- `node film-khusus-worker.mjs` : bagian Worker dan gudangnya (nomor berkas pendek saat klaim, pembersihan, batas tunggu 180 menit).
 - `node graph.js` : versi Graph Facebook, bawaan dan lewat env, tanpa jaringan.
 - **Tab Buat dan tulisan pemilik** (tanpa `lama.mjs`): `node manual.mjs` : ide dan naskah pemilik selalu menunggu Terima walau autopilot menyala. `node naskah-tempel.mjs` : tempelan kacau dari HP dirapikan tanpa mengubah kata, saran, dan yang membuat berhenti. `node tulisan.mjs` : dari ide atau naskah sampai video lewat Worker sungguhan, studio dan bot; isinya tidak pernah ke masukan Actions. `node tulisan-pipeline.js` : bagian pipelinenya dengan mesin teks dan suara tiruan (±3 menit; `CEPAT=1` = tanpa `produksi.js`), termasuk memastikan isi naskah tidak tercetak.
 - `node jam-tayang.mjs` : Satir dua dan tiga kali sehari: tab kosong dilewati, Pindah jam, ⭐ per tab, 2 ke 1 di tengah hari, 60 hari acak tanpa video yang tayang dua kali. Sekali sehari harus sama persis dengan versi lama: `banding2.mjs` dan `banding3.mjs`.
