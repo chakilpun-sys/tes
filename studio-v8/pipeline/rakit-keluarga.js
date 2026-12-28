@@ -188,7 +188,7 @@ function bakukan(kal, gambar, info, catat = () => {}) {
 const LEBIH_JELAS = 1.5;
 function hidupkan(kal, G, info, catat) {
   kal.forEach((k, i) => {
-    if (k.siapa || !G[i].length || !G[i].map((q) => P.kelihatan(q, k, info)).every(P.statis)) return; const macam = {}; G.flat().forEach((q) => { macam[q.bidikan] = (macam[q.bidikan] || 0) + 1; });
+    if (k.siapa || !G[i].length || !G[i].every((q) => P.statis({ ...P.kelihatan(q, k, info), cuaca: '', keadaan: '' }))) return; const macam = {}; G.flat().forEach((q) => { macam[q.bidikan] = (macam[q.bidikan] || 0) + 1; });
     const b = bawaan(kal, i, info, [(G[i - 1] || []).slice(-1)[0], (G[i + 1] || [])[0]].filter(Boolean).map(P.kunci), macam); if (P.kunci(b) === P.kunci(G[i][0]) || nilai([b], kal, i, info) < nilai(G[i], kal, i, info) + LEBIH_JELAS) return;
     catat(`kalimat ${i + 1}: cuma orang berdiri, diganti ${b.bidikan}${b.a && b.a.gerak ? ' ' + b.a.gerak : ''}`); G[i] = [b];
   });
