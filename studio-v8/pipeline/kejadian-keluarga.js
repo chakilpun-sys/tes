@@ -96,7 +96,7 @@ const PERBUATAN = [
   P('tepuk_tv', 'orang dewasa menepuk-nepuk TV', /\b(ditepuk-tepuk|ditepuk|nepuk-nepuk|nepukin)\b/, { s: ['tepuk_tv'], g: ['tepuk'], bidikan: 'tepuk_tv', tempat: ['ruangtamu'], hanyaDi: ['ruangtamu'], dewasa: 1 }),
   P('geleng', 'menggeleng', /\b(geleng|menggeleng|geleng-geleng)\b/, { g: ['geleng'] }),
   P('angguk', 'mengangguk', /\b(angguk|ngangguk|mengangguk|manggut-manggut|manggut)\b/, { g: ['angguk'] }),
-  P('cari', 'mencari-cari', /\b(nyari-nyari|cari-cari|nyari|mencari|ngobrak-abrik|ngecek|meriksa|memeriksa|diperiksa|selidik|menyelidiki|nyelidikin)\b/, { g: ['cari', 'detektif', 'intip', 'ambil', 'jongkok'], s: ['buka_kulkas', 'barang_dan', 'geledah', 'bongkar_sofa', 'masuk'] }),
+  P('cari', 'mencari-cari', /\b(nyari-nyari|cari-cari|nyari|nyariin|cari|dicari|mencari|ngobrak-abrik|ngecek|meriksa|memeriksa|diperiksa|selidik|menyelidiki|nyelidikin)\b/, { g: ['cari', 'detektif', 'intip', 'ambil', 'jongkok'], s: ['buka_kulkas', 'barang_dan', 'geledah', 'bongkar_sofa', 'masuk'] }),
   P('tunjuk', 'menunjuk atau menuduh', /\b(nunjuk|menunjuk|ditunjuk|nuduh|menuduh|dituduh)\b/, { g: ['tunjuk'], s: ['tuduh', 'barang', 'barang_dan', 'kucing'] }),
   P('tepuk', 'bertepuk tangan', /\b(tepuk tangan|bertepuk tangan|tepok tangan)\b/, { g: ['tepuk'] }),
   P('garuk', 'menggaruk kepala', /\b(garuk|garuk-garuk|menggaruk|ngegaruk)\b/, { g: ['garuk'] }),
@@ -212,7 +212,7 @@ function calonKeadaan(id, k, x = {}) {
   const K = KEADAAN[id], C = [], t = k.tempat; if (!K) return C; if (K.tampil) { const q = K.tampil(k, x); return q ? [q] : C; }
   if (K.jadi.cuaca) { /* mendung hanya terbaca kalau awannya masuk bingkai: langit, kaca jendela, atau teras yang menghadap ke luar */
     if (JENDELA.includes(t)) { if (x.a) C.push({ bidikan: 'tengok_jendela', ...K.jadi, a: x.a }); C.push({ bidikan: 'jendela', ...K.jadi }); } else if (LUAR(t)) { if (x.a && (id !== 'mendung' || t === 'teras')) C.push({ bidikan: x.b ? 'berdua' : 'utuh', ...K.jadi, ...x }, { bidikan: 'sendiri', ...K.jadi, a: x.a }); C.push({ tempat: LANGIT.includes(t) ? t : 'teras', bidikan: 'langit', ...K.jadi }); } else C.push({ tempat: 'ruangtamu', bidikan: 'jendela', ...K.jadi }); return C; }
-  if (!K.bisa(t)) return C; C.push({ ...K.jadi, bidikan: x.a ? (x.b ? 'berdua' : 'utuh') : 'jauh', ...x }); return C;
+  if (!K.bisa(t)) { if (id === 'matilampu') C.push({ tempat: 'ruangtamu', ...K.jadi, bidikan: x.a ? (x.b ? 'berdua' : 'utuh') : 'jauh', ...x }); return C; } C.push({ ...K.jadi, bidikan: x.a ? (x.b ? 'berdua' : 'utuh') : 'jauh', ...x }); return C;
 }
 const tampilKeadaan = (id, k, x) => calonKeadaan(id, k, x)[0] || null;
 /** yang biasanya dilakukan bersama-sama: semua orang di "lihat" ikut melakukannya */
