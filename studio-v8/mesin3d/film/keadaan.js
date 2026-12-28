@@ -13,6 +13,7 @@ import { KOSTUM } from './tamu.js';
 import { keadaanKejadian } from './kejadian.js';
 import { keadaanLebaran } from './keadaan-lebaran.js';
 import { keadaanIsiRumah } from './keadaan-isi-rumah.js';
+import { keadaanStok2 } from './keadaan-stok2.js';
 
 /** titik tiap tempat. gantung: lampu; lilin/serak: [x, z, tinggi pencarian alas]; bocor: [x, z, tinggi plafon]; tikar: [x, z, skala]; tali: [x0,y0,z0,x1,y1,z1]; tiang, janur, lomba: [x, z] */
 const TITIK = {
@@ -124,7 +125,7 @@ export const KEADAAN = {
   }
 };
 Object.assign(KEADAAN, keadaanKejadian({ ubah, ubahWarna, alas })); // cuaca, tetes, asap, serbuk
-Object.assign(KEADAAN, keadaanLebaran({ ubah, ubahWarna, alas, taruh, lampuNyala, tepi, KEADAAN }), keadaanIsiRumah({ ubah, taruh })); // puasa, lebaran, belang, buat_tamu
+Object.assign(KEADAAN, keadaanLebaran({ ubah, ubahWarna, alas, taruh, lampuNyala, tepi, KEADAAN }), keadaanIsiRumah({ ubah, taruh }), keadaanStok2({ ubah, ubahWarna, tepi })); // puasa, lebaran, belang, buat_tamu
 export const NAMA_KEADAAN = Object.keys(KEADAAN), KURSI_TIKAR = KURSI.length;
 /** keadaan yang punya isi di tempat itu (untuk penguji dan BACA.md) */
 export const adaDi = (nama, tempat) => { const q = TITIK[tempat] || {}, k = { lampu: 'gantung', bocor: 'bocor', berantakan: 'serak', arisan: 'tikar', tujuhbelasan: 'tali', belang: 'bekas', buat_tamu: 'taliPintu' }[nama]; return !k || !!q[k]; };
