@@ -45,7 +45,7 @@ async function keInstagram(file, meta, teks, tautan) {
     ['tautan', async () => { const u = tautan ? await tautan() : ''; if (!u) throw new Error('IG tautan: alamat video tidak didapat'); const b = await wadah({ video_url: u }); await tunggu(G, b.id, h, BATAS); return b; }],
     ['langsung', async () => {
       const b = await wadah({ upload_type: 'resumable' }), data = fs.readFileSync(file), k = await minta(b.uri || `https://rupload.facebook.com/ig-api-upload/${G.split('/').pop()}/${b.id}`, { method: 'POST', headers: { authorization: 'OAuth ' + tok, offset: '0', file_size: String(data.length) }, body: data });
-      try { await tunggu(G, b.id, h, k.success ? BATAS : JEDA * 3); } catch (e) { throw k.success ? e : new Error('IG unggah: ' + aman(k)); } return b;
+      try { await tunggu(G, b.id, h, k.success ? BATAS / 2 : JEDA * 3); } catch (e) { throw k.success ? e : new Error('IG unggah: ' + aman(k)); } return b;
     }]
   ];
   let buat, galat = []; for (const [nama, f] of cara) { try { buat = await f(); console.log('[instagram] cara ' + nama + ' berhasil'); break; } catch (e) { const p = String(e.message).replace(/https?:\/\/[^\s"\\]+/g, '[tautan]'); galat.push(p); console.log(`[instagram] cara ${nama} gagal: ${p}`); if (/"code":190\b/.test(p)) break; } }
