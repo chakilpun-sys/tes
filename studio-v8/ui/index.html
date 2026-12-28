@@ -245,7 +245,7 @@ textarea.besar{min-height:38vh;font-size:16px;line-height:1.55}.cara{margin-top:
     <div class="kartu">
       <div class="sakelar"><div><b>YouTube Shorts</b><div class="redup">otomatis</div></div><input type="checkbox" id="pYt"></div>
       <div class="sakelar"><div><b>Facebook Reels</b><div class="redup">otomatis (butuh FB_PAGE_TOKEN)</div></div><input type="checkbox" id="pFb"></div>
-      <div class="sakelar"><div><b>Instagram Reels</b><div class="redup">otomatis, mulai jalan sesudah kunci IG_TOKEN dipasang</div></div><input type="checkbox" id="pIg"></div>
+      <div class="sakelar"><div><b>Instagram Reels</b><div class="redup">otomatis, selalu tayang publik</div></div><input type="checkbox" id="pIg"></div>
       <div class="sakelar"><div><b>TikTok</b><div class="redup">dikirim ke Telegram untuk unggah manual</div></div><input type="checkbox" id="pTt"></div>
       <label class="f" style="margin:12px 0 0"><span>Privasi YouTube</span><select id="sPrivasi"><option value="public">Publik</option><option value="unlisted">Tidak publik</option><option value="private">Pribadi (uji)</option></select></label>
     </div>
@@ -841,7 +841,7 @@ function gambarSetelanAkun() {
     + bagian('📤 Platform', `
       <div class="sakelar"><div><b>YouTube Shorts</b><div class="redup">otomatis</div></div><input type="checkbox" data-a="youtube"${cek(s.platform.youtube)}></div>
       <div class="sakelar"><div><b>Facebook Reels</b><div class="redup">otomatis, selalu tayang publik</div></div><input type="checkbox" data-a="facebook"${cek(s.platform.facebook)}></div>
-      <div class="sakelar"><div><b>Instagram Reels</b><div class="redup">otomatis, mulai jalan sesudah kuncinya dipasang</div></div><input type="checkbox" data-a="instagram"${cek(s.platform.instagram !== false)}></div>
+      <div class="sakelar"><div><b>Instagram Reels</b><div class="redup">otomatis, selalu tayang publik</div></div><input type="checkbox" data-a="instagram"${cek(s.platform.instagram !== false)}></div>
       <div class="sakelar"><div><b>TikTok</b><div class="redup">video dan caption dikirim ke Telegram, kamu yang mengunggah</div></div><input type="checkbox" data-a="tiktok"${cek(s.platform.tiktok)}></div>
       <label class="f" style="margin:12px 0 0"><span>Privasi YouTube</span><select data-a="privasiYoutube">${pil(s.privasiYoutube)}</select></label>
       <div class="redup" style="margin-top:10px">Untuk uji yang tidak dilihat orang: pilih Pribadi, lalu matikan Facebook dan Instagram.</div>`)
