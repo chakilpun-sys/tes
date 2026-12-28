@@ -157,7 +157,7 @@ async function urlAset(env, a) {
 }
 async function hapusAset(env, a) { if (!a || !a.id) return true; try { return [204, 404].includes((await gh(env, `/repos/${repoAset(env, a)}/releases/assets/${a.id}`, { method: 'DELETE' })).status); } catch (e) { return false; } }
 /** true bila semua berkasnya sudah tidak ada */
-async function hapusBerkas(env, aset) { let ok = true; for (const k of ['mp4', 'jpg', 'json']) ok = (await hapusAset(env, (aset || {})[k])) && ok; return ok; }
+async function hapusBerkas(env, aset) { let ok = true; for (const k of ['mp4', 'jpg', 'json', 'pendek']) ok = (await hapusAset(env, (aset || {})[k])) && ok; return ok; }
 
 // ====================================================================== Telegram
 async function tg(env, metode, body) {
@@ -287,7 +287,7 @@ async function mulaiProduksi(env, topik, asal = 'studio', profil = 'satir', sumb
   const rv = profil === 'satir' ? await riwayatVisual(env).catch(() => null) : null;
   const setel = { profil, ...(rv ? { riwayatVisual: rv } : {}), ...(keseharian ? { sumber: 'keseharian', ideDipakai: await kvGet(env, 'khDipakai', []), jadwal: await jadwalTayang(env, profil) } : {}), ...(AKUN[profil] || PRODUK[profil] ? { ideDipakai: await kvGet(env, 'ideDipakai:' + profil, []), jadwal: await jadwalTayang(env, profil), ...(gs ? gs.kirim : {}), ...(PRODUK[profil] ? { ceritaTerakhir: ceritaProduk(await semuaVideo(env), profil) } : {}) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek, ...(seriTgl ? { seriTanggal: true } : {}), ...(lain.setelan || {}) };
   // simpan job + indeks DULU, baru picu workflow (laporan pertama dari Actions tidak boleh tertimpa status awal)
-  await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, ...(lain.ganti ? { ganti: lain.ganti } : {}), ...(lain.manual ? { manual: lain.manual } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
+  await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, ...(lain.ganti ? { ganti: lain.ganti } : {}), ...(lain.manual ? { manual: lain.manual } : {}), ...(/film-khusus/.test((lain.setelan || {}).naskahFile) ? { batas: 180 } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() }, 7 * 86400);
   const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25));
   try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify(t), setelan: JSON.stringify(profil === 'satir' && s.hook ? { ...setel, hook: s.hook } : setel) }); } /* hook: bobot jenis pembuka dari belajar mingguan */
   catch (e) { await kvPut(env, 'job:' + job, { job, topik: t, asal, profil, tahap: 'gagal', persen: 0, pesan: 'Gagal memicu mesin: ' + String(e.message).slice(0, 200), mulai: Date.now(), diubah: Date.now() }, 7 * 86400); throw e; }
@@ -544,7 +544,7 @@ function lolosMutu(v) {
   return { ok: a.length === 0, alasan: a.join('; ') };
 }
 // Produksi yang lama diam belum tentu mati: yang antre di GitHub tidak pernah melapor (satu film Pojok Bersuara memakan ±35 menit di depannya), dan laporan mesin bisa tidak sampai.
-// Sampai 40 menit dianggap hidup tanpa bertanya. Sesudah itu GitHub yang menentukan. GitHub tidak bisa ditanya: yang antre ditunggu 150 menit, yang sudah berjalan 90 menit (batas mesinnya). Lewat 6 jam tidak pernah ditunggu.
+// Sampai 40 menit dianggap hidup tanpa bertanya. Sesudah itu GitHub yang menentukan. GitHub tidak bisa ditanya: yang antre ditunggu 150 menit, yang sudah berjalan 90 menit (batas mesinnya; episode khusus 180, batas). Lewat 6 jam tidak pernah ditunggu.
 const DIAM_WAJAR = 40, DIAM_MATI = 360, tamat = (j) => ['selesai', 'gagal'].includes(j.tahap), diamJob = (j) => (Date.now() - (j.diubah || j.mulai || 0)) / 60e3; // menit
 let RUNS = {}; // daftar run terakhir dari GitHub, hanya untuk satu panggilan Worker (env yang sama) dan paling lama semenit
 /** 'hidup' = berjalan atau antre di GitHub, 'mati' = sudah berakhir, '' = tidak diketahui. Dikenali dari judul run (run-name di studio-v8-produksi.yml). */
@@ -554,7 +554,7 @@ async function tanyaRun(env, id) {
 }
 async function jobHidup(env, j) {
   if (!j || tamat(j)) return false; const m = diamJob(j); if (m < DIAM_WAJAR) return true; if (m >= DIAM_MATI) return false;
-  const k = await tanyaRun(env, j.job); return k ? k === 'hidup' : m < (j.tahap === 'antri' ? 150 : 90);
+  const k = await tanyaRun(env, j.job); return k ? k === 'hidup' : m < (j.tahap === 'antri' ? 150 : j.batas || 90);
 }
 /** Jumlah produksi semua akun yang masih jalan atau menunggu giliran. */
 async function jumlahJobJalan(env) {
@@ -1530,7 +1530,7 @@ async function api(req, env, ctx, url) {
     if (!v) return json({ boleh: true }); // video uji (tak ada di KV)
     if (v.status === 'terposting' || (v.klaimWorkflow && v.klaimWorkflow !== String(run))) return json({ boleh: false, alasan: v.status === 'terposting' ? 'sudah terposting' : 'sudah diklaim workflow lain' });
     if (!v.klaimWorkflow) { v.klaimWorkflow = String(run); await simpanVideo(env, v); }
-    const a = v.aset || {}; return json({ boleh: true, ...(profilDari(v) !== 'satir' ? { aset: { mp4: (a.mp4 || {}).id, json: (a.json || {}).id } } : {}) }); // berkas yang ditonton di studio, bukan yang namanya <id>.mp4: gambarnya mungkin sudah diganti (jenis rapikan, tidak berlaku untuk Satir)
+    const a = v.aset || {}; return json({ boleh: true, ...(profilDari(v) !== 'satir' ? { aset: { mp4: (a.mp4 || {}).id, json: (a.json || {}).id, ...(a.pendek ? { pendek: a.pendek.id } : {}) } } : {}) }); // berkas yang ditonton di studio, bukan yang namanya <id>.mp4: gambarnya mungkin sudah diganti (jenis rapikan, tidak berlaku untuk Satir)
   }
   if (p === '/api/lapor' && m === 'POST') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); ctx.waitUntil(pasangWebhook(env, url.origin).catch(() => {})); const hl = await terimaLapor(env, await req.json()); return json({ ok: true, ...(hl || {}) }); }
   if (p === '/api/tulisan-mesin') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); if (m === 'POST') { const h = await terimaMesin(env, await req.json().catch(() => ({})), url.origin); return json(h, h.galat ? 400 : 200); } const t = await bacaTulisan(env, url.searchParams.get('id')); return t ? json({ ...t, judulPakai: judulTulisan(t), kalimat: t.kalimat.map((k) => { const i = kenaliTempat(k.tempat, t.profil); return i ? { ...k, tempatId: i } : k; }) }) : json({ galat: 'tulisan tidak ditemukan' }, 404); } // naskah pemilik: diambil dan diisi pipeline

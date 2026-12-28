@@ -100,7 +100,7 @@ function rakit(hasil, jumlah, sr) {
  * asr tidak diberikan = tanpa pemeriksaan pendengaran (mode uji mesin).
  */
 async function rekamSemua(o) {
-  const audio = require('./audio'), { naskah, narator, dir, simpanan, log = () => {}, kirim = S.kirim } = o, R = rencana(naskah, narator), sr = audio.SR, fail = (r) => path.join(simpanan, `suara-${r.sidik}.pcm`); fs.mkdirSync(simpanan, { recursive: true });
+  const audio = require('./audio'), { naskah, narator, dir, simpanan, log = () => {}, kirim = S.kirim } = o, R = rencana(naskah, narator), sr = audio.SR, fail = (r) => path.join(simpanan, `suara-${r.sidik}.pcm`); fs.mkdirSync(simpanan, { recursive: true }); for (const f of fs.readdirSync(simpanan)) { const g = path.join(simpanan, f); if (/^suara-.*\.(pcm|tmp)$/.test(f) && Date.now() - fs.statSync(g).mtimeMs > 21 * 86400e3) fs.rmSync(g, { force: true }); }
   let minta = 0, ulang = 0, cocok = 0, total = 0, naik = 0; const catatan = [], ada = R.filter((r) => fs.existsSync(fail(r))).length, hasil = []; log(`suara khusus: ${new Set(R.flatMap((r) => r.penutur)).size} pengisi suara dalam ${R.length} rekaman (${R.map((r) => r.nama).join('; ')})${ada ? `, ${ada} sudah tersimpan` : ''}`);
   const sudah = () => R.filter((r) => fs.existsSync(fail(r))).length, sisa = () => { const n = sudah(); return n ? `${n} dari ${R.length} rekaman sudah jadi dan disimpan, jadi percobaan berikutnya hanya merekam sisanya.` : ''; };
   const ambil = async (r) => { if (fs.existsSync(fail(r))) return { pcm: fs.readFileSync(fail(r)), lama: true }; let pcm; minta++; try { pcm = await kirim(r.badan); } catch (e) { e.message = `rekaman ${r.no} (${r.nama}): ${e.message}`; e.tambahan = sisa(); throw e; } fs.writeFileSync(fail(r) + '.tmp', pcm); fs.renameSync(fail(r) + '.tmp', fail(r)); return { pcm }; };
@@ -115,4 +115,9 @@ async function rekamSemua(o) {
   }
   const j = rakit(hasil, naskah.kalimat.length, sr); return { y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y) }, sinkron: o.asr ? { ok: true, diperiksa: true, maks: 0, cocok: `${cocok}/${total}`, alasan: '' } : undefined, catatan: [...catatan, ...j.catatan], minta, rombongan: R.length, naik, ruas: j.ruas, gain: j.gain };
 }
-module.exports = { rencana, periksaSuara, pasangkan, periksaRombongan, rakit, rekamSemua, keras, pilihanNada, suaraUntuk, MAKS_ROMBONGAN, MAKS_ULANG };
+/** suara robot untuk mode uji mesin (tanpa kuota): satu letupan nada per kata, tingginya khas tiap penutur */
+async function suaraUji(badan) {
+  const sc = badan.generation_config.speech_config, o = []; for (const b of badan.input[0].content) { const v = Array.isArray(sc) ? sc[0].voice : sc.speakers.find((x) => x.speaker === b.annotations[0].speaker).voice, f = 110 + ([...v].reduce((a, c) => a + c.charCodeAt(0), 0) % 12) * 14; for (const w of b.text.split(/\s+/)) { const n = Math.round(RATE * (0.1 + 0.05 * w.length)); for (let i = 0; i < n; i++) { const t = i / RATE; o.push(0.28 * Math.max(0, Math.sin(t * Math.PI * 7)) ** 0.5 * (Math.sin(t * 2 * Math.PI * f) + 0.4 * Math.sin(t * 6 * Math.PI * f)) * Math.min(1, i / 200, (n - i) / 200)); } for (let i = Math.round(RATE * (/[.?!]$/.test(w) ? 0.5 : /,$/.test(w) ? 0.2 : 0.05)); i > 0; i--) o.push(0); } }
+  const p = Buffer.alloc(o.length * 2); o.forEach((v, i) => p.writeInt16LE(Math.round(v * 32767), i * 2)); return p;
+}
+module.exports = { suaraUji, rencana, periksaSuara, pasangkan, periksaRombongan, rakit, rekamSemua, keras, pilihanNada, suaraUntuk, MAKS_ROMBONGAN, MAKS_ULANG };

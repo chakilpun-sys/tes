@@ -6,7 +6,7 @@
  */
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process'), A = require('../pipeline/audio'), B = require('../pipeline/suara-banyak'), S = require('../pipeline/suara-rumah'), P = require('../mesin3d/film/penutur');
 let lulus = 0, gagal = 0; const cek = (n, v, ket) => { if (v) { lulus++; console.log('✅ ' + n); } else { gagal++; console.log('❌ ' + n + (ket !== undefined ? '  -> ' + JSON.stringify(ket) : '')); } };
-const T = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-suara-')), folder = (n) => { const d = path.join(T, n); fs.mkdirSync(d, { recursive: true }); return d; };
+const T = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-khusus-')), folder = (n) => { const d = path.join(T, n); fs.mkdirSync(d, { recursive: true }); return d; };
 
 // ---------------------------------------------------------------- tiruan
 const SR = 24000, angka = (s) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7), nadaKata = (suara, w) => 300 + (angka(suara) % 9) * 95 + (angka(w.toLowerCase().replace(/[^a-z0-9]/g, '')) % 6) * 14;
@@ -18,7 +18,7 @@ function ucapkan(badan, { keras = 0.3, buang = 0, jeda = 0.5 } = {}) {
   const n = o.reduce((a, x) => a + x.length, 0), p = Buffer.alloc(n * 2); let i = 0; let b = 7; for (const x of o) for (const v of x) { b = (b * 1103515245 + 12345) % 2147483648; p.writeInt16LE(Math.round(v * 32767 + (b / 2147483648 - 0.5) * 16), i); i += 2; } /* desis pelan: hening rekaman sungguhan tidak pernah nol, jadi yang nol berarti hening buatan */ p.kata = kata.map(([w]) => w); return p;
 }
 /** pengenal suara tiruan: satu bunyi = satu kata; katanya diambil dari permintaan yang direkam terakhir atau dari simpanan */
-function pendengar(daftar) { return (file) => { const w = A.bacaWav(file), y = w.kanal[0], seg = []; let on = -1, diam = 0; for (let i = 0; i < y.length; i++) { if (Math.abs(y[i]) > 0.004) { if (on < 0) on = i; diam = 0; } else if (on >= 0 && ++diam > w.sr * 0.022) { seg.push([on / w.sr, (i - diam) / w.sr]); on = -1; } } if (on >= 0) seg.push([on / w.sr, y.length / w.sr]); const no = +/suara-(\d+)/.exec(file)[1], k = daftar[no]; return seg.map((s, i) => [Math.round(s[0] * 100) / 100, Math.round(s[1] * 100) / 100, k[i] || '???']); }; }
+function pendengar(daftar) { return (file) => { const w = A.bacaWav(file), y = w.kanal[0], seg = []; let on = -1, diam = 0; for (let i = 0; i < y.length; i++) { if (Math.abs(y[i]) > 0.004) { if (on < 0) on = i; diam = 0; } else if (on >= 0 && ++diam > w.sr * 0.022) { seg.push([on / w.sr, (i - diam) / w.sr]); on = -1; } } if (on >= 0) seg.push([on / w.sr, y.length / w.sr]); const no = +/suara-(\d+)[\\/]narasi/.exec(file)[1], k = daftar[no]; return seg.map((s, i) => [Math.round(s[0] * 100) / 100, Math.round(s[1] * 100) / 100, k[i] || '???']); }; }
 const tinggi = (y, sr, a, b) => { let n = 0; const i0 = Math.round(a * sr), i1 = Math.round(b * sr); for (let i = i0 + 1; i < i1; i++) if (y[i - 1] < 0 && y[i] >= 0) n++; return n / (b - a); };
 
 const K = (siapa, teks, nada, x = {}) => ({ teks, ...(siapa ? { siapa } : {}), ...(nada ? { nada } : {}), ...x });

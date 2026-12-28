@@ -141,11 +141,13 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)
     if (meta.uji) { process.env.PRIVASI = 'private'; console.log('[uji] YouTube=Pribadi, Facebook=Draf, Instagram=tidak diterbitkan, TikTok tidak dikirim'); }
     const tugas = [['youtube', keYoutube], ['facebook', keFacebook], ...(tokenIg(meta.profil) ? [['instagram', (f, m) => keInstagram(f, m, deskripsi(m), () => gudang.tautan(`${id.replace(/^uji-video-/, '')}.mp4`, (klaim.aset || {}).mp4))]] : [])]; // tanpa kunci: Instagram tidak disebut sama sekali
+    // episode khusus yang panjang membawa versi pendek (<id>.pendek.mp4) khusus untuk Facebook. Berkasnya tidak ada = Facebook dilewati dengan alasannya (atau memakai video utamanya bila itu pun muat), yang lain tetap jalan
+    const filePendek = async () => { const n = `${id.replace(/^uji-video-/, '')}.pendek.mp4`; try { return await gudang.ambil(n, path.join(dir, n), (klaim.aset || {}).pendek); } catch (e) { if (!/tidak ada di gudang/.test(e.message)) throw e; return null; } };
     for (const [nama, fn] of tugas) {
       if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
-      try { hasil[nama] = await fn(file, meta); } catch (e) {
+      try { const f = nama === 'facebook' && meta.pendek ? (await filePendek()) || (Number(meta.durasi) <= 90 ? file : null) : file; hasil[nama] = f ? await fn(f, meta) : { ok: false, lewati: true, pesan: `dilewati: versi pendek untuk Facebook tidak ditemukan di gudang, dan video ${meta.durasi} dtk melewati batas 90 dtk` }; } catch (e) {
         // Facebook Reels lewat API mungkin menolak video >90 dtk: dicoba sekali, bila ditolak dicatat "dilewati" (tidak menggagalkan platform lain)
-        hasil[nama] = (nama === 'facebook' && Number(meta.durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: ramah(nama, e.message, ambilAkun(meta.profil)) };
+        hasil[nama] = (nama === 'facebook' && Number((meta.pendek || meta).durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: ramah(nama, e.message, ambilAkun(meta.profil)) };
       }
       console.log(nama, JSON.stringify(hasil[nama])); if (hasil[nama].ok) await kirim.lapor({ jenis: 'posting', id, ok: true, hasil }); // dicatat saat itu juga: kalau mesin mati sebelum selesai, video ini tidak akan diunggah dua kali
     }

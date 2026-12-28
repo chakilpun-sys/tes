@@ -33,7 +33,8 @@ async function unggah(t, rilis, file, nama, tipe) { const a = await kirim.unggah
 async function simpanKe(t, id, f) {
   const rilis = await kirim.rilisGudang(t.repo, TAG, t.token);
   const mp4 = await unggah(t, rilis, f.mp4, `${id}.mp4`, 'video/mp4'), jpg = await unggah(t, rilis, f.jpg, `${id}.jpg`, 'image/jpeg'), json = await unggah(t, rilis, f.json, `${id}.json`, 'application/json');
-  return { mp4, jpg, json: t.privat ? { id: json.id, repo: t.repo } : { id: json.id }, rilis: rilis.id };
+  const pendek = f.pendek ? await unggah(t, rilis, f.pendek, `${id}.pendek.mp4`, 'video/mp4') : null; // versi Facebook episode khusus
+  return { mp4, jpg, json: t.privat ? { id: json.id, repo: t.repo } : { id: json.id }, ...(pendek ? { pendek } : {}), rilis: rilis.id };
 }
 /**
  * Simpan video + sampul + keterangan. Satir tetap jalan walau gudang privat bermasalah (isinya memang tayang untuk umum hari itu juga);

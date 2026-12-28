@@ -35,7 +35,7 @@ concurrency:
 jobs:
   produksi:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: ${{ contains(inputs.setelan, 'film-khusus') && 180 || 90 }} # episode khusus cerita keluarga (sampai 150 detik) butuh ±110 menit
     env:
       ADA_GUDANG: ${{ secrets.GUDANG_TOKEN != '' }}
       GUDANG_REPO: ${{ vars.GUDANG_REPO || format('{0}/studio-gudang', github.repository_owner) }}
@@ -82,6 +82,14 @@ jobs:
         with:
           path: studio-v8/.cache
           key: naskah-${{ inputs.job_id }}
+      - name: Pulihkan rekaman suara episode khusus (jatah suara tidak dipakai dua kali)
+        if: contains(inputs.setelan, 'film-khusus')
+        continue-on-error: true
+        uses: actions/cache/restore@v4
+        with:
+          path: studio-v8/.cache/khusus
+          key: suara-khusus-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: suara-khusus-
       - name: Produksi
         env:
           JOB_ID: ${{ inputs.job_id }}
@@ -106,6 +114,13 @@ jobs:
         with:
           path: studio-v8/.cache
           key: naskah-${{ inputs.job_id }}
+      - name: Simpan rekaman suara episode khusus (kunci baru tiap kali, karena simpanan Actions tidak bisa ditimpa)
+        if: always() && contains(inputs.setelan, 'film-khusus')
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: studio-v8/.cache/khusus
+          key: suara-khusus-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Simpan berkas pemeriksaan ke repo privat
         if: always() && env.ADA_GUDANG == 'true'
         env:
