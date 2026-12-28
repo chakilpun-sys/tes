@@ -3,14 +3,14 @@
  * Dandanan yang dipasang dari naskah, terpisah dari baju. Semuanya MATI kecuali diminta, jadi rupa tokoh yang sudah dikenal penonton tidak berubah.
  * Kerudung dan peci keluarga biasanya tidak ditulis di sini, tetapi lewat `"dandan": "lebaran"` di potongannya (momen.js).
  * L.pakai = ["helm", ["peci", "#1E1E24"], ...]  -> dipakai sepanjang potongan; untuk satu cerita penuh: story.tetapan.ibu = { "pakai": ["kerudung"] }.
- *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur)
+ *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur) | topi_pesta (kerucut kertas bergaris, untuk pesta di rumah)
  * L.tempel = { nasi: 1|2, gembung: 1, permen: 1, remah: 1, susu: 1, bedak: 1, kacamata: 0..1 (melorot; hanya yang berkacamata) } -> menempel di muka, boleh berbeda tiap potongan.
  */
 import * as T from 'three';
-import { acak, cm, ha, kl, V, kain, kilap, alat } from './bahan.js';
+import { acak, cm, ha, kl, V, kain, kilap, tekstur, alat } from './bahan.js';
 import { KainBahu, TEBAL_KAIN, ukuranPeci, garisDagu } from './kerudung.js';
 
-export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
+export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur', 'topi_pesta'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
 const urai = (p) => (p && typeof p === 'object' && !Array.isArray(p) ? { ...p } : Object.fromEntries([].concat(p || []).map((x) => (Array.isArray(x) ? [x[0], x[1] || 1] : [x, 1]))));
 const PANJANG = ['ibu', 'kakak', 'nenek', 'warung', 'karin'], LENGAN = { ibu: '#3F8F4F', bapak: '#E8B23A', kakak: '#4F8A8B', karin: '#EE4C8B' }, RAMBUT = { bapak: '#2B1C15', ibu: '#2E1A14', kakek: '#D9D4CC', nenek: '#CFCAC4' };
 /** perubahan ciri tokoh karena dandanannya; rambut aslinya dilepas bila akan menembus penutup kepala */
@@ -52,8 +52,15 @@ export function pasangDandan(or, siapa, B, H, K, { rambut, kulitan, sudut }) {
     else { for (let i = 0; i <= 12; i++) { const th = cm(-1.02, 1.02, i / 12), y = -hk.h * (0.62 + 0.36 * Math.cos((i / 12 - 0.5) * Math.PI)), q = B.titik(th, y, 0.012); sl.push([q.x, q.y, q.z]); } H.selang(sl, 0.02, m2, { seg: 30 }); H.bola(0.013, m2, 0, -hk.h * 1.08, B.depan(0, -hk.h * 0.9) + 0.045); }
   }
   if (d.peciBaru) { R((th) => { const a = sudut(th); return a < 1.2 ? hk.h * 0.68 : cm(hk.h * 0.68, hk.h * -0.22, ha((a - 1.2) / 0.45)); }, 0.012); /* penampangnya mengikuti kepala (bukan lingkaran), supaya rambut di pelipis tidak menyembul */ const U = ukuranPeci(hk), S = [[1.0, 0], [U.jari, 0.035], [U.jari, 0.08], [0.99, 0.53], [0.958, 0.87], [0.945, 0.94], [0.915, 0.985], [0.6, 1.0], [0.001, 1.004]]; H.pasang(kulitan(B, (u, v) => { const [r, y] = S[Math.round(v * 8)], q = B.titik(Math.PI + u * Math.PI * 2, 0); return V(q.x * r, U.dasar + y * U.tinggi, q.z * r); }, 64, 8, true), kain(d.peciBaru, { tepi: 0.7 })); }
+  if (p.topi_pesta) topiPesta(H, hk, p.topi_pesta, siapa);
   if (p.sendok) { const g = H.grup(0.03, 0.2, -0.17); g.rotation.set(0.15, 0, -0.95); H.kapsul(0.0095, 0.3, '#B9784A', 0, 0.02, 0, { di: g }); H.bola(0.037, '#C98A55', 0, 0.2, 0, [0.85, 1.2, 0.35], { di: g }); H.bola(0.027, '#9A5F36', 0, 0.2, 0.008, [0.85, 1.2, 0.25], { di: g }); }
   if (p.kain_cukur) kainCukur(or, K, typeof p.kain_cukur === 'string' ? p.kain_cukur : '#F4F6FA');
+}
+/** topi kerucut kertas: duduk di ubun-ubun, sedikit miring; dasarnya masuk ke rambut supaya tidak melayang. ["topi_pesta", "#warna"] mengganti warna garisnya */
+function topiPesta(H, hk, warna, siapa) {
+  const c = typeof warna === 'string' ? warna : { bapak: '#2F7FC4', ibu: '#D8452F', karin: '#2FA39A', adik: '#3E9E6E' }[siapa] || '#D8452F', r = hk.a * 0.47, t = hk.a * 1.06, k = { karin: -1, adik: -1 }[siapa] || 1, g = H.grup(k * hk.a * 0.1, hk.h * 0.9, siapa === 'ibu' ? hk.b * 0.12 : 0), G = alat(g); g.rotation.set(0.02, 0, -k * 0.13);
+  G.pasang(new T.ConeGeometry(r, t, 40, 1, true), kain('', { map: tekstur(256, 128, (q) => { q.fillStyle = '#FFF6E0'; q.fillRect(0, 0, 256, 128); q.fillStyle = c; for (let i = -2; i < 9; i++) { q.beginPath(); q.moveTo(i * 32, 128); q.lineTo(i * 32 + 16, 128); q.lineTo(i * 32 + 48, 0); q.lineTo(i * 32 + 32, 0); q.fill(); } }), sisi: T.DoubleSide, tepi: 0.4 }), 0, t / 2, 0);
+  G.cincin(r, 0.0065, '#F6B73C', 0, 0.002, 0).rotation.x = Math.PI / 2; for (let i = 0; i < 14; i++) { const a = i * 2.39996, y = 1 - 2 * (i + 0.5) / 14, s = Math.sqrt(1 - y * y) * 0.016; G.bola(0.0125, i % 2 ? '#F6B73C' : '#FFD96A', Math.cos(a) * s, t + y * 0.016, Math.sin(a) * s, null, { seg: 8, seg2: 6 }); }
 }
 /** kain cukur: dari leher menutup lengan, lalu melandai di atas paha yang duduk. Tangan ditaruh di pangkuan (gerak "dicukur") */
 function kainCukur(or, K, warna) {

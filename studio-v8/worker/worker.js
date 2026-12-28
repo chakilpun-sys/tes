@@ -23,7 +23,7 @@ const UA = 'studio-v8-worker';
 
 const SETELAN_BAWAAN = {
   suara: 'Puck', tempo: 0.93, suasana: 'auto', targetKata: 65, volBgm: 0.3, bgm: 'auto',
-  jamPosting: 19, postingAktif: true, platform: { youtube: true, facebook: true, tiktok: true },
+  jamPosting: 19, postingAktif: true, platform: { youtube: true, facebook: true, instagram: true, tiktok: true },
   otomatis: false, jamOtomatis: 6, porsiKeseharian: 50, autopilot: false, targetStok: 5, channel: 'Setengah Sadar', channelPendek: 'KSS', privasiYoutube: 'public'
 };
 
@@ -34,7 +34,7 @@ const AKUN = {
   senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50, kejar: true }, jamLama: 16, durasi: [45, 90] },
   '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5, kejar: true, seriTanggal: false }, jamLama: 17, durasi: [25, 90], durasiFilm: [60, 90] }
 };
-const AKUN_BAWAAN = { aktif: false, autopilot: false, kejar: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, tiktok: true }, privasiYoutube: 'public' }; // tiktok: video + caption dikirim ke bot, pemilik yang mengunggah
+const AKUN_BAWAAN = { aktif: false, autopilot: false, kejar: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, instagram: true, tiktok: true }, privasiYoutube: 'public' }; // tiktok: video + caption dikirim ke bot, pemilik yang mengunggah
 // Produk (jenis video) yang menumpang di akun lain. Yang tidak tertulis di sini memakai akun bernama sama. Daftar lengkapnya produk/daftar.js; uji-worker/wadah.mjs memastikan keduanya sepakat.
 // durasi = batas pemeriksa mutu. otomatis: true = boleh diterima sendiri saat autopilot akunnya menyala; false = selalu menunggu pemilik menekan Terima.
 const PRODUK = { satir_cerita: { wadah: 'satir', nama: 'Satir cerita', durasi: [20, 90], otomatis: false } };

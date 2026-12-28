@@ -257,6 +257,20 @@ Terpakai sepanjang tahun.
 - Empat orang di belakang meja makan: Bapak (-1.18, -0.74), Ibu (-0.6, -0.6), anak di `dingklik` (-1.42, -0.1) dan (-0.4, -0.1) `y: 0.3`; kamera z 2,5 fov 50; pencerita di tepi depan meja (-0.92, 0.72) supaya besar.
 - Butir banyak (`InstancedMesh`): ukuran butirnya taruh di bentuk dasarnya, bukan di skala tiap butir; pemeriksa perabot hanya membaca bentuk dasar dan akan mengira ada bola semeter.
 
+## Hiasan dan barang tambahan (28 Des, `keadaan-tahun-baru.js`, `dandan.js`)
+Semuanya mati bila tidak ditulis; film yang tidak memakainya sama persis dengan sebelumnya. Tidak ada unsur agama; kembang api hanya di luar rumah, tidak pernah dipegang anak.
+- Keadaan `tahun_baru` (tempat yang punya titik `tali`: `ruangtamu`, `teras`, `halaman`, dan lain-lain; tulis juga `"malam": true`): bendera kertas segitiga warna-warni di tali, kembang api besar di balik jendela atau di langit. `hias: 0` = tanpa bendera, `kembang: 0` = tanpa kembang api. Hanya untuk malam itu; adegan sesudahnya dibiarkan polos supaya videonya tetap enak ditonton kapan saja.
+- `pakai: ["topi_pesta"]` = topi kerucut kertas, warnanya sendiri per orang; `["topi_pesta", "#D8452F"]` untuk memilih. Dalam satu adegan semua yang memakai harus tetap memakai (diperiksa `tembus-sebut.js`).
+- Keadaan `kasur_basah` (hanya `kamarbapak`): noda basah abu-abu kebiruan di seprai, selimutnya terkumpul di kaki ranjang. `di: [x, z]`, `besar` (0,2). Yang digambar hanya seprainya, tidak pernah baju atau badan orang.
+- `gambar_anak` punya gambar tanpa tulisan: `kasur_dicoret`, `motor_busa`, `marah_dicoret`, `bola_rumput`, dan `kertas: "#CFEBC4"` = warna kertasnya (ada bekas lipatan, belakangnya polos). Untuk barang yang DIPEGANG pilihannya ditulis di `opsi`: `{ "gerak": "pamer", "barang": "gambar_anak", "opsi": { "gambar": "motor_busa", "kertas": "#FFE9A8" } }`. `pamer` + `balik: 1` = dibaca sendiri, penonton melihat belakangnya. Warna kertas yang sama dipakai terus untuk satu pemilik, supaya penonton bisa mengikuti kertasnya.
+- `kertas_lipat` (`warna`) = selembar kecil yang sudah dilipat. Toples: `kertas: 0..4` = isinya kertas lipat, melompat-lompat saat gerak `kocok`; `tanpaTutup: 1` = mulutnya terbuka.
+- `letakkan` dengan `lepas` + `jatuh: 0.17` = barangnya dilepas di atas wadah lalu jatuh sejauh itu (meter).
+- `catat` + `polos: 1` = sampul bukunya tanpa label BELANJA. `rebah` + `selimut: 1.1` = selimut sedikit lebih tebal, untuk yang bersarung.
+- `buih` = gumpalan busa sabun tanpa spons, ditempelkan di motor atau kepala kucing (`skala`). Bukan benda padat, jadi boleh menempel.
+- Bunyi `kembang_api` (`pipeline/audio.js`, 1,9 detik): siulan, letusan jauh, gemeretak.
+- Kaca toples bening dilewati `genggam.js`, jadi jari bisa masuk ke kaca. Toples kertas yang tertutup sudah punya dinding padat tak terlihat; toples kue belum (dibiarkan supaya film lama tidak berubah).
+- Bidikan empat orang: layar tegak hanya selebar ±1,5 m pada jarak 4 m. Empat orang muat bila anak di depan (z 0,4) berselang-seling dengan orang dewasa di belakang (z -0,35), kamera z 4,1 fov 38.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
