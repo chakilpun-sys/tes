@@ -34,6 +34,8 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 - Tayang 2 atau 3 kali sehari, tiap jam punya isi sendiri: berita atau Receh.
 - “Tambahan per hari kalau stok kurang”: mesin boleh membuat lebih banyak dari jumlah tayang, sampai stoknya cukup.
 
+**Instagram:** studio sudah bisa mengunggah Reels sendiri. Tiap akun baru jalan sesudah kuncinya dipasang (PERAWATAN.md bagian Instagram). Kalau Instagram ❌ tapi yang lain ✅, videonya tetap sudah tayang, jangan diposting ulang.
+
 ## Yang berubah di v8.23.0
 
 **Tetap sama:** Setengah Sadar dibuat 06.00 dan tayang 19.00, Sorot Misteri tayang 21.00. Setelan dan stokmu tidak berubah. Tidak ada autopilot yang menyala sendiri.

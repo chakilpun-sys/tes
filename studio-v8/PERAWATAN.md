@@ -111,6 +111,14 @@ Menggabung cabang yang sama **tidak** mengembalikan apa-apa ("Already up to date
 ## Facebook: aplikasi Meta harus mode LIVE
 Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Development, posting lewat API tampak sukses tetapi tidak tersebar ke publik (tayangan 0-3). Setelah menyambungkan halaman baru, selalu pastikan sakelar App Mode = Live. Satu aplikasi dipakai semua halaman (Setengah Sadar dan Sorot Misteri).
 
+## Instagram (sejak v8.24.0)
+- Satu rahasia per akun di GitHub: `IG_TOKEN` (Setengah Sadar), `IG_TOKEN_SENTER` (Sorot Misteri), `IG_TOKEN_3D` (Pojok Bersuara). Belum diisi = Instagram akun itu tidak dipakai dan tidak disebut. Sakelarnya di Setelan → Platform. Kunci Facebook yang lama tidak disentuh.
+- Isinya token HALAMAN. Cara membuat: aplikasi Studio AutoPost harus punya izin Instagram (Use cases / Kasus penggunaan → Instagram, jalur Facebook Login). Graph API Explorer → token pengguna dengan izin `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `business_management`, `instagram_basic`, `instagram_content_publish` → **centang ketiga halaman dan ketiga Instagram** (yang tidak dicentang bisa kehilangan izin, termasuk kunci Facebook lama) → Access Token Debugger → Extend → `me/accounts?fields=name,access_token` memakai token panjang itu → salin `access_token` halaman yang benar.
+- Sesudah diisi: workflow Posting dengan `video_id` = `cek-akun` (hanya membaca), lalu `uji-video-<id>` dengan `platform` = `{"youtube":false,"facebook":false,"tiktok":false}`: videonya diunggah dan diolah Instagram, tetapi TIDAK diterbitkan.
+- Gagal di Instagram tidak menggagalkan yang lain. Menyusulkan satu video: `video_id` = `susul-instagram-<id>`. Periksa dulu akunnya supaya tidak dobel.
+- `cek-akun` bilang belum terhubung padahal sudah: isi nomor akunnya di tab Variables, `IG_ID_3D` (atau `IG_ID`, `IG_ID_SENTER`).
+- Batas: 2.200 huruf, 30 tagar, video 3 detik sampai 15 menit. Kode `pipeline/instagram.js`, uji `node uji-worker/instagram.js`.
+
 ## Facebook: ganti versi Graph API (sebelum 21 Januari 2027)
 Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, sekarang v21.0) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Meta menghapus v21.0 pada 21 Januari 2027. Sesudah itu panggilannya dialihkan sendiri ke versi tertua yang masih ada (v22.0), jadi posting kemungkinan tetap jalan, tetapi tanpa sempat diuji.
 Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta berlaku sampai 29 Juli 2028).
