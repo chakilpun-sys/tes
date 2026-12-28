@@ -7,6 +7,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node lepas.mjs` : Posting harian mati + Autopilot menyala = stok ditabung, tidak tayang; setelan lama tetap berperilaku seperti dulu.
 - `node wadah.mjs` : Satir cerita di akun Satir dari jadi sampai tayang, dan uji silang: tiap produk hanya memakai token dan halaman akunnya. Juga memastikan `produk/daftar.js`, `pipeline/akun.js`, dan Worker sepakat.
 - `node sorot.mjs`, `node oauth.mjs`, `node auto.mjs` : akun terpisah, sambungan YouTube, autopilot akun.
+- `node berita-segar.mjs` : antrean Satir: berita segar dulu, berita basi di belakang keseharian, paling banyak 2 berita berturut-turut.
 - `node ide.js` : pemilih ide.
 - `node revisi.mjs` : tombol Revisi cerita keluarga (ide sama, video lama selamat sampai gantinya jadi).
 - `node alasan.mjs` : alasan sesudah Jelek (bot dan studio): Jelek langsung berlaku, alasan boleh dilewati, dua kali tekan tidak berakibat ganda, catatannya kecil dan permanen.
@@ -15,7 +16,14 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node hook.js` : bobot jenis pembuka Satir (`pipeline/hook.js`): tanpa isian, perintah ke penulis sama persis. `LAMA=<folder studio-v8 lain>` = dibandingkan dengan versi itu.
 - `node kartu-nilai.mjs` : kartu nilai per akun (`pipeline/kartu-nilai.js`): memakai penilai yang sudah ada, yang tidak dinilai ditulis belum dinilai, cerita stok tidak dituduh, tidak pernah menahan video.
 - `node darurat-*.mjs` : keadaan darurat (GitHub, Telegram, KV, YouTube mati), memakai `tiruan.mjs`; tidak butuh `lama.mjs`. Menguji Worker lain: `WORKER=/jalur/worker.js node darurat-posting.mjs`.
+- `node instagram.js` : posting ke Instagram dengan Meta tiruan, tanpa jaringan.
+- `node suara-banyak.js` : suara episode khusus cerita keluarga (pembagian rekaman, perangkaian, waktu kata, jatah habis lalu dilanjutkan, rekaman rusak), dengan suara tiruan.
+- `node film-khusus.js` : episode khusus dari ujung ke ujung (pemeriksa naskah, versi pendek, `produksi.js` penuh, Facebook dengan dan tanpa berkas pendek). ±40 detik, tanpa Chrome dan jaringan.
+- `node film-khusus-worker.mjs` : bagian Worker dan gudangnya (nomor berkas pendek saat klaim, pembersihan, batas tunggu 180 menit).
 - `node graph.js` : versi Graph Facebook, bawaan dan lewat env, tanpa jaringan.
+- **Tab Buat dan tulisan pemilik** (tanpa `lama.mjs`): `node manual.mjs` : ide dan naskah pemilik selalu menunggu Terima walau autopilot menyala. `node naskah-tempel.mjs` : tempelan kacau dari HP dirapikan tanpa mengubah kata, saran, dan yang membuat berhenti. `node tulisan.mjs` : dari ide atau naskah sampai video lewat Worker sungguhan, studio dan bot; isinya tidak pernah ke masukan Actions. `node tulisan-pipeline.js` : bagian pipelinenya dengan mesin teks dan suara tiruan (±3 menit; `CEPAT=1` = tanpa `produksi.js`), termasuk memastikan isi naskah tidak tercetak.
+- `node jam-tayang.mjs` : Satir dua dan tiga kali sehari: tab kosong dilewati, Pindah jam, ⭐ per tab, 2 ke 1 di tengah hari, 60 hari acak tanpa video yang tayang dua kali. Sekali sehari harus sama persis dengan versi lama: `banding2.mjs` dan `banding3.mjs`.
+- `node layar-buat.js [folder gambar]` : layar tab Buat, tulis ide, naskah sendiri, baca naskah, posting per hari, dan tab per jam di Chrome lebar 320 sampai 412 (±2 menit).
 - `node awal.js` : layar pembuka (cepat, lambat, putus, macet); `layar.js` : seluruh menu studio.
 - `node ulang.mjs` : tombol ulang: keseharian tetap keseharian, berita tetap berita.
 - `node series.mjs` : giliran solo/series Sorot Misteri, simpanan naskah series, penahanan, gagal dan revisi, Porsi series. `node musim-antrean.mjs` : antrean musiman ketiga akun. `node tanggal-tayang.mjs` : tanggal tayang, tekan Post, geser Lebaran.

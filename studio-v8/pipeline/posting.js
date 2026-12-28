@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
  * Studio v8 — pipeline/posting.js  (dijalankan workflow studio-v8-posting.yml)
- * Ambil video dari gudang (GitHub Release) → unggah ke YouTube (Shorts) & Facebook (Reels)
+ * Ambil video dari gudang (GitHub Release) → unggah ke YouTube (Shorts), Facebook (Reels), dan Instagram (Reels)
  * → kirim salinan ke Telegram untuk TikTok manual → lapor hasil ke Worker.
  * env: VIDEO_ID, PLATFORM (JSON), PRIVASI, GITHUB_TOKEN, GITHUB_REPOSITORY, WORKER_URL, HOOK_SECRET,
- *      FB_PAGE_ID, FB_PAGE_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+ *      FB_PAGE_ID, FB_PAGE_TOKEN, IG_TOKEN, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
  */
 'use strict';
 const fs = require('fs');
@@ -12,6 +12,7 @@ const path = require('path');
 const kirim = require('./kirim');
 const { ambilAkun, wadahDari, graphFb } = require('./akun');
 const gudang = require('./gudang');
+const { keInstagram, tokenIg } = require('./instagram');
 
 const env = (k) => process.env[k] || '';
 const id = env('VIDEO_ID');
@@ -60,6 +61,7 @@ async function keFacebook(file, meta) {
 function ramah(nama, pesan, ak) {
   if (nama === 'youtube' && /invalid_grant|belum dihubungkan/.test(pesan)) return `izin YouTube ${ak.nama} putus. Buka studio → Setelan → YouTube → Ulangi`;
   if (nama === 'facebook' && /"code":190\b/.test(pesan)) return `kunci Facebook ${ak.nama} mati. Ganti FB_PAGE_TOKEN${ak.akhiran}, caranya di PERAWATAN.md bagian Kunci`;
+  if (nama === 'instagram' && /"code":190\b/.test(pesan)) return `kunci Instagram ${ak.nama} mati. Ganti IG_TOKEN${ak.akhiran}, caranya di PERAWATAN.md bagian Instagram`;
   return pesan;
 }
 
@@ -69,8 +71,8 @@ const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
-  const baris = ['youtube', 'facebook'].filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${p === 'youtube' ? 'YouTube' : 'Facebook'}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 160)) + ')' : ''}`);
-  const ak = ambilAkun(meta.profil), dicoba = ['youtube', 'facebook'].filter((p) => hasil[p] && !hasil[p].lewati), gagalSemua = dicoba.length > 0 && !dicoba.some((p) => hasil[p].ok); // tidak ada yang tayang: jangan ditulis "Tayang"
+  const NAMA = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram' }, baris = Object.keys(NAMA).filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${NAMA[p]}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 160)) + ')' : ''}`);
+  const ak = ambilAkun(meta.profil), dicoba = Object.keys(NAMA).filter((p) => hasil[p] && !hasil[p].lewati), gagalSemua = dicoba.length > 0 && !dicoba.some((p) => hasil[p].ok); // tidak ada yang tayang: jangan ditulis "Tayang"
   const kepala = `${meta.uji ? `🧪 <b>UJI ${ak.nama} (YouTube Pribadi, tidak tayang untuk umum):</b>` : gagalSemua ? `❌ <b>Gagal tayang di ${ak.nama}:</b>` : `📤 <b>Tayang di ${ak.nama}:</b>`} ${esc(meta.judul)}\n${baris.join('\n')}`;
   if (!kirimVideo) {
     const j = await (await fetch(`https://api.telegram.org/bot${token}/sendMessage`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chat, text: kepala, parse_mode: 'HTML', disable_web_page_preview: true }) })).json();
@@ -110,6 +112,11 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     const f = await gudang.ambil(`${asli}.mp4`, path.join(d, `${asli}.mp4`)), m = JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(d, `${asli}.json`)), 'utf8'));
     const h = await kabariTelegram(f, { ...m, id: asli }, {}, true); console.log('kirim-tiktok:', JSON.stringify(h)); process.exitCode = h.manual ? 0 : 1; return;
   }
+  if (/^susul-instagram-v\w+$/.test(id)) { // menyusulkan satu video yang sudah tayang ke Instagram saja; YouTube, Facebook, dan TikTok tidak disentuh
+    const asli = id.slice(16), d = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(d, { recursive: true });
+    const f = await gudang.ambil(`${asli}.mp4`, path.join(d, `${asli}.mp4`)), m = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(d, `${asli}.json`)), 'utf8')), id: asli }; if (!tokenIg(m.profil)) throw new Error('kunci Instagram akun ini belum diisi');
+    const h = await keInstagram(f, m, deskripsi(m), () => gudang.tautan(`${asli}.mp4`)).catch((e) => ({ ok: false, pesan: ramah('instagram', e.message, ambilAkun(m.profil)) })); console.log('susul-instagram:', JSON.stringify(h)); await kabariTelegram(f, m, { instagram: h }, false).catch(() => {}); process.exitCode = h.ok ? 0 : 1; return;
+  }
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
   const hasil = {};
@@ -132,13 +139,15 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     }
     if (!ambilAkun(meta.profil)) throw new Error(`Gaya "${meta.profil}" belum punya akun tujuan, video tidak diunggah`);
     // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)
-    if (meta.uji) { process.env.PRIVASI = 'private'; console.log('[uji] YouTube=Pribadi, Facebook=Draf, TikTok tidak dikirim'); }
-    const tugas = [['youtube', keYoutube], ['facebook', keFacebook]];
+    if (meta.uji) { process.env.PRIVASI = 'private'; console.log('[uji] YouTube=Pribadi, Facebook=Draf, Instagram=tidak diterbitkan, TikTok tidak dikirim'); }
+    const tugas = [['youtube', keYoutube], ['facebook', keFacebook], ...(tokenIg(meta.profil) ? [['instagram', (f, m) => keInstagram(f, m, deskripsi(m), () => gudang.tautan(`${id.replace(/^uji-video-/, '')}.mp4`, (klaim.aset || {}).mp4))]] : [])]; // tanpa kunci: Instagram tidak disebut sama sekali
+    // episode khusus yang panjang membawa versi pendek (<id>.pendek.mp4) khusus untuk Facebook. Berkasnya tidak ada = Facebook dilewati dengan alasannya (atau memakai video utamanya bila itu pun muat), yang lain tetap jalan
+    const filePendek = async () => { const n = `${id.replace(/^uji-video-/, '')}.pendek.mp4`; try { return await gudang.ambil(n, path.join(dir, n), (klaim.aset || {}).pendek); } catch (e) { if (!/tidak ada di gudang/.test(e.message)) throw e; return null; } };
     for (const [nama, fn] of tugas) {
       if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
-      try { hasil[nama] = await fn(file, meta); } catch (e) {
+      try { const f = nama === 'facebook' && meta.pendek ? (await filePendek()) || (Number(meta.durasi) <= 90 ? file : null) : file; hasil[nama] = f ? await fn(f, meta) : { ok: false, lewati: true, pesan: `dilewati: versi pendek untuk Facebook tidak ditemukan di gudang, dan video ${meta.durasi} dtk melewati batas 90 dtk` }; } catch (e) {
         // Facebook Reels lewat API mungkin menolak video >90 dtk: dicoba sekali, bila ditolak dicatat "dilewati" (tidak menggagalkan platform lain)
-        hasil[nama] = (nama === 'facebook' && Number(meta.durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: ramah(nama, e.message, ambilAkun(meta.profil)) };
+        hasil[nama] = (nama === 'facebook' && Number((meta.pendek || meta).durasi) > 90) ? { ok: false, lewati: true, pesan: `dilewati: video ${meta.durasi} dtk >90 dtk, ditolak Facebook (${String(e.message).slice(0, 120)})` } : { ok: false, pesan: ramah(nama, e.message, ambilAkun(meta.profil)) };
       }
       console.log(nama, JSON.stringify(hasil[nama])); if (hasil[nama].ok) await kirim.lapor({ jenis: 'posting', id, ok: true, hasil }); // dicatat saat itu juga: kalau mesin mati sebelum selesai, video ini tidak akan diunggah dua kali
     }

@@ -77,4 +77,4 @@ function terapkanAsr(waktu, kataAsr) {
   for (let k = 1; k < nk; k++) if (kal[k].mulai < kal[k - 1].selesai) { const t = (kal[k].mulai + kal[k - 1].selesai) / 2; kal[k - 1].selesai = t; kal[k].mulai = t; }
   return { kata: hasil, kalimat: kal, cocok: pas.length, total };
 }
-module.exports = { terapkanAsr, bandingkan, BATAS_GESER, BATAS_KATA, MIN_COCOK };
+module.exports = { terapkanAsr, bandingkan, cocokkan, norm, BATAS_GESER, BATAS_KATA, MIN_COCOK };

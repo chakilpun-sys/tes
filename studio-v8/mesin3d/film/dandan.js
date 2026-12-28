@@ -1,30 +1,32 @@
 /**
  * Studio v8 — mesin3d/film/dandan.js (modul browser)
  * Dandanan yang dipasang dari naskah, terpisah dari baju. Semuanya MATI kecuali diminta, jadi rupa tokoh yang sudah dikenal penonton tidak berubah.
+ * Kerudung dan peci keluarga biasanya tidak ditulis di sini, tetapi lewat `"dandan": "lebaran"` di potongannya (momen.js).
  * L.pakai = ["helm", ["peci", "#1E1E24"], ...]  -> dipakai sepanjang potongan; untuk satu cerita penuh: story.tetapan.ibu = { "pakai": ["kerudung"] }.
- *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur)
+ *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur) | topi_pesta (kerucut kertas bergaris, untuk pesta di rumah)
  * L.tempel = { nasi: 1|2, gembung: 1, permen: 1, remah: 1, susu: 1, bedak: 1, kacamata: 0..1 (melorot; hanya yang berkacamata) } -> menempel di muka, boleh berbeda tiap potongan.
  */
 import * as T from 'three';
-import { acak, cm, ha, kl, V, kain, kilap, alat } from './bahan.js';
+import { acak, cm, ha, kl, V, kain, kilap, tekstur, alat } from './bahan.js';
+import { KainBahu, TEBAL_KAIN, ukuranPeci, garisDagu } from './kerudung.js';
 
-export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
-const urai = (p) => Object.fromEntries((p || []).map((x) => (Array.isArray(x) ? [x[0], x[1] || 1] : [x, 1])));
-const PANJANG = ['ibu', 'kakak', 'nenek', 'warung', 'karin'], RAMBUT = { bapak: '#2B1C15', ibu: '#2E1A14', kakek: '#D9D4CC', nenek: '#CFCAC4' };
+export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur', 'topi_pesta'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
+const urai = (p) => (p && typeof p === 'object' && !Array.isArray(p) ? { ...p } : Object.fromEntries([].concat(p || []).map((x) => (Array.isArray(x) ? [x[0], x[1] || 1] : [x, 1]))));
+const PANJANG = ['ibu', 'kakak', 'nenek', 'warung', 'karin'], LENGAN = { ibu: '#3F8F4F', bapak: '#E8B23A', kakak: '#4F8A8B', karin: '#EE4C8B' }, RAMBUT = { bapak: '#2B1C15', ibu: '#2E1A14', kakek: '#D9D4CC', nenek: '#CFCAC4' };
 /** perubahan ciri tokoh karena dandanannya; rambut aslinya dilepas bila akan menembus penutup kepala */
 export function dandani(d, siapa, pakai) {
   const p = urai(pakai), w = (k, c) => (typeof p[k] === 'string' ? p[k] : c), r = { dandan: p }, rb = d.rambutWarna || RAMBUT[siapa] || '#241510';
   if (p.helm) { r.helm = w('helm', '#D8452F'); if (PANJANG.includes(siapa)) { r.tanpaRambut = 1; r.gaya = siapa === 'karin' ? 'kuncir_rendah' : 'panjang'; r.rambutWarna = rb; } }
   if (p.peci) { r.peci = null; r.peciBaru = w('peci', '#1E1E24'); r.tanpaRambut = 1; r.gaya = null; r.rambutWarna = rb; }
-  if (p.kerudung) { r.tanpaRambut = 1; r.gaya = null; r.anting = 0; r.kerudung = w('kerudung', '#F1E6D2'); r.peci = r.helm = r.peciBaru = null; }
+  if (p.kerudung) { r.tanpaRambut = 1; r.gaya = null; r.anting = 0; r.kerudung = w('kerudung', '#' + new T.Color(d.warnaLengan || LENGAN[siapa] || '#C9B08A').lerp(new T.Color('#FFF8EA'), 0.56).getHexString()); /* bawaan: warna bajunya sendiri yang dimudakan, jadi tokohnya tetap dikenali */ r.peci = r.helm = r.peciBaru = null; }
   if (p.tudung) { r.tanpaRambut = 1; r.gaya = 'poni'; r.rambutWarna = rb; r.tudung = w('tudung', d.warnaLengan || '#FFD23F'); }
-  if (p.rapi || (p.kusut && siapa !== 'karin')) { r.tanpaRambut = 1; r.rambutWarna = rb; r.gaya = (p.rapi ? 'rapi' : 'kusut') + (siapa === 'bapak' ? '_bapak' : ''); }
+  if ((p.rapi || (p.kusut && siapa !== 'karin')) && !(p.peci || p.kerudung || p.tudung || p.helm)) { /* di bawah penutup kepala rambutnya tidak ditata lagi */ r.tanpaRambut = 1; r.rambutWarna = rb; r.gaya = (p.rapi ? 'rapi' : 'kusut') + (siapa === 'bapak' ? '_bapak' : ''); }
   return r;
 }
 
 /** o = { rambut, kulitan, sudut } dari orang.js */
 export function pasangDandan(or, siapa, B, H, K, { rambut, kulitan, sudut }) {
-  const d = or.d, hk = B.k, p = d.dandan || {}, ht = kain(d.rambutWarna || '#241510', { tepi: 0.9 }), R = (f, t, m = ht, a, g) => H.pasang(rambut(B, f, t, a, g), m), G = d.gaya;
+  const d = or.d, hk = B.k, p = d.dandan || {}, ht = (or.bahanRambut = kain(d.rambutWarna || '#241510', { tepi: 0.9 })), R = (f, t, m = ht, a, g) => H.pasang(rambut(B, f, t, a, g), m), G = d.gaya;
   const garis = (a1, y1, y2, y3) => (th) => { const a = sudut(th); return a < a1 ? cm(y1, y1 - 0.03, a / a1) : a < 1.5 ? cm(y1 - 0.03, y2, ha((a - a1) / (1.5 - a1))) : cm(y2, y3, ha((a - 1.5) / 1.4)); };
   if (G === 'panjang') R(garis(0.95, 0.13, -0.06, -0.17), 0.02);
   if (G === 'kuncir_rendah') { R(garis(0.95, 0.12, -0.06, -0.15), 0.02); or.ekor2 = [-1, 1].map((k) => { const e = H.grup(k * 0.19, -0.13, -0.09); H.bola(0.03, '#FFD84D', k * 0.01, 0, 0, null, { di: e }); for (const [r, x, y] of [[0.045, 0.025, -0.045], [0.045, 0.035, -0.115], [0.03, 0.036, -0.175]]) H.bola(r, ht, k * x, y, 0, [1, 1.2, 0.95], { di: e }); return e; }); }
@@ -44,13 +46,21 @@ export function pasangDandan(or, siapa, B, H, K, { rambut, kulitan, sudut }) {
   // ---------------- kerudung keluarga: sama dengan milik Bu RT, disesuaikan dengan lebar bahunya
   if (d.kerudung || d.tudung) {
     const c = d.kerudung || d.tudung, m = kain(c, { tepi: 0.8 }), m2 = kain(new T.Color(c).multiplyScalar(0.86).getStyle(), { tepi: 0.5 }), s = d.bahu[0] / 0.155, sl = [];
-    if (d.kerudung) { R((th) => { const a = sudut(th); return a < 0.72 ? cm(0.142, 0.118, ha(a / 0.72)) : a < 1.12 ? cm(0.118, -hk.h * 0.86, ha((a - 0.72) / 0.4)) : -hk.h * 0.96; }, 0.028, m); K.putar([[0.268, -0.17], [0.272, -0.15], [0.25, -0.02], [0.215, 0.08], [0.17, 0.16], [0.15, 0.2], [0.12, 0.215]].map(([r, y]) => [r * s, y * s]), m, 0, d.leher - 0.16 * s, 0, { di: or.badan, seg: 48 }).scale.set(0.98, 1, 0.92 + (d.perut ? 0.06 : 0)); }
+    if (d.kerudung) { R((th) => { const a = sudut(th); return a < 0.72 ? cm(0.142, 0.118, ha(a / 0.72)) : a < 1.12 ? cm(0.118, -hk.h * 0.86, ha((a - 0.72) / 0.4)) : -hk.h * 0.96; }, TEBAL_KAIN, m, 0.998, 0.09); or.kainBahu = new KainBahu(or, c, m2.color.getStyle()); }
     else { R((th) => { const a = sudut(th); return a < 0.8 ? cm(0.15, 0.135, ha(a / 0.8)) : a < 1.25 ? cm(0.135, -hk.h * 0.8, ha((a - 0.8) / 0.45)) : -hk.h * 0.93; }, 0.034, m); H.bola(0.028, m, 0, hk.h + 0.032, -0.03, [1, 0.8, 1]); }
-    for (let i = 0; i <= 12; i++) { const th = cm(-1.02, 1.02, i / 12), y = -hk.h * (0.62 + 0.36 * Math.cos((i / 12 - 0.5) * Math.PI)), q = B.titik(th, y, 0.012); sl.push([q.x, q.y, q.z]); } H.selang(sl, d.kerudung ? 0.03 : 0.02, m2, { seg: 30 }); H.bola(0.013, d.kerudung ? kilap('#FFF3CF', { halus: 90 }) : m2, 0, -hk.h * 1.08, B.depan(0, -hk.h * 0.9) + 0.045);
+    if (d.kerudung) { /* kain di bawah dagu: dari garis rahang sampai ke bawah kepala, tepinya digulung tipis */ const garis = (th) => garisDagu(th, hk.h); H.pasang(kulitan(B, (u, v) => { const th = cm(-1.2, 1.2, u); return B.titik(th, cm(-hk.h * 0.992, garis(th), ha(v)), cm(0.006, 0.026, ha(kl((1 - v) * 4)))); }, 40, 12), m); H.pasang(kulitan(B, (u, v) => { const th = Math.PI + u * Math.PI * 2; return B.titik(th, -hk.h * cm(0.9995, cm(0.78, 0.95, ha(kl((Math.cos(th) - 0.05) / 0.5))), v), 0.0245); }, 48, 8, true), m); /* bawah kepala dan tengkuk ikut tertutup waktu menunduk atau menengadah */ for (let i = 0; i <= 18; i++) { const th = cm(-1.13, 1.13, i / 18), q = B.titik(th, garis(th), 0.007); sl.push([q.x, q.y, q.z]); } H.selang(sl, 0.0125, m2, { seg: 48 }); }
+    else { for (let i = 0; i <= 12; i++) { const th = cm(-1.02, 1.02, i / 12), y = -hk.h * (0.62 + 0.36 * Math.cos((i / 12 - 0.5) * Math.PI)), q = B.titik(th, y, 0.012); sl.push([q.x, q.y, q.z]); } H.selang(sl, 0.02, m2, { seg: 30 }); H.bola(0.013, m2, 0, -hk.h * 1.08, B.depan(0, -hk.h * 0.9) + 0.045); }
   }
-  if (d.peciBaru) { R((th) => { const a = sudut(th); return a < 1.15 ? 0.17 : cm(0.17, -0.07, ha((a - 1.15) / 0.5)); }, 0.013); H.putar([[hk.a * 1.0, 0], [hk.a * 1.012, 0.012], [hk.a * 0.95, 0.15], [hk.a * 0.9, 0.165], [0, 0.17]], kain(d.peciBaru, { tepi: 0.7 }), 0, 0.105, -0.004, { seg: 48 }).scale.z = hk.b / hk.a * 1.01; }
+  if (d.peciBaru) { R((th) => { const a = sudut(th); return a < 1.2 ? hk.h * 0.68 : cm(hk.h * 0.68, hk.h * -0.22, ha((a - 1.2) / 0.45)); }, 0.012); /* penampangnya mengikuti kepala (bukan lingkaran), supaya rambut di pelipis tidak menyembul */ const U = ukuranPeci(hk), S = [[1.0, 0], [U.jari, 0.035], [U.jari, 0.08], [0.99, 0.53], [0.958, 0.87], [0.945, 0.94], [0.915, 0.985], [0.6, 1.0], [0.001, 1.004]]; H.pasang(kulitan(B, (u, v) => { const [r, y] = S[Math.round(v * 8)], q = B.titik(Math.PI + u * Math.PI * 2, 0); return V(q.x * r, U.dasar + y * U.tinggi, q.z * r); }, 64, 8, true), kain(d.peciBaru, { tepi: 0.7 })); }
+  if (p.topi_pesta) topiPesta(H, hk, p.topi_pesta, siapa);
   if (p.sendok) { const g = H.grup(0.03, 0.2, -0.17); g.rotation.set(0.15, 0, -0.95); H.kapsul(0.0095, 0.3, '#B9784A', 0, 0.02, 0, { di: g }); H.bola(0.037, '#C98A55', 0, 0.2, 0, [0.85, 1.2, 0.35], { di: g }); H.bola(0.027, '#9A5F36', 0, 0.2, 0.008, [0.85, 1.2, 0.25], { di: g }); }
   if (p.kain_cukur) kainCukur(or, K, typeof p.kain_cukur === 'string' ? p.kain_cukur : '#F4F6FA');
+}
+/** topi kerucut kertas: duduk di ubun-ubun, sedikit miring; dasarnya masuk ke rambut supaya tidak melayang. ["topi_pesta", "#warna"] mengganti warna garisnya */
+function topiPesta(H, hk, warna, siapa) {
+  const c = typeof warna === 'string' ? warna : { bapak: '#2F7FC4', ibu: '#D8452F', karin: '#2FA39A', adik: '#3E9E6E' }[siapa] || '#D8452F', r = hk.a * 0.47, t = hk.a * 1.06, k = { karin: -1, adik: -1 }[siapa] || 1, g = H.grup(k * hk.a * 0.1, hk.h * 0.9, siapa === 'ibu' ? hk.b * 0.12 : 0), G = alat(g); g.rotation.set(0.02, 0, -k * 0.13);
+  G.pasang(new T.ConeGeometry(r, t, 40, 1, true), kain('', { map: tekstur(256, 128, (q) => { q.fillStyle = '#FFF6E0'; q.fillRect(0, 0, 256, 128); q.fillStyle = c; for (let i = -2; i < 9; i++) { q.beginPath(); q.moveTo(i * 32, 128); q.lineTo(i * 32 + 16, 128); q.lineTo(i * 32 + 48, 0); q.lineTo(i * 32 + 32, 0); q.fill(); } }), sisi: T.DoubleSide, tepi: 0.4 }), 0, t / 2, 0);
+  G.cincin(r, 0.0065, '#F6B73C', 0, 0.002, 0).rotation.x = Math.PI / 2; for (let i = 0; i < 14; i++) { const a = i * 2.39996, y = 1 - 2 * (i + 0.5) / 14, s = Math.sqrt(1 - y * y) * 0.016; G.bola(0.0125, i % 2 ? '#F6B73C' : '#FFD96A', Math.cos(a) * s, t + y * 0.016, Math.sin(a) * s, null, { seg: 8, seg2: 6 }); }
 }
 /** kain cukur: dari leher menutup lengan, lalu melandai di atas paha yang duduk. Tangan ditaruh di pangkuan (gerak "dicukur") */
 function kainCukur(or, K, warna) {
@@ -64,14 +74,22 @@ function kainCukur(or, K, warna) {
   for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, e = a + nv + 1; id.push(a, a + 1, e, e, a + 1, e + 1); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(id); g.computeVertexNormals(); K.pasang(g, kain(warna, { sisi: T.DoubleSide, tepi: 0.5 }), 0, 0, 0, { di: or.badan }); const lr = K.cincin(0.078, 0.013, '#7FB4E0', 0, L - 0.02, 0, { di: or.badan }); lr.rotation.x = Math.PI / 2;
 }
 
+/** pipi menggembung: kulit kepalanya sendiri yang mengembang (landai sampai nol di tepi, tanpa sambungan), rona pipinya ikut naik. w = besar (1 = penuh) */
+function menggembung(or, k, w, ada) {
+  const B = or.B, m = or.d.muka, C = B.titik(k * 0.98, m.my + 0.018), J = 0.13, tb = (th, y) => { const d = B.titik(th, y).distanceTo(C) / J; return d < 1 ? 0.07 * (1 - d * d) ** 2 : 0; }, kunci = 'gembung' + k;
+  const g = ada(kunci, (q) => { const f = (a) => or.kulitan(B, (u, v) => { const th = Math.PI + u * Math.PI * 2, y = -Math.cos(v * Math.PI) * or.d.kepala.h * 0.9995; return B.titik(th, y, a * tb(th, y)); }, 128, 78, true); q.userData.kulit = [f(0), f(1), f(1)];
+    if (m.pipi) { const [px, py, r0] = m.pipi, th0 = k * Math.atan2(px, B.depan(px, py)), r = r0 * 1.12, r1 = (a) => { const P = [], I = [], n = 28, c = 7; for (let i = 0; i <= c; i++) for (let j = 0; j < n; j++) { const s = r * i / c, f0 = j / n * Math.PI * 2, y = py + Math.sin(f0) * s, th = th0 + Math.cos(f0) * s / 0.2, v = B.titik(th, y, a * tb(th, y) + 0.003); P.push(v.x, v.y, v.z); } for (let i = 0; i < c; i++) for (let j = 0; j < n; j++) { const a0 = i * n + j, b = i * n + (j + 1) % n; I.push(a0, a0 + n, b, b, a0 + n, b + n); } const g0 = new T.BufferGeometry(); g0.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g0.setIndex(I); return g0; }; q.userData.rona = [r1(0), r1(1), r1(1)]; const z = new T.Mesh(q.userData.rona[2], new T.MeshBasicMaterial({ color: '#E8534A', transparent: true, opacity: 0.3, depthWrite: false, side: T.DoubleSide })); z.renderOrder = 1; q.add(z); } });
+  const campur = ([a, b, h]) => { for (const n of ['position', 'normal']) { const A = a.attributes[n], Z = b.attributes[n], O = h.attributes[n]; if (!O) continue; for (let i = 0; i < O.array.length; i++) O.array[i] = A.array[i] + (Z.array[i] - A.array[i]) * w; O.needsUpdate = true; } return h; };
+  or._kepalaAsli = or._kepalaAsli || or.kulitKepala.geometry; or.kulitKepala.geometry = campur(g.userData.kulit); if (g.userData.rona) { campur(g.userData.rona); or.muka.pipi[k < 0 ? 0 : 1].visible = false; }
+}
 /** tempelan muka per bingkai. n = L.tempel, emosi dipakai untuk menggoyang butir nasi */
 export function tempelkan(or, n, t, emosi) {
   if (or.kacaMata) { const m = n && n.kacamata ? +n.kacamata : 0; if (m || or._melorot) or.kacaMata.forEach((q) => { const P = q.userData.asli || (q.userData.asli = q.position.clone()); q.position.set(P.x, P.y - 0.034 * m, P.z + 0.014 * m); }); or._melorot = m; } /* kacamata melorot ke ujung hidung */
-  const T0 = or._tempel || (n ? (or._tempel = {}) : null); if (!T0) return; for (const k in T0) T0[k].visible = false; if (!n) return; const B = or.B, H = alat(or.kepala), d = or.d, m = d.muka, my = m.my, lm = m.lm; let bk = null;
+  const T0 = or._tempel || (n ? (or._tempel = {}) : null); if (!T0) return; for (const k in T0) T0[k].visible = false; if (or._kepalaAsli) { or.kulitKepala.geometry = or._kepalaAsli; (or.muka.pipi || []).forEach((q) => { q.visible = true; }); } if (!n) return; const B = or.B, H = alat(or.kepala), d = or.d, m = d.muka, my = m.my, lm = m.lm; let bk = null;
   const ada = (k, f) => { if (!T0[k]) { const g = (T0[k] = new T.Group()); or.kepala.add(g); f(g); } T0[k].visible = true; return T0[k]; }, di = (g, th, y, tb = 0) => { const q = B.titik(th, y, tb), n0 = B.titik(th, y, tb + 0.05).sub(q); g.position.copy(q); g.quaternion.setFromUnitVectors(V(0, 0, 1), n0.normalize()); };
   void bk; const nasi = kain('#FFFDF2', { tepi: 0.5 }), goy = ['marah', 'murka'].includes(emosi) ? Math.sin(t * 21) : Math.sin(t * 3) * 0.1;
   for (let i = 0; i < Math.min(3, n.nasi === true ? 1 : n.nasi || 0); i++) { const g = ada('nasi' + i, (q) => { const e = H.grup(0, 0, 0, q); H.bola(1, nasi, 0, 0, 0.004, [0.0085, 0.0155, 0.0075], { di: e, seg: 14, seg2: 10 }); q.userData.e = e; }); di(g, [0.62, -0.7, 0.4][i], my + [0.02, 0.012, -0.045][i], 0.001); g.userData.e.rotation.z = [0.9, -0.6, 0.2][i] + goy * 0.3; g.userData.e.position.y = Math.abs(goy) * 0.003; }
-  if (n.gembung) { const k = n.gembung < 0 ? -1 : 1, g = ada('gembung' + k, (q) => { H.bola(1, or.ku, 0, 0, -0.045, [0.096, 0.08, 0.067], { di: q, seg: 36, seg2: 24 }); H.bola(1, kain('#E8604C', { tembus: 0.38, tepi: 0 }), 0, 0.006, 0.0155, [0.037, 0.031, 0.0075], { di: q, bayang: false }); }); di(g, k * 0.78, my + 0.032, 0); const s = 1 + Math.sin(t * 5.2) * 0.05; g.scale.set(s, s, s); }
+  if (n.gembung) menggembung(or, n.gembung < 0 ? -1 : 1, 1 + Math.sin(t * 5.2) * 0.06, ada);
   if (n.permen) { const g = ada('permen', (q) => { H.kapsul(0.0052, 0.1, '#FFFDF6', 0, 0, 0.055, { di: q }).rotation.x = Math.PI / 2; }), x = -lm * 0.35; g.position.set(x, my, B.depan(x, my) - 0.004); g.rotation.set(0.1 + Math.sin(t * 4.2) * 0.08, -0.75, 0); }
   if (n.remah) { const g = ada('remah', (q) => { for (let i = 0; i < 9; i++) { const k = i % 2 ? 1 : -1, th = k * (0.28 + acak(i) * 0.5), y = my + 0.03 - acak(i + 7) * 0.075, a = B.titik(th, y, 0.002); H.bola(1, i % 3 ? '#E8A93A' : '#C98630', a.x, a.y, a.z, [0.0055 + acak(i + 3) * 0.004, 0.005, 0.004], { di: q, seg: 8, seg2: 6 }); } }); g.position.set(0, 0, 0); }
   if (n.susu) ada('susu', (q) => { const w = kain('#FFFFFF', { tepi: 0.4 }), P = []; for (let i = 0; i <= 10; i++) { const x = cm(-lm * 1.05, lm * 1.05, i / 10), y = my + 0.029 + Math.sin(i / 10 * Math.PI) * 0.006 - Math.exp(-((i - 5) ** 2) / 2) * 0.006; P.push([x, y, B.depan(x, y) + 0.001]); } H.selang(P, 0.0098, w, { di: q, seg: 24 }); });

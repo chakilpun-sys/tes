@@ -1,5 +1,6 @@
 'use strict';
 /** Periksa naskah film: orang/barang menembus perabot, dinding, lantai, atau orang lain; melayang; kamera di dalam benda; tokoh/muka tidak kelihatan; aturan kamera tokoh anak. Tanpa suara, tanpa kuota.
+ * Aturan naskahnya (pengisi suara, nada, lama video, versi pendek; pipeline/film-khusus.js) diperiksa dan dicetak lebih dulu.
  * node alat/periksa-perabot.js naskah.json [--potongan 3,7] [--json hasil.json] [--gambar folder] [--betulkan naskah-baru.json]
  * --gambar   = satu JPG per temuan (lingkaran merah = tempat temuannya), untuk dilihat sendiri
  * --betulkan = terapkan sarannya, periksa ulang (paling banyak 3 putaran), tulis naskah barunya. Keluar dengan kode 1 bila masih ada yang gagal. */
@@ -13,7 +14,10 @@ async function gambar(k, naskah, r, dir) {
 }
 (async () => {
   if (!process.argv[2] || process.argv[2].startsWith('--')) { console.log('Pakai: node alat/periksa-perabot.js naskah.json [--potongan 3,7] [--json hasil.json] [--gambar folder] [--betulkan naskah-baru.json]'); return; }
-  let naskah = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); const pot = A('potongan') && A('potongan').split(',').map(Number), k = await buka(); let r;
+  let naskah = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')); const pot = A('potongan') && A('potongan').split(',').map(Number), aturan = require('../pipeline/film-khusus').periksaNaskah(naskah, { berkas: process.argv[2] });
+  for (const [n, x] of [['NASKAH GAGAL', aturan.gagal], ['NASKAH, PERINGATAN', aturan.peringatan]]) if (x.length) console.log(`${n} (${x.length})\n` + x.map((y) => '  ' + y).join('\n'));
+  if (naskah.khusus && !aturan.gagal.length) { const R = require('../pipeline/suara-banyak').rencana(naskah), F = require('../pipeline/film-khusus'), K = naskah.kalimat, z = K.filter((x) => x.pendek); console.log(`episode khusus: kira-kira ${Math.round(F.kira(K, naskah.ekor ?? 1.1))} detik, ${R.length} rekaman suara (${R.map((x) => x.nama).join('; ')}), ${z.length ? `versi Facebook kira-kira ${Math.round(F.kira(z, K[K.length - 1].pendek ? naskah.ekor ?? 1.1 : 0.4))} detik` : 'tanpa versi Facebook'}`); }
+  const k = await buka(); let r;
   try { if (A('betulkan')) { const b = await P.betulkan(naskah, { k }); naskah = b.naskah; r = b.hasil; fs.writeFileSync(A('betulkan'), JSON.stringify(naskah, null, 1)); console.log(`dibetulkan ${b.putaran} putaran: ${b.awal.gagal.length} gagal menjadi ${r.gagal.length}`); } else r = await P.periksaPerabot(naskah, { k, potongan: pot }); cetak(r); if (A('json')) fs.writeFileSync(A('json'), JSON.stringify(r, null, 1)); if (A('gambar')) await gambar(k, naskah, r, A('gambar')); } finally { await k.tutup(); }
-  process.exitCode = r.gagal.length ? 1 : 0;
+  process.exitCode = r.gagal.length || aturan.gagal.length ? 1 : 0;
 })().catch((e) => { console.error(e); process.exit(2); });

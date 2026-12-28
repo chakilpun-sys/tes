@@ -9,6 +9,9 @@ import { BARANG_TEMPAT } from './barang-lagi.js';
 import { BARANG_KIPAS, gerakKipas } from './barang-kipas.js';
 import { BARANG_CERITA, gerakCerita } from './barang-cerita.js';
 import { BARANG_LEBARAN } from './barang-lebaran.js';
+import { BARANG_HIDANG } from './barang-hidang.js';
+import { BARANG_ISI_RUMAH } from './barang-isi-rumah.js';
+import { gerakIsiRumah } from './gerak-isi-rumah.js';
 import { gerakLebaran } from './gerak-lebaran.js';
 import { BARANG_PAHLAWAN, gerakPahlawan } from './barang-pahlawan.js';
 import { BARANG_RAKET, gerakRaket } from './barang-raket.js';
@@ -16,6 +19,8 @@ import { BARANG_TELINGA, gerakTelinga } from './barang-telinga.js';
 import { BARANG_KEJADIAN, gerakKejadian } from './kejadian.js';
 import { BARANG_KEBUN, gerakKebun } from './barang-kebun.js';
 import { BARANG_REMOT, gerakRemot } from './barang-remot.js';
+import { BARANG_STOK, gerakStok } from './barang-stok.js';
+import { semuaBarangStok2, semuaGerakStok2 } from './barang-stok2.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a));
 const L3 = (a, b, u) => a.map((v, i) => cm(v, b[i], u));
@@ -29,17 +34,17 @@ const BARANG = {
   kotak: (K) => { const m = kain('#F7F1E2'); K.kotak(0.36, 0.17, 0.36, 0.012, m, 0, 0, 0); K.kotak(0.37, 0.05, 0.37, 0.012, '#E9A0A8', 0, 0.075, 0); K.kotak(0.375, 0.02, 0.05, 0.006, '#B8323F', 0, 0.095, 0); K.kotak(0.05, 0.02, 0.375, 0.006, '#B8323F', 0, 0.095, 0); [-1, 1].forEach((k) => { const q = K.cincin(0.036, 0.011, '#B8323F', k * 0.036, 0.125, 0); q.rotation.y = 0.5 * k; }); },
   dompet: (K) => { [-1, 1].forEach((k) => { const q = K.grup(k * 0.052, 0, 0); q.rotation.y = -k * 0.35; K.kotak(0.108, 0.08, 0.01, 0.006, '#6B3A22', 0, 0, 0, { di: q }); K.kotak(0.094, 0.066, 0.006, 0.004, '#C08A5A', 0, 0, 0.005, { di: q }); K.kotak(0.09, 0.03, 0.006, 0.003, '#8A5231', 0, -0.016, 0.009, { di: q }); }); }
 };
-Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA, BARANG_PAHLAWAN, BARANG_RAKET, BARANG_TELINGA, BARANG_KEBUN, BARANG_REMOT);
+Object.assign(BARANG, BARANG_LAGI, BARANG_KIPAS, BARANG_CERITA, BARANG_PAHLAWAN, BARANG_RAKET, BARANG_TELINGA, BARANG_KEBUN, BARANG_REMOT, BARANG_STOK);
 Object.assign(BARANG, BARANG_KEJADIAN);
 Object.assign(BARANG, BARANG_TEMPAT);
-Object.assign(BARANG, BARANG_LEBARAN);
+Object.assign(BARANG, BARANG_LEBARAN, BARANG_HIDANG, BARANG_ISI_RUMAH, semuaBarangStok2);
 /** barang lepas (tidak dipegang) untuk ditaruh di tempat */
 /** awalan 'rebah_' = berbaring datar, 'taruh_' = tegak; keduanya dasarnya pas menempel di y 0 (tidak tenggelam, tidak melayang) */
 export const buatBarang = (nama) => { const g = new T.Group(), m = /^(rebah|taruh)_(.+)$/.exec(nama); if (!m) { BARANG[nama](alat(g)); return g; } const d = new T.Group(); BARANG[m[2]](alat(d)); if (m[1] === 'rebah') d.rotation.x = -Math.PI / 2; d.updateMatrixWorld(true); d.position.y = -new T.Box3().setFromObject(d, true).min.y; g.add(d); Object.assign(g.userData, d.userData); /* barang yang bisa berubah (isi, buka, getar) tetap hidup */ return g; };
 export const NAMA_BARANG = Object.keys(BARANG);
-export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); if (BARANG[nama]) BARANG[nama](alat(g)); else { const d = buatBarang(nama); g.add(d); Object.assign(g.userData, d.userData); } or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
+export function barang(or, nama) { or.brg = or.brg || {}; if (!or.brg[nama]) { const g = new T.Group(); if (BARANG[nama]) BARANG[nama](alat(g)); else { const d = buatBarang(nama); g.add(d); Object.assign(g.userData, d.userData); } g.userData.skala0 = g.scale.clone(); or.bawaan.add(g); or.brg[nama] = g; } return or.brg[nama]; }
 export const sembunyikan = (or) => Object.values(or.brg || {}).forEach((g) => { g.visible = false; });
-const taruh = (or, nama, p, r = [0, 0, 0]) => { const g = barang(or, nama); g.visible = true; g.position.set(...p); g.rotation.set(...r); return g; };
+const taruh = (or, nama, p, r = [0, 0, 0]) => { const g = barang(or, nama); g.visible = true; g.position.set(...p); g.rotation.set(...r); g.scale.copy(g.userData.skala0); /* gerak sebelumnya bisa meninggalkannya mengecil (baju dilipat) */ return g; };
 
 /** ukuran tokoh: S = tinggi bahu, H = pusat kepala, B = lebar bahu, P = panggul */
 /** telapak miring `a` radian bertumpu di ujung jari (a > 0) atau di tumit (a < 0), bukan menembus lantai: setinggi apa mata kaki harus naik (ruang tokoh); i = 0 kanan, 1 kiri */
@@ -63,7 +68,7 @@ export const GERAK = {
   teriak(or, t, u) { const q = uk(or), g = Math.sin(t * 34) * 0.004; return { tk: [-1, 1].map((k) => ({ p: [k * (q.B + 0.15) + g, q.P + 0.1 * q.k, 0.0], jari: 'genggam', siku: [k, 0.1, -0.5] })), badan: [0.17, 0, 0], kepala: [-0.12, 0, g * 3], kaki: [-1, 1].map((k) => ({ p: [k * 0.13 * q.k, 0, k * 0.03], ry: k * 0.3 })) }; },
   /** sidang: satu tangan menunjuk ke bawah menyuruh */
   suruh(or, t, u) { const q = uk(or), a = Math.sin(kl(u / 0.35) * Math.PI) * 0.12 + Math.sin(t * 9) * 0.012; const r = GERAK.pinggang(or, t); r.tk[0] = { p: [-q.B - 0.06, q.S - 0.02 + a, 0.32 * q.k], jari: 'tunjuk', siku: [-0.7, -0.5, 0], arah: [0.05, -0.35, 1], telapak: [0, -1, 0] }; return { ...r, badan: [0.1, 0.06, 0] }; },
-  tabur(or, t, u) { const q = uk(or), s = Math.sin(t * 5.2), p = [-0.13 + s * 0.17, q.P + 0.23 * q.k, 0.34 * q.k]; taruh(or, 'tepung', [q.B * 0.72, q.P + 0.2 * q.k, 0.24 * q.k], [0.15, -0.35, 0]); return { tk: [{ p, jari: Math.sin(t * 21) > 0 ? 'santai' : 'pegang', arah: [0, -0.55, 1], telapak: [0, -1, 0.2] }, { p: [q.B * 0.72 + 0.07, q.P + 0.12 * q.k, 0.23 * q.k], jari: 'pegang', arah: [-0.7, 0.3, 0.6], telapak: [-0.4, 0.8, 0] }], badan: [0.26, s * 0.1, 0], kepala: [0.12, 0, 0], titik: p }; },
+  tabur(or, t, u) { const q = uk(or), s = Math.sin(t * 5.2), p = [Math.min(-0.13, q.B * 0.72 - 0.33) + s * 0.17, q.P + 0.23 * q.k, 0.34 * q.k]; const kc = or.d.lengan[0] + or.d.lengan[1] < 0.36 ? 0.05 : 0; /* lengan anak pendek: mangkuknya lebih tinggi dan lebih maju */ taruh(or, 'tepung', [q.B * 0.72, q.P + 0.2 * q.k + kc, 0.24 * q.k + kc], [0.15, -0.35, 0]); return { tk: [{ p, jari: Math.sin(t * 21) > 0 ? 'santai' : 'pegang', arah: [0, -0.55, 1], telapak: [0, -1, 0.2] }, { p: [q.B * 0.72 + 0.07, q.P + 0.12 * q.k + kc, 0.23 * q.k + kc], jari: 'pegang', arah: [-0.7, 0.3, 0.6], telapak: [-0.4, 0.8, 0] }], badan: [0.26, s * 0.1, 0], kepala: [0.12, 0, 0], titik: p }; },
   /** gagang berdiri di depan badan (dulu condong ke belakang sampai menembus perut); panjang sapu dan titik pegangnya mengikuti tinggi tokoh */
   sapu(or, t, u) { const q = uk(or), s = Math.sin(t * 4.6), sk = Math.min(1.05, q.k) * 0.86, g = taruh(or, 'sapu', [s * 0.17 * sk, 0.27 * sk, 0.68 * sk], [-0.2, 0, s * 0.2]); g.scale.setScalar(sk); g.updateMatrix(); const a = V(0, 0.86, 0).applyMatrix4(g.matrix), b = V(0, 0.56, 0).applyMatrix4(g.matrix); void u; return { tk: [{ p: [a.x - 0.02, a.y, a.z - 0.01], jari: 'genggam', arah: [0.9, 0.1, 0.4], telapak: [0, -0.3, -1], siku: [-0.9, -0.5, 0] }, { p: [b.x + 0.02, b.y, b.z - 0.01], jari: 'genggam', arah: [-0.9, 0.1, 0.4], telapak: [0, -0.3, -1], siku: [0.9, -0.4, 0] }], badan: [0.17, s * 0.14, -s * 0.03], kepala: [0.12, 0, 0], kaki: [-1, 1].map((k) => ({ p: [k * 0.13, 0, k * 0.05], ry: k * 0.25 })), ayun: s }; },
   minum(or, t, u, L) { const q = uk(or), e = mulus(u, L.mulai ?? 0.15, (L.mulai ?? 0.15) + 0.45), my = q.H - 0.1 * q.k; const p = L3([-0.12, q.S - 0.12, 0.3], [-0.055, my + 0.05, 0.37 * q.k], e); taruh(or, 'botol', [p[0] + 0.035, p[1] + 0.012, p[2] + 0.005], [cm(0.1, -2.05, e), 0, 0.1]); return { tk: [{ p, jari: 'pegang', arah: [0.75, 0.3, 0.2], telapak: [0.3, 0, -1], siku: [-0.8, -0.4, 0.1] }, santai(or, t)[1]], kepala: [-0.42 * e, 0, 0], badan: [-0.07 * e, 0, 0], teguk: e }; },
@@ -77,13 +82,13 @@ export const GERAK = {
   makan(or, t, u, L) { const q = uk(or), a = L.mulai ?? 0, e = mulus(u, a, a + 0.35), kh = u > a + 0.45 ? 1 : 0, n = kl((u - a - 0.35) / 0.2), naik = kh ? Math.max(0, Math.sin((u - a) * 1.6 - 0.6)) : 1, c = L.condong || 0, d = or.d, l = d.leher + d.kepala.h * 0.9, m = [-0.02, q.P + l * Math.cos(c) - 0.215 * q.k, l * Math.sin(c) + d.kepala.b + 0.045], turun = [-0.13, m[1] - 0.17 * q.k, m[2] + 0.03], w = e * (kh ? naik : 1), p = L3(turun, m, w);
     const g = taruh(or, 'potong', [p[0] + 0.02, p[1] + 0.035, p[2] + 0.045], [0.25, 1.75, 0.05]); g.scale.setScalar(L.sisa ?? 1); return { tk: [{ p: [p[0] - 0.045, p[1] - 0.045, p[2] + 0.02], jari: 'pegang', arah: [0.55, 0.75, 0.15], telapak: [0.6, 0, -0.8], siku: [-0.8, -0.6, 0.1] }, L.lemas ? { p: [q.B + 0.05, q.P - 0.03, 0.1] } : santai(or, t)[1]], kunyah: kh * n * (1 - 0.7 * naik), badan: [c, 0, 0], kepala: [-c * 0.7, 0, 0] }; },
   kotak(or, t, u, L) { const q = uk(or), y = q.P + 0.18 * q.k, w = L.jalan ? GERAK.jalan(or, t, u, L) : {}; taruh(or, 'kotak', [0, y + 0.08, 0.41], [0, 0, 0]); return { ...w, tk: [-1, 1].map((k) => ({ p: [k * 0.17, y + 0.005, 0.36], jari: 'santai', arah: [-k * 0.4, 0, 1], telapak: [0, 1, 0], siku: [k, -0.4, -0.4] })), badan: [-0.05, 0, (w.badan || [0, 0, 0])[2]] }; },
-  dompet(or, t, u) { const q = uk(or), y = q.S - 0.13 * q.k, z = 0.3, g = Math.sin(t * 15) * 0.012 * (u > 0.5 ? 1 : 0); taruh(or, 'dompet', [0, y + 0.1 + g, z + 0.07], [-0.55, 0, 0]).scale.setScalar(1.7); return { tk: [-1, 1].map((k) => ({ p: [k * 0.2, y + 0.02 + g, z + 0.03], jari: 'pegang', arah: [-k * 0.35, 0.9, 0.15], telapak: [-k * 0.9, 0, -0.3], siku: [k * 0.6, -0.8, -0.1] })), kepala: [0.36, 0, 0] }; },
-  garuk(or, t) { const q = uk(or), s = Math.sin(t * 13) * 0.018; const tk = santai(or, t); tk[0] = { p: [-or.d.kepala.a * 0.98 + s, q.H + or.d.kepala.h * 0.8, 0.04], jari: 'pegang', arah: [0.7, 0.45, -0.1], telapak: [0.6, -0.7, 0], siku: [-1, 0.2, 0.1] }; return { tk, kepala: [0.05, 0, 0.12] }; },
+  dompet(or, t, u) { const q = uk(or), y = q.S - 0.13 * q.k, z = q.k < 0.8 ? 0.25 : 0.3 /* lengan anak lebih pendek */, g = Math.sin(t * 15) * 0.012 * (u > 0.5 ? 1 : 0); taruh(or, 'dompet', [0, y + 0.1 + g, z + 0.07], [-0.55, 0, 0]).scale.setScalar(1.7); return { tk: [-1, 1].map((k) => ({ p: [k * 0.2, y + 0.02 + g, z + 0.03], jari: 'pegang', arah: [-k * 0.35, 0.9, 0.15], telapak: [-k * 0.9, 0, -0.3], siku: [k * 0.6, -0.8, -0.1] })), kepala: [0.36, 0, 0] }; },
+  garuk(or, t) { const q = uk(or), s = Math.sin(t * 13) * 0.018; const tk = santai(or, t); if (or.d.peciBaru) { /* berpeci: yang digaruk belakang telinga, di bawah tepi peci */ const k = or.d.kepala; tk[0] = { p: [-k.a * 1.12, q.H + k.h * (0.02 + s * 1.5), -k.b * 0.42], jari: 'pegang', arah: [0.75, 0.62, 0.05], telapak: [0.7, -0.6, 0.2], siku: [-1, -0.1, 0.15] }; return { tk, kepala: [0.05, 0, 0.12] }; } tk[0] = { p: [-or.d.kepala.a * 0.98 + s, q.H + or.d.kepala.h * 0.8, 0.04], jari: 'pegang', arah: [0.7, 0.45, -0.1], telapak: [0.6, -0.7, 0], siku: [-1, 0.2, 0.1] }; return { tk, kepala: [0.05, 0, 0.12] }; },
   angkat_bahu(or, t, u) { const q = uk(or), e = mulus(u, 0.05, 0.3); return { tk: [-1, 1].map((k) => ({ p: [k * cm(q.B + 0.07, q.B + 0.2 * q.k, e), cm(q.P, q.S - 0.13 * q.k, e), cm(0.05, 0.2 * q.k, e)], jari: 'buka', arah: [k * 0.8, 0.1, 0.7], telapak: [0, 1, 0.1], siku: [k * 0.5, -1, -0.2] })), kepala: [0, 0, 0.13 * e], badan: [0, 0, 0] }; },
   kaget(or, t, u, L) { const q = uk(or), m = L.mulai ?? 0, e = mulus(u, m, m + 0.14), j = Math.sin(kl((u - m) / 0.3) * Math.PI); return { y: j * 0.09 * q.k, tk: [-1, 1].map((k) => ({ p: [k * cm(q.B + 0.06, q.B + 0.13 * q.k, e), cm(q.P, q.S + 0.02, e), cm(0.05, 0.24 * q.k, e)], jari: 'buka', arah: [k * 0.2, 1, 0.1], telapak: [0, 0, 1] })), badan: [-0.13 * e, 0, 0], kepala: [0.04, 0, 0] }; },
   pegang_kepala(or, t) { const q = uk(or), g = Math.sin(t * 20) * 0.003; return { tk: [-1, 1].map((k) => ({ p: [k * 0.235 * q.k + g, q.H + 0.02, 0.07], jari: 'buka', arah: [-k * 0.15, 1, -0.1], telapak: [-k, 0, 0], siku: [k, 0.1, 0.2] })), kepala: [0.03, 0, g * 8] }; },
   tidur_jalan(or, t, u, L) { const q = uk(or), w = GERAK.jalan(or, t, u, L), a = Math.sin(t * 2.1) * 0.02; return { ...w, tk: [-1, 1].map((k) => ({ p: [k * q.B * 0.75, q.S - 0.02 + a * k, 0.36 * q.k], jari: 'santai', arah: [0, -0.25, 1], telapak: [0, -1, 0] })), kepala: [0.1, 0, 0.12 + a], tidur: 1 }; }
 };
-Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai, naikTumpu }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }), gerakPahlawan({ GERAK, taruh, uk, santai }), gerakRaket({ GERAK, taruh, uk }), gerakTelinga({ taruh, uk }), gerakKebun({ taruh, uk, santai }), gerakRemot({ GERAK, taruh, uk, santai }));
+Object.assign(GERAK, gerakLagi({ GERAK, taruh, uk, santai, naikTumpu }), gerakKipas({ GERAK, taruh, uk, santai }), gerakCerita({ GERAK, taruh, uk, santai }), gerakPahlawan({ GERAK, taruh, uk, santai }), gerakRaket({ GERAK, taruh, uk }), gerakTelinga({ taruh, uk }), gerakKebun({ taruh, uk, santai }), gerakRemot({ GERAK, taruh, uk, santai }), gerakStok({ GERAK, taruh, uk, santai }));
 Object.assign(GERAK, gerakKejadian({ GERAK, taruh, uk, santai }));
-Object.assign(GERAK, gerakLebaran({ GERAK, taruh, uk, santai }));
+Object.assign(GERAK, gerakLebaran({ GERAK, taruh, uk, santai }), gerakIsiRumah({ GERAK, taruh, uk, santai }), semuaGerakStok2({ GERAK, taruh, uk, santai }));

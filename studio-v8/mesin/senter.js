@@ -412,9 +412,10 @@ const b = bulat(-6, -20, 178, 164, 22, 0.02).concat();
   }
 
   // ---------------------------------------------------------------- senter di bawah layar + sorot tipis menuju lingkaran
+  const NAIK = 130; // senter dinaikkan supaya kaca dan kepalanya tidak tertutup keterangan TikTok/Shorts
   function gambarSenter(ctx, so, warna, s) {
     const g = GLOW[warna]; const rgba = (a) => `rgba(${g[0]},${g[1]},${g[2]},${a})`; const k = 1 / s; // k: lawan zoom kamera supaya senter diam di tempat
-    const px = 540, py = 960 + 900 * k; const sud = Math.atan2(so.x - px, py - so.y) * 0.8; const L = 205 * k; // poros di bawah layar; badan condong ke arah sorot
+    const px = 540, py = 960 + (900 - NAIK) * k; const sud = Math.atan2(so.x - px, py - so.y) * 0.8; const L = 205 * k; // poros di bawah layar; badan condong ke arah sorot
     const lx = px + Math.sin(sud) * L, ly = py - Math.cos(sud) * L; const dx = so.x - lx, dy = so.y - ly, D = Math.hypot(dx, dy); if (D < so.r + 20) return;
     const ux = dx / D, uy = dy / D, nx = -uy, ny = ux; const lw = 84 * k;
     // sorot: kerucut lembut dari kaca ke garis singgung lingkaran lalu habis perlahan di dalam lingkaran (tanpa garis sambungan)
@@ -424,14 +425,16 @@ const b = bulat(-6, -20, 178, 164, 22, 0.02).concat();
     ctx.restore();
     // badan senter bergaya tinta
     ctx.save(); ctx.translate(px, py); ctx.rotate(sud); ctx.scale(k, k); const P = { c: ctx, seed: 5.3, amp: 1.6 };
-    const leher = [[-58, -70], [58, -70], [54, 240], [-54, 240]], kepala = [[-94, -196], [94, -196], [90, -150], [60, -66], [-60, -66], [-90, -150]];
+    const leher = [[-58, -70], [58, -70], [54, 240 + NAIK], [-54, 240 + NAIK]], kepala = [[-94, -196], [94, -196], [90, -150], [60, -66], [-60, -66], [-90, -150]];
     isi(P, leher, '#2b2a2c'); arsir(P, leher, { gap: 15, sudut: 0, a: 0.55, warna: '#0d0c0d' }); gar(P, leher, { tutup: true, w: 7, warna: '#0a0908' });
     isi(P, kepala, '#3a383a'); arsir(P, kepala, { gap: 14, sudut: 1.57, a: 0.4, warna: '#0d0c0d' }); gar(P, kepala, { tutup: true, w: 8, warna: '#0a0908' });
     isi(P, kotak(-64, -72, 128, 20), '#8f2b24'); gar(P, kotak(-64, -72, 128, 20), { tutup: true, w: 5, warna: '#0a0908' }); // gelang merah, senada cap
     isi(P, bulat(0, -8, 15, 21, 12), '#8f2b24'); gar(P, bulat(0, -8, 15, 21, 12), { tutup: true, w: 5, warna: '#0a0908' });
-    gar(P, [[-50, -44], [-47, 230]], { w: 3, warna: '#8d877c' }); gar(P, [[-84, -184], [-82, -152], [-55, -76]], { w: 3, warna: '#8d877c' }); // kilau tepi
+    gar(P, [[-50, -44], [-47, 230 + NAIK]], { w: 3, warna: '#8d877c' }); gar(P, [[-84, -184], [-82, -152], [-55, -76]], { w: 3, warna: '#8d877c' }); // kilau tepi
     ctx.globalAlpha = 0.25 + 0.75 * so.nyala; isi(P, bulat(0, -198, 92, 19, 20), TINT[warna]); isi(P, bulat(0, -198, 60, 11, 16), '#ffffff'); ctx.globalAlpha = 1; gar(P, bulat(0, -198, 92, 19, 20), { tutup: true, w: 6, warna: '#0a0908' });
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = so.nyala; ctx.fillStyle = G.gradRadial(ctx, 0, -205, 8, 190, [[0, rgba(0.5)], [0.4, rgba(0.14)], [1, rgba(0)]]); ctx.fillRect(-200, -405, 400, 400); ctx.restore();
+    // gagang meredup ke bawah: keterangan aplikasi tetap terbaca di atasnya
+    const y1 = 960 + 720 * k, y2 = 960 + 860 * k, gl = ctx.createLinearGradient(0, y1, 0, y2); gl.addColorStop(0, 'rgba(0,0,0,0)'); gl.addColorStop(1, 'rgba(0,0,0,.8)'); ctx.fillStyle = gl; ctx.fillRect(-300, y1, 1680, 2220 - y1);
   }
 
   A.senter = {

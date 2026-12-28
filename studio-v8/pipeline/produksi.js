@@ -41,6 +41,8 @@ async function main() {
   if (require('./akun').pakaiKunciGemini(prof.nama)) console.log('[akun] memakai kunci Gemini milik ' + prof.channel);
   // episode seri bertanggal (Worker mengirim id dan tanggalnya saja): isi dan judulnya tidak boleh muncul di catatan Actions, yang terbuka untuk umum
   const seriTgl = !UJI && prof.penulis === 'keluarga' && !!setelan.seriTanggal && !!topik.ideId && !topik.judul; if (seriTgl) topik.judul = `episode seri ${topik.ideId}`;
+  // ide atau naskah pemilik (tab Buat): dari Worker hanya nomornya, isinya diambil sendiri dan tidak pernah muncul di catatan Actions (tulisan.js)
+  const TL = !UJI && setelan.tulisan ? require('./tulisan') : null; let tulisan = null; if (TL) { topik.judul = 'tulisan pemilik'; TL.bungkam(() => TL.rahasiaDari(tulisan)); }
   const cariIde = !UJI && (['senter', '3d'].includes(prof.nama) || (prof.ceritaSatir && !setelan.naskahFile)) && (!topikMentah || !topik.judul || topik.judul === 'manual'); if (cariIde) topik.judul = ''; // ide dipilih di dalam tahap naskah: yang belum dipakai, atau ide baru
   if (!cariIde && prof.nama !== 'satir' && (!topikMentah || !topik.judul || topik.judul === 'manual')) topik.judul = require('./profil').ideAcak(prof, Math.random() * 1e9);
   const kal = require('./kalender-musim'), tayang = kal.perkiraanTayang({ jamPosting: (setelan.jadwal || {}).jam, antre: (setelan.jadwal || {}).antre }); // topik musiman dipilih menurut hari TAYANG, bukan hari dibuat
@@ -66,7 +68,10 @@ async function main() {
     else if (prof.nama === 'senter' && !setelan.naskahFile && !UJI && STK.STOK.some((x) => x.id === topik.ideId)) { stok = STK.STOK.find((x) => x.id === topik.ideId); setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; } // tombol Revisi pada cerita stok: naskah yang sama, suara baru
     else if (prof.nama === 'senter' && setelan.naskahFile) { stok = STK.cari(setelan.naskahFile) || null; if (stok && !topik.ideId) topik.ideId = stok.id; }
     if (UJI) {
-      hasil = { naskah: json(fs.readFileSync(path.join(AKAR, 'contoh', prof.ceritaSatir ? 'contoh-naskah-satir-cerita.json' : prof.renderer === '3d' ? 'contoh-naskah-3d.json' : prof.nama === 'senter' ? 'contoh-naskah-senter.json' : prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
+      hasil = { naskah: json(fs.readFileSync(prof.renderer === '3d' && require('./film-khusus').bernama(setelan.naskahFile) ? require('./isi').jalur(setelan.naskahFile) /* uji mesin episode khusus */ : path.join(AKAR, 'contoh', prof.ceritaSatir ? 'contoh-naskah-satir-cerita.json' : prof.renderer === '3d' ? 'contoh-naskah-3d.json' : prof.nama === 'senter' ? 'contoh-naskah-senter.json' : prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
+    } else if (TL) {
+      await tahap('naskah', 5, 'Memakai naskah yang kamu setujui'); tulisan = await TL.ambil(setelan.tulisan); if (tulisan.job !== jobId) throw new Error('Naskah ini sudah dibatalkan atau dibuat lewat pekerjaan lain.');
+      hasil = await TL.siapkan(tulisan, setelan, { jobId }); const b = tulisan.berita; Object.assign(topik, { judul: b ? b.judul : hasil.naskah.judul.replace(/ \| .*$/, ''), ...(b ? { ringkas: b.ringkas, link: b.link } : {}) });
     } else {
       const fCache = path.join(AKAR, '.cache', `naskah-${String(jobId).replace(/[^\w-]/g, '_')}.json`);
       let dariCache = null; try { dariCache = JSON.parse(fs.readFileSync(fCache, 'utf8')); } catch (e) { /* belum ada */ }
@@ -108,17 +113,25 @@ async function main() {
       }
     }
     const naskah = hasil.naskah; if (seriTgl) topik.judul = naskah.judul; if (UJI && prof.nama === 'satir' && prof.loop && setelan.loop !== false) require('./putar').rapikan(naskah);
-    if (seriTgl || (prof.nama !== 'satir' && process.env.GUDANG_TOKEN)) log(`naskah terpilih (${hasil.versiPrompt || '-'}): ${naskah.kalimat.length} kalimat; isinya tidak dicetak karena catatan ini terbuka untuk umum`); /* lihat berkas pemeriksaan di repo privat */
+    if (seriTgl || TL || (prof.nama !== 'satir' && process.env.GUDANG_TOKEN)) log(`naskah terpilih (${hasil.versiPrompt || '-'}): ${naskah.kalimat.length} kalimat; isinya tidak dicetak karena catatan ini terbuka untuk umum`); /* lihat berkas pemeriksaan di repo privat */
     else console.log('---- NASKAH TERPILIH (' + (hasil.versiPrompt || '-') + ') ----\n' + naskah.kalimat.map((k, i) => `${i + 1}. [${k.adegan || '-'}] ${k.teks}`).join('\n') + '\n---- catatan: ' + (hasil.catatan || []).join('; '));
     fs.writeFileSync(path.join(dir, 'naskah.json'), JSON.stringify(hasil, null, 2));
     await tahap('suara', 30, `Naskah jadi (${naskah.kalimat.length} kalimat). ${prof.pendongeng ? 'Merekam suara pendongeng ' + prof.suaraNarator : prof.dialog ? 'Merekam dua suara (benda & kamu)' : 'Merekam suara narator ' + setelan.suara}`);
+
+    // cerita keluarga: aturan naskahnya diperiksa sebelum jatah suara dan waktu mesin dipakai (episode biasa yang benar tidak menghasilkan temuan apa pun)
+    const khusus = !!(naskah.film && naskah.khusus), FK = naskah.film ? require('./film-khusus') : null;
+    if (FK) { const p = FK.periksaNaskah(naskah, { narator: setelan.suaraNarator || prof.suaraNarator, berkas: khusus && process.env.GITHUB_ACTIONS && !FK.bernama(process.env.SETELAN) ? setelan.naskahFile || 'tanpa nama' : khusus && setelan.naskahFile }); if (p.gagal.length) throw new Error('Naskahnya belum bisa diproduksi, jatah suara tidak dipakai. ' + p.gagal.slice(0, 4).join(' ')); if (khusus && p.peringatan.length) log(`periksa naskah khusus: ${p.peringatan.length} catatan${seriTgl ? '' : '\n  ' + p.peringatan.join('\n  ')}`); }
 
     // ---------------------------------------------------------- 2. suara
     if (prof.renderer === '3d') { const k3 = await require('../mesin3d/render3d').buka(); await k3.tutup(); log('mesin 3D siap'); } // cek dulu sebelum memakai jatah suara
     const teksKalimat = naskah.kalimat.map((k) => k.teks);
     const loop = prof.nama === 'satir' && !!naskah.loop, teksBaca = loop ? [...teksKalimat, teksKalimat[0]] : teksKalimat; // loop: kalimat 1 dibaca sekali lagi sesudah kalimat sambung, lalu dipotong (pipeline/putar.js)
-    let tts, teksSuara;
-    if (UJI) {
+    let tts, teksSuara, banyak = null;
+    if (khusus) { // banyak pengisi suara: beberapa rekaman, masing-masing diperiksa lalu dirangkai (suara-banyak.js). Simpanannya menurut isi, jadi berlaku juga untuk job lain
+      const SB = require('./suara-banyak'), narator = setelan.suara = setelan.suaraNarator || prof.suaraNarator;
+      banyak = await SB.rekamSemua({ naskah, narator, dir, log, simpanan: path.join(AKAR, '.cache', 'khusus'), ...(UJI ? { kirim: SB.suaraUji, simpanan: path.join(dir, 'rekaman') } : { asr: (f, k) => { execFileSync('python3', [path.join(__dirname, 'asr.py'), f, k], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 300000 }); return JSON.parse(fs.readFileSync(k, 'utf8')); } }) });
+      if (banyak.catatan.length) log(`suara khusus: PERLU DIDENGAR, ${banyak.catatan.join('; ')}`);
+    } else if (UJI) {
       const f = path.join(dir, 'espeak.wav');
       let adaEspeak = true; try { execFileSync('espeak-ng', ['--version'], { stdio: 'ignore' }); } catch (e) { adaEspeak = false; }
       if (!adaEspeak) {
@@ -172,14 +185,14 @@ async function main() {
       if (!tts) tts = await suara(teksBaca.join('\n'), { suara: setelan.suara, gaya });
     }
     // pengaman: kalau suara jauh lebih panjang dari perkiraan (petunjuk ikut terbaca), rekam ulang tanpa petunjuk
-    const kataTotal = teksBaca.join(' ').split(/\s+/).length; const detikTts = tts.pcm.length / 2 / tts.rate;
+    const kataTotal = teksBaca.join(' ').split(/\s+/).length; const detikTts = tts ? tts.pcm.length / 2 / tts.rate : 0;
     if (!UJI && !prof.pendongeng && !naskah.film && detikTts > (kataTotal / 2.3) * 1.45 + 2) {
       console.warn(`[suara] ${detikTts.toFixed(1)} dtk untuk ${kataTotal} kata, terlalu panjang: rekam ulang tanpa petunjuk`);
       const { suara } = require('./gemini'); tts = await suara(teksBaca.join('\n'), { suara: prof.renderer === '3d' ? prof.suaraNarator : prof.dialog ? ((prof.suaraBenda || {})[String(naskah.benda || '').toLowerCase()] || 'Algieba') : setelan.suara });
     }
     const opsiNar = prof.pendongeng ? { dir, redamKalimat: teksSuara && teksSuara.redam, tempo: UJI ? 1.0 : prof.tempo, jedaKalimat: prof.jedaKalimat, jedaDalam: prof.jedaDalam, jedaTambahan: naskah.kalimat.map((k) => ({ panjang: 0.7, sangat_panjang: 1.3 })[k.jeda] || 0), ...(prof.visual === 'senter' ? { celahMinimal: ((a, b) => a.map((v, i) => Math.max(v, b[i])))(require('./kejadian').celahKejadian(naskah.kalimat), require('./suara-senter').rencanaCelah(naskah.kalimat)) } : {}) } : { dir, tempo: UJI ? 1.0 : setelan.tempo, ...(prof.nama === 'satir' || prof.ceritaSatir ? IRAMA_SATIR : {}) };
     if (naskah.film) opsiNar.tempo = UJI ? 1.0 : (naskah.tempo || 1.0); // jeda cerita disisipkan nanti, sesudah waktu kata pasti
-    let nar = audio.olahNarasi(tts.pcm, tts.rate, teksBaca, opsiNar);
+    let nar = banyak || audio.olahNarasi(tts.pcm, tts.rate, teksBaca, opsiNar);
     if (prof.visual === 'senter' && !UJI) { const tp = require('./suara-senter').tempoTenang(nar.waktu, opsiNar.tempo); if (tp !== opsiNar.tempo) { log(`laju narator disesuaikan: tempo ${opsiNar.tempo} -> ${tp.toFixed(2)}`); opsiNar.tempo = tp; nar = audio.olahNarasi(tts.pcm, tts.rate, teksKalimat, opsiNar); } }
     // batas durasi profil (Senter 80 dtk): pendekkan jeda dulu, lalu percepat tipis (maks 8%) supaya tidak melewati batas Reels
     const ekor = prof.visual === 'senter' ? 3.6 : 1.8; // Senter ruangan ditutup lebih lama (24 Des: narasi 86,9 dtk jadi video 90,3 dtk, lewat batas Facebook)
@@ -189,8 +202,8 @@ async function main() {
     }
     log(`narasi ${nar.waktu.durasi.toFixed(1)} dtk, ${nar.waktu.kata.length} kata`);
     // pemeriksa singkron: pengenal suara (Whisper) sebagai pembanding independen untuk waktu kata. Gagal/beda jauh = autopilot menahan video.
-    let sinkron;
-    if (!UJI) {
+    let sinkron = banyak ? banyak.sinkron : undefined;
+    if (!UJI && !banyak) {
       try {
         const keluarAsr = path.join(dir, 'asr.json');
         execFileSync('python3', [path.join(__dirname, 'asr.py'), nar.file, keluarAsr], { stdio: ['ignore', 'ignore', 'pipe'], timeout: 300000 });
@@ -212,12 +225,12 @@ async function main() {
     }
     if (loop) {
       const z = require('./putar').potongUlangan(nar, audio.SR, naskah.kalimat.length); nar = z.nar; audio.tulisWav(path.join(dir, 'narasi.wav'), [nar.y]);
-      log(`video berulang: ${prof.ceritaSatir ? 'kalimat terakhir' : `"${teksKalimat[teksKalimat.length - 1]}"`} lalu kembali ke awal, jeda ${z.jeda.toFixed(2)} dtk, narasi ${nar.waktu.durasi.toFixed(1)} dtk${z.hening ? '' : '; PERLU DIDENGAR: tidak ada hening di sambungan'}`); if (!z.hening) hasil.catatan = [...(hasil.catatan || []), 'sambungan loop tanpa hening'];
+      log(`video berulang: ${prof.ceritaSatir || TL ? 'kalimat terakhir' : `"${teksKalimat[teksKalimat.length - 1]}"`} lalu kembali ke awal, jeda ${z.jeda.toFixed(2)} dtk, narasi ${nar.waktu.durasi.toFixed(1)} dtk${z.hening ? '' : '; PERLU DIDENGAR: tidak ada hening di sambungan'}`); if (!z.hening) hasil.catatan = [...(hasil.catatan || []), 'sambungan loop tanpa hening'];
     }
     if (naskah.film) { // cerita keluarga: waktu kata dirapatkan ke bunyi asli, lalu jeda disisipkan di hening. Batas Reels 90 dtk.
-      const SR3 = require('./suara-rumah'), w0 = SR3.rapatkan(nar.y, audio.SR, nar.waktu), w = SR3.kunciBatas(nar.y, audio.SR, w0, nar.diamAsli), nk = SR3.naikkan(nar.y, audio.SR, w, naskah, dir), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
+      const SR3 = require('./suara-rumah'), w = banyak ? nar.waktu /* sudah dikunci per rekaman */ : SR3.kunciBatas(nar.y, audio.SR, SR3.rapatkan(nar.y, audio.SR, nar.waktu), nar.diamAsli), nk = banyak ? banyak.naik : SR3.naikkan(nar.y, audio.SR, w, naskah, dir), j = SR3.susunJeda(nar.y, audio.SR, w, naskah, (naskah.durasiMaks || 88) - (naskah.ekor || 1.1)); nar = { ...nar, y: j.y, waktu: { ...j.waktu, amplop: audio.amplopDari(j.y), amplopFps: nar.waktu.amplopFps || 30 } };
       audio.tulisWav(path.join(dir, 'narasi.wav'), [j.y]); execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(dir, 'narasi.wav'), '-b:a', '96k', path.join(dir, 'narasi-diagnosis.mp3')]);
-      if (nk) log(`suara anak: ${nk} ucapan dinaikkan`); log(`jeda cerita: ${j.jeda} titik (skala ${j.skala.toFixed(2)}), batas terkunci ke hening ${w.terkunci}/${w.batas}, geser terjauh ${w.geserKunci.toFixed(2)} dtk, narasi jadi ${nar.waktu.durasi.toFixed(1)} dtk`);
+      if (nk) log(`suara anak: ${nk} ucapan dinaikkan`); log(`jeda cerita: ${j.jeda} titik (skala ${j.skala.toFixed(2)}), ${banyak ? `${banyak.ruas} ruas dari ${banyak.rombongan} rekaman` : `batas terkunci ke hening ${w.terkunci}/${w.batas}, geser terjauh ${w.geserKunci.toFixed(2)} dtk`}, narasi jadi ${nar.waktu.durasi.toFixed(1)} dtk`);
       const ptg = SR3.periksaPotong(j.y, audio.SR); if (w.ragu && w.ragu.length) log(`pemeriksa jeda: PERLU DIDENGAR, jeda jatuh di hening yang di rekaman aslinya pendek: ${seriTgl ? w.ragu.length + ' tempat' : w.ragu.join('; ')}`); log(ptg.length ? `pemeriksa jeda: PERLU DIDENGAR di detik ${ptg.join(', ')}` : 'pemeriksa jeda: tidak ada kata yang terpotong');
     }
     // batas keras durasi: Shorts maks 3 menit (180 dtk); video akhir = narasi + ±1,8 dtk
@@ -242,6 +255,13 @@ async function main() {
     if (prof.ceritaSatir) bgm = require('./cerita-satir').hentikanMusik(bgm, story.diam, audio.SR);
     const fileAudio = path.join(dir, 'audio.wav');
     audio.campur({ narasi: nar.y, bgm, sfx: story.efekSuara, durasi: story.durasi, keluar: fileAudio, dir, volBgm: setelan.volBgm ?? 0.3, volSfx: prof.volSfx });
+    // versi pendek untuk Facebook: bingkai yang sama, suara dipotong di hening, musik dan efek disusun untuk lamanya sendiri
+    let pendek = khusus ? FK.rentangPendek(naskah, story) : null;
+    if (pendek && pendek.alasan) { log('versi pendek TIDAK dibuat: ' + pendek.alasan + '. Facebook akan dilewati'); hasil.catatan = [...(hasil.catatan || []), 'tanpa versi Facebook: ' + pendek.alasan]; pendek = null; }
+    if (pendek) {
+      const sp = FK.storyPendek(story, pendek.bingkai); Object.assign(pendek, { audio: path.join(dir, 'audio-pendek.wav'), keluar: path.join(dir, `${id}.pendek.mp4`) });
+      audio.campur({ narasi: FK.suaraPendek(nar.y, audio.SR, pendek.bingkai), bgm: require('./suasana-rumah').buat(sp, Math.floor(Math.random() * 1e5)), sfx: sp.efekSuara, durasi: sp.durasi, keluar: pendek.audio, dir, volBgm: setelan.volBgm ?? 0.3, volSfx: prof.volSfx }); log(`versi pendek untuk Facebook: ${pendek.detik.toFixed(1)} dtk, ${pendek.bingkai.length} bagian`);
+    }
 
     // ---------------------------------------------------------- 5. render
     await tahap('render', 50, 'Render video 1080p');
@@ -249,7 +269,7 @@ async function main() {
     const fileVideo = path.join(dir, `${id}.mp4`);
     let terakhir = 0;
     const fileSampul = path.join(dir, `${id}.jpg`);
-    const r = await (prof.renderer === '3d' ? (m, s, v, a, l) => require('../mesin3d/render3d').renderVideo3D(s, v, a, l, fileSampul) : renderVideo)(M, story, fileVideo, fileAudio, (p) => { const pr = 50 + Math.round(p * 40); if (pr - terakhir >= 8) { terakhir = pr; kirim.lapor({ job: jobId, id, tahap: 'render', persen: pr, pesan: `Render ${Math.round(p * 100)}%` }); } });
+    const r = await (prof.renderer === '3d' ? (m, s, v, a, l) => require('../mesin3d/render3d').renderVideo3D(s, v, a, l, fileSampul, ...(pendek ? [pendek] : [])) : renderVideo)(M, story, fileVideo, fileAudio, (p) => { const pr = 50 + Math.round(p * 40); if (pr - terakhir >= 8) { terakhir = pr; kirim.lapor({ job: jobId, id, tahap: 'render', persen: pr, pesan: `Render ${Math.round(p * 100)}%` }); } });
     log(`render ${r.frame} frame dalam ${r.detik.toFixed(0)} dtk`);
     if (M) renderSampul(M, story, fileSampul); // gaya 3D: sampul = bingkai pertama video
 
@@ -261,20 +281,20 @@ async function main() {
     // ringkasan visual untuk variasi antar video (dipakai Worker menyusun riwayat 5 video terakhir)
     const visual = { templat: story.adegan.filter((a) => !a.ulang).map((a) => a.templat), latar: [...new Set(story.adegan.map((a) => (a.data || {}).latar).filter(Boolean))], kostum: [...new Set(story.adegan.flatMap((a) => ((a.data || {}).tokoh || []).map((t) => t.kostum)).filter(Boolean))] };
     const meta = {
-      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar, ...(hasil.seri || (stok && stok.seri) ? { seri: hasil.seri || stok.seri } : {}), ...(prof.nama === 'senter' && ceritaLabel(hasil, topik) ? { cerita: ceritaLabel(hasil, topik) } : {}), ...(prof.ceritaSatir && hasil.cerita ? { cerita: hasil.cerita } : {}), ...(topik.musim || naskah.musim ? { musim: topik.musim || (typeof naskah.musim === 'string' ? kal.meta(naskah.musim, tayang) : naskah.musim) } : {}), ...(naskah.film ? { film: true, ...(setelan.naskahFile ? { naskahFile: setelan.naskahFile } : {}) } : {}),
+      visual, mutu, id, job: jobId, profil: prof.nama, sumber: prof.renderer === '3d' ? 'pengetahuan' : topik.keseharian ? 'keseharian' : 'berita', ideId: topik.ideId || '', dibuat: new Date().toISOString(), topik, judul: naskah.judul, judulSampul: naskah.judulSampul, caption: naskah.caption, tagar: naskah.tagar, ...(hasil.seri || (stok && stok.seri) ? { seri: hasil.seri || stok.seri } : {}), ...(prof.nama === 'senter' && ceritaLabel(hasil, topik) ? { cerita: ceritaLabel(hasil, topik) } : {}), ...(prof.ceritaSatir && hasil.cerita ? { cerita: hasil.cerita } : {}), ...(topik.musim || naskah.musim ? { musim: topik.musim || (typeof naskah.musim === 'string' ? kal.meta(naskah.musim, tayang) : naskah.musim) } : {}), ...(naskah.film ? { film: true, ...(setelan.naskahFile ? { naskahFile: setelan.naskahFile } : {}) } : {}), ...(khusus ? { khusus: true, ...(pendek ? { pendek: { durasi: Math.round(pendek.detik * 10) / 10 } } : {}) } : {}),
       ...(seriTgl ? { seriTanggal: true } : {}), ...kal.tanggalTayang(topik, naskah, stok), // hanya tayang pada tanggal itu; aturannya di Worker
       durasi: Math.round(story.durasi * 10) / 10, adegan: story.adegan.filter((a) => !a.ulang).map((a) => a.templat), suasana, bgm: sumberBgm, suara: setelan.suara,
       versiNaskah: `${hasil.versiPrompt}|${(hasil.model && hasil.model.sutradara) || '-'}`, sensitif: !!hasil.sensitif, naskah: naskah.kalimat.map((k) => k.teks), catatan: hasil.catatan,
-      ...require('./kartu-nilai').kartu({ prof, hasil, topik, stok }, log) // hanya keterangan untuk pemilik, tidak ikut menentukan lolos atau ditahan
+      ...(TL && prof.nama === 'satir' && !topik.keseharian && !tulisan.berita ? {} /* tidak ada beritanya, jadi angkanya tidak bisa dicocokkan */ : require('./kartu-nilai').kartu({ prof, hasil, topik, stok }, log)) // hanya keterangan untuk pemilik, tidak ikut menentukan lolos atau ditahan
     };
     fs.writeFileSync(path.join(dir, `${id}.json`), JSON.stringify(meta, null, 2));
-    let ukuranMb = fs.statSync(fileVideo).size / 1048576;
-    if (ukuranMb > 47) {
-      log(`video ${ukuranMb.toFixed(1)} MB melebihi batas bot Telegram, dikompres ulang`);
-      const kecil = fileVideo.replace(/\.mp4$/, '-kecil.mp4');
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', fileVideo, '-c:v', 'libx264', '-preset', 'medium', '-b:v', '2200k', '-maxrate', '2800k', '-bufsize', '5600k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', kecil]);
-      fs.renameSync(kecil, fileVideo); ukuranMb = fs.statSync(fileVideo).size / 1048576; log(`setelah kompres: ${ukuranMb.toFixed(1)} MB`);
-    }
+    const kecilkan = (f, detik) => { // Telegram menolak di atas 50 MB; film sampai ±150 detik tetap 2200k, yang lebih panjang diturunkan supaya muat
+      let mb = fs.statSync(f).size / 1048576; if (mb <= 47) return mb; log(`video ${mb.toFixed(1)} MB melebihi batas bot Telegram, dikompres ulang`);
+      const kecil = f.replace(/\.mp4$/, '-kecil.mp4');
+      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-c:v', 'libx264', '-preset', 'medium', '-b:v', Math.min(2200, Math.floor(46 * 8388.608 / detik) - 200) + 'k', '-maxrate', '2800k', '-bufsize', '5600k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', kecil]);
+      fs.renameSync(kecil, f); mb = fs.statSync(f).size / 1048576; log(`setelah kompres: ${mb.toFixed(1)} MB`); return mb;
+    };
+    const ukuranMb = kecilkan(fileVideo, story.durasi); if (pendek) kecilkan(pendek.keluar, pendek.detik);
 
     if ((UJI && !process.argv.includes('--unggah')) || !process.env.GITHUB_TOKEN) { log(`SELESAI (lokal): ${fileVideo} (${ukuranMb.toFixed(1)} MB)`); return; }
 
@@ -284,20 +304,22 @@ async function main() {
       const r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol: [] }); log(r ? 'SELESAI (contoh, terkirim ke Telegram)' : 'SELESAI (contoh), Telegram GAGAL'); return;
     }
     await tahap('unggah', 93, `Mengunggah ke gudang (${ukuranMb.toFixed(1)} MB)`);
-    meta.aset = await require('./gudang').simpan(id, { mp4: fileVideo, jpg: fileSampul, json: path.join(dir, `${id}.json`) }, prof.nama);
+    meta.aset = await require('./gudang').simpan(id, { mp4: fileVideo, jpg: fileSampul, json: path.join(dir, `${id}.json`), ...(pendek ? { pendek: pendek.keluar } : {}) }, prof.nama);
 
     // lapor dulu (Worker mengenal videonya dan memutuskan diterima otomatis atau tidak), lalu SATU pesan bot: videonya + tombol yang cocok dengan keadaannya
     {
       const hasilLapor = (await kirim.lapor({ job: jobId, id, tahap: 'selesai', persen: 100, pesan: 'Video terkirim ke Telegram', video: meta, bot: true })) || {};
-      const satir = prof.nama === 'satir', bisaRevisi = !prof.ceritaSatir && (!naskah.film || prof.penulis === 'keluarga'); /* tombol Revisi Satir cerita masih disembunyikan: penulis barunya belum dipakai untuk mengulang */
+      const satir = prof.nama === 'satir', bisaRevisi = !!TL || !prof.ceritaSatir && (!naskah.film || prof.penulis === 'keluarga'); /* tombol Revisi Satir cerita masih disembunyikan: penulis barunya belum dipakai untuk mengulang */
       const { teks, tombol } = require('./pesan-bot').siap({ id, kanal: satir ? setelan.channel : prof.channel, label: satir ? '' : prof.label, judul: meta.judul, topik: satir ? '' : topik.judul, durasi: meta.durasi, sensitif: meta.sensitif, bisaRevisi, ...hasilLapor });
       let r = null; for (let q = 0; q < 3 && !r; q++) { if (q) await new Promise((s) => setTimeout(s, 15000 * q)); try { r = await kirim.kirimTelegram({ video: fileVideo, sampul: fileSampul, teks, tombol }); } catch (e) { console.warn(`[telegram] kirim video gagal (percobaan ${q + 1}):`, e.message); } } // video sudah aman di gudang: jangan gagalkan job
       if (!r) await kirim.pesanTelegram(teks + '\n(video gagal dikirim ke Telegram, tonton di studio)', tombol).catch(() => {});
+      if (pendek) await kirim.kirimTelegram({ video: pendek.keluar, sampul: fileSampul, teks: `✂️ <b>Versi pendek untuk Facebook</b> (${Math.round(pendek.detik)} dtk)\n${kirim.esc(meta.judul)}\nIkut tayang bersama video panjangnya. Cukup tekan tombol di pesan video panjang.`, tombol: [] }).catch((e) => log('versi pendek tidak terkirim ke Telegram: ' + e.message)); // videonya sudah aman di gudang
+      else if (khusus && meta.durasi > 90) await kirim.pesanTelegram(`ℹ️ ${kirim.esc(meta.judul)}: ${Math.round(meta.durasi)} detik tanpa versi pendek, jadi tidak tayang di Facebook (batasnya 90 detik).`).catch(() => {});
       if (hasil.sisaKarangan === 3) await kirim.pesanTelegram('📚 <b>Satir cerita</b>: karangan tangan tinggal <b>3</b>. Sesudah habis, naskahnya ditulis mesin. Kalau mau ditambah, bilang "tambah karangan satir" di chat Claude.').catch(() => {}); // sekali saja: sisanya berkurang satu tiap video jadi
     }
     log('SELESAI');
   } catch (e) {
-    if (seriTgl || prof.ceritaSatir) console.error('produksi gagal; rinciannya hanya di studio dan bot\n' + String(e.stack || '').split('\n').filter((x) => /^\s+at /.test(x)).slice(0, 6).join('\n')); /* pesannya bisa memuat kalimat cerita */ else console.error(e);
+    if (seriTgl || TL || prof.ceritaSatir) console.error('produksi gagal; rinciannya hanya di studio dan bot\n' + String(e.stack || '').split('\n').filter((x) => /^\s+at /.test(x)).slice(0, 6).join('\n')); /* pesannya bisa memuat kalimat cerita */ else console.error(e);
     const ramah = require('./gemini').pesanRamah(e);
     await kirim.lapor({ job: jobId, id, tahap: 'gagal', persen: 100, pesan: ramah.slice(0, 400) });
     await kirim.pesanTelegram(`❌ <b>${kirim.esc(prof.nama === 'satir' ? setelan.channel : prof.channel)}</b>: produksi gagal\n${kirim.esc(ramah.slice(0, 600))}\n\nTopik: ${kirim.esc(topik.judul)}`);

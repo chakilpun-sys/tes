@@ -11,12 +11,18 @@ import { buatKaleng, buatToples } from './pencerita-lagi.js';
 import { filmLama } from './rekam.js';
 import { PENCERITA_RAKET } from './barang-raket.js';
 import { PENCERITA_TELINGA } from './barang-telinga.js';
+import { PENCERITA_STOK, TINGGI_STOK, lengkapiCelengan, lengkapiMagicom } from './barang-stok.js';
+import { jokPlastik } from './plastik.js';
+import { waktuPutar, bentukSapu, debuSapu } from './barang-stok2.js';
+import { lengkapiPonsel } from './barang-ponsel.js';
+import { lengkapiTas } from './barang-kelas.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
 /** satu sandal berdiri (ujung jari di atas). k = 1 kiri, -1 kanan */
 const bentukSandal = (k) => { const p = new T.Shape(); p.setFromPoints(new T.CatmullRomCurve3([[0.05, -0.13], [0.058, -0.06], [0.052, 0.02], [0.066, 0.09], [0.052, 0.145], [0, 0.158], [-0.056, 0.14], [-0.07, 0.085], [-0.05, 0.02], [-0.052, -0.06], [-0.045, -0.13], [0, -0.152]].map(([x, z]) => V(x * k, z, 0)), true).getPoints(50).map((q) => new T.Vector2(q.x, q.y))); return p; };
-export function sandalSatu(k, c) { const G = new T.Group(), A = alat(G), sol = new T.ExtrudeGeometry(bentukSandal(k), { depth: 0.018, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 3 }); A.pasang(sol, '#FFFDF4', 0, 0, 0); const s2 = new T.ExtrudeGeometry(bentukSandal(k), { depth: 0.012, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.004, bevelSegments: 2 }); A.pasang(s2, c, 0, 0, -0.018); A.selang([[0.053 * k, -0.095, 0.02], [0.046 * k, -0.05, 0.055], [0.002, 0.014, 0.04], [0, 0.026, 0.018]], 0.0105, c); A.selang([[-0.053 * k, -0.095, 0.02], [-0.046 * k, -0.05, 0.055], [-0.002, 0.014, 0.04], [0, 0.026, 0.018]], 0.0105, c); return G; }
+/** tali = 0: solnya saja (dipakai di kaki, talinya dari kaki.js) */
+export function sandalSatu(k, c, tali = 1) { const G = new T.Group(), A = alat(G), sol = new T.ExtrudeGeometry(bentukSandal(k), { depth: 0.018, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 3 }); A.pasang(sol, '#FFFDF4', 0, 0, 0); const s2 = new T.ExtrudeGeometry(bentukSandal(k), { depth: 0.012, bevelEnabled: true, bevelSize: 0.005, bevelThickness: 0.004, bevelSegments: 2 }); A.pasang(s2, c, 0, 0, -0.018); if (!tali) return G; A.selang([[0.053 * k, -0.095, 0.02], [0.046 * k, -0.05, 0.055], [0.002, 0.014, 0.04], [0, 0.026, 0.018]], 0.0105, c); A.selang([[-0.053 * k, -0.095, 0.02], [-0.046 * k, -0.05, 0.055], [-0.002, 0.014, 0.04], [0, 0.026, 0.018]], 0.0105, c); return G; }
 const BUAT = {
   /** TV tabung: muka muncul di layar. L.acara = 'dangdut' | 'bola' | 'juara' (pertandingan sudah selesai) | 'berita' | 'film' (film lama, orang berpayung) | 'semut' menampilkan siaran bila muka tidak dipakai (lakon tv: muka: false); L.goyang = 1: diguncang */
   tv(K, B) {
@@ -43,14 +49,14 @@ const BUAT = {
     B.hidup = (t, p, muka) => { const u = p.tegak ?? (muka ? 1 : 0); a.position.set(-0.085, cm(0.024, 0.0, u), cm(0.14, 0.0, u)); a.rotation.x = cm(-Math.PI / 2, -0.12, u); a.rotation.z = muka ? Math.sin(t * 2.2) * 0.05 : 0; a.visible = p.satu !== 'kanan'; b.visible = p.satu !== 'kiri'; };
     return { induk: k1, di: [0, 0.088, 0.024], tinggi: 0.25, m: { ex: 0.026, ey: 0.018, rm: 0.0195, my: -0.0285, lm: 0.021, kulit: '#E3DECF', alis: { warna: '#1E5A8E', tebal: 0.0032, panjang: 0.03 }, bibir: '#1E5A8E', fase: 2.7 }, geserMuka: 0.004 };
   },
-  /** motor bebek Bapak. L.jalan memutar roda; L.lampu = 1 */
+  /** motor bebek Bapak. L.jalan memutar roda; L.lampu = 1; L.plastik = 1 joknya masih berplastik */
   motor(K, B) {
     const M = '#D8452F', G2 = '#3A3D44'; B.roda = [0.56, -0.56].map((z) => { const g = K.grup(0, 0.25, z), A = alat(g); const q = A.cincin(0.205, 0.048, '#2B2B2E', 0, 0, 0); q.rotation.y = Math.PI / 2; const c = A.cincin(0.15, 0.012, '#C9D2D2', 0, 0, 0); c.rotation.y = Math.PI / 2; for (let i = 0; i < 6; i++) { const s = A.kapsul(0.006, 0.28, '#C9D2D2', 0, 0, 0, { seg: 6 }); s.rotation.x = i * Math.PI / 6; } A.bola(0.04, '#8C9A9B', 0, 0, 0, [1.3, 1, 1]); return g; });
     [-1, 1].forEach((k) => { const q = K.kapsul(0.02, 0.36, '#8C9A9B', k * 0.075, 0.43, 0.5); q.rotation.x = -0.34; }); K.bola(0.13, M, 0, 0.48, 0.53, [0.75, 0.55, 1.5]);
     K.bola(1, M, 0, 0.72, 0.33, [0.2, 0.33, 0.13]); [-1, 1].forEach((k) => { const q = K.bola(1, '#F3E3C3', k * 0.19, 0.52, 0.3, [0.05, 0.28, 0.16]); q.rotation.x = -0.2; }); K.kotak(0.17, 0.16, 0.6, 0.06, G2, 0, 0.36, 0.0); K.kotak(0.3, 0.05, 0.3, 0.02, G2, 0, 0.27, 0.06); [-1, 1].forEach((k) => K.kapsul(0.016, 0.1, '#2B2B2E', k * 0.19, 0.27, 0.05).rotation.set(0, 0, Math.PI / 2)); K.bola(1, M, 0, 0.53, -0.36, [0.15, 0.13, 0.42]); K.kotak(0.23, 0.09, 0.72, 0.045, '#33363C', 0, 0.665, -0.32); K.kotak(0.09, 0.05, 0.1, 0.02, '#D8322E', 0, 0.56, -0.8); const kn = K.kapsul(0.035, 0.42, kilap('#C9D2D2', { halus: 90 }), 0.14, 0.25, -0.45); kn.rotation.x = Math.PI / 2 - 0.1;
     const S = (B.st = K.grup(0, 0.98, 0.33)), A = alat(S); A.bola(1, M, 0, 0, 0.03, [0.155, 0.125, 0.13]); B.lampu = A.bola(0.085, new T.MeshBasicMaterial({ color: '#FFF3CF' }), 0, -0.012, 0.09, [1, 0.85, 0.72], { bayang: false }); [-1, 1].forEach((k) => { A.selang([[k * 0.1, 0.03, 0], [k * 0.22, 0.06, -0.03], [k * 0.36, 0.05, -0.13]], 0.014, '#8C9A9B'); const g = A.kapsul(0.022, 0.08, '#2B2B2E', k * 0.33, 0.053, -0.105); g.rotation.set(0, k * 0.7, Math.PI / 2); A.selang([[k * 0.2, 0.05, -0.02], [k * 0.24, 0.2, -0.02]], 0.006, '#8C9A9B'); A.bola(0.05, kilap('#BFE6F5'), k * 0.25, 0.23, -0.02, [1.2, 0.85, 0.3]); A.bola(0.028, '#F6B73C', k * 0.165, -0.02, 0.09); });
     const pl = K.bidang(0.2, 0.09, kain('', { map: tekstur(256, 116, (q) => { q.fillStyle = '#1E1E22'; q.fillRect(0, 0, 256, 116); q.strokeStyle = '#FFFFFF'; q.lineWidth = 5; q.strokeRect(6, 6, 244, 104); tulis(q, 'POJOK 1', 128, 78, '900 50px "Archivo Black"', '#FFFFFF'); }), tepi: 0 }), 0, 0.465, 0.76); void pl;
-    B.hidup = (t, p) => { const s = p._jarak ? p._jarak / 0.25 : 0; B.roda.forEach((q) => { q.rotation.x = s; }); S.rotation.y = p.belok || (p.muka2 ? 0 : 0); B.lampu.visible = !p._muka; };
+    B.hidup = (t, p) => { if (p.plastik || B.pl) { B.pl = B.pl || jokPlastik(K); B.pl.visible = !!p.plastik; } const s = p._jarak ? p._jarak / 0.25 : 0; B.roda.forEach((q) => { q.rotation.x = s; }); S.rotation.y = p.belok || (p.muka2 ? 0 : 0); B.lampu.visible = !p._muka; };
     return { induk: S, di: [0, 0, 0], surf: (x, y) => 0.03 + 0.13 * Math.sqrt(Math.max(0.03, 1 - (x / 0.155) ** 2 - (y / 0.125) ** 2)), tinggi: 0.99, m: { ex: 0.062, ey: 0.024, rm: 0.047, my: -0.06, lm: 0.052, kulit: '#B93825', alis: { warna: '#5A1810', tebal: 0.0075, panjang: 0.065 }, bibir: '#5A1810', fase: 3.3, putarMata: 0.4 } };
   },
   /** tas sekolah Karin */
@@ -58,21 +64,22 @@ const BUAT = {
     const U = '#7A5BB5', U2 = '#5F439A'; K.kotak(0.3, 0.36, 0.17, 0.075, U, 0, 0.19, 0); K.kotak(0.25, 0.2, 0.08, 0.05, '#9678D0', 0, 0.13, 0.095); K.kotak(0.31, 0.1, 0.18, 0.045, U2, 0, 0.33, 0.004); K.selang([[-0.05, 0.375, -0.03], [-0.04, 0.43, -0.03], [0.04, 0.43, -0.03], [0.05, 0.375, -0.03]], 0.0125, U2); [-1, 1].forEach((k) => { K.selang([[k * 0.08, 0.35, -0.085], [k * 0.12, 0.3, -0.13], [k * 0.12, 0.12, -0.13], [k * 0.1, 0.05, -0.085]], 0.018, U2); K.kotak(0.03, 0.05, 0.02, 0.006, '#FFD84D', k * 0.085, 0.285, 0.098); }); K.bola(0.022, '#FF5C9A', 0.13, 0.24, 0.1); K.bola(0.03, '#FF5C9A', 0.135, 0.2, 0.105, [1, 1, 0.5]);
     return { di: [0, 0.2, 0.0], surf: (x, y) => (y < 0.028 ? 0.133 : 0.092) + 0.006, tinggi: 0.24, m: { ex: 0.058, ey: 0.03, rm: 0.042, my: -0.072, lm: 0.05, kulit: '#7D60B8', alis: { warna: '#3E2A6E', tebal: 0.007, panjang: 0.062 }, bibir: '#3E2A6E', fase: 1.9 }, rataZ: 0.136 };
   },
-  /** celengan ayam jago tanah liat */
-  celengan(K) {
+  /** celengan ayam jago tanah liat. L.getar, L.penuh, L.remah: lihat barang-stok.js */
+  celengan(K, B) {
     const M = kilap('#D8452F', { halus: 40, pantul: '#442211' }), E = kilap('#F3C64B', { halus: 60 }); K.tabung(0.09, 0.1, 0.03, E, 0, 0, 0); K.bola(1, M, 0, 0.14, -0.01, [0.115, 0.115, 0.13]); K.bola(1, M, 0, 0.27, 0.035, [0.088, 0.095, 0.085]); K.kapsul(0.07, 0.08, M, 0, 0.2, 0.015); for (let i = 0; i < 3; i++) K.bola(0.028, '#B5281C', 0, 0.365 - Math.abs(i - 1) * 0.013, 0.07 - i * 0.034, [0.55, 1.2, 1]); const pr = K.pasang(new T.ConeGeometry(0.022, 0.05, 14), E, 0, 0.255, 0.135); pr.rotation.x = Math.PI / 2; [-1, 1].forEach((k) => K.bola(0.013, '#B5281C', k * 0.013, 0.19, 0.105, [0.8, 1.5, 0.7])); for (let i = 0; i < 5; i++) K.bola(1, i % 2 ? E : '#3F7E7F', (i - 2) * 0.03, 0.23 + (2 - Math.abs(i - 2)) * 0.02, -0.14, [0.02, 0.075, 0.035]).rotation.x = -0.6; [-1, 1].forEach((k) => { const q = K.bola(1, E, k * 0.108, 0.15, -0.01, [0.018, 0.055, 0.075]); q.rotation.x = 0.3; }); K.kotak(0.05, 0.006, 0.012, 0.002, '#3A1208', 0, 0.255, -0.085);
+    lengkapiCelengan(K, B);
     return { di: [0, 0.27, 0.035], surf: (x, y) => 0.085 * Math.sqrt(Math.max(0.03, 1 - (x / 0.088) ** 2 - (y / 0.095) ** 2)), tinggi: 0.29, m: { ex: 0.04, ey: 0.022, rm: 0.028, my: -0.043, lm: 0.022, kulit: '#B5321F', alis: { warna: '#5A1810', tebal: 0.0045, panjang: 0.036 }, bibir: '#5A1810', fase: 0.2, putarMata: 0.45 } };
   },
-  /** magic com. L.tutup 0..1 = tutup terbuka */
+  /** magic com. L.tutup 0..1 = tutup terbuka; L.isi, L.kertas: lihat barang-stok.js */
   magicom(K, B) {
-    const W = kilap('#F4EFE4', { halus: 50 }); K.putar([[0, 0], [0.15, 0], [0.168, 0.03], [0.175, 0.13], [0.168, 0.21], [0.15, 0.215], [0.15, 0.2], [0, 0.2]], W, 0, 0, 0); K.putar([[0.166, 0.026], [0.174, 0.03], [0.175, 0.042], [0.171, 0.046]], '#E9A0A8', 0, 0, 0); K.bola(0.135, '#FFFFFF', 0, 0.185, 0, [1, 0.25, 1]); B.tp = K.grup(0, 0.215, -0.15); K.putar([[0, 0.075], [0.07, 0.07], [0.14, 0.04], [0.168, 0], [0, 0]].reverse(), W, 0, 0, 0.15, { di: B.tp }); K.kotak(0.06, 0.03, 0.05, 0.012, '#D8452F', 0, 0.07, 0.15, { di: B.tp }); K.selang([[-0.165, 0.17, 0], [-0.21, 0.24, 0.02], [0, 0.35, 0.03], [0.21, 0.24, 0.02], [0.165, 0.17, 0]], 0.011, '#8C9A9B').visible = false; B.uap = [0, 1, 2, 3].map((i) => K.bola(0.05, kain('#FFFFFF', { tembus: 0.45, tepi: 0, sendiri: 1 }), 0, 0.3, 0, null, { bayang: false, terima: false }) && K.g.children[K.g.children.length - 1]).map((q, i) => { q.material = q.material.clone(); q.userData.i = i; return q; });
-    B.hidup = (t, p) => { const u = NILAI(p.tutup, p._u, p._d); B.tp.rotation.x = -u * 1.5; B.uap.forEach((q, i) => { const f = (t * 0.45 + i / 4) % 1; q.visible = u > 0.4; q.position.set(Math.sin(f * 5 + i * 2) * 0.04, 0.22 + f * 0.4, 0.02); q.scale.setScalar(0.6 + f * 1.3); q.material.opacity = 0.42 * (1 - f); }); };
+    const W = kilap('#F4EFE4', { halus: 50 }), bd = K.putar([[0, 0], [0.15, 0], [0.168, 0.03], [0.175, 0.13], [0.168, 0.21], [0.15, 0.215], [0.15, 0.2], [0, 0.2]], W, 0, 0, 0); K.putar([[0.166, 0.026], [0.174, 0.03], [0.175, 0.042], [0.171, 0.046]], '#E9A0A8', 0, 0, 0); const ks = K.bola(0.135, '#FFFFFF', 0, 0.185, 0, [1, 0.25, 1]); B.tp = K.grup(0, 0.215, -0.15); K.putar([[0, 0.075], [0.07, 0.07], [0.14, 0.04], [0.168, 0], [0, 0]].reverse(), W, 0, 0, 0.15, { di: B.tp }); K.kotak(0.06, 0.03, 0.05, 0.012, '#D8452F', 0, 0.07, 0.15, { di: B.tp }); K.selang([[-0.165, 0.17, 0], [-0.21, 0.24, 0.02], [0, 0.35, 0.03], [0.21, 0.24, 0.02], [0.165, 0.17, 0]], 0.011, '#8C9A9B').visible = false; B.uap = [0, 1, 2, 3].map((i) => K.bola(0.05, kain('#FFFFFF', { tembus: 0.45, tepi: 0, sendiri: 1 }), 0, 0.3, 0, null, { bayang: false, terima: false }) && K.g.children[K.g.children.length - 1]).map((q, i) => { q.material = q.material.clone(); q.userData.i = i; return q; });
+    B.hidup = (t, p) => { const u = NILAI(p.tutup, p._u, p._d); B.tp.rotation.x = -u * 1.5; B.uap.forEach((q, i) => { const f = (t * 0.45 + i / 4) % 1; q.visible = u > 0.4; q.position.set(Math.sin(f * 5 + i * 2) * 0.04, 0.22 + f * 0.4, 0.02); q.scale.setScalar(0.6 + f * 1.3); q.material.opacity = 0.42 * (1 - f); }); }; lengkapiMagicom(K, B, [bd, ks], W);
     return { di: [0, 0.128, 0], surf: (x) => Math.sqrt(Math.max(0.001, 0.176 * 0.176 - x * x)), tinggi: 0.14, m: { ex: 0.056, ey: 0.03, rm: 0.036, my: -0.048, lm: 0.045, kulit: '#DDD6C6', alis: { warna: '#8A5A36', tebal: 0.0055, panjang: 0.052 }, bibir: '#8A4A3A', fase: 2.4, putarMata: 0.3 } };
   },
   /** sapu ijuk bersandar */
   sapu(K, B) {
-    K.kapsul(0.016, 0.86, '#C9964F', 0, 0.76, 0); K.bola(0.028, '#D8452F', 0, 1.2, 0); K.putar([[0, 0], [0.15, 0], [0.16, 0.02], [0.135, 0.16], [0.09, 0.28], [0.04, 0.33], [0, 0.33]], '#D9A441', 0, 0, 0, { seg: 28 }).scale.z = 0.5; K.putar([[0.1, 0.265], [0.103, 0.275], [0.097, 0.295], [0.092, 0.295]], '#B8573C', 0, 0, 0).scale.z = 0.52; for (let i = 0; i < 11; i++) { const x = (i - 5) * 0.026, q = K.kapsul(0.0045, 0.1, '#B9822F', x, 0.055, 0.076 * Math.sqrt(Math.max(0.05, 1 - (x / 0.16) ** 2)), { seg: 6, bayang: false }); q.rotation.z = -x * 0.8; }
-    B.hidup = (t, p, muka) => { B.g.rotation.z = muka ? Math.sin(t * 1.8) * 0.03 : 0; };
+    bentukSapu(K); const db = debuSapu(K);
+    B.hidup = (t, p, muka) => { B.g.rotation.z = muka ? Math.sin(t * 1.8) * 0.03 : 0; db.visible = !!(p && p.debu); };
     return { di: [0, 0.165, 0], surf: (x, y) => { const v = y + 0.165, r = v < 0.16 ? cm(0.158, 0.135, v / 0.16) : cm(0.135, 0.085, (v - 0.16) / 0.12); return 0.5 * Math.sqrt(Math.max(0.001, r * r - x * x)); }, tinggi: 0.2, m: { ex: 0.045, ey: 0.028, rm: 0.033, my: -0.042, lm: 0.044, kulit: '#B9862F', alis: { warna: '#6B4316', tebal: 0.0055, panjang: 0.048 }, bibir: '#6B3A16', fase: 1.1 } };
   },
   /** bantal: L.rebah = 1 untuk tergeletak */
@@ -83,7 +90,7 @@ const BUAT = {
   },
   /** ponsel berdiri bersandar */
   hp(K, B) {
-    const g = (B.a = K.grup(0, 0, 0)), A = alat(g); A.kotak(0.17, 0.33, 0.024, 0.022, '#2B2F3A', 0, 0.165, 0); B.ly = new T.MeshBasicMaterial({ color: '#BFE4FF' }); A.kotak(0.152, 0.3, 0.006, 0.014, B.ly, 0, 0.165, 0.011, { bayang: false, terima: false }); A.kotak(0.04, 0.008, 0.004, 0.002, '#2B2F3A', 0, 0.303, 0.0135, { bayang: false }); g.rotation.x = -0.16; const pg = A.kotak(0.05, 0.16, 0.012, 0.005, '#E2574C', 0, 0.1, -0.03); pg.rotation.x = -0.35;
+    const g = (B.a = K.grup(0, 0, 0)), A = alat(g); A.kotak(0.17, 0.33, 0.024, 0.022, '#2B2F3A', 0, 0.165, 0); B.ly = new T.MeshBasicMaterial({ color: '#BFE4FF' }); A.kotak(0.152, 0.3, 0.006, 0.014, B.ly, 0, 0.165, 0.011, { bayang: false, terima: false }); A.kotak(0.04, 0.008, 0.004, 0.002, '#2B2F3A', 0, 0.303, 0.0135, { bayang: false }); g.rotation.x = -0.16; const pg = (B.kaki = A.kotak(0.05, 0.16, 0.012, 0.005, '#E2574C', 0, 0.1, -0.03)); pg.rotation.x = -0.35;
     B.hidup = (t, p, muka) => { g.position.x = p.getar ? Math.sin(t * 70) * 0.004 : 0; g.rotation.z = p.getar ? Math.sin(t * 63) * 0.02 : 0; B.ly.color.set(muka || p.nyala ? '#BFE4FF' : '#1C2430'); };
     return { induk: g, di: [0, 0.18, 0.015], tinggi: 0.2, m: { ex: 0.035, ey: 0.028, rm: 0.028, my: -0.05, lm: 0.034, kulit: '#92BFDF', alis: { warna: '#2F5A8A', tebal: 0.0045, panjang: 0.04 }, bibir: '#2F5A8A', fase: 0.4, putarMata: 0 } };
   },
@@ -97,7 +104,7 @@ const BUAT = {
   }
 };
 /** kaleng biskuit dan toples (bentuk dan pilihannya di pencerita-lagi.js) */
-BUAT.kaleng = buatKaleng; BUAT.toples = buatToples;
+BUAT.hp = lengkapiPonsel(BUAT.hp); BUAT.tas = lengkapiTas(BUAT.tas); BUAT.kaleng = buatKaleng; BUAT.toples = buatToples;
 /** bentuk benda tanpa muka, untuk dipakai sebagai barang yang dibawa orang */
 export const bentukBenda = (nama, K, B) => BUAT[nama](K, B);
 const NILAI = (v, u = 0, d = 1) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0)) / Math.max(0.01, (v[3] ?? d) - (v[2] ?? 0)))) : v ?? 0);
@@ -105,13 +112,13 @@ const NILAI = (v, u = 0, d = 1) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v
 export class Benda {
   constructor(nama) {
     this.nama = nama; this.luar = new T.Group(); this.g = this.luar; const dl = new T.Group(); this.luar.add(dl); const self = { g: dl }; this.b = self; const c = BUAT[nama](alat(dl), self); this.dl = dl; this.tinggi = c.tinggi; this.tetap = {};
-    const mk = new T.Group(); mk.position.set(...c.di); (c.induk || dl).add(mk); this.mk = mk; const z = c.geserMuka || 0, f = c.rataZ ? () => c.rataZ : c.surf || datar; this.muka = new Muka(mk, (x, y) => f(x, y) + z, { putarMata: 0.05, ...c.m });
+    const mk = new T.Group(); mk.position.set(...c.di); (c.induk || dl).add(mk); this.mk = self.mk = mk; const z = c.geserMuka || 0, f = c.rataZ ? () => c.rataZ : c.surf || datar; this.muka = new Muka(mk, (x, y) => f(x, y) + z, { putarMata: 0.05, ...c.m });
   }
   /** p: { x, y, z, ry, muka, emosi, emosiLama, u, buka, lirik, ...khusus benda } */
-  gambar(t, p) { this.g.position.set(p.x || 0, p.y || 0, p.z || 0); this.g.rotation.y = p.ry || 0; const m = p.muka !== false && !(this.nama === 'lemari' && NILAI(p.buka, p._u, p._d) > 0.12); p._muka = m; this.mk.visible = m; const a = p.bk || 0; this.dl.scale.set(1 + a * 0.012, 1 - a * 0.016 + (m ? Math.sin(t * 2.3) * 0.004 : 0), 1); if (p.cermin) this.dl.scale.x *= -1; if (p.apung) { this.g.position.y += Math.sin(t * 3.4) * 0.009 * p.apung; this.dl.rotation.set(Math.sin(t * 2.6 + 1) * 0.05 * p.apung, Math.sin(t * 1.1) * 0.12 * p.apung, Math.sin(t * 2.9) * 0.08 * p.apung); } else this.dl.rotation.set(0, 0, 0); if (this.b.hidup) this.b.hidup(t, p, m); if (p.jam && this.b.setJam) this.b.setJam(p.jam[0], p.jam[1] + (p._u || 0) / 60); if (m) this.muka.gambar(campur(p.emosiLama || p.emosi || 'datar', p.emosi || 'datar', ha(p.u ?? 1)), t, { buka: a, lirik: p.lirik }); }
+  gambar(t, p) { this.g.position.set(p.x || 0, p.y || 0, p.z || 0); this.g.rotation.y = p.ry || 0; const m = p.muka !== false && !(this.nama === 'lemari' && NILAI(p.buka, p._u, p._d) > 0.12); p._muka = m; this.mk.visible = m; const a = p.bk || 0; this.dl.scale.set(1 + a * 0.012, 1 - a * 0.016 + (m ? Math.sin(t * 2.3) * 0.004 : 0), 1); if (p.cermin) this.dl.scale.x *= -1; if (p.apung) { this.g.position.y += Math.sin(t * 3.4) * 0.009 * p.apung; this.dl.rotation.set(Math.sin(t * 2.6 + 1) * 0.05 * p.apung, Math.sin(t * 1.1) * 0.12 * p.apung, Math.sin(t * 2.9) * 0.08 * p.apung); } else this.dl.rotation.set(0, 0, 0); if (this.b.hidup) this.b.hidup(t, p, m); if (p.putarJam && this.b.setJam) this.b.setJam(...waktuPutar(p.putarJam, p._u)); else if (p.jam && this.b.setJam) this.b.setJam(p.jam[0], p.jam[1] + (p._u || 0) / 60); if (m) this.muka.gambar(campur(p.emosiLama || p.emosi || 'datar', p.emosi || 'datar', ha(p.u ?? 1)), t, { buka: a, lirik: p.lirik }); }
 }
-Object.assign(BUAT, PENCERITA_RAKET, PENCERITA_TELINGA);
+Object.assign(BUAT, PENCERITA_RAKET, PENCERITA_TELINGA, PENCERITA_STOK);
 export const PENCERITA = Object.keys(BUAT);
 export const TINGGI_BENDA = { tv: 0.42, jam: 0.05, kipas: 1.1, sandal: 0.24, motor: 0.99, tas: 0.23, celengan: 0.29, magicom: 0.15, sapu: 0.19, bantal: 0.19, hp: 0.2, lemari: 1.39, kok: 0.186, anting: 0.09 };
-Object.assign(TINGGI_BENDA, { kaleng: 0.09, toples: 0.1 });
+Object.assign(TINGGI_BENDA, { kaleng: 0.09, toples: 0.1 }, TINGGI_STOK);
 void kl; void rata;

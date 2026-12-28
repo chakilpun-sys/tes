@@ -111,6 +111,15 @@ Menggabung cabang yang sama **tidak** mengembalikan apa-apa ("Already up to date
 ## Facebook: aplikasi Meta harus mode LIVE
 Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Development, posting lewat API tampak sukses tetapi tidak tersebar ke publik (tayangan 0-3). Setelah menyambungkan halaman baru, selalu pastikan sakelar App Mode = Live. Satu aplikasi dipakai semua halaman (Setengah Sadar dan Sorot Misteri).
 
+## Instagram (sejak v8.24.0)
+- Kuncinya sama dengan Facebook: `FB_PAGE_TOKEN…` yang ada sudah ikut mendapat izin Instagram saat pemilik menyetujuinya 28 Des 2026. Bila ada `IG_TOKEN`, `IG_TOKEN_SENTER`, atau `IG_TOKEN_3D` (yang ini terisi), itu yang dipakai. Sakelarnya di Setelan → Platform.
+- Instagram mengambil videonya lewat tautan sementara gudang privat (±1 jam, tidak pernah dicetak). Kirim berkas langsung hanya cadangan: 28 Des 2026 ditolak Meta (`ProcessingFailedError`), banyak yang melaporkan hal sama.
+- Membuat kunci baru (token HALAMAN): aplikasi Studio AutoPost harus punya izin Instagram (Use cases / Kasus penggunaan → Instagram, jalur Facebook Login). Graph API Explorer → token pengguna dengan izin `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `business_management`, `instagram_basic`, `instagram_content_publish` → **centang ketiga halaman dan ketiga Instagram** (yang tidak dicentang bisa kehilangan izin, termasuk kunci Facebook lama) → Access Token Debugger → Extend → `me/accounts?fields=name,access_token` memakai token panjang itu → salin `access_token` halaman yang benar.
+- Sesudah diisi: workflow Posting dengan `video_id` = `cek-akun` (hanya membaca), lalu `uji-video-<id>` dengan `platform` = `{"youtube":false,"facebook":false,"tiktok":false}`: videonya diunggah dan diolah Instagram, tetapi TIDAK diterbitkan.
+- Gagal di Instagram tidak menggagalkan yang lain. Menyusulkan satu video: `video_id` = `susul-instagram-<id>`. Periksa dulu akunnya supaya tidak dobel.
+- `cek-akun` bilang belum terhubung padahal sudah: isi nomor akunnya di tab Variables, `IG_ID_3D` (atau `IG_ID`, `IG_ID_SENTER`).
+- Batas: 2.200 huruf, 30 tagar, video 3 detik sampai 15 menit. Kode `pipeline/instagram.js`, uji `node uji-worker/instagram.js`.
+
 ## Facebook: ganti versi Graph API (sebelum 21 Januari 2027)
 Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, sekarang v21.0) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Meta menghapus v21.0 pada 21 Januari 2027. Sesudah itu panggilannya dialihkan sendiri ke versi tertua yang masih ada (v22.0), jadi posting kemungkinan tetap jalan, tetapi tanpa sempat diuji.
 Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta berlaku sampai 29 Juli 2028).
@@ -128,6 +137,16 @@ Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta
 - Menambah benda/latar/adegan: tambahkan di berkasnya, lalu `node mesin3d/uji-3d.js /tmp/uji3d`. Penguji memperbarui `kosakata.json` (daftar yang dibaca penulis naskah), menggambar semuanya, dan gagal bila ada yang rusak. Lihat lembar gambarnya sebelum commit.
 - Uji: workflow produksi, setelan `{"profil":"3d"}`; naskah tetap: tambah `"naskahFile":"contoh/contoh-naskah-3d.json"` (tanpa Gemini teks, tetap 1 jatah suara).
 - Akun: terdaftar sebagai `3d` (akhiran rahasia `_3D`), tetapi mati sampai pemilik menghubungkan YouTube dan menyalakan Posting harian. Selama belum punya kunci sendiri, uji memakai kunci Gemini bersama milik Satir: jangan diuji sebelum produksi Satir pukul 06.00 selesai.
+
+## Episode khusus Keluarga Karin (sejak 28 Des 2026)
+Cara menulisnya di `mesin3d/film/BACA.md` bagian Episode khusus. Menjalankan: seri bertanggal dengan `naskah: contoh/film-khusus-….json`, atau workflow Produksi dengan setelan `{"profil":"3d","naskahFile":"contoh/film-khusus-….json"}`.
+- **Jatah suara**: Gemini menerima paling banyak 2 penutur per permintaan dan ±10 permintaan sehari. Naskah dibagi per pasangan yang sering bersahutan: 5 pengisi suara = 3 permintaan, 8 = 4. Batasnya 4 rekaman + 2 rekam ulang = paling banyak 6 permintaan. Naskah yang melanggar ditolak sebelum memakai jatah.
+- **Gagal di tengah** (jatah habis, server sibuk): rekaman yang sudah jadi disimpan 21 hari di simpanan GitHub (`suara-khusus-…`). Ulangi produksinya: hanya sisanya yang direkam. Rekaman yang rusak (kata hilang, hening panjang) direkam ulang sendiri satu kali; rusak dua kali = berhenti dengan nama rekamannya. Mengubah satu kalimat hanya merekam ulang pasangan itu.
+- **Waktu mesin**: 80 detik video = ±50 menit render, jadi 150 detik = ±94 menit, dengan persiapan dan penyatuan ±110 menit. Karena itu batasnya 180 menit khusus untuk setelan yang memuat `film-khusus`; yang lain tetap 90. Selama itu produksi lain menunggu, jadi buat episode khusus jauh sebelum harinya.
+- **Dua video**: `<id>.mp4` (YouTube, Instagram, TikTok) dan `<id>.pendek.mp4` (Facebook), dari render dan rekaman yang sama. Bot mengirim keduanya; tombolnya hanya di video panjang.
+- **Facebook dilewati** dengan tulisan "versi pendek untuk Facebook tidak ditemukan": berkas pendeknya tidak ada di gudang. Platform lain tetap tayang. "tanpa versi Facebook" di catatan video: versi pendek hasil rekaman lebih dari 88 detik; kurangi tanda `pendek`.
+- Video di atas 90 detik tidak pernah diterima otomatis: selalu menunggu tombol Terima.
+- Uji tanpa jatah: `node uji-worker/suara-banyak.js`, `node uji-worker/film-khusus.js`; gambar dengan suara robot: workflow Produksi mode `uji` dengan setelan yang sama.
 
 ## Menambah gambar gaya Senter
 Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, kata pemicu, dan cara menggambarnya. Sutradara, daftar nilai sah, dan daftar benda untuk penulis Gemini membacanya otomatis. Lalu jalankan `node pipeline/uji-benda.js lembar.png` (semua harus "0 gagal") dan lihat lembarnya. Hati-hati kata bermakna ganda (contoh: "kali", "jam dinding", "bulan" untuk waktu).

@@ -33,7 +33,13 @@ async function unggah(t, rilis, file, nama, tipe) { const a = await kirim.unggah
 async function simpanKe(t, id, f) {
   const rilis = await kirim.rilisGudang(t.repo, TAG, t.token);
   const mp4 = await unggah(t, rilis, f.mp4, `${id}.mp4`, 'video/mp4'), jpg = await unggah(t, rilis, f.jpg, `${id}.jpg`, 'image/jpeg'), json = await unggah(t, rilis, f.json, `${id}.json`, 'application/json');
-  return { mp4, jpg, json: t.privat ? { id: json.id, repo: t.repo } : { id: json.id }, rilis: rilis.id };
+  const pendek = f.pendek ? await unggah(t, rilis, f.pendek, `${id}.pendek.mp4`, 'video/mp4') : null; // versi Facebook episode khusus
+  return { mp4, jpg, json: t.privat ? { id: json.id, repo: t.repo } : { id: json.id }, ...(pendek ? { pendek } : {}), rilis: rilis.id };
+}
+async function buangSisa(p, id) { for (const a of await daftar(p).catch(() => [])) if (a.name.startsWith(id + '.')) await buang(p, a.id).catch(() => {}); }
+async function simpanSekali(p, id, f) {
+  const aset = await simpanKe(p, id, f), habis = await fetch(`${kirim.GH}/repos/${p.repo}/releases/tags/${TAG}`, { headers: kepala(p) }).then((r) => r.headers.get('github-authentication-token-expiration')).catch(() => null);
+  return habis ? { ...aset, tokenHabis: habis } : aset; // ikut ke Worker bersama videonya: pemilik diingatkan sebelum GUDANG_TOKEN habis
 }
 /**
  * Simpan video + sampul + keterangan. Satir tetap jalan walau gudang privat bermasalah (isinya memang tayang untuk umum hari itu juga);
@@ -41,12 +47,13 @@ async function simpanKe(t, id, f) {
  */
 async function simpan(id, f, profil) {
   const p = privat(); if (!p) return simpanKe(publik(), id, f);
+  /* jaringan putus sebentar saat mengunggah: 29 Des 2026 dua render 45 menit terbuang karenanya. Dicoba lagi dua kali, sisa setengah jadi dibuang dulu */
+  for (const jeda of [10, 40]) { try { return await simpanSekali(p, id, f); } catch (e) { if (/HTTP 4(0[134]|22)/.test(e.message)) break; console.warn('[gudang] unggah gagal, dicoba lagi:', e.message); await buangSisa(p, id); await new Promise((ok) => setTimeout(ok, Number(process.env.GUDANG_JEDA ?? jeda) * 1000)); } }
   try {
-    const aset = await simpanKe(p, id, f), habis = await fetch(`${kirim.GH}/repos/${p.repo}/releases/tags/${TAG}`, { headers: kepala(p) }).then((r) => r.headers.get('github-authentication-token-expiration')).catch(() => null);
-    return habis ? { ...aset, tokenHabis: habis } : aset; // ikut ke Worker bersama videonya: pemilik diingatkan sebelum GUDANG_TOKEN habis
+    return await simpanSekali(p, id, f);
   } catch (e) {
     console.warn('[gudang] repo privat gagal:', e.message);
-    for (const a of await daftar(p).catch(() => [])) if (a.name.startsWith(id + '.')) await buang(p, a.id).catch(() => {}); // sisa setengah jadi
+    await buangSisa(p, id); // sisa setengah jadi
     if (profil && profil !== 'satir') throw new Error('Gudang privat tidak bisa dipakai: ' + e.message + '. Periksa GUDANG_TOKEN.');
     await kirim.pesanTelegram('⚠️ <b>Gudang privat tidak bisa dipakai</b>\nVideo Satir ini disimpan di gudang lama supaya tetap bisa tayang. Periksa <b>GUDANG_TOKEN</b> di GitHub (mungkin kedaluwarsa).').catch(() => {});
     return simpanKe(publik(), id, f);
@@ -57,6 +64,13 @@ async function ambil(nama, ke, nomor) {
   let galat; for (const cocok of [nomor && ((x) => x.id === nomor), (x) => x.name === nama].filter(Boolean)) for (const t of [privat(), publik()].filter(Boolean)) {
     try { const a = (await daftar(t)).find(cocok); if (a) return await unduh(t, a, ke); } catch (e) { galat = e; console.warn('[gudang]', e.message); }
   } throw galat || new Error('Aset tidak ada di gudang: ' + nama);
+}
+/** Tautan sementara (±1 jam, bertanda tangan GitHub) ke satu berkas gudang, untuk layanan yang mengambil videonya sendiri (Instagram). RAHASIA: jangan dicetak ke catatan Actions. */
+async function tautan(nama, nomor) {
+  for (const cocok of [nomor && ((x) => x.id === nomor), (x) => x.name === nama].filter(Boolean)) for (const t of [privat(), publik()].filter(Boolean)) {
+    const a = (await daftar(t).catch(() => [])).find(cocok); if (!a) continue;
+    const r = await fetch(a.url, { headers: { ...kepala(t), accept: 'application/octet-stream' }, redirect: 'manual' }), u = r.headers.get('location'); if (u) return u;
+  } return '';
 }
 /** Berkas pemeriksaan (naskah, waktu kata, narasi) ke repo privat; yang lebih tua dari 14 hari dibuang. */
 async function simpanPeriksa(file, nama) {
@@ -118,4 +132,4 @@ async function hapusBasi(ids) {
   const bentrok = ids.filter((x) => masih.includes(x)); if (bentrok.length) throw new Error('masih di antrean, tidak ada yang dihapus: ' + bentrok.join(', '));
   let n = 0; for (const a of await daftar(p)) if (ids.includes(a.name.split('.')[0]) && (await buang(p, a.id))) n++; const h = { video: ids.length, berkas: n, sisa: (await daftar(p)).length }; console.log('[hapus basi]', JSON.stringify(h)); return h;
 }
-module.exports = { TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, bacaCatatan, simpanCatatan, pindah };
+module.exports = { tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, bacaCatatan, simpanCatatan, pindah };

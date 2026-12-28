@@ -1,0 +1,24 @@
+// Antrean Satir: berita segar tayang malam itu juga, berita basi di belakang keseharian; paling banyak 2 berita berturut-turut (tanpa jaringan)
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const D = path.dirname(fileURLToPath(import.meta.url)), F = path.join(D, '.berita-segar.mjs'); fs.writeFileSync(F, fs.readFileSync(process.env.WORKER || path.join(D, '../worker/worker.js'), 'utf8') + '\nexport const __uji = { urutAntrean, siapPosting, pilihSumber };\n');
+const { __uji: U } = await import(pathToFileURL(F)); fs.unlinkSync(F);
+let n = 0, g = 0; const cek = (nama, a, b) => { n++; const ok = JSON.stringify(a) === JSON.stringify(b); if (!ok) g++; console.log(ok ? 'OK   ' : 'GAGAL', nama, ok ? '' : JSON.stringify(a) + ' != ' + JSON.stringify(b)); };
+const jam = (j) => new Date(Date.now() - j * 3600e3).toISOString(), v = (id, sumber, j, x = {}) => ({ id, status: 'antre', profil: 'satir', sumber, judul: id, dibuat: jam(j), aset: { mp4: { id: 1 } }, ...x });
+const ur = (l, p = 'satir') => U.urutAntrean(l, p).map((x) => x.id), depan = (l) => U.siapPosting(l, 'satir').map((x) => x.id)[0];
+const stok = [v('khLama', 'keseharian', 200), v('khBaru', 'keseharian', 90), v('jaksa', 'berita', 109), v('bts', 'berita', 37), v('mikro', 'berita', 13)];
+cek('berita terbaru dulu, basi di belakang keseharian', ur(stok), ['mikro', 'bts', 'khLama', 'khBaru', 'jaksa']);
+cek('yang tayang malam ini = berita pagi ini', depan(stok), 'mikro');
+cek('⭐ tetap paling depan', ur(stok.map((x) => (x.id === 'bts' ? { ...x, prioritas: 5 } : x)))[0], 'bts');
+cek('⭐ pada berita basi juga berlaku', ur(stok.map((x) => (x.id === 'jaksa' ? { ...x, prioritas: 5 } : x)))[0], 'jaksa');
+cek('batas 2 hari', ur([v('kh', 'keseharian', 10), v('b47', 'berita', 47), v('b49', 'berita', 49)]), ['b47', 'kh', 'b49']);
+cek('hanya berita basi: tetap ada yang tayang', depan([v('x', 'berita', 100), v('y', 'berita', 80)]), 'y');
+cek('keseharian tetap yang paling lama dulu', ur([v('k1', 'keseharian', 5), v('k2', 'keseharian', 50)]), ['k2', 'k1']);
+cek('Sorot Misteri tidak berubah', ur([v('s1', 'berita', 5, { profil: 'senter' }), v('s2', 'berita', 90, { profil: 'senter' })], 'senter'), ['s2', 's1']);
+const r = (...a) => a.map((s, i) => ({ sumber: s, dibuat: jam(i * 24 + 1) })), P = (riwayat, x = {}) => U.pilihSumber({ porsi: 50, riwayat, adaBerita: true, beritaPanas: true, ...x });
+cek('dua berita berturut lalu keseharian walau panas', P(r('berita', 'berita', 'keseharian')), 'keseharian');
+cek('satu berita: berita panas masih boleh', P(r('berita', 'keseharian', 'berita')), 'berita');
+cek('sesudah keseharian: berita panas masuk', P(r('keseharian', 'berita', 'berita')), 'berita');
+cek('riwayat kosong', P([]), 'berita'); cek('tidak ada berita', P(r('keseharian'), { adaBerita: false }), 'keseharian');
+cek('porsi berlaku saat berita biasa', P(r('berita', 'keseharian', 'keseharian', 'keseharian'), { beritaPanas: false }), 'berita');
+let h = []; const deret = []; for (let i = 0; i < 12; i++) { const s = P(h.map((q, k) => ({ sumber: q, dibuat: jam(k * 24 + 1) }))); deret.push(s[0]); h = [s, ...h]; } cek('12 hari berita ramai terus (hari kedua kena aturan 3 hari)', deret.join(''), 'bkbbkbbkbbkb');
+console.log(`${n} uji, ${g} gagal`); process.exitCode = g ? 1 : 0;

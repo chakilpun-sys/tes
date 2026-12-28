@@ -12,6 +12,7 @@ Membuat naskah film 75-90 detik sendiri: ide -> kerangka -> dua draf -> penyunti
 | `mirip-keluarga.js` | naskah baru tidak boleh menjiplak episode yang sudah ada |
 | `juri-keluarga.js`, `uji-juri.js` | juri yang membandingkan dengan patokan, dan kalibrasinya |
 | `kejadian-keluarga.js` | keadaan dan perbuatan yang BISA digambar, dicocokkan dengan kata di kalimat |
+| `tampak-keluarga.js` | membaca potongan JADI: siapa yang benar-benar terlihat, geraknya, barang di tangannya, langitnya. Dasar semua penilaian "gambar cocok dengan kalimat" |
 | `bidikan-keluarga.js`, `bidikan-kejadian.js` | perpustakaan bidikan siap pakai dan titik tiap tempat |
 | `rakit-keluarga.js` | pilihan AI -> naskah film; membetulkan yang bisa dibetulkan tanpa AI |
 | `periksa-keluarga.js` | aturan bahasa, durasi, sambungan, isi aman, benda terlihat, variasi, mesin 3D |
@@ -25,12 +26,19 @@ Membuat naskah film 75-90 detik sendiri: ide -> kerangka -> dua draf -> penyunti
 2. **Kerangka** (1 panggilan): memilih satu dari lima pola alur, tiap langkah punya sebab dan bisa digambar. Petunjuk yang sudah jawabannya, atau puncak yang kebetulan: diminta sekali lagi dengan kritiknya.
 3. **Dua draf** (1), **penyunting** (1). Tiap kalimat membawa `peran` (masalah, usaha, akibat, petunjuk, kejutan, penutup, ...) dan `lihat` (apa yang terlihat). Pemeriksa kode: bahasa, alur, kemiripan. Yang salah diperbaiki paling banyak 2 kali, lalu ditulis ulang satu kali.
 4. **Juri** (1): lihat di bawah. Tidak lolos: kalimat yang ditunjuk diperbaiki, dinilai lagi, lalu ditulis ulang dari kerangka satu kali.
-5. **Sutradara** (1): AI memilih nama bidikan, orang, gerak, wajah, dan barang dari daftar. AI tidak pernah menulis koordinat. Kata kejadian di kalimat harus terlihat di potongannya; tidak pernah diisi ruangan kosong atau kucing.
+5. **Sutradara** (1): AI memilih nama bidikan, orang, gerak, wajah, dan barang dari daftar. AI tidak pernah menulis koordinat. Tiap kalimat di perintahnya membawa `WAJIB KELIHATAN` (dari `kejadian-keluarga.js`) dan `saran` (gambar pilihan perakit sendiri). Jawabannya dinilai lagi tanpa AI, lihat bagian di bawah.
 6. **Mesin 3D** (tanpa kuota): tembusan dan perabot diperiksa. Yang salah digeser, geraknya dilepas, atau bidikannya diganti.
-7. **Mata kedua** (1): semua potongan digambar kecil di satu dua lembar; AI menyebut yang terlihat, kode mencocokkan dengan kalimatnya. Lebih dari 3 kalimat tidak terbaca = gambarnya diperbaiki atau dibatalkan.
+7. **Mata kedua** (1): semua potongan digambar kecil di satu dua lembar; AI menyebut yang terlihat, kode mencocokkan dengan kalimatnya. Lebih dari 3 kalimat tidak terbaca = gambarnya diperbaiki atau dibatalkan; pilihan bidikan yang ditolak disimpan sebagai `gambarGagal` di `gagal-N.json`.
 8. Masih cacat = **dibatalkan** dengan pesan yang jelas di bot. Tidak ada naskah cacat yang diloloskan.
 
 Lancar = 6 panggilan, paling banyak 20 (`MAKS_PANGGILAN`), semuanya dalam 35 menit. Server ramai ditunggu paling banyak 3 kali per tahap. Hasil tiap tahap disimpan di `.cache/keluarga-<job>.json`: pekerjaan yang sama diulang dari tahap terakhir. Kunci Gemini akun ini sendiri (`GEMINI_API_KEY_3D`), tanpa cadangan. Kutipan naskah ditutup di catatan Actions; catatan lengkapnya ada di berkas pemeriksaan di repo privat.
+
+## Gambar harus menunjukkan kalimatnya (tanpa AI)
+Yang dinilai selalu potongan jadinya, bukan permintaannya: permintaan bisa berubah di jalan (gerak yang dilarang untuk Karin dilepas, `dekat` menghilangkan lompatan, langit tidak masuk bingkai).
+- `kejadian-keluarga.js` membaca kalimat: keadaan (`KEADAAN`), perbuatan dan pelakunya (`PERBUATAN`), perasaan (`RASA` di `tampak-keluarga.js`), "semua orang". `periksaKejadian` menagihnya ke potongan jadi.
+- `rakit-keluarga.js`: `calon` = semua gambar yang masuk akal untuk satu kalimat; `nilai` = seberapa banyak isi kalimat yang terlihat; `bawaan` = yang nilainya tertinggi. Dipakai untuk kalimat tanpa pilihan, pilihan yang ditolak pemeriksa, dan `hidupkan` (orang yang cuma berdiri diganti bila ada yang jelas lebih baik). `lengkapi` memberi gambar kedua untuk anak kalimat kedua.
+- Kata kerja tanpa gerak di mesin masuk `TAK_BISA`: penulisnya diminta mengubah kalimat, bukan digambar asal.
+- **Menambah kata kerja**: satu baris di `PERBUATAN` (`id`, `kata`, `guna`, `g` = geraknya atau `bidikan`), lalu ciri terlihatnya di `LAKU` (`tampak-keluarga.js`). Pastikan naskah tulisan tangan di gudang tidak ikut dituduh.
 
 ## Juri dan kalibrasinya
 Juri membaca empat naskah tanpa tahu mana yang mana: naskah baru, satu episode bagus, satu naskah buruk (n1/n2), satu episode bagus yang sengaja dirusak. Dia memberi nilai per aspek dan membaca alurnya (kejutan di kalimat berapa, mulai mana sudah tertebak, petunjuknya mana, kalimat mana tanpa sebab, penutupnya menagih apa). Juri yang tidak bisa membedakan patokannya, atau tidak mengutip kalimat yang dikritik, jawabannya dibuang.
@@ -52,6 +60,7 @@ Satu baris `I(...)` di `ide-keluarga.js` (keterangan kolom di kepala berkas). La
 - Tempat: satu entri `TEMPAT` (pusat, sisi, pintu, lewat, sorot, duduk, luas) + `RINTANG`; semua bidikan umum langsung berlaku. Sekarang 13 tempat (kamar mandi, pos ronda, rumah Nenek, dan pasar sudah masuk). Ide yang tempatnya belum ada otomatis ditahan sampai entrinya diisi.
 - Barang: nama di `BARANG`/`PEGANG`/`BAWA`, ukuran di `UKUR`, kata pemicunya di `KATA_BENDA`; hapus dari `TAK_BISA` bila gambarnya sudah ada.
 - Sesudahnya wajib: `node alat/periksa-bidikan.js` (semua bidikan x semua pencerita, harus 0 masalah) dan LIHAT gambarnya: `node alat/lembar-bidikan.js <folder> "tempat"`. Keduanya butuh `MODUL3D`.
+- Bidikan tempat orang menyentuh perabot atau pencerita (`SENTUH`, `TENGOK` di `bidikan-kejadian.js`): jarak berdirinya diukur untuk lima tokoh, jangan dikira-kira.
 
 ## Menguji
 - `BAHAN_KELUARGA=<folder> node pipeline/uji-keluarga.js` (Gemini, juri, dan mata tiruan; `--mesin` = dengan mesin 3D dan lembar gambar sungguhan). Perlu `privat/contoh/patokan-juri.json` dan kelima episodenya. Cerita ujinya di repo privat (`contoh/bahan-mesin/`), tidak boleh masuk repo ini.

@@ -6,6 +6,7 @@
 import * as T from 'three';
 import { ha, kl, cm, acak, V, kain, alat } from './bahan.js';
 import { HIAS_TELINGA } from './barang-telinga.js';
+import { HIAS_STOK2 } from './barang-stok2.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a)), L3 = (a, b, u) => a.map((v, i) => cm(v, b[i], u)), daftar = (v) => (v == null ? [] : [].concat(v));
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -44,7 +45,7 @@ export const BARANG_RAKET = {
 const satuan = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, silang = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], titikDua = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export function gerakRaket({ GERAK, taruh, uk }) {
   /** genggam raket: p = pergelangan (ruang tokoh), x = arah gagang ke kepala raket, m = arah muka raket */
-  const genggam = (or, p, x, m) => { x = satuan(x); m = satuan(m.map((v, i) => v - x[i] * titikDua(m, x))); const jr = satuan([0.55, 0, 0.85].map((v, i, a) => v - x[i] * titikDua(a, x))), tl = silang(x, jr).map((v) => -v), s = or.d.lengan[2] / 0.05, g = taruh(or, 'raket', p.map((v, i) => v + (jr[i] * 0.052 + tl[i] * 0.03) * s - x[i] * 0.02)), k = silang(x, m); g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(...k), V(...x), V(...m))); return { p, jari: 'genggam', arah: jr, telapak: tl, siku: [-1, -0.7, -0.2] }; };
+  const genggam = (or, p, x, m) => { x = satuan(x); m = satuan(m.map((v, i) => v - x[i] * titikDua(m, x))); const jr = satuan([0.55, 0, 0.85].map((v, i, a) => v - x[i] * titikDua(a, x))), tl = silang(x, jr), s = or.d.lengan[2] / 0.05, g = taruh(or, 'raket', p.map((v, i) => v + (jr[i] * 0.052 + tl[i] * 0.03) * s + x[i] * 0.02)), k = silang(x, m); g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(...k), V(...x), V(...m))); return { p, jari: 'genggam', arah: jr, telapak: tl, siku: [-1, -0.7, -0.2] }; };
   return {
     /**
      * memegang raket di tangan kanan dan mengayunkannya. L.pukul = detik kena (angka atau daftar); L.atas = 1 pukulan dari atas kepala (smes), L.kecil = 1 ayunan pergelangan saja (seperti menepok lalat);
@@ -72,7 +73,7 @@ export function gerakRaket({ GERAK, taruh, uk }) {
 
 // ------------------------------------------------------------------ hiasan kepala
 const HIAS = {
-  ...HIAS_TELINGA,
+  ...HIAS_TELINGA, ...HIAS_STOK2,
   /* ikat kepala atlet: melingkar di dahi, simpulnya di belakang */
   ikat_kepala(or) { const g = new T.Group(), K = alat(g), n = 60, y = [0.085, 0.142], pita = (tb, y0, y1, w) => { const p = [], id = []; for (let i = 0; i <= n; i++) for (let j = 0; j <= 4; j++) { const v = or.B.titik(i / n * Math.PI * 2, cm(y0, y1, j / 4), tb); p.push(v.x, v.y, v.z); } for (let i = 0; i < n; i++) for (let j = 0; j < 4; j++) { const a = i * 5 + j, b = a + 5; id.push(a, b, a + 1, b, b + 1, a + 1); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(id); q.computeVertexNormals(); K.pasang(q, kain(w, { sisi: T.DoubleSide, tepi: 0.4 })); }; pita(0.03, ...y, '#D8322E'); pita(0.0325, 0.107, 0.12, '#FFFDF6'); const b = or.B.titik(Math.PI, 0.11, 0.035); K.bola(0.026, '#D8322E', b.x, b.y, b.z); [-1, 1].forEach((k) => { const q = K.kotak(0.032, 0.12, 0.006, 0.003, '#D8322E', b.x + k * 0.03, b.y - 0.07, b.z - 0.02); q.rotation.set(0.25, 0, k * 0.35); }); return g; },
   /* bentol bekas gigitan nyamuk di muka */
@@ -81,6 +82,6 @@ const HIAS = {
 /** lakon: { hias: ['ikat_kepala', 'bentol'] }. semua = R.orang, pose = daftar { or, nama } yang sedang digambar */
 export function hiasi(semua, pose, lakon) {
   Object.values(semua).forEach((q) => { if (q.hias) Object.values(q.hias).forEach((g) => { g.visible = false; }); });
-  for (const L of lakon || []) { if (!L.hias) continue; const o = pose.find((q) => q.nama === L.siapa); if (!o) continue; const or = o.or; or.hias = or.hias || {}; for (const n of daftar(L.hias)) { if (!or.hias[n]) { or.hias[n] = HIAS[n](or); or.kepala.add(or.hias[n]); } or.hias[n].visible = true; } }
+  for (const L of lakon || []) { if (!L.hias) continue; const o = pose.find((q) => q.nama === L.siapa); if (!o) continue; const or = o.or; or.hias = or.hias || {}; for (const n of daftar(L.hias)) { if (!or.hias[n]) { { const [nm, ket] = n.split(':'); or.hias[n] = HIAS[nm](or, ket); } (or.hias[n].userData.induk || or.kepala).add(or.hias[n]); } or.hias[n].visible = true; } }
 }
 export const NAMA_HIAS = Object.keys(HIAS);
