@@ -58,6 +58,13 @@ async function ambil(nama, ke, nomor) {
     try { const a = (await daftar(t)).find(cocok); if (a) return await unduh(t, a, ke); } catch (e) { galat = e; console.warn('[gudang]', e.message); }
   } throw galat || new Error('Aset tidak ada di gudang: ' + nama);
 }
+/** Tautan sementara (±1 jam, bertanda tangan GitHub) ke satu berkas gudang, untuk layanan yang mengambil videonya sendiri (Instagram). RAHASIA: jangan dicetak ke catatan Actions. */
+async function tautan(nama, nomor) {
+  for (const cocok of [nomor && ((x) => x.id === nomor), (x) => x.name === nama].filter(Boolean)) for (const t of [privat(), publik()].filter(Boolean)) {
+    const a = (await daftar(t).catch(() => [])).find(cocok); if (!a) continue;
+    const r = await fetch(a.url, { headers: { ...kepala(t), accept: 'application/octet-stream' }, redirect: 'manual' }), u = r.headers.get('location'); if (u) return u;
+  } return '';
+}
 /** Berkas pemeriksaan (naskah, waktu kata, narasi) ke repo privat; yang lebih tua dari 14 hari dibuang. */
 async function simpanPeriksa(file, nama) {
   const p = privat(); if (!p) return false; const TP = 'periksa';
@@ -112,4 +119,4 @@ async function hapusBasi(ids) {
   const bentrok = ids.filter((x) => masih.includes(x)); if (bentrok.length) throw new Error('masih di antrean, tidak ada yang dihapus: ' + bentrok.join(', '));
   let n = 0; for (const a of await daftar(p)) if (ids.includes(a.name.split('.')[0]) && (await buang(p, a.id))) n++; const h = { video: ids.length, berkas: n, sisa: (await daftar(p)).length }; console.log('[hapus basi]', JSON.stringify(h)); return h;
 }
-module.exports = { TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, pindah };
+module.exports = { tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, pindah };

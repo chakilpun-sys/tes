@@ -114,8 +114,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   }
   if (/^susul-instagram-v\w+$/.test(id)) { // menyusulkan satu video yang sudah tayang ke Instagram saja; YouTube, Facebook, dan TikTok tidak disentuh
     const asli = id.slice(16), d = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(d, { recursive: true });
-    const f = await gudang.ambil(`${asli}.mp4`, path.join(d, `${asli}.mp4`)), m = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(d, `${asli}.json`)), 'utf8')), id: asli }; if (!tokenIg(m.profil)) throw new Error('IG_TOKEN akun ini belum diisi');
-    const h = await keInstagram(f, m, deskripsi(m)).catch((e) => ({ ok: false, pesan: ramah('instagram', e.message, ambilAkun(m.profil)) })); console.log('susul-instagram:', JSON.stringify(h)); await kabariTelegram(f, m, { instagram: h }, false).catch(() => {}); process.exitCode = h.ok ? 0 : 1; return;
+    const f = await gudang.ambil(`${asli}.mp4`, path.join(d, `${asli}.mp4`)), m = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(d, `${asli}.json`)), 'utf8')), id: asli }; if (!tokenIg(m.profil)) throw new Error('kunci Instagram akun ini belum diisi');
+    const h = await keInstagram(f, m, deskripsi(m), () => gudang.tautan(`${asli}.mp4`)).catch((e) => ({ ok: false, pesan: ramah('instagram', e.message, ambilAkun(m.profil)) })); console.log('susul-instagram:', JSON.stringify(h)); await kabariTelegram(f, m, { instagram: h }, false).catch(() => {}); process.exitCode = h.ok ? 0 : 1; return;
   }
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
@@ -140,7 +140,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     if (!ambilAkun(meta.profil)) throw new Error(`Gaya "${meta.profil}" belum punya akun tujuan, video tidak diunggah`);
     // mode uji (meta.uji): YouTube Pribadi, Facebook Draf, TikTok tidak dikirim (hanya ringkasan hasil ke Telegram)
     if (meta.uji) { process.env.PRIVASI = 'private'; console.log('[uji] YouTube=Pribadi, Facebook=Draf, Instagram=tidak diterbitkan, TikTok tidak dikirim'); }
-    const tugas = [['youtube', keYoutube], ['facebook', keFacebook], ...(tokenIg(meta.profil) ? [['instagram', (f, m) => keInstagram(f, m, deskripsi(m))]] : [])]; // tanpa IG_TOKEN: Instagram tidak disebut sama sekali
+    const tugas = [['youtube', keYoutube], ['facebook', keFacebook], ...(tokenIg(meta.profil) ? [['instagram', (f, m) => keInstagram(f, m, deskripsi(m), () => gudang.tautan(`${id.replace(/^uji-video-/, '')}.mp4`, (klaim.aset || {}).mp4))]] : [])]; // tanpa kunci: Instagram tidak disebut sama sekali
     for (const [nama, fn] of tugas) {
       if (platform[nama] === false) { hasil[nama] = { ok: false, lewati: true, pesan: 'dimatikan di setelan' }; continue; }
       try { hasil[nama] = await fn(file, meta); } catch (e) {
