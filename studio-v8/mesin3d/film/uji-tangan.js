@@ -27,6 +27,6 @@ export function periksaLain(M3, dasar) {
 }
 /** pemeriksanya sendiri harus hidup: tanpa genggam.js temuan lama wajib tertangkap */
 export function ujiPemeriksa(M3, dasar) {
-  const salah = []; for (const [siapa, g, b] of [['ibu', 'pegang', 'kunci'], ['bapak', 'letakkan', 'permen_kebun'], ['karin', 'pamer', 'buku_dongeng'], ['adik', 'letakkan', 'kunci']]) { M3.ganti({ ...dasar, syuting: [{ tempat: 'kamar', mulai: 0, selesai: 2, kam: { dari: [0, 1.2, 3.4], lihat: [0, 0.8, -0.5], fov: 38 }, lakon: [lakonUji(siapa, g, b)] }] }); M3.matikanTahan(true); M3.gambar(0.9, { hanyaPose: true }); const ada = M3.tembus().some((x) => x.tangan); M3.matikanTahan(false); if (!ada) salah.push(`pemeriksa tangan tidak menangkap ${siapa} ${g} ${b} tanpa genggaman`); }
+  const salah = []; for (const [siapa, g, b] of [['ibu', 'pegang', 'kunci'], ['bapak', 'letakkan', 'permen_kebun'], ['karin', 'pamer', 'buku_dongeng'], ['adik', 'letakkan', 'kunci']]) { M3.ganti({ ...dasar, syuting: [{ tempat: 'kamar', mulai: 0, selesai: 2, kam: { dari: [0, 1.2, 3.4], lihat: [0, 0.8, -0.5], fov: 38 }, lakon: [lakonUji(siapa, g, b)] }] }); M3.matikanTahan(true); M3.gambar(0.9, { hanyaPose: true }); const ada = M3.tembus().some((x) => x.tangan); M3.matikanTahan(false); salah.push(...M3.tanganTertukar()); if (!ada) salah.push(`pemeriksa tangan tidak menangkap ${siapa} ${g} ${b} tanpa genggaman`); }
   return salah;
 }

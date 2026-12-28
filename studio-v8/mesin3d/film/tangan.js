@@ -35,7 +35,7 @@ export function titikDekat(g, c, j, iw) {
 /** bagian tangan ke-i di ruang dunia: kapsul { nama, a, b, r } dan bola pipih telapak { nama, inv, R } */
 export function bagianTangan(or, i, lengan = true) {
   const q = or.tangan[i], r = [], kap = (nama, m, tambah = 0) => { const g = m.geometry.parameters, e = m.matrixWorld, s = e.getMaxScaleOnAxis(), l = (g.length ?? g.height) / 2; r.push({ nama, a: new T.Vector3(0, -l, 0).applyMatrix4(e), b: new T.Vector3(0, l, 0).applyMatrix4(e), r: (g.radius + tambah) * s }); };
-  q.jr.forEach((ruas, j) => ruas.forEach((u) => kap('jari ' + ['telunjuk', 'tengah', 'manis', 'kelingking'][q.k < 0 ? j : 3 - j], u.children.find((m) => m.isMesh)))); q.ib.traverse((m) => { if (m.isMesh) kap('jempol', m); });
+  q.jr.forEach((ruas, j) => ruas.forEach((u) => kap('jari ' + ['telunjuk', 'tengah', 'manis', 'kelingking'][q.k > 0 ? j : 3 - j], u.children.find((m) => m.isMesh)))); q.ib.traverse((m) => { if (m.isMesh) kap('jempol', m); });
   const tl = q.h.children.find((m) => m.isMesh && m.geometry.type === 'SphereGeometry'); r.push({ nama: 'telapak', inv: tl.matrixWorld.clone().invert(), R: tl.geometry.parameters.radius }); if (lengan) { const m = q.b.children.find((x) => x.isMesh && x.geometry.type === 'CapsuleGeometry'); if (m) kap('lengan', m); } return r;
 }
 /** dalamnya titik dunia di dalam satu bagian tangan (meter; negatif = di luar) */

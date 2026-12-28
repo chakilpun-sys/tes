@@ -44,7 +44,7 @@ export const BARANG_RAKET = {
 const satuan = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }, silang = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], titikDua = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export function gerakRaket({ GERAK, taruh, uk }) {
   /** genggam raket: p = pergelangan (ruang tokoh), x = arah gagang ke kepala raket, m = arah muka raket */
-  const genggam = (or, p, x, m) => { x = satuan(x); m = satuan(m.map((v, i) => v - x[i] * titikDua(m, x))); const jr = satuan([0.55, 0, 0.85].map((v, i, a) => v - x[i] * titikDua(a, x))), tl = silang(x, jr).map((v) => -v), s = or.d.lengan[2] / 0.05, g = taruh(or, 'raket', p.map((v, i) => v + (jr[i] * 0.052 + tl[i] * 0.03) * s - x[i] * 0.02)), k = silang(x, m); g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(...k), V(...x), V(...m))); return { p, jari: 'genggam', arah: jr, telapak: tl, siku: [-1, -0.7, -0.2] }; };
+  const genggam = (or, p, x, m) => { x = satuan(x); m = satuan(m.map((v, i) => v - x[i] * titikDua(m, x))); const jr = satuan([0.55, 0, 0.85].map((v, i, a) => v - x[i] * titikDua(a, x))), tl = silang(x, jr), s = or.d.lengan[2] / 0.05, g = taruh(or, 'raket', p.map((v, i) => v + (jr[i] * 0.052 + tl[i] * 0.03) * s + x[i] * 0.02)), k = silang(x, m); g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(V(...k), V(...x), V(...m))); return { p, jari: 'genggam', arah: jr, telapak: tl, siku: [-1, -0.7, -0.2] }; };
   return {
     /**
      * memegang raket di tangan kanan dan mengayunkannya. L.pukul = detik kena (angka atau daftar); L.atas = 1 pukulan dari atas kepala (smes), L.kecil = 1 ayunan pergelangan saja (seperti menepok lalat);
