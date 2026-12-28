@@ -13,6 +13,7 @@
 import * as T from 'three';
 import { kl, ha, cm, V, acak, kain, kilap, tekstur, alat } from './bahan.js';
 import { BARANG_PARKIR, LEBAR_PARKIR, HIAS_PARKIR, gerakParkir } from './barang-parkir.js';
+import { BARANG_PONSEL, HIAS_PONSEL, gerakPonsel } from './barang-ponsel.js';
 
 const mulus = (u, a, b) => ha((u - a) / Math.max(1e-4, b - a));
 
@@ -48,7 +49,7 @@ const JAM = [0.55, 1.98, -1.88]; // letak bawaan jam dinding ruang tamu
 /** satu kerupuk putih keriting di alat G, tengahnya di titik nol, menghadap +z */
 const kerupuk = (G, s = 1) => { G.bola(1, '#FFF3D6', 0, 0, 0, [0.046 * s, 0.046 * s, 0.009 * s], { seg: 16, seg2: 10, bayang: false }); for (let i = 0; i < 9; i++) { const a = i * 0.698; G.bola(1, '#F8D99C', Math.cos(a) * 0.039 * s, Math.sin(a) * 0.039 * s, 0, [0.014 * s, 0.014 * s, 0.0095 * s], { seg: 8, seg2: 6, bayang: false }); } };
 export const BARANG_STOK2 = {
-  ...BARANG_PARKIR,
+  ...BARANG_PARKIR, ...BARANG_PONSEL,
   /** dingklik kayu yang lebih tinggi, untuk anak yang mau menjangkau; alas di y = 0, atasnya 0.34 */
   dingklik_tinggi: (K) => { K.kotak(0.36, 0.035, 0.25, 0.014, '#C98A52', 0, 0.3225, 0); [-1, 1].forEach((k) => K.kotak(0.035, 0.308, 0.21, 0.01, '#A5673D', k * 0.1, 0.154, 0)); K.kotak(0.18, 0.045, 0.025, 0.008, '#A5673D', 0, 0.15, 0); [-1, 1].forEach((k) => K.kotak(0.3, 0.004, 0.012, 0.002, '#E4B07C', 0, 0.3395, k * 0.085, { bayang: false })); },
   /** sapu ijuk yang sama persis dengan pencerita sapu, untuk dipegang */
@@ -88,7 +89,7 @@ export const LEBAR_STOK2 = { ...LEBAR_PARKIR, piring_bersih: 0.127, toples_kerup
 export const PEGANG_STOK2 = { tutup_toples: { p: [-0.05, -0.12, 0.33], b: [0.05, 0.06, 0.05], r: [1.2, 0, 0] } };
 /** muka dan rambut kusam sesudah seharian bersih-bersih: hias: ["kusam"] */
 export const HIAS_STOK2 = {
-  ...HIAS_PARKIR,
+  ...HIAS_PARKIR, ...HIAS_PONSEL,
   /** remah kerupuk menempel di kumis (Bapak, Kakek) dan sedikit di dagu: hias: ["remah_kumis"] */
   remah_kumis(or) { const g = new T.Group(), K = alat(g), m = or.d.muka, k = m.kumis; if (!k) return g; for (let i = 0; i < 30; i++) { const x = (acak(i) * 2 - 1) * k.lebar * 0.98, w = Math.abs(x) / k.lebar, r = k.tebal * (1.05 - w * w * 0.6), dy = (acak(i + 31) * 1.7 - 0.75) * r * 0.9, y = k.y - w * w * k.lebar * 0.34 + dy, z = or.B.depan(x, y) + k.tebal * 0.5 + Math.sqrt(Math.max(0, r * r - dy * dy)) - 0.001, s = 0.0045 + acak(i + 62) * 0.0055; K.kotak(s * 1.5, s, s * 0.9, 0.0015, ['#FFF3D6', '#FBE3B4', '#EDBE6C'][i % 3], x, y, z, { bayang: false }).rotation.set(acak(i + 3) * 2, acak(i + 4) * 2, acak(i + 5) * 3); } for (let i = 0; i < 7; i++) { const p = or.B.titik((acak(i + 80) - 0.5) * 0.7, m.my - 0.028 - acak(i + 90) * 0.022, 0.002), s = 0.004 + acak(i + 70) * 0.004; K.kotak(s * 1.5, s, s, 0.0012, i % 2 ? '#FFF3D6' : '#EDBE6C', p.x, p.y, p.z, { bayang: false }).rotation.set(i, i * 2, i * 3); } return g; },
   kusam(or) { const g = new T.Group(), K = alat(g), m = kain('#7D573D', { tepi: 0.2 }), d = kain('#B7AFA5', { tepi: 0.9 }), oles = (th, y, r, z) => { const p = or.B.titik(th, y, -0.0022), a = or.B.titik(th + 0.05, y, -0.0022), b = or.B.titik(th, y + 0.02, -0.0022), x = a.sub(p).normalize(), v = b.sub(p).normalize(), n = x.clone().cross(v).normalize(), G = K.grup(p.x, p.y, p.z), A = alat(G); G.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, n.clone().cross(x), n)); G.rotateZ(z); /* tiga coretan sejajar: bekas jari berdebu */ [-1, 0, 1].forEach((k) => A.bola(1, m, k * r * 0.16, k * 0.0135, -Math.abs(k) * 0.001, [r * (1 - Math.abs(k) * 0.28), 0.0048, 0.0034], { bayang: false, seg: 18, seg2: 10 })); }; [[0.74, -0.035, 0.03, 0.45], [-0.74, -0.01, 0.028, -0.45], [0.3, 0.122, 0.024, 0.2], [-1.05, 0.07, 0.02, 0.5]].forEach((a) => oles(...a)); [[0.42, 0.172], [-0.3, 0.18], [0.02, 0.195], [2.5, 0.14], [-2.1, 0.15]].forEach(([th, y], i) => { const p = or.B.titik(th, y, 0.003); for (let j = 0; j < 4; j++) K.bola(0.009 + acak(i + j) * 0.007, d, p.x + (acak(i * 3 + j) - 0.5) * 0.045, p.y + acak(i + j * 5) * 0.006, p.z + (acak(i * 7 + j) - 0.5) * 0.03, [1.3, 0.6, 1.1], { bayang: false, seg: 10, seg2: 8 }); }); return g; } };
@@ -97,7 +98,7 @@ const SK = (q) => Math.min(1.05, q.k) * 0.86; // besar sapu mengikuti tinggi pem
 const genggam2 = (a, b) => [{ p: [a.x - 0.02, a.y, a.z - 0.01], jari: 'genggam', arah: [0.9, 0.1, 0.4], telapak: [0, -0.3, -1], siku: [-0.9, -0.5, 0] }, { p: [b.x + 0.02, b.y, b.z - 0.01], jari: 'genggam', arah: [-0.9, 0.1, 0.4], telapak: [0, -0.3, -1], siku: [0.9, -0.4, 0] }];
 export function gerakStok2({ GERAK, taruh, uk, santai }) {
   return {
-    ...gerakParkir({ GERAK, taruh, uk, santai }),
+    ...gerakParkir({ GERAK, taruh, uk, santai }), ...gerakPonsel({ GERAK, taruh, uk, santai }),
     /** menyapu dengan sapu bermuka (mukanya ke depan). Pasangannya di lakon: { "siapa": "sapu", "ikut": "bapak" }. Boleh sambil jalan (`jalan`, `dari`, `ke`); L.laju = kecepatan ayunan (1) */
     menyapu(or, t, u, L, B) { const q = uk(or), s = Math.sin(t * 4.6 * (L.laju ?? 1)), sk = SK(q), w = L.jalan ? GERAK.jalan(or, t, u, L, B) : {}, g = taruh(or, 'sapu_muka', [s * 0.17 * sk, 0.035 * sk + Math.abs(s) * 0.022 * sk, 0.73 * sk], [-0.2, 0, s * 0.2]); g.scale.setScalar(sk); g.updateMatrix(); const tk = genggam2(V(0, 1.08, 0).applyMatrix4(g.matrix), V(0, 0.78, 0).applyMatrix4(g.matrix)); return { ...w, tk, badan: [0.17, s * 0.14, -s * 0.03], kepala: [0.12, 0, 0], kaki: w.kaki || [-1, 1].map((k) => ({ p: [k * 0.13, 0, k * 0.05], ry: k * 0.25 })) }; },
     /** jongkok dan menyodok sapu bermuka ke kolong. L.ujung = [x, z] arah sodokan di dunia; jauhnya mengikuti panjang gagang: ujung ijuk maju mundur 1,15 sampai 1,15 + L.dalam (0.11) meter dari titik tokoh dewasa (lebih jauh lagi lengannya tidak sampai), jadi yang diatur letak tokohnya. L.laju. Ijuknya rebah dan gepeng, mukanya ke atas */

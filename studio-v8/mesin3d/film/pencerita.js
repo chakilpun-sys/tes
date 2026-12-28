@@ -14,6 +14,7 @@ import { PENCERITA_TELINGA } from './barang-telinga.js';
 import { PENCERITA_STOK, TINGGI_STOK, lengkapiCelengan, lengkapiMagicom } from './barang-stok.js';
 import { jokPlastik } from './plastik.js';
 import { waktuPutar, bentukSapu, debuSapu } from './barang-stok2.js';
+import { lengkapiPonsel } from './barang-ponsel.js';
 
 const datar = () => 0;
 const tulis = (q, s, x, y, f, c) => { q.font = f; q.fillStyle = c; q.textAlign = 'center'; q.fillText(s, x, y); };
@@ -88,7 +89,7 @@ const BUAT = {
   },
   /** ponsel berdiri bersandar */
   hp(K, B) {
-    const g = (B.a = K.grup(0, 0, 0)), A = alat(g); A.kotak(0.17, 0.33, 0.024, 0.022, '#2B2F3A', 0, 0.165, 0); B.ly = new T.MeshBasicMaterial({ color: '#BFE4FF' }); A.kotak(0.152, 0.3, 0.006, 0.014, B.ly, 0, 0.165, 0.011, { bayang: false, terima: false }); A.kotak(0.04, 0.008, 0.004, 0.002, '#2B2F3A', 0, 0.303, 0.0135, { bayang: false }); g.rotation.x = -0.16; const pg = A.kotak(0.05, 0.16, 0.012, 0.005, '#E2574C', 0, 0.1, -0.03); pg.rotation.x = -0.35;
+    const g = (B.a = K.grup(0, 0, 0)), A = alat(g); A.kotak(0.17, 0.33, 0.024, 0.022, '#2B2F3A', 0, 0.165, 0); B.ly = new T.MeshBasicMaterial({ color: '#BFE4FF' }); A.kotak(0.152, 0.3, 0.006, 0.014, B.ly, 0, 0.165, 0.011, { bayang: false, terima: false }); A.kotak(0.04, 0.008, 0.004, 0.002, '#2B2F3A', 0, 0.303, 0.0135, { bayang: false }); g.rotation.x = -0.16; const pg = (B.kaki = A.kotak(0.05, 0.16, 0.012, 0.005, '#E2574C', 0, 0.1, -0.03)); pg.rotation.x = -0.35;
     B.hidup = (t, p, muka) => { g.position.x = p.getar ? Math.sin(t * 70) * 0.004 : 0; g.rotation.z = p.getar ? Math.sin(t * 63) * 0.02 : 0; B.ly.color.set(muka || p.nyala ? '#BFE4FF' : '#1C2430'); };
     return { induk: g, di: [0, 0.18, 0.015], tinggi: 0.2, m: { ex: 0.035, ey: 0.028, rm: 0.028, my: -0.05, lm: 0.034, kulit: '#92BFDF', alis: { warna: '#2F5A8A', tebal: 0.0045, panjang: 0.04 }, bibir: '#2F5A8A', fase: 0.4, putarMata: 0 } };
   },
@@ -102,7 +103,7 @@ const BUAT = {
   }
 };
 /** kaleng biskuit dan toples (bentuk dan pilihannya di pencerita-lagi.js) */
-BUAT.kaleng = buatKaleng; BUAT.toples = buatToples;
+BUAT.hp = lengkapiPonsel(BUAT.hp); BUAT.kaleng = buatKaleng; BUAT.toples = buatToples;
 /** bentuk benda tanpa muka, untuk dipakai sebagai barang yang dibawa orang */
 export const bentukBenda = (nama, K, B) => BUAT[nama](K, B);
 const NILAI = (v, u = 0, d = 1) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v[2] ?? 0)) / Math.max(0.01, (v[3] ?? d) - (v[2] ?? 0)))) : v ?? 0);
@@ -110,7 +111,7 @@ const NILAI = (v, u = 0, d = 1) => (Array.isArray(v) ? cm(v[0], v[1], ha((u - (v
 export class Benda {
   constructor(nama) {
     this.nama = nama; this.luar = new T.Group(); this.g = this.luar; const dl = new T.Group(); this.luar.add(dl); const self = { g: dl }; this.b = self; const c = BUAT[nama](alat(dl), self); this.dl = dl; this.tinggi = c.tinggi; this.tetap = {};
-    const mk = new T.Group(); mk.position.set(...c.di); (c.induk || dl).add(mk); this.mk = mk; const z = c.geserMuka || 0, f = c.rataZ ? () => c.rataZ : c.surf || datar; this.muka = new Muka(mk, (x, y) => f(x, y) + z, { putarMata: 0.05, ...c.m });
+    const mk = new T.Group(); mk.position.set(...c.di); (c.induk || dl).add(mk); this.mk = self.mk = mk; const z = c.geserMuka || 0, f = c.rataZ ? () => c.rataZ : c.surf || datar; this.muka = new Muka(mk, (x, y) => f(x, y) + z, { putarMata: 0.05, ...c.m });
   }
   /** p: { x, y, z, ry, muka, emosi, emosiLama, u, buka, lirik, ...khusus benda } */
   gambar(t, p) { this.g.position.set(p.x || 0, p.y || 0, p.z || 0); this.g.rotation.y = p.ry || 0; const m = p.muka !== false && !(this.nama === 'lemari' && NILAI(p.buka, p._u, p._d) > 0.12); p._muka = m; this.mk.visible = m; const a = p.bk || 0; this.dl.scale.set(1 + a * 0.012, 1 - a * 0.016 + (m ? Math.sin(t * 2.3) * 0.004 : 0), 1); if (p.cermin) this.dl.scale.x *= -1; if (p.apung) { this.g.position.y += Math.sin(t * 3.4) * 0.009 * p.apung; this.dl.rotation.set(Math.sin(t * 2.6 + 1) * 0.05 * p.apung, Math.sin(t * 1.1) * 0.12 * p.apung, Math.sin(t * 2.9) * 0.08 * p.apung); } else this.dl.rotation.set(0, 0, 0); if (this.b.hidup) this.b.hidup(t, p, m); if (p.putarJam && this.b.setJam) this.b.setJam(...waktuPutar(p.putarJam, p._u)); else if (p.jam && this.b.setJam) this.b.setJam(p.jam[0], p.jam[1] + (p._u || 0) / 60); if (m) this.muka.gambar(campur(p.emosiLama || p.emosi || 'datar', p.emosi || 'datar', ha(p.u ?? 1)), t, { buka: a, lirik: p.lirik }); }
