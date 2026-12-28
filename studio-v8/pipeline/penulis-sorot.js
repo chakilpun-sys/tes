@@ -8,7 +8,7 @@
  * Naskah yang masih melanggar syarat wajib menggagalkan job dengan pesan jelas; tidak pernah jatuh ke penulis lama.
  * Naskah yang mutunya masih lemah (mutu-cerita.js, atau nilai di bawah AMBANG) diberi catatan "sisa:", jadi Worker menahan videonya untuk ditonton dulu.
  */
-const fs = require('fs'), T = require('./topik-sorot'), G = require('./gambar-sorot'), JAM = require('./jam-cerita'), M = require('./mutu-cerita');
+const fs = require('fs'), T = require('./topik-sorot'), G = require('./gambar-sorot'), TP = require('./tempat-sorot'), JAM = require('./jam-cerita'), M = require('./mutu-cerita');
 const kata = (s) => String(s || '').trim().split(/\s+/).filter(Boolean), polos = G.polos;
 const TAGAR = ['sorotmisteri', 'ceritahoror', 'ceritaseram', 'horor', 'ceritamalam'];
 const BATAS = { kalimat: [15, 24], kata: [88, 128], detik: [60, 88], kalimatMaks: 14 };
@@ -203,22 +203,32 @@ Periksa: (a) nama, sebutan, tempat, jam, dan kebiasaan sama di ketiga bagian; (b
 Nilai 0 sampai 10 (5 = biasa saja, 7 = bagus, 9 = masih teringat besoknya): "sambung", "paham", "seram", "baru" (hal baru di tiap bagian), "akhir". Tulis paling banyak sembilan masalah yang benar-benar perlu; kosongkan bila sudah baik.
 Jawab HANYA JSON: {"fakta":["","",""],"nilai":{"sambung":0,"paham":0,"seram":0,"baru":0,"akhir":0},"masalah":[{"bagian":1,"kalimat":1,"sebab":"","saran":"kalimat pengganti"}]}`;
 
+/** Tempat tiap kalimat untuk pemilih gambar: "1-6 kantor; 7-12 rumah" (kosong bila seluruhnya di rumah atau tidak diketahui). */
+function tempatKalimat(ide, kalimat) {
+  const L = TP.lacak(kalimat, { tempat: T.LATAR[ide.tempat], tempatKal: ide.tempatKal }), R = []; if (L.every((l) => !l.utama || l.utama === 'rumah')) return '';
+  L.forEach((l, i) => { const n = TP.NAMA[l.utama] || 'bebas', a = R[R.length - 1]; if (a && a.n === n) a.ke = i + 1; else R.push({ n, dari: i + 1, ke: i + 1 }); }); return R.map((r) => `${r.dari === r.ke ? r.dari : r.dari + '-' + r.ke} ${r.n}`).join('; ');
+}
 const promptGambar = (ide, b) => `Kamu sutradara gambar. Tiap kalimat cerita mendapat SATU gambar dari daftar KARTU. Gambar harus memperlihatkan persis yang dikatakan kalimat itu.
 
 KARTU YANG ADA (hanya boleh memakai ini; isi dalam kurung kurawal = keterangan dan pilihannya, yang pertama = bawaan):
 ${G.menu()}
 
 CERITA (tempat utama: ${T.TEMPAT[ide.tempat] || 'rumah'}; "aku" selalu orang dewasa berbaju biru; ${String(ide.tokoh || '').toUpperCase()} yang berucap = ${ide.tokoh === 'teman' ? 'kakak' : ide.tokoh}${ide.tokoh === 'teman' ? ' (gambar teman memakai "kakak")' : ''}):
-${nomor(b.kalimat)}
+${nomor(b.kalimat)}${tempatKalimat(ide, b.kalimat) ? `
+
+TEMPAT TIAP KALIMAT: ${tempatKalimat(ide, b.kalimat)}.` : ''}
 
 ATURAN:
 - Satu entri per kalimat, berurutan, jumlahnya tepat ${b.kalimat.length}.
 - Kalimat PERTAMA wajib memperlihatkan ORANG yang disebut di kalimat itu (di_pintu, menyetir, berbaring, orang, hadap, dan sebagainya), bukan pintu, spion, atau meja yang kosong, dan bukan sosok gelap.
-- Kalimat menyebut benda atau perbuatan: pilih kartu yang menggambarkannya (ketukan = mengetuk atau ketukan_dinding, tidur = berbaring, kopi atau teh = cangkir, hujan = jendela kosong).
+- Kalimat menyebut benda atau perbuatan: pilih kartu yang menggambarkannya (tidur = berbaring, kopi atau teh = cangkir, hujan = jendela kosong, di kantor = kantor isi hujan).
+- KETUKAN digambar menurut benda yang diketuk: MEJA diketuk seseorang = mengetuk_meja; meja diketuk DARI BAWAH = ketukan_bawah_meja; dari balik sekat = sekat_meja; dinding atau pintu = mengetuk, ketukan_dinding, atau bawah_pintu. Jangan memakai dinding untuk meja.
+- TEMPAT gambar harus sama dengan tempat kalimatnya, dan tetap di situ sampai ceritanya berpindah. Kasur, kamar, gorden, teras, dan meja makan HANYA untuk cerita di rumah: di kantor, sekolah, warung, rumah sakit, kendaraan, atau jalan jangan memakainya, kecuali kalimatnya sendiri menyebut kasur, tidur, atau kamar. Isi pesan atau perkataan orang ("Ibu bilang ada di dapur") tidak memindahkan tempat.
+- BISIKAN atau suara yang salah juga mengikuti tempatnya: di kasur = di_telingaku; dekat kaki atau dari bawah meja = kolong_meja isi samar, lalu mengintip_kolong dekat 1; di tempat lain = muka_takut.
 - Layar ponsel mengikuti kata di ceritanya: pesan = ponsel_pesan, menelepon atau diangkat = ponsel_telepon. "Ponselku bergetar" yang kalimat berikutnya tentang pesan = ponsel_pesan dengan "pesan" dikosongkan. Isi "pesan" adalah kata-kata pengirimnya, bukan kalimat narator.
-- Ucapan ("IBU: ...") : hadap untuk orang yang wajar; kartu puncak (sosok_di_pintu, lubang_kunci, di_telingaku) atau jendela bila suaranya datang dari yang salah.
+- Ucapan ("IBU: ...") : hadap untuk orang yang wajar; kartu puncak (sosok_di_pintu, lubang_kunci, di_telingaku) atau jendela bila suaranya datang dari yang salah di RUMAH; di tempat lain mengintip_kolong, sekat_meja gelap, atau muka_takut.
 - Yang salah atau belum jelas digambar GELAP (sosok, sosok_di_pintu, kasur_sebelah isi duduk), bukan dengan wajah terang.
-- Dua kalimat berturut-turut tidak boleh memakai gambar yang sama; boleh kartu sama dengan "dekat" lebih besar. Kartu wajah paling banyak lima kali.
+- Gambar yang sama persis tidak boleh diulang di seluruh cerita; boleh kartu sama dengan "dekat" atau isi yang berbeda. Kartu wajah paling banyak lima kali.
 - "cahaya": hangat untuk awal yang tenang, dingin sesudah ada yang salah, merah HANYA di puncak (satu sampai empat kalimat di paruh akhir). "kedip": true paling banyak satu kali, di puncak.
 Jawab HANYA JSON: {"gambar":[{"no":1,"kartu":"","cahaya":"hangat", ...keterangan kartunya}]}`;
 
@@ -270,7 +280,7 @@ const sisaMutu = (p, rendah, penuh) => [].concat(!rendah ? [`sisa: naskah belum 
 async function gambari(P, ide, b, log, jam) {
   let pilihan = [], sebab = ''; try { const j = await P('gambar ' + b.judul, promptGambar(ide, b), { suhu: 0.3, batasMs: 80000 }); const a = Array.isArray(j) ? j : j.gambar || j.adegan || []; pilihan = b.kalimat.map((_, i) => (Array.isArray(a) ? a.find((x) => x && Number(x.no) === i + 1) || (a.some((x) => x && x.no) ? null : a[i]) : null)); } catch (e) { sebab = String(e.message).slice(0, 100); }
   const r = G.susun(pilihan, b.kalimat, { tempat: T.LATAR[ide.tempat], tokoh: ide.tokoh === 'teman' ? 'kakak' : ide.tokoh, jam }); if (r.diganti.length) log(`gambar ${b.judul}: ${r.diganti.length} dari ${b.kalimat.length} diganti pemeriksa`);
-  const catatan = []; if (sebab || r.diganti.length > b.kalimat.length * 0.6) catatan.push(`sisa: gambar dipilih kode${sebab ? ' (' + sebab + ')' : ''}, lihat dulu videonya`); const salah = JAM.periksa(r.adegan, b.kalimat); if (salah.length) catatan.push('sisa: ' + salah[0]); return { adegan: r.adegan, diganti: r.diganti, catatan };
+  const catatan = []; if (sebab || G.salahPilih(r.diganti) > b.kalimat.length * 0.6) catatan.push(`sisa: gambar dipilih kode${sebab ? ' (' + sebab + ')' : ''}, lihat dulu videonya`); const salah = JAM.periksa(r.adegan, b.kalimat); if (salah.length) catatan.push('sisa: ' + salah[0]); return { adegan: r.adegan, diganti: r.diganti, catatan };
 }
 const jadikan = (b, ide, judulVideo, caption, x) => ({ judul: b.judul, judulVideo, caption, tagar: TAGAR, teks: b.judul + '\n\n' + b.kalimat.join('\n\n') + '\n', adegan: x.adegan, catatan: x.catatan });
 function gagalWajib(cek) { const w = cek.flatMap((p, i) => p.wajib.map((x) => (cek.length > 1 && !/^bagian/.test(x) ? `bagian ${i + 1}: ` : '') + x)); if (w.length) throw new Error('Naskah otomatis belum memenuhi syarat, tidak diproduksi: ' + w.slice(0, 3).join('; ')); }
