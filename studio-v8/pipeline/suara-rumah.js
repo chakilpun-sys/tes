@@ -44,9 +44,9 @@ const TOKOH = { ibu: 'Kore', bapak: 'Algenib', kakak: 'Leda', karin: 'Leda', adi
 function periksaPotong(y, sr) { const { db, ambang, h } = heningNyata(y, sr), n = db.length, salah = []; let a = -1; for (let i = 0; i <= n; i++) { if (i < n && db[i] < -85) { if (a < 0) a = i; } else if (a >= 0) { if ((i - a) * h / sr > 0.05 && a > 6 && i < n - 6) { let m1 = -99, m2 = -99; for (let j = 1; j <= 5; j++) { m1 = Math.max(m1, db[a - 1 - j]); m2 = Math.max(m2, db[i + j]); } if (m1 > ambang + 10 && m2 > ambang + 10) salah.push(Math.round(a * h / sr * 100) / 100); } a = -1; } } return salah; }
 /** pilihan pemilik 24 Des 2026: suara anak dinaikkan (nada + warna suara) tanpa mengubah lamanya */
 const NAIK = { karin: 1.16, adik: 1.26 };
-function naikkan(y, sr, waktu, naskah, dir) {
+function naikkan(y, sr, waktu, naskah, dir, naik = NAIK) {
   const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'); let n = 0;
-  naskah.kalimat.forEach((k, i) => { const f = NAIK[k.siapa]; if (!f) return; const z = waktu.kalimat[i], a0 = i ? waktu.kalimat[i - 1].selesai : 0, b0 = i + 1 < waktu.kalimat.length ? waktu.kalimat[i + 1].mulai : y.length / sr, a = Math.max(0, Math.floor(Math.max(z.mulai - 0.12, (a0 + z.mulai) / 2) * sr)), b = Math.min(y.length, Math.floor(Math.min(z.selesai + 0.25, (z.selesai + b0) / 2) * sr)), m = path.join(dir, 'naik-a.raw'), h = path.join(dir, 'naik-b.raw');
+  naskah.kalimat.forEach((k, i) => { const f = naik[k.siapa]; if (!f) return; const z = waktu.kalimat[i], a0 = i ? waktu.kalimat[i - 1].selesai : 0, b0 = i + 1 < waktu.kalimat.length ? waktu.kalimat[i + 1].mulai : y.length / sr, a = Math.max(0, Math.floor(Math.max(z.mulai - 0.12, (a0 + z.mulai) / 2) * sr)), b = Math.min(y.length, Math.floor(Math.min(z.selesai + 0.25, (z.selesai + b0) / 2) * sr)), m = path.join(dir, 'naik-a.raw'), h = path.join(dir, 'naik-b.raw');
     fs.writeFileSync(m, Buffer.from(y.slice(a, b).buffer)); execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'f32le', '-ar', String(sr), '-ac', '1', '-i', m, '-af', `asetrate=${Math.round(sr * f)},aresample=${sr},atempo=${(1 / f).toFixed(6)}`, '-f', 'f32le', '-ar', String(sr), '-ac', '1', h]);
     const q = fs.readFileSync(h), o = new Float32Array(q.buffer.slice(q.byteOffset, q.byteOffset + q.length - (q.length % 4))), L = b - a, fd = Math.min(Math.round(sr * 0.012), L >> 2); let e1 = 0, e2 = 0; for (let j = 0; j < L; j++) { e1 += y[a + j] ** 2; e2 += (o[j] || 0) ** 2; } const g = Math.min(1.6, Math.sqrt(e1 / (e2 || 1))); for (let j = 0; j < L; j++) { const w = Math.min(1, j / fd, (L - 1 - j) / fd); y[a + j] = y[a + j] * (1 - w) + (o[j] || 0) * g * w; } n++; fs.unlinkSync(m); fs.unlinkSync(h); });
   return n;
@@ -56,10 +56,14 @@ async function rekam(kalimat, o = {}) {
   const model = o.model || 'gemini-3.8-flash-tts', bagian = susun(kalimat), tokoh = [...new Set(bagian.map((b) => b.siapa).filter(Boolean))]; if (tokoh.length > 1) throw new Error('Paling banyak satu tokoh yang berucap (batas dua penutur): ' + tokoh.join(', '));
   const nar = o.suara || 'Sadachbia', dua = tokoh.length === 1, st = dua ? TOKOH[tokoh[0]] || 'Kore' : ''; const isi = bagian.map((b) => ({ type: 'text', text: b.teks, annotations: [{ type: 'speech_metadata', ...(dua ? { speaker: b.siapa ? 'Tokoh' : 'Pencerita' } : {}), style: NADA[b.nada] }] }));
   const body = { model, input: [{ type: 'user_input', content: isi }], response_format: { type: 'audio', mime_type: 'audio/l16', sample_rate: 24000 }, generation_config: { speech_config: dua ? { speakers: [{ speaker: 'Pencerita', voice: nar }, { speaker: 'Tokoh', voice: st }] } : [{ voice: nar }] } };
+  return { pcm: await kirim(body), rate: 24000, model, bagian: bagian.length, tokoh: st };
+}
+/** satu permintaan suara ke server; mengembalikan PCM 24 kHz. Kuota habis (429) = coba kunci cadangan bila ada, galat lain langsung dilempar */
+async function kirim(body) {
   let galat; for (const kunci of [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_CADANGAN].filter((k, i, d) => k && d.indexOf(k) === i)) {
     const r = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', { method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': kunci }, body: JSON.stringify(body), signal: AbortSignal.timeout(240000) }); const j = await r.json().catch(() => ({}));
     if (!r.ok) { galat = new Error(`tts rumah HTTP ${r.status}: ${String((j.error || {}).message || '').slice(0, 220)}`); if (r.status === 429) continue; throw galat; }
-    const au = (j.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []).filter((c) => c.type === 'audio' && c.data); if (!au.length) throw new Error('tts rumah: tidak ada audio'); return { pcm: Buffer.concat(au.map((c) => Buffer.from(c.data, 'base64'))), rate: 24000, model, bagian: bagian.length, tokoh: st };
+    const au = (j.steps || []).filter((s) => s.type === 'model_output').flatMap((s) => s.content || []).filter((c) => c.type === 'audio' && c.data); if (!au.length) throw new Error('tts rumah: tidak ada audio'); return Buffer.concat(au.map((c) => Buffer.from(c.data, 'base64')));
   } throw galat || new Error('tts rumah: kunci Gemini tidak ada');
 }
 /**
@@ -103,4 +107,4 @@ function susunJeda(y, sr, waktu, naskah, maks) {
   const geser = (s) => titik.reduce((a, t) => a + (s * sr >= t.p ? t.e : 0), s); const kata2 = kata.map((k) => ({ ...k, mulai: geser(k.mulai), selesai: 0 })); kata.forEach((k, i) => { kata2[i].selesai = kata2[i].mulai + (k.selesai - k.mulai); });
   const kalimat = kal.map((z, i) => { const l = kata2.filter((x) => x.kalimat === i); return l.length ? { mulai: Math.max(0, l[0].mulai - 0.03), selesai: l[l.length - 1].selesai + 0.04 } : z; }); return { y: o, waktu: { ...waktu, kata: kata2, kalimat, durasi: o.length / sr }, jeda: titik.length, skala: sk };
 }
-module.exports = { rekam, susun, rapatkan, kunciBatas, susunJeda, periksaPotong, naikkan, NADA, TOKOH, NAIK };
+module.exports = { rekam, kirim, heningNyata, susun, rapatkan, kunciBatas, susunJeda, periksaPotong, naikkan, NADA, TOKOH, NAIK };
