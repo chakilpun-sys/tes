@@ -1,6 +1,6 @@
 'use strict';
 /** Periksa tangan/barang/badan yang saling menembus. Tanpa suara, tanpa kuota.
- * node alat/periksa-tembus.js naskah.json   -> satu cerita (waktu perkiraan), semua potongan
+ * node alat/periksa-tembus.js naskah.json   -> satu cerita (waktu perkiraan), semua potongan; story.json hasil produksi = waktu suara yang sebenarnya
  * node alat/periksa-tembus.js               -> semua gerak untuk semua tokoh dan baju, sendirian
  * node alat/periksa-tembus.js --dandan      -> hanya kerudung dan peci: semua gerak dan barang, salim, peluk (±35 menit). Ikut juga di pemeriksaan penuh.
  * --bagian=2/20 = hanya bagian ke-2 dari 20 (yang penuh ±2,5 jam; dicicil supaya tiap perintah pendek dan memorinya kecil)
@@ -10,7 +10,7 @@ const fs = require('fs'), { buka } = require('../mesin3d/render3d'), F = require
   const arg = process.argv.slice(2).filter((x) => !x.startsWith('--')), lama = process.argv.includes('--tanpa-tahan'), dandan = process.argv.includes('--dandan'), bagian = ((process.argv.find((x) => x.startsWith('--bagian=')) || '').split('=')[1] || '1/1').split('/').map(Number), k = await buka(); let n = 0;
   try {
     let story = { versi: 'film-1', mesin: 'film', durasi: 2, kalimat: [], hook: null, amplop: Array(90).fill(0.5), amplopFps: 30, efekSuara: [], syuting: [{ tempat: 'kamar', mulai: 0, selesai: 2, kam: { dari: [0, 1.2, 3.4], lihat: [0, 0.8, -0.5], fov: 38 }, lakon: [] }] };
-    if (arg[0]) { const nk = JSON.parse(fs.readFileSync(arg[0], 'utf8')), w = F.waktuKira(nk.kalimat); story = F.susun(nk, w, { id: 'tembus' }); story.amplop = w.amplop; story.amplopFps = 30; }
+    if (arg[0]) { const nk = JSON.parse(fs.readFileSync(arg[0], 'utf8')); if (nk.syuting && nk.mesin === 'film') story = nk; else { const w = F.waktuKira(nk.kalimat); story = F.susun(nk, w, { id: 'tembus' }); story.amplop = w.amplop; story.amplopFps = 30; } }
     const p = await k.halaman(story, { skala: 0.1 }), r0 = await p.evaluate(async (film, lama, dandan, momen, [ke, dari]) => {
       M3.matikanTahan(lama); const H = {}, N = M3.NAMA, catat = (awal, t) => { for (const x of M3.tembus()) { const kc = `${awal} | ${x.siapa} ${x.gerak}: ${x.apa} -> ${x.bagian} ${x.ke}`; if (!H[kc] || H[kc].mm < x.mm) H[kc] = { mm: x.mm, t }; } };
       if (film) return M3.periksaCerita(0.1);

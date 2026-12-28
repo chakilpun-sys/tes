@@ -4,10 +4,10 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 **Cara membaca:**
 - Tulisan di antara “tanda petik” adalah tombol atau pesan yang benar-benar muncul di layar. Tanda … berarti isinya berganti-ganti.
-- Panduan ini untuk Studio v8.23.0 ke atas. Cara tahu versimu: studio → “Setelan”, lihat tulisan “Studio v…” paling bawah. Tanda 🔜 dipakai untuk hal yang baru ada sesudah versi berikutnya dipasang.
+- Panduan ini untuk Studio v8.24.0 ke atas. Cara tahu versimu: studio → “Setelan”, lihat tulisan “Studio v…” paling bawah. Tanda 🔜 dipakai untuk hal yang baru ada sesudah versi berikutnya dipasang.
 - Hal yang butuh kunci atau kode ada di [PERAWATAN.md](PERAWATAN.md).
 
-**Isi:** [Yang baru](#yang-berubah-di-v8230) · [Gambaran](#gambaran-satu-hari) · [Tiap hari](#tiap-hari-5-menit) · [Tiap minggu](#tiap-senin-10-menit) · [Membuat video sendiri](#membuat-video-sendiri-) · [Autopilot](#autopilot-menyalakan-dan-mematikan) · [Arti pesan bot](#arti-pesan-bot) · [Kalau ada masalah](#kalau-ada-masalah) · [Tanggal tayang dan Lebaran](#tanggal-tayang-dan-seri-lebaran) · [Tanggal penting](#tanggal-penting) · [Memanggil Claude](#kapan-memanggil-claude)
+**Isi:** [Yang baru](#yang-berubah-di-v8230) · [Gambaran](#gambaran-satu-hari) · [Tiap hari](#tiap-hari-5-menit) · [Tiap minggu](#tiap-senin-10-menit) · [Membuat video sendiri](#membuat-video-sendiri) · [Autopilot](#autopilot-menyalakan-dan-mematikan) · [Arti pesan bot](#arti-pesan-bot) · [Kalau ada masalah](#kalau-ada-masalah) · [Tanggal tayang dan Lebaran](#tanggal-tayang-dan-seri-lebaran) · [Tanggal penting](#tanggal-penting) · [Memanggil Claude](#kapan-memanggil-claude)
 
 ---
 
@@ -20,6 +20,19 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 5. **PIN, kunci, dan sandi jangan pernah ditulis** di chat, di repo, atau di tangkapan layar yang dibagikan.
 
 ---
+
+## Yang berubah di v8.24.0
+
+**Tetap sama:** jam tayang dan jumlah tayangmu tidak berubah sampai kamu sendiri yang mengubahnya. Stok tetap utuh.
+
+**Langsung terasa:**
+- Menu “Buat” sekarang tempat membuat video dari berita, dari bank ide, dari idemu sendiri, atau dari naskah tulisanmu.
+- “Keseharian” berganti nama jadi “Receh”. Isinya sama.
+- Di Pojok Bersuara, tombol buatnya belum bisa ditekan sampai penulis cerita Karin selesai diuji.
+
+**Baru bekerja kalau kamu yang menyalakan** (“Setelan” akun Setengah Sadar):
+- Tayang 2 atau 3 kali sehari, tiap jam punya isi sendiri: berita atau Receh.
+- “Tambahan per hari kalau stok kurang”: mesin boleh membuat lebih banyak dari jumlah tayang, sampai stoknya cukup.
 
 ## Yang berubah di v8.23.0
 
@@ -116,7 +129,7 @@ Tiap Senin jam 09.00 bot juga memberi tahu kalau ada bagian cerita bersambung ya
 
 ---
 
-## Membuat video sendiri 🔜
+## Membuat video sendiri
 
 Semuanya di menu “Buat”. Baris 📦 paling atas menyebut berapa video yang siap tayang dan cukup untuk berapa hari. Ketuk barisnya untuk ke “Antrean”.
 
@@ -168,7 +181,7 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 - “Posting harian”: menayangkan satu video tiap hari.
 - “Produksi otomatis”: membuat satu video tiap pagi, kamu yang menerima.
 - “🤖 Autopilot”: yang lolos diterima sendiri, dan stok diisi sampai “Target stok antrean”.
-- 🔜 “Tambahan per hari kalau stok kurang”: 1, 2, atau 3 video di luar jumlah tayang harian. Isinya Receh, karena berita cepat basi. Berhenti sendiri kalau stok sudah sampai target, atau kalau kuota Gemini habis. Sehari paling banyak 5 video.
+- “Tambahan per hari kalau stok kurang”: 1, 2, atau 3 video di luar jumlah tayang harian. Isinya Receh, karena berita cepat basi. Berhenti sendiri kalau stok sudah sampai target, atau kalau kuota Gemini habis. Sehari paling banyak 5 video.
 
 ### Sorot Misteri dan Pojok Bersuara
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
@@ -179,7 +192,7 @@ Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
 
 **Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
 
-> ⚠️ **Pojok Bersuara:** jangan menyalakan autopilotnya dan jangan menekan “🎬 Buat video” di akun ini sebelum Claude bilang penulis cerita Karin sudah terpasang. Sebelum itu, yang dibuat adalah video benda gaya lama, bukan cerita Karin. Di versi berikutnya 🔜 tombol buatnya memang belum bisa ditekan.
+> ⚠️ **Pojok Bersuara:** jangan menyalakan autopilotnya dan jangan menekan “🎬 Buat video” di akun ini sebelum Claude bilang penulis cerita Karin sudah terpasang. Sebelum itu, yang dibuat adalah video benda gaya lama, bukan cerita Karin. Tombol buatnya memang belum bisa ditekan.
 
 ### Mau berhenti dulu
 - **Berhenti membuat, stok tetap tayang:** matikan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.
@@ -242,9 +255,9 @@ Tokoh, gambar, suara, batas isi, dan jumlah video per hari tidak pernah disentuh
 |---|---|
 | “Menunggu keputusanmu.” | Tonton, lalu tekan salah satu tombolnya. |
 | “Tidak diterima otomatis: …” | Mesin ragu, alasannya tertulis. Tonton. Kalau menurutmu bagus, tekan “✅ Terima”. |
-| “Naskah siap dibaca” 🔜 | Naskah dari idemu atau tulisanmu. Ketuk bagian yang tertutup untuk membaca, lalu “🎬 Buat video” atau “✖️ Batal”. |
-| “Idemu belum jadi ditulis” 🔜 | Mesinnya gagal, idemu tersimpan. “Buat” → “Naskah kamu” → “↻ Coba lagi”. |
-| “Naskahmu tidak bisa dibuat” 🔜 | Isinya tidak bisa ditayangkan, sebabnya tertulis. Ubah dulu di studio. |
+| “Naskah siap dibaca” | Naskah dari idemu atau tulisanmu. Ketuk bagian yang tertutup untuk membaca, lalu “🎬 Buat video” atau “✖️ Batal”. |
+| “Idemu belum jadi ditulis” | Mesinnya gagal, idemu tersimpan. “Buat” → “Naskah kamu” → “↻ Coba lagi”. |
+| “Naskahmu tidak bisa dibuat” | Isinya tidak bisa ditayangkan, sebabnya tertulis. Ubah dulu di studio. |
 | “⚠️ Topik sensitif: periksa dulu sebelum diterima” | Tonton dengan teliti. Ragu sedikit saja, hapus. |
 | “tapi antrean kosong” atau “tapi antreannya kosong” | Malam ini tidak ada yang tayang. Baca [Stok menipis](#stok-menipis). |
 | “❌ Posting gagal” | Baca [Gagal tayang](#gagal-tayang). |
@@ -309,7 +322,7 @@ Jatah gratis pulih sekitar jam 15.00 WIB. Tidak ada yang rusak.
 ### Stok menipis
 1. Buka “Antrean” → “Menunggu”. Sering kali videonya ada, hanya belum diterima.
 2. Buat tambahan dari menu “Buat”, satu atau dua sekali jalan:
-   - Setengah Sadar 🔜: ketuk satu berita lalu “⚡ Langsung buat”, atau “🏠 Receh” lalu “🏠 Buat dari bank ide”.
+   - Setengah Sadar: ketuk satu berita lalu “⚡ Langsung buat”, atau “🏠 Receh” lalu “🏠 Buat dari bank ide”.
    - Setengah Sadar sebelum versi itu dipasang: pilih berita lalu tombol produksinya, atau Receh lalu tombol produksinya. Kotak idenya boleh dikosongkan.
    - Sorot Misteri: “🎬 Buat video”.
 3. Supaya tidak terulang: nyalakan autopilot, atau naikkan target stoknya.
