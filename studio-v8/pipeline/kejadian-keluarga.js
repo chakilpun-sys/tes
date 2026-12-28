@@ -16,13 +16,13 @@ const BELUM = /\b(nggak|gak|tidak|belum|jangan|bukan|tanpa|kalau|biar|supaya|mau
 /** kata benda tepat di depannya: "payung hujan", "uang jajan", "kue arisan" itu nama benda, bukan kejadian; "kue diambil" tetap kejadian */
 const NAMA_BENDA = /\b(jas|payung|awan|uang|kue|kamar|tempat|jam|meja|ruang|tukang|rahasia|daftar|baju|kursi|ember|air|buku|tikar|acara)\s*$/, BUKAN_ADA = /\b(nggak|gak|tidak|belum) ada( yang)?( \w+)?\s*$/;
 /** pelakunya cuaca atau benda, bukan orang: "langit cuma kasih gerimis" */
-const BUKAN_ORANG = /\b(langit(nya)?|awan(nya)?|hujan(nya)?|petir(nya)?|angin|cuaca|hari|nasib|masalah(nya)?|jalanan)( \w+)?\s*$|\b(?!(?:ibu|bapak|adik|kakak|nenek|kakek|anak|guru|orang|tamu|temen|teman|rupa|maka|akhir|biasa|ternyata|sore|siang|malam|besok|pagi|untung|sayang|aneh|soal|harus|kata|semua|pokok|masalah|padahal|kaya|kayak)nya\b)\w{3,}nya\s*$/;
+const BUKAN_ORANG = /\b(langit(nya)?|awan(nya)?|hujan(nya)?|petir(nya)?|angin|cuaca|hari|nasib|masalah(nya)?|jalanan)( \w+)?\s*$|\b(?!(?:ibu|bapak|adik|kakak|nenek|kakek|anak|guru|orang|tamu|kurir|tetangga|warung|cucu|temen|teman|rupa|maka|akhir|biasa|ternyata|sore|siang|malam|besok|pagi|untung|sayang|aneh|soal|harus|kata|semua|pokok|masalah|padahal|kaya|kayak)nya\b)\w{3,}nya\s*$/;
 /** cocok = hasil regex, atau null bila kejadiannya cuma dibicarakan; tetap = kata depan yang tidak membatalkannya ("kamar bocor") */
 function terjadi(teks, r, tetap) {
   const t = kecil(teks), g = new RegExp(r.source, 'g'); let m; while ((m = g.exec(t))) { const depan = t.slice(0, m.index).split(/[,.?!]/).pop(); const b = BELUM.exec(depan) || BUKAN_ADA.exec(depan) || (!/^(di|me|ng|ny)/.test(m[0]) && NAMA_BENDA.exec(depan)); if (!b || (tetap && tetap.test(b[0]))) return m; if (!m[0]) g.lastIndex++; } return null;
 }
 /** nama orang terakhir yang disebut sebelum kata kerjanya = pelakunya; kata kerja pasif (di-) tidak punya pelaku yang pasti */
-const NAMA = [[/\bbapak\b/g, 'bapak'], [/\bibu\b/g, 'ibu'], [/\bkarin\b/g, 'karin'], [/\badik\b/g, 'adik'], [/\bnenek\b/g, 'nenek'], [/\bkakek\b/g, 'kakek'], [/\bbu rt\b/g, 'burt'], [/\bbu guru\b/g, 'buguru'], [/\bbu warung\b/g, 'warung'], [/\bkurir\b/g, 'kurir'], [/\bkucing\b/g, 'kucing'], [/\baku\b/g, 'aku']];
+const NAMA = [[/\bbapak\b/g, 'bapak'], [/\bibu\b/g, 'ibu'], [/\bkarin\b/g, 'karin'], [/\badik\b/g, 'adik'], [/\bnenek\b/g, 'nenek'], [/\bkakek\b/g, 'kakek'], [/\bbu rt\b/g, 'burt'], [/\bbu guru\b/g, 'buguru'], [/\bbu warung\b/g, 'warung'], [/\bkurir(nya)?\b/g, 'kurir'], [/\bkucing\b/g, 'kucing'], [/\baku\b/g, 'aku']];
 /** "aku" pelakunya hanya di awal klausa ("tapi aku"), bukan di "lihat aku, langsung teriak" */
 const AWAL_KLAUSA = /(^|,|\b(tapi|padahal|soalnya|makanya|terus|jadi|nah|eh|cuma|kalau|waktu|pas|sampai|akhirnya|untung|sekarang|dan|karena|begitu|lagian|malah|besoknya|malamnya|paginya))\s*$/;
 function pelaku(teks, m) {
@@ -56,8 +56,8 @@ const dewasa = (a) => (a && !['karin', 'adik', 'kucing', 'ayam', 'teman'].includ
 /** g: gerak yang memperlihatkannya; s: bidikan; e: emosi; b: barang yang wajib ikut; tampil: isian untuk pelakunya. id dipakai penulis di isian "lihat" */
 const P = (id, guna, kata, x) => ({ id, guna, kata, ...x });
 const PERBUATAN = [
-  P('minum', 'minum dari cangkir kopi, gelas, sirup, atau botol', /\b((?<!\b(?:dikasih|kasih|ngasih|minta|air|disuruh|nawarin|ditawarin) )minum|nyeruput|menyeruput|seruput|ngopi|meneguk)\b/, { g: ['minum'], s: ['meja_makan'], barang: { kopi: /\b(kopi|ngopi)/, sirup: /\bsirup/, gelas: /\b(teh|susu|air putih|gelas)/, botol: /\bbotol/ } }),
-  P('makan', 'makan sesuatu yang dipegang (permen, es krim, gorengan, kerupuk, telur, kue)', /\b(makan|dimakan|ngunyah|mengunyah|kunyah|nyomot|ngemil|jajan|gigit|menggigit|jilat|menjilat|ngemut|suap|nyuap|disuapin|sarapan)\b(?! (malam|siang|pagi|sore)\w*)/, { g: ['makan', 'suap'], s: ['meja_makan', 'buka_kulkas'] }),
+  P('minum', 'minum dari cangkir kopi, gelas, sirup, atau botol', /\b((?<!\b(?:dikasih|kasih|ngasih|minta|air|disuruh|nawarin|ditawarin) )minum|diminum|nyeruput|menyeruput|seruput|ngopi|meneguk)\b/, { g: ['minum'], s: ['meja_makan'], barang: { kopi: /\b(kopi|ngopi)/, sirup: /\bsirup/, gelas: /\b(teh|susu|air putih|gelas)/, botol: /\bbotol/ } }),
+  P('makan', 'makan sesuatu yang dipegang (permen, es krim, gorengan, kerupuk, telur, kue)', /\b(makan|dimakan|ngunyah|mengunyah|kunyah|nyomot|ngemil|jajan|gigit|menggigit|jilat|menjilat|ngemut|digigit|suap|nyuap|disuapin|sarapan)\b(?! (malam|siang|pagi|sore)\w*)/, { g: ['makan', 'suap'], s: ['meja_makan', 'buka_kulkas'] }),
   P('masak', 'orang dewasa memasak di kompor', /\b(masak|memasak|dimasak|goreng|menggoreng|numis|ngaduk|mengaduk)\b/, { s: ['masak'], bidikan: 'masak', tempat: ['dapur'], dewasa: 1 }),
   P('cuci_piring', 'mencuci piring di dapur', /\b(cuci|nyuci|mencuci|dicuci)\b (\w+ )?piring/, { s: ['cuci_piring'], bidikan: 'cuci_piring', tempat: ['dapur'] }),
   P('jemur', 'menjemur baju di halaman', /\b(jemur|menjemur|ngejemur|jemurin|dijemur)\b/, { s: ['jemur'], bidikan: 'jemur', tempat: ['halaman'] }),
@@ -83,8 +83,8 @@ const PERBUATAN = [
   P('duduk', 'duduk di sofa, kursi teras, ranjang, meja makan, atau lesehan di tikar', /\b(duduk|nongkrong|lesehan)\b(?! perkara)/, { s: ['duduk', 'meja_makan', 'tikar', 'nonton_tv', 'naik_motor', 'murid', 'jatuh'], g: ['bersila', 'jongkok'], bidikan: 'duduk' }),
   P('jongkok', 'jongkok', /\b(jongkok|berjongkok)\b/, { g: ['jongkok'], utuh: 1 }),
   P('tikar', 'arisan atau kumpul lesehan di tikar (dua sampai empat orang, bukan karin)', /\b(arisan|tikar)\b/, { s: ['tikar'], bidikan: 'tikar', tempat: ['ruangtamu', 'teras', 'halaman', 'nenek', 'ronda', 'kamarbapak'], ramai: 1 }),
-  P('intip', 'mengintip', /\b(ngintip|mengintip|intip|ngumpet|sembunyi|bersembunyi)\b/, { g: ['intip', 'jongkok'], s: ['buka_kulkas'] }),
-  P('tulis', 'menulis atau menggambar di kertas', /\b(nulis|menulis|ditulis|mencatat|nyatat|dicatat|menggambar|ngegambar)\b/, { g: ['tulis'], b: ['kertas', 'buku', 'buku_buka', 'buku_pr'] }),
+  P('intip', 'mengintip', /\b(ngintip|mengintip|intip|ngumpet(nya)?|sembunyi(nya)?|bersembunyi)\b/, { g: ['intip', 'jongkok'], s: ['buka_kulkas'] }),
+  P('tulis', 'menulis atau menggambar di kertas', /\b(nulis|menulis|ditulis|mencatat|nyatat|nyatet|dicatat|dicatet|menggambar|ngegambar|nyoret|nyoret-nyoret|mencoret|dicoret|tanda tangan)\b/, { g: ['tulis'], b: ['kertas', 'buku', 'buku_buka', 'buku_pr'] }),
   P('baca', 'membaca', /\b(baca|membaca|dibaca|bacain|dibacain|membacakan)\b/, { g: ['baca'], b: ['kertas', 'buku', 'buku_buka', 'koran', 'struk', 'rapor'] }),
   P('taruh', 'menaruh barang di atas bangku, atau menaruh si pencerita', /\b(naruh|menaruh|ditaruh|taruh)\b/, { s: ['taruh', 'tanam', 'umpet'], bidikan: 'taruh', perluBarang: 1 }),
   P('ambil', 'mengambil barang dari atas bangku, atau mengambil si pencerita', /\b(ambil|diambil|ngambil|nyomot|dicomot|nyolong|dicolong)\b(?! (kesimpulan|untung|pusing))/, { s: ['ambil_barang', 'buka_kulkas', 'panggul_tangga'], g: ['ambil'], bidikan: 'ambil_barang', perluBarang: 1 }),
@@ -101,7 +101,9 @@ const PERBUATAN = [
   P('tepuk', 'bertepuk tangan', /\b(tepuk tangan|bertepuk tangan|tepok tangan)\b/, { g: ['tepuk'] }),
   P('garuk', 'menggaruk kepala', /\b(garuk|garuk-garuk|menggaruk|ngegaruk)\b/, { g: ['garuk'] }),
   P('ketuk', 'mengetuk pintu', /\b(ngetuk|ngetok|mengetuk|ketuk|ketok|ngetok-ngetok)\b/, { g: ['ketuk'] }),
-  P('lambai', 'melambai', /\b(dadah|melambai|lambai|dadah-dadah)\b/, { g: ['lambai'] }),
+  P('tutup_mulut', 'menutup mulutnya dengan tangan', /\b(tutup mulut(nya)?|nutup mulut|nutupin mulut|menutup mulut)\b/, { g: ['tutup_mulut'], lunak: 1 /* sering kiasan: langsung diam */ }),
+  P('mikir', 'berpikir, tangan di dagu', /\b(mikir|mikirin|berpikir|merenung|menebak|nebak)\b/, { g: ['mikir'], lunak: 1 }),
+  P('lambai', 'melambai', /\b(dadah|melambai|melambaikan|lambai|dilambaiin|dilambai|dadah-dadah)\b/, { g: ['lambai'] }),
   P('bisik', 'berbisik', /\b(bisik|bisik-bisik|berbisik|ngebisik\w*|dibisikin)\b/, { g: ['bisik'], s: ['bisik'], bidikan: 'bisik', dua: 1 }),
   P('nonton', 'menonton TV dari sofa', /\b(nonton|menonton)\b/, { s: ['nonton_tv', 'layar_tv'], bidikan: 'nonton_tv', tempat: ['ruangtamu'], hanyaDi: ['ruangtamu'] }),
   P('buka_kulkas', 'membuka kulkas, dilihat dari dalam kulkas', /\b(buka|membuka|dibuka|bukain) kulkas\b/, { s: ['buka_kulkas'], bidikan: 'buka_kulkas', tempat: ['dapur'] }),
@@ -115,8 +117,8 @@ const PERBUATAN = [
   P('tolak', 'menolak, dua telapak tangan ke depan', /\b(nolak|menolak|ditolak|ogah|protes)\b/, { g: ['jauhkan', 'geleng'] }),
   P('peluk', 'memeluk barang di dada', /\b(meluk|memeluk|dipeluk|dekap|didekap|peluk)\b/, { g: ['dekap'], perluBarang: 1 }),
   P('datang', 'berjalan masuk ke tempat ini', /\b(datang|muncul|nongol|pulang|masuk|mampir)\b(?! (angin|akal|kantong|dompet|lemari|kulkas|perut))/, { g: ['jalan'], s: ['masuk', 'lewat'], bidikan: 'masuk', lunak: 1 }),
-  P('pergi', 'berjalan menyeberang atau pergi', /\b(pergi|keluar|berangkat|nyamperin|menghampiri|mondar-mandir|jalan kaki|keliling|muter-muter)\b/, { g: ['jalan'], s: ['lewat', 'masuk'], bidikan: 'lewat', lunak: 1 }),
-  P('bawa', 'memegang atau membawa barang', /\b(bawa|membawa|dibawa|nenteng|menenteng|megang|pegang|memegang|dipegang|megangin|angkat|diangkat|ngangkat|mengangkat|gendong|digendong)\b/, { g: ['pegang', 'bawa'], perluBarang: 1, lunak: 1 }),
+  P('pergi', 'berjalan menyeberang atau pergi', /\b(pergi|lewat|keluar|berangkat|nyamperin|menghampiri|mondar-mandir|jalan kaki|keliling|muter-muter)\b/, { g: ['jalan'], s: ['lewat', 'masuk'], bidikan: 'lewat', lunak: 1 }),
+  P('bawa', 'memegang atau membawa barang', /\b(bawa|nganter|mengantar|nganterin|membawa|dibawa|nenteng|menenteng|megang|pegang|memegang|dipegang|megangin|angkat|diangkat|ngangkat|mengangkat|gendong|digendong)\b/, { g: ['pegang', 'bawa'], perluBarang: 1, lunak: 1 }),
   P('bangun', 'terbangun atau menguap di ranjang', /\b(bangun|terbangun|kebangun|dibangunin|melek)\b/, { s: ['rebah'], bidikan: 'rebah', tempat: ['kamar', 'kamarbapak'], lunak: 1 })
 ];
 /* lunak = dipakai memilih gambar, tetapi tidak menuduh: katanya terlalu sering dipakai kiasan ("datang akalnya", "bawa sial") */
@@ -148,9 +150,11 @@ const waktuKata = (teks) => { const t = kecil(teks).replace(/^(terus|habis itu|n
 const tanpaUcapan = (t) => String(t || '').replace(/^((?:\S+,? )?(?:[Kk]ata(?:nya)?(?: \S+){0,2}|[Tt]ulisannya|(?:\S+ ){1,2}bilang)[,:]) .*$/, '$1');
 /** "Bapak angkat aku", "aku ditaruh di lantai": yang dikenai perbuatannya si pencerita sendiri */
 const kenaAku = (teks, m) => { const t = kecil(teks), sesudah = t.slice(m.index + m[0].length); return /^( \w+)? aku\b/.test(sesudah) || (/^di/.test(m[0]) && /\baku( \w+)?\s*$/.test(t.slice(0, m.index).split(/[,.?!]/).pop())); };
+/** "membawaku" = membawa aku */
+const uraiAku = (t) => String(t).replace(/\b((?:meng|nge|ng|ny|mem|men|me)[a-z]{2,})ku\b/gi, '$1 aku');
 /** kejadian yang disebut satu kalimat pencerita: [{ jenis:'keadaan'|'perbuatan', id, kata, siapa, aku }] */
 function sebut(k0) {
-  if (!k0 || k0.siapa) return []; const k = { ...k0, teks: tanpaUcapan(k0.teks) }, L = []; for (const [id, K] of Object.entries(KEADAAN)) { if (K.hanyaDi && !K.hanyaDi.includes(k.tempat)) continue; const m = terjadi(k.teks, K.kata, K.tetap); if (m && !(K.henti && K.henti.test(kecil(k.teks)))) L.push({ jenis: 'keadaan', id, kata: m[0].trim() }); }
+  if (!k0 || k0.siapa) return []; const k = { ...k0, teks: uraiAku(tanpaUcapan(k0.teks)) }, L = []; for (const [id, K] of Object.entries(KEADAAN)) { if (K.hanyaDi && !K.hanyaDi.includes(k.tempat)) continue; const m = terjadi(k.teks, K.kata, K.tetap); if (m && !(K.henti && K.henti.test(kecil(k.teks)))) L.push({ jenis: 'keadaan', id, kata: m[0].trim() }); }
   if (L.some((x) => x.id === 'petir') || L.some((x) => x.id === 'hujan')) for (const id of ['mendung', 'gerimis']) { const i = L.findIndex((x) => x.id === id); if (i >= 0) L.splice(i, 1); }
   if (L.some((x) => ['petir', 'mendung', 'hujan'].includes(x.id)) && !/lampu|listrik/.test(kecil(k.teks))) { const i = L.findIndex((x) => x.id === 'matilampu'); if (i >= 0) L.splice(i, 1); } /* langit gelap gulita bukan mati lampu */
   if (L.some((x) => x.id === 'petir')) { const i = L.findIndex((x) => x.id === 'hujan'); if (i >= 0) L.splice(i, 1); }
@@ -188,6 +192,8 @@ const takBisa = (k) => { if (!k || k.siapa) return ''; const m = terjadi(k.teks,
 // ------------------------------------------------------------------ isian "lihat" dari penulis: "karin tabur garam", "ibu bapak beri uang", "aku", "hujan"
 function bacaLihat(s) {
   const W = kecil(s).replace(/\bbu rt\b/g, 'burt').replace(/\bbu guru\b/g, 'buguru').replace(/\bbu warung\b/g, 'warung').replace(/[^a-z0-9_]+/g, ' ').trim().split(' ').filter(Boolean), siapa = [], barang = []; let buat = '', kejadian = '', aku = false;
+  const buatan = (w) => (PER[w] || B.GERAK.includes(w) || B.BARANG.includes(w) ? '' : (PERBUATAN.find((p) => { const m = p.kata.exec(w); return m && m[0] === w; }) || {}).id); /* "menyapu", "menunjuk": kata biasa ikut dimengerti */
+  if (!W.some((w) => PER[w] && !B.BARANG.includes(w))) for (const w of W) { const id = buatan(w); if (id) { buat = id; break; } }
   for (const w of W) { if (['aku', 'pencerita'].includes(w)) aku = true; else if (B.TOKOH[w]) { if (!siapa.includes(w)) siapa.push(w); } else if (!buat && PER[w]) buat = w; else if (!kejadian && KEADAAN[w]) kejadian = w; else if (!buat && B.GERAK.includes(w)) buat = w; else if (B.BARANG.includes(w) && !barang.includes(w)) barang.push(w); else if (w === 'cangkir') barang.push('kopi'); }
   return { siapa, buat, kejadian, barang: barang[0] || '', aku, kosong: !siapa.length && !buat && !kejadian && !barang.length && !aku };
 }
@@ -245,4 +251,4 @@ const tampilPerbuatan = (p, k, o, barang, aku) => calonPerbuatan(p, k, o, barang
 /** yang wajib kelihatan di gambar kalimat k, dalam kata biasa; dibaca sutradara AI. Isinya sama dengan yang nanti ditagih periksaKejadian() */
 const wajib = (k) => { if (!k || k.siapa) return ''; const L = sebut(k).filter((x) => !x.lunak).map((x) => (x.jenis === 'keadaan' ? KEADAAN[x.id].guna : `${x.siapa === 'aku' ? 'pencerita' : x.siapa || 'pelakunya'} ${PER[x.id].guna}${x.aku ? ' (yang dikenai si pencerita)' : ''}`)); perasaan(k).forEach((x) => L.push(`wajah ${x.siapa === 'aku' ? 'pencerita' : x.siapa || 'orangnya'} ${T.RASA[x.id].pilih}`)); if (T.RAMAI.test(kecil(tanpaUcapan(k.teks)))) L.push('minimal tiga orang'); return [...new Set(L)].join('; '); };
 const daftar = (tempat) => { const ada = (p) => !p.tempat || !tempat || p.tempat.some((t) => tempat.includes(t)); return `KEADAAN: ${Object.entries(KEADAAN).filter(([, K]) => !tempat || !K.bisa || tempat.some((t) => K.bisa(t))).map(([id, K]) => `${id} (${K.guna})`).join('; ')}.\nPERBUATAN: ${PERBUATAN.filter(ada).map((p) => `${p.id} (${p.guna}${p.tempat && p.tempat.length < 4 ? '; hanya di ' + p.tempat.join(', ') : ''})`).join('; ')}; ${['kaget', 'pegang_kepala', 'pinggang', 'lipat', 'mikir', 'angkat_bahu', 'suruh', 'tutup_mulut', 'pegang', 'bawa', 'angkat_kaki'].join(', ')}.`; };
-module.exports = { calonPerbuatan, calonKeadaan, WAJAH, perasaan, tanpaUcapan, rasakan, KEADAAN, PERBUATAN, PER, TAK_BISA, terjadi, pelaku, alur, waktuKata, sebut, lakukan, periksaKejadian, takBisa, bacaLihat, bidikanLihat, tampilKeadaan, tampilPerbuatan, daftar, wajib, HUJAN, LUAR, cuacaTampak };
+module.exports = { calonPerbuatan, calonKeadaan, WAJAH, perasaan, tanpaUcapan, rasakan, KEADAAN, PERBUATAN, PER, TAK_BISA, terjadi, pelaku, alur, waktuKata, sebut, lakukan, periksaKejadian, takBisa, bacaLihat, bidikanLihat, tampilKeadaan, tampilPerbuatan, daftar, wajib, uraiAku, HUJAN, LUAR, cuacaTampak };

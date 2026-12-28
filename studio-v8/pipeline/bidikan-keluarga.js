@@ -277,7 +277,7 @@ const KEADAAN = { berantakan: () => true, mati_lampu: (t) => TEMPAT[t].dalam && 
 const ADA_LAMPU = ['dapur', 'ruangtamu', 'kamar', 'kamarbapak', 'kamarmandi', 'kelas'];
 const tambahKeadaan = (s, k) => { s.keadaan = [...(s.keadaan || []), k]; };
 /** bidikan yang boleh dipakai di tempat ini dengan pencerita ini */
-function bolehDi(tempat, pencerita) { return Object.values(BIDIKAN).filter((B) => (!B.tempat || B.tempat.includes(tempat)) && !(B.bukanTempat || []).includes(tempat) && !(B.bukanPencerita || []).includes(pencerita) && (!B.benda || rumahPencerita(pencerita).includes(tempat)) && !(B.barang && !TEMPAT[tempat].sorot)).map((B) => B.id); }
+function bolehDi(tempat, pencerita) { return Object.values(BIDIKAN).filter((B) => (!B.tempat || B.tempat.includes(tempat)) && !(B.bukanTempat || []).includes(tempat) && !(B.bukanPencerita || []).some((x) => x === pencerita || x === `${pencerita} ${tempat}`) && (!B.benda || rumahPencerita(pencerita).includes(tempat)) && !(B.barang && !TEMPAT[tempat].sorot)).map((B) => B.id); }
 function periksaPeran(q, B, T) {
   const d = peran(q), sah = (o) => { if (!TOKOH[o.siapa]) throw new Error(`tokoh "${o.siapa}" tidak dikenal`); if (o.gerak && !GERAK.includes(o.gerak) && !['jemur', 'lari', 'jalan'].includes(o.gerak)) throw new Error(`gerak "${o.gerak}" tidak dikenal`); for (const e of ['emosi', 'emosi2']) if (o[e] && !EMOSI.includes(o[e])) throw new Error(`emosi "${o[e]}" tidak dikenal`); };
   d.forEach(sah); void T; const nama = d.map((o) => o.siapa); if (new Set(nama).size < nama.length) throw new Error(`tokoh yang sama dua kali dalam bidikan "${B.id}"`);

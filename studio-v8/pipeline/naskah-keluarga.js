@@ -173,7 +173,7 @@ ${B.daftarUntukPenulis(kr.tempat, kr.pencerita)}
 
 ISIAN tiap potongan: {"bidikan":"","kata":"","a":{"siapa":"","gerak":"","emosi":"","emosi2":"","saat":"","barang":""},"b":{...},"c":{...},"d":{...},"barang":"","barang2":"","jumlah":1,"cuaca":"","keadaan":"","gosong":false,"emosi":"","emosi2":"","saat":"","bunyi":"","jam":"23:00"}
 - a, b, c, d: orang di gambar (hanya sebanyak yang diminta bidikannya). Isian yang tidak perlu DIHAPUS saja, jangan ditulis kosong.
-- gerak: ${B.GERAK.join(', ')}. "pegang" perlu "barang": ${B.PEGANG.join(', ')}. "bawa" perlu "barang": ${B.BAWA.join(', ')}. "minum" boleh "barang": ${Object.keys(B.MINUM).join(', ')}. "makan" boleh "barang": ${B.SANTAP.join(', ')}.
+- gerak: ${B.GERAK.join(', ')}. "pegang" perlu "barang": ${B.PEGANG.join(', ')}. ${B.G_PAMER.map((x) => `"${x}"`).join(', ')} (memperlihatkan barangnya) perlu "barang" yang sama. "bawa" perlu "barang": ${B.BAWA.join(', ')}. "minum" boleh "barang": ${Object.keys(B.MINUM).join(', ')}. "makan" boleh "barang": ${B.SANTAP.join(', ')}.
 - emosi: ${B.EMOSI.join(', ')}. emosi2 = wajah yang berubah pada kata "saat" (satu kata dari kalimat itu).
 - emosi/emosi2/saat di luar orang = wajah pencerita. barang (untuk bidikan barang dan barang_dan; "barang2" = benda lain di sampingnya, "jumlah" = berapa banyak): ${B.BARANG.filter((b) => !B.TIDAK_DISOROT.includes(b)).join(', ')}.
 - cuaca: ${Object.keys(B.CUACA).join(', ')} (di luar rumah atau di bidikan jendela). keadaan: ${Object.keys(B.KEADAAN).join(', ')}. Yang sudah mulai di cerita berlanjut sendiri, tidak perlu diulang.
