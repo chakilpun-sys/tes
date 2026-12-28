@@ -281,6 +281,20 @@ Contoh yang bisa ditiru: `contoh/film-khusus-contoh.json` (karangan netral untuk
 - Periksa: `node alat/periksa-perabot.js contoh/film-khusus-x.json` mencetak aturan naskah, perkiraan lama kedua versi, dan jumlah rekaman suaranya sebelum memeriksa gambar.
 - Tokoh atau benda baru yang boleh bicara: tambah satu baris di `penutur.js` (suara, watak, label). Suara tidak boleh sama dengan yang lain; `node uji-worker/suara-banyak.js` memeriksanya.
 
+## Rumah, pasar, telepon, sekolah (28 Des, `barang-stok2.js`, `barang-parkir.js`, `barang-ponsel.js`, `barang-kelas.js`, `keadaan-stok2.js`)
+Semuanya mati bila tidak ditulis. Uraian tiap pilihan ada di kepala berkasnya; di sini hanya yang sering dipakai.
+- `tetapan.<pencerita>` = pilihan tetap benda itu sepanjang cerita (contoh `{ "sapu": { "debu": 1 }, "hp": { "casing": "#92BFDF" } }`); yang ditulis di lakon menang. `tetapan.naik` = kaki perabot lebih tinggi supaya kolongnya bisa disapu, `tetapan.jemuranKosong` = tempat kosong di tali jemuran.
+- Benda bermuka yang dibawa orang: orangnya memegang barang polosnya, bendanya ditulis `{ "siapa": "tas", "ikut": "nenek", "di": [x, z] }` (WAJIB ada `di`). Pasangannya: sapu `sapu_muka`, hp `ponsel_muka`, tas `tas_muka`, toples `toples_nastar`, garam `bungkus_garam`.
+- Pencerita `jam`: `putarJam: [[j, m], [j, m], mulai, selesai]`, tangan yang memutarnya `gerak: "putar_jarum"`. Pencerita `kipas`: `tengok`, `ayun`, `cobaAngguk`, `tombolGeleng`. Pencerita `tas`: `buka` dan `buku` 0..1 (boleh `[dari, ke, mulai, selesai]`).
+- Gerak rumah: `menyapu`, `sapu_kolong`, `tumpu_sapu`, `bawa_sapu`, `buka_dompet`, `jemur_kain`, `cuci_piring`, `ketok_palu`, `lap_barang`, `kibas_tangan`. `sapu_kolong` genggamannya sudah bersih untuk Ibu, Bapak, Adik; untuk Karin, Nenek, Kakek jarinya masih masuk gagang 7-11 mm, jadi betulkan dulu sebelum dipakai. Parkir: `aba_aba`, `tepuk_saku`, `beri_uang`, `setir_rapi`, `setir_makan`. Telepon: `telepon_muka`, `lihat_ponsel`, `sodor_ponsel`, `telepon_omel`, `omel`, `tegap`.
+- `raih` menerima `jari: "buka"` = telapak terbuka yang diam di atas barang (menepuk tas, menahan tutup).
+- Bergandengan: orang pertama `gerak: "digandeng"` (`tangan`, `temu: [x, y, z]` ruang tokoh, `arahTangan`), LALU pasangannya `gerak: "gandeng"` (`kepada`, `tangan`). Urutan di `lakon` harus begitu karena yang kedua membaca tangan yang pertama. Jarak berdampingan ±0.62 m (dewasa-anak); lebih dari ±0.68 tangannya tidak sampai. Boleh sambil `jalan` dengan `dari`/`ke` yang sejajar, dan tangan satunya boleh membawa barang (`kiri`).
+- Mengintip dari jendela kelas: `keadaan: ["jendela_luas"]`, orangnya di luar `di: [-2.93, z]`, `hadap: 90`, `gerak: "ngintip"`, `muncul: [[detik, 0..1], ...]`. z tengah daun jendela: 1.125, 1.675, -0.225, -0.775. `y` 0.2 supaya mulutnya kelihatan. Pemeriksa perabot akan menyebut kepalanya menembus dinding kiri: lubang jendelanya tidak dihitung, jadi periksa lewat gambar.
+- Murid: bangku x -1.05 / 0.05 / 1.15, z 0.57 / 1.67, `hadap: 180`, `tinggi: 0.33`; meja di z - 0.42 setinggi 0.518. Teman sekelas `baju` `"sekolah"`, `"2"`, `"3"`, `"4"` dengan `no` berbeda. Yang menulis diberi `kertas_meja`.
+- `papan_bintang` di dinding kiri papan tulis: `di: [-1.93, -1.96], y: 1.62, melayang: true`.
+- Keadaan `sore` (`kuat` 0..1): matahari rendah, langit jingga; di dalam rumah dari jendelanya.
+- `pergelangan.js`: tangan kosong yang masih tergantung di sisi badan lalu mulai terangkat diluruskan mengikuti lengan bawahnya, supaya jarinya tidak masuk lengan baju sendiri. Berlaku untuk semua film, hanya pada bingkai awal gerak.
+
 ## Uji
 `MODUL3D=/tmp/modul3d node mesin3d/film/uji-film.js lembar.jpg` menggambar semuanya sekali (±2,5 menit) dan gagal bila ada galat, gambar kosong, atau posisi rusak. Jalankan setiap kali mesin film diubah.
 
