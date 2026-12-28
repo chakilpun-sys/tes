@@ -473,7 +473,7 @@ async function ulangFilm(env, v, asal) {
 async function ulangTulisan(env, v, asal) {
   const j = v.revisi && (await kvGet(env, 'job:' + v.revisi)); if (j && await jobHidup(env, j)) throw new Error('Versi baru video ini sedang dibuat. Tunggu selesai dulu.');
   const t = await bacaTulisan(env, v.tulisan); if (!t) throw new Error('Naskahnya sudah tidak tersimpan, jadi tidak bisa dibuat ulang.'); if (t.status === 'dibuat') throw new Error('Videonya sedang dibuat dari naskah ini. Tunggu selesai dulu.');
-  const job = await jalankanTulisan(env, t, 'buat', asal, { ganti: v.id }); v.revisi = job; await kvPut(env, 'video:' + v.id, v); return { v, job };
+  const job = await jalankanTulisan(env, t, 'buat', asal, { ganti: v.id, tanggal: Object.fromEntries(KUNCI_TANGGAL.filter((k) => v[k]).map((k) => [k, v[k]])) /* tanggal di videonya yang berlaku, bukan yang di naskah */ }); v.revisi = job; await kvPut(env, 'video:' + v.id, v); return { v, job };
 }
 /** pengganti sudah jadi: video lama yang belum tayang dihapus */
 async function gantiVideoLama(env, id, baru) {
@@ -1039,7 +1039,7 @@ async function jalankanTulisan(env, t, tahap, asal = 'studio', lain = {}) {
   else if ((await kvGet(env, 'tulisan', [])).filter((x) => x.id !== t.id && MENUNGGU_MESIN.includes(x.status) && Date.now() - x.diubah < 20 * 60e3).length >= 2) throw galat('Mesin masih mengerjakan dua tulisan. Tunggu sebentar (±3 menit), lalu coba lagi.');
   const s = await setelan(env), job = 'j' + Date.now().toString(36), khas = t.profil === 'satir' && t.sumber === 'keseharian', lama = t.status, teksSaja = tahap !== 'buat', manual = t.asal === 'naskah' ? 'naskah' : 'ide';
   const setel = { profil: t.profil, tulisan: t.id, tahapTulisan: tahap, ...(khas ? { sumber: 'keseharian' } : {}), ...(teksSaja && t.profil !== 'satir' ? { ideDipakai: await kvGet(env, 'ideDipakai:' + t.profil, []) } : {}), ...(t.profil !== 'satir' || khas ? { jadwal: await jadwalTayang(env, wadahNama(t.profil)) } : {}), suara: s.suara, tempo: s.tempo, suasana: s.suasana, targetKata: s.targetKata, volBgm: s.volBgm, bgm: s.bgm, channel: s.channel, channelPendek: s.channelPendek };
-  const j = { job, topik: { judul: judulTulisan(t).slice(0, 300), ...(khas ? { keseharian: true } : {}) }, asal, profil: t.profil, tulisan: t.id, manual, ...(teksSaja ? { teksSaja: true } : {}), ...(lain.ganti ? { ganti: lain.ganti } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() };
+  const j = { job, topik: { judul: judulTulisan(t).slice(0, 300), ...(khas ? { keseharian: true } : {}) }, asal, profil: t.profil, tulisan: t.id, manual, ...(teksSaja ? { teksSaja: true } : lain.tanggal || t.tanggal ? { tanggal: lain.tanggal || { tayangTanggal: t.tanggal } } : {}), ...(lain.ganti ? { ganti: lain.ganti } : {}), tahap: 'antri', persen: 1, pesan: 'Menunggu mesin GitHub menyala (±1 menit)', mulai: Date.now(), diubah: Date.now() };
   await kvPut(env, 'job:' + job, j, 7 * 86400); if (!teksSaja) { const jobs = await kvGet(env, 'jobs', []); jobs.unshift(job); await kvPut(env, 'jobs', jobs.slice(0, 25)); } // yang teks saja tidak masuk daftar produksi: tidak menghabiskan tempat video
   Object.assign(t, { status: { tulis: 'ditulis', nilai: 'dinilai', buat: 'dibuat' }[tahap], job }); delete t.pesan; await simpanTulisan(env, t);
   try { await picuWorkflow(env, 'studio-v8-produksi.yml', { job_id: job, topik: JSON.stringify({ judul: '' }), setelan: JSON.stringify(setel), ...(teksSaja ? { mode: 'naskah' } : {}) }); }
@@ -1142,7 +1142,7 @@ async function terimaLapor(env, d) {
   const j = (await kvGet(env, 'job:' + d.job)) || { job: d.job, mulai: Date.now() };
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
   if (d.tahap === 'selesai' && d.video) {
-    if (j.tulisan) d.video.tulisan = j.tulisan; if (j.manual) d.video.manual = j.manual; /* ide atau naskah pemilik: ditandai dari catatan job di sini, bukan dari laporan mesin */
+    if (j.tulisan) d.video.tulisan = j.tulisan; if (j.manual) d.video.manual = j.manual; for (const [k, x] of Object.entries(j.tanggal || {})) if (!d.video[k]) d.video[k] = x; /* ide atau naskah pemilik: ditandai dari catatan job di sini, bukan dari laporan mesin */
     if (d.video.tayangIkut) await bacaGeser(env); const tb = j.manual ? KATA_MANUAL : alasanTanggal(d.video);
     j.video = d.video.id; const th = (d.video.aset || {}).tokenHabis; if (th && th !== (await kvGet(env, 'gudangHabis'))) await kvPut(env, 'gudangHabis', th);
     const ada = await kvGet(env, 'video:' + d.video.id); // laporan yang sama dikirim ulang karena balasannya hilang: tombol yang sudah ditekan tidak dibatalkan
