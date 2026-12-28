@@ -5,6 +5,7 @@
  *   ukur(kalimat, ide)    -> angka-angkanya: tautan tiap kalimat ke yang sebelumnya, yang terputus, benda yang kembali, unsur yang hilang
  *   periksa(kalimat, ide) -> [masalah] kalimat perintah perbaikan; kosong = lolos
  *   nilai(kalimat, ide)   -> 0-10 (untuk tabel dan memilih versi; bukan pengganti juri)
+ *   sambungan(kalimat)    -> [masalah] kalimat yang berdiri sendiri dan kata pembuka yang diulang-ulang
  *   periksaKerangka(kr, ide) -> { masalah[], berat } kerangka yang cacatnya sudah kelihatan sebelum kalimatnya ditulis
  *   rusak(kalimat, cara, giliran) -> { kalimat, sisipan[] } karangan bagus yang sengaja dirusak, bahan juri: sisip | tukar | bocor | hilang | datar
  * Kode hanya melihat kata: "jadi" dan "karena" yang asal tempel lolos di sini, dan itu bagian juri (juri-satir.js).
@@ -60,8 +61,18 @@ function daftar(kalimat, ide) {
 }
 const periksa = (kalimat, ide) => daftar(kalimat, ide).o.map((x) => x.m), nilai = (kalimat, ide) => +Math.max(0, 10 - daftar(kalimat, ide).o.reduce((a, x) => a + x.berat, 0)).toFixed(1);
 
+// ---------------------------------------------------------------- kata sambung
+/** Batas dari 16 karangan tangan: paling banyak satu kalimat tanpa kata sambung (di depan atau di tengahnya); kata pembuka yang sama paling banyak dua kali dan tidak pernah berturut-turut. */
+const TENGAH = /(?<![a-z])(tapi|padahal|jadi|jadinya|karena|soalnya|biar|supaya|terus|sampai|malah|ternyata|eh|kok|makanya|akhirnya|pas|sambil|kalau|daripada|gara-gara|tahu-tahu|tiba-tiba|keburu|begitu|habis|baru)(?![a-z])/;
+function sambungan(kalimat) {
+  const S = require('./mutu-satir').SAMBUNG, T = kalimat.map((k) => kecil(k.teks).trim()), n = T.length, buka = T.map((t, i) => (i && i < n - 1 ? (S.exec(t) || [''])[0] : '')), lepas = T.map((t, i) => (i && i < n - 1 && !buka[i] && !TENGAH.test(t) ? i : -1)).filter((i) => i >= 0), o = [];
+  if (lepas.length > 1) lepas.forEach((i) => o.push(`kalimat ${i + 1} ("${potong(kalimat[i].teks)}") berdiri sendiri: sambungkan ke kalimat sebelumnya dengan kata yang cocok (jadi, tapi, soalnya, biar, eh, padahal, ternyata, pas, baru)`));
+  for (const w of new Set(buka.filter(Boolean))) { const j = buka.map((x, i) => (x === w ? i : -1)).filter((i) => i >= 0), dekat = j.find((i) => j.includes(i - 1)); if (dekat || j.length > 2) o.push(`kalimat ${(dekat || j[2]) + 1} diawali "${w}" lagi (${j.length} kalimat): pakai kata sambung lain yang cocok`); }
+  return o;
+}
+
 // ---------------------------------------------------------------- kerangka
-/** kr = { langkah:[{ no, tempat, waktu, kejadian, karena, sebab, benda[], repot }], puncak, akhir }. karena = nomor langkah penyebabnya */
+/** kr = { langkah:[{ no, tempat, waktu, kejadian, karena, sebab, benda[], repot }], puncak, dugaan?, akhir }. karena = nomor langkah penyebabnya, dugaan = yang disangka penonton tepat sebelum puncak */
 function periksaKerangka(kr, ide = {}) {
   const L = Array.isArray(kr && kr.langkah) ? kr.langkah : [], m = [], n = L.length; let berat = 0; const add = (b, x) => { berat += b; m.push(x); }; if (n < 6) return { masalah: ['kerangkanya belum lengkap'], berat: 99 }; const p = Math.min(n, Math.max(1, Number(kr.puncak) || n)) - 1;
   if (n < 8 || n > 10) add(1, `${n} langkah, sasarannya 8 sampai 10`); if (p < n * 0.6) add(2, `puncaknya terlalu awal (langkah ${p + 1} dari ${n})`); if (n - 1 - p > 2) add(1, 'sesudah puncak paling banyak dua langkah');
@@ -71,6 +82,7 @@ function periksaKerangka(kr, ide = {}) {
   const kal = L.map((l, i) => ({ teks: `${l.kejadian}`, ...(i === p ? { diam: true } : {}) })).concat({ teks: '' }), { u } = daftar(kal, ide);
   u.unsur.filter((x) => x.ada < BATAS.unsur).forEach((x) => add(2, `bagian wajib ini hilang: "${potong(x.teks, 90)}"`)); if (u.puncakIde != null && u.puncakIde < BATAS.puncak) add(4, `puncaknya harus "${potong(ide.puncak, 90)}"`); u.bocor.forEach((i) => add(3, `langkah ${i + 1} sudah membocorkan puncaknya`)); if (u.angkaHilang.length > 1 && u.angkaHilang.length > u.angka / 2) add(1, `angka ini hilang: ${u.angkaHilang.join(', ')}`);
   const semua = L.map((l) => [].concat(l.benda || []).map((b) => kecil(b).trim()).filter(Boolean)), teks = L.map((l) => kecil(l.kejadian)), wajib = kecil(`${ide.inti} ${ide.puncak}`), sekali = [...new Set(semua.flat())].filter((b) => !kata(b).some((w) => w.length > 2 && wajib.includes(bersih(w))) && semua.filter((S) => S.includes(b)).length < 2 && teks.filter((t) => kata(b).some((w) => w.length > 2 && t.includes(bersih(w)))).length < 2); if (sekali.length > BATAS.sekali) add(1, `terlalu banyak benda yang cuma lewat (${sekali.slice(0, 5).join(', ')}): pakai lagi benda yang sudah ada`);
+  const dg = isiUnsur(kr.dugaan); if (dg.length > 1 && ada(dg, isiUnsur(L[p].kejadian)) >= 0.8) add(1, `yang disangka penonton sama dengan puncaknya, jadi tidak ada kejutan: langkah sebelum puncak harus mengarah ke sangkaan lain`);
   return { masalah: m, berat: +berat.toFixed(1), repot: R };
 }
 
@@ -87,4 +99,4 @@ function rusak(kalimat, cara, giliran = 0) {
   if (cara === 'hilang') { K[p].teks = L[g % L.length]; for (let i = p + 1; i < n - 1; i++) K[i].teks = L[(g + i) % L.length]; return { kalimat: K, sisipan: [p + 1] }; }
   return { kalimat: K.map((k, i) => (!i || i === n - 1 ? k : { ...k, teks: `${['Terus', 'Habis itu', 'Pas itu'][i % 3]} ${k.teks.replace(LEPAS, '').replace(LEPAS, '').replace(/^\w/, (c) => c.toLowerCase())}`.replace(/,\s*(padahal|soalnya|biar|jadi|eh|kan|sampai)\b.*$/i, '.') })).filter((_, i) => !i || i >= n - 2 || i % 4 !== 2), sisipan: [] };
 }
-module.exports = { BATAS, CARA, LEWAT, unsur, ukur, periksa, nilai, periksaKerangka, rusak, isi, isiUnsur, serumpun };
+module.exports = { BATAS, CARA, LEWAT, unsur, ukur, periksa, nilai, sambungan, periksaKerangka, rusak, isi, isiUnsur, serumpun };
