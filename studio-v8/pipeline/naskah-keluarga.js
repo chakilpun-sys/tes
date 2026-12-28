@@ -9,7 +9,7 @@
  */
 const fs = require('fs'), path = require('path');
 const B = require('./bidikan-keluarga'), P = require('./periksa-keluarga'), A = require('./rakit-keluarga'), K = require('./ide-keluarga'), J = require('./kejadian-keluarga'), GY = require('./gaya-keluarga'), JD = require('./judul-keluarga'), JR = require('./juri-keluarga'), AL = require('./alur-keluarga'), MR = require('./mirip-keluarga'), { NADA_TOKOH, NADA_PENCERITA } = require('./nada-keluarga');
-const VERSI = 'keluarga-2.1', MAKS_PANGGILAN = 20, BATAS_MENIT = 35, AKAR = path.join(__dirname, '..');
+const VERSI = 'keluarga-2.2', MAKS_PANGGILAN = 20, BATAS_MENIT = 35, AKAR = path.join(__dirname, '..');
 const kt = (s) => String(s || '').trim().split(/\s+/).filter(Boolean), rapi = (s, n = 400) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n), baris = (d) => d.filter(Boolean).join('\n');
 
 // ------------------------------------------------------------------ dunia cerita
@@ -165,12 +165,15 @@ ${nadaUntuk(kr.ucap)}
 Untuk memanjangkan atau memendekkan: sisipkan atau hapus kalimat yang tidak merusak sebab-akibat. Kalimat pengganti harus tetap nyambung dengan kalimat sebelum dan sesudahnya.
 Jawab JSON: {"ganti":[{"no":3,"teks":"","peran":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}],"hapus":[nomor],"sisip":[{"sesudah":7,"teks":"","peran":"","lihat":"","siapa":"","nada":"","tempat":"","waktu":"","jeda":""}]}`;
 }
+/** tambahan untuk sutradara: tiap kalimat membawa apa yang WAJIB kelihatan dan satu gambar yang pasti bisa dibuat */
+function pesanGambar(ide, kr, kal) { let S = []; try { S = A.saran({ kalimat: kal, pencerita: kr.pencerita, ucap: kr.ucap, tokoh: kr.tokoh, musim: ide.musim }); } catch { /* tanpa saran pun sutradara bisa memilih */ } return kal.map((k, i) => { const w = J.wajib(k); return (w ? `\n   WAJIB KELIHATAN: ${w}` : '') + (S[i] ? `\n   saran: ${JSON.stringify(S[i])}` : ''); }); }
+const tulisGambar = (ide, kr, kal) => { const X = pesanGambar(ide, kr, kal); return tulis(kal).split('\n').map((b, i) => b + X[i]).join('\n'); };
 const PANDUAN_GAMBAR = (kr) => `BIDIKAN SIAP PAKAI (posisi orang dan kamera sudah diatur, kamu hanya memilih):
 ${B.daftarUntukPenulis(kr.tempat, kr.pencerita)}
 
 ISIAN tiap potongan: {"bidikan":"","kata":"","a":{"siapa":"","gerak":"","emosi":"","emosi2":"","saat":"","barang":""},"b":{...},"c":{...},"d":{...},"barang":"","barang2":"","jumlah":1,"cuaca":"","keadaan":"","gosong":false,"emosi":"","emosi2":"","saat":"","bunyi":"","jam":"23:00"}
 - a, b, c, d: orang di gambar (hanya sebanyak yang diminta bidikannya). Isian yang tidak perlu DIHAPUS saja, jangan ditulis kosong.
-- gerak: ${B.GERAK.join(', ')}. "pegang" perlu "barang": ${B.PEGANG.join(', ')}. "bawa" perlu "barang": ${B.BAWA.join(', ')}. "minum" boleh "barang": ${Object.keys(B.MINUM).join(', ')}. "makan" boleh "barang": ${B.SANTAP.join(', ')}.
+- gerak: ${B.GERAK.join(', ')}. "pegang" perlu "barang": ${B.PEGANG.join(', ')}. ${B.G_PAMER.map((x) => `"${x}"`).join(', ')} (memperlihatkan barangnya) perlu "barang" yang sama. "bawa" perlu "barang": ${B.BAWA.join(', ')}. "minum" boleh "barang": ${Object.keys(B.MINUM).join(', ')}. "makan" boleh "barang": ${B.SANTAP.join(', ')}.
 - emosi: ${B.EMOSI.join(', ')}. emosi2 = wajah yang berubah pada kata "saat" (satu kata dari kalimat itu).
 - emosi/emosi2/saat di luar orang = wajah pencerita. barang (untuk bidikan barang dan barang_dan; "barang2" = benda lain di sampingnya, "jumlah" = berapa banyak): ${B.BARANG.filter((b) => !B.TIDAK_DISOROT.includes(b)).join(', ')}.
 - cuaca: ${Object.keys(B.CUACA).join(', ')} (di luar rumah atau di bidikan jendela). keadaan: ${Object.keys(B.KEADAAN).join(', ')}. Yang sudah mulai di cerita berlanjut sendiri, tidak perlu diulang.
@@ -178,6 +181,9 @@ ISIAN tiap potongan: {"bidikan":"","kata":"","a":{"siapa":"","gerak":"","emosi":
 - kata: untuk potongan kedua dan ketiga, SATU kata dari kalimat itu tempat gambarnya berganti.`;
 const ATURAN_GAMBAR = (kr) => `ATURAN:
 - Gambar MEMPERAGAKAN isi kalimat menurut isian {lihat}: kejadian yang disebut harus sedang terjadi, siapa yang disebut harus kelihatan sedang berbuat, benda yang disebut ada di tangannya atau di dekatnya.
+- "WAJIB KELIHATAN" ditagih pemeriksa: isinya harus tampak di salah satu potongan kalimat itu. "saran" = gambar yang pasti bisa dibuat dan sudah memperlihatkannya: pakai, atau ganti HANYA dengan yang lebih jelas atau lebih lucu, lalu tambah potongan akibat atau reaksinya.
+- Berdiri tersenyum hanya untuk kalimat yang isinya memang begitu. Dari dekat ("dekat") hanya wajah yang kelihatan: melompat, joget, dan barang besar perlu "utuh" atau "sendiri".
+- Mendung dan hujan hanya terbaca bila langitnya masuk gambar: "langit", "jendela", "tengok_jendela", atau di luar rumah.
 - Kalau ada bidikan khusus untuk perbuatannya (naik, tabur, umpet, beri, salim, jatuh, masak, taruh, atas_lemari, langit, bocor, …), pakai itu, bukan "dekat".
 - TIDAK BOLEH ada ruangan kosong. Kucing atau ayam hanya bila disebut. Benda yang tidak disebut jangan disorot.
 - Orang yang cuma berdiri atau berhadapan paling banyak 8 kalimat, tidak dua kalimat berurutan.
@@ -195,7 +201,7 @@ ${dasar(ide, kr)}
 KEJUTAN CERITA (jangan bocor): ${kr.kejutan}
 
 NASKAH (jangan diubah):
-${tulis(kal)}
+${tulisGambar(ide, kr, kal)}
 
 ${PANDUAN_GAMBAR(kr)}
 
@@ -205,7 +211,7 @@ CONTOH isian: {"no":4,"p":[{"bidikan":"berdua","a":{"siapa":"ibu","gerak":"pingg
 Jawab JSON, satu isian untuk tiap nomor 1-${kal.length}: {"gambar":[{"no":1,"p":[{...}]},...]}`;
 }
 function mintaPerbaikiGambar(ide, kr, kal, G, M) {
-  const no = [...new Set(M.filter((m) => m.no >= 0).map((m) => m.no))], pilih = no.length ? no : kal.map((_, i) => i);
+  const no = [...new Set(M.filter((m) => m.no >= 0).map((m) => m.no))], pilih = no.length ? no : kal.map((_, i) => i), X = pesanGambar(ide, kr, kal);
   return `Betulkan pilihan gambar untuk beberapa kalimat film animasi keluarga.
 
 ${dasar(ide, kr)}
@@ -214,7 +220,7 @@ YANG SALAH:
 ${M.map((m) => `- ${m.no >= 0 ? `kalimat ${m.no + 1}: ` : 'seluruhnya: '}${m.m}`).join('\n')}
 
 KALIMAT DAN GAMBARNYA SEKARANG:
-${pilih.map((i) => `${i + 1}. [${kal[i].siapa || 'pencerita'}, ${kal[i].tempat}] ${kal[i].teks}${kal[i].lihat ? ` {lihat: ${kal[i].lihat}}` : ''}\n   sekarang: ${JSON.stringify((G[i] || []).map(({ tempat, waktu, ...x }) => x))}`).join('\n')}
+${pilih.map((i) => `${i + 1}. [${kal[i].siapa || 'pencerita'}, ${kal[i].tempat}] ${kal[i].teks}${kal[i].lihat ? ` {lihat: ${kal[i].lihat}}` : ''}\n   sekarang: ${JSON.stringify((G[i] || []).map(({ tempat, waktu, ...x }) => x))}${X[i]}`).join('\n')}
 
 ${PANDUAN_GAMBAR(kr)}
 
@@ -333,7 +339,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
     log(`memperbaiki gambar (${sebab}): ${ringkas(M, 160)}`); const j = await minta('perbaikanGambar', mintaPerbaikiGambar(ide, kr, kal, r.gambar, M), { suhu: 0.4, maks: 16384 }), G2 = bakuGambar(j, kal.length).map((x, i) => (x.length ? x : r.gambar[i])), r2 = A.rakit({ ...bahan, gambar: G2 });
     if (sebab === 'mata kedua' ? !r2.masalah.length : r2.masalah.length < r.masalah.length) { r = r2; C.gambar = r.gambar; simpan(); if (sebab === 'mata kedua') return true; } else catat(`perbaikan gambar (${sebab}) tidak lebih baik, diabaikan`); M = r.masalah; } return false; };
   await betulkanGambar(r.masalah, 2, 'pemeriksa');
-  if (r.masalah.length) { ulang(['gambar']); throw batal(`gambarnya masih cacat: ${ringkas(r.masalah, 400)}`); }
+  if (r.masalah.length) { C.gambarGagal = { gambar: r.gambar, beda: r.masalah }; ulang(['gambar']); throw batal(`gambarnya masih cacat: ${ringkas(r.masalah, 400)}`); }
 
   // 6. diperiksa mesin 3D sungguhan: yang tembus atau menabrak perabot diganti bidikannya, tanpa kuota
   r = await periksaMesin(bahan, r, log, alat.render); C.gambar = r.gambar; simpan();
@@ -344,7 +350,7 @@ async function buatNaskahKeluarga(prof, topik, setelan = {}, log = console.log, 
     let h = null; try { h = await lihat(); } catch (e) { if (!e.server && !e.lembar) throw e; log(`mata kedua dilewati: ${rapi(e.message, 160)}`); catat('mata kedua dilewati (server ramai), gambarnya hanya diperiksa kode'); }
     if (h && h.beda.length) { log(`mata kedua: ${h.beda.length} kalimat tidak terbaca dari gambarnya: ${ringkas(h.beda, 200)}`);
       const lama = r; if (await betulkanGambar(h.beda.slice(0, 12), 1, 'mata kedua')) { r = await periksaMesin(bahan, r, log, alat.render); try { const h2 = await lihat(h.beda.map((x) => x.no)); if (h2.beda.length <= h.beda.length) h = h2; else r = lama; } catch (e) { if (!e.server && !e.lembar) throw e; catat('lihat ulang dilewati (server ramai)'); } C.gambar = r.gambar; }
-      if (h.beda.length > MT.BATAS_BEDA) { const s = ringkas(h.beda, 300); ulang(['gambar']); throw batal(`${h.beda.length} kalimat gambarnya tidak menunjukkan kejadiannya: ${s}`); } h.beda.forEach((x) => catat(`mata kedua, kalimat ${x.no + 1}: ${x.m}`)); }
+      if (h.beda.length > MT.BATAS_BEDA) { const s = ringkas(h.beda, 300); C.gambarGagal = { gambar: r.gambar, beda: h.beda, dilihat: h.dilihat }; /* untuk ditelusuri: pilihan bidikannya dan yang dilihat mata kedua */ ulang(['gambar']); throw batal(`${h.beda.length} kalimat gambarnya tidak menunjukkan kejadiannya: ${s}`); } h.beda.forEach((x) => catat(`mata kedua, kalimat ${x.no + 1}: ${x.m}`)); }
     C.mata = h ? { beda: h.beda.length, dilihat: h.dilihat } : { dilewati: 1 }; simpan();
   }
   catat(`${panggilan} panggilan AI`); [...r.catatan, ...catatan].slice(-50).forEach((x) => log('  · ' + x));
