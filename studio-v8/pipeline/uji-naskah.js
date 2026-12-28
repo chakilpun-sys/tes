@@ -3,6 +3,7 @@
  * Uji NASKAH saja (tanpa suara dan render): tulis N cerita dengan jalur bertahap lalu kirim isinya ke Telegram.
  * SETELAN {"profil":"senter","ujiPenulisSorot":"solo"|"series"} = penulis otomatis Sorot Misteri, hasilnya hanya ke repo privat (uji-penulis-sorot.js).
  * SETELAN {"profil":"satir_cerita","ujiPenulisSatir":true} = penulis otomatis Satir cerita, hasilnya hanya ke repo privat (uji-penulis-satir.js).
+ * SETELAN {"profil":"satir","tulisan":"<nomor>","tahapTulisan":"tulis"|"nilai"} = ide atau naskah pemilik dari tab Buat (tulisan.js); isinya dari Worker, tidak pernah dicetak.
  * SETELAN {"profil":"3d","kalibrasiJuri":true} = kalibrasi juri cerita keluarga (uji-juri.js); tambah "jumlah":2 = kalau lulus langsung menulis dua naskah.
  * Env: GEMINI_API_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, SETELAN (JSON, {profil:'bayang'}), JUMLAH (bawaan 3).
  */
@@ -29,6 +30,7 @@ async function ujiKeluarga(prof, set, n, kalibrasi) {
 
 (async () => {
   let set = {}; try { set = JSON.parse(process.env.SETELAN || '{}'); } catch (e) { /* abaikan */ }
+  if (set.tulisan) { if (!(await require('./tulisan').jalankan(set))) process.exitCode = 1; return; }
   if (Array.isArray(set.pratinjauSatir)) { // gambar ulang video Satir yang sudah tayang (suara asli dari gudang) dengan tampilan baru; hanya dikirim ke Telegram
     const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), kirim = require('./kirim'), R = require('./render'), SB = require('./storyboard'); const M = R.muatMesin(), h = kirim.ghHeader(); const repo = process.env.GITHUB_REPOSITORY; const rl = await (await fetch(`${kirim.GH}/repos/${repo}/releases/tags/gudang-video`, { headers: h })).json(); let aset = []; for (let q = 1; q < 6; q++) { const x = await (await fetch(`${kirim.GH}/repos/${repo}/releases/${rl.id}/assets?per_page=100&page=${q}`, { headers: h })).json(); aset = aset.concat(x); if (x.length < 100) break; }
     const dir = path.join(__dirname, '..', 'keluaran', 'pratinjau'); fs.mkdirSync(dir, { recursive: true });

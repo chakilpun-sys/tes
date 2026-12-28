@@ -735,4 +735,4 @@ async function buatNaskah(topik, setelan = {}, log = console.log) {
   return { ...p, fakta: rs.fakta, calon: cl.calon, model: { riset: rs.model, penulis: cl.model, sutradara: sd.model }, versiPrompt: VERSI_PROMPT, sensitif: /SENSITIF:\s*ya/i.test(rs.fakta) };
 }
 
-module.exports = { periksaAlir, periksaPenutup, periksaIde, periksaBocor, cekKaku, waktuDisebut, ujiPembaca, masalahRetensi, kataSatir, KATA_SATIR, buangAngkaKarangan, hariIni, waktuRawan, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, VERSI_PROMPT };
+module.exports = { periksaAlir, periksaPenutup, periksaIde, periksaBocor, cekKaku, waktuDisebut, ujiPembaca, masalahRetensi, kataSatir, KATA_SATIR, buangAngkaKarangan, hariIni, waktuRawan, aturanVisual, buatNaskah, buatNaskahProfil, buatNaskahPendongeng, tulisCerita, tulisCeritaStruktur, periksaStruktur, promptStruktur, periksaCerita, ratakanCerita, riset, tulisCalon, sutradarai, periksa, periksaBahasa, PANDUAN_ADEGAN, VERSI_PROMPT };
