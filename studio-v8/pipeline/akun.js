@@ -24,8 +24,8 @@ function pakaiKunciGemini(profil, env = process.env) {
  * Alamat Graph API Facebook. Satu-satunya tempat versinya ditulis; menggantinya cukup dari GitHub → Settings → Secrets and variables → Actions → Variables:
  * FB_GRAPH_VERSI untuk semua posting, FB_GRAPH_VERSI_UJI hanya untuk uji-video dan cek-akun. Isian yang salah bentuk diabaikan. Langkah ujinya di PERAWATAN.md.
  */
-const VERSI_GRAPH = 'v21.0'; // dihapus Meta 21 Jan 2027; pengganti yang disarankan v25.0
+const VERSI_GRAPH = 'v21.0', VERSI_UJI = 'v25.0'; // v21.0 dihapus Meta 21 Jan 2027. VERSI_UJI = calon penggantinya, hanya dipakai uji-video dan cek-akun
 function graphFb({ uji = false, env = process.env } = {}) {
-  const sah = (v) => (/^v\d{2}\.\d$/.test(String(v || '').trim()) ? String(v).trim() : ''); return 'https://graph.facebook.com/' + ((uji && sah(env.FB_GRAPH_VERSI_UJI)) || sah(env.FB_GRAPH_VERSI) || VERSI_GRAPH);
+  const sah = (v) => (/^v\d{2}\.\d$/.test(String(v || '').trim()) ? String(v).trim() : ''); return 'https://graph.facebook.com/' + ((uji && sah(env.FB_GRAPH_VERSI_UJI)) || sah(env.FB_GRAPH_VERSI) || (uji ? VERSI_UJI : VERSI_GRAPH));
 }
 module.exports = { AKUN, ambilAkun, wadahDari, pakaiKunciGemini, graphFb };

@@ -1516,3 +1516,13 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Sandal `v2612241939j6q` selesai, 20 bingkai dilihat: rapi. Kebun Permen antre (52393903087).
   - Pemeriksaan semua gerak semua tokoh: yang menyinggung tangan dan belum dipakai film mana pun sudah dibetulkan (busa cuci piring, kerupuk, anyam ketupat, piring ketupat). Tersisa: Karin mengaduk/mencuci di meja dewasa terlalu jauh dari jangkauannya, dan Adik versi baju kebesaran (gembor 14 mm, ember dan toples 8 mm).
   - Mesin suara episode khusus sudah ditinjau dan digabung di folder kerja tersendiri (`kerja/berikut`), diuji di sana, BELUM masuk cabang kerja: menunggu v8.24.0 terpasang.
+- 29 Des 05.15:
+  - Enam film stok selesai digambar (`kerja/film-stok` 357adaf, naskah `kerja/naskah-stok` b6c4912): jam dimajuin, Bapak mendadak rajin, kipas geleng, tukang parkir, salah sambung, Nenek sekolah. Semua lembarnya dilihat Claude; belum ada suara. Kekurangan kecil: murid tanpa sepatu di kelas.
+  - `kerja/berikut` c7deca7 = cabang kerja + suara episode khusus + film stok. Sedang diuji penuh; dipasang SESUDAH v8.24.0.
+  - Sorot otomatis 04.00 jalan: "Tiga Ketukan Meja" `v2612290455s9s`, 80 detik, ceritanya kuat. Gambarnya ada yang tidak cocok (pembuka bukan tangan mengetuk meja; adegan akhir di ranjang padahal di kantor). Pemilih gambarnya sedang dibetulkan pembantu di `kerja/sorot-gambar`.
+  - Penulis Satir cerita dilanjutkan pembantu di `kerja/penulis`.
+  - Antrean render sesudah Satir 06.00 masuk: Telinga, Pahlawan, Kue Ibu, Ibu Diam. Kipas, Remot, Kakek siang sesudah pemasangan.
+- 29 Des 05.25:
+  - Facebook Graph v25.0 LOLOS uji: `cek-akun` tiga akun baik (52397818117), dan uji unggah Satir diterima sebagai draf Facebook dan Instagram (tidak terbit). Uji sekarang memakai v25.0 dengan sendirinya; posting harian masih v21.0 dan diganti pada versi sesudah v8.24.0, jauh sebelum 21 Jan. Draf Facebook-nya boleh dihapus pemilik di Meta Business Suite (halaman Setengah Sadar).
+  - Penguji `ganti-gambar`, `graph`, `panduan` disesuaikan dengan versi terpasang; calon v8.24.0 tetap 0 gagal.
+  - Draf naskah "Pagi Lebaran" selesai lebih awal: gudang privat `contoh/lebaran/pagi-lebaran.draf.md` (29 kalimat, ±115 detik; versi pendek ±79 detik). MENUNGGU dibaca pemilik. Perlu dibuat: cermin dan kursi bermuka.

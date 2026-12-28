@@ -123,7 +123,7 @@ Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Developm
 ## Facebook: ganti versi Graph API (sebelum 21 Januari 2027)
 Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, sekarang v21.0) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Meta menghapus v21.0 pada 21 Januari 2027. Sesudah itu panggilannya dialihkan sendiri ke versi tertua yang masih ada (v22.0), jadi posting kemungkinan tetap jalan, tetapi tanpa sempat diuji.
 Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta berlaku sampai 29 Juli 2028).
-1. Buat variable `FB_GRAPH_VERSI_UJI` = `v25.0`. Posting harian belum terpengaruh.
+1. Uji (`cek-akun`, `uji-video-...`) sudah memakai v25.0 sejak 29 Des 2026 (`VERSI_UJI`); variable `FB_GRAPH_VERSI_UJI` hanya perlu untuk mencoba versi lain. Posting harian belum terpengaruh.
 2. Actions → *Studio v8 - Posting video* → Run workflow → `video_id` = `cek-akun`. Lognya harus menulis `Facebook Graph v25.0` dan `SEMUA SAMBUNGAN BAIK`. Hanya membaca.
 3. Jalankan lagi dengan `video_id` = `uji-video-<id video yang masih ada di gudang>` dan `platform` = `{"youtube":false,"tiktok":false}`. Hasilnya draf Facebook, tidak terlihat umum. Lognya harus menulis `facebook {"ok":true`. Ulangi untuk satu video tiap akun, lalu lihat drafnya di Meta Business Suite dan hapus.
 4. Kalau ketiganya baik: buat `FB_GRAPH_VERSI` = `v25.0`. Malamnya periksa Reels yang tayang benar-benar terlihat umum.
