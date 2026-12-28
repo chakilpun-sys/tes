@@ -118,6 +118,6 @@ async function rekamSemua(o) {
 /** suara robot untuk mode uji mesin (tanpa kuota): satu letupan nada per kata, tingginya khas tiap penutur */
 async function suaraUji(badan) {
   const sc = badan.generation_config.speech_config, o = []; for (const b of badan.input[0].content) { const v = Array.isArray(sc) ? sc[0].voice : sc.speakers.find((x) => x.speaker === b.annotations[0].speaker).voice, f = 110 + ([...v].reduce((a, c) => a + c.charCodeAt(0), 0) % 12) * 14; for (const w of b.text.split(/\s+/)) { const n = Math.round(RATE * (0.1 + 0.05 * w.length)); for (let i = 0; i < n; i++) { const t = i / RATE; o.push(0.28 * Math.max(0, Math.sin(t * Math.PI * 7)) ** 0.5 * (Math.sin(t * 2 * Math.PI * f) + 0.4 * Math.sin(t * 6 * Math.PI * f)) * Math.min(1, i / 200, (n - i) / 200)); } for (let i = Math.round(RATE * (/[.?!]$/.test(w) ? 0.5 : /,$/.test(w) ? 0.2 : 0.05)); i > 0; i--) o.push(0); } }
-  const p = Buffer.alloc(o.length * 2); o.forEach((v, i) => p.writeInt16LE(Math.round(v * 32767), i * 2)); return p;
+  const p = Buffer.alloc(o.length * 2); let b = 7; o.forEach((v, i) => { b = (b * 1103515245 + 12345) % 2147483648; p.writeInt16LE(Math.round(v * 32767 + (b / 2147483648 - 0.5) * 16), i * 2); }); return p; // desis pelan: hening nol dianggap kata yang terpotong oleh pemeriksa jeda
 }
 module.exports = { suaraUji, rencana, periksaSuara, pasangkan, periksaRombongan, rakit, rekamSemua, keras, pilihanNada, suaraUntuk, MAKS_ROMBONGAN, MAKS_ULANG };
