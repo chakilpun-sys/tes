@@ -39,14 +39,14 @@ function bacaOrang(L) {
   return { siapa: L.siapa, G, b, E, tidur: !!L.tidur || E.has('tidur'), bicara: !!L.bicara, kepada: L.kepada || '', ambil: !!L.ambil, hadap: ((L.hadap || 0) + 540) % 360 - 180 };
 }
 /** pencerita yang bisa dijinjing: jauh dari tempatnya pun dia kelihatan bila sedang dipegang orang */
-const DIJINJING = { sapu: { gerak: 'sapu' }, hp: { gerak: 'hp' }, tas: { gerak: 'pegang', barang: 'tas_sekolah' }, sandal: { gerak: 'pegang', barang: 'sandal_biru' } };
+const DIJINJING = { sapu: { gerak: 'sapu' }, hp: { gerak: 'hp' }, tas: { gerak: 'pegang', barang: 'tas_sekolah' }, sandal: { gerak: 'pegang', barang: 'sandal_biru', lantai: 1 /* dipegang menutupi muka anak, jadi difoto di lantai */ } };
 /** potongan syuting -> isinya. info.pencerita = benda yang bercerita */
 function jadi(s, info = {}) {
   const t = s.tempat || 'dapur', dalam = (B.TEMPAT[t] || { dalam: 1 }).dalam, orang = [], b = new Set(), kd = (s.keadaan || []).map((x) => (typeof x === 'string' ? { nama: x } : x)), cu = kd.find((x) => x.nama === 'cuaca'), aku = { G: new Set(), E: new Set(), ada: false };
   for (const L of s.lakon || []) { if (B.TOKOH[L.siapa]) { const o = bacaOrang(L); orang.push(o); o.b.forEach((x) => b.add(x)); } else if (L.siapa === info.pencerita) { aku.ada = true; [L.emosi, L.emosi2].filter(Boolean).forEach((e) => aku.E.add(e)); if (L.gerak) aku.G.add(L.gerak); } }
   if (s.kulkas && (s.kulkas.muka || info.pencerita === 'kulkas')) { aku.ada = aku.ada || !!s.kulkas.muka; [s.kulkas.muka, s.kulkas.muka2].filter(Boolean).forEach((e) => aku.E.add(e)); }
   const letak = (s.letak || []).map((x) => ({ n: baku(x.nama), y: x.y || 0 })); letak.forEach((x) => b.add(x.n)); if (s.kulkas && s.kulkas.kue) b.add('potong');
-  { const D = DIJINJING[info.pencerita]; if (D && orang.some((o) => o.G.has(D.gerak) && (!D.barang || o.b.has(D.barang)))) aku.ada = true; }
+  { const D = DIJINJING[info.pencerita]; if (info.pencerita === 'sandal' && letak.some((x) => x.n === 'sandal_biru')) aku.ada = true; if (D && orang.some((o) => o.G.has(D.gerak) && (!D.barang || o.b.has(D.barang)))) aku.ada = true; }
   const L = dalam ? 0 : langit(s, t), J = dalam ? jendela(s, t) : 0, hujan = !!s.hujan || (cu && cu.jenis !== 'mendung'), buka = B.TERBUKA.includes(t), gelap = cu ? cu.gelap ?? (cu.jenis === 'mendung' ? 0.8 : 1) : 0;
   return { t, dalam, orang, aku, b, letak, kd: new Set(kd.map((x) => x.nama)), asap: kd.some((x) => x.nama === 'asap' && x.warna === 'asap'), malam: !!s.malam, kulkas: !!(s.kulkas && s.kulkas.buka), jam: s.jam, tv: !!s.acara, langit: L, jendela: J, cuaca: hujan ? 'hujan' : cu ? 'mendung' : '', petir: !!(cu && cu.kilat),
     basah: hujan && (buka || L > 0.08 || J >= 0.3), awan: !!cu && (L >= 0.2 || (J >= 0.5 && gelap >= 0.9 /* di balik kaca, mendung yang lebih terang terbaca langit cerah */)), terang: !hujan && !cu && !s.malam && (!dalam || J >= 0.45), s };
@@ -62,7 +62,7 @@ const LAKU = {
   lari: ada('lari', 'pindah', 'jalan'), joget: ada('joget', 'girang'), lompat: ada('lompat'), duduk: ada('duduk', 'bersila', 'jongkok', 'terduduk', 'tikar'), jongkok: ada('jongkok', 'intip', 'obok', 'tengkurap'), tikar: ada('tikar', 'bersila', 'duduk'),
   intip: (o, v, teks, x) => ada('intip', 'umpet', 'jongkok')(o) || (/umpet|sembunyi/.test(x) && o.G.has('pindah')) || (v.jendela >= 0.4 && Math.abs(o.hadap) > 70 /* mukanya ke kaca, bukan ke penonton */) || (o.G.has('detektif') && !/\b(jendela|luar|langit)/.test(teks || '')), tulis: ada('tulis', 'catat'), baca: (o) => ada('baca', 'cermati', 'pamer', 'tunjukkan', 'hp')(o) || ['kertas', 'buku', 'koran', 'struk', 'rapor'].some((x) => o.b.has(x)),
   /* barang besar (ember, panci) cukup kelihatan dibawa; barang kecil yang cuma dipegang belum bercerita apa-apa */
-  taruh: (o) => (o.G.has('letakkan') && !o.ambil) || ada('raih', 'umpet_belakang', 'suguh', 'bawa')(o), ambil: (o) => (o.G.has('letakkan') && o.ambil) || ada('raih', 'ambil', 'obok', 'panggul', 'jinjing', 'bawa', 'cemil')(o), tanam: ada('letakkan', 'siram'), siram: ada('siram', 'letakkan'),
+  taruh: (o) => (o.G.has('letakkan') && !o.ambil) || ada('raih', 'umpet_belakang', 'suguh', 'bawa')(o), ambil: (o) => (o.G.has('letakkan') && o.ambil) || ada('raih', 'ambil', 'obok', 'panggul', 'jinjing', 'bawa', 'cemil')(o), tanam: ada('letakkan'), siram: ada('siram'),
   bongkar: (o, v) => v.kd.has('sofa_bongkar') || ada('obok', 'cari', 'obeng')(o), geledah: ada('angkat_tangan', 'cari', 'detektif', 'obok'), pencet: ada('pencet', 'tekan', 'tepuk_benda'), tepuk_tv: ada('tepuk_benda', 'tepuk'), geleng: ada('geleng'), angguk: ada('angguk'),
   cari: ada('cari', 'detektif', 'intip', 'ambil', 'obok', 'jongkok', 'telusur', 'raih', 'cermati', 'tengkurap', 'dompet', 'raba_kumis'), tunjuk: ada('tunjuk', 'suruh', 'telusur', 'tunjukkan', 'acung'), tepuk: ada('tepuk'), garuk: ada('garuk', 'tepok_nyamuk'), ketuk: ada('ketuk', 'tepuk_benda'), lambai: ada('lambai', 'unjuk'), bisik: ada('bisik'),
   nonton: (o, v) => ada('duduk', 'tonton', 'bersila')(o) || v.tv, buka_kulkas: (o, v) => v.kulkas, pidato: ada('suruh', 'tunjuk', 'gaya_pahlawan', 'acung', 'rentang', 'angkat_piala'),

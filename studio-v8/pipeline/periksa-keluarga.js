@@ -105,7 +105,7 @@ function kelihatan(q, k, info) {
   return { o, b, g, t, s: q.bidikan, p: info.pencerita, cuaca: q.cuaca || (q.hujan ? 'hujan' : ''), waktu: q.waktu || k.waktu, keadaan: q.keadaan || '', q, l: L, H };
 }
 function bendaTampak(c, L) { return L.some((v) => (c.b || []).some((x) => v.b.has(x)) || (c.g || []).some((x) => v.g.has(x)) || (c.s || []).includes(v.s) || (c.t || []).includes(v.t) || (c.o && v.o.has(c.o)) || (c.p && c.p === v.p && (/^pencerita|^mata_pencerita|^sentuh/.test(v.s) || (c.t || []).includes(v.t))) || (c.orang && v.o.size)); }
-const kunci = (q) => [q.bidikan, q.tempat, peran(q).map((x) => x.siapa + (['pegang', 'bawa'].includes(x.gerak) ? ':' + x.barang : '')).join('+'), q.barang || ''].join('|');
+const kunci = (q) => [q.bidikan, q.tempat, peran(q).map((x) => x.siapa + (['pegang', 'bawa'].includes(x.gerak) ? ':' + x.barang : '')).join('+'), (q.barang || '') + (q.jumlah > 1 ? 'x' + q.jumlah : '')].join('|');
 /** benda yang sedang dicari di cerita tidak boleh muncul di gambar sebelum ditemukan: nomor kalimat ditemukannya per kata benda */
 function bendaDicari(kal) { const H = new Map(); KATA_BENDA.forEach(([r]) => { const i = kal.findIndex((k) => TIDAK_ADA.test(k.teks) && r.test(kecil(k.teks))); if (i < 0) return; const j = kal.findIndex((k, n) => n > i && !k.siapa && r.test(kecil(k.teks)) && !TIDAK_ADA.test(k.teks) && /\b(ketemu|ternyata|ada di|muncul|nongol|di dalam|di bawah|di balik|di atas)\b/i.test(k.teks)); H.set(r, j < 0 ? 1e9 : j); }); return H; }
 const KOSONG_BOLEH = /^(pencerita|pencerita_jauh|mata_pencerita|isi_kulkas|layar_tv|belanja_warung|penjaga_warung|murid|depan_kelas|kucing)$/, WAKTU_DISEBUT = /\b(jam|malam\w*|larut|menit|detik|lama|nunggu\w*|siang\w*|pagi\w*|sore\w*|subuh|semalam\w*|kelamaan|telat)\b/;

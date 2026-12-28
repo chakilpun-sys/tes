@@ -56,7 +56,7 @@ const dewasa = (a) => (a && !['karin', 'adik', 'kucing', 'ayam', 'teman'].includ
 /** g: gerak yang memperlihatkannya; s: bidikan; e: emosi; b: barang yang wajib ikut; tampil: isian untuk pelakunya. id dipakai penulis di isian "lihat" */
 const P = (id, guna, kata, x) => ({ id, guna, kata, ...x });
 const PERBUATAN = [
-  P('minum', 'minum dari cangkir kopi, gelas, sirup, atau botol', /\b(minum|nyeruput|menyeruput|seruput|ngopi|meneguk)\b/, { g: ['minum'], s: ['meja_makan'], barang: { kopi: /\b(kopi|ngopi)/, sirup: /\bsirup/, gelas: /\b(teh|susu|air putih|gelas)/, botol: /\bbotol/ } }),
+  P('minum', 'minum dari cangkir kopi, gelas, sirup, atau botol', /\b((?<!\b(?:dikasih|kasih|ngasih|minta|air|disuruh|nawarin|ditawarin) )minum|nyeruput|menyeruput|seruput|ngopi|meneguk)\b/, { g: ['minum'], s: ['meja_makan'], barang: { kopi: /\b(kopi|ngopi)/, sirup: /\bsirup/, gelas: /\b(teh|susu|air putih|gelas)/, botol: /\bbotol/ } }),
   P('makan', 'makan sesuatu yang dipegang (permen, es krim, gorengan, kerupuk, telur, kue)', /\b(makan|dimakan|ngunyah|mengunyah|kunyah|nyomot|ngemil|jajan|gigit|menggigit|jilat|menjilat|ngemut|suap|nyuap|disuapin|sarapan)\b(?! (malam|siang|pagi|sore)\w*)/, { g: ['makan', 'suap'], s: ['meja_makan', 'buka_kulkas'] }),
   P('masak', 'orang dewasa memasak di kompor', /\b(masak|memasak|dimasak|goreng|menggoreng|numis|ngaduk|mengaduk)\b/, { s: ['masak'], bidikan: 'masak', tempat: ['dapur'], dewasa: 1 }),
   P('cuci_piring', 'mencuci piring di dapur', /\b(cuci|nyuci|mencuci|dicuci)\b (\w+ )?piring/, { s: ['cuci_piring'], bidikan: 'cuci_piring', tempat: ['dapur'] }),
@@ -179,7 +179,7 @@ function periksaKejadian(kal, V) {
       else if (!V[i].some((v) => lakukan(PER[x.id], v, x.siapa, k.teks, x.aku, x.kata))) M.push({ no: i, jenis: 'perbuatan', id: x.id, kata: x.kata, siapa: x.siapa, ...(x.aku ? { aku: 1 } : {}), m: `kalimatnya bilang ${x.siapa ? x.siapa + ' ' : ''}"${x.kata}", tetapi di gambar tidak ada yang ${PER[x.id].guna}` });
     }
     if (!pendek) for (const x of perasaan(k)) if (V[i].some((v) => v.H.orang.length || v.H.aku.ada) && !V[i].some((v) => rasakan(x.id, v, x.siapa))) M.push({ no: i, jenis: 'rasa', id: x.id, kata: x.kata, siapa: x.siapa, m: `kalimatnya bilang ${x.siapa ? x.siapa + ' ' : ''}"${x.kata}", tetapi wajah di gambarnya tidak begitu (perlu ${T.RASA[x.id].pilih})` });
-    if (!k.siapa && T.RAMAI.test(kecil(tanpaUcapan(k.teks))) && !V[i].some((v) => v.H.orang.length >= 3)) M.push({ no: i, jenis: 'ramai', m: 'kalimatnya tentang orang serumah, tetapi di gambar kurang dari tiga orang' });
+    if (!k.siapa && T.RAMAI.test(kecil(tanpaUcapan(k.teks))) && !V[i].some((v) => v.H.orang.length >= (v.H.orang.some((o) => o.tidur) ? 2 : 3) /* yang tidur muat berdua di sofa */)) M.push({ no: i, jenis: 'ramai', m: 'kalimatnya tentang orang serumah, tetapi di gambar kurang dari tiga orang' });
   }); return M;
 }
 /** perbuatan yang tidak bisa digambar -> katanya, atau '' */
