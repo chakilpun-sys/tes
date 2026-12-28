@@ -127,7 +127,7 @@ export function gerakKelas({ GERAK, taruh, uk, santai }) {
   return {
     ngintip(or, t, u, L, B) {
       const q = uk(or), sk = or.d.skala || 1, s = or.d.lengan[2] / 0.05, [am, ty] = L.ambang || [-2.62, 1.135], K = L.muncul || [[0, 1]]; let v = K[0][1]; for (let i = 1; i < K.length; i++) { const [t0, a] = K[i - 1], [t1, b] = K[i]; if (u >= t0) v = u >= t1 ? b : cm(a, b, ha((u - t0) / Math.max(0.01, t1 - t0))); }
-      const o = L.di, h = (L.hadap || 0) * Math.PI / 180, jauh = L.sumbu === 'z' ? (am - o[1]) / Math.cos(h) : (am - o[0]) / Math.sin(h) /* jarak dari tokoh ke ambang, searah hadapnya */, turun = (1 - v) * (L.dalam ?? 0.42), lb = L.lebar ?? 0.23, y0 = L.y || 0;
+      const o = L.di, h = (L.hadap || 0) * Math.PI / 180, jauh = L.sumbu === 'z' ? (am - o[1]) / Math.cos(h) : (am - o[0]) / Math.sin(h) /* jarak dari tokoh ke ambang, searah hadapnya */, turun = (1 - v) * (L.dalam ?? 0.42), lb = L.lebar ?? 0.2, y0 = L.y || 0;
       return { y: -turun, badan: [L.condong ?? 0.05, 0, 0], kepala: [0.02, 0, 0], tk: [-1, 1].map((k) => ({ p: [k * lb / sk, (ty - y0 + turun) / sk + 0.022 * s, jauh / sk - 0.055 * s], jari: 'santai', arah: [-k * 0.12, -0.02, 1], telapak: [0, -1, 0.05], siku: [k * 0.9, -0.9, -0.2] })) };
     },
     digandeng(or, t, u, L, B) {
