@@ -184,6 +184,16 @@ function bakukan(kal, gambar, info, catat = () => {}) {
   const hit = {}; G.flat().forEach((q) => P.peran(q).forEach((o) => { if (o.emosi === 'curiga' && (hit.c = (hit.c || 0) + 1) > 3) o.emosi = 'bingung'; if (o.gerak === 'mikir' && (hit.m = (hit.m || 0) + 1) > 2) delete o.gerak; })); return G.map((L, i) => rapikanKata(L, kal[i]));
 }
 
+/** "berdiri tersenyum" hanya untuk kalimat yang memang begitu: pilihan yang cuma orang berdiri diganti bila ada gambar yang jelas lebih memperlihatkan kalimatnya */
+const LEBIH_JELAS = 1.5;
+function hidupkan(kal, G, info, catat) {
+  kal.forEach((k, i) => {
+    if (k.siapa || !G[i].length || !G[i].map((q) => P.kelihatan(q, k, info)).every(P.statis)) return; const macam = {}; G.flat().forEach((q) => { macam[q.bidikan] = (macam[q.bidikan] || 0) + 1; });
+    const b = bawaan(kal, i, info, [(G[i - 1] || []).slice(-1)[0], (G[i + 1] || [])[0]].filter(Boolean).map(P.kunci), macam); if (P.kunci(b) === P.kunci(G[i][0]) || nilai([b], kal, i, info) < nilai(G[i], kal, i, info) + LEBIH_JELAS) return;
+    catat(`kalimat ${i + 1}: cuma orang berdiri, diganti ${b.bidikan}${b.a && b.a.gerak ? ' ' + b.a.gerak : ''}`); G[i] = [b];
+  });
+}
+
 /** kalimat dengan dua anak kalimat ("Bapak tidur. Adik makan permen.") yang baru separuhnya tergambar diberi potongan kedua */
 function lengkapi(kal, G, info, catat) {
   kal.forEach((k, i) => {
@@ -257,7 +267,7 @@ function aturCelah(kal) {
 function rakit(bahan) {
   const kal = salin(bahan.kalimat), info = { pencerita: bahan.pencerita, ucap: bahan.ucap, tokoh: bahan.tokoh || (bahan.ide || {}).tokoh || 'ibu', larang: bahan.larang }, catatan = [], catat = (m) => catatan.push(m), masalah = [];
   kal.forEach((k, i) => { k._no = i; }); aturWaktu(kal); J.alur(kal, (bahan.ide || {}).musim).forEach((x, i) => { kal[i].cuaca = x.cuaca; kal[i].keadaan = x.keadaan; }); aturCelah(kal);
-  const G = bakukan(kal, bahan.gambar, info, catat); lengkapi(kal, G, info, catat); betulkanGambar(kal, G, info, catat); melek(G, kal); pakaianHari(kal, G); jasHujan(G); hitungBarang(kal, G);
+  const G = bakukan(kal, bahan.gambar, info, catat); hidupkan(kal, G, info, catat); lengkapi(kal, G, info, catat); betulkanGambar(kal, G, info, catat); melek(G, kal); pakaianHari(kal, G); jasHujan(G); hitungBarang(kal, G);
   const susunKal = () => { const hit = {}; return kal.map((k, i) => { const sy = []; G[i].forEach((q, j) => { const c = q.bidikan + '|' + q.tempat, v = (hit[c] = (hit[c] ?? -1) + 1) + (q.balik || 0), r = cobaBuat(q, k, info, v, (m) => catat(`kalimat ${i + 1}: ${m}`)); if (!r) { masalah.push({ no: i, m: `bidikan "${q.bidikan}" tidak bisa dibuat di ${q.tempat}` }); return; } if (r.q !== q) G[i][j] = { ...r.q, ...(q.kata ? { kata: q.kata } : {}), ...(q.di ? { di: q.di } : {}) }; const s = r.s; s.pada = !j ? 0 : q.di ? Math.round((kt(k.teks).slice(0, q.di).join(' ').length / k.teks.length) * 100) / 100 : q.kata || Math.round((j / G[i].length) * 100) / 100; sy.push(s); }); if (k.jeda === 'lucu' && sy.length) sy[sy.length - 1].hening = true; return { teks: k.teks, ...(k.siapa ? { siapa: k.siapa } : {}), nada: k.nada, celah: k.celah, syuting: sy }; }); };
   let kalimat = susunKal(), n = null;
   // potongan yang terlalu lama dipecah, yang terlalu singkat dibuang
@@ -284,4 +294,6 @@ function hindari(temuan, bahan, putaran, catat = () => {}) {
     (D[x.no] = D[x.no] || []).push(cap(q)); const c = pengganti({ ...q, balik: 0 }, bahan).find((y) => !D[x.no].includes(cap(y)) && bisa(y, { _no: x.no }, bahan)); if (c) { if (q.kata) c.kata = q.kata; bahan.gambar[x.no][x.j] = c; } n++; catat(`kalimat ${x.no + 1}: ${q.bidikan} dilarang${c ? `, diganti ${c.bidikan}` : ''} (${x.m})`);
   } return n;
 }
-module.exports = { rakit, bakukan, betulkanGambar, hindari, pengganti, bawaan, aturCelah, aturWaktu, bisa };
+/** gambar pilihan perakit sendiri untuk tiap kalimat: dipakai sebagai saran di perintah sutradara, jadi AI tahu kata kerja ini digambar dengan apa */
+function saran(bahan) { const kal = salin(bahan.kalimat), info = { pencerita: bahan.pencerita, ucap: bahan.ucap, tokoh: bahan.tokoh || 'ibu' }; aturWaktu(kal); J.alur(kal, bahan.musim).forEach((x, i) => { kal[i].cuaca = x.cuaca; kal[i].keadaan = x.keadaan; }); const macam = {}; let lalu = []; return kal.map((k, i) => { const { tempat, waktu, emosi2, saat, ...q } = bawaan(kal, i, info, lalu, macam); void emosi2; void saat; macam[q.bidikan] = (macam[q.bidikan] || 0) + 1; lalu = [P.kunci({ tempat, waktu, ...q })]; return q; }); }
+module.exports = { rakit, saran, bakukan, betulkanGambar, hindari, pengganti, bawaan, aturCelah, aturWaktu, bisa };

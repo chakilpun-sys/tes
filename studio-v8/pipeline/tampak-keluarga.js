@@ -72,11 +72,11 @@ const LAKU = {
 };
 /** perasaan: kata di kalimat, wajah yang membuatnya terbaca, dan wajah yang dipakai bila mesin yang memilih */
 const RASA = {
-  marah: { kata: /\b(marah\w*|ngomel\w*|ngamuk|kesal|cemberut|ngambek|geram|jengkel|sewot|manyun|melotot)\b/, e: ['marah', 'murka', 'kaget'], pilih: 'marah' },
+  marah: { kata: /\b(marah\w*|ngomel\w*|ngamuk|kesal|cemberut|ngambek|geram|jengkel|sewot|manyun|melotot|tersinggung)\b/, e: ['marah', 'murka', 'kaget'], pilih: 'marah' },
   takut: { kata: /\b(ketakutan|takut|panik|gawat|gemetar\w*|merinding|cemas|deg-degan|khawatir)\b/, e: ['takut', 'panik', 'kaget'], pilih: 'panik' },
   kaget: { kata: /\b(kaget|melongo|terkejut|terbelalak|bengong|syok)\b/, e: ['kaget', 'panik', 'takut', 'murka', 'bingung'], pilih: 'kaget' },
   senang: { kata: /\b(senang|girang|gembira|bahagia|puas|bangga|semangat|lega|ceria|nyengir|senyum\w*|tersenyum)\b/, e: ['senang', 'tertawa', 'nyengir', 'bangga', 'lega', 'licik'], pilih: 'senang' },
-  sedih: { kata: /\b(sedih|kecewa|lemas|lesu|murung|menyesal|nyesel)\b/, e: ['sedih', 'nangis', 'pasrah', 'malu', 'takut', 'malas'], pilih: 'sedih' },
+  sedih: { kata: /\b(sedih|kecewa|lemas|lesu|murung|menyesal|nyesel|masuk angin|meriang)\b/, e: ['sedih', 'nangis', 'pasrah', 'malu', 'takut', 'malas'], pilih: 'sedih' },
   malu: { kata: /\b(malu|malu-malu|salah tingkah)\b/, e: ['malu', 'nyengir', 'sedih', 'pasrah', 'takut'], pilih: 'malu' },
   bingung: { kata: /\b(bingung|heran|curiga|penasaran)\b/, e: ['bingung', 'mikir', 'curiga', 'datar', 'kaget', 'marah'], pilih: 'bingung' },
   ngantuk: { kata: /\b(ngantuk|mengantuk|menguap|nguap)\b/, e: ['ngantuk', 'menguap', 'malas', 'tidur'], pilih: 'menguap' }
