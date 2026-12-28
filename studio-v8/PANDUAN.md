@@ -168,6 +168,7 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 - “Posting harian”: menayangkan satu video tiap hari.
 - “Produksi otomatis”: membuat satu video tiap pagi, kamu yang menerima.
 - “🤖 Autopilot”: yang lolos diterima sendiri, dan stok diisi sampai “Target stok antrean”.
+- 🔜 “Tambahan per hari kalau stok kurang”: 1, 2, atau 3 video di luar jumlah tayang harian. Isinya keseharian, karena berita cepat basi. Berhenti sendiri kalau stok sudah sampai target, atau kalau kuota Gemini habis. Sehari paling banyak 5 video.
 
 ### Sorot Misteri dan Pojok Bersuara
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:

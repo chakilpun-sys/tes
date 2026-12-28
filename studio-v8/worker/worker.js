@@ -90,6 +90,8 @@ const kunciBenar = (req, env) => env.HOOK_SECRET && req.headers.get('x-kunci') =
 // Tiap jam punya tab sendiri di Siap tayang. Video masuk tab menurut jenisnya, atau menurut pilihan pemilik (Pindah jam). Tab kosong = jam itu dilewati, tidak mengambil dari tab lain.
 const ISI_JAM = { berita: 'Berita', keseharian: 'Keseharian dan cerita', campur: 'Campur' };
 const kaliPosting = (s) => Math.min(3, Math.max(1, Math.round(Number(s.kaliPosting)) || 1));
+/** Video tambahan sehari di atas jumlah tayang, hanya selama stok di bawah target (autopilot). Bawaan 1 = seperti semula. Sehari paling banyak 5 produksi: jatah suara gratis ±10, satu video bisa dua kali rekam. */
+const tambahStok = (s) => Math.min(3, Math.max(1, Math.round(Number(s.tambahStok)) || 1)), PRODUKSI_SEHARI = 5;
 /** Jam tayang Satir menurut setelan, urut jam: [{ id: '1' (utama) | '2' | '3', jam, isi }]. */
 function jamSatir(s) {
   const n = kaliPosting(s), isi = (x) => (ISI_JAM[x] ? x : 'campur'), u = { id: '1', jam: Number(s.jamPosting), isi: isi(s.isiJam) }; if (n < 2) return [u];
@@ -803,7 +805,7 @@ async function cronJam(env) {
   for (const p of Object.keys(AKUN)) await cronAkun(env, p, jam).catch((e) => kirimPesan(env, `❌ ${AKUN[p].nama}: ${esc(e.message)}`)); // galat satu akun tidak menghentikan Satir
   for (const p of Object.keys(AKUN)) await produksiAkun(env, p, jam).catch((e) => kirimPesan(env, `❌ Produksi ${AKUN[p].nama}: ${esc(e.message)}`));
   // produksi otomatis harian
-  if (J.length > 1) { if (s.otomatis || s.autopilot) await pagiBanyak(env, s, J, jam).catch((e) => kirimPesan(env, labelAkun('satir') + '❌ Produksi pagi: ' + esc(e.message))); }
+  if (J.length > 1 || (s.autopilot && tambahStok(s) > 1)) { if (s.otomatis || s.autopilot) await pagiBanyak(env, s, J, jam).catch((e) => kirimPesan(env, labelAkun('satir') + '❌ Produksi pagi: ' + esc(e.message))); }
   else if ((s.otomatis || s.autopilot) && jam === Number(s.jamOtomatis)) {
     const tanda = 'otomatis:' + hari;
     if (!(await kvGet(env, tanda))) {
@@ -853,11 +855,12 @@ async function susulanCerita(env, s, jam) {
 }
 
 /**
- * Produksi pagi bila Satir tayang 2 atau 3 kali: satu video untuk tiap jam, menurut isinya, ditambah paling banyak satu pengisi stok (autopilot). Jadi paling banyak 3 atau 4 video sehari.
+ * Produksi pagi bila Satir tayang 2 atau 3 kali: satu video untuk tiap jam, menurut isinya, ditambah pengisi stok (autopilot) selama stok di bawah target, paling banyak sejumlah setelan.tambahStok. Dipakai juga untuk satu kali tayang bila tambahannya lebih dari satu. Isinya keseharian: berita cepat basi, tidak ditabung.
  * Rencananya disimpan di otomatis:<hari> = { rencana: [{ jam, sumber, berita?, cerita?, job? }] } dan dijalankan paling banyak dua tiap jam, karena mesin hanya menampung tiga produksi. Yang belum sempat disusul sampai 6 jam sesudahnya.
  */
 async function pagiBanyak(env, s, J, jam) {
   const j = Number(s.jamOtomatis), tanda = 'otomatis:' + tanggalWib(); if (jam < j || jam > j + 6) return; let t = await kvGet(env, tanda); if (t ? !t.rencana || t.tuntas : jam !== j) return;
+  if (J.length < 2) J = J.map((x) => ({ ...x, isi: 'campur' })); // sekali tayang: isinya menurut porsi, sisa pilihan isi dari saat 2 kali tidak dipakai
   const catat = () => kvPut(env, tanda, t, 2 * 86400);
   if (!t) {
     const b = await kumpulkanBerita(env, true), calon = b.daftar.filter((x) => !x.dipakai && x.skor > 0), vs = await semuaVideo(env, 'satir'), rencana = [], tanpa = [];
@@ -868,7 +871,7 @@ async function pagiBanyak(env, s, J, jam) {
     }
     t = { rencana }; await catat();
     if (s.satirCerita === true) { const i = rencana.findIndex((x) => x.sumber === 'keseharian'), c = i >= 0 && (await pagiCerita(env, null, 'keseharian')); if (c && c.job) { Object.assign(rencana[i], { cerita: true, job: c.job }); await catat(); } }
-    if (s.autopilot && J.some((x) => x.isi !== 'berita')) { const stok = hitungStok(vs), target = Math.min(30, Math.max(1, Number(s.targetStok) || 5)), jadi = rencana.filter((x) => !x.cerita).length; if (stok + jadi < target) { rencana.push({ sumber: 'keseharian', stok: `${stok}/${target}` }); await catat(); } }
+    if (s.autopilot && J.some((x) => x.isi !== 'berita')) { const stok = hitungStok(vs), target = Math.min(30, Math.max(1, Number(s.targetStok) || 5)), jadi = rencana.filter((x) => !x.cerita).length, n = Math.min(tambahStok(s), target - stok - jadi, PRODUKSI_SEHARI - rencana.length); for (let i = 0; i < n; i++) rencana.push({ sumber: 'keseharian', stok: `${stok}/${target}` }); if (n > 0) await catat(); }
     if (tanpa.length) await kirimPesan(env, labelAkun('satir') + `📰 Belum ada berita yang cocok pagi ini untuk jam ${tanpa.map((x) => jam00(x.jam)).join(' dan ')}. Yang sudah ada di tab-nya tetap tayang; kalau kosong, jam itu dilewati.`);
   }
   // Satir cerita yang gagal diganti keseharian biasa; kuota habis = tidak menambah produksi lagi hari ini
