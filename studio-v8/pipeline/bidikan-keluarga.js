@@ -136,6 +136,7 @@ function orang(o, d, k) {
   if (g === 'pegang' || g === 'bawa') { const D = g === 'pegang' ? PEGANG : BAWA; L.barang = D.includes(o.barang) ? o.barang : D.includes(k.barang) ? k.barang : null; if (!L.barang) { if (g === 'bawa' && PEGANG.includes(o.barang)) { L.gerak = 'pegang'; L.barang = o.barang; } else if (g === 'pegang' && BAWA.includes(o.barang)) { L.gerak = 'bawa'; L.barang = o.barang; } else throw new Error(`${s}: gerak "${g}" perlu barang yang bisa dipegang (bukan "${o.barang || '-'}")`); } }
   if (G_PAMER.includes(g)) { let n = o.barang || k.barang; if (n === 'payung') n = 'payung_tutup'; if (g === 'dekap' && !DEKAP.includes(n)) g = 'acungkan'; if (!PEGANG.includes(n)) throw new Error(`${s}: gerak "${g}" perlu barang yang bisa dipegang (bukan "${n || '-'}")`); if (g === 'pamer' && !LEMBARAN.includes(n)) g = 'acungkan'; if (g === 'cermati' && !MUAT_MATA.includes(n)) g = 'pegang'; L.gerak = g === 'acungkan' ? 'angkat_piala' : g; L.barang = n; }
   if (g === 'tunjuk' || g === 'suruh') { const t = d.arah || d.lihat; if (g === 'tunjuk') { L.arahTunjuk = t && t !== 'kamera' ? t : 'kamera'; L.mulai = 0.15; if (d.kiri) L.tangan = 'kiri'; } }
+  if (g === 'tulis' && L.gerak === 'tulis') L.gerak = 'catat'; /* berdiri atau duduk di sofa: menulis di papan catatan yang kelihatan, bukan di udara */
   if (g === 'intip') L.condong = 0.4;
   if (g === 'baca' && ['buku', 'buku_buka'].includes(o.barang)) L.barang = 'buku_buka'; /* dongeng dari buku, bukan dari koran */
   /* minum dan makan memakai barang yang disebut ceritanya, bukan selalu botol dan kue */

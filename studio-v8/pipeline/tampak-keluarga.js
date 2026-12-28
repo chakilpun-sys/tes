@@ -15,7 +15,7 @@ const RAD = Math.PI / 180, tan = (d) => Math.tan(d * RAD), sudut = (y, x) => Mat
 const SAMA = { permen_kebun: 'permen', permen_jejer: 'permen', uang_tegak: 'uang', koin: 'uang', kertas_meja: 'kertas', piring_kotor: 'piring', piring_kosong: 'piring', kerupuk_bungkus: 'kerupuk', cangkir: 'kopi', selimut_lipat: 'selimut', selimut_mini: 'selimut', kantong_gorengan: 'gorengan', bakwan: 'gorengan', bangku: 'kursi', tangga_pijak: 'tangga', payung_tutup: 'payung', panci_sayur: 'panci', hp_layar: 'hp', hp_cas: 'hp', brokoli_rimbun: 'brokoli' };
 const baku = (n) => { const x = String(n || '').replace(/^(rebah|taruh)_/, '').replace(/_atas$/, ''); return SAMA[x] || x; };
 /** barang yang menempel pada geraknya walau tidak disebut */
-const IKUT = { hp: 'hp', telepon: 'hp', sapu: 'sapu', pel: 'pel', detektif: 'kaca', kotak: 'kotak', dompet: 'dompet', tulis: 'kertas', catat: 'buku', baca: 'kertas', minum: 'botol', makan: 'potong', tabur_isi: 'garam', panggul: 'tangga', suap: 'sendok', raket: 'raket', tarik_struk: 'struk', obeng: 'obeng', tunjukkan: 'hp' };
+const IKUT = { hp: 'hp', telepon: 'hp', sapu: 'sapu', pel: 'pel', detektif: 'kaca', kotak: 'kotak', dompet: 'dompet', tulis: 'kertas', catat: ['kertas', 'buku'], baca: 'kertas', minum: 'botol', makan: 'potong', tabur_isi: 'garam', panggul: 'tangga', suap: 'sendok', raket: 'raket', tarik_struk: 'struk', obeng: 'obeng', tunjukkan: 'hp' };
 
 // ------------------------------------------------------------------ langit dan jendela
 /** benda setinggi h di jarak z yang menutup langit bila kamera menghadap ke sana; arah lain tertutup dinding rumah */
@@ -34,7 +34,7 @@ function jendela(s, t) {
 
 // ------------------------------------------------------------------ satu potongan
 function bacaOrang(L) {
-  const G = new Set([L.gerak || 'diam', L.sambil].filter(Boolean)), b = new Set(), E = new Set([L.emosi, L.emosi2].filter(Boolean)); for (const n of [L.barang, L.kiri, L.barang2, L.tampung]) if (typeof n === 'string') b.add(baku(n)); for (const g of G) if (IKUT[g] && !L.barang) b.add(IKUT[g]);
+  const G = new Set([L.gerak || 'diam', L.sambil].filter(Boolean)), b = new Set(), E = new Set([L.emosi, L.emosi2].filter(Boolean)); for (const n of [L.barang, L.kiri, L.barang2, L.tampung]) if (typeof n === 'string') b.add(baku(n)); for (const g of G) if (IKUT[g] && !L.barang) [].concat(IKUT[g]).forEach((x) => b.add(x));
   if (L.geleng) G.add('geleng'); if (L.angguk) G.add('angguk'); if (L.tikar) { G.add('duduk'); G.add('tikar'); } if (L.lari) G.add('lari'); const pindah = !!(L.dari && L.ke && Math.hypot(L.dari[0] - L.ke[0], L.dari[1] - L.ke[1]) > 0.3); if (pindah) G.add('pindah'); if ((L.y || 0) > 0.15 && !G.has('duduk') && !G.has('rebah')) G.add('naik');
   return { siapa: L.siapa, G, b, E, tidur: !!L.tidur || E.has('tidur'), bicara: !!L.bicara, kepada: L.kepada || '', ambil: !!L.ambil, hadap: ((L.hadap || 0) + 540) % 360 - 180 };
 }
