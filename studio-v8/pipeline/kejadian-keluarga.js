@@ -17,6 +17,8 @@ const BELUM = /\b(nggak|gak|tidak|belum|jangan|bukan|tanpa|kalau|biar|supaya|mau
 const NAMA_BENDA = /\b(jas|payung|awan|uang|kue|kamar|tempat|jam|meja|ruang|tukang|rahasia|daftar|baju|kursi|ember|air|buku|tikar|acara)\s*$/, BUKAN_ADA = /\b(nggak|gak|tidak|belum) ada( yang)?( \w+)?\s*$/;
 /** pelakunya cuaca atau benda, bukan orang: "langit cuma kasih gerimis" */
 const BUKAN_ORANG = /\b(langit(nya)?|awan(nya)?|hujan(nya)?|petir(nya)?|angin|cuaca|hari|nasib|masalah(nya)?|jalanan)( \w+)?\s*$|\b(?!(?:ibu|bapak|adik|kakak|nenek|kakek|anak|guru|orang|tamu|kurir|tetangga|warung|cucu|temen|teman|rupa|maka|akhir|biasa|ternyata|sore|siang|malam|besok|pagi|untung|sayang|aneh|soal|harus|kata|semua|pokok|masalah|padahal|kaya|kayak)nya\b)\w{3,}nya\s*$/;
+/** yang muncul atau datang bukan orang: "jejak lumpur muncul lagi" */
+const BUKAN_TAMU = /\b(jejak|lampu|air|suara|bau|noda|debu|kabar|bocor\w*|tetesan)(nya)?( \w+){0,2}\s*$/;
 /** cocok = hasil regex, atau null bila kejadiannya cuma dibicarakan; tetap = kata depan yang tidak membatalkannya ("kamar bocor") */
 function terjadi(teks, r, tetap) {
   const t = kecil(teks), g = new RegExp(r.source, 'g'); let m; while ((m = g.exec(t))) { const depan = t.slice(0, m.index).split(/[,.?!]/).pop(); const b = BELUM.exec(depan) || BUKAN_ADA.exec(depan) || (!/^(di|me|ng|ny)/.test(m[0]) && NAMA_BENDA.exec(depan)); if (!b || (tetap && tetap.test(b[0]))) return m; if (!m[0]) g.lastIndex++; } return null;
@@ -117,7 +119,7 @@ const PERBUATAN = [
   P('tolak', 'menolak, dua telapak tangan ke depan', /\b(nolak|menolak|ditolak|ogah|protes)\b/, { g: ['jauhkan', 'geleng'] }),
   P('peluk', 'memeluk barang di dada', /\b(meluk|memeluk|dipeluk|dekap|didekap|peluk)\b/, { g: ['dekap'], perluBarang: 1 }),
   P('datang', 'berjalan masuk ke tempat ini', /\b(datang|muncul|nongol|pulang|masuk|mampir)\b(?! (angin|akal|kantong|dompet|lemari|kulkas|perut))/, { g: ['jalan'], s: ['masuk', 'lewat'], bidikan: 'masuk', lunak: 1 }),
-  P('pergi', 'berjalan menyeberang atau pergi', /\b(pergi|lewat|keluar|berangkat|nyamperin|menghampiri|mondar-mandir|jalan kaki|keliling|muter-muter)\b/, { g: ['jalan'], s: ['lewat', 'masuk'], bidikan: 'lewat', lunak: 1 }),
+  P('pergi', 'berjalan menyeberang atau pergi', /\b(pergi|lewat|keluar|berangkat|nyamperin|menghampiri|mondar-mandir|jalan kaki|keliling|muter-muter|(?<=\b(bapak|ibu|karin|adik|nenek|kakek|dia) )ke (dalam|luar|dapur|teras|kamar|depan|belakang|warung|halaman))\b/, { g: ['jalan'], s: ['lewat', 'masuk'], bidikan: 'lewat', lunak: 1 }),
   P('bawa', 'memegang atau membawa barang', /\b(bawa|nganter|mengantar|nganterin|membawa|dibawa|nenteng|menenteng|megang|pegang|memegang|dipegang|megangin|angkat|diangkat|ngangkat|mengangkat|gendong|digendong)\b/, { g: ['pegang', 'bawa'], perluBarang: 1, lunak: 1 }),
   P('bangun', 'terbangun atau menguap di ranjang', /\b(bangun|terbangun|kebangun|dibangunin|melek)\b/, { s: ['rebah'], bidikan: 'rebah', tempat: ['kamar', 'kamarbapak'], lunak: 1 })
 ];
@@ -158,7 +160,7 @@ function sebut(k0) {
   if (L.some((x) => x.id === 'petir') || L.some((x) => x.id === 'hujan')) for (const id of ['mendung', 'gerimis']) { const i = L.findIndex((x) => x.id === id); if (i >= 0) L.splice(i, 1); }
   if (L.some((x) => ['petir', 'mendung', 'hujan'].includes(x.id)) && !/lampu|listrik/.test(kecil(k.teks))) { const i = L.findIndex((x) => x.id === 'matilampu'); if (i >= 0) L.splice(i, 1); } /* langit gelap gulita bukan mati lampu */
   if (L.some((x) => x.id === 'petir')) { const i = L.findIndex((x) => x.id === 'hujan'); if (i >= 0) L.splice(i, 1); }
-  for (const p of PERBUATAN) { if (p.hanyaDi && !p.hanyaDi.includes(k.tempat)) continue; const m = terjadi(k.teks, p.kata); if (m && !BUKAN_ORANG.test(kecil(k.teks).slice(0, m.index).split(/[,.?!]/).pop())) { const aku = kenaAku(k.teks, m), s = pelaku(k.teks, m); const pecahan = kecil(k.teks).split(/[.?!]/).find((x) => x.includes(m[0].trim())) || ''; L.push({ jenis: 'perbuatan', id: p.id, kata: m[0].trim(), siapa: s, ...(aku ? { aku: 1 } : {}), ...(p.lunak || (!s && p.id === 'buka_aku') /* "pintuku dibuka": yang membuka tidak disebut */ || (!s && pecahan.trim().split(/\s+/).length < 2) ? { lunak: 1 } : {}) }); } } return L;
+  for (const p of PERBUATAN) { if (p.hanyaDi && !p.hanyaDi.includes(k.tempat)) continue; const m = terjadi(k.teks, p.kata); const depan = m && kecil(k.teks).slice(0, m.index).split(/[,.?!]/).pop(); if (m && !BUKAN_ORANG.test(depan) && !(['datang', 'pergi'].includes(p.id) && BUKAN_TAMU.test(depan))) { const aku = kenaAku(k.teks, m), s = pelaku(k.teks, m); const pecahan = kecil(k.teks).split(/[.?!]/).find((x) => x.includes(m[0].trim())) || ''; L.push({ jenis: 'perbuatan', id: p.id, kata: m[0].trim(), siapa: s, ...(aku ? { aku: 1 } : {}), ...(p.lunak || (!s && p.id === 'buka_aku') /* "pintuku dibuka": yang membuka tidak disebut */ || (!s && pecahan.trim().split(/\s+/).length < 2) ? { lunak: 1 } : {}) }); } } return L;
 }
 /** perasaan yang disebut kalimatnya: [{ id, kata, siapa }]; siapa 'aku' = si pencerita, '' = tidak disebut */
 function perasaan(k) { if (!k || k.siapa) return []; const t = tanpaUcapan(k.teks), L = []; for (const [id, R] of Object.entries(T.RASA)) { const m = terjadi(t, R.kata); if (m) L.push({ id, kata: m[0].trim(), siapa: pelaku(t, m) }); } return L; }
@@ -193,7 +195,7 @@ const takBisa = (k) => { if (!k || k.siapa) return ''; const m = terjadi(k.teks,
 function bacaLihat(s) {
   const W = kecil(s).replace(/\bbu rt\b/g, 'burt').replace(/\bbu guru\b/g, 'buguru').replace(/\bbu warung\b/g, 'warung').replace(/[^a-z0-9_]+/g, ' ').trim().split(' ').filter(Boolean), siapa = [], barang = []; let buat = '', kejadian = '', aku = false;
   const buatan = (w) => (PER[w] || B.GERAK.includes(w) || B.BARANG.includes(w) ? '' : (PERBUATAN.find((p) => { const m = p.kata.exec(w); return m && m[0] === w; }) || {}).id); /* "menyapu", "menunjuk": kata biasa ikut dimengerti */
-  if (!W.some((w) => PER[w] && !B.BARANG.includes(w))) for (const w of W) { const id = buatan(w); if (id) { buat = id; break; } }
+  for (const w of W) { const id = (PER[w] || B.GERAK.includes(w)) && !B.BARANG.includes(w) ? w : buatan(w); if (id) { buat = id; break; } }
   for (const w of W) { if (['aku', 'pencerita'].includes(w)) aku = true; else if (B.TOKOH[w]) { if (!siapa.includes(w)) siapa.push(w); } else if (!buat && PER[w]) buat = w; else if (!kejadian && KEADAAN[w]) kejadian = w; else if (!buat && B.GERAK.includes(w)) buat = w; else if (B.BARANG.includes(w) && !barang.includes(w)) barang.push(w); else if (w === 'cangkir') barang.push('kopi'); }
   return { siapa, buat, kejadian, barang: barang[0] || '', aku, kosong: !siapa.length && !buat && !kejadian && !barang.length && !aku };
 }
