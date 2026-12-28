@@ -132,7 +132,7 @@ export function gerakKelas({ GERAK, taruh, uk, santai }) {
     },
     digandeng(or, t, u, L, B) {
       const q = uk(or), sk = or.d.skala || 1, w = L.jalan ? GERAK.jalan(or, t, u, L, B) : { tk: santai(or, t) }, i = L.tangan === 'kanan' ? 0 : 1, k = i ? 1 : -1, tk = w.tk.slice(), g = Math.sin(t * 5.2) * 0.008, m = L.mulai ?? -1, e = mulus(u, m, m + 0.35), p1 = (L.temu || [k * 0.27, 0.56, 0.04]).map((v) => v / sk); p1[1] += g; GANDENG.set(L.siapa, { or, i });
-      tk[i] = { p: L3(tk[i].p, p1, e), jari: 'rapat', arah: L.arahTangan || [k * 0.35, -0.9, 0.12], telapak: L.telapak || [0, 0, -1], siku: L.siku || [k * 0.4, -0.3, -0.9] };
+      tk[i] = { p: L3(tk[i].p, p1, e), jari: 'santai', arah: L.arahTangan || [k * 0.35, -0.9, 0.12], telapak: L.telapak || [0, 0, -1], siku: L.siku || [k * 0.4, -0.3, -0.9] };
       return { ...w, tk, badan: [(w.badan || [0])[0] + (L.condong ?? 0), L.toleh ?? (w.badan || [0, 0])[1], 0] };
     },
     gandeng(or, t, u, L, B) {
