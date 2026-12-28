@@ -82,6 +82,6 @@ const HIAS = {
 /** lakon: { hias: ['ikat_kepala', 'bentol'] }. semua = R.orang, pose = daftar { or, nama } yang sedang digambar */
 export function hiasi(semua, pose, lakon) {
   Object.values(semua).forEach((q) => { if (q.hias) Object.values(q.hias).forEach((g) => { g.visible = false; }); });
-  for (const L of lakon || []) { if (!L.hias) continue; const o = pose.find((q) => q.nama === L.siapa); if (!o) continue; const or = o.or; or.hias = or.hias || {}; for (const n of daftar(L.hias)) { if (!or.hias[n]) { or.hias[n] = HIAS[n](or); (or.hias[n].userData.induk || or.kepala).add(or.hias[n]); } or.hias[n].visible = true; } }
+  for (const L of lakon || []) { if (!L.hias) continue; const o = pose.find((q) => q.nama === L.siapa); if (!o) continue; const or = o.or; or.hias = or.hias || {}; for (const n of daftar(L.hias)) { if (!or.hias[n]) { { const [nm, ket] = n.split(':'); or.hias[n] = HIAS[nm](or, ket); } (or.hias[n].userData.induk || or.kepala).add(or.hias[n]); } or.hias[n].visible = true; } }
 }
 export const NAMA_HIAS = Object.keys(HIAS);
