@@ -18,7 +18,7 @@ export function periksaSebut(S, catatan, diperiksa) {
   }); return { gagal, peringatan };
 }
 
-const TUTUP = ['kerudung', 'peci', 'helm', 'tudung'], daftarPakai = (p) => (Array.isArray(p) ? p.map((x) => (Array.isArray(x) ? x[0] : x)) : p && typeof p === 'object' ? Object.keys(p).filter((k) => p[k]) : p ? [p] : []), WAKTU = /\b(besok(nya)?|esok(nya)?|lusa(nya)?|kemarin|pagi(nya)?|siang(nya)?|sore(nya)?|malam(nya)?|(jam|menit|hari|minggu|bulan|tahun) (kemudian|berikutnya|lalu)|se(jam|hari|minggu|bulan|tahun)( kemudian)?|dulu|waktu itu|ganti baju|pulang (dari )?(tarawih|silaturahmi)|(hari|malam|menjelang) lebaran)\b/i;
+const TUTUP = ['kerudung', 'peci', 'helm', 'tudung', 'topi_pesta'], daftarPakai = (p) => (Array.isArray(p) ? p.map((x) => (Array.isArray(x) ? x[0] : x)) : p && typeof p === 'object' ? Object.keys(p).filter((k) => p[k]) : p ? [p] : []), WAKTU = /\b(besok(nya)?|esok(nya)?|lusa(nya)?|kemarin|pagi(nya)?|siang(nya)?|sore(nya)?|malam(nya)?|(jam|menit|hari|minggu|bulan|tahun) (kemudian|berikutnya|lalu)|se(jam|hari|minggu|bulan|tahun)( kemudian)?|dulu|waktu itu|ganti baju|pulang (dari )?(tarawih|silaturahmi)|(hari|malam|menjelang) lebaran)\b/i;
 /** [{ potongan, siapa, dari, jadi, pesan, saran }] ; hanya membaca naskahnya, jadi bisa dipakai tanpa gambar */
 export function periksaDandanan(S) {
   const gagal = [], peringatan = [], saran = [], T = S.tetapan || {}, kini = new Map(); let lalu = null, no = new Map();
