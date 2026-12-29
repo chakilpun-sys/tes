@@ -219,6 +219,6 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 ## TikTok otomatis lewat Buffer
 - Buffer (buffer.com, paket gratis: 3 kanal, paling banyak 10 video menunggu per kanal) yang menayangkan; mesin posting memanggilnya langsung, tidak perlu Claude.
 - Secret `BUFFER_KEY`: kunci API dari Buffer → Settings → API. Satu untuk ketiga akun.
-- Variable (tab Variables, bukan Secrets) `TIKTOK_NAMA` (Setengah Sadar), `TIKTOK_NAMA_SENTER` (Sorot Misteri), `TIKTOK_NAMA_3D` (Pojok Bersuara): nama pengguna TikTok-nya. **Kosong = akun itu diunggah tangan lewat bot seperti biasa.** Cara mematikan: hapus variable itu.
+- Secret atau Variable (dua-duanya terbaca) `TIKTOK_NAMA` (Setengah Sadar), `TIKTOK_NAMA_SENTER` (Sorot Misteri), `TIKTOK_NAMA_3D` (Pojok Bersuara): nama pengguna TikTok-nya. **Kosong = akun itu diunggah tangan lewat bot seperti biasa.** Cara mematikan: hapus isian itu.
 - Gagal = videonya otomatis dikirim ke bot. "Lihat TikTok dulu" = Buffer sudah menerima atau jawabannya tidak sampai; periksa dulu supaya tidak dobel.
 - Memeriksa: workflow Posting, `video_id` = `cek-akun`. Mengirim satu video ke TikTok saja: `susul-tiktok-<id video>`.
