@@ -71,7 +71,7 @@ async function main() {
     if (cariIde && prof.penulis === 'keluarga' && !setelan.naskahFile && setelan.stok !== false) {
       const SK = require('./stok-keluarga'), b = SK.berikutnya(setelan.ideDipakai || [], tayang ? kal.aktif(tayang) : []);
       if (b) { setelan.naskahFile = b.cerita.naskahFile; topik.ideId = b.cerita.id; topik.judul = JSON.parse(fs.readFileSync(require('./isi').jalur(b.cerita.naskahFile), 'utf8')).judul.split(' | ')[0]; log(`stok episode: ${b.cerita.id}, sisa ${b.sisa}`);
-        if (SK.BATAS_INGAT.includes(b.sisa)) await kirim.pesanTelegram(`📚 <b>Keluarga Karin</b>: stok episode tulisan tangan tinggal <b>${b.sisa}</b>. ${b.sisa ? 'Sesudah habis,' : 'Mulai besok'} ceritanya ditulis mesin. Kamu juga bisa menaruh naskahmu sendiri di tab Buat.`).catch(() => {}); }
+        if (SK.BATAS_INGAT.includes(b.sisa)) await kirim.pesanTelegram(`📚 <b>Keluarga Karin</b>: stok episode tulisan tangan tinggal <b>${b.sisa}</b>. ${b.sisa ? 'Sesudah habis,' : 'Mulai besok'} ceritanya ditulis mesin. Yang belum rapi tetap jadi video, tapi menunggu kamu menekan Terima.`).catch(() => {}); }
     }
     if (UJI) {
       hasil = { naskah: json(fs.readFileSync(prof.renderer === '3d' && require('./film-khusus').bernama(setelan.naskahFile) ? require('./isi').jalur(setelan.naskahFile) /* uji mesin episode khusus */ : path.join(AKAR, 'contoh', prof.ceritaSatir ? 'contoh-naskah-satir-cerita.json' : prof.renderer === '3d' ? 'contoh-naskah-3d.json' : prof.nama === 'senter' ? 'contoh-naskah-senter.json' : prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
