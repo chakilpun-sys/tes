@@ -1554,3 +1554,39 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Satir sudah dinyalakan pemilik 2 kali sehari. Untuk 3 kali (belum sekarang): saran 12.00 berita, 16.00 Receh + Cerita Rabu dan Sabtu, 19.00 Receh. Pilihan isi jam "Cerita saja" menyusul sebelum 12 Jan bila penulis ceritanya lolos uji.
 - **29 Des 2026 12.02**: berita siang perdana (Satir 12.00) terbit di YouTube, Facebook, dan **Instagram** (posting Instagram sungguhan pertama, run 52453075532). Render Kipas, Remot, Kakek (tangan baru) dilihat dekat: rapi. Sepuluh video Karin siap dinilai pemilik; perdana perlu 📆 1 Jan sesudah Terima.
 - **29 Des 2026 ±12.15**: v8.26.0 dipasang lebih awal karena Instagram sudah terbukti. Seluruh penguji lolos; beda `banding3` hanya di mode dua kali sehari (perbaikan target stok). Kembali ke sebelumnya: aee1c0c (v8.25.0).
+
+## Rencana bersih-bersih 5 Jan 2027 (disetujui pemilik 29 Des 2026 ±15.31: "iya, hapus aja yang udah g dipake lagi")
+- Dikerjakan 5 Jan 10.20 WIB (terjadwal), sebelum masa mesin dibiarkan jalan sendiri. Kode di bawah = commit terakhir tiap cabang, untuk mengembalikan bila perlu.
+- Sisa Dev 2 (7 cabang), sekaligus menutup PR 1-4:
+  - `docs/penyelarasan-dev-visual` 7e391ff4b74922b9942078c483dafdfe7327948a
+  - `fitur/gaya-3d` 268bd4648a537d34e183f6cee8bee3307bc50664
+  - `fitur/gaya-3d-cerita-utuh` 06fd974bb596ed796babe6f8845d657907927812
+  - `fitur/pengetahuan-3d-mainline` 1e4943f4c8d21bc055a9f30a6ce64c8e68cfff35
+  - `revisi/3d-cerita-visual` 62deb5b09277a391e31f9cdc57da8ad051a04f3f
+  - `uji/3d-optimasi` 5cd8ba1f8745f42102dd1888b45d27a094a11ab9
+  - `uji/3d-representatif` ca2069f32f2aa5d5df47a93a863db6aa20d114f4
+- Sudah masuk `main` seluruhnya (16 cabang):
+  - `autopilot` 162eeabe6669eef554ff6568367cd665e9950908
+  - `fitur/autopilot-akun` 8090c39aa3cba04d32e2244ee7eb7aa95f476ab6
+  - `fitur/cek-akun` bf303680b6ae4ce8800912ccbd169daef9d6808d
+  - `fitur/naskah-manual` eced69b0b2db9d7e1cb9249c5febc06aef25a8b7
+  - `fitur/pojok-cerita` a166ba74766c3ce9cec59de9c9df18cccf0c7fd5
+  - `fitur/profil-akun` b8d0b44de5d95f75683f9a44d76bfc4b35bcc048
+  - `fitur/satir-poles` d7dbbaaecf9d35a4884e68737061d3b335ca3f47
+  - `fitur/satir-retensi` 8f76e0e62e85fda7102aa9593fd9aea89fd34b8d
+  - `fitur/senter-audit` b8f925f60964d2efd93e097c26b9eeb5858f665e
+  - `fitur/senter-peristiwa` 6277d3ab25c97684f0903d673b38a46cc741dc86
+  - `fitur/senter-sorot-misteri` 2958860357ae9e81cf76948632bc0d43836e03b8
+  - `fitur/wadah-tampilan` af4f2d118fa8993aee6e6db8a497d986c1cf5560
+  - `fitur/3d-benda` 5699103b16a058b5c9cba03877ab95ba53960ed3
+  - `keseharian` f027428de2b6f6dd3d070fe02ddfdc343fc8d262
+  - `perbaiki-selaras` 4d2e2caceeba8ec4ca29e78eb3733457fd2aa7c9
+  - `variasi-visual` 7b4e33a195c2e930be74f043ddd59368305a3e66
+- Percobaan lama yang belum masuk `main` (3 cabang), dilihat isinya dulu:
+  - `feature/naskah` 6e2ee6b3742a22a3c96cc762aea4349ede544d6d
+  - `fitur/gaya-senter` e20992d3acf63a3d3b7db00b513da8e984ad18f5
+  - `uji-mulut-variasi` a87208de70e3ae62d2d87697e152611646f933b4
+- Folder `tes-rig` dan `studio-v7` (v8 tidak memakainya; halaman lama github.io/tes/studio-v7 ikut hilang). Masih bisa diambil dari riwayat git.
+- Tidak disentuh: `main`, `ccr-841e0e66-68hiqd`, `RIWAYAT.md`, `studio-v8`.
+
+- **29 Des 2026 15.16**: uji nyata dimulai: film Karin dari stok (`uji-stok-karin-1`, run 52480037922) dan penulis Karin longgar dengan Gemini asli (`uji-longgar-1`, run 52480322720).
