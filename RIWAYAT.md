@@ -1548,3 +1548,4 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Diuji: 22 naskah usulan, bentuk lengkap dan bentuk polos, semuanya jadi walau AI dimatikan; 6 di antaranya diperiksa mesin 3D. BELUM diuji dengan Gemini asli dan belum dirender penuh.
   - Studio menolak lebih awal: dua orang berucap, benda tanpa wajah, atau naskah jauh lebih dari 90 detik. Daftar tulisan yang penuh sekarang memberi tahu (dulu diam-diam tidak tersimpan).
   - Posting Facebook memakai Graph v25.0.
+- **29 Des 2026 10.05**: **v8.25.0 terpasang di `main`** (aee1c0c), pemeriksaan pemasangan lolos. Kembali ke sebelumnya bila perlu: 9719671 (v8.23.1). Render Kipas, Remot, dan Kakek dimulai. v8.26.0 lolos semua penguji.
