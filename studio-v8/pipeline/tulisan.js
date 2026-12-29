@@ -142,7 +142,7 @@ async function siapkanSorot(t, prof, set, buat) {
 
 /** Cerita keluarga Karin: naskah pemilik -> film (naskah-keluarga.js dariNaskah). Gambarnya diperiksa mesin 3D; yang tidak bisa rapi diberi catatan dan menunggu Terima. */
 async function siapkanKeluarga(t, prof, set, buat, x = {}) {
-  const K = { ...t, kalimat: t.kalimat.map((k) => ({ ...k, teks: k.teks.replace(/%/g, ' persen') })) }, r = await require('./naskah-keluarga').dariNaskah(prof, K, set, (m) => console.log('[tulisan] ' + m), { ...(buat ? { buat } : {}), ...x });
+  const K = { ...t, kalimat: t.kalimat.map((k) => ({ ...k, teks: k.teks.replace(/%/g, ' persen') })) }, r = await require('./naskah-keluarga').dariNaskah(prof, K, set, (m) => { /* hanya nama tahapnya: keterangannya bisa memuat kalimat pemilik */ if (/^(memilih gambar|gambar bersih|mesin gambar|mata kedua|keterangan naskah)/.test(m)) console.log('[tulisan] ' + String(m).split(/[:(]/)[0].slice(0, 80)); }, { ...(buat ? { buat } : {}), ...x });
   return { naskah: r.naskah, model: (r.model || {}).sutradara || '-', catatan: r.catatan.filter((c) => /^belum lolos/.test(c)).slice(0, 8) };
 }
 

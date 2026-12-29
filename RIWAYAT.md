@@ -1543,3 +1543,8 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Render tangan baru selesai dan rapi: Telinga 78,6 detik, Pahlawan 84,5, Kue Ibu 88,0, Ibu Diam 88,0. Belum: Kipas, Remot, Kakek.
   - Uji: 82 penguji. Beda di `banding3` seluruhnya dari percobaan sore yang baru (dimatikan = beda 0). Penulis Karin 113 uji (Gemini tiruan). BELUM diuji dengan Gemini asli: cara longgar; dijadwalkan sesudah kuota pulih 15.00.
   - Ditunda (pemolesan): cermin dan kursi bicara (`kerja/cermin-kursi`), percepatan render (`kerja/perabot`).
+- **29 Des 2026 10.00**: v8.26.0 disiapkan di `kerja/mandiri` (belum dipasang; rencana 30 Des 10.05 sesudah Instagram terbukti).
+  - **Naskah Karin tulisan pemilik langsung jadi film** dari tab Buat (`tulisan.js` siapkanKeluarga, `naskah-keluarga.js` dariNaskah). Kata-kata tidak diubah. AI hanya melengkapi keterangan dan memilih gambar; kalau AI-nya mati, gambarnya dipilih kode dan videonya ditandai supaya dilihat dulu.
+  - Diuji: 22 naskah usulan, bentuk lengkap dan bentuk polos, semuanya jadi walau AI dimatikan; 6 di antaranya diperiksa mesin 3D. BELUM diuji dengan Gemini asli dan belum dirender penuh.
+  - Studio menolak lebih awal: dua orang berucap, benda tanpa wajah, atau naskah jauh lebih dari 90 detik. Daftar tulisan yang penuh sekarang memberi tahu (dulu diam-diam tidak tersimpan).
+  - Posting Facebook memakai Graph v25.0.

@@ -21,6 +21,13 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 ---
 
+## Yang berubah di v8.26.0
+
+- **Naskah Karin tulisanmu langsung jadi film.** Pojok Bersuara → “Buat” → “📝 Tulis naskah sendiri” → tempel naskahnya (misalnya dari Claude gratis) → “🔍 Periksa naskah” → “✅ Simpan”. Mesin membacanya ±3 menit, lalu tekan “🎬 Buat video”. Filmnya jadi ±45 menit kemudian dan menunggu kamu Terima.
+- Kata-katamu tidak diubah. Tempat, waktu, dan yang terlihat boleh dikosongkan; mesin yang melengkapi.
+- Batasnya: satu pencerita dan satu orang yang berucap, dan paling panjang ±90 detik. Kalau lewat, studio memberi tahu sebelum disimpan.
+- Naskah Karin yang dulu hanya tersimpan sekarang bisa dibuat juga.
+
 ## Yang berubah di v8.25.0
 
 **Tetap sama:** jam tayang dan jumlah tayangmu tidak berubah sampai kamu sendiri yang mengubahnya. Stok tetap utuh.
@@ -31,7 +38,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 - Pojok Bersuara: kalau “🤖 Autopilot” menyala, mesin memakai cerita tulisan tangan yang sudah siap dulu. Sesudah habis, ceritanya ditulis mesin. Bot mengabari waktu sisanya 6, 3, dan habis.
 - Kalau semua percobaan membuat video hari itu gagal, mesin mencoba sekali lagi sore harinya.
 - Gambar Sorot Misteri mengikuti tempat ceritanya: di kantor ya kantor, bukan kamar.
-- Di Pojok Bersuara, tombol buatnya belum bisa ditekan sampai penulis cerita Karin selesai diuji.
+- Di Pojok Bersuara, tombol “🤖 Tulis otomatis” belum bisa ditekan sampai penulis cerita Karin selesai diuji.
 
 **Baru bekerja kalau kamu yang menyalakan** (“Setelan” akun Setengah Sadar):
 - Tayang 2 atau 3 kali sehari, tiap jam punya isi sendiri: berita atau Receh.
