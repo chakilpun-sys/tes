@@ -295,6 +295,7 @@ textarea.besar{min-height:38vh;font-size:16px;line-height:1.55}.cara{margin-top:
 <script>
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const alamat = (u) => (/^https?:\/\//i.test(String(u || '').trim()) ? esc(String(u).trim()) : '#');
 let STATUS = null, BERITA = null, ANTREAN = null, JOBS = null, segAktif = 'menunggu', pollJob = null, KOTOR = false;
 const simpanLokal = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} }, bacaLokal = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 // ---------- wadah: satu akun aktif, semua layar mengikuti akun ini
@@ -395,7 +396,7 @@ async function muatBerita(segar) {
         <div class="rinci">
           <ul>${b.cuplikan.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>
           <div class="redup" style="margin-bottom:10px">Skor: tren ${b.rincian.tren} • sumber ${b.rincian.sumber} • kesegaran ${b.rincian.segar} • urgensi ${b.rincian.urgensi}${b.rincian.turun ? ' • diturunkan ' + b.rincian.turun : ''}<br>Sumber: ${esc(b.sumber.join(', ') || '-')}</div>
-          <button class="tombol utama lebar" data-baca="${i}">📖 Baca naskahnya dulu</button><div class="baris" style="margin-top:8px"><button class="tombol" data-buat="${i}">⚡ Langsung buat</button>${b.link ? `<a class="tombol" href="${esc(b.link)}" target="_blank" rel="noopener">Buka berita</a>` : ''}</div>
+          <button class="tombol utama lebar" data-baca="${i}">📖 Baca naskahnya dulu</button><div class="baris" style="margin-top:8px"><button class="tombol" data-buat="${i}">⚡ Langsung buat</button>${b.link ? `<a class="tombol" href="${alamat(b.link)}" target="_blank" rel="noopener">Buka berita</a>` : ''}</div>
         </div>
       </div>`).join('') : `<div class="kosong"><b>📭</b>Berita belum bisa dimuat. Coba ↻<br><span style="font-size:12px">${esc(Object.entries(BERITA.asal || {}).map(([k, v]) => k + ': ' + v).join(' • '))}</span></div>`;
     $('#tren').innerHTML = (BERITA.tren || []).map((t) => `<span class="chip" data-q="${esc(t.q)}">${esc(t.q)} <span class="redup">${esc(t.trafik || '')}</span></span>`).join('') || '<span class="redup">tren tidak tersedia</span>';
@@ -756,7 +757,7 @@ function tombolVideo(v) {
   const baris = Object.entries(h).filter(([p]) => p !== 'umum').map(([p, r]) => {
     if (p === 'tiktok' && r.manual && !r.ok) return `<span style="color:var(--kuning)">📱 TikTok: menunggu unggah manual</span>`;
     const ik = r.ok ? '✅' : r.lewati ? '⏭' : '❌';
-    return `${ik} ${r.url ? `<a style="color:var(--tosca)" href="${esc(r.url)}" target="_blank">${label[p] || p}</a>` : (label[p] || p)}${p === 'tiktok' && r.ok && r.manual ? ' (manual)' : ''}`;
+    return `${ik} ${r.url ? `<a style="color:var(--tosca)" href="${alamat(r.url)}" target="_blank" rel="noopener">${label[p] || p}</a>` : (label[p] || p)}${p === 'tiktok' && r.ok && r.manual ? ' (manual)' : ''}`;
   }).join(' &nbsp; ');
   const tk = h.tiktok && h.tiktok.manual && !h.tiktok.ok ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil hijau" onclick="aksi('${v.id}','tiktok_selesai',this)">✅ Sudah di TikTok</button></div>` : '';
   const ulang = v.status === 'gagal_posting' ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil" onclick="aksi('${v.id}','post',this)">↻ Coba lagi</button></div>` : '';

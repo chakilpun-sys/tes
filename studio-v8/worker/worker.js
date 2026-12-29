@@ -1174,6 +1174,7 @@ async function terimaLapor(env, d) {
   }
   const j = (await kvGet(env, 'job:' + d.job)) || { job: d.job, mulai: Date.now() };
   Object.assign(j, { tahap: d.tahap, persen: d.persen, pesan: d.pesan, id: d.id || j.id, diubah: Date.now() });
+  if (d.tahap === 'selesai' && d.video && !/^[\w-]{1,80}$/.test(String(d.video.id || ''))) return { galat: 'id video tidak dikenal' };
   if (d.tahap === 'selesai' && d.video) {
     if (j.tulisan) d.video.tulisan = j.tulisan; if (j.manual) d.video.manual = j.manual; for (const [k, x] of Object.entries(j.tanggal || {})) if (!d.video[k]) d.video[k] = x; /* ide atau naskah pemilik: ditandai dari catatan job di sini, bukan dari laporan mesin */
     if (d.video.tayangIkut) await bacaGeser(env); const tb = j.manual ? KATA_MANUAL : alasanTanggal(d.video);

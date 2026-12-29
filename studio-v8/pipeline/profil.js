@@ -350,7 +350,8 @@ PROFIL['3d'] = {
 // Naskah hanya dari berkas (setelan.naskahFile atau naskahBawaan); belum ada penulis otomatis dan tombol Revisi sengaja tidak dikirim.
 PROFIL.satir_cerita = { nama: 'satir_cerita', label: 'KABAR SATIR', channel: 'Setengah Sadar', akhiranJudul: ' | Satir', tagarWajib: 'satir', butuhTopik: false, ceritaSatir: true, naskahBawaan: 'contoh/satir-sabun.json', ide: ['Niatnya cuma beli sabun'] };
 
-function ambil(nama) { return PROFIL[nama] || PROFIL.satir; }
+/** Kosong = Satir. Nama yang salah ketik berhenti di sini, supaya tidak diam-diam menjadi video Satir. */
+function ambil(nama) { if (nama && !PROFIL[nama]) throw new Error('gaya tidak dikenal: ' + String(nama).slice(0, 40)); return PROFIL[nama] || PROFIL.satir; }
 
 /** Pilih ide keseharian acak (dari bank), kecuali topik sudah diisi. */
 function ideAcak(p, benih = Date.now()) { const d = p.ide || []; return d[Math.abs(Math.floor(benih)) % d.length]; }

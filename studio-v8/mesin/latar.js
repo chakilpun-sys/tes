@@ -270,7 +270,7 @@
     ctx.font = '600 44px Anton'; ctx.textBaseline = 'middle';
     // isi pita: nama pasar dari data (d.pasar) atau umum; panah & warna mengikuti arah berita, netral bila tak diketahui
     const nama = (d.pasar && d.pasar.length ? d.pasar : ['IHSG', 'EMAS', 'RUPIAH', 'SAHAM', 'KRIPTO']);
-    const rr = M.acak(31); const isi = nama.map((n) => arah ? `${n} ${arah === 'naik' ? '▲' : '▼'} ${(1 + rr() * 9).toFixed(1).replace('.', ',')}%` : n);
+    const isi = nama.map((n) => arah ? `${n} ${arah === 'naik' ? '▲' : '▼'}` : n);
     const warnaPita = arah === 'naik' ? '#2BC48A' : arah === 'turun' ? '#FF6B6B' : '#C9D3EA';
     let x = -((t * 160) % 1400) - 200;
     for (let rpt = 0; rpt < 3; rpt++) for (const s2 of isi) { ctx.fillStyle = warnaPita; ctx.fillText(s2, x, 1346); x += ctx.measureText(s2).width + 70; }
