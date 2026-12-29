@@ -204,7 +204,7 @@ Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
 
 **Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
 
-> ⚠️ **Pojok Bersuara:** jangan menyalakan autopilotnya dan jangan menekan “🎬 Buat video” di akun ini sebelum Claude bilang penulis cerita Karin sudah terpasang. Sebelum itu, yang dibuat adalah video benda gaya lama, bukan cerita Karin. Tombol buatnya memang belum bisa ditekan.
+> **Pojok Bersuara:** autopilotnya sudah boleh dinyalakan (diuji 29 Des 2026: satu film dari stok jadi sendiri dalam 28 menit). Isi “Target stok” 15 supaya mesinnya bekerja tiap hari dan ada tabungan kalau suatu hari gagal. Episode tulisan tangan dipakai dulu; sesudah habis, ceritanya ditulis mesin, dan yang belum rapi menunggu kamu menekan Terima.
 
 ### Mau berhenti dulu
 - **Berhenti membuat, stok tetap tayang:** matikan “🤖 Autopilot”. Untuk Setengah Sadar matikan juga “Produksi otomatis”.

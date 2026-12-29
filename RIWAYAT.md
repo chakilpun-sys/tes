@@ -1591,3 +1591,5 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
 - Tidak disentuh: `main`, `ccr-841e0e66-68hiqd`, `RIWAYAT.md`, `studio-v8`.
 
 - **29 Des 2026 15.16**: uji nyata dimulai: film Karin dari stok (`uji-stok-karin-1`, run 52480037922) dan penulis Karin longgar dengan Gemini asli (`uji-longgar-1`, run 52480322720).
+- **29 Des 2026 15.45, uji stok Karin LOLOS** (`uji-stok-karin-1`, run 52480037922, video `v2612291517j4j` "Kepagian Gara-Gara Sayang", 70,4 dtk): dari naskah stok sampai video tanpa bantuan, 28 menit. Singkron lolos, tidak ada kata terpotong, tembus dan perabot bersih, lembar gambar dan tangan dilihat: rapi. Memenuhi semua syarat terima otomatis (durasi 60-90 dtk, singkron, tanpa catatan). Dijalankan dari Actions, bukan dari jadwal Worker: jadwal 05.00 sendiri baru terbukti sesudah autopilot menyala. Sisa stok 11.
+- Saran ke pemilik: nyalakan 🤖 Autopilot Pojok Bersuara, "Target stok" 15 (dengan 11 video siap, target 3 membuat mesin menganggur sampai ±8 Jan sehingga tidak teruji). Panduan diperbarui (di cabang kerja; masuk `main` pada pemasangan berikutnya).
