@@ -4,7 +4,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 **Cara membaca:**
 - Tulisan di antara “tanda petik” adalah tombol atau pesan yang benar-benar muncul di layar. Tanda … berarti isinya berganti-ganti.
-- Panduan ini untuk Studio v8.24.0 ke atas. Cara tahu versimu: studio → “Setelan”, lihat tulisan “Studio v…” paling bawah. Tanda 🔜 dipakai untuk hal yang baru ada sesudah versi berikutnya dipasang.
+- Panduan ini untuk Studio v8.25.0 ke atas. Cara tahu versimu: studio → “Setelan”, lihat tulisan “Studio v…” paling bawah. Tanda 🔜 dipakai untuk hal yang baru ada sesudah versi berikutnya dipasang.
 - Hal yang butuh kunci atau kode ada di [PERAWATAN.md](PERAWATAN.md).
 
 **Isi:** [Yang baru](#yang-berubah-di-v8230) · [Gambaran](#gambaran-satu-hari) · [Tiap hari](#tiap-hari-5-menit) · [Tiap minggu](#tiap-senin-10-menit) · [Membuat video sendiri](#membuat-video-sendiri) · [Autopilot](#autopilot-menyalakan-dan-mematikan) · [Arti pesan bot](#arti-pesan-bot) · [Kalau ada masalah](#kalau-ada-masalah) · [Tanggal tayang dan Lebaran](#tanggal-tayang-dan-seri-lebaran) · [Tanggal penting](#tanggal-penting) · [Memanggil Claude](#kapan-memanggil-claude)
@@ -21,13 +21,16 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 ---
 
-## Yang berubah di v8.24.0
+## Yang berubah di v8.25.0
 
 **Tetap sama:** jam tayang dan jumlah tayangmu tidak berubah sampai kamu sendiri yang mengubahnya. Stok tetap utuh.
 
 **Langsung terasa:**
 - Menu “Buat” sekarang tempat membuat video dari berita, dari bank ide, dari idemu sendiri, atau dari naskah tulisanmu.
 - “Keseharian” berganti nama jadi “Receh”. Isinya sama.
+- Pojok Bersuara: kalau “🤖 Autopilot” menyala, mesin memakai cerita tulisan tangan yang sudah siap dulu. Sesudah habis, ceritanya ditulis mesin. Bot mengabari waktu sisanya 6, 3, dan habis.
+- Kalau semua percobaan membuat video hari itu gagal, mesin mencoba sekali lagi sore harinya.
+- Gambar Sorot Misteri mengikuti tempat ceritanya: di kantor ya kantor, bukan kamar.
 - Di Pojok Bersuara, tombol buatnya belum bisa ditekan sampai penulis cerita Karin selesai diuji.
 
 **Baru bekerja kalau kamu yang menyalakan** (“Setelan” akun Setengah Sadar):
