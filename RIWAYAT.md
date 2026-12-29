@@ -1532,3 +1532,14 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Kerupuk dan HP (film stok Bapak Mendadak Rajin, Kok Sepi, Denda Bentar) tidak lagi menembus telapak.
   - Naskah film stok dan patokan juri sudah di cabang kerja gudang privat (52382eb).
   - Pembantu baru: cermin dan kursi yang bermuka dan bicara (`kerja/cermin-kursi`).
+- 29 Des 09.29, **arahan baru pemilik**: "efisiensikan kerja untuk penyempunaan mesin supaya bisa jalan sendiri. jangan sampai mengejar kualitas tapi malah mesin gagal auto pas kamu tinggal." Kuota Claude: reset Senin 4 Jan, 4-11 Jan normal, lalu tinggal 11-13 Jan. Mengganti arahan lama "jangan sampai ada jatah sisa".
+  - Titik terlemah = penulis otomatis Karin: dua uji dengan Gemini asli, dua-duanya tanpa video. Dibetulkan di **v8.25.0** (v8.24.0 tidak pernah dipasang sendiri, isinya ikut di sini):
+    1. autopilot Karin memakai 12 episode tulisan tangan dulu (`stok/keluarga.json` di gudang, `pipeline/stok-keluarga.js`); bot mengabari saat sisa 6, 3, habis;
+    2. penulis otomatis "longgar" di produksi harian: cacat ringan jadi catatan "belum lolos ..." dan videonya menunggu Terima. Yang tetap batal: isi terlarang, setara naskah buruk, gambar rusak banyak. `setelan.longgar:false` = cara lama;
+    3. Sorot dan Karin dicoba sekali lagi sore hari (16.00 dan 17.00) bila semua percobaan hari itu gagal;
+    4. batas waktu produksi Karin 140 menit (dulu 90: menulis 35 + film 55 bisa lewat).
+  - Ikut dipasang: gambar Sorot mengikuti tempat ceritanya (`kerja/sorot-gambar`), penulis Satir cerita dan dua kali tayang (`kerja/penulis`, sakelar mati), suara episode khusus, mesin 12 film stok.
+  - Produksi Sorot 08.00 (52421531610) GAGAL: kuota model pro 429 dan server Gemini diam 7 menit, bukan kerusakan kode.
+  - Render tangan baru selesai dan rapi: Telinga 78,6 detik, Pahlawan 84,5, Kue Ibu 88,0, Ibu Diam 88,0. Belum: Kipas, Remot, Kakek.
+  - Uji: 82 penguji. Beda di `banding3` seluruhnya dari percobaan sore yang baru (dimatikan = beda 0). Penulis Karin 113 uji (Gemini tiruan). BELUM diuji dengan Gemini asli: cara longgar; dijadwalkan sesudah kuota pulih 15.00.
+  - Ditunda (pemolesan): cermin dan kursi bicara (`kerja/cermin-kursi`), percepatan render (`kerja/perabot`).
