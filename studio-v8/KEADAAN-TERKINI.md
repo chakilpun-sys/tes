@@ -1,6 +1,6 @@
 # Keadaan Terkini Studio v8 (29 Desember 2026)
 
-Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca bagian paling bawah). Cara merawat: `PERAWATAN.md`. Untuk pemilik: `PANDUAN.md`. `KOMUNIKASI-DEV.md`, `PENYELARASAN-DEV-VISUAL.md`, `LAPORAN-PEMILIK.md` hanya arsip.
+Ringkasan agar sesi baru cepat paham. Sumber kebenaran tetap `RIWAYAT.md` (baca bagian paling bawah). Cara merawat: `PERAWATAN.md`. Untuk pemilik: `PANDUAN.md`.
 
 ## Arah sekarang (pemilik, 29 Des)
 Mesin harus bisa jalan sendiri sebelum langganan Claude habis (±11-13 Jan 2027). Dahulukan yang membuat produksi dan posting tidak berhenti; memoles gambar belakangan.
