@@ -199,7 +199,7 @@ Autopilot = video dibuat tiap hari, diperiksa, dan yang lolos diterima sendiri. 
 Pilih akunnya dulu, lalu “Setelan” → bagian “📅 Jadwal”:
 - “Posting harian” (dulu bernama Akun aktif): menayangkan satu video tiap hari.
 - “🤖 Autopilot”: membuat dan menerima video sendiri sampai “Target stok”.
-- “Kejar stok”: kalau stok masih di bawah “Target stok”, dibuat satu video tambahan, 4 jam sesudah jam membuat video. Paling banyak sekali sehari, dan tidak jalan kalau kuota Gemini habis. Kalau semua percobaan hari itu gagal, dicoba sekali lagi sore hari sesudah kuota pulih (Sorot Misteri 16.00, Pojok Bersuara 17.00). Bawaannya menyala, tapi hanya bekerja selama “🤖 Autopilot” menyala.
+- “Kejar stok”: kalau stok masih di bawah “Target stok”, dibuat satu video tambahan, 4 jam sesudah jam membuat video. Paling banyak sekali sehari, dan tidak jalan kalau kuota Gemini habis. Kalau semua percobaan hari itu gagal, dicoba sekali lagi sore hari sesudah kuota pulih (Sorot Misteri 16.00, Pojok Bersuara 17.00). Kalau yang sore juga gagal karena server ramai, dicoba sekali lagi malamnya (Sorot Misteri 22.00, Pojok Bersuara 23.00). Bawaannya menyala, tapi hanya bekerja selama “🤖 Autopilot” menyala.
 - “Posting harian” dan “🤖 Autopilot” berdiri sendiri. Kalau “Posting harian” mati dan “🤖 Autopilot” menyala, akun itu menabung video sampai “Target stok” tanpa menayangkannya.
 
 **Selalu tekan “💾 Simpan setelan”.** Tanpa itu perubahannya hilang.
