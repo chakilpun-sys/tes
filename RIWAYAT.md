@@ -1586,7 +1586,8 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - `feature/naskah` 6e2ee6b3742a22a3c96cc762aea4349ede544d6d
   - `fitur/gaya-senter` e20992d3acf63a3d3b7db00b513da8e984ad18f5
   - `uji-mulut-variasi` a87208de70e3ae62d2d87697e152611646f933b4
-- Folder `tes-rig` dan `studio-v7` (v8 tidak memakainya; halaman lama github.io/tes/studio-v7 ikut hilang). Masih bisa diambil dari riwayat git.
+- Folder `tes-rig` (v8 tidak memakainya). Masih bisa diambil dari riwayat git.
+- `studio-v7` TIDAK dihapus, tetapi dipindah ke `ai-agent-studio/studio-v7/` bersama v6 (pemilik, 29 Des ±15.40: "studio v7 jangan dihapus. emang gak dipakai, tapi bisa jadi riwayat, kalau ga pindahin aja ke repo agent bareng v6"). Disalin dan dicocokkan dulu, baru dilepas dari `tes`; berkas v6 tidak disentuh.
 - Tidak disentuh: `main`, `ccr-841e0e66-68hiqd`, `RIWAYAT.md`, `studio-v8`.
 
 - **29 Des 2026 15.16**: uji nyata dimulai: film Karin dari stok (`uji-stok-karin-1`, run 52480037922) dan penulis Karin longgar dengan Gemini asli (`uji-longgar-1`, run 52480322720).
