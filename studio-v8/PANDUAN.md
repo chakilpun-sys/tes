@@ -105,7 +105,7 @@ Buka Telegram. Untuk tiap video baru, tonton sampai habis.
 **Kalau di bawah videonya ada “✅ Terima”:** video itu menunggu kamu.
 - Bagus: “✅ Terima”. Videonya masuk “Siap tayang”.
 - Jelek: “👎 Jelek (hapus)”.
-- Idenya bagus tapi hasilnya kurang: “🔁 Revisi”. Video lama dihapus dan dibuat lagi dengan naskah baru. Tombol ini tidak ada untuk cerita Karin.
+- Idenya bagus tapi hasilnya kurang: “🔁 Revisi”. Video lama dihapus dan dibuat lagi dengan naskah baru. Untuk cerita Karin dari naskah yang sudah jadi, naskahnya tetap sama; hanya suara dan gambarnya yang dibuat ulang, dan video lama baru hilang sesudah gantinya jadi.
 
 Salah tekan “✅ Terima” atau “✋ Tahan” tidak apa-apa. Tombolnya langsung berganti jadi kebalikannya, tekan saja lagi. Yang tidak bisa dibatalkan hanya “👎 Jelek (hapus)” dan “🔁 Revisi”.
 
