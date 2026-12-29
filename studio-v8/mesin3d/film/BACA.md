@@ -95,6 +95,8 @@ duduk, bersila, jongkok (semuanya bisa digabung: `"gerak": "duduk", "sambil": "s
 Barang lepas: `"letak": [{ "nama": "bola", "di": [0, 1], "ke": [1, 1], "gerak": [0, 0.8], "lambung": 0.3 }]`.
 
 ## Paket benda (`barang-lagi.js`, 25 Des)
+Barang tipis yang tergeletak (kunci, remot, HP): `"rebah": 90` = telentang rata dengan muka ke atas (`y` = tinggi alas + setengah tebalnya), jangan `miring: 90` (berdiri di sisi tipisnya, separuhnya tertelan alas). Sandal yang sedang dipakai: `alas` pada orangnya, bukan barang di lantai.
+
 Semua boleh di `letak`; **tebal** = bisa dipegang satu tangan (`"gerak": "pegang", "barang": "telur"`), *miring* = dibawa dua tangan (`"gerak": "bawa"`).
 - Dapur dan belanja: *galon*, *panci*, **telur**, *telur_rak*, **garam**, **cabai**, **bon**, timbangan (lama: belanja, ember, gayung, uang, struk).
 - Sekolah: **buku_pr**, **rapor**, rapor_buka, **tas_sekolah** (lama: buku, buku_buka, pensil, kertas; seragam lewat `baju`).

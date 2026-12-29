@@ -21,6 +21,12 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 
 ---
 
+## Yang berubah di v8.27.0
+
+- **Penulis cerita Karin lebih tahan gangguan.** Kalau server Gemini mati di tengah jalan, naskah yang sudah jadi tidak dibuang. Yang belum lolos penilaian penuh selalu menunggu kamu Terima.
+- **Percobaan malam.** Kalau yang sore juga gagal karena server ramai, dicoba sekali lagi: Sorot Misteri 22.00, Pojok Bersuara 23.00.
+- Gambar Karin diperiksa lebih teliti: benda yang bercerita tidak boleh masuk lantai, dan barang kecil yang terbenam ke meja atau lantai diberi peringatan.
+
 ## Yang berubah di v8.26.0
 
 - **Naskah Karin tulisanmu langsung jadi film.** Pojok Bersuara → “Buat” → “📝 Tulis naskah sendiri” → tempel naskahnya (misalnya dari Claude gratis) → “🔍 Periksa naskah” → “✅ Simpan”. Mesin membacanya ±3 menit, lalu tekan “🎬 Buat video”. Filmnya jadi ±45 menit kemudian dan menunggu kamu Terima.
