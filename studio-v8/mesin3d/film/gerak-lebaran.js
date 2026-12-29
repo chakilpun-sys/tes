@@ -150,7 +150,8 @@ export function lengkapiPose(or, t, u, dur, L, B, p) {
 /** memiringkan benda pencerita: L.tunduk = 0..1 mengangguk ke depan (boleh [0, 1, mulai, selesai]); L.guling = derajat terbalik ke depan, berputar di tengah badannya (celengan dikosongkan: 180) */
 const RINGAN = { kipas: 0.1, lemari: 0.05, tv: 0.14, motor: 0.05, jam: 0.2, sapu: 0.2 };
 export function miringkan(q, L, u, d) {
-  if (!L.tunduk && !L.guling) { if (q._miring) { q.dl.position.set(0, 0, 0); q._miring = 0; } return; } q._miring = 1; const a = nilai(L.tunduk, u, d, 0) * (RINGAN[q.nama] ?? 0.3), g = nilai(L.guling, u, d, 0) * Math.PI / 180, h = L.guling ? (TINGGI_BRG[q.nama] ?? 0.2) / 2 : 0; q.dl.rotation.x += a + g; q.dl.position.set(0, h - h * Math.cos(g), -h * Math.sin(g));
+  /* kipas memakai nama tunduk yang sama untuk kepalanya saja, dalam derajat (barang-kipas.js): alas dan tiangnya tidak ikut */ const tn = q.nama === 'kipas' && [].concat(L.tunduk || 0).slice(0, 2).some((v) => Math.abs(v) > 1) ? 0 : L.tunduk;
+  if (!tn && !L.guling) { if (q._miring) { q.dl.position.set(0, 0, 0); q._miring = 0; } return; } q._miring = 1; const a = nilai(tn, u, d, 0) * (RINGAN[q.nama] ?? 0.3), g = nilai(L.guling, u, d, 0) * Math.PI / 180, h = L.guling ? (TINGGI_BRG[q.nama] ?? 0.2) / 2 : 0; q.dl.rotation.x += a + g; q.dl.position.set(0, h - h * Math.cos(g), -h * Math.sin(g));
 }
 /** benda bermuka yang sedang dibawa orang: L.ikut = nama orangnya. Barang polos di tangannya diganti benda pencerita di letak, miring, dan ukuran yang sama; barang polosnya cukup tidak digambar supaya pemeriksa tembusan tetap memeriksanya */
 const SAMA = { toples: 'toples_nastar', garam: 'bungkus_garam', sapu: 'sapu_muka', hp: 'ponsel_muka', tas: 'tas_muka' };
