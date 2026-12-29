@@ -112,7 +112,7 @@ async function main() {
         await tahap('naskah', 5, `Menulis naskah (${prof.label}): ${topik.judul}`);
         if (seriTgl) { const x = require('./seri-tanggal').ide(topik.ideId); if (!x) throw new Error(`Episode seri ${topik.ideId} belum bisa dibuat: daftar atau idenya tidak terbaca di repo privat.`); if (setelan.ulang) setelan.ulangDari = x.judul; }
         const { buatNaskah } = require('./naskah');
-        hasil = await (prof.penulis === 'keluarga' ? require('./naskah-keluarga').buatNaskahKeluarga.bind(null, prof) : prof.renderer === '3d' ? require('./naskah-3d').buatNaskah3D.bind(null, prof) : buatNaskah)(topik, setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
+        hasil = await (prof.penulis === 'keluarga' ? require('./naskah-keluarga').buatNaskahKeluarga.bind(null, prof) : prof.renderer === '3d' ? require('./naskah-3d').buatNaskah3D.bind(null, prof) : buatNaskah)(topik, prof.penulis === 'keluarga' ? { ...setelan, longgar: setelan.longgar !== false } : setelan, (m) => kirim.lapor({ job: jobId, id, tahap: 'naskah', persen: 12, pesan: m }));
         if (prof.penulis === 'keluarga') topik.ideId = hasil.topik.ideId;
         if (prof.nama !== 'satir') hasil.topik = { judul: topik.judul, ideId: topik.ideId };
         try { fs.mkdirSync(path.dirname(fCache), { recursive: true }); fs.writeFileSync(fCache, JSON.stringify(hasil)); } catch (e) { /* abaikan */ }
