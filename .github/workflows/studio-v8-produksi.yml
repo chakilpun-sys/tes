@@ -35,7 +35,7 @@ concurrency:
 jobs:
   produksi:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ contains(inputs.setelan, 'film-khusus') && 180 || 90 }} # episode khusus cerita keluarga (sampai 150 detik) butuh ±110 menit
+    timeout-minutes: ${{ contains(inputs.setelan, 'film-khusus') && 180 || contains(inputs.setelan, '"profil":"3d"') && 140 || 90 }} # Karin biasa: menulis sampai 35 menit + film ±55 menit; episode khusus cerita keluarga (sampai 150 detik) butuh ±110 menit
     env:
       ADA_GUDANG: ${{ secrets.GUDANG_TOKEN != '' }}
       GUDANG_REPO: ${{ vars.GUDANG_REPO || format('{0}/studio-gudang', github.repository_owner) }}
