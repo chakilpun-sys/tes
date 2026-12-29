@@ -65,6 +65,13 @@ async function ambil(nama, ke, nomor) {
     try { const a = (await daftar(t)).find(cocok); if (a) return await unduh(t, a, ke); } catch (e) { galat = e; console.warn('[gudang]', e.message); }
   } throw galat || new Error('Aset tidak ada di gudang: ' + nama);
 }
+/** Nomor berkas versi TERAKHIR sebuah video (<id>.mp4, atau <id>-xxxxx.mp4 bila gambarnya pernah diganti). Hanya dipakai saat Worker tidak bisa ditanya. */
+async function terbaru(id) {
+  for (const t of [privat(), publik()].filter(Boolean)) {
+    const L = (await daftar(t)).filter((a) => a.name === `${id}.mp4` || (a.name.startsWith(id + '-') && /-[a-z0-9]{3,8}\.mp4$/.test(a.name))).sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)); if (!L.length) continue;
+    const pokok = L[0].name.slice(0, -4), D = await daftar(t), n = (x) => (D.find((a) => a.name === pokok + x) || {}).id; return { mp4: L[0].id, json: n('.json'), pendek: n('.pendek.mp4') };
+  } return null;
+}
 /** Tautan sementara (±1 jam, bertanda tangan GitHub) ke satu berkas gudang, untuk layanan yang mengambil videonya sendiri (Instagram). RAHASIA: jangan dicetak ke catatan Actions. */
 async function tautan(nama, nomor) {
   for (const cocok of [nomor && ((x) => x.id === nomor), (x) => x.name === nama].filter(Boolean)) for (const t of [privat(), publik()].filter(Boolean)) {
@@ -132,4 +139,4 @@ async function hapusBasi(ids) {
   const bentrok = ids.filter((x) => masih.includes(x)); if (bentrok.length) throw new Error('masih di antrean, tidak ada yang dihapus: ' + bentrok.join(', '));
   let n = 0; for (const a of await daftar(p)) if (ids.includes(a.name.split('.')[0]) && (await buang(p, a.id))) n++; const h = { video: ids.length, berkas: n, sisa: (await daftar(p)).length }; console.log('[hapus basi]', JSON.stringify(h)); return h;
 }
-module.exports = { tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, bacaCatatan, simpanCatatan, pindah };
+module.exports = { terbaru, tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, bacaCatatan, simpanCatatan, pindah };

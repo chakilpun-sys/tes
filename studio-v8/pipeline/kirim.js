@@ -24,13 +24,29 @@ async function lapor(data) {
   }
 }
 
-/** Klaim posting: true = boleh mengunggah. Gagal menghubungi Worker = tetap boleh (jangan sampai posting terjadwal gagal karena ini). */
+/**
+ * Klaim posting: { boleh: true } = boleh mengunggah. Worker tidak terhubung dicoba sampai 5 kali (±3 menit).
+ * Tetap tidak terhubung = { boleh: true, tanpaKlaim: true }: jadwal tidak berhenti, tetapi posting.js bertanya dulu ke catatan GitHub (sudahAdaRun).
+ */
 async function klaimPosting(id) {
   const url = env('WORKER_URL'); if (!url) return { boleh: true };
+  for (let q = 0; ; q++) {
+    let r = null; try {
+      r = await fetch(url.replace(/\/$/, '') + '/api/posting/klaim', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ id, run: env('GITHUB_RUN_ID') + (Number(env('GITHUB_RUN_ATTEMPT')) > 1 ? '-' + env('GITHUB_RUN_ATTEMPT') : '') /* tombol Re-run di GitHub memakai nomor yang sama: dianggap mesin lain, supaya tidak mengunggah dua kali */ }) });
+      if (r.ok) return await r.json(); console.warn('[klaim] Worker menjawab HTTP', r.status);
+    } catch (e) { console.warn('[klaim]', e.message); }
+    if (q >= 4 || (r && r.status === 401)) return { boleh: true, tanpaKlaim: true };
+    await new Promise((s) => setTimeout(s, Number(env('JEDA_LAPOR') || 5000) * 3 ** q));
+  }
+}
+
+/** Pernahkah mesin lain dijalankan untuk video ini? Catatan GitHub, tidak bergantung pada Worker (judul run = "Posting <id>"). null = GitHub tidak bisa ditanya. */
+async function sudahAdaRun(id) {
+  if (Number(env('GITHUB_RUN_ATTEMPT')) > 1) return true;
   try {
-    const r = await fetch(url.replace(/\/$/, '') + '/api/posting/klaim', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': env('HOOK_SECRET') }, body: JSON.stringify({ id, run: env('GITHUB_RUN_ID') + (Number(env('GITHUB_RUN_ATTEMPT')) > 1 ? '-' + env('GITHUB_RUN_ATTEMPT') : '') /* tombol Re-run di GitHub memakai nomor yang sama: dianggap mesin lain, supaya tidak mengunggah dua kali */ }) });
-    if (!r.ok) return { boleh: true }; return await r.json();
-  } catch (e) { console.warn('[klaim]', e.message); return { boleh: true }; }
+    const r = await fetch(`${GH}/repos/${env('GITHUB_REPOSITORY')}/actions/workflows/studio-v8-posting.yml/runs?per_page=100`, { headers: ghHeader() }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    return (await r.json()).workflow_runs.some((x) => String(x.id) !== env('GITHUB_RUN_ID') && x.display_title === 'Posting ' + id && x.conclusion !== 'cancelled');
+  } catch (e) { console.warn('[klaim] catatan GitHub:', e.message); return null; }
 }
 
 const GH = 'https://api.github.com';
@@ -78,4 +94,4 @@ async function pesanTelegram(teks, tombol) {
 
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-module.exports = { klaimPosting, lapor, rilisGudang, unggahAset, kirimTelegram, pesanTelegram, esc, ghHeader, GH };
+module.exports = { klaimPosting, sudahAdaRun, lapor, rilisGudang, unggahAset, kirimTelegram, pesanTelegram, esc, ghHeader, GH };

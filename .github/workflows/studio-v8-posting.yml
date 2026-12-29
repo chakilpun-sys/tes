@@ -1,4 +1,5 @@
 name: Studio v8 - Posting video
+run-name: Posting ${{ inputs.video_id }} # dibaca kirim.js (sudahAdaRun): jangan diganti
 # Dipicu oleh Worker (jadwal harian / tombol Post). Mengunggah ke YouTube, Facebook & Instagram, salinan TikTok ke Telegram.
 on:
   workflow_dispatch:
@@ -17,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  actions: read # sudahAdaRun
 
 # Satu antrean per VIDEO. Dulu semua video satu antrean, dan GitHub hanya menampung satu yang menunggu: tiga akun yang tayang di jam sama = satu posting dibatalkan diam-diam.
 concurrency:

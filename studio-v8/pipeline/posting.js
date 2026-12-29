@@ -26,6 +26,22 @@ function deskripsi(meta) {
   return `${meta.caption || meta.judul}\n\n${catatan}\n\n${tag} #shorts`;
 }
 
+/**
+ * Mengirim isi video ke sesi unggah YouTube. Sambungan putus atau YouTube galat (5xx) = tanya dulu ke sesi yang SAMA:
+ * sudah lengkap = selesai, baru sebagian = sisanya diteruskan. Tidak pernah membuka sesi kedua, jadi tidak mungkin dobel.
+ */
+async function unggahYoutube(lokasi, data) {
+  const N = data.length, kirimDari = (n) => fetch(lokasi, { method: 'PUT', redirect: 'manual', headers: { 'content-type': 'video/mp4', 'content-length': String(N - n), ...(n ? { 'content-range': `bytes ${n}-${N - 1}/${N}` } : {}) }, body: n ? data.subarray(n) : data });
+  const tanya = () => fetch(lokasi, { method: 'PUT', redirect: 'manual', headers: { 'content-length': '0', 'content-range': `bytes */${N}` } });
+  let r = null, sebab = ''; try { r = await kirimDari(0); } catch (e) { sebab = e.message; }
+  for (let q = 0; q < 5 && (!r || r.status >= 500 || r.status === 308); q++) {
+    if (r) sebab = 'HTTP ' + r.status; await new Promise((s) => setTimeout(s, Number(env('JEDA_LAPOR') || 5000) * 2 ** q));
+    try { r = await tanya(); if (r.status === 308) { const m = /bytes=0-(\d+)/.exec(r.headers.get('range') || ''), n = m ? Number(m[1]) + 1 : 0; console.log(`[youtube] sambungan putus, diteruskan dari ${Math.round(n / N * 100)}%`); r = await kirimDari(n); } } catch (e) { sebab = e.message; r = null; }
+  }
+  if (!r || r.status >= 500 || r.status === 308 || (sebab && !r.ok)) throw new Error('sambungan putus saat mengunggah; periksa kanalnya dulu sebelum mencoba lagi, videonya mungkin sudah masuk (' + sebab + ')');
+  return r.json();
+}
+
 async function keYoutube(file, meta) {
   const w = env('WORKER_URL').replace(/\/$/, '');
   const t = await (await fetch(w + '/api/token/youtube' + (ambilAkun(meta.profil).akhiran ? '?profil=' + wadahDari(meta.profil) : ''), { headers: { 'x-kunci': env('HOOK_SECRET') } })).json();
@@ -36,8 +52,7 @@ async function keYoutube(file, meta) {
   const r1 = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', { method: 'POST', headers: { authorization: 'Bearer ' + t.token, 'content-type': 'application/json; charset=UTF-8', 'x-upload-content-type': 'video/mp4', 'x-upload-content-length': String(data.length) }, body: JSON.stringify(body) });
   if (!r1.ok) throw new Error('YouTube mulai unggah HTTP ' + r1.status + ' ' + (await r1.text()).slice(0, 300));
   const lokasi = r1.headers.get('location');
-  const r2 = await fetch(lokasi, { method: 'PUT', headers: { 'content-type': 'video/mp4', 'content-length': String(data.length) }, body: data }).catch((e) => { throw new Error('sambungan putus saat mengunggah; periksa kanalnya dulu sebelum mencoba lagi, videonya mungkin sudah masuk (' + e.message + ')'); });
-  const j = await r2.json();
+  const j = await unggahYoutube(lokasi, data);
   if (!j.id) throw new Error('YouTube unggah gagal: ' + JSON.stringify(j).slice(0, 300));
   return { ok: true, url: 'https://youtube.com/shorts/' + j.id, id: j.id };
 }
@@ -122,6 +137,11 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const hasil = {};
   const klaim = await kirim.klaimPosting(id);
   if (!klaim.boleh) { console.log(`[klaim] ${id} tidak diunggah oleh run ini: ${klaim.alasan || ''}`); if (Number(env('GITHUB_RUN_ATTEMPT')) > 1) await kirim.pesanTelegram('ℹ️ Posting yang diulang dari GitHub tidak dijalankan, supaya tidak dobel. Pakai studio → Antrean → Terposting → ↻ Coba lagi.').catch(() => {}); return; }
+  if (klaim.tanpaKlaim) { // Worker tidak bisa dihubungi: catatan GitHub yang menentukan
+    const pernah = await kirim.sudahAdaRun(id); console.log('[klaim] tanpa Worker, mesin lain untuk video ini:', pernah);
+    if (pernah) { await kirim.pesanTelegram(`⚠️ Satu video tidak diunggah: studio sedang tidak bisa dihubungi dan video ini pernah diposting sebelumnya. Buka YouTube dan Facebook dulu. Kalau BELUM ada: studio → Antrean → Terposting → ↻ Coba lagi.\n${id}`).catch(() => {}); process.exitCode = 1; return; }
+    klaim.aset = await gudang.terbaru(id).catch((e) => { console.warn('[klaim] versi terbaru:', e.message); return null; }) || undefined;
+  }
   try {
     let file, meta;
     if (id === 'uji-panjang') {
