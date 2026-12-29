@@ -56,6 +56,10 @@ jobs:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
           IG_TOKEN_SENTER: ${{ secrets.IG_TOKEN_SENTER }}
           IG_TOKEN_3D: ${{ secrets.IG_TOKEN_3D }}
+          BUFFER_KEY: ${{ secrets.BUFFER_KEY }}
+          TIKTOK_NAMA: ${{ vars.TIKTOK_NAMA }}
+          TIKTOK_NAMA_SENTER: ${{ vars.TIKTOK_NAMA_SENTER }}
+          TIKTOK_NAMA_3D: ${{ vars.TIKTOK_NAMA_3D }}
           IG_ID: ${{ vars.IG_ID }}
           IG_ID_SENTER: ${{ vars.IG_ID_SENTER }}
           IG_ID_3D: ${{ vars.IG_ID_3D }}

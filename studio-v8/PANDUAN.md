@@ -26,6 +26,7 @@ Untuk kamu yang menjalankan studio dari HP, tanpa Claude. Tidak perlu mengerti k
 - **Penulis cerita Karin lebih tahan gangguan.** Kalau server Gemini mati di tengah jalan, naskah yang sudah jadi tidak dibuang. Yang belum lolos penilaian penuh selalu menunggu kamu Terima.
 - **Percobaan malam.** Kalau yang sore juga gagal karena server ramai, dicoba sekali lagi: Sorot Misteri 22.00, Pojok Bersuara 23.00.
 - **Lebih aman dari tayang dobel.** Kalau sambungan ke YouTube putus di tengah unggahan, mesin menanyakan dulu ke YouTube apakah videonya sudah masuk, lalu meneruskan sisanya. Kalau studio tidak bisa dihubungi, mesin memeriksa catatan GitHub sebelum mengunggah.
+- **TikTok bisa otomatis** lewat Buffer, per akun. Selama belum disambungkan, TikTok tetap kamu unggah sendiri dari bot. Kalau suatu hari gagal, videonya otomatis dikirim ke bot lagi.
 - Gambar Karin diperiksa lebih teliti: benda yang bercerita tidak boleh masuk lantai, dan barang kecil yang terbenam ke meja atau lantai diberi peringatan.
 
 ## Yang berubah di v8.26.0

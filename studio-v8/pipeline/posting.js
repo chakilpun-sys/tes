@@ -13,6 +13,7 @@ const kirim = require('./kirim');
 const { ambilAkun, wadahDari, graphFb } = require('./akun');
 const gudang = require('./gudang');
 const { keInstagram, tokenIg } = require('./instagram');
+const { keTiktok, namaTiktok, aman: amanTiktok } = require('./tiktok');
 
 const env = (k) => process.env[k] || '';
 const id = env('VIDEO_ID');
@@ -86,7 +87,7 @@ const esc = (t) => String(t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 async function kabariTelegram(file, meta, hasil, kirimVideo) {
   const token = env('TELEGRAM_BOT_TOKEN'), chat = env('TELEGRAM_CHAT_ID'); if (!token) return { ok: false, lewati: true, pesan: 'Telegram belum diisi' };
   const ikon = (h) => (!h ? '' : h.ok ? '✅' : h.lewati ? '⏭' : '❌');
-  const NAMA = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram' }, baris = Object.keys(NAMA).filter((p) => hasil[p]).map((p) => `${ikon(hasil[p])} ${NAMA[p]}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 160)) + ')' : ''}`);
+  const NAMA = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' }, baris = Object.keys(NAMA).filter((p) => hasil[p] && (p !== 'tiktok' || hasil[p].otomatis)).map((p) => `${ikon(hasil[p])} ${NAMA[p]}${hasil[p].url ? ' ' + esc(hasil[p].url) : ''}${!hasil[p].ok && hasil[p].pesan ? ' (' + esc(String(hasil[p].pesan).slice(0, 160)) + ')' : ''}`);
   const ak = ambilAkun(meta.profil), dicoba = Object.keys(NAMA).filter((p) => hasil[p] && !hasil[p].lewati), gagalSemua = dicoba.length > 0 && !dicoba.some((p) => hasil[p].ok); // tidak ada yang tayang: jangan ditulis "Tayang"
   const kepala = `${meta.uji ? `🧪 <b>UJI ${ak.nama} (YouTube Pribadi, tidak tayang untuk umum):</b>` : gagalSemua ? `❌ <b>Gagal tayang di ${ak.nama}:</b>` : `📤 <b>Tayang di ${ak.nama}:</b>`} ${esc(meta.judul)}\n${baris.join('\n')}`;
   if (!kirimVideo) {
@@ -103,7 +104,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
   let j = {};
   for (const tombol of [...(salin.length ? [[...salin, tanda]] : []), [tanda], null]) { // tombol ditolak Telegram: videonya tetap harus terkirim
     const fd = new FormData(); fd.append('chat_id', chat); fd.append('parse_mode', 'HTML'); fd.append('supports_streaming', 'true');
-    fd.append('caption', `${kepala}\n\n📱 <b>TikTok: unggah ke akun ${ak.nama}</b>\nCaption (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
+    fd.append('caption', `${kepala}\n\n${(hasil.tiktok || {}).ragu ? `⚠️ <b>Lihat TikTok ${ak.nama} dulu.</b> Kalau videonya BELUM ada, baru unggah ini.` : `📱 <b>TikTok: unggah ke akun ${ak.nama}</b>`}\nCaption (ketuk untuk salin):\n<code>${esc(capTiktok)}</code>`);
     if (tombol) fd.append('reply_markup', JSON.stringify({ inline_keyboard: tombol }));
     fd.append('video', new Blob([fs.readFileSync(file)], { type: 'video/mp4' }), `${meta.id}.mp4`);
     j = await (await fetch(`https://api.telegram.org/bot${token}/sendVideo`, { method: 'POST', body: fd })).json();
@@ -131,6 +132,11 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     const asli = id.slice(16), d = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(d, { recursive: true });
     const f = await gudang.ambil(`${asli}.mp4`, path.join(d, `${asli}.mp4`)), m = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(d, `${asli}.json`)), 'utf8')), id: asli }; if (!tokenIg(m.profil)) throw new Error('kunci Instagram akun ini belum diisi');
     const h = await keInstagram(f, m, deskripsi(m), () => gudang.tautan(`${asli}.mp4`)).catch((e) => ({ ok: false, pesan: ramah('instagram', e.message, ambilAkun(m.profil)) })); console.log('susul-instagram:', JSON.stringify(h)); await kabariTelegram(f, m, { instagram: h }, false).catch(() => {}); process.exitCode = h.ok ? 0 : 1; return;
+  }
+  if (/^susul-tiktok-v\w+$/.test(id)) { // satu video ke TikTok saja lewat Buffer; YouTube, Facebook, dan Instagram tidak disentuh
+    const asli = id.slice(13), d = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(d, { recursive: true });
+    const m = { ...JSON.parse(fs.readFileSync(await gudang.ambil(`${asli}.json`, path.join(d, `${asli}.json`)), 'utf8')), id: asli }; if (!namaTiktok(m.profil)) throw new Error('BUFFER_KEY atau TIKTOK_NAMA akun ini belum diisi');
+    const h = await keTiktok(m, () => gudang.tautan(`${asli}.mp4`)).catch((e) => ({ ok: false, pesan: amanTiktok(e.message) })); console.log('susul-tiktok:', JSON.stringify(h)); await kabariTelegram('', m, { tiktok: { otomatis: true, ...h } }, false).catch(() => {}); process.exitCode = h.ok ? 0 : 1; return;
   }
   if (id === 'cek-analitik') { await require('./cek-analitik')(); return; } // hanya membaca
   const dir = path.join(__dirname, '..', 'keluaran', 'posting'); fs.mkdirSync(dir, { recursive: true });
@@ -172,8 +178,10 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
       console.log(nama, JSON.stringify(hasil[nama])); if (hasil[nama].ok) await kirim.lapor({ jenis: 'posting', id, ok: true, hasil }); // dicatat saat itu juga: kalau mesin mati sebelum selesai, video ini tidak akan diunggah dua kali
     }
     const tiktokAktif = platform.tiktok !== false && !meta.uji;
-    hasil.tiktok = await kabariTelegram(file, meta, hasil, tiktokAktif).catch((e) => ({ ok: false, pesan: e.message }));
-    if (tiktokAktif && !hasil.tiktok.manual && !hasil.tiktok.lewati) { await kabariTelegram(file, meta, hasil, false).catch(() => {}); await kirim.pesanTelegram('⚠️ Video untuk TikTok gagal dikirim ke bot. Tonton di studio → Antrean → Terposting.').catch(() => {}); } // hasil posting tetap harus sampai ke pemilik
+    if (tiktokAktif && namaTiktok(meta.profil)) hasil.tiktok = { otomatis: true, ...(await keTiktok(meta, () => gudang.tautan(`${id}.mp4`, (klaim.aset || {}).mp4)).catch((e) => ({ ok: false, pesan: amanTiktok(e.message), ...(e.ragu ? { ragu: true } : {}) }))) };
+    if ((hasil.tiktok || {}).ok) await kabariTelegram(file, meta, hasil, false).catch(() => {}); // sudah tayang sendiri: tidak perlu videonya
+    else hasil.tiktok = await kabariTelegram(file, meta, hasil, tiktokAktif).catch((e) => ({ ok: false, pesan: e.message }));
+    if (tiktokAktif && !hasil.tiktok.ok && !hasil.tiktok.manual && !hasil.tiktok.lewati) { await kabariTelegram(file, meta, hasil, false).catch(() => {}); await kirim.pesanTelegram('⚠️ Video untuk TikTok gagal dikirim ke bot. Tonton di studio → Antrean → Terposting.').catch(() => {}); } // hasil posting tetap harus sampai ke pemilik
     if (!tiktokAktif) hasil.tiktok = { ok: false, lewati: true, pesan: meta.uji ? 'uji: tidak dikirim' : 'dimatikan di setelan' };
     const ok = Object.values(hasil).some((h) => h.ok && h.url);
     await kirim.lapor({ jenis: 'posting', id, ok, hasil });

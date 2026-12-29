@@ -27,6 +27,7 @@ async function cekAkun() {
   }
   const ids = Object.values(hal); if (new Set(ids).size !== ids.length) { baik = false; console.log('GAGAL dua akun memakai halaman Facebook yang sama'); }
   if (new Set(igs).size !== igs.length) { baik = false; console.log('GAGAL dua akun memakai Instagram yang sama'); }
+  if (!(await require('./tiktok').cekTiktok())) baik = false;
   console.log(baik ? 'SEMUA SAMBUNGAN BAIK' : 'ADA YANG PERLU DIPERBAIKI'); return baik;
 }
 module.exports = { cekAkun };

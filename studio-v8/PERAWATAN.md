@@ -215,3 +215,10 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 - Kecepatan bawaan 0,93 (dulu 1,08), jeda antar kalimat ±0,5 dtk, sebelum kalimat terakhir ±0,8 dtk. Diatur di `IRAMA_SATIR` dan `celahSatir` (`pipeline/produksi.js`); kecepatan juga di Setelan studio.
 - Kembali ke cara lama: hapus dua pemakaian itu dan kembalikan `tempo` ke 1,08 di `worker.js`, `produksi.js`, `ui/index.html`.
 - Kolom `versiNaskah` di keterangan video: v8.4 = irama lama, v8.5 = irama baru.
+
+## TikTok otomatis lewat Buffer
+- Buffer (buffer.com, paket gratis: 3 kanal, paling banyak 10 video menunggu per kanal) yang menayangkan; mesin posting memanggilnya langsung, tidak perlu Claude.
+- Secret `BUFFER_KEY`: kunci API dari Buffer → Settings → API. Satu untuk ketiga akun.
+- Variable (tab Variables, bukan Secrets) `TIKTOK_NAMA` (Setengah Sadar), `TIKTOK_NAMA_SENTER` (Sorot Misteri), `TIKTOK_NAMA_3D` (Pojok Bersuara): nama pengguna TikTok-nya. **Kosong = akun itu diunggah tangan lewat bot seperti biasa.** Cara mematikan: hapus variable itu.
+- Gagal = videonya otomatis dikirim ke bot. "Lihat TikTok dulu" = Buffer sudah menerima atau jawabannya tidak sampai; periksa dulu supaya tidak dobel.
+- Memeriksa: workflow Posting, `video_id` = `cek-akun`. Mengirim satu video ke TikTok saja: `susul-tiktok-<id video>`.
