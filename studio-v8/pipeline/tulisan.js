@@ -75,6 +75,10 @@ async function tulis(t, set, { buat, lapor = () => {}, jobId } = {}) {
     const x = await require('./giliran-sorot').siapkan({ topik: { judul: t.ide }, setelan: { ideDipakai: set.ideDipakai || [] }, tayang, benih, jobId, buat, log: () => {} }), K = barisSorot(x.teks).map(pisah);
     return { naskah: { judul: x.judul, kalimat: K }, nilai: x.nilai, catatan: x.catatan, bahan: { judul: x.judul, judulVideo: x.judulVideo, caption: x.caption, tagar: x.tagar, adegan: x.adegan, model: x.model, kalimat: K.map((k) => ({ teks: gabung(k) })) } };
   }
+  if (t.profil === '3d') {
+    const r = await require('./naskah-keluarga').buatNaskahKeluarga(PF.ambil('3d'), { judul: t.ide, ringkas: '' }, { ...set, longgar: true }, () => {}, { ...(buat ? { buat } : {}), render: false, mata: false, mentah: true, jobId, tayang }), a = r.nilai || {}, N = Object.fromEntries(Object.entries({ lucu: a.lucu, nyambung: a.sebabAkibat, jelas: a.jelas }).filter(([, x]) => Number.isFinite(x)));
+    return { naskah: { judul: r.judul.judul, kalimat: r.kal.map((k) => ({ teks: k.teks, ...(k.siapa ? { siapa: k.siapa } : {}) })) }, nilai: Object.keys(N).length ? N : null, catatan: r.catatan.filter((c) => /^belum lolos/.test(c)), bahan: { judul: r.judul, kerangka: r.kerangka, kal: r.kal, gambar: r.gambar, model: (r.model || {}).sunting || '-' } };
+  }
   throw new Error('Penulis untuk jenis ini belum siap.');
 }
 /** Ucapan yang berisi dua kalimat: tiap kalimatnya diberi nama, supaya keduanya dibaca suara tokohnya. */
@@ -136,11 +140,17 @@ async function siapkanSorot(t, prof, set, buat) {
   return { naskah: hasil.naskah, model, catatan };
 }
 
+/** Cerita keluarga Karin: naskah pemilik -> film (naskah-keluarga.js dariNaskah). Gambarnya diperiksa mesin 3D; yang tidak bisa rapi diberi catatan dan menunggu Terima. */
+async function siapkanKeluarga(t, prof, set, buat, x = {}) {
+  const K = { ...t, kalimat: t.kalimat.map((k) => ({ ...k, teks: k.teks.replace(/%/g, ' persen') })) }, r = await require('./naskah-keluarga').dariNaskah(prof, K, set, (m) => console.log('[tulisan] ' + m), { ...(buat ? { buat } : {}), ...x });
+  return { naskah: r.naskah, model: (r.model || {}).sutradara || '-', catatan: r.catatan.filter((c) => /^belum lolos/.test(c)).slice(0, 8) };
+}
+
 /** Naskah yang disetujui -> bentuk `hasil` yang dikenal produksi.js. Isinya diperiksa dulu bila belum pernah (naskah yang diubah sesudah dinilai). */
-async function siapkan(t, set, { buat, W = panggil, jobId, jeda } = {}) {
-  const prof = PF.ambil(t.profil), kerja = { satir: siapkanSatir, satir_cerita: siapkanCerita, senter: siapkanSorot }[t.profil]; if (!kerja) throw new Error('Pembuat gambar untuk jenis ini belum siap.'); if (!(t.kalimat || []).length) throw new Error('Naskahnya kosong.');
+async function siapkan(t, set, { buat, W = panggil, jobId, jeda, film } = {}) {
+  const prof = PF.ambil(t.profil), kerja = { satir: siapkanSatir, satir_cerita: siapkanCerita, senter: siapkanSorot, '3d': siapkanKeluarga }[t.profil]; if (!kerja) throw new Error('Pembuat gambar untuk jenis ini belum siap.'); if (!(t.kalimat || []).length) throw new Error('Naskahnya kosong.');
   if (t.aman !== true) { const h = await nilai(t, buat); await ulangi(() => W('POST', { id: t.id, job: jobId, tahap: 'nilai', aman: h.aman, alasan: h.alasan, nilai: h.nilai }), jeda); if (!h.aman) throw new Error('Tidak bisa ditayangkan: ' + (h.alasan || 'isinya tidak aman') + ' Naskahnya masih tersimpan, silakan diubah.'); }
-  const x = await kerja(t, prof, set, buat); sahkan(t, x.naskah.kalimat.map((k) => k.teks));
+  const x = await kerja(t, prof, set, buat, { ...film, jobId }); sahkan(t, x.naskah.kalimat.map((k) => k.teks));
   return { naskah: x.naskah, catatan: [t.asal === 'ide' ? 'dari ide pemilik' : 'naskah pemilik', ...x.catatan], fakta: t.berita ? [t.berita.judul, t.berita.ringkas, ...(t.berita.cuplikan || [])].join(' ') : '-', versiPrompt: 'tulisan-' + t.asal, nilai: t.nilai || null, model: { penulis: t.asal === 'ide' ? 'mesin' : 'pemilik', sutradara: x.model }, sensitif: !!x.sensitif, ...(x.cerita ? { cerita: x.cerita } : {}) };
 }
 

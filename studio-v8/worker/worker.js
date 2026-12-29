@@ -926,7 +926,7 @@ async function susulanSatir(env, s, jam) {
 // Isinya hanya di KV (tulis:<id>) dan diambil pipeline lewat /api/tulisan-mesin. Masukan dan catatan GitHub Actions terbuka untuk umum, jadi ke sana hanya nomornya.
 /* naskah:murni (tanpa KV dan jaringan; diuji naskah-tempel.mjs) */
 /** ide = penulis otomatisnya sudah lolos uji; gambar = video bisa dibuat dari naskah. Yang false tampil "belum siap"; naskahnya disimpan sebagai tabungan. */
-const PENULIS = { satir: { ide: true, gambar: true }, satir_cerita: { ide: false, gambar: true }, senter: { ide: true, gambar: true }, '3d': { ide: false, gambar: false } };
+const PENULIS = { satir: { ide: true, gambar: true }, satir_cerita: { ide: false, gambar: true }, senter: { ide: true, gambar: true }, '3d': { ide: false, gambar: true } };
 /** Ukuran naskah tiap jenis. keras = di luar ini videonya tidak bisa dibuat; pas = sasaran, di luar itu hanya diingatkan. laju = kata per detik, jeda = detik antar kalimat. */
 const UKURAN = {
   satir: { nama: 'Setengah Sadar', keras: [5, 16], kalimat: [6, 11], detik: [22, 45], maks: 16, laju: 2.6, jeda: 0.6 },
@@ -942,6 +942,8 @@ const TEMPAT_NASKAH = {
 };
 /** Yang boleh berucap dengan titik dua (punya suara sendiri). Satir hanya punya satu suara. */
 const PENGUCAP = { senter: 'adik anak ibu bapak ayah nenek kakek kakak istri teman'.split(' '), '3d': 'ibu bapak kakak karin adik nenek kakek'.split(' ') };
+/** Benda yang punya wajah dan boleh menjadi pencerita film keluarga. Cocok dengan pipeline: diperiksa naskah-tempel.mjs. */
+const BENDA_KARIN = { kulkas: 'kulkas', tv: 'tivi', jam: 'jam', kipas: 'kipas angin', sandal: 'sandal', motor: 'motor', celengan: 'celengan', tas: 'tas sekolah', lemari: 'lemari', magicom: 'penanak nasi', sapu: 'sapu', bantal: 'bantal', hp: 'ponsel' };
 const ORANG_UCAP = new Set('bapak ibu ayah mama papa emak nenek kakek kakak adik anak istri suami teman tetangga karin kurir penjual pembeli kasir satpam dosen guru bos rt'.split(' '));
 const WAKTU_NASKAH = { pagi: 'pagi', subuh: 'pagi', siang: 'siang', sore: 'sore', magrib: 'sore', maghrib: 'sore', petang: 'sore', malam: 'malam', 'tengah malam': 'malam' };
 /** Berhenti: isi yang tidak dibuat di kanal mana pun. Sempit dengan sengaja; penilai mesin lapis kedua. */
@@ -1024,7 +1026,7 @@ function periksaNaskah(n, profil) {
   if (!K.length) add(-1, 'Belum ada kalimatnya.', { henti: true });
   else if (jml < U.keras[0]) add(-1, `Baru ${jml} kalimat. ${U.nama} perlu paling sedikit ${U.keras[0]} supaya bisa jadi video.`, { henti: hidup });
   else if (jml > U.keras[1]) add(-1, `${jml} kalimat terlalu banyak untuk satu video ${U.nama} (paling banyak ${U.keras[1]}).`, { henti: hidup });
-  else if (detik < U.detik[0]) add(-1, `Kira-kira ${detik} detik, agak pendek. Yang pas ${U.detik[0]} sampai ${U.detik[1]} detik.`); else if (detik > U.detik[1]) add(-1, `Kira-kira ${detik} detik, agak panjang. Yang pas ${U.detik[0]} sampai ${U.detik[1]} detik.`);
+  else if (detik < U.detik[0]) add(-1, `Kira-kira ${detik} detik, agak pendek. Yang pas ${U.detik[0]} sampai ${U.detik[1]} detik.`); else if (profil === '3d' && detik > 105) add(-1, `Kira-kira ${detik} detik, terlalu panjang. Facebook hanya menerima 90 detik, jadi kurangi ${Math.ceil((detik - 90) / 4)} kalimat.`, { henti: true }); else if (detik > U.detik[1]) add(-1, `Kira-kira ${detik} detik, agak panjang. Yang pas ${U.detik[0]} sampai ${U.detik[1]} detik.`);
   const cek = (i, t) => { const a = tidakAman(t, profil); if (a) return add(i, `"${a}" tidak bisa ditayangkan${IBADAH.test(a) ? ' di cerita seram (tidak memakai unsur ibadah)' : ''}. Ganti atau hapus kalimatnya.`, { henti: true });
     for (const [re, k] of [[IBADAH, 'menyangkut ibadah: jangan dijadikan bahan lucu'], [profil === 'senter' ? MAKHLUK : /(?!)/, 'biasanya tidak dipakai di Sorot Misteri (seramnya dari kejadian), dan tidak ada gambarnya'], [MEREK_NASKAH, 'nama merek: lebih aman pakai sebutan umum'], [PEJABAT, 'jabatan atau lembaga sungguhan: pastikan tidak menuduh siapa pun'], [KASAR, 'kata kasar: bisa menyinggung penonton']]) { const x = t.match(re); if (x) add(i, `"${x[0]}" ${k}.`); } };
   if (n.judul) cek(-1, n.judul);
@@ -1035,7 +1037,8 @@ function periksaNaskah(n, profil) {
     else { const u = k.teks.match(/^(\p{L}[\p{L} ']{0,18}):\s/u); if (u) add(i, `"${u[1]}:" tidak dikenal sebagai orang yang bicara, jadi ikut dibacakan.`); }
     if (/[<>{}[\]\\^=@#]|https?:/.test(k.teks)) add(i, 'Ada tanda yang tidak enak dibacakan. Hapus kalau tidak perlu.');
   });
-  const suara = new Set(K.map((k) => k.siapa).filter(Boolean)); if (PENGUCAP[profil] && suara.size > 1) add(-1, `Yang bicara ada ${suara.size} orang (${[...suara].join(', ')}). Satu video baru bisa memakai satu suara tokoh selain pencerita.`);
+  const suara = new Set(K.map((k) => k.siapa).filter(Boolean)); if (PENGUCAP[profil] && suara.size > 1) add(-1, `Yang bicara ada ${suara.size} orang (${[...suara].join(', ')}). Satu video baru bisa memakai satu suara tokoh selain pencerita.${profil === '3d' ? ' Pilih satu yang berucap, yang lain dijadikan cerita, misalnya: Bapak bilang sudah malam.' : ''}`, profil === '3d' ? { henti: true } : {});
+  if (profil === '3d' && n.pencerita && !Object.entries(BENDA_KARIN).flat().some((x) => new RegExp(`(^| )${x}( |$)`).test(String(n.pencerita).toLowerCase()))) add(-1, `"${kapital(n.pencerita)}" belum punya wajah, jadi belum bisa bercerita. Ganti dengan: ${Object.values(BENDA_KARIN).join(', ')}.`, { henti: true });
   if (jml >= 6) { const s = bagian.slice(1).filter((t) => KATA_SAMBUNG.test(t)).length; if (s < Math.floor(jml / 5)) add(-1, 'Kalimatnya masih berdiri sendiri-sendiri. Sambungkan sebab dan akibatnya, misalnya dengan "jadi", "soalnya", "tapi", atau "akhirnya".'); }
   if (profil === 'satir' && K.length && !K.slice(-2).some((k) => /\?/.test(k.teks))) add(-1, 'Belum ada pertanyaan di akhir. Penonton lebih sering berkomentar kalau ditanya.');
   if (!n.judul && K.length) add(-1, 'Judulnya belum ada. Nanti dipakai awal kalimat pertama.');
@@ -1049,11 +1052,13 @@ const judulTulisan = (t) => t.judul || (t.kalimat && t.kalimat[0] ? kataNaskah(t
 // Keadaan: ditulis (mesin menulis ide) · dinilai (mesin membaca naskah pemilik) · siap (menunggu pemilik) · gagal (penulisnya gagal) · ditolak (isi tidak aman) · dibuat (video dibuat) · jadi · tabungan (pembuat gambarnya belum siap)
 // KV 'tulisan' = daftar ringkas (terbaru dulu, paling banyak BATAS_TULISAN); isinya di 'tulis:<id>', bahan dari mesin di dalamnya (bahan).
 const BATAS_TULISAN = 60, MENUNGGU_MESIN = ['ditulis', 'dinilai'], BISA_DIUBAH = ['siap', 'gagal', 'ditolak', 'tabungan'], JENIS_KARIN = ['biasa', 'spesial', 'khusus'];
-const bacaTulisan = async (env, id) => (/^t[\w-]{4,40}$/.test(String(id)) ? kvGet(env, 'tulis:' + id) : null);
+const bacaTulisan = async (env, id) => (/^t[\w-]{4,40}$/.test(String(id)) ? bukaTabungan(await kvGet(env, 'tulis:' + id)) : null);
+/** Naskah yang dulu hanya disimpan karena pembuat gambarnya belum ada: siap dibuat begitu pembuatnya siap. */
+const bukaTabungan = (t) => (t && t.status === 'tabungan' && (PENULIS[t.profil] || {}).gambar ? { ...t, status: 'siap' } : t);
 const galat = (kata, x = {}) => Object.assign(new Error(kata), x);
 async function simpanTulisan(env, t) {
-  t.diubah = Date.now(); const L = (await kvGet(env, 'tulisan', [])).filter((x) => x.id !== t.id), lama = L.length >= BATAS_TULISAN ? L.map((x) => x.status).lastIndexOf('jadi') : -1; if (lama >= 0) L.splice(lama, 1); if (L.length >= BATAS_TULISAN) throw galat(`Sudah ada ${BATAS_TULISAN} tulisan. Hapus yang tidak dipakai dulu.`);
-  await kvPut(env, 'tulis:' + t.id, t, t.status === 'jadi' ? 90 * 86400 : undefined);
+  const L = (await kvGet(env, 'tulisan', [])).filter((x) => x.id !== t.id), lama = L.length >= BATAS_TULISAN ? L.map((x) => x.status).lastIndexOf('jadi') : -1; if (lama >= 0) L.splice(lama, 1); if (L.length >= BATAS_TULISAN) throw galat(`Sudah ada ${BATAS_TULISAN} tulisan. Hapus yang tidak dipakai dulu.`);
+  t.diubah = Date.now(); await kvPut(env, 'tulis:' + t.id, t, t.status === 'jadi' ? 90 * 86400 : undefined);
   L.unshift({ id: t.id, profil: t.profil, asal: t.asal, status: t.status, judul: judulTulisan(t).slice(0, 90), kalimat: t.kalimat.length, ...(t.sumber ? { sumber: t.sumber } : {}), ...(t.jenis ? { jenis: t.jenis } : {}), ...(t.tanggal ? { tanggal: t.tanggal } : {}), ...(t.pesan ? { pesan: String(t.pesan).slice(0, 160) } : {}), ...(t.video ? { video: t.video } : {}), dibuat: t.dibuat, diubah: t.diubah }); await kvPut(env, 'tulisan', L); return t;
 }
 async function buangTulisan(env, t) {
@@ -1591,7 +1596,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/produksi' && m === 'POST') { const b = await req.json(); try { return json({ job: await mulaiProduksi(env, b.topik || {}, 'studio', b.profil || 'satir', b.sumber === 'keseharian' ? 'keseharian' : 'berita', diketik(b.topik) ? { manual: 'ide' } : {}) }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/tulisan' || p.startsWith('/api/tulisan/')) try { // tab Buat: ide dan naskah pemilik
     const mt = p.match(/^\/api\/tulisan\/(t[\w-]{4,40})(\/aksi)?$/), b = m === 'POST' ? await req.json().catch(() => ({})) : {};
-    if (p === '/api/tulisan') return json(m === 'POST' ? { ok: true, ...lihatTulisan((await terimaTulisan(env, b)).t) } : { penulis: PENULIS, ukuran: UKURAN, tempat: Object.fromEntries(Object.entries(TEMPAT_NASKAH).map(([k, d]) => [k, Object.values(d).map((x) => x.split(', ')[0])])), daftar: await kvGet(env, 'tulisan', []), seri: seriBelum(await kvGet(env, 'seriSorot', [])) });
+    if (p === '/api/tulisan') return json(m === 'POST' ? { ok: true, ...lihatTulisan((await terimaTulisan(env, b)).t) } : { penulis: PENULIS, ukuran: UKURAN, tempat: Object.fromEntries(Object.entries(TEMPAT_NASKAH).map(([k, d]) => [k, Object.values(d).map((x) => x.split(', ')[0])])), daftar: (await kvGet(env, 'tulisan', [])).map(bukaTabungan), seri: seriBelum(await kvGet(env, 'seriSorot', [])) });
     if (p === '/api/tulisan/periksa' && m === 'POST') { if (!UKURAN[b.profil]) throw galat('Jenis video tidak dikenal.'); if (String(b.teks || '').length > 12000) throw galat('Naskahnya terlalu panjang untuk satu video.'); const n = bacaNaskah(b.teks, b.profil); if (b.judul && !n.judul) n.judul = rapiTanda(b.judul).slice(0, 120); if (b.pakai && Number.isInteger(b.pakai.n)) pakaiSaran(n, b.pakai.n, b.pakai); return json({ naskah: n, teks: tulisNaskah(n), ...periksaNaskah(n, b.profil), siap: PENULIS[b.profil] }); }
     if (mt && mt[2] && m === 'POST') { const h = await aksiTulisan(env, mt[1], b.aksi, b); return json({ ok: true, ...(h.hapus ? { hapus: true } : { ...lihatTulisan(h.t), job: h.job }) }); }
     if (mt && !mt[2]) { const t = await bacaTulisan(env, mt[1]); if (!t) return json({ galat: 'Tulisan itu sudah dihapus.' }, 404); const j = ['ditulis', 'dinilai', 'dibuat'].includes(t.status) ? await kvGet(env, 'job:' + t.job) : null; return json({ ...lihatTulisan(t), ...(j ? { mesin: { tahap: j.tahap, persen: j.persen, pesan: j.pesan, mulai: j.mulai } } : {}) }); }

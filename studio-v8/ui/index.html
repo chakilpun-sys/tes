@@ -417,7 +417,7 @@ async function produksi(topik, tombol, profil, sumber) {
 }
 // ---------- tab Buat. PENULIS (dari Worker) menentukan yang sudah siap; yang belum tampil "belum siap" dan tidak bisa ditekan
 let TULISAN = null, tundaTulisan = 0; // { penulis, ukuran, daftar, seri }
-const BUAT = { topik: bacaLokal('sumber') === 'keseharian' ? 'keseharian' : 'berita', cara: { berita: 'berita', keseharian: 'keseharian' }, senter: 'solo', jenis: 'biasa' }, SIAP_AWAL = { satir: { ide: true, gambar: true }, senter: { ide: true, gambar: true } };
+const BUAT = { topik: bacaLokal('sumber') === 'keseharian' ? 'keseharian' : 'berita', cara: { berita: 'berita', keseharian: 'keseharian' }, senter: 'solo', jenis: 'biasa' }, SIAP_AWAL = { satir: { ide: true, gambar: true }, senter: { ide: true, gambar: true }, '3d': { ide: false, gambar: true } };
 const penulis = (p) => ((TULISAN || {}).penulis || SIAP_AWAL)[p] || {}, BELUM = 'belum siap';
 /** Daftar pilihan besar. L: [{ v, j (judul), k (keterangan), belum }]; j dan k sudah aman ditampilkan. */
 const daftarPilih = (nama, L, kini) => `<div class="pilih" data-pilihan="${nama}" role="radiogroup">${L.map((x) => `<button type="button" role="radio" data-v="${x.v}"${x.belum ? ' disabled' : ''} aria-checked="${x.v === kini && !x.belum}"${x.v === kini && !x.belum ? ' class="on"' : ''}><span><b>${x.j}</b><small>${x.k}</small></span>${x.belum ? `<em class="belum">${x.belum}</em>` : ''}</button>`).join('')}</div>`;
