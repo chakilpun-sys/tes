@@ -35,6 +35,7 @@ const ATURAN = `ATURAN KALIMAT (wajib):
 - Bahasa rumah: nggak, cuma, nyari, ngumpet, bikin, ngasih, nanya, kayak, bilang. DILARANG kata buku berawalan me- dan ber- kalau ada bentuk rumahnya (mencari, bertanya, membawa, berlari), juga merupakan, sehingga, tersebut, namun, ketika. Tanpa kata puitis dan kata gaul musiman.
 - Lucunya dari KELAKUAN dan alasan konyol orangnya, yang bisa dilihat di gambar. Bukan dari "lucu banget", bukan dari mengejek badan, suku, agama, pekerjaan, atau kemampuan orang.
 - Kalimat jatuh pendek, 1-5 kata, nada datar, jeda "lucu".
+- Tiga sumber lucu yang paling disukai pemilik; pakai paling sedikit DUA, dengan kejadian dan kata-katamu sendiri: (1) tokoh menarik kesimpulan yang salah dengan sangat yakin, diucapkan pendek tepat sesudah buktinya menunjuk ke arah lain; (2) yang kena tuduh atau repot orang yang salah, sedangkan pencerita dan penonton sudah tahu yang benar, jadi gemas; (3) sesuatu yang disebut sambil lalu di depan kembali lagi dan artinya berubah.
 - Yang berucap langsung HANYA pencerita ("aku") dan SATU tokoh. Ucapan orang lain diceritakan, paling banyak dua kali ("Katanya, cuma mau lihat").
 - Ucapan tokoh 4 sampai 6 kali sepanjang cerita, tiap ucapan 1-8 kata, seperti orang sungguhan bicara di rumah.
 - Jangan menulis singkatan yang dieja (HP, TV, PR): tulis ponsel, tivi, tugas sekolah. Angka ditulis dengan huruf.
