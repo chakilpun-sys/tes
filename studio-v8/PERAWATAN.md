@@ -120,14 +120,13 @@ Selama aplikasi "Studio AutoPost" di developers.facebook.com masih mode Developm
 - `cek-akun` bilang belum terhubung padahal sudah: isi nomor akunnya di tab Variables, `IG_ID_3D` (atau `IG_ID`, `IG_ID_SENTER`).
 - Batas: 2.200 huruf, 30 tagar, video 3 detik sampai 15 menit. Kode `pipeline/instagram.js`, uji `node uji-worker/instagram.js`.
 
-## Facebook: ganti versi Graph API (sebelum 21 Januari 2027)
-Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, sekarang v21.0) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Meta menghapus v21.0 pada 21 Januari 2027. Sesudah itu panggilannya dialihkan sendiri ke versi tertua yang masih ada (v22.0), jadi posting kemungkinan tetap jalan, tetapi tanpa sempat diuji.
-Pengganti yang disarankan: **v25.0** (rilis 18 Februari 2026, menurut tabel Meta berlaku sampai 29 Juli 2028).
-1. Uji (`cek-akun`, `uji-video-...`) sudah memakai v25.0 sejak 29 Des 2026 (`VERSI_UJI`); variable `FB_GRAPH_VERSI_UJI` hanya perlu untuk mencoba versi lain. Posting harian belum terpengaruh.
-2. Actions → *Studio v8 - Posting video* → Run workflow → `video_id` = `cek-akun`. Lognya harus menulis `Facebook Graph v25.0` dan `SEMUA SAMBUNGAN BAIK`. Hanya membaca.
+## Facebook: ganti versi Graph API (berikutnya sebelum 29 Juli 2028)
+Versinya hanya di `pipeline/akun.js` (`VERSI_GRAPH`, v25.0 sejak 30 Des 2026) dan bisa diganti dari HP tanpa mengubah kode: GitHub → repo tes → Settings → Secrets and variables → Actions → tab **Variables**. Sesudah versi itu dihapus Meta, panggilannya dialihkan sendiri ke versi tertua yang masih ada, jadi posting kemungkinan tetap jalan.
+1. Buat variable `FB_GRAPH_VERSI_UJI` = versi baru (bentuknya seperti `v26.0`). Hanya dipakai `cek-akun` dan `uji-video-...`; posting harian belum terpengaruh.
+2. Actions → *Studio v8 - Posting video* → Run workflow → `video_id` = `cek-akun`. Lognya harus menulis versi itu dan `SEMUA SAMBUNGAN BAIK`. Hanya membaca.
 3. Jalankan lagi dengan `video_id` = `uji-video-<id video yang masih ada di gudang>` dan `platform` = `{"youtube":false,"tiktok":false}`. Hasilnya draf Facebook, tidak terlihat umum. Lognya harus menulis `facebook {"ok":true`. Ulangi untuk satu video tiap akun, lalu lihat drafnya di Meta Business Suite dan hapus.
-4. Kalau ketiganya baik: buat `FB_GRAPH_VERSI` = `v25.0`. Malamnya periksa Reels yang tayang benar-benar terlihat umum.
-5. Bermasalah: hapus `FB_GRAPH_VERSI`, langsung kembali ke bawaan. Isian yang salah bentuk (bukan seperti `v25.0`) diabaikan.
+4. Kalau ketiganya baik: buat `FB_GRAPH_VERSI` = versi itu. Malamnya periksa Reels yang tayang benar-benar terlihat umum.
+5. Bermasalah: hapus `FB_GRAPH_VERSI`, langsung kembali ke bawaan (kembali ke cara lama sampai 21 Jan 2027: isi `v21.0`). Isian yang salah bentuk diabaikan.
 
 ## Gaya 3D "Benda Bercerita" (sejak 23 Des 2026)
 
