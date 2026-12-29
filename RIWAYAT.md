@@ -1526,3 +1526,9 @@ Pemilik: "dev 2 udah stop, kamu yang lanjutkan... kerjakan aja sampai jadi, nant
   - Facebook Graph v25.0 LOLOS uji: `cek-akun` tiga akun baik (52397818117), dan uji unggah Satir diterima sebagai draf Facebook dan Instagram (tidak terbit). Uji sekarang memakai v25.0 dengan sendirinya; posting harian masih v21.0 dan diganti pada versi sesudah v8.24.0, jauh sebelum 21 Jan. Draf Facebook-nya boleh dihapus pemilik di Meta Business Suite (halaman Setengah Sadar).
   - Penguji `ganti-gambar`, `graph`, `panduan` disesuaikan dengan versi terpasang; calon v8.24.0 tetap 0 gagal.
   - Draf naskah "Pagi Lebaran" selesai lebih awal: gudang privat `contoh/lebaran/pagi-lebaran.draf.md` (29 kalimat, ±115 detik; versi pendek ±79 detik). MENUNGGU dibaca pemilik. Perlu dibuat: cermin dan kursi bermuka.
+- 29 Des 05.55:
+  - **Kebun Permen tangan baru LOLOS** (`v2612261233kmz-gvls6`, run 52393903087, 78,3 detik): 22 bingkai tangan dilihat ukuran besar, semuanya benar.
+  - **Penulis Satir cerita selesai dan digabung** ke `kerja/berikut` (897ad81), kodenya ditinjau Claude. Sakelar mati = Satir harian sama persis. Dua kali sehari: berita 12.00 didahulukan, cerita menggantikan Receh hanya bila stok jam itu minimal 2, gagal = diganti Receh hari itu juga. Layak dinyalakan 30 Des untuk 16 karangan tangan; tulisan mesin menunggu juri dikalibrasi (±8 panggilan, sebelum pertengahan Februari). Supaya bisa mulai Rabu 30 Des 06.00, v8.25.0 harus terpasang 29 Des siang.
+  - Kerupuk dan HP (film stok Bapak Mendadak Rajin, Kok Sepi, Denda Bentar) tidak lagi menembus telapak.
+  - Naskah film stok dan patokan juri sudah di cabang kerja gudang privat (52382eb).
+  - Pembantu baru: cermin dan kursi yang bermuka dan bicara (`kerja/cermin-kursi`).
