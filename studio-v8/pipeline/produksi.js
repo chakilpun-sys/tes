@@ -67,6 +67,12 @@ async function main() {
     if (cariIde && prof.nama === 'senter' && !setelan.naskahFile && !topik.seriId) { const b = STK.berikutnya(setelan.ideDipakai || []); if (b) { stok = b.cerita; setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; topik.judul = stok.judul.split(' | ')[0]; topik.ideId = stok.id; log(`stok cerita: ${stok.id}, sisa ${b.sisa}`); if (b.sisa === STK.BATAS_INGAT || b.sisa === 3 || b.sisa === 0) await kirim.pesanTelegram(`📚 <b>Sorot Misteri</b>: stok cerita tinggal <b>${b.sisa}</b>. Buka chat Claude dan bilang "tambah stok".`).catch(() => {}); } }
     else if (prof.nama === 'senter' && !setelan.naskahFile && !UJI && STK.STOK.some((x) => x.id === topik.ideId)) { stok = STK.STOK.find((x) => x.id === topik.ideId); setelan.naskahFile = `contoh/naskah-manual-${stok.berkas}.txt`; } // tombol Revisi pada cerita stok: naskah yang sama, suara baru
     else if (prof.nama === 'senter' && setelan.naskahFile) { stok = STK.cari(setelan.naskahFile) || null; if (stok && !topik.ideId) topik.ideId = stok.id; }
+    // Keluarga Karin: episode tulisan tangan yang belum tayang dulu, sesudah habis penulis otomatis
+    if (cariIde && prof.penulis === 'keluarga' && !setelan.naskahFile && setelan.stok !== false) {
+      const SK = require('./stok-keluarga'), b = SK.berikutnya(setelan.ideDipakai || [], tayang ? kal.aktif(tayang) : []);
+      if (b) { setelan.naskahFile = b.cerita.naskahFile; topik.ideId = b.cerita.id; topik.judul = JSON.parse(fs.readFileSync(require('./isi').jalur(b.cerita.naskahFile), 'utf8')).judul.split(' | ')[0]; log(`stok episode: ${b.cerita.id}, sisa ${b.sisa}`);
+        if (SK.BATAS_INGAT.includes(b.sisa)) await kirim.pesanTelegram(`📚 <b>Keluarga Karin</b>: stok episode tulisan tangan tinggal <b>${b.sisa}</b>. ${b.sisa ? 'Sesudah habis,' : 'Mulai besok'} ceritanya ditulis mesin. Kamu juga bisa menaruh naskahmu sendiri di tab Buat.`).catch(() => {}); }
+    }
     if (UJI) {
       hasil = { naskah: json(fs.readFileSync(prof.renderer === '3d' && require('./film-khusus').bernama(setelan.naskahFile) ? require('./isi').jalur(setelan.naskahFile) /* uji mesin episode khusus */ : path.join(AKAR, 'contoh', prof.ceritaSatir ? 'contoh-naskah-satir-cerita.json' : prof.renderer === '3d' ? 'contoh-naskah-3d.json' : prof.nama === 'senter' ? 'contoh-naskah-senter.json' : prof.nama === 'bayang' ? 'contoh-naskah-bayang.json' : prof.nama === 'benda' ? 'contoh-naskah-benda.json' : 'contoh-naskah.json'), 'utf8')), catatan: [], versiPrompt: 'uji', model: {}, fakta: '(uji lokal)', sensitif: false };
     } else if (TL) {

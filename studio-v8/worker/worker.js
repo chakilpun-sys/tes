@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.24.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.25.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -31,8 +31,8 @@ const SETELAN_BAWAAN = {
 // Satir = akun utama: memakai setelan, kunci KV, dan token lama tanpa akhiran (jangan diubah). Gaya lain punya setelan, jadwal, stok, dan token sendiri.
 // bawaan = jam tiap akun dibedakan supaya produksi tidak berebut mesin GitHub (hanya satu produksi berjalan sekaligus); jamProduksi dini hari, karena sore server Gemini gratis sering penuh (503). jamLama = bawaan sebelum 23 Des 2026
 const AKUN = {
-  senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50, kejar: true }, jamLama: 16, durasi: [45, 90] },
-  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5, kejar: true, seriTanggal: false }, jamLama: 17, durasi: [25, 90], durasiFilm: [60, 90] }
+  senter: { nama: 'Sorot Misteri', ikon: '🔦', bawaan: { jamPosting: 21, jamProduksi: 4, porsiSeries: 50, kejar: true }, jamLama: 16, jamSusulan: 16, durasi: [45, 90] },
+  '3d': { nama: 'Pojok Bersuara', ikon: '🧽', bawaan: { jamPosting: 20, jamProduksi: 5, kejar: true, seriTanggal: false }, jamLama: 17, jamSusulan: 17, durasi: [25, 90], durasiFilm: [60, 90] }
 };
 const AKUN_BAWAAN = { aktif: false, autopilot: false, kejar: false, targetStok: 3, jamPosting: 21, platform: { youtube: true, facebook: true, instagram: true, tiktok: true }, privasiYoutube: 'public' }; // tiktok: video + caption dikirim ke bot, pemilik yang mengunggah
 // Produk (jenis video) yang menumpang di akun lain. Yang tidak tertulis di sini memakai akun bernama sama. Daftar lengkapnya produk/daftar.js; uji-worker/wadah.mjs memastikan keduanya sepakat.
@@ -592,7 +592,7 @@ function lolosMutuAkun(v) {
 const targetAkun = (s) => Math.min(30, Math.max(1, Number(s.targetStok) || 3));
 /** Produksi harian akun selain Satir: satu video per hari, berhenti sendiri bila stok sudah mencapai target. */
 async function produksiAkun(env, profil, jam) {
-  const s = await setelanAkun(env, profil); if (!s.autopilot) return; if (jam === (Number(s.jamProduksi) + 4) % 24) return kejarStok(env, profil, s); if (jam !== Number(s.jamProduksi)) return;
+  const s = await setelanAkun(env, profil); if (!s.autopilot) return; if (jam === (Number(s.jamProduksi) + 4) % 24) return kejarStok(env, profil, s); if (jam !== Number(s.jamProduksi)) return jam === (AKUN[profil] || {}).jamSusulan ? kejarStok(env, profil, s, true) : undefined;
   const tanda = kunciHari('otomatis', profil); if (await kvGet(env, tanda)) return; await kvPut(env, tanda, true, 2 * 86400);
   const a = AKUN[profil], vs = await semuaVideo(env, profil), stok = hitungStok(vs, profil), kj = await keadaanJob(env, profil), target = targetAkun(s);
   if (s.seriTanggal && (await pagiSeri(env, profil, s, vs, kj))) return;
@@ -603,14 +603,14 @@ async function produksiAkun(env, profil, jam) {
 }
 /**
  * "Kejar stok" (disetujui pemilik 25 Des 2026): satu video tambahan, empat jam sesudah jam produksi, bila stoknya masih di bawah target. Membuat satu dan menayangkan satu sehari berarti
- * satu kegagalan tidak pernah terkejar. Paling banyak sekali sehari, hanya bila mesin sedang kosong, dan tidak sesudah gagal karena kuota. Episode seri yang tertinggal (tayang paling lama dua hari lagi) didahulukan.
+ * satu kegagalan tidak pernah terkejar. susulan = sekali lagi pada sore hari (jamSusulan, sesudah kuota gratis Gemini pulih pukul 15.00), hanya bila video terakhir akun itu hari ini gagal: server ramai atau kuota habis di pagi hari tidak membuat harinya kosong. Paling banyak sekali sehari, hanya bila mesin sedang kosong, dan tidak sesudah gagal karena kuota. Episode seri yang tertinggal (tayang paling lama dua hari lagi) didahulukan.
  */
-async function kejarStok(env, profil, s) {
-  const tanda = kunciHari('kejar', profil), a = AKUN[profil], target = targetAkun(s); if (!s.kejar || (await kvGet(env, tanda)) || (await jumlahJobJalan(env))) return;
-  const vs = await semuaVideo(env, profil), stok = hitungStok(vs, profil), kj = await keadaanJob(env, profil); if (kj.gagalTerbaru && /kuota|habis/i.test(kj.pesanGagal)) return;
+async function kejarStok(env, profil, s, susulan = false) {
+  const tanda = kunciHari(susulan ? 'susulan' : 'kejar', profil), a = AKUN[profil], target = targetAkun(s); if (!s.kejar || (await kvGet(env, tanda)) || (!susulan && (await jumlahJobJalan(env)))) return;
+  const vs = await semuaVideo(env, profil), stok = hitungStok(vs, profil), kj = await keadaanJob(env, profil); if (susulan ? !kj.gagalTerbaru || kj.jalan || !(await kvGet(env, kunciHari('otomatis', profil))) : kj.gagalTerbaru && /kuota|habis/i.test(kj.pesanGagal)) return;
   const D = s.seriTanggal ? await bacaSeri(env, profil) : null, e = D && (await seriJatuhTempo(env, profil, s, D, vs, kj, JARAK_SERI - 1))[0]; if (!e && stok >= target) return;
   await kvPut(env, tanda, true, 2 * 86400); if (e && (e.tgl !== tanggalWib() || siapPosting(vs, profil).length)) return buatSeri(env, profil, D, e, 'mengejar seri: '); // episode untuk malam ini yang belum jadi juga sudah gagal berkali-kali: kesempatan terakhir dipakai video biasa supaya malamnya tidak kosong
-  await mulaiProduksi(env, { judul: '' }, 'autopilot', profil); await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> mengejar stok: satu video tambahan hari ini. Stok ${stok}/${target}.`);
+  await mulaiProduksi(env, { judul: '' }, 'autopilot', profil); await kirimPesan(env, `🤖 ${a.ikon} <b>${a.nama}</b> ${susulan ? 'mencoba lagi, karena yang tadi gagal' : 'mengejar stok: satu video tambahan hari ini'}. Stok ${stok}/${target}.`);
 }
 
 // ---------------------------------------------------------------------- seri bertanggal (hitung mundur Lebaran); sakelar per akun, bawaan mati
