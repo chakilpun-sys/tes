@@ -496,7 +496,7 @@ async function aksiVideo(env, id, aksi, asal = 'studio') {
   if (aksi === 'setujui') { v.status = 'antre'; v.disetujui = new Date().toISOString(); }
   else if (aksi === 'utamakan') { v.status = 'antre'; v.prioritas = Date.now(); }
   else if (aksi === 'tahan') { if (v.status !== 'antre') throw new Error('Video ini sudah tidak ada di Siap tayang.'); v.status = 'menunggu'; delete v.disetujui; delete v.prioritas; } // kembali ke Menunggu, berkas tetap
-  else if (aksi === 'hapus') { v.status = 'dihapus'; await hapusBerkas(env, v.aset); }
+  else if (aksi === 'hapus') { v.status = 'dihapus'; v.dihapusPada = new Date().toISOString(); v.dihapusLewat = asal === 'telegram' ? 'bot' : 'studio'; await hapusBerkas(env, v.aset); }
   else if (aksi === 'ulang') { const job = await mulaiProduksi(env, { ...(v.topik || { judul: v.judul }), ...Object.fromEntries(KUNCI_TANGGAL.map((k) => [k, v[k]])) }, asal, v.profil || 'satir', v.sumber === 'keseharian' ? 'keseharian' : 'berita', v.manual ? { manual: v.manual } : {}); /* produksi baru dipastikan jalan DULU, baru video lama dihapus */ v.status = 'dihapus'; await hapusBerkas(env, v.aset); await simpanVideo(env, v); return { v, job }; }
   else if (aksi === 'tiktok_selesai') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: true, manual: true, pesan: 'diunggah manual', waktu: new Date().toISOString() }; }
   else if (aksi === 'tiktok_batal') { v.hasilPosting = v.hasilPosting || {}; v.hasilPosting.tiktok = { ok: false, manual: true, pesan: 'menunggu unggah manual' }; }
@@ -1491,7 +1491,11 @@ async function terimaTelegram(req, env, p) {
     else if (aksi === 'terima') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
       const pv = wadahDari(v); if (pv === 'satir' || AKUN[pv]) { // Terima = masuk Siap tayang, juga bila akunnya masih mati (tayangnya menunggu akun dinyalakan)
-        if (!['uji_gaya', 'gaya_diterima', 'menunggu'].includes(v.status)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Status video: ' + v.status }); return teks('ok'); }
+        if (!['uji_gaya', 'gaya_diterima', 'menunggu'].includes(v.status)) { // pesan lama yang tombolnya masih ada: bilang apa yang terjadi, jangan sampai terbaca seolah tombol Terima yang menghapus (30 Des 2026)
+          const kapan = v.dihapusPada ? ' pada ' + new Date(v.dihapusPada).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          const kata = v.status === 'dihapus' ? (v.digantiOleh ? 'Video ini sudah diganti versi barunya, jadi yang ini tidak bisa diterima lagi.' : `Video ini SUDAH dihapus sebelumnya${kapan}${v.dihapusLewat ? ' lewat ' + v.dihapusLewat : ''}, bukan oleh tombol ini. Tidak bisa diterima lagi.`) : v.status === 'antre' ? 'Sudah diterima, videonya ada di Siap tayang.' : v.status === 'terposting' ? 'Video ini sudah tayang.' : v.status === 'memposting' ? 'Video ini sedang diposting.' : 'Postingnya gagal. Lihat di studio.';
+          await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: kata, show_alert: v.status === 'dihapus' }); await ubah('ℹ️ ' + kata, v.status === 'antre' ? tahan : []); return teks('ok');
+        }
         const { v: vb } = await aksiVideo(env, id, 'setujui', 'telegram'); const n = hitungStok(await semuaVideo(env, pv), pv), hidup = pv === 'satir' ? (await setelan(env)).postingAktif : (await setelanAkun(env, pv)).aktif;
         await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Masuk antrean' }); await ubah(`✅ Diterima, masuk Siap tayang${AKUN[pv] ? ' ' + AKUN[pv].nama : ''}${vb.tayangManual ? '.\n📆 Tidak tayang sendiri: tekan Post di studio pada harinya' : bertanggal(vb) ? `.\n📆 Tayang ${namaTanggal(tglTayang(vb))}` : ` (stok ${n})`}.${hidup ? '' : '\nAkunnya belum aktif, jadi belum tayang sampai kamu nyalakan di Setelan.'}`, tahan); return teks('ok');
       }
