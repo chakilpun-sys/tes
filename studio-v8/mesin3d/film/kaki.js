@@ -23,6 +23,12 @@ function puncak(m, z) {
 const kubah = (h, u) => DASAR + (h - DASAR) * Math.pow(Math.max(0, 1 - Math.pow(u, 4.5)), 1 / 4.5);
 /** tinggi permukaan kaki di (m, z): punggung kaki dan mata kaki */
 function tinggi(m, z) { const u = Math.hypot(m - C[0], z - C[1]) / tepi(Math.atan2(m - C[0], z - C[1])), a = 1 - (m / 0.0475) ** 2 - ((z + 0.012) / 0.055) ** 2; return Math.max(u < 1 ? kubah(puncak(m, z), u) : 0.01, a > 0 ? 0.055 + 0.045 * Math.sqrt(a) : 0); }
+/** untuk pemeriksa: seberapa dalam titik (ruang telapak kaki, s = 1, m = sisi jempol) di dalam kaki yang digambar; negatif = di luar. Sengaja memakai bentuk aslinya, bukan kapsul yang dipakai rok.js mendorong kain */
+export function dalamTelapak(m, y, z) {
+  if (y < 0.012 || y > 0.105) return -1; /* di bawah 12 mm = kain terinjak telapak, tidak kelihatan */ let d = -1;
+  if (z > 0.11) for (const j of JARI_KAKI) d = Math.max(d, j.r - Math.hypot(m - j.m, (y - j.y) / 0.95, (z - j.z) / 1.2));
+  const r = Math.hypot(m - C[0], z - C[1]), t = tepi(Math.atan2(m - C[0], z - C[1])); if (r <= t) d = Math.max(d, Math.min(tinggi(m, z) - y, t - r)); return Math.min(d, y - 0.012);
+}
 /** kulit punggung kaki; k = -1 kaki kanan, 1 kaki kiri */
 export function punggungKaki(s, k) {
   const p = [], id = []; for (let i = 0; i < NU; i++) for (let j = 0; j <= NV; j++) { const a = i / NU * Math.PI * 2, u = 1 - Math.pow(j / NV, 1.55), r = tepi(a) * u, m = C[0] + Math.sin(a) * r, z = C[1] + Math.cos(a) * r; p.push(-k * m * s, (j ? kubah(puncak(m, z), u) : DASAR - 0.008) * s, z * s); }

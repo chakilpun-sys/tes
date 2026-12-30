@@ -2,12 +2,13 @@
 /**
  * Studio v8 — mesin3d/film/uji-film.js: uji semua gambar cerita keluarga (tanpa suara, tanpa jatah Gemini).
  * node mesin3d/film/uji-film.js [lembar.jpg]  -> tiap tempat (siang+malam), tokoh+baju, gerak, emosi, benda pencerita, dan barang digambar sekali.
+ * --bagian=4 --potong=2/4 = uji kain dibagi empat, bisa dijalankan bersamaan.
  * --bagian=1..8 menjalankan satu bagian saja (1-3 gambar, 4 kain, 5 kendaraan, 6 bekas keadaan, 7 tangan, 8 nama kembar): memorinya jauh lebih kecil. Tanpa itu semua dijalankan dalam satu Chrome (±6 GB).
  * Gagal bila ada galat, gambar kosong/hitam, atau posisi tidak masuk akal (NaN).
  */
 const fs = require('fs'), { buka } = require('../render3d');
 (async () => {
-  const BG = +((process.argv.find((x) => x.startsWith('--bagian=')) || '').split('=')[1] || 0), mau = (n) => !BG || BG === n, ARG = process.argv.slice(2).filter((x) => !x.startsWith('--')); if (BG && !(BG >= 1 && BG <= 8)) throw new Error('--bagian harus 1 sampai 8');
+  const PT = ((process.argv.find((x) => x.startsWith('--potong=')) || '').split('=')[1] || '1/1').split('/').map(Number), BG = +((process.argv.find((x) => x.startsWith('--bagian=')) || '').split('=')[1] || 0), mau = (n) => !BG || BG === n, ARG = process.argv.slice(2).filter((x) => !x.startsWith('--')); if (BG && !(BG >= 1 && BG <= 8)) throw new Error('--bagian harus 1 sampai 8');
   const k = await buka(); let gagal = 0;
   try {
     const dasar = { versi: 'film-1', mesin: 'film', durasi: 2, kalimat: [], hook: null, amplop: Array(90).fill(0.5), amplopFps: 30, efekSuara: [], syuting: [{ tempat: 'dapur', mulai: 0, selesai: 2, kam: { dari: [0, 1.2, 3.4], lihat: [0, 0.8, -0.5], fov: 38 }, lakon: [] }] };
@@ -33,15 +34,15 @@ const fs = require('fs'), { buka } = require('../render3d');
       return { n: D.length, salah, u: c.toDataURL('image/jpeg', 0.85), nama: { tempat: N.tempat.length, tokoh: N.tokoh.length, gerak: N.gerak.length, emosi: N.emosi.length, pencerita: N.pencerita.length, barang: N.barang.length, daftar: N } };
     }, dasar, BG);
     // kain tidak boleh ditembus kaki, tidak melar seperti balon, dan tidak meloncat antar gambar (temuan pemilik 24 Des 2026: lutut Karin menembus baju saat jongkok)
-    const kn = !mau(4) ? { salah: [], parah: { tembus: 0, melar: 0, loncat: 0 } } : await p.evaluate(async (dasar) => {
-      const N = M3.NAMA, kam = { dari: [0, 1.25, 3.6], lihat: [0, 0.8, -0.3], fov: 38 }, salah = [], pakai = [['karin'], ['karin', 'hujan'], ['karin', 'tidur'], ['karin', 'sekolah'], ['ibu'], ['ibu', 'pergi'], ['nenek'], ['kakek'], ['bapak', 'sarung'], ['burt'], ['buguru'], ['warung']].filter(([o, b]) => N.tokoh.includes(o) && (!b || (N.baju[o] || []).includes(b))); let n = 0, rok = 0; const parah = { tembus: 0, melar: 1, loncat: 0 };
+    const kn = !mau(4) ? { salah: [], parah: { tembus: 0, melar: 0, loncat: 0 } } : await p.evaluate(async (dasar, [ke, dari]) => {
+      const N = M3.NAMA, kam = { dari: [0, 1.25, 3.6], lihat: [0, 0.8, -0.3], fov: 38 }, salah = [], pakai = [['karin'], ['karin', 'hujan'], ['karin', 'tidur'], ['karin', 'sekolah'], ['ibu'], ['ibu', 'pergi'], ['nenek'], ['kakek'], ['bapak', 'sarung'], ['burt'], ['buguru'], ['warung']].filter(([o, b]) => N.tokoh.includes(o) && (!b || (N.baju[o] || []).includes(b))).filter((_, i) => i % dari === ke - 1); let n = 0, rok = 0; const parah = { tembus: 0, melar: 1, loncat: 0 };
       const G = N.gerak.filter((g) => g !== 'rebah').flatMap((g) => (g === 'jongkok' ? [[g], [g, 'mikir'], [g, 'tutup_mulut']] : g === 'duduk' ? [[g], [g, 'suap'], [g, '', 0.71], [g, '', 0.33]] : [[g]]));
       for (const [o, b] of pakai) for (const [g, sambil, tinggi] of G) {
         try { M3.ganti({ ...dasar, syuting: [{ tempat: 'kamar', kam, mulai: 0, selesai: 2, lakon: [{ siapa: o, baju: b, di: [0, 0.4], dari: [-0.4, 0.4], ke: [0.4, 0.5], jalan: /jalan|lari/.test(g) ? [0, 2] : undefined, gerak: g, sambil: sambil || undefined, tinggi, mulai: g === 'jongkok' ? 0.2 : undefined, jejak: g === 'injak' ? [-0.08, 0, 0.62] : undefined, emosi: 'netral' }] }] }); } catch (e) { continue; }
-        let lama = null; for (const t of [0.1, 0.133, 0.3, 0.333, 0.367, 0.5, 0.533, 0.8, 0.833, 1.2, 1.233, 1.7]) { M3.gambar(t, { hanyaPose: true }); n++; for (const q of Object.values(M3.dalam().ruang.kamar.orang)) { if (!q.g.visible || !q.rok) continue; rok++; const nm = `${o}${b ? ':' + b : ''} ${g}${sambil ? '+' + sambil : ''}${tinggi ? ' ' + tinggi : ''} detik ${t}`, tb = q.ukurTembus(), ml = q.rok.melar(); parah.tembus = Math.max(parah.tembus, tb); parah.melar = Math.max(parah.melar, ml); if (tb > 2) salah.push(`${nm}: kaki menembus kain ${tb} mm (${q.rok.letakTembus})`); if (ml > 2.8) salah.push(`${nm}: kain melar ${ml.toFixed(1)}x`);
+        let lama = null; for (const t of [0.1, 0.133, 0.3, 0.333, 0.367, 0.5, 0.533, 0.8, 0.833, 1.2, 1.233, 1.7]) { M3.gambar(t, { hanyaPose: true }); n++; for (const q of Object.values(M3.dalam().ruang.kamar.orang)) { if (!q.g.visible || !q.rok) continue; rok++; const nm = `${o}${b ? ':' + b : ''} ${g}${sambil ? '+' + sambil : ''}${tinggi ? ' ' + tinggi : ''} detik ${t}`, [tb, dimana] = q.ukurKaki(), ml = q.rok.melar(); parah.tembus = Math.max(parah.tembus, tb); parah.melar = Math.max(parah.melar, ml); if (tb > 2) salah.push(`${nm}: kaki menembus kain ${tb} mm (${dimana})`); if (ml > 2.8) salah.push(`${nm}: kain melar ${ml.toFixed(1)}x`);
           const P = q.baju.geometry.attributes.position.array.slice(); if (lama && t - lama.t < 0.04) { let m = 0; for (let i = 0; i < P.length; i += 3) m = Math.max(m, Math.hypot(P[i] - lama.P[i], P[i + 1] - lama.P[i + 1], P[i + 2] - lama.P[i + 2])); const mk = Math.max(...q.rok.cap.map((c, i) => Math.max(c.a.distanceTo(lama.k[i][0]), c.a.clone().add(c.d).distanceTo(lama.k[i][1])))); parah.loncat = Math.max(parah.loncat, m); if (m > 0.03 + mk * 2.2) salah.push(`${nm}: kain meloncat ${(m * 100).toFixed(1)} cm dalam satu gambar`); } lama = { t, P, k: q.rok.cap.map((c) => [c.a.clone(), c.a.clone().add(c.d)]) }; } }
       } return { n, rok, salah, parah };
-    }, dasar);
+    }, dasar, PT);
     // penumpang tidak boleh menembus atap, dinding, atau kursi kendaraannya; ikut bergerak bersamanya; roda berputar pas dengan jarak yang ditempuh
     const kd = !mau(5) ? { salah: [] } : await p.evaluate(async (dasar) => {
       const N = M3.NAMA, salah = [], kam = { dari: [0, 1.5, 5.4], lihat: [0, 0.9, 1.75], fov: 42 }, KUR = { angkot: [1, 2, 3, 4, 5, 'sopir', 'depan'], mobil: [1, 2, 'sopir', 'depan'] }; let n = 0, parah = 0;
