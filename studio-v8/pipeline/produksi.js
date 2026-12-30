@@ -297,13 +297,7 @@ async function main() {
       ...(TL && prof.nama === 'satir' && !topik.keseharian && !tulisan.berita ? {} /* tidak ada beritanya, jadi angkanya tidak bisa dicocokkan */ : require('./kartu-nilai').kartu({ prof, hasil, topik, stok }, log)) // hanya keterangan untuk pemilik, tidak ikut menentukan lolos atau ditahan
     };
     fs.writeFileSync(path.join(dir, `${id}.json`), JSON.stringify(meta, null, 2));
-    const kecilkan = (f, detik) => { // Telegram menolak di atas 50 MB; film sampai ±150 detik tetap 2200k, yang lebih panjang diturunkan supaya muat
-      let mb = fs.statSync(f).size / 1048576; if (mb <= 47) return mb; log(`video ${mb.toFixed(1)} MB melebihi batas bot Telegram, dikompres ulang`);
-      const kecil = f.replace(/\.mp4$/, '-kecil.mp4');
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', f, '-c:v', 'libx264', '-preset', 'medium', '-b:v', Math.min(2200, Math.floor(46 * 8388.608 / detik) - 200) + 'k', '-maxrate', '2800k', '-bufsize', '5600k', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', kecil]);
-      fs.renameSync(kecil, f); mb = fs.statSync(f).size / 1048576; log(`setelah kompres: ${mb.toFixed(1)} MB`); return mb;
-    };
-    const ukuranMb = kecilkan(fileVideo, story.durasi); if (pendek) kecilkan(pendek.keluar, pendek.detik);
+    const { kecilkan } = require('./muat'), ukuranMb = kecilkan(fileVideo, story.durasi, log); if (pendek) kecilkan(pendek.keluar, pendek.detik, log);
 
     if ((UJI && !process.argv.includes('--unggah')) || !process.env.GITHUB_TOKEN) { log(`SELESAI (lokal): ${fileVideo} (${ukuranMb.toFixed(1)} MB)`); return; }
 
