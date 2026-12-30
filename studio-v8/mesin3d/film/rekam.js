@@ -45,3 +45,13 @@ export function sinetron(q, t, babak = 1) {
   else { pos(); muka(214, 128, 1.2, { baju: '#2F6BC0', perban: 1, alis: -4, lirik: Math.sin(t * 1.7) * 4.5, buka: 5 }); tl('?', 292, 84 + Math.sin(t * 3) * 5, 48, '#FFE58A'); }
   const p = q.createRadialGradient(160, 128, 110, 160, 128, 215); p.addColorStop(0, 'rgba(0,0,0,0)'); p.addColorStop(1, 'rgba(0,0,0,.42)'); q.fillStyle = p; q.fillRect(0, 0, 320, 256);
 }
+/** siaran karangan "Cara Hemat Listrik": penyiar menunjuk lampu yang mati sendiri */
+export function hemat(q, t) {
+  const L = (c) => { q.fillStyle = c; }, k = (x, y, w, h, c, r = 0) => { L(c); q.beginPath(); q.roundRect(x, y, w, h, r); q.fill(); }, b = (x, y, r, c, ry = r) => { L(c); q.beginPath(); q.ellipse(x, y, r, ry, 0, 0, 7); q.fill(); }, tl = (s, x, y, f, c) => { q.font = `900 ${f}px "Archivo Black"`; q.textAlign = 'center'; L(c); q.fillText(s, x, y); };
+  k(0, 0, 320, 256, '#2C6E7F'); for (let i = 0; i < 6; i++) k(i * 64 - 20, 0, 26, 256, 'rgba(255,255,255,.05)');
+  const nyala = (t % 3) < 1.5; if (nyala) for (const [r, a] of [[78, 0.12], [60, 0.2]]) b(226, 96, r, `rgba(255,226,120,${a})`); b(226, 92, 38, nyala ? '#FFE07A' : '#8FA3A8'); k(210, 124, 32, 24, '#5C6B70', 6); k(206, 130, 40, 5, '#3E4A4E', 2);
+  if (!nyala) { q.strokeStyle = '#E5442F'; q.lineWidth = 10; q.lineCap = 'round'; q.beginPath(); q.moveTo(186, 52); q.lineTo(266, 134); q.stroke(); }
+  const y = Math.sin(t * 2.2) * 2; k(34, 146 + y, 100, 90, '#F2F4F0', 28); k(78, 152 + y, 12, 46, '#D8452F', 4); q.strokeStyle = '#F2F4F0'; q.lineWidth = 20; q.lineCap = 'round'; q.beginPath(); q.moveTo(122, 172 + y); q.lineTo(160, 134 + y * 2); q.stroke(); b(166, 126 + y * 2, 11, '#DFAA80');
+  b(84, 104 + y, 37, '#DFAA80', 41); L('#2B1A14'); q.beginPath(); q.ellipse(84, 88 + y, 39, 30, 0, Math.PI, Math.PI * 2); q.fill(); for (const e of [-13, 13]) { b(84 + e, 104 + y, 8, '#FFFFFF', 9); b(86 + e, 104 + y, 4, '#1C1512', 5); } b(84, 127 + y, 10, '#7A2F2A', 2 + Math.abs(Math.sin(t * 7)) * 6);
+  k(0, 200, 320, 40, '#F3C64B'); tl('CARA HEMAT LISTRIK', 160, 228, 23, '#1E2A33');
+}

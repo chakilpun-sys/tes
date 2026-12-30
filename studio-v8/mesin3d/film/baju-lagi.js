@@ -16,6 +16,8 @@ const kebaya = (atas, y0, renda) => () => kain('', { map: kawung(...B, (q) => { 
 
 KOSTUM.bapak.kondangan = { baju: () => kain('', { map: kawung(...B, kemeja) }), warnaLengan: B[0], lenganPanjang: 1, celana: '#2E3038', bentukCelana: 'panjang' };
 KOSTUM.ibu.kondangan = { baju: kebaya(TOSKA, 238, '#BFE8DE'), warnaLengan: TOSKA, lenganPanjang: 1, dalamRok: '#3A1A10' };
+/* kebaya yang sama dengan kancing di depan; yang paling bawah kancing kemeja, beda sendiri */
+KOSTUM.ibu.kondangan_kancing = { ...KOSTUM.ibu.kondangan, baju: () => { const m = KOSTUM.ibu.kondangan.baju(), g = m.map.image, q = g.getContext('2d'); for (let i = 0; i < 4; i++) { q.fillStyle = i < 3 ? '#F4FFFC' : '#D8452F'; q.strokeStyle = 'rgba(20,50,48,.6)'; q.lineWidth = 3; q.beginPath(); q.arc(512, 60 + i * 46, i < 3 ? 9 : 14, 0, 7); q.fill(); q.stroke(); } m.map.needsUpdate = true; return m; } };
 KOSTUM.kakak = { ...(KOSTUM.kakak || {}), kondangan: { baju: () => kain('', { map: kawung(...B, kemeja) }), warnaLengan: B[0], lenganPanjang: 1, celana: '#2E3038', bentukCelana: 'panjang' } };
 KOSTUM.adik.kondangan = { baju: () => kain('', { map: kawung(...B, kemeja) }), warnaLengan: B[0], celana: '#2E3038', bentukCelana: 'panjang', jubah: null };
 KOSTUM.karin.kondangan = { baju: kebaya('#F06BA0', 262, '#FFE3EE'), warnaLengan: '#F06BA0', dalamRok: '#3A1A10' };
