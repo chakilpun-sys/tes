@@ -16,6 +16,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node hook.js` : bobot jenis pembuka Satir (`pipeline/hook.js`): tanpa isian, perintah ke penulis sama persis. `LAMA=<folder studio-v8 lain>` = dibandingkan dengan versi itu.
 - `node kartu-nilai.mjs` : kartu nilai per akun (`pipeline/kartu-nilai.js`): memakai penilai yang sudah ada, yang tidak dinilai ditulis belum dinilai, cerita stok tidak dituduh, tidak pernah menahan video.
 - `node darurat-*.mjs` : keadaan darurat (GitHub, Telegram, KV, YouTube mati), memakai `tiruan.mjs`; tidak butuh `lama.mjs`. Menguji Worker lain: `WORKER=/jalur/worker.js node darurat-posting.mjs`.
+- `node cadangan.mjs` : cadangan mingguan isi studio (tanpa rahasia, tiga berkas bergantian) dan pemulihannya (hanya mengisi yang hilang, tidak ada yang langsung tayang).
 - `node instagram.js` : posting ke Instagram dengan Meta tiruan, tanpa jaringan.
 - `node suara-banyak.js` : suara episode khusus cerita keluarga (pembagian rekaman, perangkaian, waktu kata, jatah habis lalu dilanjutkan, rekaman rusak), dengan suara tiruan.
 - `node film-khusus.js` : episode khusus dari ujung ke ujung (pemeriksa naskah, versi pendek, `produksi.js` penuh, Facebook dengan dan tanpa berkas pendek). ±40 detik, tanpa Chrome dan jaringan.

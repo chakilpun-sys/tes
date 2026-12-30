@@ -58,6 +58,13 @@ Untuk pemilik (dari HP) dan programmer. Studio berjalan sendiri tanpa Claude; bu
 - **Tiap bulan**: cek tanggal kedaluwarsa `GH_TOKEN`; buka studio → Setelan → pastikan versi & sambungan hijau.
 - **Kuota GitHub Actions** (bila repo privat): 2.000 menit/bulan, satu video ±3 menit.
 
+## Cadangan isi studio (sejak v8.28.0)
+
+Seminggu sekali, sesudah posting harian, setelan + antrean + catatan ide + naskah tersimpan disalin ke gudang privat (rilis `catatan`, berkas `studio-0/1/2.json`, bergantian). Token, izin YouTube, dan PIN tidak ikut. Videonya sendiri memang sudah di gudang.
+
+- **Kalau isi studio di Cloudflare hilang:** GitHub → repo tes → Actions → *Studio v8 - Posting video* → Run workflow → `video_id` = `pulihkan-cadangan`. Hanya mengisi yang hilang, yang masih ada tidak ditimpa. Video yang tadinya Siap tayang kembali ke **Menunggu** supaya tidak tayang dua kali: periksa di YouTube, lalu tekan Terima yang belum tayang. Sesudah itu sambungkan lagi YouTube di Setelan.
+- **Membuat cadangan sekarang juga:** langkah sama, `video_id` = `cadangan`.
+
 ## Memasang dan mundur
 
 ### Memasang versi baru

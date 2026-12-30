@@ -121,6 +121,8 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     const r = await fetch(process.env.WORKER_URL.replace(/\/$/, '') + '/api/lapor', { method: 'POST', headers: { 'content-type': 'application/json', 'x-kunci': process.env.HOOK_SECRET || '' }, body: JSON.stringify({ ...JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'stok', id + '.json'), 'utf8')), jenis: 'rapikan' }) });
     const j = await r.json().catch(() => ({})); console.log('rapikan:', r.status, JSON.stringify(j)); process.exitCode = r.ok && j.sisa ? 0 : 1; return;
   }
+  if (id === 'pulihkan-cadangan') { const h = await require('./cadangan').pulihkan(); console.log('pulihkan-cadangan:', JSON.stringify(h)); await kirim.pesanTelegram(`♻️ <b>Cadangan dipulihkan</b> (dari ${h.waktu.slice(0, 10)})\n${h.diisi} catatan diisi kembali, ${h.sudahAda} dibiarkan karena masih ada.\nVideo yang tadinya Siap tayang kembali ke Menunggu supaya tidak tayang dua kali: periksa lalu tekan Terima. YouTube perlu disambungkan lagi di Setelan.`).catch(() => {}); return; } // hanya mengisi yang hilang
+  if (id === 'cadangan') { console.log('cadangan:', await require('./cadangan').mingguan(true)); return; }
   if (/^hapus-basi-[\w-]+$/.test(id)) { await gudang.hapusBasi(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'stok', id + '.json'), 'utf8')).ids); return; } // hanya atas izin pemilik
   if (id === 'pindah-salin') { await gudang.pindah('salin'); return; } // menyalin video lama ke gudang privat; tidak menghapus dan tidak memposting
   if (/^kirim-tiktok-v\w+$/.test(id)) { // mengirim ulang pesan TikTok sebuah video ke bot; tidak memposting ke mana pun
@@ -186,6 +188,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     if (!tiktokAktif) hasil.tiktok = { ok: false, lewati: true, pesan: meta.uji ? 'uji: tidak dikirim' : 'dimatikan di setelan' };
     const ok = Object.values(hasil).some((h) => h.ok && h.url);
     await kirim.lapor({ jenis: 'posting', id, ok, hasil });
+    if (!meta.uji) await require('./cadangan').mingguan().catch((e) => console.warn('[cadangan] gagal, dicoba lagi pada posting berikutnya:', e.message)); // seminggu sekali
     if (!ok) process.exitCode = 1;
   } catch (e) {
     console.error(e);

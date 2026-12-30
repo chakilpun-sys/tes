@@ -17,7 +17,7 @@
  * CRON TRIGGER: "0 * * * *" (tiap jam; jam posting & produksi otomatis diatur dari Setelan studio)
  */
 
-const VERSI = '8.27.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
+const VERSI = '8.28.0'; // dipasang otomatis lewat GitHub → Cloudflare Workers Builds
 const WIB = 7 * 3600 * 1000;
 const UA = 'studio-v8-worker';
 
@@ -1378,6 +1378,22 @@ function catatAngka(catat, vs, angka, p, kini) {
 }
 /** Ciri yang dibandingkan: s = jenis cerita, h = jenis pembuka (Satir), k = kartu nilai (1 baik, 0 perlu dicek) */
 const ciriVideo = (v) => { const p = profilDari(v), k = Object.fromEntries(Object.entries(v.nilai || {}).filter(([, x]) => x && x.ok !== null && x.ok !== undefined).map(([a, x]) => [a, x.ok ? 1 : 0])); return { ...(p === 'satir' ? { s: v.sumber || 'berita', h: jenisHook((v.naskah || [])[0]) } : p === 'senter' ? { s: v.seri ? 'series' : 'solo' } : {}), ...(Object.keys(k).length ? { k } : {}) }; };
+// ---------------------------------------------------------------------- cadangan mingguan (pipeline/cadangan.js)
+/** Kelompok catatan yang boleh dicadangkan. Izin YouTube, sesi, dan kunci sengaja TIDAK ada di sini; jangan ditambahkan. */
+const CADANG = ['setelan', 'geserLebaran', 'videos', 'video:', 'ideDipakai:', 'khDipakai', 'dipakai', 'seriSorot', 'seriTanggal:', 'tulisan', 'tulis:', 'catat:', 'belajar:', 'gayaDiterima:'], RAHASIA = /token|kunci|sandi|secret|refresh|^pin$/i;
+const bolehCadang = (k) => CADANG.some((x) => k.startsWith(x)) && !/^yt_/.test(k), tanpaRahasia = (k, v) => (/^setelan/.test(k) && v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([n]) => !RAHASIA.test(n))) : v);
+async function bacaCadangan(env, awalan, kursor) {
+  if (!awalan) return { kelompok: CADANG }; if (!CADANG.includes(awalan)) throw new Error('kelompok tidak dikenal');
+  const d = await env.KV.list({ prefix: awalan, limit: 80, ...(kursor ? { cursor: kursor } : {}) }), K = d.keys.map((x) => x.name).filter(bolehCadang), isi = {};
+  (await Promise.all(K.map((k) => env.KV.get(k, 'json').catch(() => null)))).forEach((v, i) => { if (v != null) isi[K[i]] = tanpaRahasia(K[i], v); }); return { isi, kursor: d.list_complete === false ? d.cursor : '' };
+}
+/** Hanya mengisi yang hilang. Yang tadinya siap tayang kembali menunggu: sesudah cadangan dibuat videonya mungkin sudah tayang. */
+async function isiCadangan(env, b) {
+  const h = { diisi: 0, sudahAda: 0 }, turun = (v) => (v && ['antre', 'memposting', 'posting'].includes(v.status) ? { ...v, status: 'menunggu' } : v);
+  for (const [k, v] of Object.entries((b && b.isi) || {}).slice(0, 60)) { if (!bolehCadang(k)) continue; if ((await env.KV.get(k)) != null) { h.sudahAda++; continue; }
+    const x = k.startsWith('video:') ? turun(v) : k === 'videos' && Array.isArray(v) ? v.map(turun) : v; if (x && x.klaimWorkflow && x.status === 'menunggu') delete x.klaimWorkflow; await kvPut(env, k, x); h.diisi++; }
+  return h;
+}
 async function daftarJelek(env, p) { try { return ((await env.KV.list({ prefix: `jelek:${p}:` })).keys || []).map((x) => x.metadata).filter(Boolean); } catch (e) { return []; } }
 async function ubahSetelan(env, p, ubah) { const k = p === 'satir' ? 'setelan' : 'setelanAkun:' + p, s = { ...(await kvGet(env, k, {})), ...ubah }; for (const x in ubah) if (ubah[x] === null) delete s[x]; await kvPut(env, k, s); }
 /** Senin 10.00-13.00, satu akun per jam supaya tiap kejadian ringan; angka YouTube gagal dibaca = dicoba lagi jam berikutnya. Pesannya satu, dikirim sesudah semua akun yang menyala selesai. Sakelar mati = hanya membaca satu kunci kecil per akun. */
@@ -1567,6 +1583,7 @@ async function api(req, env, ctx, url) {
   if (p === '/api/tulisan-mesin') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); if (m === 'POST') { const h = await terimaMesin(env, await req.json().catch(() => ({})), url.origin); return json(h, h.galat ? 400 : 200); } const t = await bacaTulisan(env, url.searchParams.get('id')); return t ? json({ ...t, judulPakai: judulTulisan(t), kalimat: t.kalimat.map((k) => { const i = kenaliTempat(k.tempat, t.profil); return i ? { ...k, tempatId: i } : k; }) }) : json({ galat: 'tulisan tidak ditemukan' }, 404); } // naskah pemilik: diambil dan diisi pipeline
   if (p === '/api/seri-sorot') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); if (m === 'POST') { const h = await simpanSeri(env, await req.json().catch(() => ({}))); return json(h, h.galat ? 400 : 200); } const d = await kvGet(env, 'seriSorot:' + url.searchParams.get('id')); return d ? json(d) : json({ galat: 'series tidak ditemukan' }, 404); } // naskah series: disimpan dan diambil pipeline
   if (p === '/api/token/youtube') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); const pf = wadahNama(url.searchParams.get('profil')); if (pf !== 'satir' && !AKUN[pf]) return json({ galat: 'akun tidak dikenal' }, 400); try { return json({ token: await tokenYoutube(env, pf) }); } catch (e) { return json({ galat: e.message }, 400); } }
+  if (p === '/api/cadangan') { if (!kunciBenar(req, env)) return json({ galat: 'kunci salah' }, 401); try { return json(m === 'POST' ? await isiCadangan(env, await req.json()) : await bacaCadangan(env, url.searchParams.get('awalan'), url.searchParams.get('kursor'))); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/masuk' && m === 'POST') {
     const { pin } = await req.json().catch(() => ({}));
     if (!env.STUDIO_PIN) return json({ galat: 'STUDIO_PIN belum diisi di Worker' }, 500);
