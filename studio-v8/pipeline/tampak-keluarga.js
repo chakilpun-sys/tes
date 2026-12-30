@@ -12,7 +12,7 @@ const B = require('./bidikan-keluarga');
 const RAD = Math.PI / 180, tan = (d) => Math.tan(d * RAD), sudut = (y, x) => Math.atan2(y, x) / RAD;
 
 // ------------------------------------------------------------------ barang
-const SAMA = { permen_kebun: 'permen', permen_jejer: 'permen', uang_tegak: 'uang', koin: 'uang', kertas_meja: 'kertas', piring_kotor: 'piring', piring_kosong: 'piring', kerupuk_bungkus: 'kerupuk', cangkir: 'kopi', selimut_lipat: 'selimut', selimut_mini: 'selimut', kantong_gorengan: 'gorengan', bakwan: 'gorengan', bangku: 'kursi', tangga_pijak: 'tangga', payung_tutup: 'payung', panci_sayur: 'panci', hp_layar: 'hp', hp_cas: 'hp', brokoli_rimbun: 'brokoli' };
+const SAMA = { permen_kebun: 'permen', permen_jejer: 'permen', uang_tegak: 'uang', koin: 'uang', kertas_meja: 'kertas', piring_kotor: 'piring', piring_kosong: 'piring', kerupuk_bungkus: 'kerupuk', cangkir: 'kopi', selimut_lipat: 'selimut', selimut_mini: 'selimut', kantong_gorengan: 'gorengan', bakwan: 'gorengan', tahu_goreng: 'gorengan', bangku: 'kursi', tangga_pijak: 'tangga', payung_tutup: 'payung', panci_sayur: 'panci', hp_layar: 'hp', hp_cas: 'hp', brokoli_rimbun: 'brokoli' };
 const baku = (n) => { const x = String(n || '').replace(/^(rebah|taruh)_/, '').replace(/_atas$/, ''); return SAMA[x] || x; };
 /** barang yang menempel pada geraknya walau tidak disebut */
 const IKUT = { hp: 'hp', telepon: 'hp', sapu: 'sapu', pel: 'pel', detektif: 'kaca', kotak: 'kotak', dompet: 'dompet', tulis: 'kertas', catat: ['kertas', 'buku'], baca: 'kertas', minum: 'botol', makan: 'potong', tabur_isi: 'garam', panggul: 'tangga', suap: 'sendok', raket: 'raket', tarik_struk: 'struk', obeng: 'obeng', tunjukkan: 'hp' };
