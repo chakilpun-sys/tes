@@ -179,6 +179,7 @@ async function kabariTelegram(file, meta, hasil, kirimVideo) {
     }
     const tiktokAktif = platform.tiktok !== false && !meta.uji;
     if (tiktokAktif && namaTiktok(meta.profil)) hasil.tiktok = { otomatis: true, ...(await keTiktok(meta, () => gudang.tautan(`${id}.mp4`, (klaim.aset || {}).mp4)).catch((e) => ({ ok: false, pesan: amanTiktok(e.message), ...(e.ragu ? { ragu: true } : {}) }))) };
+    if (hasil.tiktok) console.log('tiktok', JSON.stringify({ ok: !!hasil.tiktok.ok, ragu: !!hasil.tiktok.ragu, url: hasil.tiktok.url || '', pesan: amanTiktok(hasil.tiktok.pesan || '') }));
     if ((hasil.tiktok || {}).ok) await kabariTelegram(file, meta, hasil, false).catch(() => {}); // sudah tayang sendiri: tidak perlu videonya
     else hasil.tiktok = await kabariTelegram(file, meta, hasil, tiktokAktif).catch((e) => ({ ok: false, pesan: e.message }));
     if (tiktokAktif && !hasil.tiktok.ok && !hasil.tiktok.manual && !hasil.tiktok.lewati) { await kabariTelegram(file, meta, hasil, false).catch(() => {}); await kirim.pesanTelegram('⚠️ Video untuk TikTok gagal dikirim ke bot. Tonton di studio → Antrean → Terposting.').catch(() => {}); } // hasil posting tetap harus sampai ke pemilik
