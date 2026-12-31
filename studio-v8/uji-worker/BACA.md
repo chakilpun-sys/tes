@@ -50,3 +50,4 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node ganti-gambar.js` : video yang gambarnya diganti (mode `gambar`) harus tayang dengan gambar barunya; `posting.js` sungguhan dengan gudang tiruan. `LAMA=…` = sekalian campuran versi.
 - `node berita-sama.mjs` : pemilih berita Satir, 60 kumpulan berita acak, hasilnya harus sama persis dengan `lama.mjs`. Kalau pemilihannya memang sengaja diubah, penguji ini ikut diperbarui.
 - `node simulasi-45.mjs` : tiga akun bersamaan, 25 Des 2026 sampai 13 Feb 2027, enam rencana dengan dan tanpa gangguan (±40 detik). `node simulasi-45.mjs B rinci` = sebab tiap hari kosong. Angkanya perkiraan: panjang produksi dan peluang gagal adalah anggapan di awal berkas. Menguji Worker lain: `WORKER=/jalur/worker.js`.
+- `MODUL3D=<modul> CHROME=<chrome> GUDANG=<folder gudang> node mesin3d/film/uji-buram.js` (dari folder `studio-v8`, ±15 dtk): latar kabur tapi pencerita tetap tajam dan menghadap kamera.
