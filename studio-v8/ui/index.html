@@ -156,6 +156,8 @@ textarea.besar{min-height:38vh;font-size:16px;line-height:1.55}.cara{margin-top:
 @keyframes geser{from{transform:translateX(-110%)}to{transform:translateX(270%)}}
 @keyframes awalPergi{to{opacity:0;visibility:hidden}}
 @media (prefers-reduced-motion:reduce){#awal .lengan,#awal .jalur i{animation:none}}
+/* hasil posting: dua kolom sejajar, tanda dan namanya tidak pernah terpisah baris */
+.kePlatform{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;margin-top:8px}.kePlatform>span{white-space:nowrap}.kePlatform>.penuh{grid-column:1/-1;white-space:normal}@media(max-width:345px){.kePlatform{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -758,13 +760,15 @@ function tombolVideo(v) {
   if (v.status === 'memposting') return '<div class="redup" style="margin-top:8px"><span class="muat"></span> sedang diposting…</div>';
   const label = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' };
   const baris = Object.entries(h).filter(([p]) => p !== 'umum').map(([p, r]) => {
-    if (p === 'tiktok' && r.manual && !r.ok) return `<span style="color:var(--kuning)">📱 TikTok: menunggu unggah manual</span>`;
+    if (p === 'tiktok' && r.manual && !r.ok) return `<span class="penuh" style="color:var(--kuning)">📱 TikTok: menunggu unggah manual</span>`;
     const ik = r.ok ? '✅' : r.lewati ? '⏭' : '❌';
-    return `${ik} ${r.url ? `<a style="color:var(--tosca)" href="${alamat(r.url)}" target="_blank" rel="noopener">${label[p] || p}</a>` : (label[p] || p)}${p === 'tiktok' && r.ok && r.manual ? ' (manual)' : ''}`;
-  }).join(' &nbsp; ');
+    return `<span${p === 'tiktok' && r.manual ? ' class="penuh"' : ''}>${ik} ${r.url ? `<a style="color:var(--tosca)" href="${alamat(r.url)}" target="_blank" rel="noopener">${label[p] || p}</a>` : (label[p] || p)}${p === 'tiktok' && r.ok && r.manual ? ' (manual)' : ''}</span>`;
+  }).join('');
+  // TikTok dikirim paling akhir dan baru dilaporkan sesudah TikTok memastikan tayang (±3-5 menit sesudah yang lain)
+  const pl = AKTIF === 'satir' ? ((STATUS || {}).setelan || {}).platform : ((((STATUS || {}).akun || {})[AKTIF] || {}).setelan || {}).platform, umurTayang = Date.now() - new Date(v.terposting || 0), susul = v.status === 'terposting' && !h.tiktok && pl && pl.tiktok && umurTayang < 20 * 60e3 ? '<span class="penuh">⏳ TikTok menyusul (±5 menit)</span>' : '';
   const tk = h.tiktok && h.tiktok.manual && !h.tiktok.ok ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil hijau" onclick="aksi('${v.id}','tiktok_selesai',this)">✅ Sudah di TikTok</button></div>` : '';
   const ulang = v.status === 'gagal_posting' ? `<div class="baris" style="margin-top:8px"><button class="tombol kecil" onclick="aksi('${v.id}','post',this)">↻ Coba lagi</button></div>` : '';
-  return `${barisAngka(v)}<div class="redup" style="margin-top:8px">${baris}</div>${tk}${ulang}`;
+  return `${barisAngka(v)}<div class="redup kePlatform">${baris}${susul}</div>${tk}${ulang}`;
 }
 document.querySelectorAll('#segAntrean button').forEach((b) => (b.onclick = () => { segAktif = b.dataset.s; tampilAntrean(); if (segAktif === 'proses') muatJobs(); }));
 const PESAN_AKSI = { tiktok_selesai: '📱 Ditandai sudah di TikTok', setujui: '✅ Masuk Siap tayang', ulang: '🔁 Produksi ulang dimulai', post: '📤 Sedang diposting (jadwal hari ini dilewati)', utamakan: '⭐ Jadi urutan pertama', tahan: '✋ Kembali ke Menunggu' };
