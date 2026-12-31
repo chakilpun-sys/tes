@@ -11,7 +11,7 @@ import { sandalSatu } from './pencerita.js';
 import { kantongKaki } from './plastik.js';
 import { Rok, profilRapat } from './rok.js';
 import { GARIS_KAKI, JARI_KAKI, punggungKaki, taliDipakai } from './kaki.js';
-import { dandani, pasangDandan } from './dandan.js';
+import { pasangKacamata, dandani, pasangDandan } from './dandan.js';
 import { genggam, susulkan } from './genggam.js';
 
 const bunga = (dasar, w, isi, sk = 1) => tekstur(256, 256, (q) => { q.fillStyle = dasar; q.fillRect(0, 0, 256, 256); const f = (x, y, r, c) => { for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) { q.fillStyle = c; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + x; q.beginPath(); q.arc(x + dx + Math.cos(a) * r * 0.62, y + dy + Math.sin(a) * r * 0.62, r * 0.5, 0, 7); q.fill(); } q.fillStyle = isi; q.beginPath(); q.arc(x + dx, y + dy, r * 0.34, 0, 7); q.fill(); } }; [[40, 50, 30], [150, 30, 20], [215, 110, 32], [95, 135, 24], [30, 190, 22], [165, 200, 32], [235, 225, 18]].forEach((b, i) => f(...b, w[i % w.length])); q.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 26; i++) { q.beginPath(); q.arc(acak(i) * 256, acak(i + 50) * 256, 3, 0, 7); q.fill(); } }, { ulang: [sk * 3, sk * 1.6] });
@@ -90,7 +90,7 @@ export class Orang {
     if (s === 'kurir') { R((th) => { const a = sudut(th); return a < 1.2 ? 0.1 : cm(0.1, -0.1, ha((a - 1.2) / 0.8)); }, 0.02, warna); }
     if (d.helm) { const m = kilap(d.helm, { halus: 60, pantul: '#553311' }); R((th) => { const a = sudut(th); return a < 0.95 ? 0.13 : a < 1.35 ? cm(0.13, -0.05, ha((a - 0.95) / 0.4)) : -0.08; }, 0.05, m, 1.0); H.pasang(kulitan(B, (u, v) => B.titik((u - 0.5) * 2.1, cm(0.12, 0.2, v), 0.062 + 0.03 * (1 - v)), 28, 8), kilap('#BFE0F0', { tembus: 0.55, halus: 100, sisi: T.DoubleSide })); H.selang([[-0.225, 0.0, 0.03], [-0.19, -0.16, 0.08], [0, -0.262, 0.09], [0.19, -0.16, 0.08], [0.225, 0.0, 0.03]], 0.009, '#2B2F3A'); }
     if (d.peci) { const y = 0.1; R((th) => (sudut(th) < 1.3 ? 0.115 : cm(0.115, -0.06, ha((sudut(th) - 1.3) / 1.2))), 0.014, warna); H.putar([[hk.a * 0.97, 0], [hk.a * 0.985, 0.012], [hk.a * 0.93, 0.15], [hk.a * 0.88, 0.165], [0, 0.17]], kain(d.peci, { tepi: 0.7 }), 0, y, -0.004, { seg: 48 }).scale.z = hk.b / hk.a; }
-    if (d.kacamata) { const n0 = H.g.children.length, m = d.muka, r = m.rm * 1.32, z = B.depan(m.ex, m.ey) + m.rm * 0.72; [-1, 1].forEach((k) => { const c = H.cincin(r, 0.0065, d.kacamata, k * (m.ex + 0.004), m.ey - 0.004, z); c.rotation.y = k * 0.16; H.selang([[k * (m.ex + r), m.ey, z - 0.012], [k * hk.a * 1.02, m.ey + 0.005, 0.06], [k * hk.a * 1.03, m.ey, 0]], 0.005, d.kacamata); }); H.selang([[-(m.ex - r) , m.ey, z], [0, m.ey + 0.012, z + 0.012], [m.ex - r, m.ey, z]], 0.006, d.kacamata); this.kacaMata = H.g.children.slice(n0); }
+    if (d.kacamata) pasangKacamata(this, B, H, d.kacamata);
   }
   buatRambut(s, B, H, o) {
     const hk = B.k, ht = kain(s === 'ibu' ? '#2E1A14' : s === 'bapak' ? '#2B1C15' : '#241510', { tepi: 0.9 }), R = (f, t, a, g) => H.pasang(rambut(B, f, t, a, g), ht);

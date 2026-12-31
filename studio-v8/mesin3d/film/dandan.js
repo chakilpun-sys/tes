@@ -3,14 +3,14 @@
  * Dandanan yang dipasang dari naskah, terpisah dari baju. Semuanya MATI kecuali diminta, jadi rupa tokoh yang sudah dikenal penonton tidak berubah.
  * Kerudung dan peci keluarga biasanya tidak ditulis di sini, tetapi lewat `"dandan": "lebaran"` di potongannya (momen.js).
  * L.pakai = ["helm", ["peci", "#1E1E24"], ...]  -> dipakai sepanjang potongan; untuk satu cerita penuh: story.tetapan.ibu = { "pakai": ["kerudung"] }.
- *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur) | topi_pesta (kerucut kertas bergaris, untuk pesta di rumah)
+ *   helm | peci | kerudung | tudung (topi jas hujan) | rapi (baru dicukur, licin mengilap) | kusut (bangun tidur) | sendok (sendok kayu terselip di sanggul Ibu) | kain_cukur (hanya untuk yang duduk dicukur) | topi_pesta (kerucut kertas bergaris, untuk pesta di rumah) | kacamata (punya Nenek, dipinjam siapa saja)
  * L.tempel = { nasi: 1|2, gembung: 1, permen: 1, remah: 1, susu: 1, bedak: 1, kacamata: 0..1 (melorot; hanya yang berkacamata) } -> menempel di muka, boleh berbeda tiap potongan.
  */
 import * as T from 'three';
 import { acak, cm, ha, kl, V, kain, kilap, tekstur, alat } from './bahan.js';
 import { KainBahu, TEBAL_KAIN, ukuranPeci, garisDagu } from './kerudung.js';
 
-export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur', 'topi_pesta'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
+export const DANDANAN = ['helm', 'peci', 'kerudung', 'tudung', 'rapi', 'kusut', 'sendok', 'kain_cukur', 'topi_pesta', 'kacamata'], TEMPELAN = ['nasi', 'gembung', 'permen', 'remah', 'susu', 'bedak', 'kacamata'];
 const urai = (p) => (p && typeof p === 'object' && !Array.isArray(p) ? { ...p } : Object.fromEntries([].concat(p || []).map((x) => (Array.isArray(x) ? [x[0], x[1] || 1] : [x, 1]))));
 const PANJANG = ['ibu', 'kakak', 'nenek', 'warung', 'karin'], LENGAN = { ibu: '#3F8F4F', bapak: '#E8B23A', kakak: '#4F8A8B', karin: '#EE4C8B' }, RAMBUT = { bapak: '#2B1C15', ibu: '#2E1A14', kakek: '#D9D4CC', nenek: '#CFCAC4' };
 /** perubahan ciri tokoh karena dandanannya; rambut aslinya dilepas bila akan menembus penutup kepala */
@@ -53,8 +53,13 @@ export function pasangDandan(or, siapa, B, H, K, { rambut, kulitan, sudut }) {
   }
   if (d.peciBaru) { R((th) => { const a = sudut(th); return a < 1.2 ? hk.h * 0.68 : cm(hk.h * 0.68, hk.h * -0.22, ha((a - 1.2) / 0.45)); }, 0.012); /* penampangnya mengikuti kepala (bukan lingkaran), supaya rambut di pelipis tidak menyembul */ const U = ukuranPeci(hk), S = [[1.0, 0], [U.jari, 0.035], [U.jari, 0.08], [0.99, 0.53], [0.958, 0.87], [0.945, 0.94], [0.915, 0.985], [0.6, 1.0], [0.001, 1.004]]; H.pasang(kulitan(B, (u, v) => { const [r, y] = S[Math.round(v * 8)], q = B.titik(Math.PI + u * Math.PI * 2, 0); return V(q.x * r, U.dasar + y * U.tinggi, q.z * r); }, 64, 8, true), kain(d.peciBaru, { tepi: 0.7 })); }
   if (p.topi_pesta) topiPesta(H, hk, p.topi_pesta, siapa);
+  if (p.kacamata && !d.kacamata) pasangKacamata(or, B, H, typeof p.kacamata === 'string' ? p.kacamata : '#6B3A22');
   if (p.sendok) { const g = H.grup(0.03, 0.2, -0.17); g.rotation.set(0.15, 0, -0.95); H.kapsul(0.0095, 0.3, '#B9784A', 0, 0.02, 0, { di: g }); H.bola(0.037, '#C98A55', 0, 0.2, 0, [0.85, 1.2, 0.35], { di: g }); H.bola(0.027, '#9A5F36', 0, 0.2, 0.008, [0.85, 1.2, 0.25], { di: g }); }
   if (p.kain_cukur) kainCukur(or, K, typeof p.kain_cukur === 'string' ? p.kain_cukur : '#F4F6FA');
+}
+/** kacamata: milik tokoh berkacamata, atau dipinjam tokoh lain (pakai: ["kacamata"]) */
+export function pasangKacamata(or, B, H, warna) {
+  const hk = B.k, n0 = H.g.children.length, m = or.d.muka, r = m.rm * 1.32, z = B.depan(m.ex, m.ey) + m.rm * 0.72; [-1, 1].forEach((k) => { const c = H.cincin(r, 0.0065, warna, k * (m.ex + 0.004), m.ey - 0.004, z); c.rotation.y = k * 0.16; H.selang([[k * (m.ex + r), m.ey, z - 0.012], [k * hk.a * 1.02, m.ey + 0.005, 0.06], [k * hk.a * 1.03, m.ey, 0]], 0.005, warna); }); H.selang([[-(m.ex - r) , m.ey, z], [0, m.ey + 0.012, z + 0.012], [m.ex - r, m.ey, z]], 0.006, warna); or.kacaMata = H.g.children.slice(n0);
 }
 /** topi kerucut kertas: duduk di ubun-ubun, sedikit miring; dasarnya masuk ke rambut supaya tidak melayang. ["topi_pesta", "#warna"] mengganti warna garisnya */
 function topiPesta(H, hk, warna, siapa) {
