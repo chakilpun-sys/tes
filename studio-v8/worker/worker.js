@@ -670,6 +670,7 @@ async function pagiSeri(env, profil, s, vs, kj) {
 /** Satu baris untuk layar Setelan. */
 async function ringkasSeri(env, profil) {
   const D = await bacaSeri(env, profil); if (!D) return 'Daftarnya dibaca pada jam membuat video berikutnya.'; const J = await jadwalSeri(env, D), hari = tanggalWib(), b = J.find((e) => e.tgl >= hari), n = J.filter((e) => e.tunggu && !e.ada && e.tgl >= hari).length;
+  if (!J.length && !D.galat && !D.abai) return 'Belum ada episode bertanggal. Video biasa tetap jalan.';
   return `${D.galat ? `⚠️ Daftar tidak terbaca (${D.galat})${D.dibaca ? `, memakai salinan ${namaTanggal(D.dibaca)}` : ''}. ` : ''}${J.length ? `${J.length} episode. ${b ? `Berikutnya nomor ${b.no}, ${namaTanggal(b.tgl)}${b.ada ? ' (videonya sudah ada)' : ''}.` : 'Semuanya sudah lewat, sakelar ini boleh dimatikan.'}` : ''}${n ? ` ${n} menunggu naskah.` : ''}${D.abai ? ` ⚠️ ${D.abai} baris salah tulis dan dilewati.` : ''}`.trim();
 }
 
