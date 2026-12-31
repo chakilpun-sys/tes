@@ -43,7 +43,7 @@ export function gerakCerita({ GERAK, taruh, uk, santai }) {
     /** mengelap permukaan mendatar: L.sasaran = tengah bidang yang dilap (dunia; bawaan di depan dadanya), L.jauh = lebar ayunan (m). Memakai raih, jadi tangan selalu sampai */
     lap(or, t, u, L, B) { const j = L.jauh ?? 0.07, q = uk(or), s = L.sasaran || [-0.1 * q.k, q.S - 0.16 * q.k, or.d.badan[3][0] * 0.84 + (or.d.perut ? or.d.perut[0] : 0) + 0.24 * q.k]; return GERAK.raih(or, t, u, { mulai: -1, lama: 0.1, condong: L.sasaran ? 0.28 : 0.12, barang: 'lap_daster', arahBarang: [0, 0, 0.001], ...L, sasaran: [s[0] + Math.sin(t * 7) * j, s[1], s[2] + Math.cos(t * 7) * j * 0.6] }, L.sasaran ? B : { ...B, keRuang: (p) => p }); },
     /** mengacungkan tangan seperti di kelas (mengaku) */
-    unjuk(or, t, u, L) { const q = uk(or), d = or.d.kepala, m = L.mulai ?? 0, e = mulus(u, m, m + 0.22), tk = santai(or, t), g = Math.sin(t * 8) * 0.012 * e; tk[0] = { p: L3(tk[0].p, [-d.a - 0.13 * q.k + g, q.S + (or.d.lengan[0] + or.d.lengan[1]) * 0.78, 0.04], e), jari: 'buka', arah: [-0.05, 1, 0.05], telapak: [0, 0, 1], siku: [-1, -0.2, 0] }; return { tk, badan: [0, 0, 0.03 * e], kepala: [-0.04 * e, 0, 0.04 * e] }; }
+    unjuk(or, t, u, L) { const q = uk(or), d = or.d.kepala, m = L.mulai ?? 0, e = mulus(u, m, m + 0.22), tk = santai(or, t), g = Math.sin(t * 8) * 0.012 * e; tk[0] = { p: L3(tk[0].p, [-d.a - (or.ekor2 ? 0.05 : 0.13) * q.k + g, q.S + (or.d.lengan[0] + or.d.lengan[1]) * (or.ekor2 ? 0.62 : 0.78), or.ekor2 ? 0.27 : 0.04 /* lewat depan kuncir */], e), jari: 'buka', arah: [-0.05, 1, 0.05], telapak: [0, 0, 1], siku: [-1, -0.2, or.ekor2 ? 0.5 : 0] }; return { tk, badan: [0, 0, 0.03 * e], kepala: [-0.04 * e, 0, 0.04 * e] }; }
   };
 }
 void kl;
