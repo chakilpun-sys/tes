@@ -32,6 +32,10 @@ function titikLengan(or, i, c) {
   const L = or.hitungLengan(i, c), s = or.d.lengan[2] / 0.05, uj = c.uj ?? (c.jari === 'genggam' ? 0.085 : c.jari === 'pegang' ? 0.11 : 0.15) * s, r = [];
   for (let k = 3; k <= 10; k++) { const v = L.E.clone().lerp(L.H, k / 10); v.lengan = k < 10; r.push(v); } for (let k = 1; k <= 4; k++) r.push(L.H.clone().addScaledVector(L.fy, uj * k / 4)); return r.map((v) => v.applyMatrix4(or.g.matrixWorld));
 }
+/** motor yang sedang diduduki orang ini (pencerita, motor teras, atau motor_parkir di `letak`) */
+const motorDekat = (or, motor) => motor.map((g) => { g.updateMatrixWorld(true); return [g.position.distanceTo(or.g.position), g]; }).filter((x) => x[0] < 0.7).sort((a, b) => a[0] - b[0]).map((x) => x[1])[0];
+/** bulatan rambut kuncir yang panjang (Karin, teman), ruang dunia */
+const bolaKuncir = (or) => (or.ekor2 || []).flatMap((e) => e.children.filter((m) => m.isMesh && m.geometry.type === 'SphereGeometry' && m.geometry.parameters.radius > 0.034).map((m) => ({ c: m.getWorldPosition(V(0, 0, 0)), r: m.geometry.parameters.radius * 0.95 * (or.d.skala || 1) })));
 const pegangBarang = (or) => Object.entries(or.brg || {}).filter(([n, g]) => g.visible && n !== 'selimut');
 const MULUT = ['botol', 'potong', 'sendok', 'permen', 'es', 'gelas', 'kopi']; // memang menyentuh mulut
 MULUT.push('nastar', 'nastar_belah', 'gelas_teh', 'gelas_susu');
@@ -90,12 +94,15 @@ function dalamKaki(or, w) {
 const siapKaki = (or) => or.kaki.forEach((q) => [q.a, q.b, q.f].forEach((g) => { g._inv = (g._inv || new T.Matrix4()).copy(g.matrixWorld).invert(); }));
 
 /** semua tembusan pada keadaan sekarang: [{ siapa, apa, ke, bagian, mm }]. letak = barang lepas di tempat itu (untuk asal air) */
-export function periksa(orang, letak = []) {
+export function periksa(orang, letak = [], motor = []) {
   const ada = orang.filter((o) => o.or.g.visible && o.or.hitungLengan), hasil = []; ada.forEach((o) => siap(o.or)); const catat = (o, apa, ke, titik, batas) => { let m = [-1, '']; for (const w of titik) { const d = dalam(ke.or, w); if (d[0] > m[0]) m = d; } if (m[0] > batas) hasil.push({ siapa: o.nama, gerak: o.gerak, apa, ke: ke.nama, bagian: m[1], mm: Math.round(m[0] * 1000) }); };
   for (const o of ada) { const { or } = o; if (!or.d.kerudung && !or.d.peciBaru) continue; const r = rambutMenyembul(or), l = or.kainBahu ? or.kainBahu.tembus(or._lengan || []) * (or.d.skala || 1) : 0; if (r > 0.001) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'rambut', ke: o.nama, bagian: or.d.kerudung ? 'kerudung' : 'peci', mm: Math.round(r * 1000) }); if (l > 0.006) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: 'lengan', ke: o.nama, bagian: 'kain kerudung', di: or.kainBahu.di, mm: Math.round(l * 1000) }); }
   for (const o of ada) {
     const or = o.or; (or._p.tk || []).forEach((c, i) => { if (!c) return; const w = titikLengan(or, i, c); for (const x of ada) catat(o, i ? 'tangan kiri' : 'tangan kanan', x, w, x === o ? 0.012 : SENTUH.includes(o.gerak) ? 0.05 : 0.004); });
     for (const [n, g] of pegangBarang(or)) { const w = titikBarang(g); for (const x of ada) catat(o, n, x, w, x === o && MULUT.includes(n) ? 0.034 : 0.01); }
+    /* tangan lawan kuncir, dan tangan penunggang lawan gagang setang (1 Jan 2027: jari Karin masuk kuncirnya saat berbisik; tangan Bapak melayang di atas setang; keduanya lolos karena tidak pernah diukur) */
+    if (/setir/.test(or._p.nmGerak || '')) { const mt = motorDekat(or, motor); if (mt) (or._p.tk || []).forEach((c, i) => { if (!c || (or._p.nmGerak === 'setir_makan' && !i)) return; const H = or.hitungLengan(i, c), w = H.H.clone().addScaledVector(H.fy, 0.05 * (or.d.lengan[2] / 0.05)).applyMatrix4(or.g.matrixWorld), m = Math.min(...[-1, 1].map((k) => w.distanceTo(V(k * 0.33, 1.033, 0.225).applyMatrix4(mt.matrixWorld)))); if (m > 0.075) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: i ? 'tangan kiri' : 'tangan kanan', ke: 'gagang setang', bagian: 'lepas dari', tangan: 1, mm: Math.min(999, Math.round(m * 1000)) }); }); }
+    const kc = bolaKuncir(or); if (kc.length) (or._p.tk || []).forEach((c, i) => { if (!c) return; let m = 0; for (const w of titikLengan(or, i, c)) for (const q of kc) m = Math.max(m, q.r - w.distanceTo(q.c)); if (m > 0.012) hasil.push({ siapa: o.nama, gerak: o.gerak, apa: i ? 'tangan kiri' : 'tangan kanan', ke: 'sendiri', bagian: 'kuncir', mm: Math.round(m * 1000) }); });
     for (const x of ada) if (x !== o) { const w = []; for (let k = 0; k < 14; k++) { const a = k * 0.4488; for (const y of [-0.6, 0, 0.5]) w.push(or.B.titik(a, y * or.d.kepala.h).applyMatrix4(or.kepala.matrixWorld)); for (const [r, y] of or.d.badan.slice(1, -2)) if (y > -0.05) w.push(V(Math.sin(a) * r, y, Math.cos(a) * r * 0.84).applyMatrix4(or.badan.matrixWorld)); } catat(o, 'badan', x, w, 0.02); }
   }
   /* tangan dan barang lawan paha/betis siapa pun, dan kaki lawan kaki orang lain (30 Des 2026: titik buta yang sama jenisnya dengan kaki lawan sarung) */
