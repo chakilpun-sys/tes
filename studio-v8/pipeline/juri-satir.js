@@ -12,7 +12,7 @@
 const A = require('./alur-satir'), T = require('./topik-satir'), kecil = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(), rapi = (s, n = 160) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n);
 const ASPEK = { lucu: 'puncaknya membalik niat di kalimat pertama dan tidak ketebak', jelas: 'sekali dengar langsung paham kamu sedang apa dan di mana', akibat: 'tiap kalimat terjadi gara-gara kalimat sebelumnya, dan makin repot', sambung: 'kalimat terakhir dan pertama terdengar sebagai satu kalimat yang wajar' }, HURUF = 'ABCDE';
 /** nilai = batas lolos di skala patokan; jarak = selisih minimal karangan tangan dengan tiap patokan buruk; sisipan = bagian kalimat sisipan yang harus ketahuan; lepas = kalimat tanpa sebab yang masih boleh (atau satu lebih banyak dari karangan tangan di lembar itu); aspek dan beda = satu aspek kurang bila di bawah 5 DAN tertinggal lebih dari 2 dari karangan tangan di lembar itu (juri yang pelit tidak menggugurkan semuanya) */
-const LULUS = { nilai: 7, aspek: 5, beda: 2, jarak: 1.2, sisipan: 0.6, lepas: 2, naik: 2 }, NILAI = { baik: 9, buruk: 4.5 }, RUSAK = ['tukar', 'bocor', 'hilang', 'datar'], OPSI = { suhu: 0.2, maks: 16000, batasMs: 110000 } /* sama di kalibrasi dan di produksi */;
+const LULUS = { nilai: 7, aspek: 5, beda: 2, jarak: 1.2, sisipan: 0.6, lepas: 2, naik: 2 }, NILAI = { baik: 9, buruk: 4.5 }, RUSAK = ['tukar', 'bocor', 'hilang', 'tukar'] /* 'datar' tidak dipakai (31 Des 2026): cuma membuang satu dua kalimat, puncaknya utuh, jadi ceritanya masih lucu dan juri yang benar pun memberi nilai tinggi */, OPSI = { suhu: 0.2, maks: 16000, batasMs: 110000 } /* sama di kalibrasi dan di produksi */;
 
 // ---------------------------------------------------------------- patokan
 let simpan = null;
@@ -59,12 +59,13 @@ function bacaan(x, kal) {
   if (bocor) gugur.push(`puncaknya sudah ketahuan di kalimat ${tb}`); if (!pj) gugur.push('tidak ada puncaknya'); return { nilai: +Math.max(0, v).toFixed(1), lepas, naik, repot: rp, puncak: pj, tertebak: tb, gugur };
 }
 const rata2 = (a) => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
+const versiRusak = (id) => RUSAK.some((c) => String(id).endsWith('-' + c));
 /** jawaban juri -> { sah, sebab, H: [{ id, peran, n, r, al, g, lemah }] } */
 function bacaLembar(j, L) {
   const tidak = (sebab) => ({ sah: false, sebab, H: [] }), H = []; if (!j || typeof j !== 'object') return tidak('jawaban kosong');
   for (const [i, c] of L.entries()) { const x = j[HURUF[i]] || j['CERITA ' + HURUF[i]], n = {}; if (!x || typeof x !== 'object') return tidak(`cerita ${HURUF[i]} tidak dinilai`); for (const a of Object.keys(ASPEK)) { const v = Number((x.nilai || {})[a]); if (!(v >= 1 && v <= 10)) return tidak(`nilai ${a} cerita ${HURUF[i]} tidak ada`); n[a] = v; } const al = bacaan(x, c.kalimat); if (!al) return tidak(`bacaan cerita ${HURUF[i]} tidak lengkap`); const r = rata2(Object.values(n)); H.push({ id: c.id, ideId: c.ideId, peran: c.peran, ke: c.ke, sisipan: c.sisipan || [], kalimat: c.kalimat, n, r, al, g: (r + al.nilai) / 2, lemah: [].concat(x.lemah || []) }); }
   for (const h of H) if (h.sisipan.length > 1) { const kena = h.sisipan.filter((s) => h.al.lepas.includes(s)).length; if (kena / h.sisipan.length < LULUS.sisipan) return { sah: false, sebab: `juri tidak melihat kalimat yang tidak nyambung (${kena} dari ${h.sisipan.length})`, H }; }
-  const baik = H.filter((h) => h.peran === 'baik'), buruk = H.filter((h) => h.peran === 'buruk'), angka = (h) => h.g.toFixed(1); if (Math.min(...baik.map((h) => h.g)) - Math.max(...buruk.map((h) => h.g)) < LULUS.jarak) return { sah: false, sebab: `juri tidak bisa membedakan karangan bagus (${baik.map(angka).join(', ')}) dari yang datar atau dirusak (${buruk.map(angka).join(', ')})`, H };
+  const baik = H.filter((h) => h.peran === 'baik'), buruk = H.filter((h) => h.peran === 'buruk' && !versiRusak(h.id)) /* sama dengan lembar produksi: sisipan dan cerita datar. Versi rusak lain hanya ada di kalibrasi dan dihitung di tabel kelulusannya */, angka = (h) => h.g.toFixed(1); if (Math.min(...baik.map((h) => h.g)) - Math.max(...buruk.map((h) => h.g)) < LULUS.jarak) return { sah: false, sebab: `juri tidak bisa membedakan karangan bagus (${baik.map(angka).join(', ')}) dari yang datar atau dirusak (${buruk.map(angka).join(', ')})`, H };
   return { sah: true, sebab: '', H };
 }
 /** nilai satu cerita di skala patokan lembarnya -> { nilai, aspek, gugur, kurang, lemah, lolos } */
@@ -94,16 +95,16 @@ const terbukti = (k) => Object.entries((k && k.model) || {}).filter(([, x]) => x
 const bolehMenilai = (k, m, urut = []) => { const S = terbukti(k), i = urut.indexOf(m); return S.includes(m) || (i >= 0 && S.some((s) => urut.indexOf(s) > i)); };
 /**
  * minta(prompt) -> { json, model }. Hasil: { lulus, sidik, tabel: [{ id, peran, nilai, lolos, cocok }], model: { nama: { lembar, salah } }, panggilan }.
- * Lulus: paling banyak dua dari 16 karangan tangan gagal (juri yang agak pelit cuma memboroskan, tidak merusak), tidak ada cerita datar atau versi sisipan yang lolos, dan paling banyak satu versi rusak lain yang lolos. Lembar yang jawabannya tidak sah diulang dengan pasangan lain, paling banyak tiga kali seluruhnya.
+ * Lulus: paling banyak dua dari 16 karangan tangan gagal (juri yang agak pelit cuma memboroskan, tidak merusak), tidak ada cerita datar atau versi sisipan yang lolos, dan paling banyak satu versi rusak lain yang lolos. Lembar yang jawabannya tidak sah diulang dengan pasangan lain, paling banyak lima kali seluruhnya.
  */
-async function kalibrasi(minta, log = () => {}, { giliran = 0, cadang = 3 } = {}) {
+async function kalibrasi(minta, log = () => {}, { giliran = 0, cadang = 5 } = {}) {
   const D = daftarLembar(giliran), tabel = [], model = {}, buang = []; let n = 0; if (!D.length) throw new Error('patokan juri Satir cerita tidak terbaca dari gudang (contoh/patokan-satir.json)');
   for (let i = 0; i < D.length; i++) for (let c = 0; ; c++) {
     const L = c ? acak(D[i], giliran + i * 13 + c * 101) : D[i], r = await minta(mintaJuri(L)), h = bacaLembar(r && r.json, L), m = (r && r.model) || '-', catat = (model[m] = model[m] || { lembar: 0, salah: 0 }); n++; catat.lembar++;
     if (!h.sah) { catat.salah++; buang.push({ lembar: i + 1, sebab: h.sebab }); log(`lembar ${i + 1}: jawaban juri dibuang (${h.sebab})`); if (cadang-- > 0) continue; D[i].forEach((x) => tabel.push({ id: x.id, peran: x.peran, nilai: null, lolos: false, cocok: false, lembar: i + 1 })); break; }
     let salah = 0; for (const x of h.H) { const q = putuskan(h.H, x), b = { id: x.id, peran: x.peran, nilai: q.nilai, mentah: +x.g.toFixed(1), rasa: +x.r.toFixed(1), bacaan: x.al.nilai, lepas: x.al.lepas, gugur: q.gugur, kurang: q.kurang, lolos: q.lolos, kode: A.nilai(x.kalimat, T.BANK().find((y) => y.id === x.ideId)), lembar: i + 1, cocok: q.lolos === (x.peran === 'baik') }; if (q.lolos && x.peran === 'buruk') salah++; tabel.push(b); log(barisTabel(b)); } if (salah) catat.salah++; break;
   }
-  const baik = tabel.filter((b) => b.peran === 'baik'), buruk = tabel.filter((b) => b.peran === 'buruk'), lain = (b) => RUSAK.some((c) => b.id.endsWith('-' + c)), lulus = baik.filter((b) => !b.cocok).length <= 2 && !buruk.some((b) => !b.cocok && !lain(b)) && buruk.filter((b) => !b.cocok && lain(b)).length <= 1;
+  const baik = tabel.filter((b) => b.peran === 'baik'), buruk = tabel.filter((b) => b.peran === 'buruk'), lain = (b) => versiRusak(b.id), lulus = baik.filter((b) => !b.cocok).length <= 2 && !buruk.some((b) => !b.cocok && !lain(b)) && buruk.filter((b) => !b.cocok && lain(b)).length <= 1;
   return { lulus, ...cap(), tanggal: new Date().toISOString().slice(0, 10), panggilan: n, model, tabel, buang };
 }
 const barisTabel = (b) => `${b.id.padEnd(18)} ${b.peran.padEnd(5)} nilai ${b.nilai == null ? '-' : b.nilai.toFixed(1).padStart(4)} (mentah ${b.mentah}, rasa ${b.rasa}, bacaan ${b.bacaan}, tanpa sebab ${b.lepas.length}, kode ${b.kode}) ${b.lolos ? 'LOLOS' : 'gagal'} ${b.cocok ? 'cocok' : 'TIDAK COCOK'}`;

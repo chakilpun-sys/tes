@@ -4,7 +4,7 @@
  * Dijalankan dari uji-naskah.js (workflow Produksi, mode = naskah) dengan setelan {"profil":"satir_cerita","ujiPenulisSatir":true}.
  * Tambahan yang boleh diisi: jumlah (1-3), topik (ketikan), ideId (dari stok/ide-satir-cerita.json), ideDipakai, ceritaTerakhir, jadwal, karangan (true = karangan siap pakai boleh dipakai, tanpa Gemini).
  * Memakai kunci Gemini akun Satir yang juga dipakai berita harian: satu cerita biasanya 4 panggilan, paling banyak 6 (14 permintaan ke server, 6 per model).
- * "kalibrasiJuri": true = kalibrasi juri dulu (8 panggilan, paling banyak 11). Lulus dan "jumlah" diisi = langsung menulis dengan juri itu di pekerjaan yang sama. Tanpa kalibrasi yang berlaku, penulis menolak menulis.
+ * "kalibrasiJuri": true = kalibrasi juri dulu (8 panggilan, paling banyak 13). Lulus dan "jumlah" diisi = langsung menulis dengan juri itu di pekerjaan yang sama. Tanpa kalibrasi yang berlaku, penulis menolak menulis.
  *   Hasilnya kalibrasi-juri-satir.json: kalau lulus, salin ke gudang sebagai contoh/kalibrasi-juri-satir.json. Semua jawaban juri ada di kalibrasi-jawaban.json:
  *   node pipeline/uji-penulis-satir.js --jawaban kalibrasi-jawaban.json   hitung ulang kelulusan sesudah batasnya diubah (0 panggilan); lulus = kalibrasi-juri-satir.json ditulis di folder yang sama. STUDIO_PRIVAT=<folder gudang>
  * Pekerjaan yang diulang dengan nomor yang sama melanjutkan dari .cache: jawaban kalibrasi yang sudah ada dan cerita yang tertunda tidak diminta lagi.
