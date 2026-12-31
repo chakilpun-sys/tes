@@ -8,7 +8,10 @@ const fs = require('fs'), path = require('path'), http = require('http'), os = r
 const AKAR = path.join(__dirname, '..'), MODUL = process.env.MODUL3D || path.join(os.tmpdir(), 'modul3d');
 const TIGA = '0.170.0', PUP = '23.11.1';
 function siapkanModul() {
-  if (!fs.existsSync(path.join(MODUL, 'node_modules/three/build/three.module.js')) || !fs.existsSync(path.join(MODUL, 'node_modules/puppeteer-core'))) { fs.mkdirSync(MODUL, { recursive: true }); fs.writeFileSync(path.join(MODUL, 'package.json'), '{"private":true}'); execFileSync('npm', ['install', '--no-audit', '--no-fund', '--silent', '--ignore-scripts', `three@${TIGA}`, `puppeteer-core@${PUP}`], { cwd: MODUL, stdio: 'inherit' }); }
+  if (!fs.existsSync(path.join(MODUL, 'node_modules/three/build/three.module.js')) || !fs.existsSync(path.join(MODUL, 'node_modules/puppeteer-core'))) { fs.mkdirSync(MODUL, { recursive: true }); fs.writeFileSync(path.join(MODUL, 'package.json'), '{"private":true}'); 
+    // jaringan putus sebentar tidak boleh membuang naskah dan rekaman suara yang sudah jadi: dicoba tiga kali
+    for (let n = 1; ; n++) { try { execFileSync('npm', ['install', '--no-audit', '--no-fund', '--silent', '--ignore-scripts', `three@${TIGA}`, `puppeteer-core@${PUP}`], { cwd: MODUL, stdio: 'inherit' }); break; } catch (e) { if (n > 2) throw new Error('Modul 3D gagal diunduh dari npm sesudah tiga kali dicoba (jaringan atau npm sedang bermasalah)'); console.warn(`[3d] unduh modul gagal, dicoba lagi (${n})`); Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.MODUL_JEDA ?? 15) * 1000 * n); } }
+  }
   return path.join(MODUL, 'node_modules');
 }
 const cariChrome = () => [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((f) => f && fs.existsSync(f));

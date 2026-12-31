@@ -2,7 +2,7 @@
 /**
  * Studio v8 — pipeline/gudang.js: tempat menyimpan video (24 Des 2026, permintaan pemilik: video dan naskah stok di repo privat, mesin tetap publik).
  * GUDANG_TOKEN terisi  -> rilis "gudang-video" di repo privat GUDANG_REPO.
- * GUDANG_TOKEN kosong  -> rilis di repo ini (cara lama), tidak ada yang berubah.
+ * GUDANG_TOKEN kosong  -> hanya Satir berita yang boleh ke rilis di repo ini (cara lama); gaya cerita berhenti sebelum memakai kuota (wajibPrivat).
  * Aset dari repo privat membawa "repo", supaya Worker tahu harus mengambilnya dari mana.
  */
 const fs = require('fs'), path = require('path');
@@ -45,8 +45,9 @@ async function simpanSekali(p, id, f) {
  * Simpan video + sampul + keterangan. Satir tetap jalan walau gudang privat bermasalah (isinya memang tayang untuk umum hari itu juga);
  * gaya lain digagalkan dengan pesan jelas, supaya cerita yang belum tayang tidak bocor ke tempat umum.
  */
+const wajibPrivat = (profil) => { if (profil && profil !== 'satir' && !privat()) throw new Error('Gudang privat belum tersambung, video tidak dibuat supaya ceritanya tidak terbuka untuk umum. Isi GUDANG_TOKEN di GitHub.'); };
 async function simpan(id, f, profil) {
-  const p = privat(); if (!p) return simpanKe(publik(), id, f);
+  wajibPrivat(profil); const p = privat(); if (!p) return simpanKe(publik(), id, f);
   /* jaringan putus sebentar saat mengunggah: 29 Des 2026 dua render 45 menit terbuang karenanya. Dicoba lagi dua kali, sisa setengah jadi dibuang dulu */
   for (const jeda of [10, 40]) { try { return await simpanSekali(p, id, f); } catch (e) { if (/HTTP 4(0[134]|22)/.test(e.message)) break; console.warn('[gudang] unggah gagal, dicoba lagi:', e.message); await buangSisa(p, id); await new Promise((ok) => setTimeout(ok, Number(process.env.GUDANG_JEDA ?? jeda) * 1000)); } }
   try {
@@ -141,4 +142,4 @@ async function hapusBasi(ids) {
   const bentrok = ids.filter((x) => masih.includes(x)); if (bentrok.length) throw new Error('masih di antrean, tidak ada yang dihapus: ' + bentrok.join(', '));
   let n = 0; for (const a of await daftar(p)) if (ids.includes(a.name.split('.')[0]) && (await buang(p, a.id))) n++; const h = { video: ids.length, berkas: n, sisa: (await daftar(p)).length }; console.log('[hapus basi]', JSON.stringify(h)); return h;
 }
-module.exports = { terbaru, tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, bacaCatatan, simpanCatatan, daftarCatatan, pindah };
+module.exports = { wajibPrivat, terbaru, tautan, TAG, hapusBasi, periksa, privat, publik, daftar, unduh, simpan, ambil, simpanPeriksa, bacaCatatan, simpanCatatan, daftarCatatan, pindah };

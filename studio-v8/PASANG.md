@@ -34,6 +34,7 @@ Semuanya gratis: Gemini (kuota gratis), GitHub Actions, Cloudflare Worker + KV, 
 | **Bot Telegram baru** | Chat **@BotFather** → `/newbot` → beri nama, mis. *Studio V8 Bot* → salin **token**. Pakai bot baru supaya bot lama tetap jalan. |
 | **TELEGRAM_CHAT_ID** | Sama dengan chat ID di studio lama (ID akun Telegram-mu). Kalau lupa: kirim pesan apa saja ke bot baru, lalu buka `https://api.telegram.org/bot<TOKEN>/getUpdates` dan cari `"chat":{"id":...}`. |
 | **GH_TOKEN** | github.com → Settings → Developer settings → **Fine-grained tokens** → Generate. *Repository access*: Only select → **tes**. *Permissions*: **Actions: Read and write**, **Contents: Read and write**. Masa berlaku: 1 tahun. |
+| **GUDANG_TOKEN** | Wajib untuk Satir cerita, Sorot, dan Keluarga Karin. Buat repo privat **studio-gudang**, lalu token *Fine-grained* khusus repo itu, *Contents: Read and write*. Simpan sebagai rahasia di repo **tes**, dan tambahkan repo itu ke token **GH_TOKEN**. Rinciannya di `PERAWATAN.md`. |
 
 Buat juga **HOOK_SECRET**: teks acak bebas, minimal 30 huruf dan angka. Karang sendiri, jangan menyalin contoh dari mana pun. Simpan; nilainya harus sama di GitHub dan Cloudflare.
 

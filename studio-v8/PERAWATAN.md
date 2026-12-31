@@ -208,10 +208,11 @@ Semua benda tambahan ada di `mesin/senter-benda.js`. Tambah satu entri: nama, ka
 
 
 ## Gudang privat (Worker v8.20.0, sejak 24 Des 2026)
-- Mesin tetap di repo publik `tes`; video, naskah stok, dan berkas pemeriksaan di repo privat `studio-gudang`. Dinyalakan dengan mengisi rahasia `GUDANG_TOKEN` di repo `tes`; dikosongkan = kembali ke cara lama tanpa mengubah kode.
+- Mesin tetap di repo publik `tes`; video, naskah stok, dan berkas pemeriksaan di repo privat `studio-gudang`. Dinyalakan dengan mengisi rahasia `GUDANG_TOKEN` di repo `tes`; dikosongkan = hanya Satir berita yang jalan; Satir cerita, Sorot, dan Karin berhenti; dulu kembali ke cara lama tanpa mengubah kode.
 - `GUDANG_TOKEN` = token GitHub khusus repo `studio-gudang` (Contents: Read and write). `GH_TOKEN` di Cloudflare juga harus diberi akses ke repo itu (cukup menambah repo di token yang sama, nilainya tidak berubah).
 - Repo privat harus punya minimal satu berkas (README); repo kosong tidak bisa dipakai menyimpan rilis.
 - Naskah: `studio-gudang/contoh/...` menggantikan `studio-v8/contoh/...` bernama sama; daftar stok Senter di `studio-gudang/stok/senter.json`.
+- Token kosong: Satir cerita, Sorot, dan Keluarga Karin berhenti di awal (kuota tidak terpakai) dengan pesan "Isi GUDANG_TOKEN".
 - Token kedaluwarsa: Satir tetap disimpan di gudang lama dan bot mengirim peringatan; Senter dan Keluarga Karin gagal dengan pesan "Periksa GUDANG_TOKEN".
 - Periksa sambungan: workflow Produksi, `mode` = `naskah`, setelan `{"cekGudang":true}`. Harus `tulis:true, worker:true`.
 - Memindahkan video lama: setelan `{"pindahGudang":"salin"}`, periksa di studio, lalu `{"pindahGudang":"hapus"}` (hanya menghapus yang salinannya sama persis).

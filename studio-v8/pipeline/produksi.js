@@ -61,6 +61,7 @@ async function main() {
 
   try {
     // ---------------------------------------------------------- 1. naskah
+    if (!UJI) require('./gudang').wajibPrivat(prof.nama); // sebelum kuota dan render terpakai
     let hasil;
     // Senter: bagian series yang sedang berjalan, lalu stok cerita siap pakai; habis = penulis otomatis (giliran-sorot.js)
     const STK = require('./stok-senter'); let stok = null;
