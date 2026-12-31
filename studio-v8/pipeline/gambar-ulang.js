@@ -55,7 +55,7 @@ async function jalankan(set) {
   if (fs.statSync(mp4).size > BATAS * 1048576) throw new Error('video terlalu besar untuk bot'); fs.writeFileSync(json, JSON.stringify({ ...meta, gambarUlang: new Date().toISOString() }, null, 2));
   const aset = await gudang.simpan(baru, { mp4, jpg, json, ...(pendek ? { pendek: pendek.keluar } : {}) }, '3d'), r = await kirim.lapor({ jenis: 'rapikan', profil: '3d', ganti: [{ id, aset, durasi: Math.round(story.durasi * 10) / 10 }] });
   if (!r || r.ganti !== 1) throw new Error('studio tidak mengganti videonya (mungkin sudah tidak ada di daftar): ' + JSON.stringify(r)); log('diganti di daftar yang sama');
-  const { teks, tombol } = require('./pesan-bot').siap({ id, kanal: 'Pojok Bersuara', label: 'gambar dibetulkan, suara tetap', judul: meta.judul, durasi: Math.round(story.durasi * 10) / 10, bisaRevisi: false }); if (!(await kirim.kirimTelegram({ video: mp4, sampul: jpg, teks, tombol }))) log('Telegram gagal; videonya tetap bisa ditonton di studio');
+  const { teks, tombol } = require('./pesan-bot').siap({ id, kanal: 'Pojok Bersuara', label: 'gambar dibetulkan, suara tetap', judul: meta.judul, durasi: Math.round(story.durasi * 10) / 10, bisaRevisi: false }); const p = await kirim.kirimTelegram({ video: mp4, sampul: jpg, teks, tombol }); if (p && p.message_id) await kirim.lapor({ jenis: 'pesanbot', id, pesan: p.message_id, status: 'menunggu' }); else log('Telegram gagal; videonya tetap bisa ditonton di studio');
 }
 module.exports = { waktuDari, susun, render, siapkanPendek, sidikSuara };
 if (require.main === module) (async () => {

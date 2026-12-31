@@ -169,6 +169,20 @@ async function tg(env, metode, body) {
 }
 const kirimPesan = (env, text, tombol) => tg(env, 'sendMessage', { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: 'HTML', disable_web_page_preview: true, reply_markup: tombol ? { inline_keyboard: tombol } : undefined });
 
+// Tombol di pesan video mengikuti keadaan videonya, juga bila keputusannya diambil di studio. Nomor pesannya dilaporkan produksi (jenis 'pesanbot') dan disimpan di kunci sendiri,
+// supaya tidak pernah menimpa catatan video. Pesan yang tidak dikenal atau Telegram yang putus tidak menghentikan apa pun.
+const TOMBOL = { tahan: (id) => [{ text: '✋ Tahan', callback_data: 'o:tahan:' + id }], nilai: (id) => [{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '✅ Terima', callback_data: 'g:terima:' + id }], kata: (text, id) => [{ text, callback_data: 'x:diam:' + id }] };
+const papanVideo = (v, lewat = '') => ({ antre: [TOMBOL.kata('✅ Diterima' + lewat, v.id), TOMBOL.tahan(v.id)], memposting: [TOMBOL.kata('📤 Sedang diposting', v.id)], terposting: [TOMBOL.kata('🚀 Sudah tayang', v.id)], gagal_posting: [TOMBOL.kata('❌ Postingnya gagal, lihat di studio', v.id)], dihapus: [TOMBOL.kata('🗑 Sudah dihapus' + lewat, v.id)] }[v.status] || [TOMBOL.nilai(v.id)]);
+const gantiPapan = (env, chat, pesan, papan) => tg(env, 'editMessageReplyMarkup', { chat_id: chat, message_id: pesan, reply_markup: { inline_keyboard: papan } });
+async function segarkanBot(env, v, lewat) { try { const m = await kvGet(env, 'pesanBot:' + v.id); if (m) await gantiPapan(env, env.TELEGRAM_CHAT_ID, m, papanVideo(v, lewat)); } catch (e) { console.warn('[bot] tombol tidak ikut berubah:', e.message); } }
+async function catatPesanBot(env, d) {
+  const id = String(d.id || ''), no = Number(d.pesan), v = /^[\w-]{1,80}$/.test(id) && no > 0 ? await kvGet(env, 'video:' + id) : null; if (!v) return { galat: 'video tidak dikenal' };
+  const lama = await kvGet(env, 'pesanBot:' + id); await kvPut(env, 'pesanBot:' + id, no, 60 * 86400);
+  if (lama && lama !== no) await gantiPapan(env, env.TELEGRAM_CHAT_ID, lama, [TOMBOL.kata('↪️ Sudah ada versi yang lebih baru', id)]);
+  if (v.status !== d.status) await gantiPapan(env, env.TELEGRAM_CHAT_ID, no, papanVideo(v)); // keadaannya berubah saat videonya masih dikirim
+  return { ok: true };
+}
+
 // ====================================================================== berita & skor viral
 const KATA_URGENSI = ['anjlok', 'ambruk', 'melonjak', 'naik', 'kenaikan', 'turun', 'viral', 'heboh', 'ricuh', 'rusuh', 'demo', 'protes', 'korupsi', 'ditangkap', 'tersangka', 'darurat', 'krisis', 'mahal', 'langka', 'phk', 'pajak', 'tarif', 'utang', 'skandal', 'bocor', 'gempa', 'banjir', 'kebakaran', 'mogok', 'harga', 'subsidi', 'bbm', 'listrik', 'rupiah', 'bitcoin', 'kripto', 'saham', 'ihsg', 'dpr', 'menteri', 'presiden', 'kebijakan', 'aturan', 'larangan', 'blokir', 'judi', 'pinjol', 'gaji', 'umr', 'bansos'];
 // iklan/spam judi & sejenisnya: dibuang total
@@ -1159,10 +1173,11 @@ async function terimaLapor(env, d) {
     const tk = v.hasilPosting && v.hasilPosting.tiktok; if (tk && tk.ok && tk.manual && d.hasil && d.hasil.tiktok && d.hasil.tiktok.manual) d.hasil.tiktok = tk; // sudah ditandai lewat bot sebelum laporan ini sampai
     v.hasilPosting = d.hasil; v.status = d.ok ? 'terposting' : 'gagal_posting'; v.terposting = new Date().toISOString();
     await simpanVideo(env, v); const up = kunciHari('ulangPosting', wadahDari(v)) + akhiranJam(v.jamDipakai && { id: v.jamDipakai }); if (await kvGet(env, up)) await env.KV.delete(up); // pemicunya ternyata sampai: jangan diulang
-    const h = d.hasil || {};
+    await segarkanBot(env, v); const h = d.hasil || {};
     if (h.umum) await kirimPesan(env, labelAkun(profilDari(v)) + `${d.ok ? '⚠️ <b>Tayang sebagian</b>, jangan diposting ulang' : '❌ <b>Posting gagal</b>'}\n${esc(v.judul)}\n${esc(String(h.umum.pesan || '').slice(0, 300))}`);
     return;
   }
+  if (d.jenis === 'pesanbot') return catatPesanBot(env, d);
   if (d.jenis === 'rapikan') { // perapi antrean akun selain Satir; berkas videonya TIDAK dihapus dari gudang
     if (!AKUN[d.profil]) return { galat: 'akun tidak dikenal' }; let keluar = 0, ganti = 0; const boleh = async (id) => { const v = await kvGet(env, 'video:' + id); return v && v.profil === d.profil && ['uji_gaya', 'gaya_diterima', 'menunggu', 'antre'].includes(v.status) ? v : null; };
     // indeks ditulis SEKALI di akhir: KV hanya menerima satu tulisan per detik untuk kunci yang sama, dan mengganti isi video tidak boleh memasukkannya lagi ke antrean (24 Des 2026: 16 video uji lama muncul kembali)
@@ -1456,15 +1471,19 @@ async function terimaTelegram(req, env, p) {
   const cq = u.callback_query; if (!cq) return teks('ok');
   const pesan = cq.message || {};
   if (String((pesan.chat || {}).id) !== String(env.TELEGRAM_CHAT_ID)) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Bukan untukmu' }); return teks('ok'); }
-  const [, aksi, id] = String(cq.data || '').split(':');
+  const [, aksi, id] = String(cq.data || '').split(':'), papanLama = ((pesan.reply_markup || {}).inline_keyboard || []), sedang = ['tahan', 'jelek', 'revisi', 'terima'].includes(aksi); let berganti = false;
+  if (sedang) await gantiPapan(env, pesan.chat.id, pesan.message_id, [[{ text: '⏳ Sedang diproses', callback_data: 'x:tunggu:' + id }]]); // langsung terlihat berubah; tombol aslinya kembali bila gagal
   const ubah = async (tambahan, tombol = [], asli = pesan.caption || pesan.text || '') => {
+    berganti = true;
     const isi = [asli, tambahan].filter(Boolean).join('\n\n');
     if (pesan.caption != null || pesan.video) await tg(env, 'editMessageCaption', { chat_id: pesan.chat.id, message_id: pesan.message_id, caption: isi.slice(0, 1000), reply_markup: { inline_keyboard: tombol } });
     else await tg(env, 'editMessageText', { chat_id: pesan.chat.id, message_id: pesan.message_id, text: isi.slice(0, 4000), reply_markup: { inline_keyboard: tombol } });
   };
-  const tahan = [[{ text: '✋ Tahan', callback_data: 'o:tahan:' + id }]], nilai = [[{ text: '👎 Jelek (hapus)', callback_data: 'g:jelek:' + id }, { text: '✅ Terima', callback_data: 'g:terima:' + id }]]; // salah tekan bisa dibalik tanpa membuka studio
+  const tahan = [TOMBOL.tahan(id)], nilai = [TOMBOL.nilai(id)]; // salah tekan bisa dibalik tanpa membuka studio
   try {
-    if (aksi === 'tahan') {
+    if (aksi === 'diam') await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Ini hanya keterangan' });
+    else if (aksi === 'tunggu') { const v = await kvGet(env, 'video:' + id); await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: v ? 'Keadaan terbaru ditampilkan' : 'Videonya sudah tidak ada' }); await gantiPapan(env, pesan.chat.id, pesan.message_id, v ? papanVideo(v) : []); } // jaga-jaga bila prosesnya terputus di tengah
+    else if (aksi === 'tahan') {
       const v = await kvGet(env, 'video:' + id); if (!v) throw new Error('Video tidak ditemukan');
       if (v.status !== 'antre') { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Sudah tidak di antrean' }); await ubah('ℹ️ Video ini sudah tidak ada di antrean (status: ' + v.status + ').'); return teks('ok'); }
       await aksiVideo(env, id, 'tahan', 'telegram');
@@ -1505,6 +1524,7 @@ async function terimaTelegram(req, env, p) {
       await ubah('✅ Gaya diterima. Lanjutkan di chat Claude untuk membuat gaya berikutnya.');
     } else await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: 'Tombol tidak dikenal' });
   } catch (e) { await tg(env, 'answerCallbackQuery', { callback_query_id: cq.id, text: ('Gagal: ' + e.message).slice(0, 190), show_alert: true }); }
+  if (sedang && !berganti) await gantiPapan(env, pesan.chat.id, pesan.message_id, papanLama);
   return teks('ok');
 }
 
@@ -1642,7 +1662,7 @@ async function api(req, env, ctx, url) {
     const vs = await semuaVideo(env); GESER = n; const d = Object.values(daftarTanggal(vs, jamSatir(await setelan(env)))); return json({ ok: true, geser: n, kena: d.filter((x) => x.ikut).length, lewat: d.filter((x) => x.ikut && x.lewat).length, bentrok: d.filter((x) => x.bentrok).length });
   }
   mm = p.match(/^\/api\/video\/([\w-]+)\/aksi$/);
-  if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
+  if (mm && m === 'POST') { const { aksi } = await req.json(); try { const r = await aksiVideo(env, mm[1], aksi, 'studio'); if (['setujui', 'utamakan', 'tahan', 'hapus', 'ulang', 'post'].includes(aksi)) await segarkanBot(env, r.v, ' lewat studio'); return json({ ok: true, video: r.v, job: r.job }); } catch (e) { return json({ galat: e.message }, 400); } }
   mm = p.match(/^\/api\/video\/([\w-]+)\/alasan$/);
   if (mm && m === 'POST') { try { await catatAlasan(env, mm[1], (await req.json()).alasan); return json({ ok: true }); } catch (e) { return json({ galat: e.message }, 400); } }
   if (p === '/api/setelan' && m === 'POST') { const b = await req.json(); const lama = await setelan(env), s = { ...lama, ...b, kata2: 1, tempo2: 1 }, g = salahJam(s); if (g) return json({ galat: g }, 400); await kvPut(env, 'setelan', s); if (kaliPosting(lama) < 2 && kaliPosting(s) < 2) return json(s); return json({ ...s, dilewati: await gantiJam(env, s) }); }

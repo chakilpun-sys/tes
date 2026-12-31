@@ -10,6 +10,7 @@ Worker lama sebagai pembanding: `git show origin/main:studio-v8/worker/worker.js
 - `node berita-segar.mjs` : antrean Satir: berita segar dulu, berita basi di belakang keseharian, paling banyak 2 berita berturut-turut.
 - `node ide.js` : pemilih ide.
 - `node revisi.mjs` : tombol Revisi cerita keluarga (ide sama, video lama selamat sampai gantinya jadi).
+- `node tombol-bot.mjs` : tombol di pesan bot langsung berubah saat ditekan, kembali bila gagal, dan ikut berubah bila keputusannya diambil di studio atau videonya sudah tayang.
 - `node alasan.mjs` : alasan sesudah Jelek (bot dan studio): Jelek langsung berlaku, alasan boleh dilewati, dua kali tekan tidak berakibat ganda, catatannya kecil dan permanen.
 - `node belajar.mjs` : Belajar mingguan lewat Worker sungguhan: sakelar mati = tidak ada tulisan, permintaan, atau pesan; mulai, diteruskan, dikembalikan, dihentikan pemilik, YouTube gagal, jam tidak bentrok antarakun selama 40 Senin, jumlah tulisan KV. `CETAK=1` = contoh pesannya.
 - `node belajar-simulasi.mjs` : mesin belajarnya sendiri, setengah tahun dengan penonton tiruan yang berisik (±30 detik; `N=1000`, ±4 menit, untuk angka yang lebih halus: baru di situ kelemahan jam tayang ketahuan): seberapa sering salah menyimpulkan saat tidak ada beda, dan seberapa sering menemukan beda yang memang ada. Mengubah batas di `BUKTI` (worker.js) = jalankan ini lagi.
