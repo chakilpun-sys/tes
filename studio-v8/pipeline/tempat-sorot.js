@@ -20,7 +20,7 @@ const KATA = [
   ['bus', /\b(bus|bis|angkot|kereta|krl|halte|terminal|stasiun|peron)\b/g],
   ['mobil', /\b((di|ke|dalam|naik|masuk|keluar) mobil(ku|nya)?|mobilku|menyetir|setir|spion|sabuk pengaman|(kursi|bangku) (belakang|sopir))\b/g],
   ['jalan', /\b((di|ke|lewat|melewati|menyusuri|pinggir|tengah|ujung|sepanjang) (jalan|gang)(an|ku|nya)?|jalan raya|trotoar|perempatan|jembatan|hutan|kuburan|makam|sawah|kebun|naik (motor|ojek)|narik ojek|pos ronda)\b/g],
-  ['rumah', /\b(rumah(?! (sakit|makan)\b)(ku|nya|mu)?|kamar(?! (mandi|rawat|pasien|jenazah|operasi|kecil)\b)(ku|nya|mu)?|kos(an|ku|nya)?|kontrakan(ku|nya)?|dapur(ku|nya)?|ruang (tamu|tengah|makan|keluarga)|teras(ku|nya)?|kasur(ku|nya)?|ranjang(ku|nya)?|meja makan|asrama|hotel|penginapan|vila|loteng)\b/g],
+  ['rumah', /\b(rumah(?! (sakit|makan)\b)(ku|nya|mu)?|kamar(?! (mandi|rawat|pasien|jenazah|operasi|kecil)\b)(ku|nya|mu)?|kos(an|ku|nya)?|kontrakan(ku|nya)?|dapur(ku|nya)?|ruang (tamu|tengah|makan|keluarga)|teras(ku|nya)?|(pintu )?pagar(ku|nya)?|kasur(ku|nya)?|ranjang(ku|nya)?|meja makan|asrama|hotel|penginapan|vila|loteng)\b/g],
   ['pulang', /\bpulang\b/g]
 ];
 /** "Teman kantor", "seragam sekolah", "kunci rumah": keterangan benda atau orang, bukan tempat. */

@@ -2,7 +2,7 @@
 // Uji penulis otomatis Sorot Misteri dan jalur produksinya (tanpa jaringan; jawaban tiruan disusun dari cerita stok): node uji-worker/penulis-sorot.js
 const fs = require('fs'), os = require('os'), path = require('path'), assert = require('assert'); const D = path.join(__dirname, '..');
 const P = require('../pipeline/penulis-sorot'), T = require('../pipeline/topik-sorot'), G = require('../pipeline/gambar-sorot'), GS = require('../pipeline/giliran-sorot'), profil = require('../pipeline/profil').ambil('senter');
-let n = 0; const ok = (nama, f) => Promise.resolve().then(f).then(() => { n++; console.log('✅ ' + nama); }, (e) => { console.log('❌ ' + nama + ': ' + e.message); process.exitCode = 1; });
+P.aturTidur(async () => {}); let n = 0; const ok = (nama, f) => Promise.resolve().then(f).then(() => { n++; console.log('✅ ' + nama); }, (e) => { console.log('❌ ' + nama + ': ' + e.message); process.exitCode = 1; });
 const baca = (b) => { const p = fs.readFileSync(path.join(D, 'contoh', `naskah-manual-${b}.txt`), 'utf8').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean); return { judul: p[0].replace(/ \|.*/, ''), caption: 'Kalau kamu, berani buka?', kalimat: p.slice(1) }; };
 const ganti = (b, i, t) => ({ ...b, kalimat: b.kalimat.map((x, k) => (k === i ? t : x)) }); const salin = (x) => JSON.parse(JSON.stringify(x));
 const IDE = { id: 'uji-1', jenis: 'solo', tokoh: 'ibu', tempat: 'kamar', kejanggalan: 'suara-menipu', akhir: 'terlanjur', inti: 'Suara ibu memanggil lewat pintu.', kunci: 'Ibu sudah tidur di sebelahku.' };
@@ -17,7 +17,7 @@ const sah = (b) => { const K = b.teks.trim().split('\n\n').slice(1); assert.stri
 (async () => {
   const DASAR = baca('dua-ketukan'), TIGA = [1, 2, 3].map((i) => baca('adik-' + i)), stok = require('../pipeline/stok-senter').STOK.map((x) => x.berkas), IDE3 = { ...IDE, jenis: 'series', tokoh: 'adik' };
   await ok(`semua ${stok.length} cerita stok lolos pemeriksa yang sama`, () => stok.forEach((s) => { const b = baca(s), t = b.kalimat.map(G.penutur).find(Boolean); const p = P.periksa(b, { tokoh: t || 'ibu' }); assert.deepStrictEqual(p.wajib, [], s + ': ' + p.wajib.join('; ')); }));
-  await ok('solo: 3 panggilan, bentuk sama dengan stok, gambar sah walau jawaban gambar kosong', async () => { const f = solo(DASAR), r = await jalan(f); assert.strictEqual(r.panggilan, 3); assert.strictEqual(f.n, 3); sah(r.bagian[0]); assert(/ \| Sorot Misteri$/.test(r.bagian[0].judulVideo)); assert(r.bagian[0].tagar.length); });
+  await ok('solo: 3 panggilan, bentuk sama dengan stok, gambar sah walau jawaban gambar kosong', async () => { const f = solo(DASAR), r = await jalan(f); assert.strictEqual(r.panggilan, 3); assert.strictEqual(f.n, 5); /* jawaban gambar kosong: dicoba lagi dua kali, di luar jatah menulis */ sah(r.bagian[0]); assert(/ \| Sorot Misteri$/.test(r.bagian[0].judulVideo)); assert(r.bagian[0].tagar.length); });
   await ok('jawaban pertama bukan JSON: ditulis ulang sekali', async () => { const r = await jalan(solo(DASAR, { tulis: (k) => (k === 1 ? 'maaf, saya tidak bisa' : { versi: [DASAR] }) })); assert.strictEqual(r.panggilan, 4); });
   await ok('dua kali rusak: galat jelas, tidak lebih dari 2 panggilan', async () => { const f = solo(DASAR, { tulis: () => 'rusak' }); await gagal(jalan(f), /tidak terbaca/); assert(f.n <= 2, f.n); });
   await ok('kuota habis: langsung berhenti', async () => { const f = solo(DASAR, { tulis: new Error('HTTP 429 quota') }); await gagal(jalan(f), /429/); assert.strictEqual(f.n, 1); });

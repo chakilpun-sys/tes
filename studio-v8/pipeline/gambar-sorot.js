@@ -181,7 +181,7 @@ const menu = () => Object.entries(KARTU).map(([n, k]) => `- ${n}: ${k.ket}${isiT
 const pukul = JAM.disebut;
 const polos = (t) => String(t).replace(/^[A-Z]{3,12}\s*:\s*/, '');
 const kataIsi = (t) => new Set(polos(t).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').split(' ').filter((w) => w.length > 2));
-const nama = (o) => ({ aku: 'Aku', adik: 'Adik', ibu: 'Ibu', kakak: 'Kakak', bapak: 'Bapak', anak: 'Anak', istri: 'Istri', nenek: 'Nenek' }[o] || 'Ibu');
+const nama = (o) => ({ aku: 'Aku', adik: 'Adik', ibu: 'Ibu', kakak: 'Kakak', bapak: 'Bapak', anak: 'Anak', istri: 'Istri', nenek: 'Nenek' }[o] || (/^(tetangga|satpam|bos|guru|dosen|pak RT|bu RT)$/.test(o) ? besar(o) : 'Ibu'));
 /** Teman digambar memakai bentuk kakak, tetapi namanya di layar ponsel tetap Teman. */
 const namaDi = (o, kal) => (o === 'kakak' && kal.some((t) => /\bteman(ku|nya)?\b/i.test(t)) && !kal.some((t) => /\bkakak(ku)?\b/i.test(polos(t))) ? 'Teman' : nama(o));
 // ---- layar ponsel mengikuti kata di ceritanya: pesan atau telepon
@@ -192,8 +192,10 @@ function layarPonsel(kal, i) {
   if (penutur(kal[i])) return cari([-1, -2]); return jenis(kal[i]) || (BUNYI.test(polos(kal[i])) ? cari([1, 2]) || cari([-1, -2]) : cari([-1, 1, -2]));
 }
 /** Pengirim atau penelepon: orang yang pertama disebut di kalimat yang memuat pesan atau teleponnya. */
+/** Pengirim yang bukan keluarga: disebut tepat sebelum kata kirim atau telepon ("Tetangga kirim pesan"). */
+const PENGIRIM_LAIN = /\b(tetangga|satpam|bos|guru|dosen|pak rt|bu rt)(ku|nya)?\b(?= (\w+ )?(kirim|mengirim\w*|telepon|menelepon\w*|membalas|chat)\b)/i;
 function pengirim(kal, i) {
-  for (const d of [0, 1, -1, 2]) { const t = polos(kal[i + d] || ''); if (!PESAN.test(t) && !TELEPON.test(t)) continue; const o = SEBUT.map(([n, r]) => [t.search(r), n]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0])[0]; if (o) return o[1]; }
+  for (const d of [0, 1, -1, 2]) { const t = polos(kal[i + d] || ''); if (!PESAN.test(t) && !TELEPON.test(t)) continue; const l = t.match(PENGIRIM_LAIN); if (l) return l[1].toLowerCase().replace(/ rt$/, ' RT'); const o = SEBUT.map(([n, r]) => [t.search(r), n]).filter((x) => x[0] >= 0).sort((a, b) => a[0] - b[0])[0]; if (o) return o[1]; }
   return '';
 }
 /** Kalimat narator yang bukan isi pesan ("Ada pesan masuk dari nomor temanku"). */
@@ -290,6 +292,7 @@ function calon(i, kal, ops) {
   if (akhir && !u && di && di !== 'rumah' && bisik.test(s)) { if (/kantor|sekolah/.test(di) && !ada(/telinga/i)) tambah('kolong_meja', { siapa: 'aku', isi: 'samar', dekat: 1 }); tambah('muka_takut', { siapa: 'aku', dekat: 1 }); }
   if (akhir && !u && !dia && ada(/\b(napasku|kutahan|kaget|merinding|gemetar\w*|jantungku|membeku|kaku|takut|tidak berani)\b/i)) tambah('muka_takut', { siapa: 'aku' });
   if (u) { if (telp.test(polos(lalu)) || (i > 1 && telp.test(polos(kal[i - 2])))) { if (layarPonsel(kal, i) === 'pesan') tambah('ponsel_pesan', { dari: '', dekat: 1 }); else tambah('ponsel_telepon', { keadaan: 'bicara', dari: '', dekat: 1 }); } if (/jendela|kaca|gorden|tirai/i.test(lalu)) tambah('jendela', { keadaan: 'terlihat', siapa: u, dekat: 1 }); if (akhir && /pintu|kamar|dalam|luar|belakang|memanggil/i.test(lalu)) { tambah('sosok_di_pintu', { siapa: u }); tambah('lubang_kunci'); } if (KARTU.hadap.isi.siapa.includes(u)) { tambah('hadap', { siapa: u }); tambah('hadap', { siapa: u, dekat: 1 }); tambah('hadap', { siapa: u, dekat: 2 }); } if (ktr && !akhir) tambah('sekat_meja', { orang: 'terlihat', siapa: u }); tambah('muka_takut', { siapa: 'aku' }); }
+  if (/\bteras/i.test(polos(kal.slice(0, i + 1).join(' ')))) { if (dia && ada(/\bteras|duduk|menunggu/i) && !ada(/meninggal/i)) tambah('duduk_di_teras', { siapa: dia }); else if (ada(/\bkursi/i)) { tambah('kursi_di_halaman', { gerak: ada(/bergeser|bergerak|menghadap/i) ? 'bergeser' : 'diam' }); } } /* kursi teras tetap di teras, bukan di ruang makan */
   if (!i && dia && ada(/sembunyi|mengintip|memanggil|menunggu|pintu/i)) tambah('di_pintu', { siapa: dia });
   if (ada(/\b(telepon\w*|menelepon|ditelepon|bergetar|berdering)\b/i) && !(ada(/bergetar/i) && !ada(/ponsel|hp|telepon/i))) { if (layarPonsel(kal, i) === 'pesan') tambah('ponsel_pesan', { dari: '' }); else tambah('ponsel_telepon', { keadaan: 'masuk', dari: '' }); }
   if (ada(/\b(pesan\w*|kirim\w*|mengirim|chat)\b/i)) tambah('ponsel_pesan', { dari: '' }); if (minuman(kal, i)) tambah('cangkir', { jumlah: ada(/\b(dua|kedua|sepasang)\b/i) ? 2 : 1 });
