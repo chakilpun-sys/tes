@@ -1152,12 +1152,12 @@ async function terimaMesin(env, d, asal) {
   await simpanTulisan(env, t); if (j.teksSaja) { await selesai(); await kabarNaskah(env, t, asal); } return { status: t.status };
 }
 const kataNilai = (n) => (n == null ? '' : n >= 7 ? 'bagus' : n >= 5 ? 'cukup' : 'masih lemah');
-/** Naskah siap dibaca di bot. Isinya tertutup (spoiler) sampai diketuk; sesudah tombolnya ditekan isinya hilang dari pesan. */
+/** Naskah siap dibaca di bot. Isinya terlipat sampai diketuk (dulu spoiler: di HP jadi kotak bintik-bintik); sesudah tombolnya ditekan isinya hilang dari pesan. */
 async function kabarNaskah(env, t, asal) {
   const p = periksaNaskah(t, t.profil), isi = t.kalimat.map(labelUcap).join('\n'), studio = asal && /^https:/.test(asal) ? [{ text: '✏️ Ubah di studio', url: asal + '/#naskah-' + t.id }] : [];
   if (t.status === 'ditolak') return kirimPesan(env, labelTulisan(t) + `<b>Naskahmu tidak bisa dibuat</b>\n${esc(judulTulisan(t))}\n${esc(t.pesan)}\nUbah dulu di studio → Buat → Naskah kamu.`, studio.length ? [studio] : undefined);
   const rata = nilaiRata(t.nilai), catat = [`${p.hitung.kalimat} kalimat, kira-kira ${p.hitung.detik} detik`, ...(rata == null ? [] : [`penilaian mesin: ${kataNilai(rata)} (${rata}/10)`]), ...((t.saran || []).length ? [`${t.saran.length} saran, lihat di studio`] : [])].join(' • ');
-  return kirimPesan(env, labelTulisan(t) + `<b>Naskah siap dibaca</b>\n${esc(judulTulisan(t))}\n${esc(catat)}\n\n<tg-spoiler>${esc(isi.slice(0, 3000))}</tg-spoiler>\n\nVideonya baru dibuat kalau kamu tekan Buat video.`, [[{ text: '🎬 Buat video', callback_data: 'n:naskahbuat:' + t.id }, { text: '✖️ Batal', callback_data: 'n:naskahtanya:' + t.id }], ...(studio.length ? [studio] : [])]);
+  return kirimPesan(env, labelTulisan(t) + `<b>Naskah siap dibaca</b>\n${esc(judulTulisan(t))}\n${esc(catat)}\n<blockquote expandable>${esc(isi.slice(0, 3000))}</blockquote>\nVideonya baru dibuat kalau kamu tekan Buat video.`, [[{ text: '🎬 Buat video', callback_data: 'n:naskahbuat:' + t.id }, { text: '✖️ Batal', callback_data: 'n:naskahtanya:' + t.id }], ...(studio.length ? [studio] : [])]);
 }
 const nilaiRata = (n) => { const a = n && typeof n === 'object' ? Object.values(n).map(Number).filter(Number.isFinite) : []; return a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null; };
 /** Tulisan yang mesinnya mati tanpa kabar (dipanggil penjaga tiap jam). */
