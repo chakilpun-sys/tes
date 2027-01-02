@@ -493,8 +493,23 @@ $('#naskahKu').onclick = (ev) => { const b = ev.target.closest('[data-naskah]');
 $('#bTulisIde').onclick = () => pergi('tulis-ide'); $('#bTulisNaskah').onclick = () => pergi('tulis-naskah');
 // ---------- layar tulis dan baca: menutupi seluruh layar, alamatnya di belakang tanda # supaya tombol Kembali HP dan tautan dari bot bekerja
 let LAYAR = null, tundaLayar = 0; const L$ = (s) => $('#layar').querySelector(s), HARI_INI = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
-const pergi = (h, ganti) => { const d = (history.state || {}).d || 0; history[ganti ? 'replaceState' : 'pushState']({ d: ganti ? d : d + 1 }, '', '#' + h); rute(); };
-function tutupLayar() { if (((history.state || {}).d || 0) > 0) history.back(); else { history.replaceState(null, '', location.pathname + location.search); rute(); } }
+// Tombol Kembali HP menutup yang paling atas dulu: lembar pilihan, pemutar video, lalu tab lain kembali ke Buat; baru dari Buat studio keluar.
+// Tiap yang terbuka punya satu langkah riwayat (state.j = nomornya), dibuat sendiri saat kelasnya berubah; ditutup lewat tombol di layar = langkahnya ikut dibuang.
+const LAPIS = [['lembar', 'lBatal'], ['lembarAlasan', 'aLewati'], ['lembarTgl', 'tBatal'], ['lembarJam', 'jmBatal'], ['lembarAkun', 'bTutupAkun'], ['putar', '']];
+let jaga = (history.state || {}).j || 0, mundur = 0; const lapisBuka = () => LAPIS.filter(([id]) => $('#' + id).classList.contains('buka')), nomorJaga = () => (history.state || {}).j || 0;
+function selaras() {
+  if (mundur) return; const perlu = lapisBuka().length + ($('#t-buat').classList.contains('aktif') ? 0 : 1);
+  while (jaga < perlu) history.pushState({ ...history.state, j: ++jaga }, '');
+  if (jaga > perlu) { mundur = setTimeout(() => { mundur = 0; jaga = nomorJaga(); }, 500); history.go(perlu - jaga); }
+}
+addEventListener('popstate', () => {
+  const j = nomorJaga(), dulu = jaga; jaga = j; if (mundur) { clearTimeout(mundur); mundur = 0; return selaras(); }
+  if (j < dulu) { const a = lapisBuka()[0]; if (!a) { if (!$('#t-buat').classList.contains('aktif')) buka('buat'); } else if (a[1]) $('#' + a[1]).click(); else tutupPutar(); }
+  selaras();
+});
+{ const o = new MutationObserver(selaras); document.querySelectorAll('.tab,.lembar,#putar').forEach((e) => o.observe(e, { attributes: true, attributeFilter: ['class'] })); }
+const pergi = (h, ganti) => { const d = (history.state || {}).d || 0; history[ganti ? 'replaceState' : 'pushState']({ d: ganti ? d : d + 1, j: jaga }, '', '#' + h); rute(); };
+function tutupLayar() { if (((history.state || {}).d || 0) > 0) history.back(); else { history.replaceState({ j: jaga }, '', location.pathname + location.search); rute(); } }
 function rute() {
   const h = location.hash.slice(1), m = h.match(/^(tulis-ide|tulis-naskah)$|^(naskah|ubah)-(t[\w-]{4,40})$/); if (h && h === LAYAR) return; clearTimeout(tundaLayar);
   if (!m) { if (LAYAR) { LAYAR = null; $('#layar').classList.remove('buka'); document.body.style.overflow = ''; if ($('#t-buat').classList.contains('aktif')) isiBuat(); } return; }
@@ -583,7 +598,7 @@ function gambarBaca(d) {
   };
 }
 /** Dari layar tulis ke menu bawah: layarnya ditutup tanpa menunggu tombol Kembali. */
-function keTab(t) { history.replaceState(null, '', location.pathname + location.search); rute(); buka(t); }
+function keTab(t) { history.replaceState({ j: jaga }, '', location.pathname + location.search); rute(); buka(t); }
 
 // ---------- proses
 const TAHAP = ['antri', 'naskah', 'suara', 'musik', 'render', 'unggah', 'selesai'];
