@@ -436,10 +436,15 @@ function isiBuat() {
   gambarBuat(); gambarNaskahKu(); muatTulisan(); if (AKTIF === 'satir' && !BERITA) muatBerita();
 }
 /** Satu baris keadaan stok di atas tab. */
+let stokDibaca = -1;
 function gambarStok() {
   const e = $('#stokBuat'), a = akunDari(AKTIF); e.style.display = a ? '' : 'none'; if (!a) return;
   const n = a.hitung.antre, kali = jamBanyak().length || 1, hari = Math.floor(n / kali), jalan = (JOBS || []).filter((j) => jobAktif(j) && milik(j.profil)).length, kurang = a.target && n < a.target;
-  const bawah = [n ? (a.aktif ? `cukup untuk ${hari ? hari + ' hari' : 'kurang dari sehari'}${kurang ? `, target ${a.target}` : ''}` : 'posting hariannya mati, jadi ditabung') : a.aktif ? 'tidak ada yang tayang sampai diisi' : 'posting hariannya mati', a.cek ? `${a.cek} menunggu kamu` : '', jalan ? `${jalan} sedang dibuat` : ''].filter(Boolean).join(' • ');
+  // tiap jam punya antrean sendiri (Receh tidak bisa mengisi jam berita), jadi harinya dihitung per jam; isinya dibaca sekali tiap jumlahnya berubah
+  const J = jamAntre(), isiJam = J.map((x) => videoSeg('antre').filter((v) => ANTREAN.diJam[v.id] === x.id).length), cocok = J.length > 1 && isiJam.reduce((x, y) => x + y, 0) === n;
+  if (kali > 1 && a.aktif && n && !cocok && stokDibaca !== n) { stokDibaca = n; api('/api/antrean').then((d) => { ANTREAN = d; gambarStok(); }).catch(() => {}); }
+  const perJam = kali > 1 && cocok && J.map((x, i) => `${jam00(x.jam)} ${isiJam[i] ? `cukup ${isiJam[i]} hari` : x.isi === 'berita' ? 'berita, dibuat tiap pagi' : 'kosong'}`).join(' • ');
+  const bawah = [n ? (a.aktif ? perJam || `cukup untuk ${hari ? hari + ' hari' : 'kurang dari sehari'}${kurang ? `, target ${a.target}` : ''}` : 'posting hariannya mati, jadi ditabung') : a.aktif ? 'tidak ada yang tayang sampai diisi' : 'posting hariannya mati', a.cek ? `${a.cek} menunggu kamu` : '', jalan ? `${jalan} sedang dibuat` : ''].filter(Boolean).join(' • ');
   e.className = 'stok' + (!n && a.aktif ? ' awas' : ''); e.innerHTML = `<span>📦 <b>${n ? n + ' video siap tayang' : 'Belum ada video siap tayang'}</b><small>${bawah}</small></span><i>›</i>`;
 }
 $('#stokBuat').onclick = () => { const a = akunDari(AKTIF); segAktif = a && a.cek ? 'menunggu' : 'antre'; buka('antrean'); };
